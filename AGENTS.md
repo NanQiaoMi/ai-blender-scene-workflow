@@ -45,6 +45,22 @@ uv run ruff format --check .
 
 # 运行单元测试与冒烟测试
 uv run pytest -v
+
+# 场景清单校验、脚手架生成与 API 次数估算
+uv run python -m tools.manifest_tool validate scenes/<scene>/scene_manifest.json
+uv run python -m tools.manifest_tool scaffold scenes/<scene>/scene_manifest.json
+uv run python -m tools.manifest_tool summary scenes/<scene>/scene_manifest.json
+
+# gpt-image 生图与参考图编辑（自动读 .env 并命中本地哈希缓存）
+uv run python -m tools.image_gen generate --prompt-file prompt.txt --out scenes/<scene>/refs/00_master_concept.png
+uv run python -m tools.image_gen edit --prompt-file prompt.txt --ref scenes/<scene>/refs/00_master_concept.png --out out.png
+
+# 从手绘 Albedo 派生 Bump / Roughness（可选 --make-seamless）
+uv run python -m tools.texture_maps derive scenes/<scene>/refs/textures/wood_albedo.png --out-dir scenes/<scene>/refs/textures
+
+# 生成视觉对比验收卡（叠图 / 并排 / 多视图拼板）
+uv run python -m tools.compare_sheet overlay ref.png render.png out_overlay.png --alpha 0.45
+uv run python -m tools.compare_sheet side-by-side ref.png render.png out_compare.png
 ```
 
 ## 4. 核心工程规范与禁忌事项
