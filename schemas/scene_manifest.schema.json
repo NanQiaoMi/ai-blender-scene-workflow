@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-blender-scene-workflow.local/schemas/scene_manifest.schema.json",
+  "title": "AI Blender Scene Manifest",
+  "description": "Single source of truth for environment analysis, camera match, asset breakdown, materials, and scene assembly.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "scene_id",
+    "title",
+    "style",
+    "camera",
+    "lighting",
+    "assets"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "scene_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,48}$",
+      "description": "Lowercase snake_case directory name under scenes/."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "master_concept": {
+      "type": "string",
+      "description": "Relative path from scene directory to the master concept image, e.g. refs/00_master_concept.png."
+    },
+    "style": {
+      "type": "object",
+      "required": ["art_direction", "palette", "texture_strategy"],
+      "properties": {
+        "art_direction": { "type": "string", "minLength": 1 },
+        "palette": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 2
+        },
+        "texture_strategy": {
+          "type": "string",
+          "enum": ["handpainted_ai_first", "hybrid_pbr_procedural", "procedural_minimal"]
+        },
+        "time_of_day": { "type": "string" },
+        "weather": { "type": "string" }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "required": ["resolution", "lens_mm", "location_m", "target_m"],
+      "properties": {
+        "resolution": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 256 },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "lens_mm": { "type": "number", "minimum": 12, "maximum": 200 },
+        "location_m": { "$ref": "#/$defs/vec3" },
+        "target_m": { "$ref": "#/$defs/vec3" },
+        "dof_fstop": { "type": "number", "minimum": 0.7, "maximum": 32 }
+      }
+    },
+    "lighting": {
+      "type": "object",
+      "required": ["world_mood", "key_light", "atmosphere"],
+      "properties": {
+        "world_mood": { "type": "string", "minLength": 1 },
+        "world_color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "world_strength": { "type": "number", "minimum": 0 },
+        "key_light": {
+          "type": "object",
+          "required": ["type", "color_hex", "energy", "rotation_deg"],
+          "properties": {
+            "type": { "type": "string", "enum": ["SUN", "AREA", "SPOT"] },
+            "color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "energy": { "type": "number", "minimum": 0 },
+            "rotation_deg": { "$ref": "#/$defs/vec3" },
+            "location_m": { "$ref": "#/$defs/vec3" },
+            "softness_deg_or_size": { "type": "number", "minimum": 0 }
+          }
+        },
+        "practical_lights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "type", "location_m", "color_hex", "energy"],
+            "properties": {
+              "name": { "type": "string" },
+              "type": { "type": "string", "enum": ["POINT", "AREA", "SPOT"] },
+              "location_m": { "$ref": "#/$defs/vec3" },
+              "color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+              "energy": { "type": "number", "minimum": 0 },
+              "radius_m": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
+        "atmosphere": {
+          "type": "object",
+          "required": ["volume_fog_density"],
+          "properties": {
+            "volume_fog_density": { "type": "number", "minimum": 0, "maximum": 1 },
+            "volume_fog_color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "dust_motes_enabled": { "type": "boolean" },
+            "gobo_tree_shadow": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "textures": {
+      "type": "array",
+      "description": "Shared hand-painted texture families generated for this scene.",
+      "items": {
+        "type": "object",
+        "required": ["id", "mapping", "description"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "mapping": { "type": "string", "enum": ["box_seamless", "ortho_project", "procedural"] },
+          "tile_size_m": { "type": "number", "minimum": 0.05 },
+          "description": { "type": "string" },
+          "albedo_path": { "type": "string" }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "tier",
+          "collection",
+          "source",
+          "dimensions_m",
+          "transform"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,48}$"
+          },
+          "name": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" },
+          "tier": {
+            "type": "string",
+            "enum": ["hero", "mid", "small", "foliage"]
+          },
+          "collection": {
+            "type": "string",
+            "enum": [
+              "01_Architecture",
+              "02_Hero",
+              "03_Props",
+              "04_Foliage"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": ["bpy_script", "polyhaven", "ai_3d_mesh"]
+          },
+          "polyhaven_query": {
+            "type": "string",
+            "description": "Search keyword or asset id when source is polyhaven."
+          },
+          "views_required": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["isolated_color", "clay_ortho", "detail_closeup", "none"]
+            }
+          },
+          "dimensions_m": {
+            "type": "object",
+            "required": ["width_x", "depth_y", "height_z"],
+            "properties": {
+              "width_x": { "type": "number", "exclusiveMinimum": 0 },
+              "depth_y": { "type": "number", "exclusiveMinimum": 0 },
+              "height_z": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          },
+          "transform": {
+            "type": "object",
+            "required": ["location_m", "rotation_deg", "scale"],
+            "properties": {
+              "location_m": { "$ref": "#/$defs/vec3" },
+              "rotation_deg": { "$ref": "#/$defs/vec3" },
+              "scale": { "$ref": "#/$defs/vec3" }
+            }
+          },
+          "materials": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "status": {
+            "type": "string",
+            "enum": ["planned", "blockout", "refs_ready", "clay_verified", "textured", "assembled"]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    }
+  }
+}
