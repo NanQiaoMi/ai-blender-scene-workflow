@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import time
+import urllib.parse
 import urllib.request
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -18,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import DefaultHttpxClient, OpenAI
 
 _PLACEHOLDER_PREFIXES = ("sk-replace-", "your-", "replace-")
 
@@ -33,7 +34,7 @@ class ImageGenConfig:
     default_quality: str = "medium"
     default_size: str = "1024x1024"
     max_retries: int = 3
-    timeout_s: float = 120.0
+    timeout_s: float = 240.0
 
 
 @dataclass(frozen=True)
@@ -49,8 +50,9 @@ class ImageGenResult:
 
 
 def load_config() -> ImageGenConfig:
-    """Load configuration from `.env` and environment variables."""
-    load_dotenv(override=False)
+    """Load configuration from project `.env` (takes precedence over global env vars)."""
+    if os.getenv("IMAGE_GEN_IGNORE_DOTENV") != "1":
+        load_dotenv(override=True)
     return ImageGenConfig(
         api_key=os.getenv("OPENAI_API_KEY", "").strip(),
         base_url=os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").strip(),
@@ -210,15 +212,23 @@ def _run_with_retries(
     raise last_exc
 
 
+def _is_loopback_url(url: str) -> bool:
+    host = (urllib.parse.urlparse(url).hostname or "").lower()
+    return host in {"127.0.0.1", "localhost", "::1"}
+
+
 def _resolve_client(client: Any | None, config: ImageGenConfig) -> Any:
     if client is not None:
         return client
     validate_api_key(config.api_key)
-    return OpenAI(
-        api_key=config.api_key,
-        base_url=config.base_url,
-        timeout=config.timeout_s,
-    )
+    kwargs: dict[str, Any] = {
+        "api_key": config.api_key,
+        "base_url": config.base_url,
+        "timeout": config.timeout_s,
+    }
+    if _is_loopback_url(config.base_url):
+        kwargs["http_client"] = DefaultHttpxClient(trust_env=False, timeout=config.timeout_s)
+    return OpenAI(**kwargs)
 
 
 def generate_image(

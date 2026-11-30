@@ -27,6 +27,24 @@ def _load_module_from_file(name: str, file_path: Path) -> Any:
     return mod
 
 
+def _reset_scene_in_place() -> None:
+    """Clear scene objects/datablocks without unloading active addons (safe for Blender-MCP)."""
+    import bpy
+
+    for obj in list(bpy.data.objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
+    for col in list(bpy.data.collections):
+        bpy.data.collections.remove(col)
+    for mesh in list(bpy.data.meshes):
+        bpy.data.meshes.remove(mesh)
+    for mat in list(bpy.data.materials):
+        bpy.data.materials.remove(mat)
+    for light in list(bpy.data.lights):
+        bpy.data.lights.remove(light)
+    for cam in list(bpy.data.cameras):
+        bpy.data.cameras.remove(cam)
+
+
 def build_all_assets(*, render_clay: bool = False) -> list[Path]:
     """Execute every `bpy_script` asset build script and export standalone `asset.blend` files."""
     import bpy
@@ -42,10 +60,10 @@ def build_all_assets(*, render_clay: bool = False) -> list[Path]:
         script_path = SCENE_DIR / "assets" / aid / "build.py"
         mod = _load_module_from_file(f"demo_asset_{aid}", script_path)
 
-        bpy.ops.wm.read_factory_settings(use_empty=True)
+        _reset_scene_in_place()
         mod.build_asset()
         out_blend = script_path.parent / "asset.blend"
-        bpy.ops.wm.save_as_mainfile(filepath=str(out_blend))
+        bpy.ops.wm.save_as_mainfile(filepath=str(out_blend), copy=True)
         exported.append(out_blend)
 
         if render_clay and asset.get("views_required") != ["none"]:
@@ -182,6 +200,9 @@ def run_full_assembly(*, render_final: bool = True, samples: int = 64) -> dict[s
     from blender_lib import lighting_env, scene_assembler
 
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    master_blend = SCENE_DIR / "scene_master.blend"
+    _reset_scene_in_place()
+    bpy.ops.wm.save_as_mainfile(filepath=str(master_blend))
     report = scene_assembler.assemble_scene(MANIFEST_PATH, clear_existing=True, link=False)
     mat_map = apply_demo_materials()
     lights = lighting_env.setup_four_layer_lighting(manifest)
