@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "demo_cozy_corner",
+  "title": "暮色暖光街角小茶亭",
+  "master_concept": "refs/00_master_concept.png",
+  "style": {
+    "art_direction": "Ghibli-inspired cozy hand-painted semi-realistic 3D animated film aesthetic",
+    "palette": ["#283B66", "#FFB870", "#E6D5BE", "#7A5236", "#4F704B"],
+    "texture_strategy": "handpainted_ai_first",
+    "time_of_day": "twilight",
+    "weather": "calm clear evening"
+  },
+  "camera": {
+    "resolution": [1280, 720],
+    "lens_mm": 40.0,
+    "location_m": [4.2, -5.0, 2.05],
+    "target_m": [0.0, 0.1, 1.25],
+    "dof_fstop": 4.5
+  },
+  "lighting": {
+    "world_mood": "cool twilight indigo ambient sky",
+    "world_color_hex": "#283B66",
+    "world_strength": 0.55,
+    "key_light": {
+      "type": "SUN",
+      "color_hex": "#FFB978",
+      "energy": 2.4,
+      "rotation_deg": [54.0, 0.0, 38.0],
+      "softness_deg_or_size": 3.5
+    },
+    "practical_lights": [
+      {
+        "name": "LanternGlow",
+        "type": "POINT",
+        "location_m": [-0.85, -1.05, 2.15],
+        "color_hex": "#FF9B3D",
+        "energy": 75.0,
+        "radius_m": 0.12
+      },
+      {
+        "name": "WindowWarmGlow",
+        "type": "AREA",
+        "location_m": [0.0, -0.45, 1.35],
+        "color_hex": "#FFB45C",
+        "energy": 90.0,
+        "radius_m": 0.35
+      }
+    ],
+    "atmosphere": {
+      "volume_fog_density": 0.012,
+      "volume_fog_color_hex": "#6780B5",
+      "dust_motes_enabled": true,
+      "gobo_tree_shadow": true
+    }
+  },
+  "textures": [
+    {
+      "id": "aged_cedar_wood",
+      "mapping": "box_seamless",
+      "tile_size_m": 1.2,
+      "description": "Warm hand-painted weathered cedar wood planks with soft brush grain",
+      "albedo_path": "refs/textures/aged_cedar_wood_albedo.png"
+    },
+    {
+      "id": "cream_plaster_wall",
+      "mapping": "box_seamless",
+      "tile_size_m": 1.5,
+      "description": "Warm off-white hand-painted stucco plaster wall with subtle weathered brushstrokes",
+      "albedo_path": "refs/textures/cream_plaster_wall_albedo.png"
+    },
+    {
+      "id": "mossy_cobblestone",
+      "mapping": "box_seamless",
+      "tile_size_m": 1.6,
+      "description": "Stylized hand-painted street corner cobblestone tiles with soft moss crevices",
+      "albedo_path": "refs/textures/mossy_cobblestone_albedo.png"
+    },
+    {
+      "id": "tea_kiosk_signboard",
+      "mapping": "ortho_project",
+      "description": "Front orthographic hand-painted wooden tea shop signboard with warm teacup emblem and golden-brown trim",
+      "albedo_path": "refs/textures/tea_kiosk_signboard_albedo.png"
+    }
+  ],
+  "assets": [
+    {
+      "id": "cobble_base",
+      "name": "青苔石板街角底座",
+      "description": "Beveled diorama cobblestone street-corner platform with raised stone curb",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "views_required": ["none"],
+      "dimensions_m": {
+        "width_x": 5.2,
+        "depth_y": 4.4,
+        "height_z": 0.18
+      },
+      "transform": {
+        "location_m": [0.0, 0.0, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "materials": ["mossy_cobblestone"],
+      "status": "planned"
+    },
+    {
+      "id": "tea_kiosk_main",
+      "name": "木质茶亭主体",
+      "description": "Cozy timber-frame street-corner tea kiosk with pitched tiled roof, overhanging eaves, serving counter window, and hanging wooden signboard",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "views_required": ["isolated_color", "clay_ortho", "detail_closeup"],
+      "dimensions_m": {
+        "width_x": 2.4,
+        "depth_y": 1.8,
+        "height_z": 2.85
+      },
+      "transform": {
+        "location_m": [0.0, 0.45, 0.18],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "materials": ["aged_cedar_wood", "cream_plaster_wall", "tea_kiosk_signboard"],
+      "status": "planned"
+    },
+    {
+      "id": "wooden_bench",
+      "name": "曲木休憩长椅",
+      "description": "Stylized weathered cedar reading bench with curved slatted backrest and sturdy beveled legs",
+      "tier": "mid",
+      "collection": "02_Hero",
+      "source": "bpy_script",
+      "views_required": ["isolated_color", "clay_ortho"],
+      "dimensions_m": {
+        "width_x": 1.35,
+        "depth_y": 0.52,
+        "height_z": 0.82
+      },
+      "transform": {
+        "location_m": [-1.55, -0.75, 0.18],
+        "rotation_deg": [0.0, 0.0, 22.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "materials": ["aged_cedar_wood"],
+      "status": "planned"
+    },
+    {
+      "id": "hanging_lantern_post",
+      "name": "暖光纸灯笼立柱",
+      "description": "Timber and curved wrought-iron corner lamp post holding a glowing warm amber paper lantern",
+      "tier": "mid",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "views_required": ["isolated_color", "clay_ortho"],
+      "dimensions_m": {
+        "width_x": 0.55,
+        "depth_y": 0.55,
+        "height_z": 2.35
+      },
+      "transform": {
+        "location_m": [-0.85, -1.05, 0.18],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "materials": ["aged_cedar_wood"],
+      "status": "planned"
+    },
+    {
+      "id": "wooden_planter_shrub",
+      "name": "木花箱与灌木绿植",
+      "description": "Hand-painted wooden planter box filled with stylized rounded green shrub foliage and small warm blossoms",
+      "tier": "small",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "views_required": ["clay_ortho"],
+      "dimensions_m": {
+        "width_x": 0.72,
+        "depth_y": 0.45,
+        "height_z": 0.85
+      },
+      "transform": {
+        "location_m": [1.55, -0.45, 0.18],
+        "rotation_deg": [0.0, 0.0, -18.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "materials": ["aged_cedar_wood"],
+      "status": "planned"
+    }
+  ]
+}

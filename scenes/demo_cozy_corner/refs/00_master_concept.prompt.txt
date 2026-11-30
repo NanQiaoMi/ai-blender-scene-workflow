@@ -1,0 +1,20 @@
+Create a highly detailed stylized 3D diorama / storybook environment concept art of a cozy twilight street-corner wooden tea kiosk and small reading bench.
+
+Style & Brushwork:
+- Ghibli-inspired cozy hand-painted semi-realistic 3D animated film aesthetic, rich tactile brushwork, warm matte weathered cedar wood, cream plaster walls, mossy cobblestone tiles, cohesive twilight color harmony.
+
+Composition & Camera (3D-Modeling Friendly):
+- Three-quarter eye-level establishing view, natural 40mm focal length lens perspective, clear horizontal cobblestone ground plane, readable spatial depth with foreground lantern/bench, midground tea kiosk, and soft twilight atmosphere behind.
+- No extreme fisheye distortion, no heavy motion blur, no text watermarks or UI borders.
+- Every major architectural piece and prop must have physically plausible 3D proportions and clear silhouettes so it can be modeled independently in Blender.
+
+Lighting & Atmosphere:
+- Late golden hour transitioning into cool indigo blue twilight, calm clear evening.
+- Clear warm directional key light casting soft readable shadows across the cobblestones, strong warm-vs-cool contrast between cool twilight ambient sky and localized glowing warm amber paper lantern and cozy interior counter window light, gentle atmospheric depth haze and subtle floating dust motes.
+
+Key Elements to Include Clearly:
+- A beveled mossy cobblestone street-corner diorama base with a low raised curb.
+- A charming timber-frame tea kiosk with pitched tiled roof, overhanging eaves, warm glowing serving counter window, and a hand-painted wooden teacup signboard mounted above the counter.
+- A stylized weathered wooden reading bench with curved slatted backrest placed angled to the left foreground.
+- A timber and curved iron lamp post standing near the front-left corner, holding a glowing warm amber paper lantern.
+- A hand-painted wooden planter box with a rounded leafy green shrub and tiny blossoms placed to the right side of the tea kiosk.
