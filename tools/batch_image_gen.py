@@ -84,6 +84,7 @@ def load_batch_jobs(
     eff_default_model = defaults.get("model", default_model)
 
     jobs: list[BatchJob] = []
+    seen_outputs: set[Path] = set()
     for idx, entry in enumerate(items):
         if not isinstance(entry, dict):
             raise ValueError(f"Job at index {idx} must be a JSON object.")
@@ -92,6 +93,13 @@ def load_batch_jobs(
         if not out_raw or not str(out_raw).strip():
             raise ValueError(f"Job at index {idx} is missing required `out` path.")
         output_path = _resolve_path(str(out_raw), base_dir)
+        resolved_out = output_path.resolve()
+        if resolved_out in seen_outputs:
+            raise ValueError(
+                f"Job at index {idx} duplicates output path `{output_path}`; "
+                "each batch job must target a unique output file."
+            )
+        seen_outputs.add(resolved_out)
 
         prompt = str(entry.get("prompt", "")).strip()
         if not prompt and entry.get("prompt_file"):
@@ -123,9 +131,9 @@ def load_batch_jobs(
                 prompt=prompt,
                 output_path=output_path,
                 ref_images=ref_images,
-                size=entry.get("size", eff_default_size),
-                quality=str(entry.get("quality", eff_default_quality)),
-                model=entry.get("model", eff_default_model),
+                size=entry.get("size") or eff_default_size,
+                quality=str(entry.get("quality") or eff_default_quality),
+                model=entry.get("model") or eff_default_model,
                 force=bool(entry.get("force", False)),
             )
         )
@@ -202,6 +210,16 @@ def run_batch_jobs(
     total = len(jobs)
     if total == 0:
         return BatchRunSummary(total=0, generated=0, cached=0, failed=0, outcomes=())
+
+    seen_outputs: set[Path] = set()
+    for job in jobs:
+        resolved = job.output_path.resolve()
+        if resolved in seen_outputs:
+            raise ValueError(
+                f"Duplicate output path `{job.output_path}` in batch jobs; "
+                "concurrent writes to the same file are not allowed."
+            )
+        seen_outputs.add(resolved)
 
     outcomes_by_index: list[BatchJobOutcome | None] = [None] * total
     completed_count = 0
@@ -285,14 +303,18 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(f"[{done}/{total}] [{tag}] {outcome.job_id} -> {outcome.output_path}")
 
-    summary = run_batch_jobs(
-        jobs,
-        workers=args.workers,
-        force=args.force,
-        model=args.model,
-        quality=args.quality,
-        progress_cb=_print_progress,
-    )
+    try:
+        summary = run_batch_jobs(
+            jobs,
+            workers=args.workers,
+            force=args.force,
+            model=args.model,
+            quality=args.quality,
+            progress_cb=_print_progress,
+        )
+    except ValueError as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        return 1
     print(
         f"[SUMMARY] total={summary.total}, generated={summary.generated}, "
         f"cached={summary.cached}, failed={summary.failed}"

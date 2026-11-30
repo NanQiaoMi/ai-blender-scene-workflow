@@ -47,6 +47,7 @@ def build_asset() -> object:
         vert.co.y *= dy
         vert.co.z = (vert.co.z + 0.5) * hz
 
+    bm.normal_update()
     uv_layer = bm.loops.layers.uv.verify()
     for face in bm.faces:
         normal = face.normal

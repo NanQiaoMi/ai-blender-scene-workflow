@@ -187,6 +187,8 @@ def _apply_camera_config(cam_obj: Any, cam_cfg: dict[str, Any]) -> None:
         cam_obj.data.dof.focus_distance = float(
             cam_cfg.get("dof_focus_distance_m", math.dist(loc, tgt))
         )
+    elif hasattr(cam_obj.data, "dof"):
+        cam_obj.data.dof.use_dof = False
 
 
 def setup_scene_camera(manifest: dict[str, Any], collection_name: str = "05_Lights_Cam") -> Any:
@@ -389,6 +391,7 @@ def assemble_scene(
     *,
     clear_existing: bool = True,
     link: bool = False,
+    material_library: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Import standalone `asset.blend` files, v2 Collection Instances, and Override Instances."""
     import bpy
@@ -502,13 +505,15 @@ def assemble_scene(
         overrides = oinst.get("overrides", {})
         slot_overrides = overrides.get("material_slots", {})
         if slot_overrides:
-            mat_map = {
-                slot: bpy.data.materials[mat_name]
-                for slot, mat_name in slot_overrides.items()
-                if mat_name in bpy.data.materials
-            }
-            if mat_map:
-                bind_material_library(mat_map, objects=imported_objs)
+            mat_map: dict[str, Any] = {}
+            for slot, mat_name in slot_overrides.items():
+                if material_library and mat_name in material_library:
+                    mat_map[slot] = material_library[mat_name]
+                elif mat_name in bpy.data.materials:
+                    mat_map[slot] = bpy.data.materials[mat_name]
+                else:
+                    mat_map[slot] = bpy.data.materials.new(name=mat_name)
+            bind_material_library(mat_map, objects=imported_objs)
 
         pivot_rots = overrides.get("pivot_rotations_deg", {})
         if pivot_rots:

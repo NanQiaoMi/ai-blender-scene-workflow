@@ -38,7 +38,13 @@ def setup_nishita_sky(sky_cfg: dict[str, Any], scene: Any | None = None) -> Any:
 
     sky_tex = nt.nodes.new("ShaderNodeTexSky")
     if hasattr(sky_tex, "sky_type"):
-        sky_tex.sky_type = "NISHITA"
+        # Blender 4.x uses "NISHITA"; Blender 5.x uses "MULTIPLE_SCATTERING" / "SINGLE_SCATTERING".
+        for sky_enum in ("NISHITA", "MULTIPLE_SCATTERING", "SINGLE_SCATTERING"):
+            try:
+                sky_tex.sky_type = sky_enum
+                break
+            except TypeError:
+                continue
     if hasattr(sky_tex, "sun_disc"):
         sky_tex.sun_disc = bool(sky_cfg.get("sun_disc", True))
     if hasattr(sky_tex, "sun_elevation"):
@@ -360,11 +366,11 @@ def enable_cycles_gpu(
                 if hasattr(prefs, "get_devices"):
                     prefs.get_devices()
                 gpu_devices = [
-                    d for d in getattr(prefs, "devices", []) if getattr(d, "type", "CPU") != "CPU"
+                    d for d in getattr(prefs, "devices", []) if getattr(d, "type", "CPU") == backend
                 ]
                 if gpu_devices:
                     for dev in getattr(prefs, "devices", []):
-                        dev.use = getattr(dev, "type", "CPU") != "CPU"
+                        dev.use = getattr(dev, "type", "CPU") == backend
                     if hasattr(target_scene, "cycles"):
                         target_scene.cycles.device = "GPU"
                     return {
@@ -374,6 +380,9 @@ def enable_cycles_gpu(
                     }
             except (TypeError, ValueError, RuntimeError):
                 continue
+
+        with contextlib.suppress(TypeError, ValueError, AttributeError):
+            prefs.compute_device_type = "NONE"
 
     if hasattr(target_scene, "cycles"):
         with contextlib.suppress(TypeError, AttributeError):
@@ -428,11 +437,11 @@ def configure_cycles_and_compositor(
             target_scene.cycles.sample_clamp_indirect = float(sample_clamp_indirect)
 
     mist_enabled = False
+    view_layers = getattr(target_scene, "view_layers", None)
+    if view_layers and len(view_layers) > 0 and hasattr(view_layers[0], "use_pass_mist"):
+        view_layers[0].use_pass_mist = bool(enable_mist_pass)
+        mist_enabled = bool(enable_mist_pass)
     if enable_mist_pass:
-        view_layers = getattr(target_scene, "view_layers", None)
-        if view_layers and len(view_layers) > 0 and hasattr(view_layers[0], "use_pass_mist"):
-            view_layers[0].use_pass_mist = True
-            mist_enabled = True
         world = getattr(target_scene, "world", None)
         mist_settings = getattr(world, "mist_settings", None)
         if mist_settings is not None:

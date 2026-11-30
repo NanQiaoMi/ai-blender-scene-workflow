@@ -118,7 +118,8 @@ def derive_normal_map(
     ) * 0.25
 
     nx = -gx * strength
-    ny = (gy if invert_y else -gy) * strength
+    # Image row index increases downward (-V), so dH/dV = -gy and OpenGL +Y (up) normal is +gy.
+    ny = (-gy if invert_y else gy) * strength
     nz = np.ones_like(nx, dtype=np.float32)
 
     norm_len = np.sqrt(nx * nx + ny * ny + nz * nz)

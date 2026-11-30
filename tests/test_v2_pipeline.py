@@ -279,6 +279,7 @@ def test_v2_manifest_validation_scaffold_and_summary(tmp_path: Path) -> None:
     )
     ast.parse(build_src)
     assert "import bmesh" in build_src
+    assert "bm.normal_update()" in build_src
     assert "bm.loops.layers.uv.verify()" in build_src
     assert 'PRIMARY_SLOT = "SLOT_WOOD_DESK"' in build_src
     assert "bpy.ops.mesh." not in build_src
@@ -365,11 +366,30 @@ def test_batch_image_gen_concurrency_cache_and_partial_failure(tmp_path: Path) -
     assert summary2.generated == 0
     assert call_log == []
 
-    # Edge cases: empty list & invalid workers & bad CLI file
+    # Edge cases: empty list, invalid workers, duplicate output paths, null quality, & bad CLI args
     assert run_batch_jobs([], workers=2).total == 0
     with pytest.raises(ValueError):
         run_batch_jobs(jobs[:1], workers=0)
+    with pytest.raises(ValueError, match="Duplicate output path"):
+        run_batch_jobs([jobs[0], jobs[0]], workers=2)
     assert batch_main(["run", str(tmp_path / "does_not_exist.json")]) == 1
+    assert batch_main(["run", str(jobs_path), "--workers", "0"]) == 1
+
+    null_q_path = _write_json(
+        tmp_path / "null_quality.json",
+        [{"id": "q_null", "prompt": "Test null quality", "out": "out/q.png", "quality": None}],
+    )
+    assert load_batch_jobs(null_q_path)[0].quality == "high"
+
+    dup_out_path = _write_json(
+        tmp_path / "dup_out.json",
+        [
+            {"id": "a", "prompt": "First", "out": "out/same.png"},
+            {"id": "b", "prompt": "Second", "out": "out/same.png"},
+        ],
+    )
+    with pytest.raises(ValueError, match="duplicates output path"):
+        load_batch_jobs(dup_out_path)
 
 
 def test_texture_maps_normal_and_alpha_cutout(tmp_path: Path) -> None:
@@ -381,13 +401,24 @@ def test_texture_maps_normal_and_alpha_cutout(tmp_path: Path) -> None:
     assert np.allclose(flat_n[..., 1], 128, atol=1)
     assert np.allclose(flat_n[..., 2], 255, atol=1)
 
-    # Vertical gradient -> Y slope flips when invert_y=True
+    # Vertical gradient (dark at top -> bright at bottom = top slope of a bump):
+    # OpenGL (+Y up) normal points UP (G > 128); DirectX (invert_y=True) points DOWN (G < 128).
     y = np.linspace(20, 235, 32, dtype=np.uint8)[:, None]
     grad = Image.fromarray(np.repeat(np.repeat(y, 32, axis=1)[..., None], 3, axis=-1), mode="RGB")
     n_gl = np.asarray(derive_normal_map(grad, strength=2.0, blur_radius=0.0, invert_y=False))
     n_dx = np.asarray(derive_normal_map(grad, strength=2.0, blur_radius=0.0, invert_y=True))
-    assert int(n_gl[16, 16, 1]) < 128
-    assert int(n_dx[16, 16, 1]) > 128
+    assert int(n_gl[16, 16, 1]) > 128
+    assert int(n_dx[16, 16, 1]) < 128
+
+    # Raised bright disk bump: verify all 4 cardinal OpenGL normal directions
+    yy, xx = np.mgrid[0:32, 0:32]
+    bump_mask = (((xx - 16) ** 2 + (yy - 16) ** 2) <= 36).astype(np.uint8) * 220 + 20
+    bump_img = Image.fromarray(np.repeat(bump_mask[..., None], 3, axis=-1), mode="RGB")
+    n_bump = np.asarray(derive_normal_map(bump_img, strength=2.0, blur_radius=1.0, invert_y=False))
+    assert int(n_bump[16, 10, 0]) < 128  # left slope points -X
+    assert int(n_bump[16, 22, 0]) > 128  # right slope points +X
+    assert int(n_bump[10, 16, 1]) > 128  # top slope points +Y (OpenGL up)
+    assert int(n_bump[22, 16, 1]) < 128  # bottom slope points -Y (OpenGL down)
 
     # White-background leaf cutout
     leaf_arr = np.full((32, 32, 3), 255, dtype=np.uint8)
@@ -479,6 +510,24 @@ def test_scene_assembler_slot_binding_and_v2_instance_planning(tmp_path: Path) -
         == "Wood_Dark_Hero"
     )
 
+    # Verify _apply_camera_config enables DOF when present and resets it when omitted
+    cam_obj = SimpleNamespace(
+        location=(0.0, 0.0, 0.0),
+        rotation_euler=(0.0, 0.0, 0.0),
+        data=SimpleNamespace(
+            type="ORTHO",
+            lens=50.0,
+            dof=SimpleNamespace(use_dof=True, aperture_fstop=2.8, focus_distance=5.0),
+        ),
+    )
+    scene_assembler._apply_camera_config(
+        cam_obj,
+        {"lens_mm": 35.0, "location_m": [0.0, -5.0, 1.5], "target_m": [0.0, 0.0, 1.5]},
+    )
+    assert cam_obj.data.type == "PERSP"
+    assert cam_obj.data.lens == 35.0
+    assert cam_obj.data.dof.use_dof is False
+
     # Verify new shader builders and camera/lighting exports exist
     assert hasattr(stylized_shader, "build_uv_handpainted_material")
     assert hasattr(stylized_shader, "build_thin_glass_material")
@@ -519,10 +568,23 @@ def test_lighting_env_enable_cycles_gpu_and_cpu_fallback() -> None:
     assert gpu_dev.use is True
     assert cpu_dev.use is False
 
-    # CPU fallback when no GPU devices exist
+    # Exact backend matching: if OPTIX is supported as enum but only a CUDA device exists,
+    # skip OPTIX and pick CUDA.
+    cuda_dev = SimpleNamespace(type="CUDA", name="RTX 3080", use=False)
+    scene_cuda = SimpleNamespace(cycles=SimpleNamespace(device="CPU"))
+    prefs_cuda = _FakeCyclesPrefs({"OPTIX", "CUDA", "NONE"}, [cuda_dev, cpu_dev])
+    res_cuda = lighting_env.enable_cycles_gpu(scene_cuda, cycles_prefs=prefs_cuda)
+    assert res_cuda["device"] == "GPU"
+    assert res_cuda["backend"] == "CUDA"
+    assert cuda_dev.use is True
+
+    # CPU fallback when no GPU devices exist resets compute_device_type to NONE
     scene_cpu = SimpleNamespace(cycles=SimpleNamespace(device="GPU"))
-    prefs_cpu = _FakeCyclesPrefs({"CUDA"}, [SimpleNamespace(type="CPU", name="CPU", use=True)])
+    prefs_cpu = _FakeCyclesPrefs(
+        {"CUDA", "NONE"}, [SimpleNamespace(type="CPU", name="CPU", use=True)]
+    )
     res_cpu = lighting_env.enable_cycles_gpu(scene_cpu, cycles_prefs=prefs_cpu)
     assert res_cpu["device"] == "CPU"
     assert res_cpu["backend"] is None
     assert scene_cpu.cycles.device == "CPU"
+    assert prefs_cpu.compute_device_type == "NONE"
