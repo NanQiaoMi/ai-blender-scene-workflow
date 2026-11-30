@@ -19,6 +19,8 @@ class DerivedTexturePaths:
     bump_path: Path
     roughness_path: Path
     seamless_albedo_path: Path | None = None
+    normal_path: Path | None = None
+    alpha_path: Path | None = None
 
 
 def _to_luminance(image: Image.Image) -> np.ndarray:
@@ -77,6 +79,91 @@ def derive_roughness_map(
     return Image.fromarray(gray, mode="L")
 
 
+def derive_normal_map(
+    albedo: Image.Image,
+    *,
+    strength: float = 2.0,
+    blur_radius: float = 0.5,
+    invert_y: bool = False,
+) -> Image.Image:
+    """Derive a tangent-space OpenGL Normal Map (RGB) via 3x3 Sobel gradients."""
+    if strength < 0.0:
+        raise ValueError("`strength` must be >= 0.0")
+    if blur_radius < 0.0:
+        raise ValueError("`blur_radius` must be >= 0.0")
+
+    base_img = albedo.convert("RGB")
+    if blur_radius > 0.0:
+        base_img = base_img.filter(ImageFilter.GaussianBlur(radius=blur_radius))
+
+    lum = _to_luminance(base_img) / 255.0
+    padded = np.pad(lum, pad_width=1, mode="wrap")
+
+    # 3x3 Sobel horizontal (gx) and vertical (gy) derivatives
+    gx = (
+        -padded[:-2, :-2]
+        + padded[:-2, 2:]
+        - 2.0 * padded[1:-1, :-2]
+        + 2.0 * padded[1:-1, 2:]
+        - padded[2:, :-2]
+        + padded[2:, 2:]
+    ) * 0.25
+    gy = (
+        -padded[:-2, :-2]
+        - 2.0 * padded[:-2, 1:-1]
+        - padded[:-2, 2:]
+        + padded[2:, :-2]
+        + 2.0 * padded[2:, 1:-1]
+        + padded[2:, 2:]
+    ) * 0.25
+
+    nx = -gx * strength
+    # Image row index increases downward (-V), so dH/dV = -gy and OpenGL +Y (up) normal is +gy.
+    ny = (-gy if invert_y else gy) * strength
+    nz = np.ones_like(nx, dtype=np.float32)
+
+    norm_len = np.sqrt(nx * nx + ny * ny + nz * nz)
+    nx /= norm_len
+    ny /= norm_len
+    nz /= norm_len
+
+    rgb = np.stack([nx * 0.5 + 0.5, ny * 0.5 + 0.5, nz * 0.5 + 0.5], axis=-1)
+    out = np.clip(np.round(rgb * 255.0), 0.0, 255.0).astype(np.uint8)
+    return Image.fromarray(out, mode="RGB")
+
+
+def extract_alpha_cutout(
+    image: Image.Image,
+    *,
+    bg_threshold: float = 240.0,
+    feather: float = 12.0,
+    erode_px: int = 0,
+) -> Image.Image:
+    """Extract a clean grayscale alpha cutout mask (`L`) from a white-background image."""
+    if not (0.0 <= bg_threshold <= 255.0):
+        raise ValueError("`bg_threshold` must be in [0.0, 255.0]")
+    if feather < 0.0:
+        raise ValueError("`feather` must be >= 0.0")
+    if erode_px < 0:
+        raise ValueError("`erode_px` must be >= 0")
+
+    rgb = np.asarray(image.convert("RGB"), dtype=np.float32)
+    min_channel = np.min(rgb, axis=-1)
+
+    if feather <= 1e-5:
+        alpha = np.where(min_channel >= bg_threshold, 0.0, 255.0)
+    else:
+        low = bg_threshold - feather
+        alpha = np.clip((bg_threshold - min_channel) / feather, 0.0, 1.0) * 255.0
+        alpha = np.where(min_channel <= low, 255.0, alpha)
+        alpha = np.where(min_channel >= bg_threshold, 0.0, alpha)
+
+    mask_img = Image.fromarray(np.clip(np.round(alpha), 0.0, 255.0).astype(np.uint8), mode="L")
+    if erode_px > 0:
+        mask_img = mask_img.filter(ImageFilter.MinFilter(size=2 * erode_px + 1))
+    return mask_img
+
+
 def _seam_blend_axis(arr: np.ndarray, axis: int, border_px: int) -> np.ndarray:
     """Shift half-period along `axis` and blend across the center seam with a cosine ramp."""
     length = arr.shape[axis]
@@ -133,8 +220,14 @@ def derive_texture_set(
     min_roughness: float = 0.45,
     max_roughness: float = 0.88,
     make_seamless: bool = False,
+    derive_normal: bool = False,
+    normal_strength: float = 2.0,
+    derive_alpha_cutout: bool = False,
+    alpha_bg_threshold: float = 240.0,
+    alpha_feather: float = 12.0,
+    alpha_erode_px: int = 0,
 ) -> DerivedTexturePaths:
-    """Derive Bump, Roughness, and optional seamless Albedo files from an input texture."""
+    """Derive Bump, Roughness, and optional seamless/Normal/Alpha files from an input texture."""
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = _base_stem(albedo_path)
 
@@ -160,22 +253,49 @@ def derive_texture_set(
     bump_img.save(bump_path, format="PNG")
     rough_img.save(roughness_path, format="PNG")
 
+    normal_path: Path | None = None
+    if derive_normal:
+        normal_img = derive_normal_map(
+            working_img,
+            strength=normal_strength,
+            blur_radius=min(blur_radius, 0.5),
+        )
+        normal_path = out_dir / f"{stem}_normal.png"
+        normal_img.save(normal_path, format="PNG")
+
+    alpha_path: Path | None = None
+    if derive_alpha_cutout:
+        alpha_img = extract_alpha_cutout(
+            source_img,
+            bg_threshold=alpha_bg_threshold,
+            feather=alpha_feather,
+            erode_px=alpha_erode_px,
+        )
+        alpha_path = out_dir / f"{stem}_alpha.png"
+        alpha_img.save(alpha_path, format="PNG")
+
     return DerivedTexturePaths(
         albedo_path=albedo_path,
         bump_path=bump_path,
         roughness_path=roughness_path,
         seamless_albedo_path=seamless_path,
+        normal_path=normal_path,
+        alpha_path=alpha_path,
     )
 
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m tools.texture_maps",
-        description="Derive Bump, Roughness, and optional seamless-blended PNGs from Albedo maps.",
+        description=(
+            "Derive Bump, Roughness, Normal, Alpha cutout, and seamless PNGs from Albedo maps."
+        ),
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_derive = sub.add_parser("derive", help="Derive Bump and Roughness maps from an albedo PNG.")
+    p_derive = sub.add_parser(
+        "derive", help="Derive Bump/Roughness/Normal/Alpha maps from albedo PNG."
+    )
     p_derive.add_argument("albedo", type=Path, help="Input albedo image path.")
     p_derive.add_argument("--out-dir", type=Path, required=True, help="Output directory.")
     p_derive.add_argument("--bump-strength", type=float, default=1.0)
@@ -183,6 +303,18 @@ def _build_parser() -> argparse.ArgumentParser:
     p_derive.add_argument("--min-roughness", type=float, default=0.45)
     p_derive.add_argument("--max-roughness", type=float, default=0.88)
     p_derive.add_argument("--make-seamless", action="store_true")
+    p_derive.add_argument(
+        "--normal", action="store_true", help="Derive tangent-space Sobel normal map."
+    )
+    p_derive.add_argument("--normal-strength", type=float, default=2.0)
+    p_derive.add_argument(
+        "--alpha-cutout",
+        action="store_true",
+        help="Extract white-background grayscale alpha cutout mask.",
+    )
+    p_derive.add_argument("--alpha-threshold", type=float, default=240.0)
+    p_derive.add_argument("--alpha-feather", type=float, default=12.0)
+    p_derive.add_argument("--alpha-erode-px", type=int, default=0)
     return parser
 
 
@@ -199,6 +331,12 @@ def main(argv: list[str] | None = None) -> int:
             min_roughness=args.min_roughness,
             max_roughness=args.max_roughness,
             make_seamless=args.make_seamless,
+            derive_normal=args.normal,
+            normal_strength=args.normal_strength,
+            derive_alpha_cutout=args.alpha_cutout,
+            alpha_bg_threshold=args.alpha_threshold,
+            alpha_feather=args.alpha_feather,
+            alpha_erode_px=args.alpha_erode_px,
         )
     except Exception as exc:  # noqa: BLE001
         print(f"[ERROR] {exc}", file=sys.stderr)
@@ -208,6 +346,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[OK] Roughness: {paths.roughness_path}")
     if paths.seamless_albedo_path is not None:
         print(f"[OK] Seamless Albedo: {paths.seamless_albedo_path}")
+    if paths.normal_path is not None:
+        print(f"[OK] Normal: {paths.normal_path}")
+    if paths.alpha_path is not None:
+        print(f"[OK] Alpha Cutout: {paths.alpha_path}")
     return 0
 
 

@@ -24,6 +24,13 @@ htmlcov/
 *.blend@
 /tmp/
 
+# Reproducible Blender & image-gen build outputs
+scenes/**/assets/**/asset.blend
+scenes/**/scene_master.blend
+**/clay_renders/
+*.meta.json
+.image_gen_log.jsonl
+
 # OS & Editor
 .DS_Store
 Thumbs.db

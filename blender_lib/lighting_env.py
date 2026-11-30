@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import math
 import random
+from collections.abc import Sequence
 from typing import Any
 
 from blender_lib._compat import (
@@ -19,8 +20,69 @@ from blender_lib._compat import (
 )
 
 
+def setup_nishita_sky(sky_cfg: dict[str, Any], scene: Any | None = None) -> Any:
+    """Configure a physically based Nishita sky texture on the scene World."""
+    import bpy
+
+    target_scene = scene if scene is not None else bpy.context.scene
+    world = target_scene.world
+    if world is None:
+        world = bpy.data.worlds.new("SceneWorld")
+        target_scene.world = world
+
+    nt = ensure_node_tree(world)
+    for node in list(nt.nodes):
+        if getattr(node, "type", None) != "OUTPUT_WORLD":
+            nt.nodes.remove(node)
+    out_node = find_node_by_type(nt, "OUTPUT_WORLD") or nt.nodes.new("ShaderNodeOutputWorld")
+
+    sky_tex = nt.nodes.new("ShaderNodeTexSky")
+    if hasattr(sky_tex, "sky_type"):
+        # Blender 4.x uses "NISHITA"; Blender 5.x uses "MULTIPLE_SCATTERING" / "SINGLE_SCATTERING".
+        for sky_enum in ("NISHITA", "MULTIPLE_SCATTERING", "SINGLE_SCATTERING"):
+            try:
+                sky_tex.sky_type = sky_enum
+                break
+            except TypeError:
+                continue
+    if hasattr(sky_tex, "sun_disc"):
+        sky_tex.sun_disc = bool(sky_cfg.get("sun_disc", True))
+    if hasattr(sky_tex, "sun_elevation"):
+        sky_tex.sun_elevation = math.radians(float(sky_cfg.get("sun_elevation_deg", 22.0)))
+    if hasattr(sky_tex, "sun_rotation"):
+        sky_tex.sun_rotation = math.radians(float(sky_cfg.get("sun_rotation_deg", 35.0)))
+    if hasattr(sky_tex, "altitude"):
+        sky_tex.altitude = float(sky_cfg.get("altitude_m", 100.0))
+    if hasattr(sky_tex, "air_density"):
+        sky_tex.air_density = float(sky_cfg.get("air_density", 1.2))
+    if hasattr(sky_tex, "dust_density"):
+        sky_tex.dust_density = float(sky_cfg.get("dust_density", 1.5))
+    if hasattr(sky_tex, "ozone_density"):
+        sky_tex.ozone_density = float(sky_cfg.get("ozone_density", 1.0))
+
+    bg = nt.nodes.new("ShaderNodeBackground")
+    str_in = get_socket(bg.inputs, "Strength")
+    if str_in is not None:
+        str_in.default_value = float(sky_cfg.get("strength", 0.7))
+
+    sky_out = get_socket(sky_tex.outputs, "Color")
+    bg_col = get_socket(bg.inputs, "Color")
+    if sky_out is not None and bg_col is not None:
+        nt.links.new(sky_out, bg_col)
+
+    bg_out = get_socket(bg.outputs, "Background")
+    world_surf = get_socket(out_node.inputs, "Surface")
+    if bg_out is not None and world_surf is not None:
+        nt.links.new(bg_out, world_surf)
+
+    return world
+
+
 def setup_world_sky(lighting_cfg: dict[str, Any], scene: Any | None = None) -> Any:
-    """Configure Layer 1 World ambient sky color and strength."""
+    """Configure Layer 1 World ambient sky (solid color or physical Nishita sky)."""
+    if lighting_cfg.get("sky_type") == "nishita":
+        return setup_nishita_sky(lighting_cfg.get("nishita_sky", {}), scene=scene)
+
     import bpy
 
     target_scene = scene if scene is not None else bpy.context.scene
@@ -47,8 +109,10 @@ def setup_four_layer_lighting(
     manifest: dict[str, Any],
     collection_name: str = "05_Lights_Cam",
     scene: Any | None = None,
+    *,
+    enable_rim_light: bool | None = None,
 ) -> dict[str, Any]:
-    """Build 4-layer lighting: World sky -> Key -> Practical story lights -> Rim/Fill."""
+    """Build 4-layer lighting: World sky -> Key -> Practical story lights -> optional Rim/Fill."""
     import bpy
 
     lighting_cfg = manifest["lighting"]
@@ -88,24 +152,32 @@ def setup_four_layer_lighting(
         col.objects.link(pobj)
         practical_names.append(pobj.name)
 
-    # Layer 4: Subtle opposite rim/fill Area light to preserve silhouette separation
-    cam_target = tuple(float(v) for v in manifest["camera"]["target_m"])
-    rim_loc = (cam_target[0] - 4.5, cam_target[1] + 5.5, cam_target[2] + 3.2)
-    rim_data = bpy.data.lights.new("RimFillLight", type="AREA")
-    rim_data.energy = max(25.0, float(key_cfg["energy"]) * 18.0)
-    rim_data.color = hex_to_rgba(lighting_cfg.get("world_color_hex", "#5A78B8"))[:3]
-    if hasattr(rim_data, "size"):
-        rim_data.size = 3.5
-    rim_obj = bpy.data.objects.new("RimFillLight", rim_data)
-    rim_obj.location = rim_loc
-    rim_obj.rotation_euler = compute_look_at_rotation_euler(rim_loc, cam_target)
-    col.objects.link(rim_obj)
+    # Layer 4: Optional opposite rim/fill Area light to preserve silhouette separation
+    use_rim = (
+        bool(lighting_cfg.get("enable_rim_light", True))
+        if enable_rim_light is None
+        else bool(enable_rim_light)
+    )
+    rim_name: str | None = None
+    if use_rim:
+        cam_target = tuple(float(v) for v in manifest["camera"]["target_m"])
+        rim_loc = (cam_target[0] - 4.5, cam_target[1] + 5.5, cam_target[2] + 3.2)
+        rim_data = bpy.data.lights.new("RimFillLight", type="AREA")
+        rim_data.energy = max(25.0, float(key_cfg["energy"]) * 18.0)
+        rim_data.color = hex_to_rgba(lighting_cfg.get("world_color_hex", "#5A78B8"))[:3]
+        if hasattr(rim_data, "size"):
+            rim_data.size = 3.5
+        rim_obj = bpy.data.objects.new("RimFillLight", rim_data)
+        rim_obj.location = rim_loc
+        rim_obj.rotation_euler = compute_look_at_rotation_euler(rim_loc, cam_target)
+        col.objects.link(rim_obj)
+        rim_name = rim_obj.name
 
     return {
         "world": world.name,
         "key_light": key_obj.name,
         "practical_lights": practical_names,
-        "rim_light": rim_obj.name,
+        "rim_light": rim_name,
     }
 
 
@@ -166,13 +238,15 @@ def setup_atmosphere(
 
     if atmo.get("dust_motes_enabled"):
         rng = random.Random(42)
+        r_range = atmo.get("dust_mote_radius_range", (0.0018, 0.0045))
+        r_min, r_max = float(r_range[0]), float(r_range[1])
         dust_mesh = bpy.data.meshes.new("DustMotes_mesh")
         bm = bmesh.new()
-        for _ in range(80):
+        for _ in range(140):
             cx = rng.uniform(-bounds_m[0] * 0.35, bounds_m[0] * 0.35)
             cy = rng.uniform(-bounds_m[1] * 0.35, bounds_m[1] * 0.35)
             cz = rng.uniform(0.3, bounds_m[2] * 0.55)
-            ret = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rng.uniform(0.006, 0.014))
+            ret = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rng.uniform(r_min, r_max))
             for vert in ret["verts"]:
                 vert.co.x += cx
                 vert.co.y += cy
@@ -189,9 +263,9 @@ def setup_atmosphere(
         em_col = get_socket(bsdf.inputs, "Emission Color")
         em_str = get_socket(bsdf.inputs, "Emission Strength")
         if em_col is not None:
-            em_col.default_value = (1.0, 0.92, 0.76, 1.0)
+            em_col.default_value = (1.0, 0.93, 0.78, 1.0)
         if em_str is not None:
-            em_str.default_value = 1.6
+            em_str.default_value = 0.9
         dust_obj.data.materials.append(dust_mat)
         col.objects.link(dust_obj)
         created["dust_motes"] = dust_obj.name
@@ -267,19 +341,82 @@ def _configure_glare_node(glare_node: Any, *, threshold: float, strength: float)
         glare_node.mix = -0.6
 
 
+def enable_cycles_gpu(
+    scene: Any | None = None,
+    *,
+    preferred_backends: Sequence[str] = ("OPTIX", "CUDA", "HIP", "ONEAPI"),
+    cycles_prefs: Any | None = None,
+) -> dict[str, Any]:
+    """Auto-detect and enable the first available Cycles GPU backend, or fall back to CPU."""
+    target_scene = scene
+    prefs = cycles_prefs
+    if target_scene is None or prefs is None:
+        import bpy
+
+        if target_scene is None:
+            target_scene = bpy.context.scene
+        if prefs is None:
+            addon = bpy.context.preferences.addons.get("cycles")
+            prefs = getattr(addon, "preferences", None)
+
+    if prefs is not None:
+        for backend in preferred_backends:
+            try:
+                prefs.compute_device_type = backend
+                if hasattr(prefs, "get_devices"):
+                    prefs.get_devices()
+                gpu_devices = [
+                    d for d in getattr(prefs, "devices", []) if getattr(d, "type", "CPU") == backend
+                ]
+                if gpu_devices:
+                    for dev in getattr(prefs, "devices", []):
+                        dev.use = getattr(dev, "type", "CPU") == backend
+                    if hasattr(target_scene, "cycles"):
+                        target_scene.cycles.device = "GPU"
+                    return {
+                        "device": "GPU",
+                        "backend": backend,
+                        "gpu_names": [str(getattr(d, "name", backend)) for d in gpu_devices],
+                    }
+            except (TypeError, ValueError, RuntimeError):
+                continue
+
+        with contextlib.suppress(TypeError, ValueError, AttributeError):
+            prefs.compute_device_type = "NONE"
+
+    if hasattr(target_scene, "cycles"):
+        with contextlib.suppress(TypeError, AttributeError):
+            target_scene.cycles.device = "CPU"
+    return {"device": "CPU", "backend": None, "gpu_names": []}
+
+
 def configure_cycles_and_compositor(
     scene: Any | None = None,
     *,
     samples: int = 96,
     glare_threshold: float = 1.2,
     glare_strength: float = 0.35,
+    enable_gpu: bool = True,
+    max_bounces: int = 8,
+    transparent_max_bounces: int = 24,
+    volume_bounces: int = 0,
+    sample_clamp_indirect: float = 10.0,
+    enable_mist_pass: bool = False,
+    mist_start_m: float = 5.0,
+    mist_depth_m: float = 60.0,
 ) -> dict[str, Any]:
-    """Switch to Cycles + denoising + AgX and install Glare/ColorBalance compositor."""
+    """Configure Cycles (GPU, denoising, AgX, Mist Pass) and Glare/ColorBalance compositor."""
     import bpy
 
     target_scene = scene if scene is not None else bpy.context.scene
     engine = set_render_engine(target_scene, "cycles")
     view_transform = set_view_transform_safe(target_scene, ("AgX", "Filmic", "Standard"))
+
+    gpu_info = (
+        enable_cycles_gpu(target_scene)
+        if enable_gpu
+        else {"device": "CPU", "backend": None, "gpu_names": []}
+    )
 
     if hasattr(target_scene, "cycles"):
         target_scene.cycles.samples = samples
@@ -290,6 +427,28 @@ def configure_cycles_and_compositor(
         if hasattr(target_scene.cycles, "denoiser"):
             with contextlib.suppress(TypeError):
                 target_scene.cycles.denoiser = "OPENIMAGEDENOISE"
+        if hasattr(target_scene.cycles, "max_bounces"):
+            target_scene.cycles.max_bounces = int(max_bounces)
+        if hasattr(target_scene.cycles, "transparent_max_bounces"):
+            target_scene.cycles.transparent_max_bounces = int(transparent_max_bounces)
+        if hasattr(target_scene.cycles, "volume_bounces"):
+            target_scene.cycles.volume_bounces = int(volume_bounces)
+        if hasattr(target_scene.cycles, "sample_clamp_indirect"):
+            target_scene.cycles.sample_clamp_indirect = float(sample_clamp_indirect)
+
+    mist_enabled = False
+    view_layers = getattr(target_scene, "view_layers", None)
+    if view_layers and len(view_layers) > 0 and hasattr(view_layers[0], "use_pass_mist"):
+        view_layers[0].use_pass_mist = bool(enable_mist_pass)
+        mist_enabled = bool(enable_mist_pass)
+    if enable_mist_pass:
+        world = getattr(target_scene, "world", None)
+        mist_settings = getattr(world, "mist_settings", None)
+        if mist_settings is not None:
+            if hasattr(mist_settings, "start"):
+                mist_settings.start = float(mist_start_m)
+            if hasattr(mist_settings, "depth"):
+                mist_settings.depth = float(mist_depth_m)
 
     if hasattr(target_scene, "use_nodes"):
         target_scene.use_nodes = True
@@ -356,5 +515,8 @@ def configure_cycles_and_compositor(
         "engine": engine,
         "view_transform": view_transform,
         "samples": samples,
+        "device": gpu_info["device"],
+        "gpu_backend": gpu_info["backend"],
+        "mist_pass_enabled": mist_enabled,
         "compositor_mode": compositor_mode,
     }

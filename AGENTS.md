@@ -20,6 +20,7 @@
 ├── docs/
 │   ├── PRD.md                        # 需求定位、目标场景、MVP 与二期清单
 │   ├── ARCHITECTURE.md               # 6 阶段系统架构、模块边界与数据流
+│   ├── ARCH_GRID.md                  # v2 建筑模数网格、PIVOT_* 枢轴、SLOT_* 材质槽与仿真契约
 │   ├── DECISIONS.md                  # 架构决策记录（ADR）
 │   └── WORKFLOW_SOP.md               # 端到端实操手册与四大闸门检查表
 ├── prompts/                          # 标准化 gpt-image 拆解提示词模板库
@@ -55,8 +56,11 @@ uv run python -m tools.manifest_tool summary scenes/<scene>/scene_manifest.json
 uv run python -m tools.image_gen generate --prompt-file prompt.txt --out scenes/<scene>/refs/00_master_concept.png
 uv run python -m tools.image_gen edit --prompt-file prompt.txt --ref scenes/<scene>/refs/00_master_concept.png --out out.png
 
-# 从手绘 Albedo 派生 Bump / Roughness（可选 --make-seamless）
-uv run python -m tools.texture_maps derive scenes/<scene>/refs/textures/wood_albedo.png --out-dir scenes/<scene>/refs/textures
+# 并发批量生图（默认 quality="high"，复用 tools.image_gen SHA-256 缓存）
+uv run python -m tools.batch_image_gen run scenes/<scene>/refs/batch_jobs.json --workers 2
+
+# 从手绘 Albedo 派生 Bump / Roughness（可选 --make-seamless / --normal / --alpha-cutout）
+uv run python -m tools.texture_maps derive scenes/<scene>/refs/textures/wood_albedo.png --out-dir scenes/<scene>/refs/textures --normal
 
 # 生成视觉对比验收卡（叠图 / 并排 / 多视图拼板）
 uv run python -m tools.compare_sheet overlay ref.png render.png out_overlay.png --alpha 0.45

@@ -1,0 +1,326 @@
+"""Concurrent manifest/job-list `gpt-image` batch runner with SHA-256 cache reuse."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import threading
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from tools.image_gen import ImageGenConfig, ImageGenResult, edit_image, generate_image
+
+
+@dataclass(frozen=True)
+class BatchJob:
+    """Single image generation or reference-conditioned edit job."""
+
+    job_id: str
+    mode: str  # "generate" | "edit"
+    prompt: str
+    output_path: Path
+    ref_images: tuple[Path, ...] = ()
+    size: str | None = None
+    quality: str = "high"
+    model: str | None = None
+    force: bool = False
+
+
+@dataclass(frozen=True)
+class BatchJobOutcome:
+    """Outcome record for one executed `BatchJob`."""
+
+    job_id: str
+    output_path: Path
+    status: str  # "cached" | "generated" | "failed"
+    result: ImageGenResult | None = None
+    error: str | None = None
+
+
+@dataclass(frozen=True)
+class BatchRunSummary:
+    """Aggregated summary of a concurrent batch image generation run."""
+
+    total: int
+    generated: int
+    cached: int
+    failed: int
+    outcomes: tuple[BatchJobOutcome, ...]
+
+
+def _resolve_path(raw: str, base_dir: Path) -> Path:
+    p = Path(raw)
+    return p if p.is_absolute() else (base_dir / p)
+
+
+def load_batch_jobs(
+    jobs_path: Path,
+    *,
+    default_quality: str = "high",
+    default_size: str | None = None,
+    default_model: str | None = None,
+) -> list[BatchJob]:
+    """Load a JSON batch job list (`[...]` or `{"jobs": [...], "defaults": {...}}`)."""
+    raw = json.loads(jobs_path.read_text(encoding="utf-8"))
+    defaults: dict[str, Any] = {}
+    if isinstance(raw, list):
+        items = raw
+    elif isinstance(raw, dict) and isinstance(raw.get("jobs"), list):
+        items = raw["jobs"]
+        if isinstance(raw.get("defaults"), dict):
+            defaults = raw["defaults"]
+    else:
+        raise ValueError(
+            f"Batch jobs file must be a JSON array or an object with a `jobs` list: {jobs_path}"
+        )
+
+    base_dir = jobs_path.parent
+    eff_default_quality = str(defaults.get("quality", default_quality))
+    eff_default_size = defaults.get("size", default_size)
+    eff_default_model = defaults.get("model", default_model)
+
+    jobs: list[BatchJob] = []
+    seen_outputs: set[Path] = set()
+    for idx, entry in enumerate(items):
+        if not isinstance(entry, dict):
+            raise ValueError(f"Job at index {idx} must be a JSON object.")
+
+        out_raw = entry.get("out") or entry.get("output_path")
+        if not out_raw or not str(out_raw).strip():
+            raise ValueError(f"Job at index {idx} is missing required `out` path.")
+        output_path = _resolve_path(str(out_raw), base_dir)
+        resolved_out = output_path.resolve()
+        if resolved_out in seen_outputs:
+            raise ValueError(
+                f"Job at index {idx} duplicates output path `{output_path}`; "
+                "each batch job must target a unique output file."
+            )
+        seen_outputs.add(resolved_out)
+
+        prompt = str(entry.get("prompt", "")).strip()
+        if not prompt and entry.get("prompt_file"):
+            prompt_file = _resolve_path(str(entry["prompt_file"]), base_dir)
+            prompt = prompt_file.read_text(encoding="utf-8").strip()
+        if not prompt:
+            raise ValueError(
+                f"Job at index {idx} must specify non-empty `prompt` or `prompt_file`."
+            )
+
+        raw_refs = entry.get("refs") or entry.get("ref_images") or []
+        if isinstance(raw_refs, str):
+            raw_refs = [raw_refs]
+        ref_images = tuple(_resolve_path(str(r), base_dir) for r in raw_refs)
+
+        mode = str(entry.get("mode") or ("edit" if ref_images else "generate")).strip().lower()
+        if mode not in {"generate", "edit"}:
+            raise ValueError(
+                f"Job at index {idx} has invalid mode `{mode}` (expected generate|edit)."
+            )
+        if mode == "edit" and not ref_images:
+            raise ValueError(f"Job at index {idx} uses mode `edit` but has no `refs`.")
+
+        job_id = str(entry.get("id") or f"{idx + 1:03d}_{output_path.stem}")
+        jobs.append(
+            BatchJob(
+                job_id=job_id,
+                mode=mode,
+                prompt=prompt,
+                output_path=output_path,
+                ref_images=ref_images,
+                size=entry.get("size") or eff_default_size,
+                quality=str(entry.get("quality") or eff_default_quality),
+                model=entry.get("model") or eff_default_model,
+                force=bool(entry.get("force", False)),
+            )
+        )
+    return jobs
+
+
+def _execute_single_job(
+    job: BatchJob,
+    *,
+    force_all: bool,
+    model_override: str | None,
+    quality_override: str | None,
+    client: Any | None,
+    config: ImageGenConfig | None,
+) -> BatchJobOutcome:
+    eff_quality = quality_override or job.quality
+    eff_model = model_override or job.model
+    eff_force = force_all or job.force
+    try:
+        if job.mode == "generate":
+            res = generate_image(
+                job.prompt,
+                job.output_path,
+                size=job.size,
+                quality=eff_quality,
+                model=eff_model,
+                force=eff_force,
+                client=client,
+                config=config,
+            )
+        else:
+            res = edit_image(
+                job.prompt,
+                job.ref_images,
+                job.output_path,
+                size=job.size,
+                quality=eff_quality,
+                model=eff_model,
+                force=eff_force,
+                client=client,
+                config=config,
+            )
+        status = "cached" if res.cached else "generated"
+        return BatchJobOutcome(
+            job_id=job.job_id,
+            output_path=job.output_path,
+            status=status,
+            result=res,
+        )
+    except Exception as exc:  # noqa: BLE001
+        return BatchJobOutcome(
+            job_id=job.job_id,
+            output_path=job.output_path,
+            status="failed",
+            error=str(exc),
+        )
+
+
+def run_batch_jobs(
+    jobs: Sequence[BatchJob],
+    *,
+    workers: int = 2,
+    force: bool = False,
+    model: str | None = None,
+    quality: str | None = None,
+    client: Any | None = None,
+    config: ImageGenConfig | None = None,
+    progress_cb: Callable[[int, int, BatchJobOutcome], None] | None = None,
+) -> BatchRunSummary:
+    """Execute `jobs` concurrently via `ThreadPoolExecutor` with SHA-256 cache reuse."""
+    if workers < 1:
+        raise ValueError("`workers` must be >= 1.")
+
+    total = len(jobs)
+    if total == 0:
+        return BatchRunSummary(total=0, generated=0, cached=0, failed=0, outcomes=())
+
+    seen_outputs: set[Path] = set()
+    for job in jobs:
+        resolved = job.output_path.resolve()
+        if resolved in seen_outputs:
+            raise ValueError(
+                f"Duplicate output path `{job.output_path}` in batch jobs; "
+                "concurrent writes to the same file are not allowed."
+            )
+        seen_outputs.add(resolved)
+
+    outcomes_by_index: list[BatchJobOutcome | None] = [None] * total
+    completed_count = 0
+    progress_lock = threading.Lock()
+
+    def _run_indexed(idx: int, job: BatchJob) -> tuple[int, BatchJobOutcome]:
+        outcome = _execute_single_job(
+            job,
+            force_all=force,
+            model_override=model,
+            quality_override=quality,
+            client=client,
+            config=config,
+        )
+        return idx, outcome
+
+    with ThreadPoolExecutor(max_workers=min(workers, total)) as pool:
+        future_map = {pool.submit(_run_indexed, idx, job): idx for idx, job in enumerate(jobs)}
+        for future in as_completed(future_map):
+            idx, outcome = future.result()
+            outcomes_by_index[idx] = outcome
+            with progress_lock:
+                completed_count += 1
+                if progress_cb is not None:
+                    progress_cb(completed_count, total, outcome)
+
+    final_outcomes = tuple(o for o in outcomes_by_index if o is not None)
+    generated = sum(1 for o in final_outcomes if o.status == "generated")
+    cached = sum(1 for o in final_outcomes if o.status == "cached")
+    failed = sum(1 for o in final_outcomes if o.status == "failed")
+    return BatchRunSummary(
+        total=total,
+        generated=generated,
+        cached=cached,
+        failed=failed,
+        outcomes=final_outcomes,
+    )
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m tools.batch_image_gen",
+        description="Run concurrent gpt-image generation/edit job lists with SHA-256 caching.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_run = sub.add_parser("run", help="Execute a JSON batch job list.")
+    p_run.add_argument("jobs", type=Path, help="Path to JSON batch jobs file.")
+    p_run.add_argument(
+        "--workers", type=int, default=2, help="Concurrent worker threads (default: 2)."
+    )
+    p_run.add_argument(
+        "--quality",
+        type=str,
+        default=None,
+        help="Override quality for all jobs (default per-job or 'high').",
+    )
+    p_run.add_argument("--model", type=str, default=None, help="Override image model for all jobs.")
+    p_run.add_argument("--force", action="store_true", help="Bypass cache for all jobs.")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint for `tools.batch_image_gen`."""
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    try:
+        jobs = load_batch_jobs(args.jobs, default_quality=args.quality or "high")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[ERROR] Failed to load batch jobs: {exc}", file=sys.stderr)
+        return 1
+
+    def _print_progress(done: int, total: int, outcome: BatchJobOutcome) -> None:
+        tag = outcome.status.upper()
+        if outcome.status == "failed":
+            msg = (
+                f"[{done}/{total}] [{tag}] {outcome.job_id} -> "
+                f"{outcome.output_path}: {outcome.error}"
+            )
+            print(msg, file=sys.stderr)
+        else:
+            print(f"[{done}/{total}] [{tag}] {outcome.job_id} -> {outcome.output_path}")
+
+    try:
+        summary = run_batch_jobs(
+            jobs,
+            workers=args.workers,
+            force=args.force,
+            model=args.model,
+            quality=args.quality,
+            progress_cb=_print_progress,
+        )
+    except ValueError as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        return 1
+    print(
+        f"[SUMMARY] total={summary.total}, generated={summary.generated}, "
+        f"cached={summary.cached}, failed={summary.failed}"
+    )
+    return 0 if summary.failed == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
