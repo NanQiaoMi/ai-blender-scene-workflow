@@ -1,0 +1,311 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "dreamy_vintage_classroom",
+  "title": "梦幻上世纪午后老教室",
+  "master_concept": "refs/00_master_concept.png",
+  "style": {
+    "art_direction": "Ghibli and Makoto Shinkai inspired nostalgic 1980s-1990s hand-painted semi-realistic 3D animated film classroom",
+    "palette": ["#F5B66E", "#6F8362", "#E8D5B5", "#8B5A33", "#364B3E", "#7B8BB5"],
+    "texture_strategy": "handpainted_ai_first",
+    "time_of_day": "late golden afternoon",
+    "weather": "clear sunlit spring breeze"
+  },
+  "camera": {
+    "resolution": [1536, 1024],
+    "lens_mm": 32.0,
+    "location_m": [2.25, -3.15, 1.48],
+    "target_m": [-0.35, 3.65, 1.38],
+    "dof_fstop": 5.6
+  },
+  "lighting": {
+    "world_mood": "dreamy golden afternoon sun outside tall classroom windows with soft warm sky bounce",
+    "world_color_hex": "#F5D0A6",
+    "world_strength": 1.35,
+    "key_light": {
+      "type": "SUN",
+      "color_hex": "#FFBB66",
+      "energy": 18.0,
+      "rotation_deg": [66.0, 0.0, -72.0],
+      "softness_deg_or_size": 1.2
+    },
+    "practical_lights": [
+      {
+        "name": "PendantLampWarm_Left",
+        "type": "POINT",
+        "location_m": [-1.85, 2.35, 2.52],
+        "color_hex": "#FFC57A",
+        "energy": 70.0,
+        "radius_m": 0.14
+      },
+      {
+        "name": "WindowGoldenPortal_Front",
+        "type": "AREA",
+        "location_m": [-3.45, 2.25, 1.95],
+        "color_hex": "#FFD08E",
+        "energy": 550.0,
+        "radius_m": 1.5
+      },
+      {
+        "name": "WindowGoldenPortal_Mid",
+        "type": "AREA",
+        "location_m": [-3.45, -0.15, 1.95],
+        "color_hex": "#FFD08E",
+        "energy": 650.0,
+        "radius_m": 1.6
+      },
+      {
+        "name": "CoolShadowBounce_Right",
+        "type": "AREA",
+        "location_m": [2.65, -0.5, 2.25],
+        "color_hex": "#A9BCE8",
+        "energy": 95.0,
+        "radius_m": 2.2
+      }
+    ],
+    "atmosphere": {
+      "volume_fog_density": 0.011,
+      "volume_fog_color_hex": "#FFE2B8",
+      "dust_motes_enabled": true,
+      "gobo_tree_shadow": false
+    }
+  },
+  "textures": [
+    {
+      "id": "vintage_wood_desk",
+      "mapping": "box_seamless",
+      "tile_size_m": 1.0,
+      "description": "Warm honey-brown hand-painted weathered vintage school desk and lectern timber",
+      "albedo_path": "refs/textures/vintage_wood_desk_albedo.png"
+    },
+    {
+      "id": "worn_wood_floor",
+      "mapping": "box_seamless",
+      "tile_size_m": 1.8,
+      "description": "Sun-warmed worn vintage wooden classroom floor planks with soft painterly patina",
+      "albedo_path": "refs/textures/worn_wood_floor_albedo.png"
+    },
+    {
+      "id": "vintage_plaster_wall",
+      "mapping": "box_seamless",
+      "tile_size_m": 2.0,
+      "description": "Sun-faded warm cream-beige vintage classroom plaster wall with gentle painterly brushwork",
+      "albedo_path": "refs/textures/vintage_plaster_wall_albedo.png"
+    },
+    {
+      "id": "sage_dado_wood",
+      "mapping": "box_seamless",
+      "tile_size_m": 1.4,
+      "description": "Muted vintage sage-green painted vertical tongue-and-groove classroom dado wainscoting planks",
+      "albedo_path": "refs/textures/sage_dado_wood_albedo.png"
+    },
+    {
+      "id": "chalkboard_surface",
+      "mapping": "ortho_project",
+      "description": "Flat weathered dark-green school chalkboard surface with subtle soft white chalk dust smudges",
+      "albedo_path": "refs/textures/chalkboard_surface_albedo.png"
+    },
+    {
+      "id": "vintage_wall_clock_face",
+      "mapping": "ortho_project",
+      "description": "Flat front orthographic vintage round cream classroom wall clock dial with classic black serif numerals 1 to 12",
+      "albedo_path": "refs/textures/vintage_wall_clock_face_albedo.png"
+    },
+    {
+      "id": "wall_poster_mountain",
+      "mapping": "ortho_project",
+      "description": "Flat front orthographic nostalgic vintage hand-painted classroom mountain sunrise landscape poster",
+      "albedo_path": "refs/textures/wall_poster_mountain_albedo.png"
+    }
+  ],
+  "assets": [
+    {
+      "id": "classroom_shell",
+      "name": "老教室建筑壳体",
+      "description": "Vintage classroom interior shell with worn plank floor, upper plaster and lower sage dado walls, 3 tall multi-pane left windows, wooden ceiling, and 2-step front dais",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "views_required": ["none"],
+      "dimensions_m": {
+        "width_x": 7.4,
+        "depth_y": 8.2,
+        "height_z": 3.4
+      },
+      "transform": {
+        "location_m": [0.0, 0.0, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "materials": ["worn_wood_floor", "vintage_plaster_wall", "sage_dado_wood", "vintage_wood_desk"],
+      "status": "planned"
+    },
+    {
+      "id": "billowing_curtains",
+      "name": "微风白纱窗帘",
+      "description": "Three sheer translucent cream classroom window curtains billowing softly inward in the afternoon breeze",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "views_required": ["none"],
+      "dimensions_m": {
+        "width_x": 0.9,
+        "depth_y": 6.2,
+        "height_z": 2.35
+      },
+      "transform": {
+        "location_m": [-3.48, 0.15, 0.85],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "materials": [],
+      "status": "planned"
+    },
+    {
+      "id": "chalkboard_and_clock",
+      "name": "磨损绿黑板与复古圆钟",
+      "description": "Large oak-framed weathered dark-green classroom chalkboard with chalk tray, eraser, chalk sticks, and round wooden vintage wall clock centered above",
+      "tier": "hero",
+      "collection": "02_Hero",
+      "source": "bpy_script",
+      "views_required": ["clay_ortho"],
+      "dimensions_m": {
+        "width_x": 3.65,
+        "depth_y": 0.18,
+        "height_z": 2.15
+      },
+      "transform": {
+        "location_m": [0.45, 3.96, 1.15],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "materials": ["vintage_wood_desk", "chalkboard_surface", "vintage_wall_clock_face"],
+      "status": "planned"
+    },
+    {
+      "id": "teacher_lectern_and_globe",
+      "name": "木质讲台与复古地球仪",
+      "description": "Paneled wooden teacher podium on the front dais topped with a vintage terrestrial globe on brass meridian arc and stacked textbooks",
+      "tier": "hero",
+      "collection": "02_Hero",
+      "source": "bpy_script",
+      "views_required": ["clay_ortho"],
+      "dimensions_m": {
+        "width_x": 1.18,
+        "depth_y": 0.66,
+        "height_z": 1.52
+      },
+      "transform": {
+        "location_m": [1.12, 3.25, 0.26],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "materials": ["vintage_wood_desk"],
+      "status": "planned"
+    },
+    {
+      "id": "student_desk_chair_set",
+      "name": "复古双人课桌椅套装",
+      "description": "Classic late-20th-century double wooden student desk with cubby, matching wooden chair, open textbook, vintage green tin pencil case, and hanging canvas schoolbag",
+      "tier": "hero",
+      "collection": "02_Hero",
+      "source": "bpy_script",
+      "views_required": ["clay_ortho"],
+      "dimensions_m": {
+        "width_x": 1.12,
+        "depth_y": 0.96,
+        "height_z": 0.80
+      },
+      "transform": {
+        "location_m": [-0.35, -0.45, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "materials": ["vintage_wood_desk"],
+      "status": "planned"
+    },
+    {
+      "id": "vintage_bookshelf",
+      "name": "窗角老木书架与挂画",
+      "description": "Tall weathered wooden corner bookshelf filled with colorful old textbooks and a framed nostalgic mountain poster mounted above",
+      "tier": "mid",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "views_required": ["none"],
+      "dimensions_m": {
+        "width_x": 0.96,
+        "depth_y": 0.36,
+        "height_z": 2.48
+      },
+      "transform": {
+        "location_m": [-2.45, 3.82, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "materials": ["vintage_wood_desk", "wall_poster_mountain"],
+      "status": "planned"
+    },
+    {
+      "id": "ceiling_fan_vintage",
+      "name": "老式薄荷绿吊扇",
+      "description": "Classic pale-mint 3-blade vintage metal classroom ceiling fan with downrod and motor housing",
+      "tier": "mid",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "views_required": ["clay_ortho"],
+      "dimensions_m": {
+        "width_x": 1.32,
+        "depth_y": 1.32,
+        "height_z": 0.56
+      },
+      "transform": {
+        "location_m": [-0.65, 1.25, 2.84],
+        "rotation_deg": [0.0, 0.0, 18.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "materials": [],
+      "status": "planned"
+    },
+    {
+      "id": "pendant_lamp_vintage",
+      "name": "复古墨绿搪瓷吊灯",
+      "description": "Vintage dark-green enamel dome classroom pendant lamp with warm glowing bulb",
+      "tier": "mid",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "views_required": ["none"],
+      "dimensions_m": {
+        "width_x": 0.38,
+        "depth_y": 0.38,
+        "height_z": 0.85
+      },
+      "transform": {
+        "location_m": [-1.85, 2.35, 2.55],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "materials": [],
+      "status": "planned"
+    },
+    {
+      "id": "window_corner_plant",
+      "name": "窗角绿植与窗外花树",
+      "description": "Potted trailing ivy plant atop the sunlit corner bookshelf plus exterior sunlit spring cherry blossom tree branches outside the tall windows",
+      "tier": "foliage",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "views_required": ["none"],
+      "dimensions_m": {
+        "width_x": 0.55,
+        "depth_y": 0.45,
+        "height_z": 0.52
+      },
+      "transform": {
+        "location_m": [-2.55, 3.78, 1.72],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "materials": [],
+      "status": "planned"
+    }
+  ]
+}

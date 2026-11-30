@@ -168,11 +168,11 @@ def setup_atmosphere(
         rng = random.Random(42)
         dust_mesh = bpy.data.meshes.new("DustMotes_mesh")
         bm = bmesh.new()
-        for _ in range(80):
+        for _ in range(90):
             cx = rng.uniform(-bounds_m[0] * 0.35, bounds_m[0] * 0.35)
-            cy = rng.uniform(-bounds_m[1] * 0.35, bounds_m[1] * 0.35)
-            cz = rng.uniform(0.3, bounds_m[2] * 0.55)
-            ret = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rng.uniform(0.006, 0.014))
+            cy = rng.uniform(-bounds_m[1] * 0.30, bounds_m[1] * 0.35)
+            cz = rng.uniform(0.5, bounds_m[2] * 0.65)
+            ret = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rng.uniform(0.0025, 0.005))
             for vert in ret["verts"]:
                 vert.co.x += cx
                 vert.co.y += cy
@@ -282,11 +282,33 @@ def configure_cycles_and_compositor(
     view_transform = set_view_transform_safe(target_scene, ("AgX", "Filmic", "Standard"))
 
     if hasattr(target_scene, "cycles"):
+        # Enable GPU acceleration automatically when available (OPTIX / CUDA / HIP / ONEAPI)
+        with contextlib.suppress(Exception):
+            prefs = bpy.context.preferences.addons["cycles"].preferences
+            for backend in ("OPTIX", "CUDA", "HIP", "ONEAPI"):
+                try:
+                    prefs.compute_device_type = backend
+                    prefs.get_devices()
+                    gpu_found = False
+                    for dev in prefs.devices:
+                        if dev.type != "CPU":
+                            dev.use = True
+                            gpu_found = True
+                    if gpu_found:
+                        target_scene.cycles.device = "GPU"
+                        break
+                except Exception:
+                    continue
+
         target_scene.cycles.samples = samples
         if hasattr(target_scene.cycles, "use_adaptive_sampling"):
             target_scene.cycles.use_adaptive_sampling = True
         if hasattr(target_scene.cycles, "use_denoising"):
             target_scene.cycles.use_denoising = True
+        if hasattr(target_scene.cycles, "volume_bounces"):
+            target_scene.cycles.volume_bounces = 0
+        if hasattr(target_scene.cycles, "max_bounces"):
+            target_scene.cycles.max_bounces = 6
         if hasattr(target_scene.cycles, "denoiser"):
             with contextlib.suppress(TypeError):
                 target_scene.cycles.denoiser = "OPENIMAGEDENOISE"
