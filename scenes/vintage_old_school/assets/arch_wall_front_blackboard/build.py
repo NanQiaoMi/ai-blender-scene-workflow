@@ -1,0 +1,46 @@
+"""Standalone asset builder: arch_wall_front_blackboard (7.20 x 0.24 x 3.60 m)."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[4]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import bmesh  # noqa: E402
+import bpy  # noqa: E402
+
+from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
+    add_box_bottom,
+    build_mesh_object,
+    run_build_and_save,
+)
+
+ASSET_ID = "arch_wall_front_blackboard"
+OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
+
+
+def build() -> bpy.types.Object:
+    bm = bmesh.new()
+    wx, dy, hz = 7.20, 0.24, 3.60
+    dado_h = 1.22
+
+    # Lower muted-green painted dado skirt (SLOT_DADO_GREEN = index 1)
+    add_box_bottom(bm, 0.0, 0.0, 0.0, wx, dy, dado_h, mat_idx=1)
+
+    # Upper aged lime plaster wall (SLOT_WALL_PLASTER = index 0)
+    add_box_bottom(bm, 0.0, 0.0, dado_h, wx, dy, hz - dado_h, mat_idx=0)
+
+    # Protruding dado rail molding & skirting baseboard facing classroom (-Y)
+    add_box_bottom(
+        bm, 0.0, -dy * 0.5 - 0.012, dado_h - 0.03, wx, 0.024, 0.055, bevel=0.004, mat_idx=1
+    )
+    add_box_bottom(bm, 0.0, -dy * 0.5 - 0.01, 0.0, wx, 0.02, 0.11, bevel=0.003, mat_idx=1)
+
+    return build_mesh_object(ASSET_ID, bm, ["SLOT_WALL_PLASTER", "SLOT_DADO_GREEN"], uv_scale=0.5)
+
+
+if __name__ == "__main__":
+    run_build_and_save(ASSET_ID, build, OUT_BLEND)

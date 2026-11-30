@@ -1,0 +1,78 @@
+{
+  "defaults": {
+    "size": "1536x1024",
+    "quality": "high"
+  },
+  "jobs": [
+    {
+      "id": "furn_student_desk_double_clay",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "zone1_clay/furn_student_desk_double_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese vintage double wooden student desk from the reference classroom: beveled plank desktop with pencil groove, open under-desk book cubby with center divider, four straight braced timber legs with lower footrest bar, and small side metal satchel hooks. Pure matte clay material, no textures, no color, clean ambient occlusion, crisp architectural proportions."
+    },
+    {
+      "id": "furn_student_chair_vintage_clay",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "zone1_clay/furn_student_chair_vintage_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese vintage wooden classroom student chair from the reference: simple mortise-and-tenon wooden frame, plank seat, twin gently curved horizontal backrest slats, four legs with side stretchers. Pure matte clay material, no textures, no color, crisp ambient occlusion."
+    },
+    {
+      "id": "furn_teacher_lectern_clay",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "zone1_clay/furn_teacher_lectern_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese wooden teacher lectern podium from the reference classroom: sturdy waist-high paneled wooden cabinet with recessed front frame moldings, slightly overhanging desktop with raised book-stop lip, and a single pull-out drawer with knob on the teacher side. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "furn_ceiling_fan_vintage_clay",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "zone1_clay/furn_ceiling_fan_vintage_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese vintage 3-blade metal classroom ceiling fan from the reference: upper ceiling canopy bell, vertical downrod, ribbed circular motor housing, and three slightly tapered metal blades mounted with riveted brackets. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "furn_pendant_enamel_lamp_clay",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "zone1_clay/furn_pendant_enamel_lamp_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese classroom vintage industrial enamel dome pendant lamp from the reference: ceiling rose, drop cord, stepped neck collar, flared wide circular shade with rolled rim, and incandescent bulb visible underneath. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "arch_casement_window_sash_clay",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "zone1_clay/arch_casement_window_sash_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese classroom multi-pane wooden casement window unit with upper hopper transom from the reference: deep rectangular timber outer frame, twin side-hinged casement sashes divided by thin 2x3 wooden mullions, top horizontal hopper window, protruding wooden interior sill, and brass latch hardware. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "arch_cast_iron_radiator_clay",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "zone1_clay/arch_cast_iron_radiator_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese school vintage 12-section cast-iron radiator from the reference: vertical ribbed column fins connected by top and bottom horizontal manifolds, wall-mount brackets, side supply pipe, and circular spoked shut-off handwheel valve. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "prop_vintage_globe_clay",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "zone1_clay/prop_vintage_globe_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese classroom vintage desk globe from the reference: stepped circular turned wooden base, curved C-shaped metal meridian arc, tilted 23.5-degree sphere with subtle equatorial seam ridge and polar axis pins. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "prop_canvas_schoolbag_clay",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "zone1_clay/prop_canvas_schoolbag_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese vintage canvas student satchel hanging from a desk hook in the reference: soft rectangular fabric body with slight bulge, overhanging front flap with two strap buckles, gusseted side panels, and curved cloth shoulder strap. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "furn_wall_clock_vintage_clay",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "zone1_clay/furn_wall_clock_vintage_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese classroom round wall clock from the reference: thick beveled circular wooden rim, recessed circular dial face, subtle raised tick markers, central pin hub, and distinct hour and minute hands. Pure matte clay material, no textures, no color."
+    }
+  ]
+}

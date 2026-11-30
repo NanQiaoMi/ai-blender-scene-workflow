@@ -4979,6 +4979,29 @@
           1.0
         ]
       }
+    },
+    {
+      "id": "inst_window_bay_front",
+      "asset_id": "arch_wall_window_bay_frame",
+      "zone": "zone_01_classroom",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.6,
+          3.6,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
     }
   ],
   "override_instances": [
