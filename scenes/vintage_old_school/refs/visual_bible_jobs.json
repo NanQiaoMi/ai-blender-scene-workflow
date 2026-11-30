@@ -1,0 +1,57 @@
+{
+  "defaults": {
+    "quality": "high",
+    "size": "1536x1024"
+  },
+  "jobs": [
+    {
+      "id": "02_window_to_courtyard",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "02_window_to_courtyard.png",
+      "prompt": "Using the attached 1980s-1990s Chinese vintage classroom concept art as the strict visual, lighting, and brushwork anchor, render a cinematic 3D film shot from INSIDE the hero classroom looking directly outward through an open green-painted wooden casement window past a billowing translucent sheer curtain onto the sunlit school courtyard below. Outside the window: towering sunlit Chinese sycamore/plane trees with dappled green-gold foliage, an adjacent 2-story red-brick school wing with tiled pitched roof, a concrete courtyard with a tall flagpole and gently waving flag, brick flowerbeds, and soft misty distant hills on the horizon. Warm golden afternoon backlight, zero people, 35mm cinema lens, rich Ghibli/Shinkai painterly 3D film quality."
+    },
+    {
+      "id": "03_corridor_stairwell",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "03_corridor_stairwell.png",
+      "prompt": "Using the attached 1980s-1990s Chinese vintage school concept art as the strict style and color-palette anchor, render a cinematic wide tracking view down the sunlit exterior/interior school corridor and stairwell immediately adjacent to the classroom. Features: speckled vintage terrazzo floor, muted vintage green painted lower dado wall skirt, sun-faded cream plaster upper wall, wooden classroom doors with upper glass transom windows, a row of tall corridor exterior windows casting crisp diagonal golden afternoon sunbeams across the terrazzo, a vintage white ceramic wall-mounted wash trough with brass faucets, a wooden glass-front honor/notice cabinet, vintage iron wall-mounted school bell, and ceiling iron-cage lamps. No people, 30mm cinema lens, 3D animated film quality."
+    },
+    {
+      "id": "04_exterior_facade_wide",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "04_exterior_facade_wide.png",
+      "prompt": "Using the attached 1980s-1990s Chinese vintage school concept art as the strict art-direction and lighting anchor, render a wide cinematic 3/4 exterior establishing shot of the complete 2-story 1980s-1990s Chinese old school teaching building. Architecture: weathered red-brick and textured stucco facade on a stone foundation plinth, symmetric grid of tall multi-pane green-painted wooden classroom windows with concrete sills, sloped terracotta/gray clay tiled pitched roof with overhanging eaves and galvanized rain gutters/downspouts, central entrance portico canopy with stone steps and a classic vertical vintage wooden school nameplate sign, and an L-shaped adjacent wing. Surrounded by tall sunlit sycamore trees casting dappled golden late-afternoon shadows across the red brick. No people, 35mm cinema lens."
+    },
+    {
+      "id": "05_courtyard_main_gate",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "05_courtyard_main_gate.png",
+      "prompt": "Using the attached 1980s-1990s Chinese vintage school concept art as the strict visual and golden-hour lighting anchor, render a wide cinematic establishing view of the old school's open courtyard, playground, and main gate. Features: weathered concrete and stone-paved walkway, red-brick perimeter wall with vintage wrought-iron bars and a grand open double-leaf iron main school gate framed by red-brick pillars, central flagpole on a stepped concrete plinth, corrugated-roof bicycle shed with classic 1980s 28-inch black bicycles, wooden-backboard vintage basketball hoop, brick-bordered flowerbeds with lush shrubs, wooden slat benches, roofed wooden campus notice kiosk, and towering sunlit sycamore trees with distant soft hills behind the wall. Zero people, 32mm lens."
+    },
+    {
+      "id": "06_campus_aerial_siteplan",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "06_campus_aerial_siteplan.png",
+      "prompt": "Using the attached 1980s-1990s Chinese vintage school concept art as the strict architectural style anchor, render a clear high-angle 3/4 aerial establishing site-plan view of the entire compact 1980s-1990s Chinese old school campus so every zone's spatial layout is unmistakable for 3D modeling: the main 2-story red-brick L-shaped teaching building with tiled pitched roof and open corridor wing along its side, the central stone-and-concrete courtyard with flagpole, basketball court, bicycle shed, brick flowerbeds, perimeter brick-and-iron wall with main gate at the front, four towering sycamore/locust trees framing the courtyard and classroom windows, and layered 3D distant tree belts and gentle hills beyond. Golden afternoon sunlight, crisp architectural clarity, zero text labels."
+    },
+    {
+      "id": "07_dusk_color_script",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "07_dusk_color_script.png",
+      "prompt": "Using the attached 1980s-1990s Chinese vintage classroom concept art as the strict architectural and layout reference, re-light the EXACT same classroom interior at quiet blue-hour twilight/dusk as a cinematic lighting color script: deep indigo-violet evening sky outside the tall wooden windows, soft cool twilight shadows across the desks and green dado walls, while the overhead dark-green enamel pendant classroom lamps cast warm amber glowing pools onto the wooden desks, chalkboard, and lectern, and warm light glows softly from the adjacent red-brick school wing across the courtyard. Zero people, rich anime film color grading."
+    },
+    {
+      "id": "08_material_weathering_board",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "08_material_weathering_board.png",
+      "prompt": "Using the attached 1980s-1990s Chinese vintage school concept art strictly as the brushwork and palette anchor, create a clean 2x3 studio material & weathering reference swatch board (six equal square flat swatches with thin dark dividers, zero text) showcasing authentic surface patinas for this film environment: (1) weathered honey-brown classroom desk wood with scratches, (2) muted vintage green painted dado wall with subtle peeling edges, (3) sun-faded weathered red school brick with lime mortar, (4) speckled 1980s gray-cream terrazzo corridor floor, (5) worn dark-green chalkboard with chalk smudges, (6) weathered gray-terracotta pitched roof tiles with subtle moss. Even studio lighting, painterly semi-realistic 3D look."
+    }
+  ]
+}
