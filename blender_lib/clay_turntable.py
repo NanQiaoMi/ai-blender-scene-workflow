@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -22,11 +23,12 @@ def compute_turntable_camera_views(
     bbox_max: Sequence[float],
     *,
     margin: float = 1.35,
+    include_top: bool = False,
 ) -> dict[str, dict[str, Any]]:
-    """Compute Front, Side (+X), Back (+Y), and 3/4 camera specs around a bounding box.
+    """Compute Front, Side (+X), Back (+Y), 3/4, and optional Top (+Z) camera specs around a bbox.
 
-    All three orthographic views share the identical `ortho_scale` and center target so
-    rendered turnarounds align directly against `clay_ortho.png` reference sheets.
+    All orthographic views share the identical `ortho_scale` and center target so rendered
+    turnarounds align directly against `clay_ortho.png` reference sheets.
     """
     cx = 0.5 * (bbox_min[0] + bbox_max[0])
     cy = 0.5 * (bbox_min[1] + bbox_max[1])
@@ -46,7 +48,7 @@ def compute_turntable_camera_views(
     persp_dist = max_dim * 2.1
     three_q_loc = (cx + persp_dist * 0.72, cy - persp_dist * 0.85, cz + persp_dist * 0.52)
 
-    return {
+    views: dict[str, dict[str, Any]] = {
         "front": {
             "type": "ORTHO",
             "location": front_loc,
@@ -76,6 +78,16 @@ def compute_turntable_camera_views(
             "lens_mm": 45.0,
         },
     }
+    if include_top:
+        top_loc = (cx, cy, cz + ortho_dist)
+        views["top"] = {
+            "type": "ORTHO",
+            "location": top_loc,
+            "target": target,
+            "rotation_euler": compute_look_at_rotation_euler(top_loc, target),
+            "ortho_scale": ortho_scale,
+        }
+    return views
 
 
 def create_clay_material(
@@ -137,26 +149,75 @@ def create_clay_material(
     return mat
 
 
-def setup_clay_studio_lights(collection_name: str = "_ClayStudio") -> list[Any]:
-    """Create 3-point soft neutral studio lights inside a temporary collection."""
+def compute_clay_light_specs(
+    bbox_min: Sequence[float] = (-1.0, -1.0, 0.0),
+    bbox_max: Sequence[float] = (1.0, 1.0, 2.0),
+) -> list[dict[str, Any]]:
+    """Compute 3-point soft neutral studio light specs scaled to the asset's center and radius."""
+    cx = 0.5 * (bbox_min[0] + bbox_max[0])
+    cy = 0.5 * (bbox_min[1] + bbox_max[1])
+    cz = 0.5 * (bbox_min[2] + bbox_max[2])
+    target = (cx, cy, cz)
+
+    w = max(0.05, bbox_max[0] - bbox_min[0])
+    d = max(0.05, bbox_max[1] - bbox_min[1])
+    h = max(0.05, bbox_max[2] - bbox_min[2])
+    radius = max(0.25, 0.5 * math.sqrt(w * w + d * d + h * h))
+    # Reference radius ~1.732m (2x2x2m cube): linear distance/size, quadratic energy.
+    scale = radius / 1.732
+    energy_scale = scale * scale
+
+    raw_specs = [
+        ("ClayStudio_Key", (4.0, -4.5, 4.0), 180.0, 3.0),
+        ("ClayStudio_Fill", (-4.5, -2.5, 1.5), 75.0, 4.0),
+        ("ClayStudio_Rim", (0.5, 4.5, 2.8), 110.0, 2.5),
+    ]
+    result: list[dict[str, Any]] = []
+    for name, offset, base_energy, base_size in raw_specs:
+        loc = (
+            cx + offset[0] * scale,
+            cy + offset[1] * scale,
+            cz + offset[2] * scale,
+        )
+        result.append(
+            {
+                "name": name,
+                "type": "AREA",
+                "location": loc,
+                "target": target,
+                "rotation_euler": compute_look_at_rotation_euler(loc, target),
+                "energy": base_energy * energy_scale,
+                "size": max(0.2, base_size * scale),
+            }
+        )
+    return result
+
+
+def setup_clay_studio_lights(
+    collection_name: str = "_ClayStudio",
+    *,
+    bbox_min: Sequence[float] | None = None,
+    bbox_max: Sequence[float] | None = None,
+) -> list[Any]:
+    """Create 3-point soft neutral studio lights scaled to optional asset bbox."""
     import bpy
 
     col = ensure_collection(collection_name)
-    specs = [
-        ("ClayStudio_Key", "AREA", (4.0, -4.5, 5.0), (0.0, 0.0, 1.0), 180.0, 3.0),
-        ("ClayStudio_Fill", "AREA", (-4.5, -2.5, 2.5), (0.0, 0.0, 1.0), 75.0, 4.0),
-        ("ClayStudio_Rim", "AREA", (0.5, 4.5, 3.8), (0.0, 0.0, 1.0), 110.0, 2.5),
-    ]
+    if bbox_min is not None and bbox_max is not None:
+        specs = compute_clay_light_specs(bbox_min, bbox_max)
+    else:
+        specs = compute_clay_light_specs()
+
     created: list[Any] = []
-    for name, light_type, loc, target, energy, size in specs:
-        ldata = bpy.data.lights.new(name=name, type=light_type)
-        ldata.energy = energy
+    for spec in specs:
+        ldata = bpy.data.lights.new(name=spec["name"], type=spec["type"])
+        ldata.energy = spec["energy"]
         ldata.color = (1.0, 1.0, 1.0)
         if hasattr(ldata, "size"):
-            ldata.size = size
-        lobj = bpy.data.objects.new(name=name, object_data=ldata)
-        lobj.location = loc
-        lobj.rotation_euler = compute_look_at_rotation_euler(loc, target)
+            ldata.size = spec["size"]
+        lobj = bpy.data.objects.new(name=spec["name"], object_data=ldata)
+        lobj.location = spec["location"]
+        lobj.rotation_euler = spec["rotation_euler"]
         col.objects.link(lobj)
         created.append(lobj)
     return created
@@ -198,10 +259,15 @@ def render_asset_clay_views(
     scene = bpy.context.scene
 
     bbox_min, bbox_max = _combined_world_bbox(objects)
-    view_specs = compute_turntable_camera_views(bbox_min, bbox_max)
+    view_specs = compute_turntable_camera_views(
+        bbox_min,
+        bbox_max,
+        include_top=("top" in views),
+    )
 
     mesh_objs = [o for o in objects if getattr(o, "type", None) == "MESH"]
     saved_mats = {obj.name: list(obj.data.materials) for obj in mesh_objs}
+    target_names = {obj.name for obj in objects}
 
     prev_engine = scene.render.engine
     prev_cam = scene.camera
@@ -211,13 +277,30 @@ def render_asset_clay_views(
 
     clay_mat = create_clay_material()
     studio_col = ensure_collection("_ClayStudio")
-    studio_lights = setup_clay_studio_lights("_ClayStudio")
+    studio_lights = setup_clay_studio_lights(
+        "_ClayStudio",
+        bbox_min=bbox_min,
+        bbox_max=bbox_max,
+    )
     cam_data = bpy.data.cameras.new("_ClayStudioCam")
     cam_obj = bpy.data.objects.new("_ClayStudioCam", cam_data)
     studio_col.objects.link(cam_obj)
 
+    studio_names = {lobj.name for lobj in studio_lights} | {cam_obj.name}
+    saved_hide_render: dict[str, bool] = {}
+    for scene_obj in list(bpy.data.objects):
+        if scene_obj.name in studio_names:
+            continue
+        saved_hide_render[scene_obj.name] = bool(scene_obj.hide_render)
+
     rendered: dict[str, Path] = {}
     try:
+        # Temporarily isolate target objects from the rest of the scene
+        for scene_obj in list(bpy.data.objects):
+            if scene_obj.name in studio_names:
+                continue
+            scene_obj.hide_render = scene_obj.name not in target_names
+
         for obj in mesh_objs:
             obj.data.materials.clear()
             obj.data.materials.append(clay_mat)
@@ -261,6 +344,11 @@ def render_asset_clay_views(
                 # Blender's embedded Python may omit Pillow; CLI `tools.compare_sheet` builds it.
                 pass
     finally:
+        for obj_name, orig_hidden in saved_hide_render.items():
+            restored = bpy.data.objects.get(obj_name)
+            if restored is not None:
+                restored.hide_render = orig_hidden
+
         for obj in mesh_objs:
             obj.data.materials.clear()
             for orig_mat in saved_mats.get(obj.name, []):

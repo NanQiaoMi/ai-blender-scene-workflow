@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import math
+import re
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -23,7 +25,15 @@ STANDARD_COLLECTIONS = (
     "04_Foliage",
     "05_Lights_Cam",
     "06_Atmosphere",
+    "07_Horizon",
 )
+
+_BLENDER_DUP_SUFFIX_RE = re.compile(r"\.\d{3,}$")
+
+
+def normalize_slot_name(name: str) -> str:
+    """Strip Blender's `.001`-style duplicate numeric suffix from a material slot name."""
+    return _BLENDER_DUP_SUFFIX_RE.sub("", name.strip())
 
 
 def resolve_asset_blend_path(scene_dir: Path, asset_id: str) -> Path:
@@ -78,6 +88,107 @@ def plan_assembly(manifest_path: Path) -> list[dict[str, Any]]:
     return plan
 
 
+def plan_instances(manifest_path: Path) -> dict[str, list[dict[str, Any]]]:
+    """Produce pure-Python assembly records for v2 `instances` and `override_instances`."""
+    manifest = _load_manifest_safe(manifest_path, validate=True)
+    scene_dir = manifest_path.parent
+    assets_by_id = {asset["id"]: asset for asset in manifest.get("assets", [])}
+
+    def _build_records(group_key: str) -> list[dict[str, Any]]:
+        records: list[dict[str, Any]] = []
+        for entry in manifest.get(group_key, []):
+            aid = entry["asset_id"]
+            src_asset = assets_by_id.get(aid, {})
+            blend_path = resolve_asset_blend_path(scene_dir, aid)
+            tf = entry["transform"]
+            rot_deg = tf["rotation_deg"]
+            rec: dict[str, Any] = {
+                "id": entry["id"],
+                "asset_id": aid,
+                "collection": entry.get("collection") or src_asset.get("collection", "03_Props"),
+                "zone": entry.get("zone") or src_asset.get("zone"),
+                "blend_path": blend_path,
+                "blend_exists": blend_path.is_file(),
+                "dimensions_m": dict(
+                    src_asset.get("dimensions_m", {"width_x": 1.0, "depth_y": 1.0, "height_z": 1.0})
+                ),
+                "location_m": tuple(float(v) for v in tf["location_m"]),
+                "rotation_rad": tuple(math.radians(float(v)) for v in rot_deg),
+                "scale": tuple(float(v) for v in tf["scale"]),
+            }
+            if group_key == "override_instances":
+                rec["overrides"] = dict(entry.get("overrides", {}))
+            records.append(rec)
+        return records
+
+    return {
+        "instances": _build_records("instances"),
+        "override_instances": _build_records("override_instances"),
+    }
+
+
+def bind_material_library(
+    materials_by_slot: dict[str, Any],
+    objects: Sequence[Any] | None = None,
+) -> dict[str, int]:
+    """Rebind `SLOT_*` placeholder material slots across meshes to shared library materials.
+
+    Works both inside Blender (defaults to `bpy.data.objects`) and offline with mock objects.
+    """
+    if objects is None:
+        import bpy
+
+        target_objects: Sequence[Any] = list(bpy.data.objects)
+    else:
+        target_objects = objects
+
+    normalized_lib = {normalize_slot_name(k): v for k, v in materials_by_slot.items()}
+    counts: dict[str, int] = {normalize_slot_name(k): 0 for k in materials_by_slot}
+
+    for obj in target_objects:
+        if getattr(obj, "type", None) != "MESH":
+            continue
+        mesh = getattr(obj, "data", None)
+        mats = getattr(mesh, "materials", None)
+        if mats is None:
+            continue
+        for idx in range(len(mats)):
+            existing = mats[idx]
+            if existing is None:
+                continue
+            slot_key = normalize_slot_name(getattr(existing, "name", ""))
+            if slot_key in normalized_lib:
+                mats[idx] = normalized_lib[slot_key]
+                counts[slot_key] = counts.get(slot_key, 0) + 1
+    return counts
+
+
+def _apply_camera_config(cam_obj: Any, cam_cfg: dict[str, Any]) -> None:
+    loc = tuple(float(v) for v in cam_cfg["location_m"])
+    tgt = tuple(float(v) for v in cam_cfg["target_m"])
+
+    cam_obj.data.type = "PERSP"
+    cam_obj.data.lens = float(cam_cfg["lens_mm"])
+    cam_obj.location = loc
+    cam_obj.rotation_euler = compute_look_at_rotation_euler(loc, tgt)
+
+    if "shift_x" in cam_cfg and hasattr(cam_obj.data, "shift_x"):
+        cam_obj.data.shift_x = float(cam_cfg["shift_x"])
+    if "shift_y" in cam_cfg and hasattr(cam_obj.data, "shift_y"):
+        cam_obj.data.shift_y = float(cam_cfg["shift_y"])
+    if "clip_start" in cam_cfg and hasattr(cam_obj.data, "clip_start"):
+        cam_obj.data.clip_start = float(cam_cfg["clip_start"])
+    if "clip_end" in cam_cfg and hasattr(cam_obj.data, "clip_end"):
+        cam_obj.data.clip_end = float(cam_cfg["clip_end"])
+
+    if "dof_fstop" in cam_cfg:
+        cam_obj.data.dof.use_dof = True
+        cam_obj.data.dof.aperture_fstop = float(cam_cfg["dof_fstop"])
+        cam_obj.data.dof.focus_distance = float(
+            cam_cfg.get("dof_focus_distance_m", math.dist(loc, tgt))
+        )
+
+
 def setup_scene_camera(manifest: dict[str, Any], collection_name: str = "05_Lights_Cam") -> Any:
     """Create or update `MainCamera` and scene resolution from `manifest['camera']`."""
     import bpy
@@ -97,21 +208,43 @@ def setup_scene_camera(manifest: dict[str, Any], collection_name: str = "05_Ligh
     elif cam_obj.name not in col.objects:
         col.objects.link(cam_obj)
 
-    loc = tuple(float(v) for v in cam_cfg["location_m"])
-    tgt = tuple(float(v) for v in cam_cfg["target_m"])
-
-    cam_obj.data.type = "PERSP"
-    cam_obj.data.lens = float(cam_cfg["lens_mm"])
-    cam_obj.location = loc
-    cam_obj.rotation_euler = compute_look_at_rotation_euler(loc, tgt)
-
-    if "dof_fstop" in cam_cfg:
-        cam_obj.data.dof.use_dof = True
-        cam_obj.data.dof.aperture_fstop = float(cam_cfg["dof_fstop"])
-        cam_obj.data.dof.focus_distance = math.dist(loc, tgt)
-
+    _apply_camera_config(cam_obj, cam_cfg)
     scene.camera = cam_obj
     return cam_obj
+
+
+def setup_all_cameras(
+    manifest: dict[str, Any],
+    collection_name: str = "05_Lights_Cam",
+) -> dict[str, Any]:
+    """Create/update `MainCamera` plus all named v2 cameras from `manifest.get('cameras', [])`."""
+    import bpy
+
+    scene = bpy.context.scene
+    col = ensure_collection(collection_name)
+    main_cam = setup_scene_camera(manifest, collection_name=collection_name)
+    cameras: dict[str, Any] = {main_cam.name: main_cam}
+
+    for cam_cfg in manifest.get("cameras", []):
+        cam_name = str(cam_cfg.get("id") or cam_cfg.get("name"))
+        cam_obj = bpy.data.objects.get(cam_name)
+        if cam_obj is None:
+            cam_data = bpy.data.cameras.new(cam_name)
+            cam_obj = bpy.data.objects.new(cam_name, cam_data)
+            col.objects.link(cam_obj)
+        elif cam_obj.name not in col.objects:
+            col.objects.link(cam_obj)
+
+        _apply_camera_config(cam_obj, cam_cfg)
+        cameras[cam_name] = cam_obj
+
+        if cam_cfg.get("is_main"):
+            scene.camera = cam_obj
+            if "resolution" in cam_cfg:
+                scene.render.resolution_x = int(cam_cfg["resolution"][0])
+                scene.render.resolution_y = int(cam_cfg["resolution"][1])
+
+    return cameras
 
 
 def _clear_scene_objects() -> None:
@@ -227,16 +360,41 @@ def build_blockout(
     }
 
 
+def _load_instance_template_collection(
+    asset_id: str,
+    blend_path: Path,
+    *,
+    link: bool = False,
+) -> Any:
+    """Load an asset `.blend` once into a detached template collection for Collection Instancing."""
+    import bpy
+
+    col_name = f"_InstLib_{asset_id}"
+    existing = bpy.data.collections.get(col_name)
+    if existing is not None:
+        return existing
+
+    template_col = bpy.data.collections.new(col_name)
+    with bpy.data.libraries.load(str(blend_path), link=link) as (data_from, data_to):
+        data_to.objects = list(data_from.objects)
+
+    for imported_obj in data_to.objects:
+        if imported_obj is not None:
+            template_col.objects.link(imported_obj)
+    return template_col
+
+
 def assemble_scene(
     manifest_path: Path,
     *,
     clear_existing: bool = True,
     link: bool = False,
 ) -> dict[str, Any]:
-    """Import standalone `asset.blend` files into layered collections per manifest transforms."""
+    """Import standalone `asset.blend` files, v2 Collection Instances, and Override Instances."""
     import bpy
 
     items = plan_assembly(manifest_path)
+    inst_plan = plan_instances(manifest_path)
     manifest = _load_manifest_safe(manifest_path, validate=False)
 
     if clear_existing:
@@ -280,9 +438,104 @@ def assemble_scene(
                 imported_obj.parent = root
         assembled.append(item["id"])
 
-    cam = setup_scene_camera(manifest)
+    # v2 lightweight Collection Instancing
+    instanced: list[str] = []
+    for inst in inst_plan["instances"]:
+        col = collections.get(inst["collection"]) or ensure_collection(inst["collection"])
+        blend_path = inst["blend_path"]
+        if not blend_path.is_file():
+            proxy = _create_bottom_center_box(
+                f"{inst['id']}_MISSING_PROXY",
+                inst["dimensions_m"],
+                inst["location_m"],
+                inst["rotation_rad"],
+                inst["scale"],
+                col,
+            )
+            missing.append(proxy.name)
+            continue
+
+        template_col = _load_instance_template_collection(inst["asset_id"], blend_path, link=link)
+        inst_empty = bpy.data.objects.new(inst["id"], None)
+        inst_empty.instance_type = "COLLECTION"
+        inst_empty.instance_collection = template_col
+        inst_empty.location = inst["location_m"]
+        inst_empty.rotation_euler = inst["rotation_rad"]
+        inst_empty.scale = inst["scale"]
+        col.objects.link(inst_empty)
+        instanced.append(inst["id"])
+
+    # v2 real-copy Override Instances (per-instance material/pivot overrides)
+    overridden: list[str] = []
+    for oinst in inst_plan["override_instances"]:
+        col = collections.get(oinst["collection"]) or ensure_collection(oinst["collection"])
+        blend_path = oinst["blend_path"]
+        if not blend_path.is_file():
+            proxy = _create_bottom_center_box(
+                f"{oinst['id']}_MISSING_PROXY",
+                oinst["dimensions_m"],
+                oinst["location_m"],
+                oinst["rotation_rad"],
+                oinst["scale"],
+                col,
+            )
+            missing.append(proxy.name)
+            continue
+
+        root = bpy.data.objects.new(f"{oinst['id']}_root", None)
+        root.empty_display_type = "PLAIN_AXES"
+        root.empty_display_size = 0.25
+        root.location = oinst["location_m"]
+        root.rotation_euler = oinst["rotation_rad"]
+        root.scale = oinst["scale"]
+        col.objects.link(root)
+
+        with bpy.data.libraries.load(str(blend_path), link=False) as (data_from, data_to):
+            data_to.objects = list(data_from.objects)
+
+        imported_objs = [obj for obj in data_to.objects if obj is not None]
+        for imported_obj in imported_objs:
+            col.objects.link(imported_obj)
+            if imported_obj.parent is None:
+                imported_obj.parent = root
+
+        overrides = oinst.get("overrides", {})
+        slot_overrides = overrides.get("material_slots", {})
+        if slot_overrides:
+            mat_map = {
+                slot: bpy.data.materials[mat_name]
+                for slot, mat_name in slot_overrides.items()
+                if mat_name in bpy.data.materials
+            }
+            if mat_map:
+                bind_material_library(mat_map, objects=imported_objs)
+
+        pivot_rots = overrides.get("pivot_rotations_deg", {})
+        if pivot_rots:
+            for imported_obj in imported_objs:
+                base_name = normalize_slot_name(imported_obj.name)
+                if base_name in pivot_rots:
+                    deg = pivot_rots[base_name]
+                    imported_obj.rotation_euler = tuple(math.radians(float(a)) for a in deg)
+
+        overridden.append(oinst["id"])
+
+    if manifest.get("cameras"):
+        cam_map = setup_all_cameras(manifest)
+        active_cam_name = (
+            bpy.context.scene.camera.name if bpy.context.scene.camera else "MainCamera"
+        )
+        camera_names = list(cam_map.keys())
+    else:
+        cam = setup_scene_camera(manifest)
+        active_cam_name = cam.name
+        camera_names = [cam.name]
+
     return {
         "assembled_assets": assembled,
         "missing_assets": missing,
-        "camera": cam.name,
+        "instances": instanced,
+        "override_instances": overridden,
+        "camera": active_cam_name,
+        "cameras": camera_names,
     }

@@ -21,6 +21,7 @@ Conventions:
 - Units: real-world meters.
 - Origin: bottom-center of bounding box at (0, 0, 0).
 - Forward direction: -Y.
+- Headless-safe `bmesh` construction with UV layer and `SLOT_*` placeholder material.
 """
 
 from __future__ import annotations
@@ -29,17 +30,45 @@ from pathlib import Path
 
 ASSET_ID = "{asset_id}"
 DIMENSIONS_M = ({width_x}, {depth_y}, {height_z})  # (width_x, depth_y, height_z)
+PRIMARY_SLOT = "{primary_slot}"
 
 
 def build_asset() -> object:
-    """Build `{asset_id}` in Blender and return its root object."""
+    """Build `{asset_id}` in Blender using headless-safe `bmesh` and return its root object."""
+    import bmesh
     import bpy
 
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, DIMENSIONS_M[2] * 0.5))
-    obj = bpy.context.active_object
-    obj.name = ASSET_ID
-    obj.scale = (DIMENSIONS_M[0], DIMENSIONS_M[1], DIMENSIONS_M[2])
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    wx, dy, hz = DIMENSIONS_M
+    mesh = bpy.data.meshes.new(f"{{ASSET_ID}}_mesh")
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for vert in bm.verts:
+        vert.co.x *= wx
+        vert.co.y *= dy
+        vert.co.z = (vert.co.z + 0.5) * hz
+
+    uv_layer = bm.loops.layers.uv.verify()
+    for face in bm.faces:
+        normal = face.normal
+        for loop in face.loops:
+            co = loop.vert.co
+            if abs(normal.z) >= max(abs(normal.x), abs(normal.y)):
+                u, v = (co.x / max(wx, 1e-5)) + 0.5, (co.y / max(dy, 1e-5)) + 0.5
+            elif abs(normal.x) >= abs(normal.y):
+                u, v = (co.y / max(dy, 1e-5)) + 0.5, co.z / max(hz, 1e-5)
+            else:
+                u, v = (co.x / max(wx, 1e-5)) + 0.5, co.z / max(hz, 1e-5)
+            loop[uv_layer].uv = (u, v)
+
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+
+    slot_mat = bpy.data.materials.get(PRIMARY_SLOT) or bpy.data.materials.new(name=PRIMARY_SLOT)
+    mesh.materials.append(slot_mat)
+
+    obj = bpy.data.objects.new(ASSET_ID, mesh)
+    bpy.context.scene.collection.objects.link(obj)
     return obj
 
 
@@ -114,6 +143,20 @@ def validate_manifest(
         return errors
 
     # Semantic checks beyond JSON Schema
+    seen_zones: set[str] = set()
+    for zone in manifest.get("zones", []):
+        zid = zone["id"]
+        if zid in seen_zones:
+            errors.append(f"Duplicate zone id: `{zid}`")
+        seen_zones.add(zid)
+
+    seen_cameras: set[str] = set()
+    for cam in manifest.get("cameras", []):
+        cid = cam["id"]
+        if cid in seen_cameras:
+            errors.append(f"Duplicate camera id: `{cid}`")
+        seen_cameras.add(cid)
+
     seen_textures: set[str] = set()
     for tex in manifest.get("textures", []):
         tid = tex["id"]
@@ -137,6 +180,46 @@ def validate_manifest(
                     errors.append(
                         f"Asset `{aid}` references unknown texture/material id `{mat_id}`"
                     )
+
+        if seen_zones and "zone" in asset and asset["zone"] not in seen_zones:
+            errors.append(f"Asset `{aid}` references unknown zone id `{asset['zone']}`")
+
+        seen_pivots: set[str] = set()
+        for pivot in asset.get("rig_pivots", []):
+            pname = pivot["name"]
+            if pname in seen_pivots:
+                errors.append(f"Asset `{aid}` has duplicate rig pivot `{pname}`")
+            seen_pivots.add(pname)
+
+    seen_instances: set[str] = set()
+    for group_name in ("instances", "override_instances"):
+        for inst in manifest.get(group_name, []):
+            iid = inst["id"]
+            if iid in seen_instances:
+                errors.append(f"Duplicate instance id: `{iid}`")
+            seen_instances.add(iid)
+            if inst["asset_id"] not in seen_assets:
+                errors.append(
+                    f"Instance `{iid}` in `{group_name}` references unknown "
+                    f"asset_id `{inst['asset_id']}`"
+                )
+            if seen_zones and "zone" in inst and inst["zone"] not in seen_zones:
+                errors.append(
+                    f"Instance `{iid}` in `{group_name}` references unknown "
+                    f"zone id `{inst['zone']}`"
+                )
+
+    seen_scatters: set[str] = set()
+    for scatter in manifest.get("scatter_systems", []):
+        sid = scatter["id"]
+        if sid in seen_scatters:
+            errors.append(f"Duplicate scatter system id: `{sid}`")
+        seen_scatters.add(sid)
+        for ref_aid in scatter.get("asset_ids", []):
+            if ref_aid not in seen_assets:
+                errors.append(f"Scatter system `{sid}` references unknown asset_id `{ref_aid}`")
+        if seen_zones and "zone" in scatter and scatter["zone"] not in seen_zones:
+            errors.append(f"Scatter system `{sid}` references unknown zone id `{scatter['zone']}`")
 
     return errors
 
@@ -189,6 +272,8 @@ def scaffold_scene(manifest_path: Path, *, overwrite: bool = False) -> dict[str,
         build_path = asset_dir / "build.py"
         if overwrite or not build_path.exists():
             dims = asset["dimensions_m"]
+            slots = asset.get("material_slots") or []
+            primary_slot = slots[0] if slots else "SLOT_PRIMARY"
             build_path.write_text(
                 _BUILD_SCRIPT_TEMPLATE.format(
                     asset_id=aid,
@@ -196,6 +281,7 @@ def scaffold_scene(manifest_path: Path, *, overwrite: bool = False) -> dict[str,
                     width_x=dims["width_x"],
                     depth_y=dims["depth_y"],
                     height_z=dims["height_z"],
+                    primary_slot=primary_slot,
                 ),
                 encoding="utf-8",
             )
@@ -223,7 +309,9 @@ def summarize_manifest(manifest_path: Path) -> str:
         1 for asset in assets for view in asset.get("views_required", []) if view != "none"
     )
     texture_image_calls = sum(
-        1 for tex in textures if tex.get("mapping") in {"box_seamless", "ortho_project"}
+        1
+        for tex in textures
+        if tex.get("mapping") in {"box_seamless", "ortho_project", "uv_pbr", "alpha_foliage"}
     )
     concept_call = 1 if manifest.get("master_concept") else 0
     total_calls = concept_call + asset_image_calls + texture_image_calls
@@ -252,6 +340,25 @@ def summarize_manifest(manifest_path: Path) -> str:
             f"asset_views={asset_image_calls}, textures={texture_image_calls})"
         ),
     ]
+
+    zones = manifest.get("zones", [])
+    cameras = manifest.get("cameras", [])
+    instances = manifest.get("instances", [])
+    override_instances = manifest.get("override_instances", [])
+    scatters = manifest.get("scatter_systems", [])
+    if zones:
+        lines.append(f"- **Zones**: {len(zones)} ({', '.join(z['id'] for z in zones)})")
+    if cameras:
+        lines.append(f"- **Named Cameras**: {len(cameras)}")
+    if instances or override_instances:
+        lines.append(
+            f"- **Instances**: {len(instances)} collection instances, "
+            f"{len(override_instances)} override instances"
+        )
+    if scatters:
+        total_scattered = sum(int(s.get("count", 0)) for s in scatters)
+        lines.append(f"- **Scatter Systems**: {len(scatters)} (total count={total_scattered})")
+
     return "\n".join(lines)
 
 

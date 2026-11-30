@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ai-blender-scene-workflow.local/schemas/scene_manifest.schema.json",
   "title": "AI Blender Scene Manifest",
-  "description": "Single source of truth for environment analysis, camera match, asset breakdown, materials, and scene assembly.",
+  "description": "Single source of truth for environment analysis, camera match, asset breakdown, materials, and scene assembly (supports v1.0 and v2.0).",
   "type": "object",
   "required": [
     "schema_version",
@@ -17,7 +17,7 @@
   "properties": {
     "schema_version": {
       "type": "string",
-      "const": "1.0"
+      "enum": ["1.0", "2.0"]
     },
     "scene_id": {
       "type": "string",
@@ -31,6 +31,44 @@
     "master_concept": {
       "type": "string",
       "description": "Relative path from scene directory to the master concept image, e.g. refs/00_master_concept.png."
+    },
+    "arch_grid": {
+      "type": "object",
+      "description": "Optional v2 architectural modular grid and animation simulation contract.",
+      "properties": {
+        "bay_width_m": { "type": "number", "exclusiveMinimum": 0 },
+        "floor_height_m": { "type": "number", "exclusiveMinimum": 0 },
+        "clear_ceiling_m": { "type": "number", "exclusiveMinimum": 0 },
+        "wall_thickness_m": { "type": "number", "exclusiveMinimum": 0 },
+        "corridor_width_m": { "type": "number", "exclusiveMinimum": 0 },
+        "window_opening_m": {
+          "type": "object",
+          "properties": {
+            "width_x": { "type": "number", "exclusiveMinimum": 0 },
+            "height_z": { "type": "number", "exclusiveMinimum": 0 },
+            "sill_z": { "type": "number", "minimum": 0 },
+            "lintel_z": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "fps": { "type": "integer", "minimum": 1, "maximum": 120 },
+        "preroll_start_frame": { "type": "integer" },
+        "preroll_end_frame": { "type": "integer" }
+      }
+    },
+    "zones": {
+      "type": "array",
+      "description": "Optional v2 spatial zone registry (e.g. classroom, corridor, facade, courtyard, horizon).",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "name": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" },
+          "bounds_min_m": { "$ref": "#/$defs/vec3" },
+          "bounds_max_m": { "$ref": "#/$defs/vec3" }
+        }
+      }
     },
     "style": {
       "type": "object",
@@ -63,7 +101,40 @@
         "lens_mm": { "type": "number", "minimum": 12, "maximum": 200 },
         "location_m": { "$ref": "#/$defs/vec3" },
         "target_m": { "$ref": "#/$defs/vec3" },
-        "dof_fstop": { "type": "number", "minimum": 0.7, "maximum": 32 }
+        "dof_fstop": { "type": "number", "minimum": 0.7, "maximum": 32 },
+        "dof_focus_distance_m": { "type": "number", "exclusiveMinimum": 0 },
+        "shift_x": { "type": "number" },
+        "shift_y": { "type": "number" },
+        "clip_start": { "type": "number", "exclusiveMinimum": 0 },
+        "clip_end": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "cameras": {
+      "type": "array",
+      "description": "Optional v2 multi-camera rig definitions for multi-angle and animated shots.",
+      "items": {
+        "type": "object",
+        "required": ["id", "lens_mm", "location_m", "target_m"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{1,48}$" },
+          "name": { "type": "string", "minLength": 1 },
+          "resolution": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 256 },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "lens_mm": { "type": "number", "minimum": 12, "maximum": 200 },
+          "location_m": { "$ref": "#/$defs/vec3" },
+          "target_m": { "$ref": "#/$defs/vec3" },
+          "dof_fstop": { "type": "number", "minimum": 0.7, "maximum": 32 },
+          "dof_focus_distance_m": { "type": "number", "exclusiveMinimum": 0 },
+          "shift_x": { "type": "number" },
+          "shift_y": { "type": "number" },
+          "clip_start": { "type": "number", "exclusiveMinimum": 0 },
+          "clip_end": { "type": "number", "exclusiveMinimum": 0 },
+          "is_main": { "type": "boolean" }
+        }
       }
     },
     "lighting": {
@@ -71,8 +142,23 @@
       "required": ["world_mood", "key_light", "atmosphere"],
       "properties": {
         "world_mood": { "type": "string", "minLength": 1 },
+        "sky_type": { "type": "string", "enum": ["background", "nishita"] },
         "world_color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
         "world_strength": { "type": "number", "minimum": 0 },
+        "nishita_sky": {
+          "type": "object",
+          "properties": {
+            "sun_elevation_deg": { "type": "number", "minimum": -90, "maximum": 90 },
+            "sun_rotation_deg": { "type": "number" },
+            "altitude_m": { "type": "number", "minimum": 0 },
+            "air_density": { "type": "number", "minimum": 0 },
+            "dust_density": { "type": "number", "minimum": 0 },
+            "ozone_density": { "type": "number", "minimum": 0 },
+            "sun_disc": { "type": "boolean" },
+            "strength": { "type": "number", "minimum": 0 }
+          }
+        },
+        "enable_rim_light": { "type": "boolean" },
         "key_light": {
           "type": "object",
           "required": ["type", "color_hex", "energy", "rotation_deg"],
@@ -107,23 +193,59 @@
             "volume_fog_density": { "type": "number", "minimum": 0, "maximum": 1 },
             "volume_fog_color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
             "dust_motes_enabled": { "type": "boolean" },
-            "gobo_tree_shadow": { "type": "boolean" }
+            "dust_mote_radius_range": {
+              "type": "array",
+              "items": { "type": "number", "exclusiveMinimum": 0 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "gobo_tree_shadow": { "type": "boolean" },
+            "mist_pass_enabled": { "type": "boolean" },
+            "mist_start_m": { "type": "number", "minimum": 0 },
+            "mist_depth_m": { "type": "number", "exclusiveMinimum": 0 }
           }
         }
       }
     },
     "textures": {
       "type": "array",
-      "description": "Shared hand-painted texture families generated for this scene.",
+      "description": "Shared hand-painted / PBR texture families generated for this scene.",
       "items": {
         "type": "object",
         "required": ["id", "mapping", "description"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
-          "mapping": { "type": "string", "enum": ["box_seamless", "ortho_project", "procedural"] },
+          "slot_name": { "type": "string", "pattern": "^SLOT_[A-Z0-9_]+$" },
+          "mapping": {
+            "type": "string",
+            "enum": [
+              "box_seamless",
+              "ortho_project",
+              "uv_pbr",
+              "thin_glass",
+              "alpha_foliage",
+              "solid_pbr",
+              "procedural"
+            ]
+          },
           "tile_size_m": { "type": "number", "minimum": 0.05 },
+          "uv_scale": {
+            "type": "array",
+            "items": { "type": "number", "exclusiveMinimum": 0 },
+            "minItems": 2,
+            "maxItems": 2
+          },
           "description": { "type": "string" },
-          "albedo_path": { "type": "string" }
+          "albedo_path": { "type": "string" },
+          "normal_path": { "type": "string" },
+          "bump_path": { "type": "string" },
+          "roughness_path": { "type": "string" },
+          "alpha_path": { "type": "string" },
+          "base_color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "roughness": { "type": "number", "minimum": 0, "maximum": 1 },
+          "metallic": { "type": "number", "minimum": 0, "maximum": 1 },
+          "ior": { "type": "number", "minimum": 1, "maximum": 3 },
+          "translucent_factor": { "type": "number", "minimum": 0, "maximum": 1 }
         }
       }
     },
@@ -148,6 +270,7 @@
           },
           "name": { "type": "string", "minLength": 1 },
           "description": { "type": "string" },
+          "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
           "tier": {
             "type": "string",
             "enum": ["hero", "mid", "small", "foliage"]
@@ -158,7 +281,8 @@
               "01_Architecture",
               "02_Hero",
               "03_Props",
-              "04_Foliage"
+              "04_Foliage",
+              "07_Horizon"
             ]
           },
           "source": {
@@ -185,22 +309,104 @@
               "height_z": { "type": "number", "exclusiveMinimum": 0 }
             }
           },
-          "transform": {
-            "type": "object",
-            "required": ["location_m", "rotation_deg", "scale"],
-            "properties": {
-              "location_m": { "$ref": "#/$defs/vec3" },
-              "rotation_deg": { "$ref": "#/$defs/vec3" },
-              "scale": { "$ref": "#/$defs/vec3" }
-            }
-          },
+          "transform": { "$ref": "#/$defs/transform" },
           "materials": {
             "type": "array",
             "items": { "type": "string" }
           },
+          "material_slots": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^SLOT_[A-Z0-9_]+$" }
+          },
+          "rig_pivots": {
+            "type": "array",
+            "description": "Optional v2 animation pivot empties defined inside this asset.",
+            "items": {
+              "type": "object",
+              "required": ["name", "location_m"],
+              "properties": {
+                "name": { "type": "string", "pattern": "^PIVOT_[A-Z0-9_]+$" },
+                "location_m": { "$ref": "#/$defs/vec3" },
+                "axis": { "type": "string", "enum": ["X", "Y", "Z"] },
+                "description": { "type": "string" }
+              }
+            }
+          },
           "status": {
             "type": "string",
             "enum": ["planned", "blockout", "refs_ready", "clay_verified", "textured", "assembled"]
+          }
+        }
+      }
+    },
+    "instances": {
+      "type": "array",
+      "description": "Optional v2 lightweight Collection Instance placements referencing `assets[].id`.",
+      "items": {
+        "type": "object",
+        "required": ["id", "asset_id", "transform"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,64}$" },
+          "asset_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "collection": { "type": "string" },
+          "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "transform": { "$ref": "#/$defs/transform" }
+        }
+      }
+    },
+    "override_instances": {
+      "type": "array",
+      "description": "Optional v2 real-copy asset instances supporting per-instance material/pivot overrides.",
+      "items": {
+        "type": "object",
+        "required": ["id", "asset_id", "transform"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,64}$" },
+          "asset_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "collection": { "type": "string" },
+          "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "transform": { "$ref": "#/$defs/transform" },
+          "overrides": {
+            "type": "object",
+            "properties": {
+              "material_slots": {
+                "type": "object",
+                "additionalProperties": { "type": "string" }
+              },
+              "pivot_rotations_deg": {
+                "type": "object",
+                "additionalProperties": { "$ref": "#/$defs/vec3" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "scatter_systems": {
+      "type": "array",
+      "description": "Optional v2 procedural/deterministic scatter systems (fallen leaves, pebbles, grass tufts).",
+      "items": {
+        "type": "object",
+        "required": ["id", "asset_ids", "count", "seed"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "name": { "type": "string" },
+          "collection": { "type": "string" },
+          "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "asset_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" }
+          },
+          "bounds_min_m": { "$ref": "#/$defs/vec3" },
+          "bounds_max_m": { "$ref": "#/$defs/vec3" },
+          "count": { "type": "integer", "minimum": 1 },
+          "seed": { "type": "integer" },
+          "scale_range": {
+            "type": "array",
+            "items": { "type": "number", "exclusiveMinimum": 0 },
+            "minItems": 2,
+            "maxItems": 2
           }
         }
       }
@@ -212,6 +418,15 @@
       "items": { "type": "number" },
       "minItems": 3,
       "maxItems": 3
+    },
+    "transform": {
+      "type": "object",
+      "required": ["location_m", "rotation_deg", "scale"],
+      "properties": {
+        "location_m": { "$ref": "#/$defs/vec3" },
+        "rotation_deg": { "$ref": "#/$defs/vec3" },
+        "scale": { "$ref": "#/$defs/vec3" }
+      }
     }
   }
 }

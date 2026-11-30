@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -22,6 +23,7 @@ from dotenv import load_dotenv
 from openai import DefaultHttpxClient, OpenAI
 
 _PLACEHOLDER_PREFIXES = ("sk-replace-", "your-", "replace-")
+_LOG_WRITE_LOCK = threading.Lock()
 
 
 @dataclass(frozen=True)
@@ -189,7 +191,7 @@ def _write_result_and_logs(
         "prompt_preview": prompt[:120],
     }
     log_path = output_path.parent / ".image_gen_log.jsonl"
-    with log_path.open("a", encoding="utf-8") as fh:
+    with _LOG_WRITE_LOCK, log_path.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(log_entry, ensure_ascii=False) + "\n")
 
 
