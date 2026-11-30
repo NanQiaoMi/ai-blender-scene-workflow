@@ -12,21 +12,21 @@
   },
   "camera": {
     "resolution": [1536, 1024],
-    "lens_mm": 32.0,
-    "location_m": [2.25, -3.15, 1.48],
-    "target_m": [-0.35, 3.65, 1.38],
+    "lens_mm": 29.0,
+    "location_m": [1.82, -2.92, 1.36],
+    "target_m": [-0.72, 3.15, 1.38],
     "dof_fstop": 5.6
   },
   "lighting": {
     "world_mood": "dramatic Shinkai late golden afternoon sunbeams cutting through cool lavender-blue classroom shadows",
     "world_color_hex": "#5E72A6",
-    "world_strength": 0.42,
+    "world_strength": 0.38,
     "key_light": {
       "type": "SUN",
-      "color_hex": "#FFA247",
-      "energy": 16.5,
-      "rotation_deg": [68.0, 0.0, -72.0],
-      "softness_deg_or_size": 0.9
+      "color_hex": "#FFA447",
+      "energy": 20.0,
+      "rotation_deg": [73.0, 0.0, -64.0],
+      "softness_deg_or_size": 0.75
     },
     "practical_lights": [
       {

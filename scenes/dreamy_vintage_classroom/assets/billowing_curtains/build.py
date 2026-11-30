@@ -1,9 +1,10 @@
-"""Standalone Blender build script for `billowing_curtains` (高精微风白纱窗帘).
+"""Standalone Blender build script for `billowing_curtains` (物理布料模拟专用窗帘网格).
 
 Conventions:
 - Units: real-world meters.
 - Origin: bottom-center at (0, 0, 0).
-- Three finely subdivided sheer voile panels with gathered top pleats, rings, and S-curve wind lift.
+- Builds high-density gathered sheer panels with a `Curtain_Pin` top vertex group
+  ready for real Blender Cloth + Wind + Turbulence simulation in `assemble.py`.
 """
 
 from __future__ import annotations
@@ -15,52 +16,40 @@ ASSET_ID = "billowing_curtains"
 DIMENSIONS_M = (0.9, 6.2, 2.35)
 
 
-def _create_curtain_panel(
+def _create_cloth_ready_curtain_panel(
     name: str,
     y_center: float,
     width_y: float,
     height_z: float,
     phase: float,
-    billow_scale: float,
     parent: object,
 ) -> object:
     import bmesh
     import bpy
 
-    cols = 48
-    rows = 56
+    cols = 40
+    rows = 52
     mesh = bpy.data.meshes.new(f"{name}_mesh")
     bm = bmesh.new()
 
     verts_grid: list[list[object]] = []
+    pin_indices: list[int] = []
+    idx = 0
     for r in range(rows + 1):
         v = r / rows  # 0 at top rod, 1 at bottom hem
         row_verts: list[object] = []
         for c in range(cols + 1):
-            u = c / cols  # 0 to 1 across curtain width
-            # Natural fabric width slightly widens & relaxes toward the billowing bottom hem
-            spread = 1.0 + 0.14 * (v**1.4)
-            y_base = y_center + (u - 0.5) * width_y * spread
-
-            # Tight gathered pinch pleats near top rod relaxing into softer flowing folds below
-            pleat_freq = 11.0 * math.pi
-            pleat_amp = 0.042 * (1.0 - 0.35 * v) + 0.018 * math.sin(v * math.pi)
-            pleat_x = pleat_amp * math.sin(u * pleat_freq + phase)
-            # Secondary organic cloth ripple
-            ripple_x = 0.016 * (v**0.9) * math.sin(u * 23.0 + v * 6.5 + phase * 1.7)
-
-            # Graceful wind billow curving inward (+X) with soft S-bellied lift
-            edge_lift = 0.68 + 0.32 * math.sin(u * math.pi)
-            wind_x = billow_scale * (0.48 * (v**1.35) + 0.14 * math.sin(v * math.pi)) * edge_lift
-
-            # Diagonal breeze sweep toward +Y (front of classroom) + subtle flutter at hem
-            y_sweep = (0.42 * billow_scale) * (v**1.55) + 0.025 * v * math.cos(u * 15.0 + v * 5.0)
-
-            # Subtle natural hem undulation so bottom edge never looks like a stiff ruler
-            hem_lift = 0.12 * (v**1.8) * billow_scale + 0.03 * (v**2.0) * math.sin(u * 9.0 + phase)
-            z = height_z * (1.0 - v) + hem_lift
-
-            row_verts.append(bm.verts.new((pleat_x + ripple_x + wind_x, y_base + y_sweep, z)))
+            u = c / cols
+            y = y_center + (u - 0.5) * width_y
+            # Subtle initial gathered top pleats so Cloth simulation drapes into rich natural folds
+            pleat_x = 0.036 * (1.0 - 0.5 * v) * math.sin(u * math.pi * 10.0 + phase)
+            # Slight initial +X nudge so wind catches the sheet cleanly without self-folding
+            x = pleat_x + 0.04 * (v**1.2)
+            z = height_z * (1.0 - v)
+            row_verts.append(bm.verts.new((x, y, z)))
+            if r == 0:
+                pin_indices.append(idx)
+            idx += 1
         verts_grid.append(row_verts)
 
     for r in range(rows):
@@ -81,6 +70,8 @@ def _create_curtain_panel(
 
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(obj)
+    vg = obj.vertex_groups.new(name="Curtain_Pin")
+    vg.add(pin_indices, 1.0, "REPLACE")
     obj.parent = parent
     return obj
 
@@ -104,14 +95,13 @@ def _add_curtain_rings(
             bm,
             cap_ends=False,
             segments=12,
-            radius1=0.022,
-            radius2=0.022,
-            depth=0.008,
+            radius1=0.020,
+            radius2=0.020,
+            depth=0.007,
         )
         for v in ret["verts"]:
-            # Rotate ring to wrap around Y-axis rod
             nx, ny, nz = v.co.x, v.co.z, -v.co.y
-            v.co.x = nx - 0.015
+            v.co.x = nx - 0.012
             v.co.y = ny + y
             v.co.z = nz + z_top
     bm.to_mesh(mesh)
@@ -122,7 +112,7 @@ def _add_curtain_rings(
 
 
 def build_asset() -> object:
-    """Build `billowing_curtains` in Blender and return its root Empty object."""
+    """Build cloth-simulation-ready `billowing_curtains` in Blender."""
     import bmesh
     import bpy
 
@@ -131,7 +121,6 @@ def build_asset() -> object:
     root.empty_display_type = "PLAIN_AXES"
     bpy.context.scene.collection.objects.link(root)
 
-    # Slim vintage metal curtain rod + wall brackets along Y at top
     rod_mesh = bpy.data.meshes.new("Curtain_Rod_mesh")
     bm = bmesh.new()
     bmesh.ops.create_cone(
@@ -147,20 +136,20 @@ def build_asset() -> object:
     for poly in rod_mesh.polygons:
         poly.use_smooth = True
     rod_obj = bpy.data.objects.new("Curtain_Rod", rod_mesh)
-    rod_obj.location = (-0.015, 0.0, hz + 0.022)
+    rod_obj.location = (-0.012, 0.0, hz + 0.020)
     rod_obj.rotation_euler = (math.radians(90.0), 0.0, 0.0)
     bpy.context.scene.collection.objects.link(rod_obj)
     rod_obj.parent = root
 
-    # Three billowing sheer panels positioned near each window bay with varied wind lift
+    # Three full-height sheer panels placed at the window mullions so 2-3 panels enter camera view
     panel_specs = [
-        ("Curtain_Sheer_Back", -2.35, 1.05, 0.0, 1.05),
-        ("Curtain_Sheer_Mid", -0.15, 1.15, 1.4, 1.18),
-        ("Curtain_Sheer_Front", 2.05, 0.96, 2.7, 0.88),
+        ("Curtain_Sheer_Back", -2.25, 1.15, 0.0),
+        ("Curtain_Sheer_Mid", -0.10, 1.22, 1.4),
+        ("Curtain_Sheer_Front", 2.05, 1.05, 2.7),
     ]
-    for name, y_pos, w_y, phase, billow in panel_specs:
-        _create_curtain_panel(name, y_pos, w_y, hz, phase, billow, root)
-        _add_curtain_rings(y_pos, w_y, hz + 0.015, 8, root)
+    for name, y_pos, w_y, phase in panel_specs:
+        _create_cloth_ready_curtain_panel(name, y_pos, w_y, hz, phase, root)
+        _add_curtain_rings(y_pos, w_y, hz + 0.015, 9, root)
 
     return root
 

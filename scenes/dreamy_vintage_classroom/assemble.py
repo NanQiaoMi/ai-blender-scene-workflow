@@ -214,6 +214,175 @@ def _make_vintage_globe_mat() -> Any:
     return mat
 
 
+def _simulate_curtain_cloth(frames: int = 40) -> int:
+    """Run real Blender Cloth + Wind + Turbulence simulation on sheer curtains and bake to mesh."""
+    import bpy
+
+    curtain_objs = [
+        o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("Curtain_Sheer_")
+    ]
+    if not curtain_objs:
+        return 0
+
+    # Wind blowing diagonally inward (+X, +Y, slight upward lift) through the left windows.
+    # Blender WIND force blows along local +Z -> Ry(+76 deg) aims +Z strongly into +X!
+    bpy.ops.object.effector_add(type="WIND", location=(-4.4, -0.5, 1.45))
+    wind_obj = bpy.context.active_object
+    wind_obj.name = "_SimWind"
+    wind_obj.rotation_euler = (math.radians(-18.0), math.radians(76.0), 0.0)
+    wind_obj.field.strength = 185.0
+    wind_obj.field.falloff_power = 0.0
+    wind_obj.field.noise = 12.0
+    wind_obj.field.flow = 0.25
+
+    bpy.ops.object.effector_add(type="TURBULENCE", location=(-3.1, 0.2, 1.85))
+    turb_obj = bpy.context.active_object
+    turb_obj.name = "_SimTurbulence"
+    turb_obj.field.strength = 18.0
+    turb_obj.field.size = 0.85
+
+    for obj in curtain_objs:
+        mod = obj.modifiers.new(name="ClothSim", type="CLOTH")
+        cs = mod.settings
+        cs.quality = 6
+        cs.mass = 0.08
+        cs.air_damping = 1.6
+        cs.tension_stiffness = 6.0
+        cs.compression_stiffness = 6.0
+        cs.shear_stiffness = 4.0
+        cs.bending_stiffness = 0.25
+        if "Curtain_Pin" in obj.vertex_groups:
+            cs.vertex_group_mass = "Curtain_Pin"
+        mod.collision_settings.use_self_collision = False
+
+    scene = bpy.context.scene
+    prev_frame = scene.frame_current
+    try:
+        for f in range(1, frames + 1):
+            scene.frame_set(f)
+
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        for obj in curtain_objs:
+            eval_obj = obj.evaluated_get(depsgraph)
+            baked_mesh = bpy.data.meshes.new_from_object(eval_obj)
+            for poly in baked_mesh.polygons:
+                poly.use_smooth = True
+            old_mesh = obj.data
+            obj.modifiers.clear()
+            obj.data = baked_mesh
+            if old_mesh.users == 0:
+                bpy.data.meshes.remove(old_mesh)
+            # Subtle subdivision for silky smooth folds
+            sub = obj.modifiers.new(name="SmoothSubsurf", type="SUBSURF")
+            sub.levels = 1
+            sub.render_levels = 1
+    finally:
+        scene.frame_set(prev_frame)
+        bpy.data.objects.remove(wind_obj, do_unlink=True)
+        bpy.data.objects.remove(turb_obj, do_unlink=True)
+
+    return len(curtain_objs)
+
+
+def _make_exterior_backdrop_mat(tex_path: Path) -> Any:
+    """Create backlit hand-painted spring cherry-blossom exterior window backdrop shader."""
+    import bpy
+
+    from blender_lib._compat import ensure_node_tree
+
+    mat = bpy.data.materials.new("Mat_ExteriorSpringTrees")
+    nt = ensure_node_tree(mat)
+    nt.nodes.clear()
+
+    out_node = nt.nodes.new("ShaderNodeOutputMaterial")
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    tex_node = nt.nodes.new("ShaderNodeTexImage")
+    tex_node.image = bpy.data.images.load(str(tex_path.resolve()), check_existing=True)
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = 1.45
+
+    nt.links.new(tex_coord.outputs["UV"], tex_node.inputs["Vector"])
+    nt.links.new(tex_node.outputs["Color"], em.inputs["Color"])
+    nt.links.new(em.outputs["Emission"], out_node.inputs["Surface"])
+    return mat
+
+
+def _enhance_lacquered_wood_material(
+    mat: Any,
+    *,
+    min_rough: float = 0.22,
+    max_rough: float = 0.52,
+    coat_weight: float = 0.38,
+    coat_roughness: float = 0.16,
+    spec_ior: float = 0.62,
+    bump_strength: float = 0.24,
+) -> None:
+    """Remap wood roughness + add aged lacquer clearcoat for grazing sunset desktop highlights."""
+    from blender_lib._compat import ensure_node_tree, find_node_by_type, get_socket
+
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if bsdf is None:
+        return
+
+    rough_in = get_socket(bsdf.inputs, "Roughness")
+    if rough_in is not None and rough_in.is_linked:
+        orig_link = rough_in.links[0]
+        from_sock = orig_link.from_socket
+        nt.links.remove(orig_link)
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        mr.inputs["From Min"].default_value = 0.40
+        mr.inputs["From Max"].default_value = 0.90
+        mr.inputs["To Min"].default_value = min_rough
+        mr.inputs["To Max"].default_value = max_rough
+        nt.links.new(from_sock, mr.inputs["Value"])
+        nt.links.new(mr.outputs["Result"], rough_in)
+    elif rough_in is not None:
+        rough_in.default_value = (min_rough + max_rough) * 0.5
+
+    coat = get_socket(bsdf.inputs, "Coat Weight", "Clearcoat")
+    if coat is not None:
+        coat.default_value = coat_weight
+    coat_r = get_socket(bsdf.inputs, "Coat Roughness", "Clearcoat Roughness")
+    if coat_r is not None:
+        coat_r.default_value = coat_roughness
+    spec = get_socket(bsdf.inputs, "Specular IOR Level", "Specular")
+    if spec is not None:
+        spec.default_value = spec_ior
+
+    bump_node = find_node_by_type(nt, "BUMP")
+    if bump_node is not None:
+        str_sock = get_socket(bump_node.inputs, "Strength")
+        if str_sock is not None:
+            str_sock.default_value = bump_strength
+
+
+def _make_muted_ceiling_wood_mat(base_wood_mat: Any) -> Any:
+    """Duplicate floor/desk wood with lower saturation so vintage ceiling stays warm gray-brown."""
+    from blender_lib._compat import ensure_node_tree, find_node_by_type, get_socket
+
+    mat = base_wood_mat.copy()
+    mat.name = "Mat_VintageCeilingWood"
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if bsdf is None:
+        return mat
+    base_in = get_socket(bsdf.inputs, "Base Color")
+    if base_in is not None and base_in.is_linked:
+        orig_link = base_in.links[0]
+        from_sock = orig_link.from_socket
+        nt.links.remove(orig_link)
+        hsv = nt.nodes.new("ShaderNodeHueSaturation")
+        get_socket(hsv.inputs, "Saturation").default_value = 0.54
+        get_socket(hsv.inputs, "Value").default_value = 0.72
+        nt.links.new(from_sock, get_socket(hsv.inputs, "Color"))
+        nt.links.new(get_socket(hsv.outputs, "Color"), base_in)
+    rough_in = get_socket(bsdf.inputs, "Roughness")
+    if rough_in is not None and not rough_in.is_linked:
+        rough_in.default_value = 0.78
+    return mat
+
+
 def _resolve_albedo(stem: str) -> Path:
     seamless = TEX_DIR / f"{stem}_albedo_seamless.png"
     if seamless.is_file():
@@ -282,44 +451,26 @@ def _populate_extra_classroom_instances() -> None:
                 if obj.parent is None:
                     obj.parent = root
 
-    # 3. Exterior sunlit cherry-blossom canopy + golden sky backdrop outside (-X).
-    # Shadow-transparent so real SUN passes freely while windows show dreamy spring glow.
+    # 3. Exterior backlit hand-painted spring cherry-blossom backdrop with UV mapping outside (-X).
+    # Shadow-transparent so real SUN passes freely while windows show lush spring foliage.
     sky_mesh = bpy.data.meshes.new("Exterior_GoldenSkyCard_mesh")
     bm = bmesh.new()
-    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=7.5)
-    for v in bm.verts:
-        # Vertical plane facing +X at x = -8.2
-        nx, ny, nz = 0.0, v.co.x, v.co.y
-        v.co.x, v.co.y, v.co.z = nx, ny, nz
+    uv_layer = bm.loops.layers.uv.verify()
+    v0 = bm.verts.new((0.0, -4.5, -0.2))
+    v1 = bm.verts.new((0.0, 8.8, -0.2))
+    v2 = bm.verts.new((0.0, 8.8, 5.2))
+    v3 = bm.verts.new((0.0, -4.5, 5.2))
+    face = bm.faces.new((v0, v1, v2, v3))
+    # Flip U so sunlit pink cherry blossoms & green canopy sit right behind visible windows.
+    uvs = ((1.0, 0.0), (0.0, 0.0), (0.0, 1.0), (1.0, 1.0))
+    for loop, uv in zip(face.loops, uvs, strict=True):
+        loop[uv_layer].uv = uv
     bm.to_mesh(sky_mesh)
     bm.free()
     sky_obj = bpy.data.objects.new("Exterior_GoldenSkyCard", sky_mesh)
-    sky_obj.location = (-8.2, 0.4, 2.2)
+    sky_obj.location = (-5.6, 0.0, 0.0)
     sky_obj.visible_shadow = False
     foliage_col.objects.link(sky_obj)
-
-    tree_mesh = bpy.data.meshes.new("Exterior_SpringBlossomTrees_mesh")
-    bm = bmesh.new()
-    canopy_blobs = [
-        (-5.6, -2.0, 2.3, 0.95),
-        (-6.0, -0.5, 2.8, 1.05),
-        (-5.5, 1.0, 2.2, 0.90),
-        (-5.9, 2.4, 2.6, 1.05),
-    ]
-    for cx, cy, cz, rad in canopy_blobs:
-        ret = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rad)
-        for v in ret["verts"]:
-            bump = 1.0 + 0.16 * math.sin(v.co.x * 7.0 + cy) * math.cos(v.co.z * 7.0)
-            v.co.x = v.co.x * bump + cx
-            v.co.y = v.co.y * bump + cy
-            v.co.z = v.co.z * bump * 0.85 + cz
-    bm.to_mesh(tree_mesh)
-    bm.free()
-    for poly in tree_mesh.polygons:
-        poly.use_smooth = True
-    tree_obj = bpy.data.objects.new("Exterior_SpringBlossomTrees", tree_mesh)
-    tree_obj.visible_shadow = False
-    foliage_col.objects.link(tree_obj)
 
     # 4. Scattered pink cherry blossom petals on the sunlit classroom floor
     petal_mesh = bpy.data.meshes.new("Floor_CherryPetals_mesh")
@@ -367,6 +518,28 @@ def apply_classroom_materials() -> dict[str, str]:
                 bump_strength=bump_s,
             )
 
+    if "vintage_wood_desk" in mats:
+        _enhance_lacquered_wood_material(
+            mats["vintage_wood_desk"],
+            min_rough=0.20,
+            max_rough=0.48,
+            coat_weight=0.40,
+            coat_roughness=0.16,
+            spec_ior=0.65,
+            bump_strength=0.24,
+        )
+    if "worn_wood_floor" in mats:
+        mats["ceiling_wood"] = _make_muted_ceiling_wood_mat(mats["worn_wood_floor"])
+        _enhance_lacquered_wood_material(
+            mats["worn_wood_floor"],
+            min_rough=0.18,
+            max_rough=0.46,
+            coat_weight=0.42,
+            coat_roughness=0.15,
+            spec_ior=0.65,
+            bump_strength=0.22,
+        )
+
     for stem, key in (
         ("chalkboard_surface", "chalkboard"),
         ("vintage_wall_clock_face", "clock_face"),
@@ -410,13 +583,17 @@ def apply_classroom_materials() -> dict[str, str]:
         emission_hex="#FFD5BE",
         emission_strength=1.1,
     )
-    mats["sky_card"] = _make_simple_mat(
-        "Mat_GoldenSkyCard",
-        "#FFE1B3",
-        roughness=1.0,
-        emission_hex="#FFD699",
-        emission_strength=2.2,
-    )
+    ext_trees_tex = TEX_DIR / "exterior_spring_trees_albedo.png"
+    if ext_trees_tex.is_file():
+        mats["sky_card"] = _make_exterior_backdrop_mat(ext_trees_tex)
+    else:
+        mats["sky_card"] = _make_simple_mat(
+            "Mat_GoldenSkyCard",
+            "#FFE1B3",
+            roughness=1.0,
+            emission_hex="#FFD699",
+            emission_strength=2.2,
+        )
     mats["petal"] = _make_simple_mat("Mat_CherryPetal", "#F2A2B4", roughness=0.65)
     mats["chalk"] = _make_simple_mat("Mat_WhiteChalk", "#F2EFE8", roughness=0.92)
     mats["dark_metal"] = _make_simple_mat("Mat_DarkIron", "#2B2B2E", roughness=0.45, metallic=0.65)
@@ -434,7 +611,9 @@ def apply_classroom_materials() -> dict[str, str]:
         name = obj.name
         chosen = mats.get("vintage_wood_desk")
 
-        if "Classroom_Floor" in name or "Classroom_Ceiling" in name or "Classroom_Dais" in name:
+        if "Classroom_Ceiling" in name:
+            chosen = mats.get("ceiling_wood", mats.get("worn_wood_floor", chosen))
+        elif "Classroom_Floor" in name or "Classroom_Dais" in name:
             chosen = mats.get("worn_wood_floor", chosen)
         elif "Classroom_Plaster" in name:
             chosen = mats.get("vintage_plaster_wall", chosen)
@@ -520,6 +699,8 @@ def run_full_assembly(*, render_final: bool = True, samples: int = 64) -> dict[s
 
     report = scene_assembler.assemble_scene(MANIFEST_PATH, clear_existing=True, link=False)
     _populate_extra_classroom_instances()
+    simulated_curtains = _simulate_curtain_cloth(frames=40)
+    print(f"Simulated {simulated_curtains} cloth curtain panels.")
     mat_map = apply_classroom_materials()
 
     lights = lighting_env.setup_four_layer_lighting(manifest)
