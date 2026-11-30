@@ -31,8 +31,8 @@ ASSET_ID = "{asset_id}"
 DIMENSIONS_M = ({width_x}, {depth_y}, {height_z})  # (width_x, depth_y, height_z)
 
 
-def build_asset() -> "object":
-    """Build `{asset_id}` geometry in the active Blender scene and return its root object."""
+def build_asset() -> object:
+    """Build `{asset_id}` in Blender and return its root object."""
     import bpy
 
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, DIMENSIONS_M[2] * 0.5))
