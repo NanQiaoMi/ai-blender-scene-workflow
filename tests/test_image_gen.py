@@ -178,6 +178,7 @@ def test_edit_image_retries_and_supports_url_fallback(
 def test_image_gen_cli_returns_nonzero_without_valid_key(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setenv("IMAGE_GEN_IGNORE_DOTENV", "1")
     monkeypatch.setenv("OPENAI_API_KEY", "sk-replace-with-your-api-key")
     out = tmp_path / "out.png"
     rc = main(["generate", "--prompt", "test", "--out", str(out)])
