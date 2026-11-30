@@ -18,53 +18,37 @@
     "dof_fstop": 5.6
   },
   "lighting": {
-    "world_mood": "dreamy golden afternoon sun outside tall classroom windows with soft warm sky bounce",
-    "world_color_hex": "#F5D0A6",
-    "world_strength": 1.35,
+    "world_mood": "dramatic Shinkai late golden afternoon sunbeams cutting through cool lavender-blue classroom shadows",
+    "world_color_hex": "#5E72A6",
+    "world_strength": 0.42,
     "key_light": {
       "type": "SUN",
-      "color_hex": "#FFBB66",
-      "energy": 18.0,
-      "rotation_deg": [66.0, 0.0, -72.0],
-      "softness_deg_or_size": 1.2
+      "color_hex": "#FFA247",
+      "energy": 16.5,
+      "rotation_deg": [68.0, 0.0, -72.0],
+      "softness_deg_or_size": 0.9
     },
     "practical_lights": [
       {
         "name": "PendantLampWarm_Left",
         "type": "POINT",
         "location_m": [-1.85, 2.35, 2.52],
-        "color_hex": "#FFC57A",
-        "energy": 70.0,
+        "color_hex": "#FFC270",
+        "energy": 55.0,
         "radius_m": 0.14
-      },
-      {
-        "name": "WindowGoldenPortal_Front",
-        "type": "AREA",
-        "location_m": [-3.45, 2.25, 1.95],
-        "color_hex": "#FFD08E",
-        "energy": 550.0,
-        "radius_m": 1.5
-      },
-      {
-        "name": "WindowGoldenPortal_Mid",
-        "type": "AREA",
-        "location_m": [-3.45, -0.15, 1.95],
-        "color_hex": "#FFD08E",
-        "energy": 650.0,
-        "radius_m": 1.6
       },
       {
         "name": "CoolShadowBounce_Right",
         "type": "AREA",
-        "location_m": [2.65, -0.5, 2.25],
-        "color_hex": "#A9BCE8",
-        "energy": 95.0,
-        "radius_m": 2.2
+        "location_m": [2.85, -0.4, 2.25],
+        "color_hex": "#8BA4DF",
+        "energy": 35.0,
+        "radius_m": 2.4
       }
     ],
     "atmosphere": {
-      "volume_fog_density": 0.011,
-      "volume_fog_color_hex": "#FFE2B8",
+      "volume_fog_density": 0.013,
+      "volume_fog_color_hex": "#FFDCA8",
       "dust_motes_enabled": true,
       "gobo_tree_shadow": false
     }
