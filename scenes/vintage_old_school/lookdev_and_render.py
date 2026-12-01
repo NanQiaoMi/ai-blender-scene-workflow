@@ -861,18 +861,18 @@ def main() -> None:
     scene = bpy.context.scene
 
     # 5. Physical Nishita Golden Hour Sky + Cycles OPTIX GPU + AgX + Filmic Glare Compositor
-    # Lower sun_intensity (0.42) vs bright sky dome (strength=1.55) prevents harsh crushed black
-    # exterior shadows while keeping crisp golden-hour sunlight and luminous azure sky fill.
+    # Balanced sun_intensity (0.36) and sky strength (1.10) preserve rich golden-hour
+    # brick/concrete highlights without overexposure while keeping shadows open and readable.
     setup_nishita_sky(
         {
-            "sun_elevation_deg": 25.0,
+            "sun_elevation_deg": 20.0,
             "sun_rotation_deg": 232.0,
-            "sun_intensity": 0.42,
-            "sun_size_deg": 1.8,
-            "air_density": 1.25,
-            "dust_density": 1.30,
-            "ozone_density": 1.25,
-            "strength": 1.55,
+            "sun_intensity": 0.36,
+            "sun_size_deg": 2.0,
+            "air_density": 1.40,
+            "dust_density": 1.65,
+            "ozone_density": 1.35,
+            "strength": 1.10,
         },
         scene=scene,
     )
@@ -889,7 +889,7 @@ def main() -> None:
 
     # Soft skylight bounce across the east corridor windows so corridor shadows stay luminous
     corr_d = bpy.data.lights.new("Corridor_Sky_Bounce", type="AREA")
-    corr_d.energy = 55.0
+    corr_d.energy = 35.0
     corr_d.size = 5.5
     corr_d.color = (0.94, 0.96, 1.0)
     corr_o = bpy.data.objects.new("Corridor_Sky_Bounce", corr_d)
@@ -900,8 +900,8 @@ def main() -> None:
     gpu_info = configure_cycles_and_compositor(
         scene,
         samples=96,
-        glare_threshold=1.35,
-        glare_strength=0.25,
+        glare_threshold=2.2,
+        glare_strength=0.14,
         enable_gpu=True,
         max_bounces=10,
         transparent_max_bounces=24,
@@ -911,7 +911,7 @@ def main() -> None:
         mist_depth_m=110.0,
     )
     scene.cycles.diffuse_bounces = 6
-    scene.view_settings.exposure = -1.45
+    scene.view_settings.exposure = -1.85
     scene.render.image_settings.file_format = "PNG"
 
     # Save final fully-lookdeved & animation-ready master scene (gitignored)
@@ -919,18 +919,18 @@ def main() -> None:
 
     # 6. Render 6 Golden-Hour Film Stills with per-camera physical exposure (interior vs exterior)
     shots: list[tuple[str, str, int, int, int, float]] = [
-        ("Cam_01_ClassroomHero", "05_final_cam01_classroom_golden.png", 1536, 1024, 96, 0.15),
+        ("Cam_01_ClassroomHero", "05_final_cam01_classroom_golden.png", 1536, 1024, 96, 0.25),
         ("Cam_02_WindowToCourtyard", "05_final_cam02_window_courtyard.png", 1280, 854, 72, -0.65),
-        ("Cam_03_CorridorTracking", "05_final_cam03_corridor_golden.png", 1280, 854, 72, 0.25),
-        ("Cam_04_ExteriorFacadeWide", "05_final_cam04_exterior_facade.png", 1280, 854, 72, -1.75),
-        ("Cam_05_CourtyardOrbit", "05_final_cam05_courtyard_orbit.png", 1280, 854, 72, -1.75),
+        ("Cam_03_CorridorTracking", "05_final_cam03_corridor_golden.png", 1280, 854, 72, 0.10),
+        ("Cam_04_ExteriorFacadeWide", "05_final_cam04_exterior_facade.png", 1280, 854, 72, -1.95),
+        ("Cam_05_CourtyardOrbit", "05_final_cam05_courtyard_orbit.png", 1280, 854, 72, -1.95),
         (
             "Cam_06_NeighborhoodStreet",
             "05_final_cam06_neighborhood_street.png",
             1280,
             854,
             72,
-            -1.75,
+            -1.90,
         ),
     ]
     only_cams_env = os.environ.get("ONLY_CAMS", "").strip()
