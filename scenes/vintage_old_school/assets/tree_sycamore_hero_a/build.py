@@ -69,18 +69,37 @@ def _add_leaf_cluster(
     seed: int,
     mat_idx: int = 1,
 ) -> None:
+    """Create a Ghibli-style volumetric foliage cluster wrapped with 3D peripheral leaf sprigs."""
     res = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
     verts = res["verts"]
     vset = set(verts)
     for idx, v in enumerate(verts):
-        # Organic bumpy Ghibli-style foliage puff silhouette
-        n = 0.84 + 0.28 * math.sin(idx * 1.9 + seed * 3.1) * math.cos(v.co.z * 2.7 + seed)
+        n = 0.78 + 0.30 * math.sin(idx * 1.9 + seed * 3.1) * math.cos(v.co.z * 2.7 + seed)
         v.co = Vector(
             (center.x + v.co.x * rx * n, center.y + v.co.y * ry * n, center.z + v.co.z * rz * n)
         )
     for f in bm.faces:
         if all(v in vset for v in f.verts):
             f.material_index = mat_idx
+
+    # Add 18 angled 3D leaf-sprig cards around the perimeter for feathery backlit Gobo silhouettes
+    for k in range(18):
+        phi = (2.0 * math.pi * k) / 18.0 + seed * 0.37
+        elev = -0.35 + 0.85 * ((k * 7 + seed) % 9) / 8.0
+        ce, se = math.cos(elev), math.sin(elev)
+        dir_v = Vector((math.cos(phi) * ce, math.sin(phi) * ce, se))
+        pos = center + Vector((dir_v.x * rx * 0.92, dir_v.y * ry * 0.92, dir_v.z * rz * 0.92))
+        up = Vector((0.0, 0.0, 1.0)) if abs(dir_v.z) < 0.85 else Vector((1.0, 0.0, 0.0))
+        t1 = dir_v.cross(up).normalized()
+        t2 = dir_v.cross(t1).normalized()
+        lw = min(rx, ry) * 0.28
+        lh = lw * 1.15
+        v0 = bm.verts.new(pos - t1 * lw * 0.5 - t2 * lh * 0.4)
+        v1 = bm.verts.new(pos + t1 * lw * 0.5 - t2 * lh * 0.3)
+        v2 = bm.verts.new(pos + t1 * lw * 0.35 + t2 * lh * 0.65)
+        v3 = bm.verts.new(pos - t1 * lw * 0.35 + t2 * lh * 0.65)
+        f = bm.faces.new((v0, v1, v2, v3))
+        f.material_index = mat_idx
 
 
 def build() -> bpy.types.Object:

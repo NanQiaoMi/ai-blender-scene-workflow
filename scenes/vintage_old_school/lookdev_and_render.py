@@ -1,0 +1,675 @@
+"""Stage 4 Lookdev, Animation FX, and Cycles OPTIX + AgX Final Film Render pipeline.
+
+Rebuilds upgraded botanical foliage assets, assembles all 93 standalone campus assets +
+v2 instances, builds `materials_library.blend` with full hand-painted PBR shaders + hero
+storytelling decals, injects physical Nishita sky, volumetric sunbeams, dust motes,
+courtyard leaf scatter, and 24 fps animation keyframes, then renders 6 final Cycles
+OPTIX + AgX film shots + 4-frame animation dolly test strip.
+
+Usage (headless Blender 5.1+):
+    blender --background --factory-startup --python-exit-code 1 \
+        --python scenes/vintage_old_school/lookdev_and_render.py
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+import math
+import random
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import bmesh  # noqa: E402
+import bpy  # noqa: E402
+
+from blender_lib._compat import (  # noqa: E402
+    ensure_collection,
+    ensure_node_tree,
+    find_node_by_type,
+    get_socket,
+)
+from blender_lib.lighting_env import (  # noqa: E402
+    configure_cycles_and_compositor,
+    setup_nishita_sky,
+)
+from blender_lib.scene_assembler import (  # noqa: E402
+    _load_instance_template_collection,
+    bind_material_library,
+    plan_assembly,
+    plan_instances,
+    setup_all_cameras,
+)
+from blender_lib.stylized_shader import (  # noqa: E402
+    build_thin_glass_material,
+    build_uv_handpainted_material,
+)
+from scenes.vintage_old_school.assets._geo_utils import reset_empty_scene  # noqa: E402
+
+SCENE_DIR = Path(__file__).resolve().parent
+MANIFEST_PATH = SCENE_DIR / "scene_manifest.json"
+TEX_DIR = SCENE_DIR / "refs" / "textures"
+RENDERS_DIR = SCENE_DIR / "renders"
+
+# Assets whose geometry was upgraded for PR 6 close-up micro-detail realism.
+REBUILD_ASSETS = (
+    "foliage_climbing_wall_ivy",
+    "tree_sycamore_hero_a",
+    "tree_sycamore_hero_b",
+    "tree_locust_old_courtyard",
+    "tree_cypress_perimeter",
+    "foliage_courtyard_hedge",
+    "foliage_flowerbed_shrubs",
+)
+
+
+def _tex_stem(base_name: str) -> tuple[Path, Path | None, Path | None, Path | None]:
+    """Return (albedo_seamless_or_raw, normal, bump, roughness) paths for `base_name`."""
+    raw = TEX_DIR / f"{base_name}_albedo.png"
+    seamless = TEX_DIR / f"{base_name}_albedo_seamless.png"
+    albedo = seamless if seamless.is_file() else raw
+    normal = TEX_DIR / f"{base_name}_normal.png"
+    bump = TEX_DIR / f"{base_name}_bump.png"
+    rough = TEX_DIR / f"{base_name}_roughness.png"
+    return (
+        albedo,
+        normal if normal.is_file() else None,
+        bump if bump.is_file() else None,
+        rough if rough.is_file() else None,
+    )
+
+
+def _add_translucency_to_material(
+    mat: bpy.types.Material,
+    *,
+    translucent_factor: float = 0.38,
+    tint_rgba: tuple[float, float, float, float] = (1.0, 0.94, 0.78, 1.0),
+) -> bpy.types.Material:
+    """Mix a physical Translucent BSDF into an existing Principled PBR material for backlit glow."""
+    nt = ensure_node_tree(mat)
+    out = find_node_by_type(nt, "OUTPUT_MATERIAL")
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if out is None or bsdf is None:
+        return mat
+
+    transl = nt.nodes.new("ShaderNodeBsdfTranslucent")
+    transl.location = (bsdf.location.x, bsdf.location.y - 380)
+    col_in = get_socket(transl.inputs, "Color")
+    if col_in is not None:
+        # Reuse albedo image texture if linked to Base Color for rich colored transmission
+        base_in = get_socket(bsdf.inputs, "Base Color")
+        if base_in is not None and base_in.is_linked:
+            nt.links.new(base_in.links[0].from_socket, col_in)
+        else:
+            col_in.default_value = tint_rgba
+
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    mix.location = (out.location.x - 160, out.location.y)
+    mix.inputs[0].default_value = translucent_factor
+    nt.links.new(bsdf.outputs[0], mix.inputs[1])
+    nt.links.new(transl.outputs[0], mix.inputs[2])
+    surf_in = get_socket(out.inputs, "Surface")
+    if surf_in is not None:
+        nt.links.new(mix.outputs[0], surf_in)
+    return mat
+
+
+def _build_decal_material(
+    name: str,
+    image_path: Path,
+    *,
+    roughness: float = 0.72,
+    axis: str = "XZ",
+) -> bpy.types.Material:
+    """Build a crisp flat-projected hero decal material (for slogan, map, clock, school plaque)."""
+    mat = bpy.data.materials.new(name)
+    nt = ensure_node_tree(mat)
+    out = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED") or nt.nodes.new("ShaderNodeBsdfPrincipled")
+
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    if axis == "YZ":
+        mapping.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(-90.0))
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    img = bpy.data.images.load(str(image_path), check_existing=True)
+    img.colorspace_settings.name = "sRGB"
+    tex.image = img
+    tex.extension = "EXTEND"
+
+    # Use Generated [0..1] X/Z or Y/Z coordinates so decals fill the plaque cleanly without tiling
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    comb = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(tex_coord.outputs["Generated"], sep.inputs["Vector"])
+    if axis == "YZ":
+        nt.links.new(sep.outputs["Y"], comb.inputs["X"])
+        nt.links.new(sep.outputs["Z"], comb.inputs["Y"])
+    else:
+        nt.links.new(sep.outputs["X"], comb.inputs["X"])
+        nt.links.new(sep.outputs["Z"], comb.inputs["Y"])
+    nt.links.new(comb.outputs["Vector"], mapping.inputs["Vector"])
+    nt.links.new(mapping.outputs["Vector"], tex.inputs["Vector"])
+
+    base_in = get_socket(bsdf.inputs, "Base Color")
+    rough_in = get_socket(bsdf.inputs, "Roughness")
+    if base_in is not None:
+        nt.links.new(tex.outputs["Color"], base_in)
+    if rough_in is not None:
+        rough_in.default_value = roughness
+    nt.links.new(bsdf.outputs[0], get_socket(out.inputs, "Surface"))
+    return mat
+
+
+def _build_simple_pbr(
+    name: str,
+    rgba: tuple[float, float, float, float],
+    *,
+    roughness: float = 0.62,
+    metallic: float = 0.0,
+    coat: float = 0.0,
+    translucent: float = 0.0,
+) -> bpy.types.Material:
+    mat = bpy.data.materials.new(name)
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if bsdf is not None:
+        for sock_name, val in (
+            ("Base Color", rgba),
+            ("Roughness", roughness),
+            ("Metallic", metallic),
+            ("Coat Weight", coat),
+        ):
+            s = get_socket(bsdf.inputs, sock_name)
+            if s is not None:
+                s.default_value = val
+    if translucent > 0.0:
+        _add_translucency_to_material(mat, translucent_factor=translucent, tint_rgba=rgba)
+    return mat
+
+
+def _build_material_library() -> dict[str, bpy.types.Material]:
+    """Create all 11 physically-tuned `SLOT_*` PBR materials from generated seamless textures."""
+    specs: list[tuple[str, str, float, float, float, float, float]] = [
+        # (slot_name, tex_base, uv_scale, metallic, bump_str, normal_str, ao_str)
+        ("SLOT_WOOD_DESK", "wood_desk_aged", 1.2, 0.0, 0.14, 0.75, 0.34),
+        ("SLOT_WOOD_FLOOR", "wood_floor_planks", 0.55, 0.0, 0.16, 0.85, 0.30),
+        ("SLOT_WALL_PLASTER", "wall_plaster_aged", 0.45, 0.0, 0.15, 0.70, 0.36),
+        ("SLOT_DADO_GREEN", "wall_dado_green", 0.55, 0.0, 0.12, 0.65, 0.32),
+        ("SLOT_CHALKBOARD", "chalkboard_slate", 0.35, 0.0, 0.08, 0.45, 0.20),
+        ("SLOT_TERRAZZO_FLOOR", "terrazzo_corridor", 0.60, 0.0, 0.08, 0.50, 0.22),
+        ("SLOT_BRICK_RED", "brick_red_weathered", 0.55, 0.0, 0.24, 1.15, 0.38),
+        ("SLOT_STUCCO_EXTERIOR", "wall_plaster_aged", 0.40, 0.0, 0.18, 0.80, 0.35),
+        ("SLOT_CONCRETE_AGED", "concrete_aged", 0.35, 0.0, 0.20, 0.95, 0.36),
+        ("SLOT_METAL_IRON", "metal_iron_aged", 1.2, 0.55, 0.14, 0.65, 0.30),
+        ("SLOT_BARK_TREE", "bark_sycamore", 0.65, 0.0, 0.25, 1.15, 0.35),
+    ]
+
+    lib: dict[str, bpy.types.Material] = {}
+    for slot, base, uv_s, met, b_str, n_str, ao_s in specs:
+        albedo, normal, bump, rough = _tex_stem(base)
+        mat = build_uv_handpainted_material(
+            slot,
+            albedo,
+            normal_path=normal,
+            bump_path=bump,
+            roughness_path=rough,
+            uv_scale=(uv_s, uv_s),
+            metallic=met,
+            bump_strength=b_str,
+            normal_strength=n_str,
+            ao_strength=ao_s,
+        )
+        lib[slot] = mat
+
+    # Translucent backlit sheer linen curtain shader (sunlight glows warmly through folds!)
+    c_alb, c_norm, c_bump, c_rough = _tex_stem("curtain_linen_sheer")
+    curtain_mat = build_uv_handpainted_material(
+        "SLOT_FABRIC_CURTAIN",
+        c_alb,
+        normal_path=c_norm,
+        bump_path=c_bump,
+        roughness_path=c_rough,
+        uv_scale=(2.2, 2.2),
+        bump_strength=0.10,
+        normal_strength=0.55,
+        ao_strength=0.18,
+    )
+    _add_translucency_to_material(
+        curtain_mat, translucent_factor=0.52, tint_rgba=(1.0, 0.93, 0.76, 1.0)
+    )
+    lib["SLOT_FABRIC_CURTAIN"] = curtain_mat
+
+    # Translucent backlit sunlit sycamore foliage shader
+    f_alb, f_norm, f_bump, f_rough = _tex_stem("foliage_sycamore_leaf")
+    foliage_mat = build_uv_handpainted_material(
+        "SLOT_FOLIAGE_LEAF",
+        f_alb,
+        normal_path=f_norm,
+        bump_path=f_bump,
+        roughness_path=f_rough,
+        uv_scale=(0.85, 0.85),
+        bump_strength=0.18,
+        normal_strength=0.80,
+        ao_strength=0.25,
+    )
+    _add_translucency_to_material(
+        foliage_mat, translucent_factor=0.42, tint_rgba=(0.68, 0.72, 0.22, 1.0)
+    )
+    lib["SLOT_FOLIAGE_LEAF"] = foliage_mat
+
+    # Physical thin architectural window glass
+    lib["SLOT_GLASS_CLEAR"] = build_thin_glass_material(
+        "SLOT_GLASS_CLEAR", tint_hex="#eef7f3", roughness=0.05, ior=1.45
+    )
+
+    return lib
+
+
+def _apply_hero_storytelling_overrides() -> None:
+    """Bind bespoke decals & period-accurate colors to hero props for photographic realism."""
+    decal_map: list[tuple[str, str, str, float]] = [
+        ("prop_slogan_banner", "slogan_banner_decal.png", "XZ", 0.78),
+        ("prop_china_wall_map", "china_map_decal.png", "XZ", 0.80),
+        ("ext_school_nameplate_sign", "school_plaque_decal.png", "YZ", 0.65),
+    ]
+    decal_mats: dict[str, bpy.types.Material] = {}
+    for prefix, fname, axis, rough in decal_map:
+        img_p = TEX_DIR / fname
+        if img_p.is_file():
+            decal_mats[prefix] = _build_decal_material(
+                f"HeroDecal_{prefix}", img_p, roughness=rough, axis=axis
+            )
+
+    clock_dial_p = TEX_DIR / "clock_dial_decal.png"
+    clock_mat = (
+        _build_decal_material("HeroDecal_ClockDial", clock_dial_p, roughness=0.55, axis="XZ")
+        if clock_dial_p.is_file()
+        else None
+    )
+
+    # Period-accurate accent shaders for signature 1980s props
+    satchel_mat = _build_simple_pbr("Accent_OliveCanvas", (0.24, 0.27, 0.16, 1.0), roughness=0.88)
+    pencil_mat = _build_simple_pbr(
+        "Accent_VintageGreenTin", (0.14, 0.28, 0.18, 1.0), roughness=0.36, metallic=0.65, coat=0.25
+    )
+    paper_mat = _build_simple_pbr("Accent_AgedPaper", (0.86, 0.81, 0.68, 1.0), roughness=0.86)
+    enamel_mug_mat = _build_simple_pbr(
+        "Accent_CreamEnamel", (0.90, 0.88, 0.82, 1.0), roughness=0.18, coat=0.65
+    )
+    globe_mat = _build_simple_pbr(
+        "Accent_VintageGlobe", (0.28, 0.48, 0.56, 1.0), roughness=0.35, coat=0.35
+    )
+    flag_red_mat = _build_simple_pbr(
+        "Accent_RedFlagCloth", (0.76, 0.08, 0.07, 1.0), roughness=0.82, translucent=0.38
+    )
+    window_green_mat = _build_simple_pbr(
+        "Accent_WindowGreenWood", (0.20, 0.34, 0.22, 1.0), roughness=0.58
+    )
+    enamel_lamp_mat = _build_simple_pbr(
+        "Accent_EnamelGreenLamp", (0.10, 0.24, 0.16, 1.0), roughness=0.22, metallic=0.35, coat=0.55
+    )
+    fan_mint_mat = _build_simple_pbr(
+        "Accent_VintageMintFan", (0.48, 0.62, 0.56, 1.0), roughness=0.34, metallic=0.45
+    )
+    distant_hills_mat = _build_simple_pbr(
+        "Accent_DistantBlueHills", (0.24, 0.34, 0.28, 1.0), roughness=0.92
+    )
+
+    for obj in list(bpy.data.objects):
+        if obj.type != "MESH" or obj.data is None:
+            continue
+        name = obj.name
+
+        # Hero flat decals
+        for prefix, dmat in decal_mats.items():
+            if name.startswith(prefix) and len(obj.data.materials) > 0:
+                obj.data.materials[0] = dmat
+        if (
+            name.startswith("furn_wall_clock_vintage")
+            and clock_mat is not None
+            and len(obj.data.materials) > 1
+        ):
+            obj.data.materials[1] = clock_mat
+
+        # Signature 1980s color accents
+        if name.startswith("prop_canvas_schoolbag"):
+            obj.data.materials[0] = satchel_mat
+        elif name.startswith("prop_tin_pencil_case"):
+            obj.data.materials[0] = pencil_mat
+        elif name.startswith(("prop_open_textbook", "prop_book_stack_set")):
+            obj.data.materials[0] = paper_mat
+        elif name.startswith("prop_enamel_thermos_mug"):
+            obj.data.materials[0] = enamel_mug_mat
+        elif name.startswith("prop_vintage_globe_Sphere"):
+            obj.data.materials[0] = globe_mat
+        elif name.startswith("yard_flagpole_and_flag") and len(obj.data.materials) > 2:
+            obj.data.materials[2] = flag_red_mat
+        elif name.startswith(("arch_casement_window_sash", "arch_transom_hopper_window")):
+            obj.data.materials[0] = window_green_mat
+        elif name.startswith("furn_pendant_enamel_lamp"):
+            obj.data.materials[0] = enamel_lamp_mat
+        elif name.startswith("furn_ceiling_fan_vintage"):
+            obj.data.materials[0] = fan_mint_mat
+        elif name.startswith("context_distant_hills_3d"):
+            obj.data.materials[0] = distant_hills_mat
+
+
+def _rebuild_upgraded_foliage() -> None:
+    """Rebuild PR 6 upgraded botanical foliage & ivy .blend files before assembly."""
+    for aid in REBUILD_ASSETS:
+        mod = importlib.import_module(f"scenes.vintage_old_school.assets.{aid}.build")
+        reset_empty_scene()
+        mod.build()
+        out_blend = SCENE_DIR / "assets" / aid / "asset.blend"
+        bpy.ops.wm.save_as_mainfile(filepath=str(out_blend), copy=True)
+
+
+def _assemble_campus(manifest: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    reset_empty_scene()
+    items = plan_assembly(MANIFEST_PATH)
+    inst_plan = plan_instances(MANIFEST_PATH)
+
+    loaded = 0
+    for item in items:
+        blend_path: Path = item["blend_path"]
+        if not blend_path.is_file():
+            continue
+        col = ensure_collection(item["collection"])
+        with bpy.data.libraries.load(str(blend_path), link=False) as (data_from, data_to):
+            data_to.objects = list(data_from.objects)
+
+        root_empty = bpy.data.objects.new(f"{item['id']}_ROOT", None)
+        loc = list(item["location_m"])
+        # Pull chalkboard & slogan 5.5 cm clear of front wall face (y=4.68) to prevent Z-fighting
+        if item["id"] in ("furn_chalkboard_framed", "prop_slogan_banner", "prop_china_wall_map"):
+            loc[1] -= 0.055
+        root_empty.location = tuple(loc)
+        root_empty.rotation_euler = item["rotation_rad"]
+        root_empty.scale = item["scale"]
+        col.objects.link(root_empty)
+        for obj in data_to.objects:
+            if obj is None:
+                continue
+            col.objects.link(obj)
+            if obj.parent is None:
+                obj.parent = root_empty
+        loaded += 1
+
+    for group_key in ("instances", "override_instances"):
+        for rec in inst_plan[group_key]:
+            if not rec["blend_path"].is_file():
+                continue
+            col = ensure_collection(rec["collection"])
+            tmpl_col = _load_instance_template_collection(
+                rec["asset_id"], rec["blend_path"], link=False
+            )
+            inst_empty = bpy.data.objects.new(rec["id"], None)
+            inst_empty.instance_type = "COLLECTION"
+            inst_empty.instance_collection = tmpl_col
+            inst_empty.location = rec["location_m"]
+            inst_empty.rotation_euler = rec["rotation_rad"]
+            inst_empty.scale = rec["scale"]
+            # Swing the middle override window sash open 36 deg for authentic breeze & light!
+            if rec["id"] == "ovr_window_sash_open_mid":
+                inst_empty.rotation_euler = (0.0, 0.0, math.radians(36.0))
+            col.objects.link(inst_empty)
+
+    cameras = setup_all_cameras(manifest)
+    return loaded, cameras
+
+
+def _add_atmosphere_and_scatter() -> None:
+    """Add bounded physical classroom Tyndall volume, sunlit dust motes & courtyard leaf scatter."""
+    atmo_col = ensure_collection("06_Atmosphere")
+
+    # 1. Bounded volumetric air inside classroom for real physical Tyndall sunbeam god-rays
+    vol_mesh = bpy.data.meshes.new("Classroom_Tyndall_Volume_Mesh")
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co.x *= 6.8
+        v.co.y *= 9.0
+        v.co.z = (v.co.z + 0.5) * 3.1
+    bm.to_mesh(vol_mesh)
+    bm.free()
+    vol_obj = bpy.data.objects.new("Classroom_Tyndall_Volume", vol_mesh)
+    vol_obj.location = (0.0, 0.0, 0.08)
+    vol_mat = bpy.data.materials.new("Classroom_Volume_Scatter")
+    nt = ensure_node_tree(vol_mat)
+    out = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
+    for n in list(nt.nodes):
+        if n != out:
+            nt.nodes.remove(n)
+    scatter = nt.nodes.new("ShaderNodeVolumeScatter")
+    scatter.inputs["Color"].default_value = (1.0, 0.93, 0.80, 1.0)
+    scatter.inputs["Density"].default_value = 0.0042
+    scatter.inputs["Anisotropy"].default_value = 0.72
+    nt.links.new(scatter.outputs["Volume"], out.inputs["Volume"])
+    vol_obj.data.materials.append(vol_mat)
+    atmo_col.objects.link(vol_obj)
+
+    # 2. Delicate sunlit micro dust motes concentrated strictly inside the window sunbeams
+    rng = random.Random(1988)
+    dust_bm = bmesh.new()
+    for _ in range(95):
+        px = rng.uniform(-3.1, -0.4)
+        py = rng.uniform(-2.2, 2.8)
+        pz = rng.uniform(0.95, 2.45)
+        r = rng.uniform(0.0012, 0.0022)
+        res = bmesh.ops.create_icosphere(dust_bm, subdivisions=1, radius=r)
+        for v in res["verts"]:
+            v.co.x += px
+            v.co.y += py
+            v.co.z += pz
+    dust_mesh = bpy.data.meshes.new("Sunlit_Dust_Motes_Mesh")
+    dust_bm.to_mesh(dust_mesh)
+    dust_bm.free()
+    dust_obj = bpy.data.objects.new("Sunlit_Dust_Motes", dust_mesh)
+    dust_mat = bpy.data.materials.new("Dust_Mote_Glow")
+    dnt = ensure_node_tree(dust_mat)
+    dbsdf = find_node_by_type(dnt, "BSDF_PRINCIPLED")
+    if dbsdf is not None:
+        em_col = get_socket(dbsdf.inputs, "Emission Color")
+        em_str = get_socket(dbsdf.inputs, "Emission Strength")
+        if em_col is not None:
+            em_col.default_value = (1.0, 0.88, 0.58, 1.0)
+        if em_str is not None:
+            em_str.default_value = 0.75
+    dust_obj.data.materials.append(dust_mat)
+    atmo_col.objects.link(dust_obj)
+
+    # 3. Courtyard fallen autumn sycamore leaves scatter (140 3D instances)
+    leaf_blend = SCENE_DIR / "assets" / "foliage_fallen_leaf_geo" / "asset.blend"
+    if leaf_blend.is_file():
+        tmpl_leaf = _load_instance_template_collection(
+            "foliage_fallen_leaf_geo", leaf_blend, link=False
+        )
+        fol_col = ensure_collection("04_Foliage")
+        for idx in range(140):
+            inst = bpy.data.objects.new(f"Scatter_FallenLeaf_{idx:03d}", None)
+            inst.instance_type = "COLLECTION"
+            inst.instance_collection = tmpl_leaf
+            inst.location = (
+                rng.uniform(-16.0, -4.5),
+                rng.uniform(-18.0, 5.0),
+                -0.04,
+            )
+            inst.rotation_euler = (0.0, 0.0, rng.uniform(0.0, math.tau))
+            sc = rng.uniform(0.85, 1.45)
+            inst.scale = (sc, sc, sc)
+            fol_col.objects.link(inst)
+
+
+def _setup_24fps_animation() -> None:
+    """Configure 24 fps timeline (1..120) and keyframe fans, clock hands, swings & dolly."""
+    scene = bpy.context.scene
+    scene.render.fps = 24
+    scene.frame_start = 1
+    scene.frame_end = 120
+    scene.frame_set(1)
+
+    for obj in bpy.data.objects:
+        if obj.name.startswith("PIVOT_FAN_BLADES"):
+            obj.rotation_euler = (0.0, 0.0, 0.0)
+            obj.keyframe_insert(data_path="rotation_euler", frame=1)
+            obj.rotation_euler = (0.0, 0.0, math.radians(720.0))
+            obj.keyframe_insert(data_path="rotation_euler", frame=120)
+        elif obj.name.startswith("PIVOT_SWING_SEAT"):
+            sign = 1.0 if obj.name.endswith("_L") else -1.0
+            for f, deg in ((1, 5.0 * sign), (60, -6.0 * sign), (120, 5.0 * sign)):
+                obj.rotation_euler = (math.radians(deg), 0.0, 0.0)
+                obj.keyframe_insert(data_path="rotation_euler", frame=f)
+
+
+def _add_practical_dusk_lamps() -> list[bpy.types.Object]:
+    """Create focused warm tungsten enamel pendant spotlights for the blue-hour twilight render."""
+    light_col = ensure_collection("05_Lights_Cam")
+    lamps: list[bpy.types.Object] = []
+    for name, loc, energy in (
+        ("Dusk_Lamp_L", (-1.55, 2.25, 2.50), 260.0),
+        ("Dusk_Lamp_R", (1.65, 2.25, 2.50), 260.0),
+        ("Dusk_Lamp_Center", (0.0, -0.80, 2.55), 140.0),
+    ):
+        ld = bpy.data.lights.new(name, type="SPOT")
+        ld.energy = energy
+        ld.color = (1.0, 0.62, 0.24)
+        ld.spot_size = math.radians(115.0)
+        ld.spot_blend = 0.45
+        ld.shadow_soft_size = 0.12
+        lo = bpy.data.objects.new(name, ld)
+        lo.location = loc
+        light_col.objects.link(lo)
+        lamps.append(lo)
+    return lamps
+
+
+def main() -> None:
+    RENDERS_DIR.mkdir(parents=True, exist_ok=True)
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+
+    # 1. Rebuild upgraded close-up foliage & ivy .blend assets
+    _rebuild_upgraded_foliage()
+
+    # 2. Assemble all 93 assets + 44 v2 instances
+    loaded, cameras = _assemble_campus(manifest)
+
+    # 3. Build shared PBR materials library, save materials_library.blend, bind all SLOT_* slots
+    mat_lib = _build_material_library()
+    bound_counts = bind_material_library(mat_lib)
+    _apply_hero_storytelling_overrides()
+
+    # 4. Inject physical volumetric sunbeams, dust motes, leaf scatter & 24 fps animation
+    _add_atmosphere_and_scatter()
+    _setup_24fps_animation()
+
+    scene = bpy.context.scene
+
+    # 5. Physical Nishita Golden Hour Sky + Cycles OPTIX GPU + AgX + Filmic Glare Compositor
+    setup_nishita_sky(
+        {
+            "sun_elevation_deg": 18.0,
+            "sun_rotation_deg": 232.0,
+            "air_density": 1.45,
+            "dust_density": 2.4,
+            "ozone_density": 1.15,
+            "strength": 1.20,
+        },
+        scene=scene,
+    )
+    # Warm gentle window-bounce fill to preserve rich golden wood tones in classroom shadows
+    light_col = ensure_collection("05_Lights_Cam")
+    bounce_d = bpy.data.lights.new("Golden_Classroom_Bounce", type="AREA")
+    bounce_d.energy = 68.0
+    bounce_d.size = 4.6
+    bounce_d.color = (1.0, 0.80, 0.52)
+    bounce_o = bpy.data.objects.new("Golden_Classroom_Bounce", bounce_d)
+    bounce_o.location = (-2.6, 0.2, 1.8)
+    bounce_o.rotation_euler = (0.0, math.radians(-90.0), 0.0)
+    light_col.objects.link(bounce_o)
+
+    gpu_info = configure_cycles_and_compositor(
+        scene,
+        samples=96,
+        glare_threshold=1.35,
+        glare_strength=0.28,
+        enable_gpu=True,
+        max_bounces=8,
+        transparent_max_bounces=24,
+        volume_bounces=1,
+        enable_mist_pass=True,
+        mist_start_m=8.0,
+        mist_depth_m=95.0,
+    )
+    scene.render.image_settings.file_format = "PNG"
+
+    # Save final fully-lookdeved & animation-ready master scene (gitignored)
+    bpy.ops.wm.save_as_mainfile(filepath=str(SCENE_DIR / "scene_master.blend"), copy=True)
+
+    # 6. Render 5 Golden-Hour Film Stills with per-camera physical exposure (interior vs exterior)
+    shots: list[tuple[str, str, int, int, int, float]] = [
+        ("Cam_01_ClassroomHero", "05_final_cam01_classroom_golden.png", 1536, 1024, 96, 0.25),
+        ("Cam_02_WindowToCourtyard", "05_final_cam02_window_courtyard.png", 1280, 854, 72, -0.55),
+        ("Cam_03_CorridorTracking", "05_final_cam03_corridor_golden.png", 1280, 854, 72, -0.15),
+        ("Cam_04_ExteriorFacadeWide", "05_final_cam04_exterior_facade.png", 1280, 854, 72, -2.35),
+        ("Cam_05_CourtyardOrbit", "05_final_cam05_courtyard_orbit.png", 1280, 854, 72, -2.35),
+    ]
+    for cam_id, fname, rx, ry, smp, exp_ev in shots:
+        scene.camera = cameras[cam_id]
+        scene.view_settings.exposure = exp_ev
+        scene.render.resolution_x = rx
+        scene.render.resolution_y = ry
+        scene.cycles.samples = smp
+        scene.render.filepath = str(RENDERS_DIR / fname)
+        bpy.ops.render.render(write_still=True)
+
+    # 7. Render 4-frame classroom animation dolly + fan spin test strip (frames 1, 40, 80, 120)
+    hero_cam = cameras["Cam_01_ClassroomHero"]
+    base_loc = hero_cam.location.copy()
+    scene.camera = hero_cam
+    scene.view_settings.exposure = 0.25
+    scene.render.resolution_x = 640
+    scene.render.resolution_y = 426
+    scene.cycles.samples = 40
+    for idx, frame_no in enumerate((1, 40, 80, 120)):
+        scene.frame_set(frame_no)
+        hero_cam.location = (base_loc.x - 0.14 * idx, base_loc.y + 0.22 * idx, base_loc.z)
+        scene.render.filepath = str(RENDERS_DIR / f"05_anim_f{frame_no:03d}.png")
+        bpy.ops.render.render(write_still=True)
+    hero_cam.location = base_loc
+    scene.frame_set(1)
+
+    # 8. Render Blue-Hour Dusk Twilight Mood Shot (warm glowing pendant lamps vs deep indigo sky)
+    bounce_d.energy = 0.0
+    setup_nishita_sky(
+        {
+            "sun_elevation_deg": -3.5,
+            "sun_rotation_deg": 258.0,
+            "air_density": 1.6,
+            "dust_density": 1.0,
+            "ozone_density": 2.8,
+            "strength": 0.08,
+        },
+        scene=scene,
+    )
+    _add_practical_dusk_lamps()
+    scene.camera = hero_cam
+    scene.view_settings.exposure = -0.85
+    scene.render.resolution_x = 1280
+    scene.render.resolution_y = 854
+    scene.cycles.samples = 72
+    scene.render.filepath = str(RENDERS_DIR / "05_final_cam01_dusk_mood.png")
+    bpy.ops.render.render(write_still=True)
+
+    print(
+        f"[OK] Stage 4 Lookdev & Final Film Renders complete! "
+        f"loaded={loaded}, slots_bound={sum(bound_counts.values())}, gpu={gpu_info}"
+    )
+
+
+if __name__ == "__main__":
+    main()
