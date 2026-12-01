@@ -1,7 +1,10 @@
 """Standalone asset builder: ext_facade_north_south_ends (10.00 x 0.24 x 7.20 m).
 
-Upgraded with real recessed multi-pane gable windows on both floors, concrete sills,
-lintels, pilasters, and belt courses so the south/north end facades look architectural.
+South end facade of the main two-story red-brick school building:
+- Real open doorway at local x = +2.75 .. +4.45 (world X = 3.95 .. 5.65, centered on X = 4.80)
+  so the corridor exit double doors open cleanly out to the entrance portico & stone steps.
+- Recessed multi-pane architectural windows on classroom L1 bays and all three L2 bays.
+- Concrete belt course, eaves cornice, sills, lintels, and brick pilasters.
 """
 
 from __future__ import annotations
@@ -30,8 +33,15 @@ def build() -> bpy.types.Object:
     bm = bmesh.new()
     wx, dy, hz = 10.00, 0.24, 7.20
 
-    # Two-story red-brick end wall (SLOT_BRICK_RED = 0)
-    add_box_bottom(bm, 0.0, 0.0, 0.0, wx, dy, hz, mat_idx=0)
+    # Two-story red-brick south wall with a REAL open doorway at x = 2.75 .. 4.45, z = 0 .. 2.40
+    # Left main section: x = -5.00 .. +2.75 (width 7.75, center -1.125)
+    add_box_bottom(bm, -1.125, 0.0, 0.0, 7.75, dy, hz, mat_idx=0)
+    # Right corner pier: x = +4.45 .. +5.00 (width 0.55, center +4.725)
+    add_box_bottom(bm, 4.725, 0.0, 0.0, 0.55, dy, hz, mat_idx=0)
+    # Header wall above doorway: x = +2.75 .. +4.45, z = 2.40 .. 7.20 (width 1.70, center +3.60)
+    add_box_bottom(bm, 3.60, 0.0, 2.40, 1.70, dy, hz - 2.40, mat_idx=0)
+    # Concrete doorway lintel & jamb trim framing the corridor exit doors
+    add_box_bottom(bm, 3.60, -dy * 0.5 - 0.04, 2.38, 1.94, 0.10, 0.16, bevel=0.006, mat_idx=1)
 
     # Concrete belt course, eaves cornice & vertical brick pilasters (SLOT_CONCRETE_AGED = 1)
     add_box_bottom(bm, 0.0, -dy * 0.5 - 0.03, 3.48, wx + 0.10, 0.07, 0.20, bevel=0.006, mat_idx=1)
@@ -41,11 +51,14 @@ def build() -> bpy.types.Object:
     for px in (-4.82, -1.65, 1.65, 4.82):
         add_box_bottom(bm, px, -dy * 0.5 - 0.03, 0.0, 0.36, 0.06, hz, bevel=0.006, mat_idx=0)
 
-    # Recessed architectural gable windows on BOTH floors (3 bays x 2 floors)
-    for floor_z in (0.95, 4.55):
-        for wx_c in (-3.22, 0.0, 3.22):
+    # Recessed windows: L1 has 2 bays (-3.22, 0.0); L2 has all 3 bays (-3.22, 0.0, +3.22)
+    win_specs = [
+        (0.95, (-3.22, 0.0)),
+        (4.55, (-3.22, 0.0, 3.22)),
+    ]
+    for floor_z, x_centers in win_specs:
+        for wx_c in x_centers:
             ow, oh = 1.68, 1.72
-            # Concrete sill & lintel
             add_box_bottom(
                 bm,
                 wx_c,
@@ -68,7 +81,6 @@ def build() -> bpy.types.Object:
                 bevel=0.005,
                 mat_idx=1,
             )
-            # Dark interior depth & reflective glass (mat_idx=3 dark, mat_idx=2 green mullions)
             add_box_bottom(bm, wx_c, -dy * 0.5 - 0.008, floor_z, ow, 0.015, oh, mat_idx=3)
             for dx_m in (-0.82, -0.41, 0.0, 0.41, 0.82):
                 add_box_bottom(

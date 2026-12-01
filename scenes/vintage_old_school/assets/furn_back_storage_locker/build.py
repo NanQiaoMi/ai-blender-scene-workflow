@@ -32,7 +32,7 @@ def build() -> bpy.types.Object:
     add_box_bottom(bm, 0.0, 0.0, 0.08, wx - 0.04, dy - 0.04, hz - 0.11, bevel=0.004, mat_idx=0)
     add_box_bottom(bm, 0.0, 0.0, hz - 0.032, wx, dy, 0.032, bevel=0.004, mat_idx=0)
 
-    # 4 cabinet doors with recessed frames & wooden knobs facing -Y
+    # 4 cabinet doors with recessed frames & wooden knobs facing +Y (into classroom)
     num_doors = 4
     door_w = (wx - 0.12) / num_doors
     for i in range(num_doors):
@@ -40,7 +40,7 @@ def build() -> bpy.types.Object:
         add_box_bottom(
             bm,
             dx,
-            -dy * 0.5 + 0.008,
+            dy * 0.5 - 0.008,
             0.10,
             door_w - 0.012,
             0.022,
@@ -51,7 +51,7 @@ def build() -> bpy.types.Object:
         knob_x = dx + (door_w * 0.34 if i % 2 == 0 else -door_w * 0.34)
         add_cylinder(
             bm,
-            (knob_x, -dy * 0.5 - 0.012, 0.62),
+            (knob_x, dy * 0.5 + 0.012, 0.62),
             0.014,
             0.010,
             0.024,

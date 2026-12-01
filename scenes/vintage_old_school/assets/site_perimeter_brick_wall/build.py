@@ -25,7 +25,7 @@ OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
 def build() -> bpy.types.Object:
     bm = bmesh.new()
     wx, dy, hz = 36.00, 0.36, 2.35
-    gate_gap_x0, gate_gap_x1 = -4.0, 1.4  # leave clean 5.4 m opening for main iron gate
+    gate_gap_x0, gate_gap_x1 = -4.2, 1.8  # clean 6.0 m opening flanking main iron gate piers
 
     # Left and right red-brick dwarf walls + iron spear-top fence rails (1980s school perimeter)
     segments = [(-wx * 0.5, gate_gap_x0), (gate_gap_x1, wx * 0.5)]

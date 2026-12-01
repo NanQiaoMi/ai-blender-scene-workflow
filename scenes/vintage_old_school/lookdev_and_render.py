@@ -66,10 +66,17 @@ REBUILD_ASSETS = (
     "env_street_newspaper_kiosk",
     "env_alley_courtyard_house",
     "furn_curtain_rod_sheer",
+    "furn_student_chair_vintage",
+    "furn_back_storage_locker",
+    "arch_corridor_ceiling_slab",
     "arch_staircase_flight",
     "ext_facade_wall_bay_l2",
+    "ext_facade_east_l2_wall",
     "ext_facade_north_south_ends",
+    "ext_adjacent_school_wing",
     "site_courtyard_terrain",
+    "site_perimeter_brick_wall",
+    "yard_guard_booth_small",
     "context_distant_treeline_3d",
     "foliage_climbing_wall_ivy",
     "tree_sycamore_hero_a",
@@ -545,10 +552,16 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[6] = roof_tile_mat
         elif (
             roof_tile_mat is not None
-            and name.startswith("env_alley_courtyard_house")
+            and name.startswith(("env_alley_courtyard_house", "ext_adjacent_school_wing"))
             and len(obj.data.materials) > 4
         ):
             obj.data.materials[4] = roof_tile_mat
+        elif (
+            roof_tile_mat is not None
+            and name.startswith("yard_guard_booth_small")
+            and len(obj.data.materials) > 5
+        ):
+            obj.data.materials[5] = roof_tile_mat
         elif name.startswith("site_courtyard_terrain") and len(obj.data.materials) > 1:
             obj.data.materials[1] = ground_grass_mat
         elif name.startswith("prop_canvas_schoolbag"):
@@ -571,6 +584,14 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[0] = fan_mint_mat
         elif name.startswith("context_distant_hills_3d"):
             obj.data.materials[0] = distant_hills_mat
+        elif (
+            name.startswith("tree_")
+            and len(obj.data.materials) > 0
+            and obj.data.materials[0] is None
+        ):
+            bark_mat = bpy.data.materials.get("SLOT_BARK_TREE")
+            if bark_mat is not None:
+                obj.data.materials[0] = bark_mat
 
 
 def _rebuild_upgraded_foliage() -> None:
