@@ -22,6 +22,7 @@ import bpy  # noqa: E402
 from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
     add_box,
     add_box_bottom,
+    add_cylinder,
     build_mesh_object,
     run_build_and_save,
 )
@@ -56,6 +57,16 @@ def build() -> bpy.types.Object:
             fz = floor_idx * 3.60
             for bay in range(num_bays):
                 cy = -dy * 0.5 + (bay + 0.5) * bay_w
+                if sx > 0 and floor_idx == 0 and bay == 0:
+                    # East courtyard-facing unit doorway + stone steps at south bay 0
+                    add_box_bottom(bm, fx + 0.48, cy, 0.0, 0.96, 1.80, 0.42, bevel=0.008, mat_idx=1)
+                    add_box_bottom(
+                        bm, fx + 0.04, cy, 0.42, 0.08, 1.24, 2.24, bevel=0.004, mat_idx=2
+                    )
+                    add_box_bottom(
+                        bm, fx + 0.06, cy, 2.66, 0.16, 1.48, 0.14, bevel=0.005, mat_idx=1
+                    )
+                    continue
                 ow, oh = 1.76, 1.76
                 # Glazed pane (SLOT_GLASS_CLEAR = 3)
                 add_box_bottom(bm, fx + sx * 0.015, cy, fz + 0.88, 0.025, ow, oh, mat_idx=3)
@@ -136,6 +147,35 @@ def build() -> bpy.types.Object:
         bm, 0.0, 0.0, wall_h + roof_h - 0.06, 0.36, roof_dy + 0.08, 0.26, bevel=0.02, mat_idx=4
     )
 
+    # 5. Galvanized corner rainwater downspouts, eaves gutters & 1980s PA loudspeaker horn (mat 5)
+    for sx in (-1.0, 1.0):
+        add_box_bottom(
+            bm, sx * (wx * 0.5 + 0.50), 0.0, wall_h - 0.14, 0.12, roof_dy, 0.12, mat_idx=5
+        )
+        for sy in (-1.0, 1.0):
+            add_cylinder(
+                bm,
+                (sx * (wx * 0.5 + 0.08), sy * (dy * 0.5 - 0.24), wall_h * 0.5),
+                0.05,
+                0.05,
+                wall_h,
+                segments=10,
+                mat_idx=5,
+            )
+    # Wall-mounted PA loudspeaker horn near south-east 2nd-floor eaves (+X, -Y corner)
+    hx, hy, hz = wx * 0.5 + 0.24, -dy * 0.5 + 0.45, wall_h - 0.52
+    add_box_bottom(bm, wx * 0.5 + 0.12, hy, hz, 0.24, 0.04, 0.04, mat_idx=5)
+    add_cylinder(
+        bm,
+        (hx + 0.10, hy, hz + 0.04),
+        0.05,
+        0.18,
+        0.28,
+        segments=14,
+        rot_deg=(0.0, 82.0, 0.0),
+        mat_idx=5,
+    )
+
     return build_mesh_object(
         ASSET_ID,
         bm,
@@ -145,6 +185,7 @@ def build() -> bpy.types.Object:
             "SLOT_DADO_GREEN",
             "SLOT_GLASS_CLEAR",
             "SLOT_ROOF_TILE",
+            "SLOT_METAL_IRON",
         ],
         uv_scale=0.45,
     )

@@ -53,6 +53,21 @@ def build() -> bpy.types.Object:
         for f_i in range(4):
             fz = f_i * floor_h
             for bi, bx in enumerate(bay_xs):
+                if bi == 2 and f_i == 0:
+                    # Ground-floor stairwell unit entrance: concrete canopy, brick piers,
+                    # stone threshold steps & dark recessed iron security door
+                    add_box_bottom(
+                        bm, bx, fy + side_y * 0.55, 0.0, 2.35, 1.15, 0.22, bevel=0.008, mat_idx=2
+                    )
+                    for psx in (-0.98, 0.98):
+                        add_box_bottom(
+                            bm, bx + psx, fy + side_y * 0.92, 0.22, 0.34, 0.34, 2.48, mat_idx=0
+                        )
+                    add_box_bottom(
+                        bm, bx, fy + side_y * 0.56, 2.70, 2.55, 1.18, 0.16, bevel=0.008, mat_idx=2
+                    )
+                    add_box_bottom(bm, bx, fy + side_y * 0.03, 0.22, 1.32, 0.06, 2.28, mat_idx=5)
+                    continue
                 if bi == 2:
                     # Central stairwell vertical glass window bay
                     add_box_bottom(
@@ -89,6 +104,39 @@ def build() -> bpy.types.Object:
                             0.32,
                             mat_idx=5,
                         )
+                    # Lived-in 1980s balcony props: flowerpot & extending bamboo laundry pole
+                    add_cylinder(
+                        bm,
+                        (bx - 0.72, bal_y + side_y * 0.35, fz + 0.82),
+                        0.11,
+                        0.15,
+                        0.24,
+                        segments=12,
+                        mat_idx=0,
+                    )
+                    if (f_i + bi) % 2 == 1:
+                        add_cylinder(
+                            bm,
+                            (bx + 0.25, bal_y + side_y * 0.72, fz + 1.55),
+                            0.016,
+                            0.016,
+                            1.85,
+                            segments=8,
+                            rot_deg=(0.0, 90.0, 0.0),
+                            mat_idx=6,
+                        )
+                        for cx_off in (-0.32, 0.22, 0.68):
+                            add_box_bottom(
+                                bm,
+                                bx + 0.25 + cx_off,
+                                bal_y + side_y * 0.72,
+                                fz + 1.02,
+                                0.34,
+                                0.03,
+                                0.52,
+                                bevel=0.004,
+                                mat_idx=1 if cx_off < 0 else 3,
+                            )
                 # Recessed residential window with concrete sill, dark glass & green mullions
                 ow, oh = 1.65, 1.55
                 add_box_bottom(
@@ -149,9 +197,62 @@ def build() -> bpy.types.Object:
         bm, 0.0, 0.0, wall_h + roof_h - 0.06, wx + 0.95, 0.30, 0.22, bevel=0.02, mat_idx=6
     )
 
-    # Rooftop cylindrical water tank & brick chimney
+    # End-wall (-X & +X) recessed gable windows (2 cols x 3 upper floors) & corner downspouts
+    for sx in (-1.0, 1.0):
+        fx = sx * (wx * 0.5)
+        for f_i in (1, 2, 3):
+            fz = f_i * floor_h
+            for wy_c in (-2.05, 2.05):
+                ow, oh = 1.32, 1.48
+                add_box_bottom(
+                    bm,
+                    fx + sx * 0.05,
+                    wy_c,
+                    fz + 0.88,
+                    0.12,
+                    ow + 0.16,
+                    0.10,
+                    bevel=0.004,
+                    mat_idx=2,
+                )
+                add_box_bottom(bm, fx + sx * 0.015, wy_c, fz + 0.98, 0.03, ow, oh, mat_idx=4)
+                for dy_m in (-0.64, 0.0, 0.64):
+                    add_box_bottom(
+                        bm, fx + sx * 0.035, wy_c + dy_m, fz + 0.98, 0.04, 0.04, oh, mat_idx=3
+                    )
+                add_box_bottom(
+                    bm, fx + sx * 0.035, wy_c, fz + 0.98 + oh * 0.5, 0.04, ow, 0.04, mat_idx=3
+                )
+        for dy_c in (-dy * 0.5 + 0.14, dy * 0.5 - 0.14):
+            add_cylinder(
+                bm,
+                (fx + sx * 0.06, dy_c, wall_h * 0.5),
+                0.048,
+                0.048,
+                wall_h,
+                segments=10,
+                mat_idx=5,
+            )
+
+    # Rooftop cylindrical water tank, brick chimney & 3 1980s fishbone Yagi TV antennas
     add_cylinder(bm, (4.5, 0.0, wall_h + roof_h + 0.45), 0.75, 0.75, 1.15, segments=16, mat_idx=2)
     add_box_bottom(bm, -5.2, 1.2, wall_h + 1.0, 0.65, 0.65, 1.85, bevel=0.01, mat_idx=0)
+    for ax, ay in ((-3.2, -0.35), (1.2, 0.35), (6.4, -0.25)):
+        az_base = wall_h + roof_h - 0.15
+        add_cylinder(bm, (ax, ay, az_base + 1.10), 0.024, 0.018, 2.20, segments=8, mat_idx=5)
+        add_cylinder(
+            bm,
+            (ax, ay, az_base + 2.05),
+            0.014,
+            0.014,
+            1.45,
+            segments=8,
+            rot_deg=(0.0, 90.0, 0.0),
+            mat_idx=5,
+        )
+        for ei, ex_off in enumerate((-0.55, -0.25, 0.05, 0.35, 0.60)):
+            bar_len = 0.85 - ei * 0.11
+            add_box_bottom(bm, ax + ex_off, ay, az_base + 2.04, 0.018, bar_len, 0.018, mat_idx=5)
 
     return build_mesh_object(
         ASSET_ID,

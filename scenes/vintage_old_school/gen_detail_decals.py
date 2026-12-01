@@ -1,0 +1,196 @@
+"""Generate deterministic 1980s flag and school bulletin board decals for detail props."""
+
+from __future__ import annotations
+
+import math
+import random
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+TEX_DIR = Path(__file__).resolve().parent / "refs" / "textures"
+
+
+def _draw_five_point_star(
+    draw: ImageDraw.ImageDraw,
+    cx: float,
+    cy: float,
+    outer_r: float,
+    angle_deg: float,
+    fill: tuple[int, int, int],
+) -> None:
+    """Draw a filled 5-pointed star centered at (cx, cy), rotated by `angle_deg`."""
+    inner_r = outer_r * math.sin(math.radians(18.0)) / math.sin(math.radians(54.0))
+    pts: list[tuple[float, float]] = []
+    base_rad = math.radians(angle_deg)
+    for k in range(10):
+        r = outer_r if k % 2 == 0 else inner_r
+        theta = base_rad + k * math.pi / 5.0 - math.pi / 2.0
+        pts.append((cx + r * math.cos(theta), cy + r * math.sin(theta)))
+    draw.polygon(pts, fill=fill)
+
+
+def generate_red_flag_fabric(out_path: Path) -> None:
+    """Generate a 1024x682 woven crimson five-star cloth flag texture."""
+    w, h = 1024, 682
+    img = Image.new("RGB", (w, h), (180, 20, 16))
+    px = img.load()
+    rng = random.Random(1984)
+
+    # Subtle woven cotton cross-hatch texture + gentle drape luminance variation
+    for y in range(h):
+        yf = y / h
+        row_shade = 1.0 - 0.06 * math.sin(yf * math.pi * 3.0)
+        for x in range(w):
+            xf = x / w
+            weave = ((x % 3 == 0) * 6 - (y % 3 == 0) * 5) + rng.randint(-4, 4)
+            col_shade = row_shade * (0.96 + 0.05 * math.sin(xf * math.pi * 2.2))
+            r = max(120, min(225, int(182 * col_shade + weave)))
+            g = max(10, min(42, int(20 * col_shade + weave * 0.25)))
+            b = max(8, min(36, int(16 * col_shade + weave * 0.25)))
+            px[x, y] = (r, g, b)
+
+    draw = ImageDraw.Draw(img)
+    gold = (245, 204, 46)
+    unit = w / 30.0  # Official 30x20 grid ratio
+
+    # Large star at (5, 5), radius 3 units
+    big_x, big_y = 5.0 * unit, 5.0 * unit
+    _draw_five_point_star(draw, big_x, big_y, 3.0 * unit, 0.0, gold)
+
+    # 4 smaller stars pointing directly toward the center of the large star
+    for sx_u, sy_u in ((10.0, 2.0), (12.0, 4.0), (12.0, 7.0), (10.0, 9.0)):
+        sx, sy = sx_u * unit, sy_u * unit
+        # Default top vertex points to -90 deg in image space; align to vector -> (big_x, big_y)
+        dx, dy = big_x - sx, big_y - sy
+        rot_deg = math.degrees(math.atan2(dy, dx)) + 90.0
+        _draw_five_point_star(draw, sx, sy, 1.0 * unit, rot_deg, gold)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def _load_cjk_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    for candidate in (
+        r"C:\Windows\Fonts\simhei.ttf",
+        r"C:\Windows\Fonts\msyhbd.ttc",
+        r"C:\Windows\Fonts\simkai.ttf",
+        r"C:\Windows\Fonts\simsun.ttc",
+    ):
+        if Path(candidate).is_file():
+            try:
+                return ImageFont.truetype(candidate, size=size)
+            except OSError:
+                continue
+    return ImageFont.load_default()
+
+
+def generate_notice_kiosk_decal(out_path: Path) -> None:
+    """Generate a 1280x720 1980s Chinese school chalk bulletin + pinned honor notices."""
+    w, h = 1280, 720
+    img = Image.new("RGB", (w, h), (30, 48, 36))
+    px = img.load()
+    rng = random.Random(1986)
+
+    # Dusty slate-green blackboard grain + subtle chalk wipe smears
+    for y in range(h):
+        for x in range(w):
+            smear = int(8.0 * math.sin(x * 0.015 + y * 0.008) + 6.0 * math.cos(y * 0.025))
+            noise = rng.randint(-5, 5)
+            r = max(18, min(62, 31 + smear + noise))
+            g = max(30, min(80, 50 + smear + noise))
+            b = max(22, min(64, 38 + smear + noise))
+            px[x, y] = (r, g, b)
+
+    draw = ImageDraw.Draw(img)
+    chalk_cream = (234, 232, 214)
+    chalk_yellow = (242, 206, 98)
+    chalk_coral = (232, 128, 108)
+    chalk_mint = (146, 214, 174)
+
+    # Chalk border & decorative star corner doodles
+    draw.rectangle((26, 24, w - 26, h - 24), outline=chalk_cream, width=4)
+    draw.rectangle((36, 34, w - 36, h - 34), outline=chalk_mint, width=2)
+    _draw_five_point_star(draw, 95, 92, 24, 0.0, chalk_coral)
+    _draw_five_point_star(draw, w - 95, 92, 24, 0.0, chalk_coral)
+
+    title_font = _load_cjk_font(56)
+    sub_font = _load_cjk_font(30)
+    body_font = _load_cjk_font(22)
+
+    title_text = "校园黑板报 · 努力学习 天天向上"
+    bbox = draw.textbbox((0, 0), title_text, font=title_font)
+    tw = bbox[2] - bbox[0]
+    draw.text(((w - tw) * 0.5, 54), title_text, font=title_font, fill=chalk_yellow)
+
+    # Decorative chalk divider line
+    draw.line((130, 134, w - 130, 134), fill=chalk_coral, width=4)
+
+    # Left & center hand-chalked columns
+    draw.text((76, 162), "【光荣榜】", font=sub_font, fill=chalk_coral)
+    for idx, line in enumerate(
+        (
+            "三年级（一）班  文明示范班",
+            "李明  张华  王芳  数学竞赛一等奖",
+            "周三下午大扫除 请各班带齐工具",
+            "爱护校园花草  争做三好学生",
+        )
+    ):
+        y = 216 + idx * 46
+        draw.text((78, y), line, font=body_font, fill=chalk_cream)
+        draw.line((78, y + 34, 520, y + 34), fill=(58, 84, 68), width=1)
+
+    draw.text((76, 430), "【本周作息提示】", font=sub_font, fill=chalk_mint)
+    for idx, line in enumerate(
+        (
+            "早读 07:30  课间操 09:40",
+            "黑板报评比：周五下午第四节",
+            "放学注意交通安全  排队出校门",
+        )
+    ):
+        draw.text((78, 480 + idx * 44), line, font=body_font, fill=chalk_cream)
+
+    # Right column: two pinned aged-paper notices with red thumbtacks
+    papers = [
+        (
+            620,
+            175,
+            915,
+            455,
+            "三好学生名单",
+            ("一班：陈红  刘伟", "二班：赵敏  周强", "三班：孙丽  吴涛"),
+        ),
+        (
+            950,
+            195,
+            1210,
+            475,
+            "秋季运动会通知",
+            ("时间：下周六上午", "项目：短跑 跳远 接力", "地点：校南大操场"),
+        ),
+    ]
+    for x0, y0, x1, y1, head, lines in papers:
+        draw.rectangle((x0 + 6, y0 + 6, x1 + 6, y1 + 6), fill=(18, 28, 22))
+        draw.rectangle((x0, y0, x1, y1), fill=(236, 226, 198), outline=(170, 152, 120), width=2)
+        draw.ellipse(
+            (0.5 * (x0 + x1) - 8, y0 + 10, 0.5 * (x0 + x1) + 8, y0 + 26), fill=(196, 36, 32)
+        )
+        draw.text((x0 + 22, y0 + 38), head, font=sub_font, fill=(165, 34, 28))
+        for li, text_line in enumerate(lines):
+            draw.text((x0 + 20, y0 + 96 + li * 48), text_line, font=body_font, fill=(44, 42, 38))
+
+    # Bottom chalk floral garland & period footer
+    draw.text((620, 560), "红星小学少先队大队部 宣", font=sub_font, fill=chalk_yellow)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def main() -> None:
+    generate_red_flag_fabric(TEX_DIR / "red_flag_fabric.png")
+    generate_notice_kiosk_decal(TEX_DIR / "notice_kiosk_decal.png")
+    print("[OK] Generated red_flag_fabric.png & notice_kiosk_decal.png")
+
+
+if __name__ == "__main__":
+    main()

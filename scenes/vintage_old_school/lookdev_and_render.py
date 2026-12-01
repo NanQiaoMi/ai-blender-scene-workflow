@@ -79,6 +79,10 @@ REBUILD_ASSETS = (
     "site_perimeter_brick_wall",
     "yard_guard_booth_small",
     "yard_notice_kiosk",
+    "yard_flagpole_and_flag",
+    "yard_outdoor_faucet_post",
+    "yard_pingpong_table_concrete",
+    "prop_trophy_notice_cabinet",
     "context_distant_hills_3d",
     "context_distant_treeline_3d",
     "context_distant_town_roofs_3d",
@@ -420,18 +424,25 @@ def _apply_hero_storytelling_overrides() -> None:
         ("prop_china_wall_map", "china_map_decal.png", "XZ", 0.80),
         ("ext_school_nameplate_sign", "school_plaque_decal.png", "YZ", 0.65),
         ("env_corner_tuck_shop_Sign", "tuck_shop_sign_decal.png", "XZ", 0.62),
+        ("yard_flagpole_and_flag_Flag", "red_flag_fabric.png", "XZ", 0.78),
+        ("yard_notice_kiosk_Board", "notice_kiosk_decal.png", "XZ", 0.84),
     ]
     decal_mats: dict[str, bpy.types.Material] = {}
     for prefix, fname, axis, rough in decal_map:
         img_p = TEX_DIR / fname
         if img_p.is_file():
-            decal_mats[prefix] = _build_decal_material(
+            dmat = _build_decal_material(
                 f"HeroDecal_{prefix}",
                 img_p,
                 roughness=rough,
                 axis=axis,
                 flip_x=(prefix == "env_corner_tuck_shop_Sign"),
             )
+            if prefix == "yard_flagpole_and_flag_Flag":
+                _add_translucency_to_material(
+                    dmat, translucent_factor=0.22, tint_rgba=(0.85, 0.14, 0.08, 1.0)
+                )
+            decal_mats[prefix] = dmat
 
     chalkboard_p = TEX_DIR / "chalkboard_slate_albedo.png"
     chalkboard_mat = (
@@ -528,6 +539,9 @@ def _apply_hero_storytelling_overrides() -> None:
     fire_box_mat = _build_simple_pbr(
         "Accent_FireRedEnamel", (0.52, 0.055, 0.045, 1.0), roughness=0.34, metallic=0.40, coat=0.35
     )
+    brass_gold_mat = _build_simple_pbr(
+        "Accent_BrassGold", (0.82, 0.62, 0.22, 1.0), roughness=0.26, metallic=0.88, coat=0.20
+    )
 
     for obj in list(bpy.data.objects):
         if obj.type != "MESH" or obj.data is None:
@@ -562,10 +576,24 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[1] = roof_tile_mat
         elif (
             roof_tile_mat is not None
-            and name.startswith("env_vintage_apartment_block")
             and len(obj.data.materials) > 6
+            and (
+                name.startswith("env_vintage_apartment_block")
+                or (
+                    name.startswith("env_corner_tuck_shop")
+                    and not name.startswith("env_corner_tuck_shop_Sign")
+                )
+            )
         ):
             obj.data.materials[6] = roof_tile_mat
+        elif (
+            roof_tile_mat is not None
+            and name.startswith("yard_notice_kiosk")
+            and not name.startswith("yard_notice_kiosk_Board")
+            and len(obj.data.materials) > 4
+        ):
+            obj.data.materials[3] = roof_tile_mat
+            obj.data.materials[4] = brass_gold_mat
         elif (
             roof_tile_mat is not None
             and name.startswith(("env_alley_courtyard_house", "ext_adjacent_school_wing"))
@@ -590,8 +618,12 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[0] = enamel_mug_mat
         elif name.startswith("prop_vintage_globe_Sphere"):
             obj.data.materials[0] = globe_mat
-        elif name.startswith("yard_flagpole_and_flag") and len(obj.data.materials) > 2:
-            obj.data.materials[2] = flag_red_mat
+        elif (
+            name.startswith("yard_flagpole_and_flag")
+            and not name.startswith("yard_flagpole_and_flag_Flag")
+            and len(obj.data.materials) > 2
+        ):
+            obj.data.materials[2] = brass_gold_mat
         elif name.startswith(("arch_casement_window_sash", "arch_transom_hopper_window")):
             obj.data.materials[0] = window_green_mat
         elif name.startswith("furn_pendant_enamel_lamp"):
@@ -604,12 +636,10 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[0] = wash_trough_mat
         elif name.startswith("prop_fire_extinguisher_box"):
             obj.data.materials[0] = fire_box_mat
-        elif (
-            name.startswith("yard_notice_kiosk")
-            and chalkboard_mat is not None
-            and len(obj.data.materials) > 1
-        ):
-            obj.data.materials[1] = chalkboard_mat
+        elif name.startswith("prop_trophy_notice_cabinet") and len(obj.data.materials) > 4:
+            obj.data.materials[2] = brass_gold_mat
+            obj.data.materials[3] = flag_red_mat
+            obj.data.materials[4] = paper_mat
         elif (
             name.startswith("tree_")
             and len(obj.data.materials) > 0

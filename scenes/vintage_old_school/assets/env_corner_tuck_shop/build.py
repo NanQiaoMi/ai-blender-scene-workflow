@@ -1,9 +1,9 @@
 """Standalone asset builder: env_corner_tuck_shop (5.60 x 4.20 x 3.60 m).
 
 Authentic 1980s-1990s Chinese school-gate corner tuck shop & stationery store
-("阳光小卖部 · 文具冷饮"): red-brick & cream-stucco walls, sloped corrugated rain awning,
-wide sliding service counter window, horizontal signboard plaque, glass ice-cream freezer,
-wooden stools, and soda crates outside.
+("阳光小卖部 · 文具冷饮"): red-brick & cream-stucco walls, ribbed rain awning with
+porch lamp bulb, wide sliding counter window with snack jars, horizontal signboard plaque,
+glass-lid ice-cream chest freezer, soda crates packed with bottles, & 4-legged stools.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
     add_box,
     add_box_bottom,
     add_cylinder,
+    add_sphere,
     build_mesh_object,
     run_build_and_save,
 )
@@ -34,40 +35,61 @@ def build() -> bpy.types.Object:
     bm = bmesh.new()
     wx, dy = 5.60, 4.20
 
-    # 1. Stepped concrete shop plinth (SLOT_CONCRETE_AGED = 4)
+    # 1. Stepped concrete shop plinth & doorway stone step (SLOT_CONCRETE_AGED = 4)
     add_box_bottom(bm, 0.0, 0.0, 0.0, wx + 0.30, dy + 0.45, 0.16, bevel=0.01, mat_idx=4)
+    add_box_bottom(bm, 1.65, dy * 0.5 + 0.25, 0.0, 1.24, 0.42, 0.14, bevel=0.008, mat_idx=4)
 
-    # 2. Main red-brick lower wall & cream-stucco upper facade (SLOT_BRICK_RED = 0, PLASTER = 1)
+    # 2. Main red-brick lower wall, cream-stucco upper facade & gable infills (BRICK=0, PLASTER=1)
     add_box_bottom(bm, 0.0, 0.0, 0.16, wx, dy, 1.15, mat_idx=0)
     add_box_bottom(bm, 0.0, 0.0, 1.31, wx, dy, 1.72, mat_idx=1)
 
     # 3. Wide front sliding counter window + wooden shop door facing +Y (toward school gate)
     front_y = dy * 0.5
-    # Recessed dark shop interior display + glass + vintage green window frame (SLOT_DADO_GREEN = 3)
     add_box_bottom(bm, -0.75, front_y + 0.01, 1.05, 2.55, 0.04, 1.25, mat_idx=2)
     for dx_m in (-2.00, -1.15, -0.35, 0.50):
         add_box_bottom(bm, dx_m, front_y + 0.03, 1.05, 0.05, 0.06, 1.25, mat_idx=3)
     add_box_bottom(bm, -0.75, front_y + 0.03, 1.05, 2.60, 0.06, 0.05, mat_idx=3)
     add_box_bottom(bm, -0.75, front_y + 0.03, 2.26, 2.60, 0.06, 0.05, mat_idx=3)
-    # Protruding wooden service counter ledge for kids buying snacks & pencils
+    # Protruding wooden service counter ledge + display candy jars & stationery boxes
     add_box_bottom(bm, -0.75, front_y + 0.16, 0.98, 2.68, 0.32, 0.07, bevel=0.006, mat_idx=2)
+    for jx in (-1.55, -1.32, -1.10):
+        add_cylinder(bm, (jx, front_y + 0.18, 1.15), 0.065, 0.062, 0.20, segments=12, mat_idx=1)
+        add_cylinder(bm, (jx, front_y + 0.18, 1.265), 0.068, 0.068, 0.03, segments=12, mat_idx=3)
+    add_box_bottom(bm, -0.25, front_y + 0.18, 1.05, 0.32, 0.20, 0.12, bevel=0.004, mat_idx=0)
+    add_box_bottom(bm, 0.15, front_y + 0.18, 1.05, 0.26, 0.18, 0.09, bevel=0.004, mat_idx=3)
 
-    # Right-side shop wooden entrance door
+    # Right-side shop wooden entrance door with upper window pane & brass doorknob
     add_box_bottom(bm, 1.65, front_y + 0.02, 0.16, 1.08, 0.06, 2.15, bevel=0.005, mat_idx=2)
+    add_sphere(bm, (1.22, front_y + 0.07, 1.18), 0.028, u_segments=10, v_segments=8, mat_idx=5)
 
-    # 4. Overhanging sloped corrugated awning canopy + steel support brackets (SLOT_METAL_IRON = 5)
+    # 4. Overhanging corrugated awning canopy, steel brackets & hanging enamel porch lamp (METAL=5)
     add_box(
         bm,
         (0.0, front_y + 0.62, 2.58),
-        (wx + 0.24, 1.35, 0.06),
+        (wx + 0.24, 1.35, 0.055),
         rot_deg=(12.0, 0.0, 0.0),
         bevel=0.006,
         mat_idx=5,
     )
+    for ri in range(15):
+        rx = -wx * 0.5 + 0.18 + ri * (wx / 15.0)
+        add_box(
+            bm,
+            (rx, front_y + 0.62, 2.615),
+            (0.045, 1.32, 0.035),
+            rot_deg=(12.0, 0.0, 0.0),
+            mat_idx=5,
+        )
+    # Front scalloped awning valance lip + 3 steel support columns
+    add_box_bottom(bm, 0.0, front_y + 1.28, 2.36, wx + 0.24, 0.03, 0.11, mat_idx=3)
     for bx in (-2.35, 0.0, 2.35):
         add_cylinder(bm, (bx, front_y + 1.15, 1.32), 0.028, 0.028, 2.32, segments=10, mat_idx=5)
+    # Hanging vintage enamel porch lamp & glowing bulb under awning center
+    add_cylinder(bm, (0.65, front_y + 0.55, 2.46), 0.012, 0.012, 0.22, segments=8, mat_idx=5)
+    add_cylinder(bm, (0.65, front_y + 0.55, 2.33), 0.04, 0.16, 0.09, segments=14, mat_idx=3)
+    add_sphere(bm, (0.65, front_y + 0.55, 2.28), 0.035, u_segments=10, v_segments=8, mat_idx=1)
 
-    # 5. Pitched clay-tile roof (z = 3.03 .. 3.72)
+    # 5. Pitched clay-tile roof with corrugated tile ribs (z = 3.03 .. 3.72, mat_idx=6)
     for side in (-1.0, 1.0):
         add_box(
             bm,
@@ -75,27 +97,64 @@ def build() -> bpy.types.Object:
             (wx + 0.55, 2.45, 0.12),
             rot_deg=(-side * 16.0, 0.0, 0.0),
             bevel=0.01,
-            mat_idx=0,
+            mat_idx=6,
         )
-    add_box_bottom(bm, 0.0, 0.0, 3.62, wx + 0.58, 0.18, 0.12, bevel=0.015, mat_idx=0)
+        for ri in range(13):
+            rx = -wx * 0.5 - 0.15 + ri * ((wx + 0.30) / 12.0)
+            add_box(
+                bm,
+                (rx, side * 1.15, 3.425),
+                (0.06, 2.42, 0.05),
+                rot_deg=(-side * 16.0, 0.0, 0.0),
+                mat_idx=6,
+            )
+    add_box_bottom(bm, 0.0, 0.0, 3.62, wx + 0.58, 0.18, 0.12, bevel=0.015, mat_idx=6)
 
-    # 6. Storytelling props outside: ice-cream freezer chest, soda crates & two wooden stools
-    add_box_bottom(bm, -1.65, front_y + 0.55, 0.16, 1.05, 0.62, 0.78, bevel=0.010, mat_idx=1)
-    add_box_bottom(bm, 0.45, front_y + 0.52, 0.16, 0.44, 0.34, 0.32, bevel=0.005, mat_idx=3)
-    add_box_bottom(
-        bm,
-        0.48,
-        front_y + 0.50,
-        0.48,
-        0.44,
-        0.34,
-        0.32,
-        rot_deg=(0.0, 0.0, 8.0),
-        bevel=0.005,
-        mat_idx=3,
-    )
+    # 6. Street props outside: glass-top freezer, bottle-packed crates & 4-legged stools
+    # Ice-cream chest freezer (z = 0.16 .. 0.96) with sliding metal-framed top rim
+    add_box_bottom(bm, -1.65, front_y + 0.55, 0.16, 1.08, 0.64, 0.72, bevel=0.010, mat_idx=1)
+    add_box_bottom(bm, -1.65, front_y + 0.55, 0.88, 1.12, 0.68, 0.08, bevel=0.006, mat_idx=5)
+    add_box_bottom(bm, -1.65, front_y + 0.55, 0.96, 0.96, 0.52, 0.02, mat_idx=4)
+
+    # Stacked soda crates packed with 3x4 glass soda bottles
+    for cy_off, cz_base, rz in ((0.52, 0.16, 0.0), (0.50, 0.48, 8.0)):
+        add_box_bottom(
+            bm,
+            0.45,
+            front_y + cy_off,
+            cz_base,
+            0.44,
+            0.34,
+            0.24,
+            rot_deg=(0.0, 0.0, rz),
+            bevel=0.005,
+            mat_idx=3,
+        )
+        if cz_base > 0.3:
+            for bi_x in (-0.13, -0.045, 0.045, 0.13):
+                for bi_y in (-0.08, 0.0, 0.08):
+                    add_cylinder(
+                        bm,
+                        (0.45 + bi_x, front_y + cy_off + bi_y, cz_base + 0.24),
+                        0.028,
+                        0.016,
+                        0.22,
+                        segments=8,
+                        mat_idx=3,
+                    )
+
+    # True 4-legged vintage wooden stools with cross stretchers (replacing solid blocks!)
     for sx in (-0.35, -0.95):
-        add_box_bottom(bm, sx, front_y + 0.78, 0.16, 0.30, 0.30, 0.42, bevel=0.005, mat_idx=2)
+        sy = front_y + 0.78
+        add_box_bottom(bm, sx, sy, 0.54, 0.32, 0.32, 0.032, bevel=0.005, mat_idx=2)
+        for lx in (-0.11, 0.11):
+            for ly in (-0.11, 0.11):
+                add_box_bottom(
+                    bm, sx + lx, sy + ly, 0.16, 0.034, 0.034, 0.38, bevel=0.003, mat_idx=2
+                )
+        for sz in (0.28, 0.46):
+            add_box_bottom(bm, sx, sy - 0.11, sz, 0.22, 0.024, 0.028, mat_idx=2)
+            add_box_bottom(bm, sx, sy + 0.11, sz, 0.22, 0.024, 0.028, mat_idx=2)
 
     shop_obj = build_mesh_object(
         ASSET_ID,
@@ -107,6 +166,7 @@ def build() -> bpy.types.Object:
             "SLOT_DADO_GREEN",
             "SLOT_CONCRETE_AGED",
             "SLOT_METAL_IRON",
+            "SLOT_ROOF_TILE",
         ],
         uv_scale=0.6,
     )
