@@ -1,14 +1,15 @@
-"""Standalone asset builder: context_distant_hills_3d (680.0 x 680.0 x 86.0 m).
+"""Standalone asset builder: context_distant_hills_3d (700.0 x 700.0 x 112.0 m).
 
 Sculpted 360-degree mountainous-basin amphitheater (`山区洼地群山环抱`) cradling the small
-1980s county town:
-- Completely flat (z = 0) across the inner valley floor (radius <= 122 m) so the school,
-  expanded county residential blocks, streets & town roofs sit cleanly with zero clipping;
-- Terraced green-olive foothills (radius 122..210 m) rising into sunlit multi-layered
-  mountain basin ridges (height 42..84 m at radius 220..320 m);
-- Carefully sculpted western/southwestern mountain valley pass (`山坳`, max elevation <= 13.5 deg)
-  so the 16.5-deg golden afternoon sun streams cleanly through the mountain saddle to bathe
-  the classroom, courtyard, street, and eastern mountain peaks in warm sunlight!
+1980s county town (`青山县城`):
+- Completely flat (z = 0) across the inner valley floor (radius <= 132 m) so the school,
+  expanded county residential blocks, streets & outer town quarters sit cleanly with zero clipping;
+- Two-tier mountain silhouette: nearer wooded foothill spurs (radius 145..225 m, 22..46 m tall)
+  overlapping taller dramatic ridged mountain peaks behind them (radius 245..335 m, 58..106 m);
+- Deterministic multi-octave ridged-multifractal crests + V-shaped erosion gullies + terraced
+  lower slopes on a 120 x 120 mesh so peaks read as authentic mountain ranges, not smooth hills;
+- Carefully sculpted WSW mountain valley pass (`山坳`, max elevation <= 13.0 deg) so the 16.5-deg
+  golden afternoon sun streams cleanly through the saddle to bathe the entire county town!
 """
 
 from __future__ import annotations
@@ -38,61 +39,118 @@ def _smoothstep(edge0: float, edge1: float, x: float) -> float:
     return t * t * (3.0 - 2.0 * t)
 
 
-# Sculpted landmark mountain peaks ringing the basin (x, y, peak_height, sigma).
-# Western/SW peaks stay <= 56 m at r~260 m (<= 12.2 deg) so the 16.5-deg sun never eclipses!
-_BASIN_PEAKS = (
-    (-265.0, -78.0, 44.0, 74.0),  # West-SW ridge left of valley sun-pass
-    (-268.0, 38.0, 48.0, 76.0),  # West-NW ridge right of valley sun-pass (frames Cam_06 skyline!)
-    (-215.0, 165.0, 56.0, 78.0),  # NW mountain peak behind water tower & TV relay tower
-    (-145.0, -235.0, 46.0, 76.0),  # South-West ridge flanking the basin
-    (38.0, -255.0, 58.0, 84.0),  # Southern mountain wall
-    (215.0, -155.0, 68.0, 82.0),  # South-East dramatic peak
-    (255.0, 22.0, 76.0, 86.0),  # Eastern amphitheater mountain ridge
-    (175.0, 225.0, 82.0, 88.0),  # North-East sunlit mountain peak visible behind school!
-    (-22.0, 255.0, 72.0, 84.0),  # Northern mountain wall behind school & northern town
+def _ridged_fbm(x: float, y: float) -> float:
+    """Deterministic 4-octave ridged multifractal returning [0..1] sharp geological crests."""
+    val = 0.0
+    amp = 0.52
+    freq = 0.017
+    px, py = x, y
+    for oct_i in range(4):
+        # Rotate domain each octave to eliminate grid-aligned artifacts
+        ang = 0.63 * oct_i + 0.35
+        ca, sa = math.cos(ang), math.sin(ang)
+        rx = (px * ca - py * sa) * freq
+        ry = (px * sa + py * ca) * freq
+        n = 0.5 * (
+            math.sin(rx + 0.7 * math.cos(ry * 1.13)) + math.cos(ry - 0.6 * math.sin(rx * 0.91))
+        )
+        ridge = 1.0 - abs(n)
+        val += (ridge * ridge) * amp
+        amp *= 0.50
+        freq *= 2.08
+    return max(0.0, min(1.0, val))
+
+
+# Outer high mountain range peaks (x, y, peak_height, sigma_x, sigma_y, angle_deg).
+# WSW peaks (ang ~ -155..+175 deg) stay <= 48 m at r ~ 275 m (<= 10.5 deg) so 16.5-deg sun clears!
+_OUTER_PEAKS = (
+    (-285.0, -92.0, 38.0, 72.0, 48.0, -25.0),  # West-SW ridge south of sun-pass
+    (-280.0, 52.0, 52.0, 78.0, 52.0, 22.0),  # West-NW dramatic ridge framing Cam_06 skyline!
+    (-220.0, 195.0, 78.0, 82.0, 54.0, 40.0),  # NW high peak behind water tower & TV relay tower!
+    (-115.0, 265.0, 88.0, 86.0, 58.0, 12.0),  # North-NW towering ridge behind school & town
+    (25.0, 275.0, 82.0, 84.0, 56.0, -15.0),  # Northern mountain wall
+    (185.0, 235.0, 96.0, 88.0, 58.0, -35.0),  # North-East sunlit dramatic peak
+    (275.0, 45.0, 92.0, 66.0, 86.0, 18.0),  # Eastern amphitheater mountain massif
+    (225.0, -175.0, 80.0, 84.0, 56.0, 38.0),  # South-East peak
+    (35.0, -275.0, 68.0, 86.0, 54.0, -10.0),  # Southern mountain wall
+    (-155.0, -245.0, 46.0, 78.0, 52.0, -32.0),  # South-West ridge flanking basin
+)
+
+# Nearer layered foothill spurs (creates overlapping foreground-vs-background depth in Cam_07!)
+_FOOTHILL_SPURS = (
+    (-195.0, 48.0, 28.0, 46.0, 32.0, 30.0),
+    (-155.0, 145.0, 34.0, 48.0, 34.0, -20.0),
+    (-35.0, 195.0, 36.0, 54.0, 34.0, 10.0),
+    (115.0, 165.0, 38.0, 52.0, 34.0, -30.0),
+    (195.0, 15.0, 36.0, 40.0, 52.0, 15.0),
+    (155.0, -135.0, 32.0, 48.0, 34.0, 35.0),
+    (-15.0, -195.0, 28.0, 52.0, 34.0, -8.0),
+    (-165.0, -135.0, 22.0, 46.0, 32.0, -35.0),
 )
 
 
+def _aniso_gauss(
+    x: float, y: float, px: float, py: float, ph: float, sx: float, sy: float, ang_deg: float
+) -> float:
+    dx, dy = x - px, y - py
+    rad = math.radians(ang_deg)
+    ca, sa = math.cos(rad), math.sin(rad)
+    lx = dx * ca + dy * sa
+    ly = -dx * sa + dy * ca
+    return ph * math.exp(-0.5 * ((lx / sx) ** 2 + (ly / sy) ** 2))
+
+
 def eval_basin_height(x: float, y: float) -> float:
-    """Evaluate deterministic mountain-basin terrain height at local (x, y) in meters."""
+    """Evaluate deterministic ridged mountain-basin terrain height at local (x, y) in meters."""
     r = math.hypot(x, y)
-    if r <= 122.0:
+    if r <= 132.0:
         return 0.0
 
-    foothill = _smoothstep(122.0, 215.0, r)
-    outer_wall = _smoothstep(175.0, 310.0, r)
-    edge_taper = 1.0 - 0.22 * _smoothstep(305.0, 340.0, r)
+    foothill = _smoothstep(132.0, 215.0, r)
+    outer_wall = _smoothstep(185.0, 320.0, r)
+    edge_taper = 1.0 - 0.18 * _smoothstep(315.0, 350.0, r)
 
     ang = math.atan2(y, x)
-    # Natural valley sun-pass saddle in WSW direction (ang ~ -155..+175 deg) keeps low sun clear
-    sun_pass_atten = 1.0 - 0.34 * math.exp(
-        -((math.sin(0.5 * (ang - math.radians(-145.0)))) ** 2) / 0.14
+    # Valley sun-pass saddle in WSW (ang ~ -142 deg) keeps low 16.5-deg sun completely clear
+    sun_pass_atten = 1.0 - 0.55 * math.exp(
+        -((math.sin(0.5 * (ang - math.radians(-142.0)))) ** 2) / 0.16
     )
 
-    undul = (
-        0.78
-        + 0.20 * math.sin(ang * 3.0 + 0.5)
-        + 0.15 * math.cos(ang * 5.0 - 1.0)
-        + 0.14 * math.sin(x * 0.022 + y * 0.018)
-        + 0.10 * math.cos(x * 0.041 - y * 0.036)
-    )
+    ridge_f = _ridged_fbm(x, y)
+    gully_f = 0.5 + 0.5 * math.sin(ang * 14.0 + r * 0.045 + 1.8 * ridge_f)
+
     base_h = (
-        (18.0 * (foothill**1.35) + 24.0 * (outer_wall**1.20)) * max(0.42, undul) * sun_pass_atten
+        (14.0 * (foothill**1.25) + 22.0 * (outer_wall**1.15))
+        * (0.68 + 0.48 * ridge_f)
+        * sun_pass_atten
     )
 
     peak_sum = 0.0
-    for px, py, ph, sigma in _BASIN_PEAKS:
-        d2 = (x - px) ** 2 + (y - py) ** 2
-        peak_sum += ph * math.exp(-d2 / (2.0 * sigma * sigma))
+    for px, py, ph, sx, sy, rot in _OUTER_PEAKS:
+        peak_sum += _aniso_gauss(x, y, px, py, ph, sx, sy, rot)
+    spur_sum = 0.0
+    for px, py, ph, sx, sy, rot in _FOOTHILL_SPURS:
+        spur_sum += _aniso_gauss(x, y, px, py, ph, sx, sy, rot)
 
-    terrace = 1.1 * math.sin(r * 0.24) * foothill * (1.0 - outer_wall)
-    return max(0.0, (base_h + peak_sum * foothill + terrace) * edge_taper)
+    # Sharp mountain spine crests & carved erosion gullies on slopes
+    crag = (13.0 * ridge_f - 5.0 * (1.0 - gully_f)) * outer_wall * sun_pass_atten
+    # Subtle agricultural foothill terraces near valley edge
+    terrace = 1.2 * math.sin(r * 0.30 + 2.0 * ridge_f) * foothill * (1.0 - outer_wall)
+
+    total = (
+        base_h
+        + peak_sum * (0.62 + 0.34 * ridge_f) * foothill * sun_pass_atten
+        + spur_sum * foothill * sun_pass_atten
+        + crag
+        + terrace
+    )
+    return max(0.0, total * edge_taper)
 
 
 def build() -> bpy.types.Object:
     bm = bmesh.new()
-    nx, ny = 76, 76
-    wx, dy = 680.0, 680.0
+    nx, ny = 120, 120
+    wx, dy = 700.0, 700.0
     verts_grid: list[list[bmesh.types.BMVert]] = []
 
     for iy in range(ny + 1):
@@ -116,7 +174,7 @@ def build() -> bpy.types.Object:
             f.material_index = 0
 
     return build_mesh_object(
-        ASSET_ID, bm, ["SLOT_CONCRETE_AGED"], uv_scale=0.02, smooth_angle_deg=82.0
+        ASSET_ID, bm, ["SLOT_CONCRETE_AGED"], uv_scale=0.02, smooth_angle_deg=58.0
     )
 
 

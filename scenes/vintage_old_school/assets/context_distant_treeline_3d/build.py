@@ -1,8 +1,8 @@
-"""Standalone asset builder: context_distant_treeline_3d (310.0 x 310.0 x 42.0 m).
+"""Standalone asset builder: context_distant_treeline_3d (350.0 x 350.0 x 48.0 m).
 
-Upgraded into a lush 2-tier 360-degree foothill forest belt (160 multi-layer trees at radii
-114..132 m and 136..162 m) seated directly onto `eval_basin_height(x, y)` so every tree
-trunk roots cleanly on the rising terraced slopes of the surrounding mountain basin.
+Lush dense 3-tier 360-degree mountain-foothill forest belt (280 overlapping trees at radii
+126..172 m) hugging the valley town perimeter & lower foothill apron, seated deeply onto
+`eval_basin_height(x, y)` so crowns form a continuous woodland fringe with zero floating trunks.
 """
 
 from __future__ import annotations
@@ -36,32 +36,38 @@ OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
 def build() -> bpy.types.Object:
     bm = bmesh.new()
 
-    # Two staggered dense 360-deg rings hugging the valley perimeter & rising mountain foothills
+    # 3 dense staggered woodland belts wrapping town edge & lower foothills (126..172 m)
+    rings = (
+        (88, 126.0, 12.0, 14.5),
+        (96, 139.0, 15.0, 17.5),
+        (96, 154.0, 18.0, 20.0),
+    )
     seed = 500
-    for ring_idx, (num_trees, r_base, h_base) in enumerate(((72, 114.0, 14.5), (88, 136.0, 18.0))):
+    for ring_idx, (num_trees, r_base, r_span, h_base) in enumerate(rings):
         for i in range(num_trees):
-            ang = (2.0 * math.pi * (i + 0.35 * ring_idx)) / num_trees
-            rad = r_base + 18.0 * ((i * 7 + ring_idx * 3) % 5) / 4.0
+            jitter_ang = 0.24 * math.sin(i * 3.7 + ring_idx * 1.9)
+            ang = (2.0 * math.pi * (i + 0.37 * ring_idx + jitter_ang)) / num_trees
+            rad = r_base + r_span * (((i * 7 + ring_idx * 3) % 7) / 6.0)
             tx = rad * math.cos(ang)
             ty = rad * math.sin(ang)
-            # Seat each tree cleanly onto the exact mountain basin terrain height!
-            tz = eval_basin_height(tx, ty) - 0.35
-            h = h_base + 5.0 * ((i * 11) % 5) / 4.0
-            cr = 3.8 + 2.0 * ((i * 5) % 4) / 3.0
+            # Seat each trunk deeply into the rising foothill slope so crowns hug the terrain
+            tz = eval_basin_height(tx, ty) - 1.65
+            h = h_base + 6.0 * (((i * 11 + ring_idx * 5) % 6) / 5.0)
+            cr = 5.4 + 2.6 * (((i * 5 + ring_idx * 2) % 5) / 4.0)
 
             # Trunk (SLOT_BARK_TREE = 0)
             _add_branch(
                 bm,
                 Vector((tx, ty, tz)),
-                Vector((tx, ty, tz + h * 0.48)),
-                0.36,
-                0.18,
-                segs=6,
+                Vector((tx, ty, tz + h * 0.42)),
+                0.42,
+                0.20,
+                segs=5,
                 mat_idx=0,
             )
-            # Feathery alpha-cutout crown cluster (SLOT_FOLIAGE_LEAF = 1)
+            # Broad overlapping woodland crown (SLOT_FOLIAGE_LEAF = 1)
             _add_leaf_cluster(
-                bm, Vector((tx, ty, tz + h * 0.68)), cr, cr, h * 0.38, seed, mat_idx=1
+                bm, Vector((tx, ty, tz + h * 0.62)), cr, cr, h * 0.44, seed, mat_idx=1
             )
             seed += 1
 

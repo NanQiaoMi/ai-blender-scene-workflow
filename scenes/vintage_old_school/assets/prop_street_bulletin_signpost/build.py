@@ -86,15 +86,21 @@ def build() -> bpy.types.Object:
         add_cylinder(bm, (px, 0.0, cz), 0.042, 0.042, 0.04, segments=10, mat_idx=4)
     add_box_bottom(bm, px, 0.0, 2.34, 0.88, 0.045, 0.40, bevel=0.004, mat_idx=4)
 
-    # 3. Circular ribbed cast-iron road manhole cover seated flush on asphalt edge (-Y = -1.95)
+    # 3. Circular ribbed cast-iron road manhole cover seated flush into asphalt edge (-Y = -1.95).
+    # Sidewalk top is at world z=-0.045, roadway asphalt top is at world z=-0.080 (delta -0.035).
+    # Embed collar base down to -0.050 so it never floats or casts a gap shadow.
     mx, my = 0.35, -1.95
-    mz_off = -0.030
-    add_cylinder(bm, (mx, my, mz_off + 0.008), 0.42, 0.42, 0.016, segments=24, mat_idx=1)
-    add_cylinder(bm, (mx, my, mz_off + 0.018), 0.35, 0.35, 0.014, segments=24, mat_idx=4)
+    asphalt_z = -0.035
+    add_cylinder(bm, (mx, my, asphalt_z - 0.004), 0.42, 0.42, 0.022, segments=24, mat_idx=1)
+    add_cylinder(bm, (mx, my, asphalt_z + 0.004), 0.35, 0.35, 0.012, segments=24, mat_idx=4)
     for ri in range(6):
         ang = ri * 30.0
         add_box(
-            bm, (mx, my, mz_off + 0.026), (0.64, 0.018, 0.008), rot_deg=(0.0, 0.0, ang), mat_idx=4
+            bm,
+            (mx, my, asphalt_z + 0.011),
+            (0.64, 0.018, 0.005),
+            rot_deg=(0.0, 0.0, ang),
+            mat_idx=4,
         )
 
     root_obj = build_mesh_object(

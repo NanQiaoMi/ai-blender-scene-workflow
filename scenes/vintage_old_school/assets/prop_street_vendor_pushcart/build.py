@@ -293,9 +293,10 @@ def build() -> bpy.types.Object:
         uv_scale=1.2,
     )
 
-    # Dedicated child signboard plaque on front of ice-lolly chest (`pushcart_sign_decal.png`)
+    # Dedicated child signboard plaque on upper front face of ice-lolly chest, completely clear
+    # above the z = 0.74 front wooden cart rail (`pushcart_sign_decal.png`)
     bm_sign = bmesh.new()
-    add_box_bottom(bm_sign, -0.15, -0.44, box_z + 0.10, 0.58, 0.025, 0.24, bevel=0.003, mat_idx=0)
+    add_box_bottom(bm_sign, -0.15, -0.425, box_z + 0.25, 0.56, 0.022, 0.24, bevel=0.002, mat_idx=0)
     sign_obj = build_mesh_object(f"{ASSET_ID}_Sign", bm_sign, ["SLOT_WALL_PLASTER"], uv_scale=1.0)
     sign_obj.parent = cart_obj
     return cart_obj

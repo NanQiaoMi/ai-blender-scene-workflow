@@ -19,6 +19,7 @@ if str(ROOT) not in sys.path:
 
 import bmesh  # noqa: E402
 import bpy  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
     add_box,
@@ -166,18 +167,26 @@ def build() -> bpy.types.Object:
     ):
         _add_wire_ring_y(bm, (0.0, ring_y, head_z), ring_r, 0.0026, segments=24, mat_idx=1)
 
-    # 16 radial front & rear cage spokes connecting hub ring to outer rim
+    # 16 radial front & rear cage spokes connecting domed center medallion to outer rim
     for si in range(16):
         ang = (2.0 * math.pi * si) / 16.0
         ca, sa = math.cos(ang), math.sin(ang)
-        # Front radial wire (angled slightly forward toward center medallion)
-        add_box(
-            bm,
-            (ca * 0.138, -0.070, head_z + sa * 0.138),
-            (0.175, 0.004, 0.004),
-            rot_deg=(0.0, -math.degrees(ang), 0.0),
-            mat_idx=1,
-        )
+        # Front radial wire pitched along the front dome from hub (-0.098) to rim (-0.045)
+        for r0, y0, r1, y1 in ((0.044, -0.098, 0.145, -0.088), (0.145, -0.088, cage_r, -0.045)):
+            v0 = Vector((ca * r0, y0, head_z + sa * r0))
+            v1 = Vector((ca * r1, y1, head_z + sa * r1))
+            diff = v1 - v0
+            wlen = diff.length
+            rot_q = Vector((1.0, 0.0, 0.0)).rotation_difference(diff.normalized())
+            xf = Matrix.Translation((v0 + v1) * 0.5) @ rot_q.to_matrix().to_4x4()
+            res = bmesh.ops.create_cube(bm, size=1.0)
+            for v in res["verts"]:
+                v.co.x *= wlen * 1.04
+                v.co.y *= 0.004
+                v.co.z *= 0.004
+                v.co = xf @ v.co
+            for f in {face for v in res["verts"] for face in v.link_faces}:
+                f.material_index = 1
         # Rear radial wire
         add_box(
             bm,

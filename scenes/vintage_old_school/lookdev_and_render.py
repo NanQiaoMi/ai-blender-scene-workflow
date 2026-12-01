@@ -1,10 +1,10 @@
 """Stage 4 Lookdev, Animation FX, and Cycles OPTIX + AgX Final Film Render pipeline.
 
-Rebuilds upgraded botanical foliage assets, assembles all 93 standalone campus assets +
-v2 instances, builds `materials_library.blend` with full hand-painted PBR shaders + hero
-storytelling decals, injects physical Nishita sky, volumetric sunbeams, dust motes,
-courtyard leaf scatter, and 24 fps animation keyframes, then renders 6 final Cycles
-OPTIX + AgX film shots + 4-frame animation dolly test strip.
+Rebuilds upgraded botanical foliage & street/county assets, assembles all 106 standalone campus
+& county-town assets + 115 v2 instances, builds `materials_library.blend` with full hand-painted
+PBR shaders + hero storytelling decals, injects physical Nishita sky, volumetric sunbeams, dust
+motes, courtyard leaf scatter, and 24 fps animation keyframes, then renders 8 final Cycles
+OPTIX + AgX film shots + 4-frame animation dolly test strip + blue-hour dusk mood shot.
 
 Usage (headless Blender 5.1+):
     blender --background --factory-startup --python-exit-code 1 \
@@ -460,7 +460,7 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
 
 
 def _build_mountain_basin_material() -> bpy.types.Material:
-    """Build elevation-blended wooded-foothill-to-misty-blue-peak mountain basin shader."""
+    """Build slope- & elevation-blended wooded-foothill, rocky-crag & misty-peak mountain shader."""
     mat = bpy.data.materials.new("HeroMat_MountainBasinRidges")
     nt = ensure_node_tree(mat)
     bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
@@ -468,59 +468,90 @@ def _build_mountain_basin_material() -> bpy.types.Material:
         return mat
 
     geom = nt.nodes.new("ShaderNodeNewGeometry")
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    nt.links.new(geom.outputs["Position"], sep.inputs["Vector"])
+    sep_pos = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geom.outputs["Position"], sep_pos.inputs["Vector"])
+    sep_nrm = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geom.outputs["Normal"], sep_nrm.inputs["Vector"])
 
-    # Multi-scale forest canopy & rock ridge breakup noise
+    # Multi-scale forest canopy clumps & mountain rock strata breakup
     noise_macro = nt.nodes.new("ShaderNodeTexNoise")
-    noise_macro.inputs["Scale"].default_value = 0.018
-    noise_macro.inputs["Detail"].default_value = 7.0
-    noise_macro.inputs["Roughness"].default_value = 0.68
+    noise_macro.inputs["Scale"].default_value = 0.024
+    noise_macro.inputs["Detail"].default_value = 9.0
+    noise_macro.inputs["Roughness"].default_value = 0.72
     nt.links.new(geom.outputs["Position"], noise_macro.inputs["Vector"])
 
-    noise_micro = nt.nodes.new("ShaderNodeTexNoise")
-    noise_micro.inputs["Scale"].default_value = 0.16
-    noise_micro.inputs["Detail"].default_value = 6.0
-    noise_micro.inputs["Roughness"].default_value = 0.72
-    nt.links.new(geom.outputs["Position"], noise_micro.inputs["Vector"])
+    noise_canopy = nt.nodes.new("ShaderNodeTexNoise")
+    noise_canopy.inputs["Scale"].default_value = 0.24
+    noise_canopy.inputs["Detail"].default_value = 8.0
+    noise_canopy.inputs["Roughness"].default_value = 0.78
+    nt.links.new(geom.outputs["Position"], noise_canopy.inputs["Vector"])
 
-    # Perturb world Z slightly with macro noise so elevation bands weave organically across slopes
+    noise_rock = nt.nodes.new("ShaderNodeTexVoronoi")
+    noise_rock.feature = "F1"
+    noise_rock.inputs["Scale"].default_value = 0.09
+    nt.links.new(geom.outputs["Position"], noise_rock.inputs["Vector"])
+
+    # Perturb world Z with macro noise so wooded elevation bands weave organically across slopes
     z_jitter = nt.nodes.new("ShaderNodeMath")
     z_jitter.operation = "MULTIPLY_ADD"
-    z_jitter.inputs[1].default_value = 22.0
-    z_jitter.inputs[2].default_value = -11.0
+    z_jitter.inputs[1].default_value = 28.0
+    z_jitter.inputs[2].default_value = -14.0
     nt.links.new(noise_macro.outputs["Fac"], z_jitter.inputs[0])
 
     z_add = nt.nodes.new("ShaderNodeMath")
     z_add.operation = "ADD"
-    nt.links.new(sep.outputs["Z"], z_add.inputs[0])
+    nt.links.new(sep_pos.outputs["Z"], z_add.inputs[0])
     nt.links.new(z_jitter.outputs["Value"], z_add.inputs[1])
 
     z_norm = nt.nodes.new("ShaderNodeMapRange")
     z_norm.inputs["From Min"].default_value = 2.0
-    z_norm.inputs["From Max"].default_value = 78.0
+    z_norm.inputs["From Max"].default_value = 96.0
     z_norm.inputs["To Min"].default_value = 0.0
     z_norm.inputs["To Max"].default_value = 1.0
     nt.links.new(z_add.outputs["Value"], z_norm.inputs["Value"])
 
-    # 3-stop sunlit mountain palette: olive-green foothills -> jade slopes -> misty blue peaks
+    # 4-stop Chinese mountain forest palette: olive foothills -> deep pine -> jade -> misty peak
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     cr = ramp.color_ramp
     cr.elements[0].position = 0.0
-    cr.elements[0].color = (0.22, 0.33, 0.14, 1.0)
-    cr.elements[1].position = 0.48
-    cr.elements[1].color = (0.16, 0.28, 0.21, 1.0)
-    e_top = cr.elements.new(0.90)
-    e_top.color = (0.28, 0.40, 0.48, 1.0)
+    cr.elements[0].color = (0.11, 0.18, 0.06, 1.0)
+    cr.elements[1].position = 0.34
+    cr.elements[1].color = (0.06, 0.13, 0.07, 1.0)
+    e_mid = cr.elements.new(0.68)
+    e_mid.color = (0.08, 0.15, 0.13, 1.0)
+    e_top = cr.elements.new(0.95)
+    e_top.color = (0.15, 0.22, 0.27, 1.0)
     nt.links.new(z_norm.outputs["Result"], ramp.inputs["Fac"])
 
-    # Subtle canopy tonal variation via micro noise
+    # Expose dark weathered mountain rock only on truly steep cliff faces (Normal.Z < 0.74)
+    slope_mask = nt.nodes.new("ShaderNodeMapRange")
+    slope_mask.inputs["From Min"].default_value = 0.56
+    slope_mask.inputs["From Max"].default_value = 0.74
+    slope_mask.inputs["To Min"].default_value = 0.55
+    slope_mask.inputs["To Max"].default_value = 0.0
+    nt.links.new(sep_nrm.outputs["Z"], slope_mask.inputs["Value"])
+
+    rock_mix = nt.nodes.new("ShaderNodeMix")
+    rock_mix.data_type = "RGBA"
+    rock_mix.blend_type = "MIX"
+    rfac = get_socket(rock_mix.inputs, "Factor_Float", "Factor", "Fac")
+    ra = get_socket(rock_mix.inputs, "A_Color", "A")
+    rb = get_socket(rock_mix.inputs, "B_Color", "B")
+    rres = get_socket(rock_mix.outputs, "Result_Color", "Result")
+    if rfac is not None:
+        nt.links.new(slope_mask.outputs["Result"], rfac)
+    if ra is not None:
+        nt.links.new(ramp.outputs["Color"], ra)
+    if rb is not None:
+        rb.default_value = (0.14, 0.15, 0.14, 1.0)
+
+    # Strong wooded-canopy light/shadow clumping breakup so slopes never read flat
     shade_map = nt.nodes.new("ShaderNodeMapRange")
-    shade_map.inputs["From Min"].default_value = 0.25
+    shade_map.inputs["From Min"].default_value = 0.22
     shade_map.inputs["From Max"].default_value = 0.78
-    shade_map.inputs["To Min"].default_value = 0.78
-    shade_map.inputs["To Max"].default_value = 1.18
-    nt.links.new(noise_micro.outputs["Fac"], shade_map.inputs["Value"])
+    shade_map.inputs["To Min"].default_value = 0.56
+    shade_map.inputs["To Max"].default_value = 1.28
+    nt.links.new(noise_canopy.outputs["Fac"], shade_map.inputs["Value"])
 
     mix = nt.nodes.new("ShaderNodeMix")
     mix.data_type = "RGBA"
@@ -531,25 +562,31 @@ def _build_mountain_basin_material() -> bpy.types.Material:
     res_s = get_socket(mix.outputs, "Result_Color", "Result")
     if fac_s is not None:
         fac_s.default_value = 1.0
-    if a_s is not None:
-        nt.links.new(ramp.outputs["Color"], a_s)
+    if a_s is not None and rres is not None:
+        nt.links.new(rres, a_s)
     if b_s is not None:
         nt.links.new(shade_map.outputs["Result"], b_s)
     base_in = get_socket(bsdf.inputs, "Base Color")
     if base_in is not None and res_s is not None:
         nt.links.new(res_s, base_in)
 
-    # Organic mountain forest/slope bump
+    # Layered forest-canopy + rock-ridge relief bump
+    bump_sum = nt.nodes.new("ShaderNodeMath")
+    bump_sum.operation = "MULTIPLY_ADD"
+    bump_sum.inputs[1].default_value = 0.65
+    nt.links.new(noise_canopy.outputs["Fac"], bump_sum.inputs[0])
+    nt.links.new(noise_rock.outputs["Distance"], bump_sum.inputs[2])
+
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.32
-    bump.inputs["Distance"].default_value = 1.2
-    nt.links.new(noise_micro.outputs["Fac"], bump.inputs["Height"])
+    bump.inputs["Strength"].default_value = 0.68
+    bump.inputs["Distance"].default_value = 2.6
+    nt.links.new(bump_sum.outputs["Value"], bump.inputs["Height"])
     norm_in = get_socket(bsdf.inputs, "Normal")
     if norm_in is not None:
         nt.links.new(bump.outputs["Normal"], norm_in)
     rough_in = get_socket(bsdf.inputs, "Roughness")
     if rough_in is not None:
-        rough_in.default_value = 0.94
+        rough_in.default_value = 0.95
     return mat
 
 
@@ -1039,6 +1076,8 @@ def _soften_exterior_silhouettes_and_scatter_weeds() -> None:
             or "bicycle" in obj.name
             or "landmarks_tower" in obj.name
             or "repair_stall" in obj.name
+            or "payphone_booth" in obj.name
+            or obj.name.endswith(("_Sign", "_Menu", "_Board", "_Glass"))
         ):
             continue
         mod = obj.modifiers.new(name="ExteriorSoftBevel", type="BEVEL")
@@ -1048,7 +1087,7 @@ def _soften_exterior_silhouettes_and_scatter_weeds() -> None:
         mod.angle_limit = math.radians(32.0)
         mod.harden_normals = False
 
-    # 2. Scatter 85 organic 3D grass/weed tufts along wall bases, curbs & gate piers
+    # 2. Scatter organic 3D grass/weed tufts strictly along real wall/plinth seams
     grass_blend = SCENE_DIR / "assets" / "foliage_grass_tuft_cluster" / "asset.blend"
     if grass_blend.is_file():
         tmpl_grass = _load_instance_template_collection(
@@ -1056,24 +1095,24 @@ def _soften_exterior_silhouettes_and_scatter_weeds() -> None:
         )
         fol_col = ensure_collection("04_Foliage")
         rng = random.Random(1991)
-        # Edge zones: along perimeter brick wall, teaching building plinth, tuck shop & street curb
+        # Hug masonry wall-to-ground seams only; skip main iron gate opening (x in [-12.2, -6.2])
         edge_zones = [
-            (-24.0, 8.0, -20.9, -20.2),  # along perimeter brick wall
-            (-4.2, -3.7, -4.5, 6.5),  # along main school west plinth
-            (-16.0, -15.2, -4.5, 10.0),  # along adjacent school wing base
-            (-22.0, 12.0, -24.1, -23.3),  # along school-side street curb
-            (-18.0, 10.0, -33.2, -32.4),  # along tuck-shop / apartment sidewalk curb
+            (-24.0, -12.5, -20.95, -20.65),  # perimeter brick wall west of main gate
+            (-5.8, 8.5, -20.95, -20.65),  # perimeter brick wall east of main gate
+            (-4.2, -3.7, -4.5, 6.5),  # main school west plinth
+            (-16.0, -15.2, -4.5, 10.0),  # adjacent school wing base
+            (-30.5, -13.5, -33.75, -33.50),  # south apartment block wall plinth seam
         ]
         idx = 0
         for x0, x1, y0, y1 in edge_zones:
-            for _ in range(18):
+            for _ in range(14):
                 inst = bpy.data.objects.new(f"Scatter_WallWeed_{idx:03d}", None)
                 inst.instance_type = "COLLECTION"
                 inst.instance_collection = tmpl_grass
                 inst.location = (rng.uniform(x0, x1), rng.uniform(y0, y1), -0.05)
                 inst.rotation_euler = (0.0, 0.0, rng.uniform(0.0, math.tau))
-                sc = rng.uniform(0.75, 1.55)
-                inst.scale = (sc, sc, sc * rng.uniform(0.7, 1.25))
+                sc = rng.uniform(0.65, 1.35)
+                inst.scale = (sc, sc, sc * rng.uniform(0.65, 1.15))
                 fol_col.objects.link(inst)
                 idx += 1
 
@@ -1217,7 +1256,7 @@ def main() -> None:
     # 1. Rebuild upgraded close-up foliage & ivy .blend assets
     _rebuild_upgraded_foliage()
 
-    # 2. Assemble all 93 assets + 44 v2 instances
+    # 2. Assemble all 106 standalone assets + 115 v2 instances
     loaded, cameras = _assemble_campus(manifest)
 
     # 3. Build shared PBR materials library, save materials_library.blend, bind all SLOT_* slots

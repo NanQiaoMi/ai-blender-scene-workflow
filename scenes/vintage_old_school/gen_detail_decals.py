@@ -467,7 +467,9 @@ def generate_street_sign_decal(out_path: Path) -> None:
     py_font = _load_cjk_font(40)
     draw.text((48, 22), "←  西", font=top_font, fill=(26, 62, 128))
     draw.text((w - 196, 22), "东  →", font=top_font, fill=(26, 62, 128))
-    draw.text((340, 22), "青 山 县 城", font=top_font, fill=crimson)
+    county_txt = "青 山 县 城"
+    cb = draw.textbbox((0, 0), county_txt, font=top_font)
+    draw.text(((w - (cb[2] - cb[0])) * 0.5, 22), county_txt, font=top_font, fill=crimson)
 
     title = "红  星  路"
     tb = draw.textbbox((0, 0), title, font=main_font)
@@ -494,15 +496,15 @@ def generate_pushcart_sign_decal(out_path: Path) -> None:
     draw.rectangle((14, 14, w - 14, h - 14), outline=crimson, width=10)
     draw.rectangle((30, 30, w - 30, h - 30), outline=blue, width=3)
 
-    title_font = _load_cjk_font(124)
-    sub_font = _load_cjk_font(56)
-    title = "老 冰 棍 · 汽 水"
+    title_font = _load_cjk_font(96)
+    sub_font = _load_cjk_font(52)
+    title = "老冰棍 · 汽水"
     tb = draw.textbbox((0, 0), title, font=title_font)
-    draw.text(((w - (tb[2] - tb[0])) * 0.5, 58), title, font=title_font, fill=crimson)
+    draw.text(((w - (tb[2] - tb[0])) * 0.5, 72), title, font=title_font, fill=crimson)
 
     sub = "绿豆冰棍 5分   冰镇汽水 2毛"
     sb = draw.textbbox((0, 0), sub, font=sub_font)
-    draw.text(((w - (sb[2] - sb[0])) * 0.5, h - 120), sub, font=sub_font, fill=blue)
+    draw.text(((w - (sb[2] - sb[0])) * 0.5, h - 122), sub, font=sub_font, fill=blue)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_path)
@@ -557,11 +559,11 @@ def generate_shopfront_sign_decal(out_path: Path) -> None:
     draw.rectangle((12, 12, w - 12, h - 12), outline=gold, width=6)
     draw.rectangle((24, 24, w - 24, h - 24), outline=cream, width=2)
 
-    title_font = _load_cjk_font(104)
+    title_font = _load_cjk_font(86)
     sub_font = _load_cjk_font(34)
     title = "青山副食百货 · 理发缝纫"
     tb = draw.textbbox((0, 0), title, font=title_font)
-    draw.text(((w - (tb[2] - tb[0])) * 0.5, 38), title, font=title_font, fill=gold)
+    draw.text(((w - (tb[2] - tb[0])) * 0.5, 48), title, font=title_font, fill=gold)
 
     sub = "国营供销门市部  ·  日用百货  烟酒茶糖  群众理发"
     sb = draw.textbbox((0, 0), sub, font=sub_font)

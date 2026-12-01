@@ -21,6 +21,7 @@ if str(ROOT) not in sys.path:
 
 import bmesh  # noqa: E402
 import bpy  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
     add_box,
@@ -34,6 +35,35 @@ from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
 
 ASSET_ID = "env_county_landmarks_tower"
 OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
+
+
+def _add_strut(
+    bm: bmesh.types.BMesh,
+    p0: tuple[float, float, float],
+    p1: tuple[float, float, float],
+    thickness: float,
+    *,
+    mat_idx: int = 3,
+) -> None:
+    """Create a square-section steel strut connecting `p0` to `p1` vertex-to-vertex."""
+    v0 = Vector(p0)
+    v1 = Vector(p1)
+    diff = v1 - v0
+    length = diff.length
+    if length < 1e-4:
+        return
+    mid = (v0 + v1) * 0.5
+    rot_q = Vector((0.0, 0.0, 1.0)).rotation_difference(diff.normalized())
+    xf = Matrix.Translation(mid) @ rot_q.to_matrix().to_4x4()
+    res = bmesh.ops.create_cube(bm, size=1.0)
+    verts = res["verts"]
+    for v in verts:
+        v.co.x *= thickness
+        v.co.y *= thickness
+        v.co.z *= length
+        v.co = xf @ v.co
+    for f in {face for v in verts for face in v.link_faces}:
+        f.material_index = mat_idx
 
 
 def build() -> bpy.types.Object:
@@ -121,6 +151,14 @@ def build() -> bpy.types.Object:
     # Adjoining brick factory boiler hall (x = +12.5, y = +2.5, 12 x 8 x 5.6 m + pitched roof)
     fx, fy = 12.5, 2.5
     add_box_bottom(bm, fx, fy, 0.0, 12.0, 8.2, 5.4, mat_idx=0)
+    # Seal both triangular brick gable ends under the pitched roof (z = 5.4 .. 7.45)
+    for sx_g in (-1.0, 1.0):
+        gx = fx + sx_g * 5.86
+        for gi in range(5):
+            frac = (gi + 0.5) / 5.0
+            gd = 8.1 * (1.0 - frac * 0.92)
+            gz = 5.4 + gi * (2.05 / 5.0)
+            add_box_bottom(bm, gx, fy, gz, 0.28, gd, 2.05 / 5.0 + 0.04, mat_idx=0)
     for fxi in (-4.2, -1.4, 1.4, 4.2):
         for side_y in (-1.0, 1.0):
             add_box_bottom(bm, fx + fxi, fy + side_y * 4.12, 2.4, 1.85, 0.06, 2.1, mat_idx=5)
@@ -139,48 +177,38 @@ def build() -> bpy.types.Object:
     tower_h = 31.0
     levels = 7
     level_h = tower_h / levels
+    # Concrete base plinth pads under all 4 tower legs
+    for sx in (-1.0, 1.0):
+        for sy in (-1.0, 1.0):
+            add_box_bottom(bm, tx + sx * 2.6, ty + sy * 2.6, 0.0, 0.72, 0.72, 0.65, mat_idx=1)
+
     for li in range(levels):
         z0 = li * level_h
         z1 = (li + 1) * level_h
-        zm = 0.5 * (z0 + z1)
         w0 = 2.6 * (1.0 - (li / levels) * 0.78)
         w1 = 2.6 * (1.0 - ((li + 1) / levels) * 0.78)
-        wm = 0.5 * (w0 + w1)
         m_sec = 0 if li % 2 == 0 else 2
-        # 4 inclined corner steel legs
-        for sx in (-1.0, 1.0):
-            for sy in (-1.0, 1.0):
-                dx = (w1 - w0) * sx
-                dy = (w1 - w0) * sy
-                leg_len = math.sqrt(dx * dx + dy * dy + level_h * level_h)
-                tilt_x = math.degrees(math.atan2(dy, level_h))
-                tilt_y = -math.degrees(math.atan2(dx, level_h))
-                add_box(
-                    bm,
-                    (tx + sx * wm, ty + sy * wm, zm),
-                    (0.14, 0.14, leg_len),
-                    rot_deg=(tilt_x, tilt_y, 0.0),
-                    mat_idx=m_sec,
-                )
-        # Horizontal tie-beams & diagonal cross-bracing on all 4 sides
-        for sy in (-1.0, 1.0):
-            add_box(bm, (tx, ty + sy * w1, z1), (w1 * 2.0, 0.10, 0.10), mat_idx=m_sec)
-            add_box(
-                bm,
-                (tx, ty + sy * wm, zm),
-                (wm * 2.1, 0.07, 0.07),
-                rot_deg=(0.0, 42.0, 0.0),
-                mat_idx=3,
-            )
-        for sx in (-1.0, 1.0):
-            add_box(bm, (tx + sx * w1, ty, z1), (0.10, w1 * 2.0, 0.10), mat_idx=m_sec)
-            add_box(
-                bm,
-                (tx + sx * wm, ty, zm),
-                (0.07, wm * 2.1, 0.07),
-                rot_deg=(42.0, 0.0, 0.0),
-                mat_idx=3,
-            )
+        c0 = [
+            (tx - w0, ty - w0, z0),
+            (tx + w0, ty - w0, z0),
+            (tx + w0, ty + w0, z0),
+            (tx - w0, ty + w0, z0),
+        ]
+        c1 = [
+            (tx - w1, ty - w1, z1),
+            (tx + w1, ty - w1, z1),
+            (tx + w1, ty + w1, z1),
+            (tx - w1, ty + w1, z1),
+        ]
+        # 4 continuous inclined steel corner legs connecting c0[k] -> c1[k]
+        for k in range(4):
+            _add_strut(bm, c0[k], c1[k], 0.16, mat_idx=m_sec)
+        # Horizontal perimeter tie-beams at top of each level + full X-bracing on all 4 faces
+        for k in range(4):
+            kn = (k + 1) % 4
+            _add_strut(bm, c1[k], c1[kn], 0.10, mat_idx=m_sec)
+            _add_strut(bm, c0[k], c1[kn], 0.068, mat_idx=3)
+            _add_strut(bm, c0[kn], c1[k], 0.068, mat_idx=3)
 
     # Upper equipment platform, twin microwave relay dishes & broadcast antenna spire
     add_box_bottom(bm, tx, ty, 22.0, 2.4, 2.4, 0.20, mat_idx=3)

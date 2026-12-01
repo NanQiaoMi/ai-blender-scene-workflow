@@ -61,13 +61,13 @@ def build() -> bpy.types.Object:
         zy = -28.0 + zi * 1.04
         add_box_bottom(bm, -1.2, zy, 0.371, 2.8, 0.44, 0.004, mat_idx=2)
 
-    # 3. Connecting county town cross-streets & southern back-avenue
-    # West cross-avenue (world x = -38.8 -> local x = -30.8)
-    add_box_bottom(bm, -30.8, -22.0, 0.315, 6.2, 165.0, 0.052, mat_idx=0)
-    # East side-alley (world x = +12.6 -> local x = +20.6)
-    add_box_bottom(bm, 20.6, -24.0, 0.315, 4.6, 150.0, 0.052, mat_idx=0)
-    # Parallel southern town backstreet (world y = -51.5 -> local y = -48.5)
-    add_box_bottom(bm, 0.0, -48.5, 0.315, 220.0, 6.0, 0.052, mat_idx=0)
+    # 3. Connecting county town cross-streets & southern back-avenue (clear of all buildings)
+    # West cross-avenue (world x in [-41.2, -36.0] -> local x = -30.6, along T-junction)
+    add_box_bottom(bm, -30.6, -24.0, 0.315, 5.2, 160.0, 0.052, mat_idx=0)
+    # East side-alley (world x in [11.2, 15.6] -> local x = +21.4, runs cleanly east of school wall)
+    add_box_bottom(bm, 21.4, -22.0, 0.315, 4.4, 150.0, 0.052, mat_idx=0)
+    # Parallel southern town backstreet (world y in [-52.0, -46.0] -> local y = -46.0)
+    add_box_bottom(bm, 0.0, -46.0, 0.315, 220.0, 6.0, 0.052, mat_idx=0)
 
     # 4. Main schoolyard concrete paving slab (world x in [-26, +10.2], y in [-20.5, +15.5])
     # Centered locally around (0.0, 0.5) spanning 38 x 37 m
