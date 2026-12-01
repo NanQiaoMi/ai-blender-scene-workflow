@@ -186,10 +186,51 @@ def generate_notice_kiosk_decal(out_path: Path) -> None:
     img.save(out_path)
 
 
+def generate_gate_arch_sign_decal(out_path: Path) -> None:
+    """Generate a 1280x320 1980s crimson-and-gold arched school gate plaque."""
+    w, h = 1280, 320
+    img = Image.new("RGB", (w, h), (158, 27, 22))
+    px = img.load()
+    rng = random.Random(1978)
+
+    for y in range(h):
+        for x in range(w):
+            grain = rng.randint(-4, 4) + int(4.0 * math.sin(y * 0.04))
+            px[x, y] = (
+                max(115, min(195, 158 + grain)),
+                max(14, min(42, 27 + int(grain * 0.4))),
+                max(10, min(36, 22 + int(grain * 0.4))),
+            )
+
+    draw = ImageDraw.Draw(img)
+    gold = (244, 206, 78)
+    cream = (250, 234, 180)
+    draw.rectangle((14, 14, w - 14, h - 14), outline=gold, width=6)
+    draw.rectangle((26, 26, w - 26, h - 26), outline=cream, width=2)
+    _draw_five_point_star(draw, 78, h * 0.44, 30, 0.0, gold)
+    _draw_five_point_star(draw, w - 78, h * 0.44, 30, 0.0, gold)
+
+    title_font = _load_cjk_font(126)
+    sub_font = _load_cjk_font(26)
+    title_text = "红 星 小 学"
+    tb = draw.textbbox((0, 0), title_text, font=title_font)
+    tw, th = tb[2] - tb[0], tb[3] - tb[1]
+    draw.text(((w - tw) * 0.5, (h - th) * 0.34 - tb[1]), title_text, font=title_font, fill=gold)
+
+    sub_text = "HONGXING  PRIMARY  SCHOOL  ·  1978"
+    sb = draw.textbbox((0, 0), sub_text, font=sub_font)
+    sw = sb[2] - sb[0]
+    draw.text(((w - sw) * 0.5, h - 62), sub_text, font=sub_font, fill=cream)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
 def main() -> None:
     generate_red_flag_fabric(TEX_DIR / "red_flag_fabric.png")
     generate_notice_kiosk_decal(TEX_DIR / "notice_kiosk_decal.png")
-    print("[OK] Generated red_flag_fabric.png & notice_kiosk_decal.png")
+    generate_gate_arch_sign_decal(TEX_DIR / "gate_arch_sign_decal.png")
+    print("[OK] Generated red_flag_fabric.png, notice_kiosk_decal.png & gate_arch_sign_decal.png")
 
 
 if __name__ == "__main__":

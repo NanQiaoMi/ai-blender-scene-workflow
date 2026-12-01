@@ -69,20 +69,29 @@ REBUILD_ASSETS = (
     "furn_student_chair_vintage",
     "furn_back_storage_locker",
     "arch_corridor_ceiling_slab",
+    "arch_wall_front_blackboard",
     "arch_staircase_flight",
     "ext_facade_wall_bay_l2",
     "ext_facade_east_l2_wall",
     "ext_facade_north_south_ends",
     "ext_pitched_roof_main",
+    "ext_roof_ridge_and_eaves",
     "ext_adjacent_school_wing",
     "site_courtyard_terrain",
     "site_perimeter_brick_wall",
+    "site_main_iron_gate",
     "yard_guard_booth_small",
     "yard_notice_kiosk",
     "yard_flagpole_and_flag",
     "yard_outdoor_faucet_post",
     "yard_pingpong_table_concrete",
+    "yard_basketball_hoop",
+    "yard_vintage_bicycle",
     "prop_trophy_notice_cabinet",
+    "prop_chalk_box_eraser",
+    "prop_tin_pencil_case",
+    "prop_open_textbook",
+    "prop_enamel_thermos_mug",
     "context_distant_hills_3d",
     "context_distant_treeline_3d",
     "context_distant_town_roofs_3d",
@@ -426,6 +435,7 @@ def _apply_hero_storytelling_overrides() -> None:
         ("env_corner_tuck_shop_Sign", "tuck_shop_sign_decal.png", "XZ", 0.62),
         ("yard_flagpole_and_flag_Flag", "red_flag_fabric.png", "XZ", 0.78),
         ("yard_notice_kiosk_Board", "notice_kiosk_decal.png", "XZ", 0.84),
+        ("site_main_iron_gate_Sign", "gate_arch_sign_decal.png", "XZ", 0.55),
     ]
     decal_mats: dict[str, bpy.types.Material] = {}
     for prefix, fname, axis, rough in decal_map:
@@ -542,6 +552,15 @@ def _apply_hero_storytelling_overrides() -> None:
     brass_gold_mat = _build_simple_pbr(
         "Accent_BrassGold", (0.82, 0.62, 0.22, 1.0), roughness=0.26, metallic=0.88, coat=0.20
     )
+    basketball_orange_mat = _build_simple_pbr(
+        "Accent_BasketballOrange", (0.72, 0.22, 0.05, 1.0), roughness=0.62
+    )
+    enamel_rim_blue_mat = _build_simple_pbr(
+        "Accent_EnamelBlueRim", (0.06, 0.14, 0.36, 1.0), roughness=0.22, coat=0.55
+    )
+    chalk_yellow_mat = _build_simple_pbr(
+        "Accent_ChalkYellow", (0.94, 0.80, 0.28, 1.0), roughness=0.92
+    )
 
     for obj in list(bpy.data.objects):
         if obj.type != "MESH" or obj.data is None:
@@ -612,10 +631,27 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[0] = satchel_mat
         elif name.startswith("prop_tin_pencil_case"):
             obj.data.materials[0] = pencil_mat
-        elif name.startswith(("prop_open_textbook", "prop_book_stack_set")):
+            if len(obj.data.materials) > 2:
+                obj.data.materials[2] = brass_gold_mat
+            if len(obj.data.materials) > 4:
+                obj.data.materials[4] = paper_mat
+        elif name.startswith("prop_open_textbook"):
             obj.data.materials[0] = paper_mat
+            if len(obj.data.materials) > 3:
+                obj.data.materials[3] = flag_red_mat
+        elif name.startswith("prop_book_stack_set"):
+            obj.data.materials[0] = paper_mat
+        elif name.startswith("prop_chalk_box_eraser") and len(obj.data.materials) > 2:
+            obj.data.materials[1] = paper_mat
+            obj.data.materials[2] = chalk_yellow_mat
         elif name.startswith("prop_enamel_thermos_mug"):
             obj.data.materials[0] = enamel_mug_mat
+            if len(obj.data.materials) > 1:
+                obj.data.materials[1] = enamel_rim_blue_mat
+            if len(obj.data.materials) > 3:
+                obj.data.materials[3] = fire_box_mat
+        elif name.startswith("yard_basketball_hoop") and len(obj.data.materials) > 3:
+            obj.data.materials[3] = basketball_orange_mat
         elif name.startswith("prop_vintage_globe_Sphere"):
             obj.data.materials[0] = globe_mat
         elif (
