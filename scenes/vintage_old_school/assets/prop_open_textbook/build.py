@@ -1,0 +1,65 @@
+"""Standalone asset builder: prop_open_textbook (0.36 x 0.25 x 0.04 m)."""
+
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[4]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import bmesh  # noqa: E402
+import bpy  # noqa: E402
+
+from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
+    add_box_bottom,
+    build_mesh_object,
+    run_build_and_save,
+)
+
+ASSET_ID = "prop_open_textbook"
+OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
+
+
+def build() -> bpy.types.Object:
+    bm = bmesh.new()
+    wx, dy = 0.36, 0.25
+
+    # Thin outer cover boards lying flat on desk
+    add_box_bottom(bm, -wx * 0.25, 0.0, 0.0, wx * 0.50, dy, 0.005, bevel=0.001, mat_idx=0)
+    add_box_bottom(bm, wx * 0.25, 0.0, 0.0, wx * 0.50, dy, 0.005, bevel=0.001, mat_idx=0)
+
+    # Gently arched left & right open page blocks forming a natural spine valley
+    segs = 8
+    half_w = wx * 0.47
+    for side in (-1.0, 1.0):
+        for i in range(segs):
+            u0 = i / segs
+            u1 = (i + 1) / segs
+            um = 0.5 * (u0 + u1)
+            seg_w = (half_w / segs) * 1.04
+            px = side * (0.006 + um * half_w)
+            # Arch rises from spine, peaks around 35%, then settles toward outer edge
+            arch_h = 0.012 + 0.020 * math.sin(um * math.pi * 0.85)
+            tilt = side * math.degrees(
+                math.atan2(0.020 * math.pi * 0.85 * math.cos(um * math.pi * 0.85), half_w)
+            )
+            add_box_bottom(
+                bm,
+                px,
+                0.0,
+                0.004,
+                seg_w,
+                dy - 0.012,
+                arch_h,
+                rot_deg=(0.0, -tilt * 0.35, 0.0),
+                mat_idx=0,
+            )
+
+    return build_mesh_object(ASSET_ID, bm, ["SLOT_WOOD_DESK"], uv_scale=3.0)
+
+
+if __name__ == "__main__":
+    run_build_and_save(ASSET_ID, build, OUT_BLEND)
