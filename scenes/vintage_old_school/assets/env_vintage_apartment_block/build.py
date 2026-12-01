@@ -1,9 +1,17 @@
-"""Standalone asset builder: env_vintage_apartment_block (18.00 x 8.80 x 14.50 m).
+"""Standalone asset builder: env_vintage_apartment_block (18.00 x 8.80 x 14.80 m).
 
-Classic 1980s-1990s Chinese 4-story red-brick & stucco residential apartment building
-(老居民楼 / 家属院单元楼): recessed concrete balconies with iron railings, multi-pane
-green windows, central vertical stairwell slit window, pitched clay-tile roof & rooftop
-water tank — grounding the school in an authentic living neighborhood.
+Richly detailed 1980s-1990s Chinese county-town 4-story mixed residential-commercial
+brick & stucco apartment block (老县城沿街红砖商住楼/家属楼):
+- Ground-floor streetfront shops on outer bays (corrugated sun awnings, shuttered shop
+  doors, dedicated commercial signboard `env_vintage_apartment_block_Sign`);
+- Upper-floor protruding concrete balconies packed with lived-in details (iron railings,
+  bamboo laundry poles hung with colorful shirts & bedsheets, flowerpots, enamel basins,
+  & stacked storage crates);
+- Window metal burglar cages / protruding flower racks (`防盗窗花架`) with flowerpots;
+- Exterior kitchen exhaust stovepipes, wall-mounted iron electrical meter boxes & feeder
+  conduits, rainwater downspouts with wall clamps;
+- Pitched corrugated clay-tile roof, rooftop cylindrical water tank with supply riser pipe,
+  brick chimneys, & 1980s fishbone Yagi TV antennas.
 """
 
 from __future__ import annotations
@@ -32,21 +40,32 @@ OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
 
 
 def build() -> bpy.types.Object:
+    # Material indices (keep 0..6 identical to prior contract so lookdev roof_tile_mat[6] works):
+    # 0 = SLOT_BRICK_RED (red brick masonry & flowerpots)
+    # 1 = SLOT_WALL_PLASTER (balcony cream stucco, bedsheets/white laundry, plaster trim)
+    # 2 = SLOT_CONCRETE_AGED (belt courses, plinth, concrete sills, rooftop water tank)
+    # 3 = SLOT_DADO_GREEN (green window mullions, green awning/laundry accents)
+    # 4 = SLOT_CHALKBOARD (dark recessed window glass)
+    # 5 = SLOT_METAL_IRON (balcony railings, burglar cages, meter boxes, downspouts, TV antennas)
+    # 6 = SLOT_WOOD_DESK (rebound in lookdev -> HeroMat_ClayRoofTiles for pitched roof & ribs!)
     bm = bmesh.new()
     wx, dy = 18.00, 8.80
     floor_h = 3.05
     wall_h = floor_h * 4  # 12.20 m
 
-    # 1. Foundation plinth + 4-story red-brick & cream-stucco body (BRICK=0, PLASTER=1)
+    # 1. Foundation plinth + 4-story red-brick body + cream-stucco ground-floor commercial wainscot
     add_box_bottom(bm, 0.0, 0.0, 0.0, wx + 0.24, dy + 0.24, 0.45, bevel=0.01, mat_idx=2)
     add_box_bottom(bm, 0.0, 0.0, 0.45, wx, dy, wall_h - 0.45, mat_idx=0)
-    # Horizontal concrete floor-slab belt courses between all 4 floors (CONCRETE=2)
+    # Horizontal concrete floor-slab belt courses + vertical brick corner pilasters
     for f_i in range(1, 5):
         add_box_bottom(
-            bm, 0.0, 0.0, f_i * floor_h - 0.10, wx + 0.16, dy + 0.16, 0.18, bevel=0.008, mat_idx=2
+            bm, 0.0, 0.0, f_i * floor_h - 0.10, wx + 0.18, dy + 0.18, 0.18, bevel=0.008, mat_idx=2
         )
+    for px in (-wx * 0.5, wx * 0.5):
+        for py in (-dy * 0.5, dy * 0.5):
+            add_box_bottom(bm, px, py, 0.45, 0.36, 0.36, wall_h - 0.45, mat_idx=0)
 
-    # 2. Both front (+Y) & back (-Y) facades: 5 residential bays per floor (balconies + windows)
+    # 2. Both front (+Y) & back (-Y) facades: 5 residential/commercial bays per floor
     bay_xs = (-6.8, -3.4, 0.0, 3.4, 6.8)
     for side_y in (-1.0, 1.0):
         fy = side_y * (dy * 0.5)
@@ -54,8 +73,8 @@ def build() -> bpy.types.Object:
             fz = f_i * floor_h
             for bi, bx in enumerate(bay_xs):
                 if bi == 2 and f_i == 0:
-                    # Ground-floor stairwell unit entrance: concrete canopy, brick piers,
-                    # stone threshold steps & dark recessed iron security door
+                    # Ground-floor stairwell unit entrance: concrete canopy, brick piers, steps,
+                    # iron security door, & wall-mounted multi-household electric meter box!
                     add_box_bottom(
                         bm, bx, fy + side_y * 0.55, 0.0, 2.35, 1.15, 0.22, bevel=0.008, mat_idx=2
                     )
@@ -67,77 +86,199 @@ def build() -> bpy.types.Object:
                         bm, bx, fy + side_y * 0.56, 2.70, 2.55, 1.18, 0.16, bevel=0.008, mat_idx=2
                     )
                     add_box_bottom(bm, bx, fy + side_y * 0.03, 0.22, 1.32, 0.06, 2.28, mat_idx=5)
-                    continue
-                if bi == 2:
-                    # Central stairwell vertical glass window bay
+                    # Wall-mounted steel electrical meter cabinet + conduit beside unit entrance
                     add_box_bottom(
-                        bm, bx, fy + side_y * 0.02, fz + 0.75, 1.35, 0.05, 1.85, mat_idx=4
+                        bm,
+                        bx + 1.48,
+                        fy + side_y * 0.09,
+                        1.42,
+                        0.38,
+                        0.14,
+                        0.48,
+                        bevel=0.006,
+                        mat_idx=5,
                     )
-                    add_box_bottom(
-                        bm, bx, fy + side_y * 0.04, fz + 0.75, 1.35, 0.04, 0.05, mat_idx=3
-                    )
-                    add_box_bottom(
-                        bm, bx, fy + side_y * 0.04, fz + 1.65, 1.35, 0.04, 0.05, mat_idx=3
-                    )
-                    continue
-                if bi in (0, 4) and f_i >= 1:
-                    # Protruding residential concrete balcony with iron railing on floors 2..4
-                    bal_y = fy + side_y * 0.52
-                    add_box_bottom(bm, bx, bal_y, fz, 2.55, 1.08, 0.14, bevel=0.008, mat_idx=2)
-                    # Balcony front parapet & side returns + iron railing bars (METAL=5)
-                    add_box_bottom(
-                        bm, bx, bal_y + side_y * 0.48, fz + 0.14, 2.55, 0.12, 0.56, mat_idx=1
-                    )
-                    add_box_bottom(
-                        bm, bx, bal_y + side_y * 0.48, fz + 1.02, 2.55, 0.06, 0.05, mat_idx=5
-                    )
-                    for sx in (-1.22, 1.22):
-                        add_box_bottom(bm, bx + sx, bal_y, fz + 0.14, 0.12, 1.04, 0.92, mat_idx=1)
-                    for p in range(-5, 6):
-                        add_box_bottom(
-                            bm,
-                            bx + p * 0.22,
-                            bal_y + side_y * 0.48,
-                            fz + 0.70,
-                            0.02,
-                            0.02,
-                            0.32,
-                            mat_idx=5,
-                        )
-                    # Lived-in 1980s balcony props: flowerpot & extending bamboo laundry pole
                     add_cylinder(
                         bm,
-                        (bx - 0.72, bal_y + side_y * 0.35, fz + 0.82),
-                        0.11,
-                        0.15,
-                        0.24,
+                        (bx + 1.48, fy + side_y * 0.07, 2.42),
+                        0.016,
+                        0.016,
+                        1.55,
+                        segments=8,
+                        mat_idx=5,
+                    )
+                    continue
+
+                if bi == 2:
+                    # Central stairwell vertical glass window bay + concrete sill & lintel
+                    add_box_bottom(
+                        bm,
+                        bx,
+                        fy + side_y * 0.05,
+                        fz + 0.68,
+                        1.48,
+                        0.12,
+                        0.09,
+                        bevel=0.004,
+                        mat_idx=2,
+                    )
+                    add_box_bottom(
+                        bm, bx, fy + side_y * 0.02, fz + 0.77, 1.35, 0.05, 1.85, mat_idx=4
+                    )
+                    for dz_s in (0.77, 1.42, 2.02, 2.58):
+                        add_box_bottom(
+                            bm, bx, fy + side_y * 0.04, fz + dz_s, 1.35, 0.04, 0.05, mat_idx=3
+                        )
+                    continue
+
+                # Ground-floor streetfront commercial shopfronts on bays 0 & 4 (f_i == 0)!
+                if f_i == 0 and bi in (0, 4):
+                    # Cream stucco shopfront surround + recessed folding green wooden shop doors
+                    add_box_bottom(bm, bx, fy + side_y * 0.04, 0.22, 2.78, 0.09, 2.62, mat_idx=1)
+                    add_box_bottom(bm, bx, fy + side_y * 0.02, 0.22, 2.28, 0.05, 2.15, mat_idx=4)
+                    for sx_d in (-1.08, -0.54, 0.0, 0.54, 1.08):
+                        add_box_bottom(
+                            bm, bx + sx_d, fy + side_y * 0.05, 0.22, 0.05, 0.06, 2.15, mat_idx=3
+                        )
+                    add_box_bottom(bm, bx, fy + side_y * 0.05, 1.12, 2.28, 0.06, 0.05, mat_idx=3)
+                    # Stone shop threshold step
+                    add_box_bottom(
+                        bm, bx, fy + side_y * 0.36, 0.0, 2.60, 0.68, 0.22, bevel=0.008, mat_idx=2
+                    )
+                    # Sloped corrugated metal rain awning + steel side struts over shopfront
+                    add_box(
+                        bm,
+                        (bx, fy + side_y * 0.56, 2.50),
+                        (2.86, 1.12, 0.045),
+                        rot_deg=(side_y * 15.0, 0.0, 0.0),
+                        bevel=0.005,
+                        mat_idx=5,
+                    )
+                    for st_x in (-1.28, 1.28):
+                        add_box(
+                            bm,
+                            (bx + st_x, fy + side_y * 0.44, 2.16),
+                            (0.032, 0.85, 0.032),
+                            rot_deg=(-side_y * 36.0, 0.0, 0.0),
+                            mat_idx=5,
+                        )
+                    # Sidewalk shop props: low stool & terracotta planter pot
+                    add_cylinder(
+                        bm,
+                        (bx - 1.48, fy + side_y * 0.42, 0.16),
+                        0.13,
+                        0.17,
+                        0.32,
                         segments=12,
                         mat_idx=0,
                     )
-                    if (f_i + bi) % 2 == 1:
+                    continue
+
+                if bi in (0, 4) and f_i >= 1:
+                    # Protruding residential concrete balcony with iron railing on floors 2..4
+                    bal_y = fy + side_y * 0.52
+                    add_box_bottom(bm, bx, bal_y, fz, 2.65, 1.10, 0.14, bevel=0.008, mat_idx=2)
+                    add_box_bottom(
+                        bm, bx, bal_y + side_y * 0.49, fz + 0.14, 2.65, 0.12, 0.56, mat_idx=1
+                    )
+                    add_box_bottom(
+                        bm, bx, bal_y + side_y * 0.49, fz + 1.02, 2.65, 0.06, 0.05, mat_idx=5
+                    )
+                    for sx in (-1.26, 1.26):
+                        add_box_bottom(bm, bx + sx, bal_y, fz + 0.14, 0.12, 1.06, 0.92, mat_idx=1)
+                    for p in range(-5, 6):
+                        add_box_bottom(
+                            bm,
+                            bx + p * 0.23,
+                            bal_y + side_y * 0.49,
+                            fz + 0.70,
+                            0.022,
+                            0.022,
+                            0.32,
+                            mat_idx=5,
+                        )
+                    # Lived-in 1980s balcony props: flowerpots, storage box & bamboo laundry pole
+                    for pot_x, pot_r in ((-0.86, 0.13), (-0.54, 0.10)):
                         add_cylinder(
                             bm,
-                            (bx + 0.25, bal_y + side_y * 0.72, fz + 1.55),
-                            0.016,
-                            0.016,
-                            1.85,
-                            segments=8,
-                            rot_deg=(0.0, 90.0, 0.0),
-                            mat_idx=6,
+                            (bx + pot_x, bal_y + side_y * 0.36, fz + 0.82),
+                            pot_r * 0.8,
+                            pot_r,
+                            0.22,
+                            segments=12,
+                            mat_idx=0,
                         )
-                        for cx_off in (-0.32, 0.22, 0.68):
+                        add_cylinder(
+                            bm,
+                            (bx + pot_x, bal_y + side_y * 0.36, fz + 0.98),
+                            pot_r * 1.1,
+                            pot_r * 0.6,
+                            0.14,
+                            segments=10,
+                            mat_idx=3,
+                        )
+                    # Extending steel brackets + bamboo clothes-drying pole with hanging laundry
+                    for br_x in (-0.82, 0.82):
+                        add_box(
+                            bm,
+                            (bx + br_x, bal_y + side_y * 0.68, fz + 1.48),
+                            (0.024, 0.46, 0.024),
+                            rot_deg=(side_y * 14.0, 0.0, 0.0),
+                            mat_idx=5,
+                        )
+                    add_cylinder(
+                        bm,
+                        (bx + 0.05, bal_y + side_y * 0.86, fz + 1.56),
+                        0.018,
+                        0.016,
+                        2.15,
+                        segments=8,
+                        rot_deg=(0.0, 90.0, 0.0),
+                        mat_idx=1,
+                    )
+                    # Varied hanging laundry: large pale bedsheet or row of shirts/trousers
+                    if (f_i + bi) % 2 == 1:
+                        add_box_bottom(
+                            bm,
+                            bx - 0.36,
+                            bal_y + side_y * 0.86,
+                            fz + 0.78,
+                            0.84,
+                            0.032,
+                            0.76,
+                            bevel=0.008,
+                            mat_idx=1,
+                        )
+                        add_box_bottom(
+                            bm,
+                            bx + 0.46,
+                            bal_y + side_y * 0.86,
+                            fz + 1.04,
+                            0.42,
+                            0.030,
+                            0.50,
+                            bevel=0.006,
+                            mat_idx=3,
+                        )
+                    else:
+                        for cx_off, cw, ch, cmat in (
+                            (-0.56, 0.38, 0.54, 1),
+                            (-0.04, 0.34, 0.48, 0),
+                            (0.46, 0.36, 0.56, 3),
+                        ):
                             add_box_bottom(
                                 bm,
-                                bx + 0.25 + cx_off,
-                                bal_y + side_y * 0.72,
-                                fz + 1.02,
-                                0.34,
-                                0.03,
-                                0.52,
-                                bevel=0.004,
-                                mat_idx=1 if cx_off < 0 else 3,
+                                bx + cx_off,
+                                bal_y + side_y * 0.86,
+                                fz + 1.54 - ch,
+                                cw,
+                                0.030,
+                                ch,
+                                bevel=0.005,
+                                mat_idx=cmat,
                             )
-                # Recessed residential window with concrete sill, dark glass & green mullions
+
+                # Recessed residential window with concrete sill, lintel, glass & green mullions
                 ow, oh = 1.65, 1.55
                 add_box_bottom(
                     bm,
@@ -145,8 +286,19 @@ def build() -> bpy.types.Object:
                     fy + side_y * 0.05,
                     fz + 0.85,
                     ow + 0.18,
-                    0.12,
+                    0.13,
                     0.10,
+                    bevel=0.005,
+                    mat_idx=2,
+                )
+                add_box_bottom(
+                    bm,
+                    bx,
+                    fy + side_y * 0.04,
+                    fz + 2.50,
+                    ow + 0.22,
+                    0.10,
+                    0.12,
                     bevel=0.005,
                     mat_idx=2,
                 )
@@ -160,12 +312,76 @@ def build() -> bpy.types.Object:
                         bm, bx, fy + side_y * 0.035, fz + 0.95 + dz_m, ow, 0.04, 0.04, mat_idx=3
                     )
 
+                # Classic 1980s-90s protruding steel window burglar cage & flower rack (`防盗窗`)
+                if bi in (1, 3) and f_i in (0, 1, 2):
+                    cage_d = 0.26
+                    cy_f = fy + side_y * cage_d
+                    # Top & bottom horizontal cage perimeter bars
+                    for cz in (fz + 0.96, fz + 2.44):
+                        add_box_bottom(bm, bx, cy_f, cz, ow + 0.06, 0.022, 0.022, mat_idx=5)
+                        for sx_c in (-ow * 0.5 - 0.02, ow * 0.5 + 0.02):
+                            add_box_bottom(
+                                bm,
+                                bx + sx_c,
+                                fy + side_y * (cage_d * 0.5),
+                                cz,
+                                0.022,
+                                cage_d,
+                                0.022,
+                                mat_idx=5,
+                            )
+                    # Vertical burglar bars every 24 cm
+                    for vi in range(-3, 4):
+                        add_box_bottom(
+                            bm, bx + vi * 0.25, cy_f, fz + 0.96, 0.016, 0.016, 1.48, mat_idx=5
+                        )
+                    # Terracotta flowerpot sitting inside the protruding window flower rack!
+                    if (f_i + bi) % 2 == 0:
+                        add_cylinder(
+                            bm,
+                            (bx - 0.32, fy + side_y * 0.14, fz + 1.07),
+                            0.08,
+                            0.10,
+                            0.18,
+                            segments=10,
+                            mat_idx=0,
+                        )
+                        add_cylinder(
+                            bm,
+                            (bx - 0.32, fy + side_y * 0.14, fz + 1.20),
+                            0.11,
+                            0.06,
+                            0.12,
+                            segments=8,
+                            mat_idx=3,
+                        )
+                    # Kitchen sheet-metal exhaust pipe / coal-stove flue on bay 1 upper wall
+                    if bi == 1 and f_i in (1, 2):
+                        add_cylinder(
+                            bm,
+                            (bx + 1.15, fy + side_y * 0.22, fz + 2.22),
+                            0.055,
+                            0.055,
+                            0.42,
+                            segments=10,
+                            rot_deg=(90.0, 0.0, 0.0),
+                            mat_idx=5,
+                        )
+                        add_cylinder(
+                            bm,
+                            (bx + 1.15, fy + side_y * 0.42, fz + 2.52),
+                            0.055,
+                            0.055,
+                            0.62,
+                            segments=10,
+                            mat_idx=5,
+                        )
+
     # 3. Overhanging double-pitched clay-tile roof (z = 12.20 .. 14.40, mat_idx=6 clay tiles)
     roof_h = 2.20
     half_y = (dy + 1.0) * 0.5
     slope_len = math.hypot(half_y, roof_h)
     pitch_deg = math.degrees(math.atan2(roof_h, half_y))
-    # Seal both -X and +X brick triangular gable ends under the pitched roof (zero hollow gap)
     for sx in (-1.0, 1.0):
         gx = sx * (wx * 0.5 - 0.14)
         for gi in range(6):
@@ -197,7 +413,7 @@ def build() -> bpy.types.Object:
         bm, 0.0, 0.0, wall_h + roof_h - 0.06, wx + 0.95, 0.30, 0.22, bevel=0.02, mat_idx=6
     )
 
-    # End-wall (-X & +X) recessed gable windows (2 cols x 3 upper floors) & corner downspouts
+    # End-wall (-X & +X) recessed gable windows, corner downspouts with wall clamps
     for sx in (-1.0, 1.0):
         fx = sx * (wx * 0.5)
         for f_i in (1, 2, 3):
@@ -223,26 +439,32 @@ def build() -> bpy.types.Object:
                 add_box_bottom(
                     bm, fx + sx * 0.035, wy_c, fz + 0.98 + oh * 0.5, 0.04, ow, 0.04, mat_idx=3
                 )
-        for dy_c in (-dy * 0.5 + 0.14, dy * 0.5 - 0.14):
+        for dy_c in (-dy * 0.5 + 0.16, dy * 0.5 - 0.16):
             add_cylinder(
                 bm,
                 (fx + sx * 0.06, dy_c, wall_h * 0.5),
-                0.048,
-                0.048,
+                0.050,
+                0.050,
                 wall_h,
                 segments=10,
                 mat_idx=5,
             )
+            for clamp_z in (2.2, 5.2, 8.2, 11.2):
+                add_box_bottom(bm, fx + sx * 0.05, dy_c, clamp_z, 0.14, 0.14, 0.04, mat_idx=5)
 
-    # Rooftop cylindrical water tank, brick chimney & 3 1980s fishbone Yagi TV antennas
-    add_cylinder(bm, (4.5, 0.0, wall_h + roof_h + 0.45), 0.75, 0.75, 1.15, segments=16, mat_idx=2)
-    add_box_bottom(bm, -5.2, 1.2, wall_h + 1.0, 0.65, 0.65, 1.85, bevel=0.01, mat_idx=0)
-    for ax, ay in ((-3.2, -0.35), (1.2, 0.35), (6.4, -0.25)):
+    # Rooftop cylindrical water tank + riser pipe, twin brick chimneys & 4 fishbone Yagi TV antennas
+    add_cylinder(bm, (4.5, 0.0, wall_h + roof_h + 0.45), 0.80, 0.80, 1.25, segments=16, mat_idx=2)
+    add_cylinder(bm, (4.5, 0.0, wall_h + roof_h + 1.12), 0.86, 0.25, 0.22, segments=16, mat_idx=2)
+    add_cylinder(bm, (5.45, 0.0, wall_h + roof_h + 0.25), 0.05, 0.05, 1.35, segments=8, mat_idx=5)
+    for ch_x, ch_y in ((-5.2, 1.2), (1.8, -1.4)):
+        add_box_bottom(bm, ch_x, ch_y, wall_h + 1.0, 0.66, 0.66, 1.90, bevel=0.01, mat_idx=0)
+        add_box_bottom(bm, ch_x, ch_y, wall_h + 2.90, 0.78, 0.78, 0.10, bevel=0.01, mat_idx=2)
+    for ax, ay in ((-6.2, 0.25), (-2.2, -0.35), (1.6, 0.35), (6.4, -0.25)):
         az_base = wall_h + roof_h - 0.15
-        add_cylinder(bm, (ax, ay, az_base + 1.10), 0.024, 0.018, 2.20, segments=8, mat_idx=5)
+        add_cylinder(bm, (ax, ay, az_base + 1.15), 0.024, 0.018, 2.30, segments=8, mat_idx=5)
         add_cylinder(
             bm,
-            (ax, ay, az_base + 2.05),
+            (ax, ay, az_base + 2.15),
             0.014,
             0.014,
             1.45,
@@ -252,9 +474,9 @@ def build() -> bpy.types.Object:
         )
         for ei, ex_off in enumerate((-0.55, -0.25, 0.05, 0.35, 0.60)):
             bar_len = 0.85 - ei * 0.11
-            add_box_bottom(bm, ax + ex_off, ay, az_base + 2.04, 0.018, bar_len, 0.018, mat_idx=5)
+            add_box_bottom(bm, ax + ex_off, ay, az_base + 2.14, 0.018, bar_len, 0.018, mat_idx=5)
 
-    return build_mesh_object(
+    apt_obj = build_mesh_object(
         ASSET_ID,
         bm,
         [
@@ -268,6 +490,13 @@ def build() -> bpy.types.Object:
         ],
         uv_scale=0.45,
     )
+
+    # Dedicated ground-floor signboard on front awning fascia (`shopfront_sign_decal.png`)
+    bm_sign = bmesh.new()
+    add_box_bottom(bm_sign, 6.8, dy * 0.5 + 1.10, 2.52, 2.88, 0.06, 0.48, bevel=0.005, mat_idx=0)
+    sign_obj = build_mesh_object(f"{ASSET_ID}_Sign", bm_sign, ["SLOT_BRICK_RED"], uv_scale=1.0)
+    sign_obj.parent = apt_obj
+    return apt_obj
 
 
 if __name__ == "__main__":

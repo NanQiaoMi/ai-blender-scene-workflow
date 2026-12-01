@@ -299,16 +299,293 @@ def generate_school_plaque_decal(out_path: Path) -> None:
     img.save(out_path)
 
 
+def generate_newspaper_kiosk_decal(out_path: Path) -> None:
+    """Generate a 1280x280 vintage dark-green & cream signboard for 人民报刊亭."""
+    w, h = 1280, 280
+    img = Image.new("RGB", (w, h), (28, 72, 46))
+    noise = Image.effect_noise((w, h), 12.0).convert("RGB")
+    img = Image.blend(img, noise, 0.04)
+
+    draw = ImageDraw.Draw(img)
+    cream = (244, 236, 210)
+    crimson = (182, 34, 26)
+    gold = (242, 200, 74)
+    draw.rectangle((10, 10, w - 10, h - 10), outline=cream, width=6)
+    draw.rectangle((22, 22, w - 22, h - 22), outline=gold, width=2)
+    # Iconic China Post red-and-gold left emblem strip
+    draw.rectangle((28, 28, 178, h - 28), fill=crimson)
+    _draw_five_point_star(draw, 103, h * 0.44, 34, 0.0, gold)
+    post_font = _load_cjk_font(34)
+    draw.text((52, h - 84), "邮电", font=post_font, fill=cream)
+
+    title_font = _load_cjk_font(112)
+    sub_font = _load_cjk_font(34)
+    title_text = "人 民 报 刊 亭"
+    tb = draw.textbbox((0, 0), title_text, font=title_font)
+    tw = tb[2] - tb[0]
+    draw.text((190 + (w - 210 - tw) * 0.5, 34), title_text, font=title_font, fill=cream)
+
+    sub_text = "报纸  ·  杂志  ·  连环画  ·  信封邮票"
+    sb = draw.textbbox((0, 0), sub_text, font=sub_font)
+    sw = sb[2] - sb[0]
+    draw.text((190 + (w - 210 - sw) * 0.5, h - 78), sub_text, font=sub_font, fill=gold)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def generate_payphone_sign_decal(out_path: Path) -> None:
+    """Generate a 1024x320 classic 1980s-90s Chinese public payphone header placard."""
+    w, h = 1024, 320
+    img = Image.new("RGB", (w, h), (22, 86, 52))
+    noise = Image.effect_noise((w, h), 10.0).convert("RGB")
+    img = Image.blend(img, noise, 0.03)
+
+    draw = ImageDraw.Draw(img)
+    yellow = (248, 212, 68)
+    white = (246, 244, 232)
+    draw.rectangle((12, 12, w - 12, h - 12), outline=yellow, width=8)
+    # Stylized vintage handset icon on the left
+    draw.ellipse((54, 72, 194, 244), outline=yellow, width=10)
+    draw.arc((76, 102, 172, 216), start=210, end=330, fill=white, width=14)
+    draw.ellipse((74, 154, 106, 186), fill=white)
+    draw.ellipse((142, 154, 174, 186), fill=white)
+
+    title_font = _load_cjk_font(118)
+    sub_font = _load_cjk_font(36)
+    title_text = "公 用 电 话"
+    tb = draw.textbbox((0, 0), title_text, font=title_font)
+    tw = tb[2] - tb[0]
+    draw.text((210 + (w - 240 - tw) * 0.5, 42), title_text, font=title_font, fill=white)
+
+    sub_text = "市内电话  ·  长途直拨  ·  110 / 119"
+    sb = draw.textbbox((0, 0), sub_text, font=sub_font)
+    sw = sb[2] - sb[0]
+    draw.text((210 + (w - 240 - sw) * 0.5, h - 86), sub_text, font=sub_font, fill=yellow)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def generate_repair_stall_sign_decal(out_path: Path) -> None:
+    """Generate a 1024x320 hand-painted red-and-cream roadside bicycle repair stall board."""
+    w, h = 1024, 320
+    img = Image.new("RGB", (w, h), (236, 224, 194))
+    noise = Image.effect_noise((w, h), 18.0).convert("RGB")
+    img = Image.blend(img, noise, 0.05)
+
+    draw = ImageDraw.Draw(img)
+    crimson = (168, 30, 24)
+    navy = (28, 52, 84)
+    draw.rectangle((14, 14, w - 14, h - 14), outline=crimson, width=10)
+    draw.rectangle((28, 28, w - 28, h - 28), outline=navy, width=3)
+
+    title_font = _load_cjk_font(116)
+    sub_font = _load_cjk_font(44)
+    title_text = "老张修车补胎"
+    tb = draw.textbbox((0, 0), title_text, font=title_font)
+    tw = tb[2] - tb[0]
+    draw.text(((w - tw) * 0.5, 40), title_text, font=title_font, fill=crimson)
+
+    sub_text = "打气 5分  ·  补胎  ·  换辐条  ·  修鞋"
+    sb = draw.textbbox((0, 0), sub_text, font=sub_font)
+    sw = sb[2] - sb[0]
+    draw.text(((w - sw) * 0.5, h - 98), sub_text, font=sub_font, fill=navy)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def generate_street_bulletin_decal(out_path: Path) -> None:
+    """Generate a 1280x720 1980s neighborhood committee chalk blackboard bulletin."""
+    w, h = 1280, 720
+    img = Image.new("RGB", (w, h), (32, 44, 38))
+    noise = Image.effect_noise((w, h), 14.0).convert("RGB")
+    img = Image.blend(img, noise, 0.05)
+
+    draw = ImageDraw.Draw(img)
+    cream = (234, 230, 212)
+    yellow = (244, 208, 92)
+    coral = (232, 114, 92)
+    mint = (154, 216, 178)
+    draw.rectangle((22, 22, w - 22, h - 22), outline=cream, width=5)
+    draw.rectangle((34, 34, w - 34, h - 34), outline=coral, width=2)
+
+    title_font = _load_cjk_font(62)
+    sub_font = _load_cjk_font(34)
+    body_font = _load_cjk_font(26)
+    title_text = "红星街道宣传栏 · 五讲四美三热爱"
+    tb = draw.textbbox((0, 0), title_text, font=title_font)
+    draw.text(((w - (tb[2] - tb[0])) * 0.5, 52), title_text, font=title_font, fill=yellow)
+    draw.line((90, 140, w - 90, 140), fill=coral, width=4)
+
+    draw.text((78, 174), "【居民卫生公约】", font=sub_font, fill=mint)
+    for idx, line in enumerate(
+        (
+            "1. 门前屋后每日清扫，不乱倒炉灰污水",
+            "2. 爱护街道花草树木与公共电线设施",
+            "3. 自行车、手推车请靠路边整齐停放",
+            "4. 邻里和睦团结，共创文明卫生县城",
+        )
+    ):
+        draw.text((82, 232 + idx * 54), line, font=body_font, fill=cream)
+
+    # Pinned red-header street notice on the right
+    draw.rectangle((770, 185, 1200, 560), fill=(238, 228, 200), outline=(160, 140, 110), width=3)
+    draw.rectangle((770, 185, 1200, 250), fill=(176, 34, 28))
+    draw.text((845, 198), "停水检修通知", font=sub_font, fill=(248, 240, 216))
+    for idx, line in enumerate(
+        (
+            "本街道周四下午二时至",
+            "五时自来水塔管网检修，",
+            "请沿街各户提前储水。",
+            "      红星街道居委会",
+        )
+    ):
+        draw.text((796, 286 + idx * 56), line, font=body_font, fill=(38, 36, 34))
+
+    draw.text((78, 575), "青山县红星街道居民委员会 宣", font=sub_font, fill=yellow)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def generate_street_sign_decal(out_path: Path) -> None:
+    """Generate a 1024x384 classic 1980s blue-and-white enamel Chinese street nameplate."""
+    w, h = 1024, 384
+    img = Image.new("RGB", (w, h), (22, 64, 134))
+    draw = ImageDraw.Draw(img)
+    white = (244, 242, 236)
+    crimson = (182, 34, 28)
+
+    # Top white strip + crimson direction bar + crisp border
+    draw.rectangle((0, 0, w, 92), fill=white)
+    draw.rectangle((0, 92, w, 108), fill=crimson)
+    draw.rectangle((10, 10, w - 10, h - 10), outline=white, width=6)
+
+    top_font = _load_cjk_font(46)
+    main_font = _load_cjk_font(132)
+    py_font = _load_cjk_font(40)
+    draw.text((48, 22), "←  西", font=top_font, fill=(26, 62, 128))
+    draw.text((w - 196, 22), "东  →", font=top_font, fill=(26, 62, 128))
+    draw.text((340, 22), "青 山 县 城", font=top_font, fill=crimson)
+
+    title = "红  星  路"
+    tb = draw.textbbox((0, 0), title, font=main_font)
+    draw.text(((w - (tb[2] - tb[0])) * 0.5, 132), title, font=main_font, fill=white)
+
+    sub = "HONGXING  LU"
+    sb = draw.textbbox((0, 0), sub, font=py_font)
+    draw.text(((w - (sb[2] - sb[0])) * 0.5, h - 72), sub, font=py_font, fill=(220, 232, 248))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def generate_pushcart_sign_decal(out_path: Path) -> None:
+    """Generate a 1024x384 retro cream-and-red vendor pushcart price board."""
+    w, h = 1024, 384
+    img = Image.new("RGB", (w, h), (244, 236, 212))
+    noise = Image.effect_noise((w, h), 14.0).convert("RGB")
+    img = Image.blend(img, noise, 0.04)
+
+    draw = ImageDraw.Draw(img)
+    crimson = (186, 30, 24)
+    blue = (24, 84, 142)
+    draw.rectangle((14, 14, w - 14, h - 14), outline=crimson, width=10)
+    draw.rectangle((30, 30, w - 30, h - 30), outline=blue, width=3)
+
+    title_font = _load_cjk_font(124)
+    sub_font = _load_cjk_font(56)
+    title = "老 冰 棍 · 汽 水"
+    tb = draw.textbbox((0, 0), title, font=title_font)
+    draw.text(((w - (tb[2] - tb[0])) * 0.5, 58), title, font=title_font, fill=crimson)
+
+    sub = "绿豆冰棍 5分   冰镇汽水 2毛"
+    sb = draw.textbbox((0, 0), sub, font=sub_font)
+    draw.text(((w - (sb[2] - sb[0])) * 0.5, h - 120), sub, font=sub_font, fill=blue)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def generate_tuck_shop_menu_decal(out_path: Path) -> None:
+    """Generate a 640x880 chalkboard A-frame price list outside the corner tuck shop."""
+    w, h = 640, 880
+    img = Image.new("RGB", (w, h), (30, 44, 36))
+    noise = Image.effect_noise((w, h), 14.0).convert("RGB")
+    img = Image.blend(img, noise, 0.05)
+
+    draw = ImageDraw.Draw(img)
+    cream = (238, 234, 216)
+    yellow = (244, 206, 86)
+    coral = (236, 120, 96)
+    draw.rectangle((20, 20, w - 20, h - 20), outline=cream, width=5)
+
+    head_font = _load_cjk_font(66)
+    item_font = _load_cjk_font(44)
+    title = "今日特供"
+    tb = draw.textbbox((0, 0), title, font=head_font)
+    draw.text(((w - (tb[2] - tb[0])) * 0.5, 54), title, font=head_font, fill=yellow)
+    draw.line((64, 150, w - 64, 150), fill=coral, width=4)
+
+    items = (
+        "绿豆冰棍 ..... 5分",
+        "橘子汽水 ..... 2毛",
+        "大白兔糖 ..... 1毛",
+        "田字格本 ..... 1毛",
+        "中华铅笔 ..... 8分",
+        "玻璃弹珠 ..... 5分",
+        "小人书租借 ... 2分",
+    )
+    for idx, line in enumerate(items):
+        draw.text((66, 198 + idx * 88), line, font=item_font, fill=cream)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def generate_shopfront_sign_decal(out_path: Path) -> None:
+    """Generate a 1280x280 1980s county-town ground-floor commercial shopfront signboard."""
+    w, h = 1280, 280
+    img = Image.new("RGB", (w, h), (164, 30, 24))
+    noise = Image.effect_noise((w, h), 12.0).convert("RGB")
+    img = Image.blend(img, noise, 0.04)
+
+    draw = ImageDraw.Draw(img)
+    gold = (246, 214, 96)
+    cream = (248, 240, 218)
+    draw.rectangle((12, 12, w - 12, h - 12), outline=gold, width=6)
+    draw.rectangle((24, 24, w - 24, h - 24), outline=cream, width=2)
+
+    title_font = _load_cjk_font(104)
+    sub_font = _load_cjk_font(34)
+    title = "青山副食百货 · 理发缝纫"
+    tb = draw.textbbox((0, 0), title, font=title_font)
+    draw.text(((w - (tb[2] - tb[0])) * 0.5, 38), title, font=title_font, fill=gold)
+
+    sub = "国营供销门市部  ·  日用百货  烟酒茶糖  群众理发"
+    sb = draw.textbbox((0, 0), sub, font=sub_font)
+    draw.text(((w - (sb[2] - sb[0])) * 0.5, h - 76), sub, font=sub_font, fill=cream)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
 def main() -> None:
     generate_red_flag_fabric(TEX_DIR / "red_flag_fabric.png")
     generate_notice_kiosk_decal(TEX_DIR / "notice_kiosk_decal.png")
     generate_gate_arch_sign_decal(TEX_DIR / "gate_arch_sign_decal.png")
     generate_fire_hydrant_decal(TEX_DIR / "fire_hydrant_decal.png")
     generate_school_plaque_decal(TEX_DIR / "school_plaque_decal.png")
-    print(
-        "[OK] Generated red_flag_fabric.png, notice_kiosk_decal.png, "
-        "gate_arch_sign_decal.png, fire_hydrant_decal.png & school_plaque_decal.png"
-    )
+    generate_newspaper_kiosk_decal(TEX_DIR / "newspaper_kiosk_decal.png")
+    generate_payphone_sign_decal(TEX_DIR / "payphone_sign_decal.png")
+    generate_repair_stall_sign_decal(TEX_DIR / "repair_stall_sign_decal.png")
+    generate_street_bulletin_decal(TEX_DIR / "street_bulletin_decal.png")
+    generate_street_sign_decal(TEX_DIR / "street_sign_decal.png")
+    generate_pushcart_sign_decal(TEX_DIR / "pushcart_sign_decal.png")
+    generate_tuck_shop_menu_decal(TEX_DIR / "tuck_shop_menu_decal.png")
+    generate_shopfront_sign_decal(TEX_DIR / "shopfront_sign_decal.png")
+    print("[OK] Generated all 13 deterministic 1980s school & county-street decals.")
 
 
 if __name__ == "__main__":

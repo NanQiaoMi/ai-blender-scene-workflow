@@ -78,16 +78,16 @@
     },
     {
       "id": "zone_05_foliage_context",
-      "name": "Zone 5 — 全3D英雄法桐古树与远景山林",
+      "name": "Zone 5 — 法桐古树、山区洼地小县城扩建与360°群山盆地",
       "bounds_min_m": [
-        -150.0,
-        -100.0,
+        -350.0,
+        -350.0,
         -2.0
       ],
       "bounds_max_m": [
-        120.0,
-        160.0,
-        40.0
+        350.0,
+        350.0,
+        160.0
       ]
     },
     {
@@ -127,7 +127,7 @@
     ],
     "dof_fstop": 5.6,
     "clip_start": 0.1,
-    "clip_end": 500.0
+    "clip_end": 1000.0
   },
   "cameras": [
     {
@@ -150,7 +150,7 @@
       ],
       "dof_fstop": 3.2,
       "clip_start": 0.1,
-      "clip_end": 500.0,
+      "clip_end": 1000.0,
       "is_active": true,
       "dof_focus_distance_m": 6.2
     },
@@ -174,7 +174,7 @@
       ],
       "dof_fstop": 4.0,
       "clip_start": 0.1,
-      "clip_end": 500.0,
+      "clip_end": 1000.0,
       "dof_focus_distance_m": 4.4
     },
     {
@@ -197,7 +197,7 @@
       ],
       "dof_fstop": 4.0,
       "clip_start": 0.1,
-      "clip_end": 500.0,
+      "clip_end": 1000.0,
       "dof_focus_distance_m": 7.5
     },
     {
@@ -220,7 +220,7 @@
       ],
       "dof_fstop": 6.3,
       "clip_start": 0.1,
-      "clip_end": 500.0,
+      "clip_end": 1000.0,
       "dof_focus_distance_m": 19.5
     },
     {
@@ -243,21 +243,21 @@
       ],
       "dof_fstop": 6.3,
       "clip_start": 0.1,
-      "clip_end": 500.0,
+      "clip_end": 1000.0,
       "dof_focus_distance_m": 22.0
     },
     {
       "id": "Cam_06_NeighborhoodStreet",
       "name": "校门外老街区与小卖部居民楼全景",
       "location_m": [
-        10.5,
-        -28.5,
+        11.8,
+        -28.4,
         3.2
       ],
       "target_m": [
         -7.5,
-        -27.5,
-        3.2
+        -27.8,
+        3.3
       ],
       "lens_mm": 26.0,
       "resolution": [
@@ -265,7 +265,54 @@
         854
       ],
       "dof_fstop": 5.6,
-      "dof_focus_distance_m": 18.0
+      "dof_focus_distance_m": 18.0,
+      "clip_end": 1000.0
+    },
+    {
+      "id": "Cam_07_CountyBasinOverview",
+      "name": "山区洼地小县城鸟瞰全景(校园+老街+地标塔+群山环抱)",
+      "location_m": [
+        58.0,
+        -64.0,
+        25.0
+      ],
+      "target_m": [
+        -18.0,
+        -14.0,
+        18.0
+      ],
+      "lens_mm": 24.0,
+      "resolution": [
+        1280,
+        854
+      ],
+      "dof_fstop": 8.0,
+      "dof_focus_distance_m": 85.0,
+      "clip_start": 0.2,
+      "clip_end": 1000.0
+    },
+    {
+      "id": "Cam_08_StreetDetailsCloseup",
+      "name": "校门老街市井细节特写(冰棍推车+小卖部+报刊亭+电话亭+三轮板车)",
+      "location_m": [
+        7.0,
+        -28.0,
+        1.78
+      ],
+      "target_m": [
+        -5.2,
+        -28.6,
+        1.48
+      ],
+      "lens_mm": 30.0,
+      "resolution": [
+        1280,
+        854
+      ],
+      "dof_fstop": 5.6,
+      "dof_focus_distance_m": 11.5,
+      "clip_start": 0.1,
+      "clip_end": 1000.0
     }
   ],
   "lighting": {
@@ -4524,15 +4571,15 @@
         "none"
       ],
       "dimensions_m": {
-        "width_x": 120.0,
-        "depth_y": 120.0,
-        "height_z": 16.0
+        "width_x": 310.0,
+        "depth_y": 310.0,
+        "height_z": 42.0
       },
       "transform": {
         "location_m": [
-          -18.0,
-          12.0,
-          -0.5
+          -12.0,
+          -10.0,
+          -0.45
         ],
         "rotation_deg": [
           0.0,
@@ -4565,15 +4612,15 @@
         "none"
       ],
       "dimensions_m": {
-        "width_x": 240.0,
-        "depth_y": 220.0,
-        "height_z": 38.0
+        "width_x": 680.0,
+        "depth_y": 680.0,
+        "height_z": 86.0
       },
       "transform": {
         "location_m": [
-          -30.0,
-          45.0,
-          -2.0
+          -12.0,
+          -10.0,
+          -0.45
         ],
         "rotation_deg": [
           0.0,
@@ -4606,20 +4653,20 @@
         "none"
       ],
       "dimensions_m": {
-        "width_x": 85.0,
-        "depth_y": 45.0,
-        "height_z": 14.0
+        "width_x": 92.0,
+        "depth_y": 64.0,
+        "height_z": 16.5
       },
       "transform": {
         "location_m": [
-          -78.0,
-          18.0,
-          -0.5
+          -82.0,
+          36.0,
+          -0.1
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          0.0
+          12.0
         ],
         "scale": [
           1.0,
@@ -4644,15 +4691,15 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 5.6,
-        "depth_y": 4.2,
-        "height_z": 3.6
+        "width_x": 5.8,
+        "depth_y": 4.6,
+        "height_z": 3.72
       },
       "transform": {
         "location_m": [
           -2.5,
           -34.5,
-          -0.05
+          -0.045
         ],
         "rotation_deg": [
           0,
@@ -4684,7 +4731,7 @@
       "dimensions_m": {
         "width_x": 18.0,
         "depth_y": 8.8,
-        "height_z": 14.5
+        "height_z": 14.8
       },
       "transform": {
         "location_m": [
@@ -4755,15 +4802,15 @@
       "collection": "03_Props",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 2.6,
-        "depth_y": 1.8,
-        "height_z": 2.55
+        "width_x": 2.95,
+        "depth_y": 2.05,
+        "height_z": 2.68
       },
       "transform": {
         "location_m": [
-          -15.2,
-          -23.0,
-          -0.05
+          -15.6,
+          -22.8,
+          -0.045
         ],
         "rotation_deg": [
           0,
@@ -4790,9 +4837,9 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 11.5,
-        "depth_y": 8.2,
-        "height_z": 5.2
+        "width_x": 12.0,
+        "depth_y": 9.4,
+        "height_z": 5.65
       },
       "transform": {
         "location_m": [
@@ -4818,6 +4865,391 @@
         "SLOT_CHALKBOARD",
         "SLOT_WOOD_DESK"
       ]
+    },
+    {
+      "id": "prop_vintage_standing_fan",
+      "name": "华生牌复古落地摇头电风扇(带旋转扇叶枢轴)",
+      "description": "1980s mint-green cast-iron oscillating standing electric fan with piano speed buttons, multi-ring wire safety cage, and animated 3-blade rotor.",
+      "zone": "zone_04_courtyard",
+      "tier": "hero",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "views_required": [
+        "clay_ortho"
+      ],
+      "dimensions_m": {
+        "width_x": 0.48,
+        "depth_y": 0.44,
+        "height_z": 1.24
+      },
+      "transform": {
+        "location_m": [
+          -0.1,
+          -32.25,
+          0.11
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          165.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "materials": [
+        "metal_mint_fan",
+        "metal_cast_iron"
+      ],
+      "material_slots": [
+        "SLOT_DADO_GREEN",
+        "SLOT_METAL_IRON",
+        "SLOT_WALL_PLASTER",
+        "SLOT_CHALKBOARD"
+      ],
+      "rig_pivots": [
+        {
+          "name": "PIVOT_FAN_BLADES_STAND",
+          "location_m": [
+            0.0,
+            -0.035,
+            0.99
+          ],
+          "axis": "Y",
+          "description": "Standing fan 3-blade rotor spin axis"
+        }
+      ],
+      "status": "textured"
+    },
+    {
+      "id": "prop_street_vendor_pushcart",
+      "name": "街头老式冰棍汽水手推车(带条纹遮阳伞与招牌)",
+      "description": "1980s Chinese street vendor pushcart with spoked bicycle wheels, white insulated ice-lolly chest, soda bottle crate, bamboo snack basket, striped market umbrella, and signboard.",
+      "zone": "zone_04_courtyard",
+      "tier": "hero",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "views_required": [
+        "clay_ortho"
+      ],
+      "dimensions_m": {
+        "width_x": 1.58,
+        "depth_y": 1.92,
+        "height_z": 2.18
+      },
+      "transform": {
+        "location_m": [
+          3.1,
+          -30.4,
+          -0.08
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          112.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "materials": [
+        "desk_aged_wood",
+        "metal_cast_iron"
+      ],
+      "material_slots": [
+        "SLOT_WOOD_DESK",
+        "SLOT_METAL_IRON",
+        "SLOT_WALL_PLASTER",
+        "SLOT_CHALKBOARD",
+        "SLOT_DADO_GREEN",
+        "SLOT_BRICK_RED"
+      ],
+      "status": "textured"
+    },
+    {
+      "id": "prop_vintage_cargo_tricycle",
+      "name": "老式人力货运三轮板车(满载麻袋与蜂窝煤)",
+      "description": "1980s Chinese 3-wheeled flatbed cargo tricycle with spoked wheels, handlebars, leather saddle, slatted wooden cargo bed, burlap grain sacks, crate, and stacked honeycomb coal briquettes.",
+      "zone": "zone_04_courtyard",
+      "tier": "mid",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "views_required": [
+        "clay_ortho"
+      ],
+      "dimensions_m": {
+        "width_x": 1.18,
+        "depth_y": 2.38,
+        "height_z": 1.15
+      },
+      "transform": {
+        "location_m": [
+          -1.4,
+          -26.0,
+          -0.08
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          82.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "materials": [
+        "metal_cast_iron",
+        "desk_aged_wood"
+      ],
+      "material_slots": [
+        "SLOT_METAL_IRON",
+        "SLOT_WOOD_DESK",
+        "SLOT_CHALKBOARD",
+        "SLOT_WALL_PLASTER",
+        "SLOT_DADO_GREEN"
+      ],
+      "status": "textured"
+    },
+    {
+      "id": "env_vintage_payphone_booth",
+      "name": "绿色铁皮公用电话亭(带话机听筒与招牌)",
+      "description": "Classic 1980s Chinese green steel-and-glass sidewalk public payphone booth with handset, coiled cord, directory, and header sign.",
+      "zone": "zone_04_courtyard",
+      "tier": "mid",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "views_required": [
+        "clay_ortho"
+      ],
+      "dimensions_m": {
+        "width_x": 1.12,
+        "depth_y": 1.06,
+        "height_z": 2.38
+      },
+      "transform": {
+        "location_m": [
+          -4.4,
+          -22.6,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "materials": [
+        "dado_green_paint",
+        "glass_clear_thin",
+        "metal_cast_iron"
+      ],
+      "material_slots": [
+        "SLOT_DADO_GREEN",
+        "SLOT_GLASS_CLEAR",
+        "SLOT_METAL_IRON",
+        "SLOT_BRICK_RED",
+        "SLOT_WALL_PLASTER"
+      ],
+      "status": "textured"
+    },
+    {
+      "id": "env_street_repair_stall",
+      "name": "街边老张修车补胎摊(带条纹篷布、打气筒与挂胎)",
+      "description": "1980s roadside bicycle repair stall with blue-cream striped tarpaulin awning, workbench, vise, upright iron hand air pump, hanging spare rubber tires, leak-test basin, and signboard.",
+      "zone": "zone_04_courtyard",
+      "tier": "mid",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "views_required": [
+        "clay_ortho"
+      ],
+      "dimensions_m": {
+        "width_x": 2.65,
+        "depth_y": 1.85,
+        "height_z": 2.45
+      },
+      "transform": {
+        "location_m": [
+          -10.8,
+          -33.2,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "materials": [
+        "desk_aged_wood",
+        "metal_cast_iron"
+      ],
+      "material_slots": [
+        "SLOT_WOOD_DESK",
+        "SLOT_METAL_IRON",
+        "SLOT_CHALKBOARD",
+        "SLOT_DADO_GREEN",
+        "SLOT_WALL_PLASTER",
+        "SLOT_BRICK_RED"
+      ],
+      "status": "textured"
+    },
+    {
+      "id": "prop_street_bulletin_signpost",
+      "name": "红星街道宣传栏、蓝白搪瓷红星路牌与铸铁井盖",
+      "description": "1980s neighborhood brick propaganda bulletin kiosk with clay-tile eaves, classic blue-and-white enamel street nameplate pole, and cast-iron road manhole cover.",
+      "zone": "zone_04_courtyard",
+      "tier": "mid",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "views_required": [
+        "clay_ortho"
+      ],
+      "dimensions_m": {
+        "width_x": 3.2,
+        "depth_y": 0.9,
+        "height_z": 2.95
+      },
+      "transform": {
+        "location_m": [
+          0.6,
+          -23.1,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "materials": [
+        "facade_red_brick",
+        "concrete_courtyard",
+        "roof_clay_tiles"
+      ],
+      "material_slots": [
+        "SLOT_BRICK_RED",
+        "SLOT_CONCRETE_AGED",
+        "SLOT_WOOD_DESK",
+        "SLOT_ROOF_TILE",
+        "SLOT_METAL_IRON"
+      ],
+      "status": "textured"
+    },
+    {
+      "id": "prop_street_coal_stove_set",
+      "name": "街边蜂窝煤炉、煤垛、咸菜坛与搪瓷脸盆架组",
+      "description": "Authentic 1980s sidewalk domestic vignette with galvanized honeycomb coal stove, simmering kettle, stove chimney, stacked briquettes, glazed pickle jar, washbasin stand, and broom.",
+      "zone": "zone_04_courtyard",
+      "tier": "small",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "views_required": [
+        "clay_ortho"
+      ],
+      "dimensions_m": {
+        "width_x": 1.85,
+        "depth_y": 1.05,
+        "height_z": 1.52
+      },
+      "transform": {
+        "location_m": [
+          4.4,
+          -32.7,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "materials": [
+        "metal_cast_iron",
+        "desk_aged_wood"
+      ],
+      "material_slots": [
+        "SLOT_METAL_IRON",
+        "SLOT_CHALKBOARD",
+        "SLOT_WOOD_DESK",
+        "SLOT_WALL_PLASTER",
+        "SLOT_BRICK_RED"
+      ],
+      "status": "textured"
+    },
+    {
+      "id": "env_county_landmarks_tower",
+      "name": "山区小县城标志地标群(县自来水塔、红砖厂房大烟囱与电视转播铁塔)",
+      "description": "1980s mountain-basin county skyline landmark cluster: octagonal brick-and-concrete water tower, tapered brick factory smokestack with boiler workshop, and lattice steel TV relay tower.",
+      "zone": "zone_05_foliage_context",
+      "tier": "mid",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "views_required": [
+        "none"
+      ],
+      "dimensions_m": {
+        "width_x": 48.0,
+        "depth_y": 26.0,
+        "height_z": 35.6
+      },
+      "transform": {
+        "location_m": [
+          -72.0,
+          -24.0,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "materials": [
+        "facade_red_brick",
+        "concrete_courtyard",
+        "roof_clay_tiles"
+      ],
+      "material_slots": [
+        "SLOT_BRICK_RED",
+        "SLOT_CONCRETE_AGED",
+        "SLOT_WALL_PLASTER",
+        "SLOT_METAL_IRON",
+        "SLOT_ROOF_TILE",
+        "SLOT_CHALKBOARD"
+      ],
+      "status": "textured"
     }
   ],
   "instances": [
@@ -6208,9 +6640,9 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          6.0,
-          -36.0,
-          -0.05
+          7.4,
+          -38.0,
+          -0.045
         ],
         "rotation_deg": [
           0,
@@ -6233,7 +6665,7 @@
         "location_m": [
           -8.0,
           -33.4,
-          -0.05
+          -0.045
         ],
         "rotation_deg": [
           0,
@@ -6323,9 +6755,9 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -0.2,
-          -31.8,
-          0.0
+          -6.2,
+          -32.3,
+          -0.045
         ],
         "rotation_deg": [
           0,
@@ -6346,9 +6778,9 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          0.8,
-          -32.0,
-          0.0
+          -7.2,
+          -32.4,
+          -0.045
         ],
         "rotation_deg": [
           0,
@@ -6653,6 +7085,811 @@
           0.0,
           0.0,
           42.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_standing_fan_classroom",
+      "asset_id": "prop_vintage_standing_fan",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          2.75,
+          3.45,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -38.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_standing_fan_guard",
+      "asset_id": "prop_vintage_standing_fan",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -5.35,
+          -18.5,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          120.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pushcart_west_gate",
+      "asset_id": "prop_street_vendor_pushcart",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -20.0,
+          -25.8,
+          -0.08
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -22.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_cargo_tricycle_south",
+      "asset_id": "prop_vintage_cargo_tricycle",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -16.8,
+          -30.8,
+          -0.08
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -96.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_payphone_west_corner",
+      "asset_id": "env_vintage_payphone_booth",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -30.0,
+          -33.4,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_bulletin_signpost_west",
+      "asset_id": "prop_street_bulletin_signpost",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -32.5,
+          -33.4,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_coal_stove_apt_west",
+      "asset_id": "prop_street_coal_stove_set",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -19.2,
+          -33.0,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_coal_stove_east_alley",
+      "asset_id": "prop_street_coal_stove_set",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          13.8,
+          -9.8,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_repair_stall_east",
+      "asset_id": "env_street_repair_stall",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          16.8,
+          -22.6,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_east_corner_shop",
+      "asset_id": "env_corner_tuck_shop",
+      "zone": "zone_04_courtyard",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          20.0,
+          -34.8,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_apt_south_far_west",
+      "asset_id": "env_vintage_apartment_block",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -46.0,
+          -58.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_apt_south_mid_2",
+      "asset_id": "env_vintage_apartment_block",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -18.0,
+          -60.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_apt_south_east_2",
+      "asset_id": "env_vintage_apartment_block",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          14.0,
+          -60.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_apt_east_street_north",
+      "asset_id": "env_vintage_apartment_block",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          28.0,
+          -18.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_apt_north_east_bg",
+      "asset_id": "env_vintage_apartment_block",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          18.0,
+          28.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_apt_north_west_bg",
+      "asset_id": "env_vintage_apartment_block",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -38.0,
+          32.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_apt_west_outer",
+      "asset_id": "env_vintage_apartment_block",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -62.0,
+          -2.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_apt_east_outer",
+      "asset_id": "env_vintage_apartment_block",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          44.0,
+          4.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_house_south_west_lane",
+      "asset_id": "env_alley_courtyard_house",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -34.0,
+          -43.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_house_south_east_lane",
+      "asset_id": "env_alley_courtyard_house",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          32.0,
+          -38.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_house_east_mid",
+      "asset_id": "env_alley_courtyard_house",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          32.0,
+          -5.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_house_north_lane_1",
+      "asset_id": "env_alley_courtyard_house",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -26.0,
+          44.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_house_north_lane_2",
+      "asset_id": "env_alley_courtyard_house",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          4.0,
+          44.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_house_west_mid_2",
+      "asset_id": "env_alley_courtyard_house",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -52.0,
+          16.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_house_south_far_mid",
+      "asset_id": "env_alley_courtyard_house",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -2.0,
+          -58.5,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_north_east",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          28.0,
+          -23.6,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_north_west",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -44.0,
+          -23.6,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_south_east",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          28.0,
+          -33.4,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_town_east",
+      "asset_id": "context_distant_town_roofs_3d",
+      "zone": "zone_05_foliage_context",
+      "collection": "07_Horizon",
+      "transform": {
+        "location_m": [
+          76.0,
+          -14.0,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_town_north",
+      "asset_id": "context_distant_town_roofs_3d",
+      "zone": "zone_05_foliage_context",
+      "collection": "07_Horizon",
+      "transform": {
+        "location_m": [
+          -6.0,
+          78.0,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_town_south_west",
+      "asset_id": "context_distant_town_roofs_3d",
+      "zone": "zone_05_foliage_context",
+      "collection": "07_Horizon",
+      "transform": {
+        "location_m": [
+          -64.0,
+          -82.0,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -8.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_town_south_east",
+      "asset_id": "context_distant_town_roofs_3d",
+      "zone": "zone_05_foliage_context",
+      "collection": "07_Horizon",
+      "transform": {
+        "location_m": [
+          68.0,
+          -86.0,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          8.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_street_tree_e2",
+      "asset_id": "tree_sycamore_hero_a",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          15.5,
+          -24.2,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          50.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_street_tree_s2",
+      "asset_id": "tree_locust_old_courtyard",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          11.8,
+          -33.8,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          15.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_street_tree_w2",
+      "asset_id": "tree_sycamore_hero_a",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -41.5,
+          -33.8,
+          -0.045
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          95.0
         ],
         "scale": [
           1.0,

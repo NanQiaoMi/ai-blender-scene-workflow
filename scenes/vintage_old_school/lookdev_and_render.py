@@ -65,6 +65,14 @@ REBUILD_ASSETS = (
     "env_street_utility_poles",
     "env_street_newspaper_kiosk",
     "env_alley_courtyard_house",
+    "env_vintage_payphone_booth",
+    "env_street_repair_stall",
+    "env_county_landmarks_tower",
+    "prop_vintage_standing_fan",
+    "prop_street_vendor_pushcart",
+    "prop_vintage_cargo_tricycle",
+    "prop_street_bulletin_signpost",
+    "prop_street_coal_stove_set",
     "furn_curtain_rod_sheer",
     "furn_student_chair_vintage",
     "furn_back_storage_locker",
@@ -428,7 +436,121 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
         "SLOT_GLASS_CLEAR", tint_hex="#eef7f3", roughness=0.05, ior=1.45
     )
 
+    # Weathered clay roof tiles directly in shared library so SLOT_ROOF_TILE never stays unbound
+    rt_alb, rt_norm, rt_bump, rt_rough = _tex_stem("roof_tiles_clay")
+    if rt_alb.is_file():
+        lib["SLOT_ROOF_TILE"] = _add_physical_edge_bevel_and_weathering(
+            build_uv_handpainted_material(
+                "SLOT_ROOF_TILE",
+                rt_alb,
+                normal_path=rt_norm,
+                bump_path=rt_bump,
+                roughness_path=rt_rough,
+                uv_scale=(0.55, 0.55),
+                bump_strength=0.25,
+                normal_strength=1.25,
+                ao_strength=0.40,
+            ),
+            bevel_radius_m=0.025,
+            grunge_scale=0.35,
+            grunge_strength=0.26,
+        )
+
     return lib
+
+
+def _build_mountain_basin_material() -> bpy.types.Material:
+    """Build elevation-blended wooded-foothill-to-misty-blue-peak mountain basin shader."""
+    mat = bpy.data.materials.new("HeroMat_MountainBasinRidges")
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if bsdf is None:
+        return mat
+
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geom.outputs["Position"], sep.inputs["Vector"])
+
+    # Multi-scale forest canopy & rock ridge breakup noise
+    noise_macro = nt.nodes.new("ShaderNodeTexNoise")
+    noise_macro.inputs["Scale"].default_value = 0.018
+    noise_macro.inputs["Detail"].default_value = 7.0
+    noise_macro.inputs["Roughness"].default_value = 0.68
+    nt.links.new(geom.outputs["Position"], noise_macro.inputs["Vector"])
+
+    noise_micro = nt.nodes.new("ShaderNodeTexNoise")
+    noise_micro.inputs["Scale"].default_value = 0.16
+    noise_micro.inputs["Detail"].default_value = 6.0
+    noise_micro.inputs["Roughness"].default_value = 0.72
+    nt.links.new(geom.outputs["Position"], noise_micro.inputs["Vector"])
+
+    # Perturb world Z slightly with macro noise so elevation bands weave organically across slopes
+    z_jitter = nt.nodes.new("ShaderNodeMath")
+    z_jitter.operation = "MULTIPLY_ADD"
+    z_jitter.inputs[1].default_value = 22.0
+    z_jitter.inputs[2].default_value = -11.0
+    nt.links.new(noise_macro.outputs["Fac"], z_jitter.inputs[0])
+
+    z_add = nt.nodes.new("ShaderNodeMath")
+    z_add.operation = "ADD"
+    nt.links.new(sep.outputs["Z"], z_add.inputs[0])
+    nt.links.new(z_jitter.outputs["Value"], z_add.inputs[1])
+
+    z_norm = nt.nodes.new("ShaderNodeMapRange")
+    z_norm.inputs["From Min"].default_value = 2.0
+    z_norm.inputs["From Max"].default_value = 78.0
+    z_norm.inputs["To Min"].default_value = 0.0
+    z_norm.inputs["To Max"].default_value = 1.0
+    nt.links.new(z_add.outputs["Value"], z_norm.inputs["Value"])
+
+    # 3-stop sunlit mountain palette: olive-green foothills -> jade slopes -> misty blue peaks
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    cr = ramp.color_ramp
+    cr.elements[0].position = 0.0
+    cr.elements[0].color = (0.22, 0.33, 0.14, 1.0)
+    cr.elements[1].position = 0.48
+    cr.elements[1].color = (0.16, 0.28, 0.21, 1.0)
+    e_top = cr.elements.new(0.90)
+    e_top.color = (0.28, 0.40, 0.48, 1.0)
+    nt.links.new(z_norm.outputs["Result"], ramp.inputs["Fac"])
+
+    # Subtle canopy tonal variation via micro noise
+    shade_map = nt.nodes.new("ShaderNodeMapRange")
+    shade_map.inputs["From Min"].default_value = 0.25
+    shade_map.inputs["From Max"].default_value = 0.78
+    shade_map.inputs["To Min"].default_value = 0.78
+    shade_map.inputs["To Max"].default_value = 1.18
+    nt.links.new(noise_micro.outputs["Fac"], shade_map.inputs["Value"])
+
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    fac_s = get_socket(mix.inputs, "Factor_Float", "Factor", "Fac")
+    a_s = get_socket(mix.inputs, "A_Color", "A")
+    b_s = get_socket(mix.inputs, "B_Color", "B")
+    res_s = get_socket(mix.outputs, "Result_Color", "Result")
+    if fac_s is not None:
+        fac_s.default_value = 1.0
+    if a_s is not None:
+        nt.links.new(ramp.outputs["Color"], a_s)
+    if b_s is not None:
+        nt.links.new(shade_map.outputs["Result"], b_s)
+    base_in = get_socket(bsdf.inputs, "Base Color")
+    if base_in is not None and res_s is not None:
+        nt.links.new(res_s, base_in)
+
+    # Organic mountain forest/slope bump
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.32
+    bump.inputs["Distance"].default_value = 1.2
+    nt.links.new(noise_micro.outputs["Fac"], bump.inputs["Height"])
+    norm_in = get_socket(bsdf.inputs, "Normal")
+    if norm_in is not None:
+        nt.links.new(bump.outputs["Normal"], norm_in)
+    rough_in = get_socket(bsdf.inputs, "Roughness")
+    if rough_in is not None:
+        rough_in.default_value = 0.94
+    return mat
 
 
 def _apply_hero_storytelling_overrides() -> None:
@@ -444,12 +566,23 @@ def _apply_hero_storytelling_overrides() -> None:
         ("ext_school_nameplate_sign_Face", "school_plaque_decal.png", "YZ", 0.52),
         ("prop_fire_extinguisher_box_Sign", "fire_hydrant_decal.png", "YZ", 0.42),
         ("env_corner_tuck_shop_Sign", "tuck_shop_sign_decal.png", "XZ", 0.62),
+        ("env_corner_tuck_shop_Menu", "tuck_shop_menu_decal.png", "XZ", 0.84),
+        ("env_street_newspaper_kiosk_Sign", "newspaper_kiosk_decal.png", "XZ", 0.56),
+        ("env_vintage_apartment_block_Sign", "shopfront_sign_decal.png", "XZ", 0.58),
+        ("env_vintage_payphone_booth_Sign", "payphone_sign_decal.png", "XZ", 0.48),
+        ("env_street_repair_stall_Sign", "repair_stall_sign_decal.png", "XZ", 0.72),
+        ("prop_street_bulletin_signpost_Board", "street_bulletin_decal.png", "XZ", 0.84),
+        ("prop_street_bulletin_signpost_Sign", "street_sign_decal.png", "XZ", 0.34),
+        ("prop_street_vendor_pushcart_Sign", "pushcart_sign_decal.png", "XZ", 0.64),
         ("yard_flagpole_and_flag_Flag", "red_flag_fabric.png", "XZ", 0.78),
         ("yard_notice_kiosk_Board", "notice_kiosk_decal.png", "XZ", 0.84),
         ("site_main_iron_gate_Sign", "gate_arch_sign_decal.png", "XZ", 0.55),
     ]
     flip_x_prefixes = {
         "env_corner_tuck_shop_Sign",
+        "env_corner_tuck_shop_Menu",
+        "env_street_newspaper_kiosk_Sign",
+        "env_vintage_apartment_block_Sign",
         "ext_school_nameplate_sign_Face",
         "prop_fire_extinguisher_box_Sign",
     }
@@ -556,9 +689,7 @@ def _apply_hero_storytelling_overrides() -> None:
     fan_mint_mat = _build_simple_pbr(
         "Accent_VintageMintFan", (0.48, 0.62, 0.56, 1.0), roughness=0.34, metallic=0.45
     )
-    distant_hills_mat = _build_simple_pbr(
-        "Accent_DistantBlueHills", (0.24, 0.34, 0.36, 1.0), roughness=0.96
-    )
+    distant_hills_mat = _build_mountain_basin_material()
     wash_trough_mat = _build_simple_pbr(
         "Accent_AgedPorcelain", (0.84, 0.82, 0.76, 1.0), roughness=0.22, coat=0.55
     )
@@ -744,6 +875,67 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[0] = enamel_lamp_mat
         elif name.startswith("furn_ceiling_fan_vintage"):
             obj.data.materials[0] = fan_mint_mat
+        elif name.startswith("prop_vintage_standing_fan"):
+            if len(obj.data.materials) > 0:
+                obj.data.materials[0] = fan_mint_mat
+            if len(obj.data.materials) > 2:
+                obj.data.materials[2] = enamel_mug_mat
+            if len(obj.data.materials) > 3:
+                obj.data.materials[3] = dark_rubber_mat
+        elif (
+            name.startswith("env_street_newspaper_kiosk")
+            and not name.startswith("env_street_newspaper_kiosk_Sign")
+            and len(obj.data.materials) > 4
+        ):
+            obj.data.materials[4] = flag_red_mat
+        elif (
+            name.startswith("env_vintage_payphone_booth")
+            and not name.startswith("env_vintage_payphone_booth_Sign")
+            and len(obj.data.materials) > 4
+        ):
+            obj.data.materials[0] = enamel_lamp_mat
+            obj.data.materials[3] = fire_box_mat
+            obj.data.materials[4] = porch_bulb_glow_mat
+        elif (
+            name.startswith("env_street_repair_stall")
+            and not name.startswith("env_street_repair_stall_Sign")
+            and len(obj.data.materials) > 5
+        ):
+            obj.data.materials[2] = dark_rubber_mat
+            obj.data.materials[3] = book_blue_mat
+            obj.data.materials[4] = enamel_mug_mat
+            obj.data.materials[5] = fire_box_mat
+        elif (
+            name.startswith("prop_street_vendor_pushcart")
+            and not name.startswith("prop_street_vendor_pushcart_Sign")
+            and len(obj.data.materials) > 5
+        ):
+            obj.data.materials[2] = enamel_mug_mat
+            obj.data.materials[3] = dark_rubber_mat
+            obj.data.materials[4] = enamel_lamp_mat
+            obj.data.materials[5] = flag_red_mat
+        elif name.startswith("prop_vintage_cargo_tricycle") and len(obj.data.materials) > 4:
+            obj.data.materials[2] = dark_rubber_mat
+            obj.data.materials[3] = straw_mat
+            obj.data.materials[4] = pencil_mat
+        elif name.startswith("prop_street_coal_stove_set") and len(obj.data.materials) > 3:
+            obj.data.materials[1] = dark_rubber_mat
+            obj.data.materials[3] = enamel_mug_mat
+        elif (
+            roof_tile_mat is not None
+            and name.startswith("prop_street_bulletin_signpost")
+            and not name.startswith(
+                ("prop_street_bulletin_signpost_Board", "prop_street_bulletin_signpost_Sign")
+            )
+            and len(obj.data.materials) > 3
+        ):
+            obj.data.materials[3] = roof_tile_mat
+        elif (
+            roof_tile_mat is not None
+            and name.startswith("env_county_landmarks_tower")
+            and len(obj.data.materials) > 4
+        ):
+            obj.data.materials[4] = roof_tile_mat
         elif name.startswith("context_distant_hills_3d"):
             obj.data.materials[0] = distant_hills_mat
         elif name.startswith("prop_ceramic_wash_trough"):
@@ -841,7 +1033,13 @@ def _soften_exterior_silhouettes_and_scatter_weeds() -> None:
     for obj in list(bpy.data.objects):
         if obj.type != "MESH" or not obj.name.startswith(bevel_prefixes):
             continue
-        if "terrain" in obj.name or "flag" in obj.name or "bicycle" in obj.name:
+        if (
+            "terrain" in obj.name
+            or "flag" in obj.name
+            or "bicycle" in obj.name
+            or "landmarks_tower" in obj.name
+            or "repair_stall" in obj.name
+        ):
             continue
         mod = obj.modifiers.new(name="ExteriorSoftBevel", type="BEVEL")
         mod.width = 0.016
@@ -971,7 +1169,14 @@ def _setup_24fps_animation() -> None:
     scene.frame_set(1)
 
     for obj in bpy.data.objects:
-        if obj.name.startswith("PIVOT_FAN_BLADES"):
+        if obj.name.startswith("PIVOT_FAN_BLADES_STAND"):
+            # Standing fan rotor faces -Y (XZ plane) -> spin around local Y axis
+            obj.rotation_euler = (0.0, 0.0, 0.0)
+            obj.keyframe_insert(data_path="rotation_euler", frame=1)
+            obj.rotation_euler = (0.0, math.radians(1080.0), 0.0)
+            obj.keyframe_insert(data_path="rotation_euler", frame=120)
+        elif obj.name.startswith("PIVOT_FAN_BLADES"):
+            # Ceiling fan rotor lies in XY plane -> spin around local Z axis
             obj.rotation_euler = (0.0, 0.0, 0.0)
             obj.keyframe_insert(data_path="rotation_euler", frame=1)
             obj.rotation_euler = (0.0, 0.0, math.radians(720.0))
@@ -1019,6 +1224,14 @@ def main() -> None:
     mat_lib = _build_material_library()
     bound_counts = bind_material_library(mat_lib)
     _apply_hero_storytelling_overrides()
+    none_slots = [
+        f"{o.name}[{idx}]"
+        for o in bpy.data.objects
+        if o.type == "MESH" and o.data is not None
+        for idx, m in enumerate(o.data.materials)
+        if m is None
+    ]
+    print(f"NONE_SLOTS: {none_slots}")
 
     # 4. Inject physical volumetric sunbeams, dust motes, leaf scatter, bevel softening & animation
     _add_atmosphere_and_scatter()
@@ -1099,8 +1312,8 @@ def main() -> None:
         transparent_max_bounces=24,
         volume_bounces=1,
         enable_mist_pass=True,
-        mist_start_m=14.0,
-        mist_depth_m=120.0,
+        mist_start_m=24.0,
+        mist_depth_m=260.0,
         look="AgX - Punchy",
         color_balance=((0.985, 0.996, 1.018), (1.012, 1.00, 0.985), (1.035, 1.008, 0.955)),
     )
@@ -1111,7 +1324,7 @@ def main() -> None:
     # Save final fully-lookdeved & animation-ready master scene (gitignored)
     bpy.ops.wm.save_as_mainfile(filepath=str(SCENE_DIR / "scene_master.blend"), copy=True)
 
-    # 6. Render 6 Golden-Hour Film Stills with per-camera physical exposure (interior vs exterior)
+    # 6. Render Golden-Hour Film Stills with per-camera physical exposure (interior vs exterior)
     shots: list[tuple[str, str, int, int, int, float]] = [
         ("Cam_01_ClassroomHero", "05_final_cam01_classroom_golden.png", 1536, 1024, 96, 0.15),
         ("Cam_02_WindowToCourtyard", "05_final_cam02_window_courtyard.png", 1280, 854, 72, -0.95),
@@ -1125,6 +1338,22 @@ def main() -> None:
             854,
             72,
             -2.05,
+        ),
+        (
+            "Cam_07_CountyBasinOverview",
+            "05_final_cam07_county_basin_overview.png",
+            1280,
+            854,
+            72,
+            -2.15,
+        ),
+        (
+            "Cam_08_StreetDetailsCloseup",
+            "05_final_cam08_street_details_closeup.png",
+            1280,
+            854,
+            72,
+            -2.00,
         ),
     ]
     only_cams_env = os.environ.get("ONLY_CAMS", "").strip()
