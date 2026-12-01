@@ -68,12 +68,16 @@ REBUILD_ASSETS = (
     "furn_curtain_rod_sheer",
     "furn_student_chair_vintage",
     "furn_back_storage_locker",
+    "furn_wall_clock_vintage",
     "arch_corridor_ceiling_slab",
     "arch_wall_front_blackboard",
     "arch_staircase_flight",
     "ext_facade_wall_bay_l2",
     "ext_facade_east_l2_wall",
     "ext_facade_north_south_ends",
+    "ext_entrance_portico_canopy",
+    "ext_entrance_stone_steps",
+    "ext_school_nameplate_sign",
     "ext_pitched_roof_main",
     "ext_roof_ridge_and_eaves",
     "ext_adjacent_school_wing",
@@ -87,11 +91,19 @@ REBUILD_ASSETS = (
     "yard_pingpong_table_concrete",
     "yard_basketball_hoop",
     "yard_vintage_bicycle",
+    "yard_trash_bin_vintage",
+    "yard_wooden_bench",
+    "yard_playground_swing",
     "prop_trophy_notice_cabinet",
     "prop_chalk_box_eraser",
     "prop_tin_pencil_case",
     "prop_open_textbook",
     "prop_enamel_thermos_mug",
+    "prop_fire_extinguisher_box",
+    "prop_corridor_coat_hooks",
+    "prop_book_stack_set",
+    "prop_wall_speaker_pa",
+    "prop_cleaning_corner_set",
     "context_distant_hills_3d",
     "context_distant_treeline_3d",
     "context_distant_town_roofs_3d",
@@ -172,8 +184,6 @@ def _build_decal_material(
 
     tex_coord = nt.nodes.new("ShaderNodeTexCoord")
     mapping = nt.nodes.new("ShaderNodeMapping")
-    if axis == "YZ":
-        mapping.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(-90.0))
     if flip_x:
         mapping.inputs["Scale"].default_value = (-1.0, 1.0, 1.0)
         mapping.inputs["Location"].default_value = (1.0, 0.0, 0.0)
@@ -431,12 +441,18 @@ def _apply_hero_storytelling_overrides() -> None:
     decal_map: list[tuple[str, str, str, float]] = [
         ("prop_slogan_banner", slogan_file, "XZ", 0.78),
         ("prop_china_wall_map", "china_map_decal.png", "XZ", 0.80),
-        ("ext_school_nameplate_sign", "school_plaque_decal.png", "YZ", 0.65),
+        ("ext_school_nameplate_sign_Face", "school_plaque_decal.png", "YZ", 0.52),
+        ("prop_fire_extinguisher_box_Sign", "fire_hydrant_decal.png", "YZ", 0.42),
         ("env_corner_tuck_shop_Sign", "tuck_shop_sign_decal.png", "XZ", 0.62),
         ("yard_flagpole_and_flag_Flag", "red_flag_fabric.png", "XZ", 0.78),
         ("yard_notice_kiosk_Board", "notice_kiosk_decal.png", "XZ", 0.84),
         ("site_main_iron_gate_Sign", "gate_arch_sign_decal.png", "XZ", 0.55),
     ]
+    flip_x_prefixes = {
+        "env_corner_tuck_shop_Sign",
+        "ext_school_nameplate_sign_Face",
+        "prop_fire_extinguisher_box_Sign",
+    }
     decal_mats: dict[str, bpy.types.Material] = {}
     for prefix, fname, axis, rough in decal_map:
         img_p = TEX_DIR / fname
@@ -446,7 +462,7 @@ def _apply_hero_storytelling_overrides() -> None:
                 img_p,
                 roughness=rough,
                 axis=axis,
-                flip_x=(prefix == "env_corner_tuck_shop_Sign"),
+                flip_x=(prefix in flip_x_prefixes),
             )
             if prefix == "yard_flagpole_and_flag_Flag":
                 _add_translucency_to_material(
@@ -561,6 +577,33 @@ def _apply_hero_storytelling_overrides() -> None:
     chalk_yellow_mat = _build_simple_pbr(
         "Accent_ChalkYellow", (0.94, 0.80, 0.28, 1.0), roughness=0.92
     )
+    dark_rubber_mat = _build_simple_pbr(
+        "Accent_DarkRubber", (0.04, 0.04, 0.045, 1.0), roughness=0.68
+    )
+    navy_cloth_mat = _build_simple_pbr(
+        "Accent_NavyCottonJacket", (0.09, 0.14, 0.24, 1.0), roughness=0.88
+    )
+    straw_mat = _build_simple_pbr("Accent_WovenStrawCoir", (0.68, 0.54, 0.30, 1.0), roughness=0.86)
+    book_red_mat = _build_simple_pbr(
+        "Accent_TextbookCrimson", (0.48, 0.10, 0.08, 1.0), roughness=0.72
+    )
+    book_blue_mat = _build_simple_pbr(
+        "Accent_TextbookSlateBlue", (0.12, 0.22, 0.36, 1.0), roughness=0.72
+    )
+    acoustic_cloth_mat = _build_simple_pbr(
+        "Accent_SpeakerCloth", (0.34, 0.29, 0.22, 1.0), roughness=0.92
+    )
+    porch_bulb_glow_mat = _build_simple_pbr(
+        "Accent_PorchWarmBulb", (1.0, 0.86, 0.60, 1.0), roughness=0.18, coat=0.45
+    )
+    p_bsdf = find_node_by_type(ensure_node_tree(porch_bulb_glow_mat), "BSDF_PRINCIPLED")
+    if p_bsdf is not None:
+        em_col = get_socket(p_bsdf.inputs, "Emission Color")
+        em_str = get_socket(p_bsdf.inputs, "Emission Strength")
+        if em_col is not None:
+            em_col.default_value = (1.0, 0.78, 0.42, 1.0)
+        if em_str is not None:
+            em_str.default_value = 1.6
 
     for obj in list(bpy.data.objects):
         if obj.type != "MESH" or obj.data is None:
@@ -582,6 +625,9 @@ def _apply_hero_storytelling_overrides() -> None:
             and len(obj.data.materials) > 1
         ):
             obj.data.materials[1] = clock_mat
+            if len(obj.data.materials) > 4:
+                obj.data.materials[3] = brass_gold_mat
+                obj.data.materials[4] = flag_red_mat
 
         if roof_tile_mat is not None and name.startswith(
             ("ext_pitched_roof_main", "ext_roof_ridge_and_eaves")
@@ -641,6 +687,38 @@ def _apply_hero_storytelling_overrides() -> None:
                 obj.data.materials[3] = flag_red_mat
         elif name.startswith("prop_book_stack_set"):
             obj.data.materials[0] = paper_mat
+            if len(obj.data.materials) > 3:
+                obj.data.materials[1] = book_red_mat
+                obj.data.materials[2] = book_blue_mat
+                obj.data.materials[3] = satchel_mat
+        elif name.startswith("prop_wall_speaker_pa") and len(obj.data.materials) > 2:
+            obj.data.materials[1] = acoustic_cloth_mat
+            obj.data.materials[2] = brass_gold_mat
+        elif name.startswith("prop_cleaning_corner_set") and len(obj.data.materials) > 4:
+            obj.data.materials[2] = straw_mat
+            obj.data.materials[3] = enamel_mug_mat
+            obj.data.materials[4] = flag_red_mat
+        elif name.startswith("prop_corridor_coat_hooks") and len(obj.data.materials) > 5:
+            obj.data.materials[1] = brass_gold_mat
+            obj.data.materials[2] = satchel_mat
+            obj.data.materials[3] = navy_cloth_mat
+            obj.data.materials[4] = flag_red_mat
+            obj.data.materials[5] = straw_mat
+        elif name.startswith("ext_entrance_stone_steps") and len(obj.data.materials) > 2:
+            obj.data.materials[2] = straw_mat
+        elif name.startswith("ext_entrance_portico_canopy") and len(obj.data.materials) > 3:
+            obj.data.materials[3] = porch_bulb_glow_mat
+        elif (
+            name.startswith("ext_school_nameplate_sign")
+            and not name.startswith("ext_school_nameplate_sign_Face")
+            and len(obj.data.materials) > 1
+        ):
+            obj.data.materials[1] = brass_gold_mat
+        elif name.startswith("yard_trash_bin_vintage") and len(obj.data.materials) > 3:
+            obj.data.materials[2] = enamel_lamp_mat
+            obj.data.materials[3] = paper_mat
+        elif name.startswith("yard_wooden_bench") and len(obj.data.materials) > 2:
+            obj.data.materials[2] = brass_gold_mat
         elif name.startswith("prop_chalk_box_eraser") and len(obj.data.materials) > 2:
             obj.data.materials[1] = paper_mat
             obj.data.materials[2] = chalk_yellow_mat
@@ -670,8 +748,14 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[0] = distant_hills_mat
         elif name.startswith("prop_ceramic_wash_trough"):
             obj.data.materials[0] = wash_trough_mat
-        elif name.startswith("prop_fire_extinguisher_box"):
+        elif name.startswith("prop_fire_extinguisher_box") and not name.startswith(
+            ("prop_fire_extinguisher_box_Sign", "prop_fire_extinguisher_box_Glass")
+        ):
             obj.data.materials[0] = fire_box_mat
+            if len(obj.data.materials) > 4:
+                obj.data.materials[2] = brass_gold_mat
+                obj.data.materials[3] = dark_rubber_mat
+                obj.data.materials[4] = enamel_mug_mat
         elif name.startswith("prop_trophy_notice_cabinet") and len(obj.data.materials) > 4:
             obj.data.materials[2] = brass_gold_mat
             obj.data.materials[3] = flag_red_mat

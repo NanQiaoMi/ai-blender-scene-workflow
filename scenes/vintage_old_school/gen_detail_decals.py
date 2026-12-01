@@ -226,11 +226,89 @@ def generate_gate_arch_sign_decal(out_path: Path) -> None:
     img.save(out_path)
 
 
+def generate_fire_hydrant_decal(out_path: Path) -> None:
+    """Generate a 768x320 1980s crimson-enamel fire hydrant box placard."""
+    w, h = 768, 320
+    img = Image.new("RGB", (w, h), (154, 22, 18))
+    px = img.load()
+    rng = random.Random(1985)
+
+    for y in range(h):
+        for x in range(w):
+            grain = rng.randint(-4, 4) + int(3.0 * math.sin(y * 0.05))
+            px[x, y] = (
+                max(115, min(192, 154 + grain)),
+                max(12, min(38, 22 + int(grain * 0.4))),
+                max(10, min(34, 18 + int(grain * 0.4))),
+            )
+
+    draw = ImageDraw.Draw(img)
+    white = (244, 240, 228)
+    cream = (248, 224, 146)
+    draw.rectangle((14, 14, w - 14, h - 14), outline=white, width=6)
+    draw.rectangle((26, 26, w - 26, h - 26), outline=white, width=2)
+
+    title_font = _load_cjk_font(104)
+    sub_font = _load_cjk_font(30)
+    title_text = "消火栓 · 119"
+    tb = draw.textbbox((0, 0), title_text, font=title_font)
+    tw, th = tb[2] - tb[0], tb[3] - tb[1]
+    draw.text(((w - tw) * 0.5, (h - th) * 0.34 - tb[1]), title_text, font=title_font, fill=white)
+
+    sub_text = "严禁遮挡   紧急破玻"
+    sb = draw.textbbox((0, 0), sub_text, font=sub_font)
+    sw = sb[2] - sb[0]
+    draw.text(((w - sw) * 0.5, h - 68), sub_text, font=sub_font, fill=cream)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def generate_school_plaque_decal(out_path: Path) -> None:
+    """Generate a 1024x3840 vertical wooden lacquer plaque reading 红星小学."""
+    w, h = 1024, 3840
+    img = Image.new("RGB", (w, h), (236, 228, 206))
+    # Subtle grain noise via fast PIL effect_noise blended softly into cream lacquer base
+    noise = Image.effect_noise((w, h), 14.0).convert("RGB")
+    img = Image.blend(img, noise, 0.04)
+
+    draw = ImageDraw.Draw(img)
+    crimson = (162, 26, 22)
+    ink = (26, 24, 22)
+    draw.rectangle((38, 42, w - 38, h - 42), outline=crimson, width=14)
+    draw.rectangle((70, 74, w - 70, h - 74), outline=crimson, width=5)
+
+    char_font = _load_cjk_font(520)
+    chars = ("红", "星", "小", "学")
+    top_pad = 240
+    step_y = 760
+    for idx, ch in enumerate(chars):
+        cb = draw.textbbox((0, 0), ch, font=char_font)
+        cw, ch_h = cb[2] - cb[0], cb[3] - cb[1]
+        cx = (w - cw) * 0.5 - cb[0]
+        cy = top_pad + idx * step_y + (580 - ch_h) * 0.5 - cb[1]
+        draw.text((cx, cy), ch, font=char_font, fill=ink)
+
+    # Small crimson school seal stamp near bottom right
+    seal_x0, seal_y0, seal_x1, seal_y1 = w - 288, h - 358, w - 138, h - 208
+    draw.rectangle((seal_x0, seal_y0, seal_x1, seal_y1), fill=crimson)
+    seal_font = _load_cjk_font(58)
+    draw.text((seal_x0 + 16, seal_y0 + 38), "校印", font=seal_font, fill=(246, 238, 220))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
 def main() -> None:
     generate_red_flag_fabric(TEX_DIR / "red_flag_fabric.png")
     generate_notice_kiosk_decal(TEX_DIR / "notice_kiosk_decal.png")
     generate_gate_arch_sign_decal(TEX_DIR / "gate_arch_sign_decal.png")
-    print("[OK] Generated red_flag_fabric.png, notice_kiosk_decal.png & gate_arch_sign_decal.png")
+    generate_fire_hydrant_decal(TEX_DIR / "fire_hydrant_decal.png")
+    generate_school_plaque_decal(TEX_DIR / "school_plaque_decal.png")
+    print(
+        "[OK] Generated red_flag_fabric.png, notice_kiosk_decal.png, "
+        "gate_arch_sign_decal.png, fire_hydrant_decal.png & school_plaque_decal.png"
+    )
 
 
 if __name__ == "__main__":
