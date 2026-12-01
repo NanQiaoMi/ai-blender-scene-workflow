@@ -1,0 +1,64 @@
+{
+  "defaults": {
+    "size": "1536x1024",
+    "quality": "high"
+  },
+  "jobs": [
+    {
+      "id": "prop_ceramic_wash_trough_clay",
+      "mode": "edit",
+      "refs": ["03_corridor_stairwell.png"],
+      "out": "zone23_clay/prop_ceramic_wash_trough_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese school corridor concrete/terrazzo multi-faucet washbasin trough from the reference: long rectangular basin supported by two sturdy concrete pedestal legs, raised rear splashback strip, three vintage brass/iron wall-mounted spigots with cross-handle taps, and under-basin drain pipe. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "prop_trophy_notice_cabinet_clay",
+      "mode": "edit",
+      "refs": ["03_corridor_stairwell.png"],
+      "out": "zone23_clay/prop_trophy_notice_cabinet_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese school corridor wall-mounted wooden Honor Roll bulletin/notice cabinet from the reference: rectangular timber cabinet with crown header trim, twin glazed front swing doors with small handles, interior pinboard with layered paper notices. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "prop_vintage_school_bell_clay",
+      "mode": "edit",
+      "refs": ["03_corridor_stairwell.png"],
+      "out": "zone23_clay/prop_vintage_school_bell_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese vintage wall-mounted brass school bell from the reference: decorative scrolled iron wall bracket, flared bronze/brass bell dome with ringed lip, hanging clapper tongue, and pull-cord ring. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "arch_staircase_flight_clay",
+      "mode": "edit",
+      "refs": ["03_corridor_stairwell.png"],
+      "out": "zone23_clay/arch_staircase_flight_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese school terrazzo staircase flight with wooden handrail and iron balusters from the reference: 18 crisp stepped treads with subtle anti-slip nosing grooves, concrete stringer waist, square iron pickets, and rounded timber handrail. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "ext_entrance_portico_canopy_clay",
+      "mode": "edit",
+      "refs": ["04_exterior_facade_wide.png"],
+      "out": "zone23_clay/ext_entrance_portico_canopy_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese school main entrance concrete portico canopy and brick columns from the reference: flat cantilevered reinforced-concrete roof slab with molded cornice drip edge, two square masonry/plaster entrance piers with base plinths, vertical wooden school plaque mounted on right pier, and three wide concrete entrance steps. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "ext_pitched_roof_main_clay",
+      "mode": "edit",
+      "refs": ["04_exterior_facade_wide.png"],
+      "out": "zone23_clay/ext_pitched_roof_main_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese vintage two-story school building pitched clay-tile roof from the reference: hipped/gabled timber roof with overhanging eaves, exposed wooden rafter tails, half-round corrugated clay roof tile courses, raised central ridge cap, and perimeter metal rain gutter. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "ext_wall_lantern_vintage_clay",
+      "mode": "edit",
+      "refs": ["04_exterior_facade_wide.png"],
+      "out": "zone23_clay/ext_wall_lantern_vintage_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of a 1980s Chinese school exterior gooseneck wall-mounted industrial enamel porch lantern: circular wall backplate, curved iron swan-neck arm, fluted wide conical enamel shade, and glass bulb cage. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "ext_balcony_railing_l2_clay",
+      "mode": "edit",
+      "refs": ["04_exterior_facade_wide.png"],
+      "out": "zone23_clay/ext_balcony_railing_l2_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of a 1980s Chinese school second-floor wrought-iron corridor/balcony railing bay: heavy square corner posts, flat steel top handrail, lower toe rail, evenly spaced vertical square iron pickets, and simple geometric central accent rings. Pure matte clay material, no textures, no color."
+    }
+  ]
+}
