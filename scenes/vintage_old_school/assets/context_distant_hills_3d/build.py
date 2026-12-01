@@ -1,6 +1,9 @@
-"""Standalone asset builder: context_distant_hills_3d (240.0 x 220.0 x 38.0 m).
+"""Standalone asset builder: context_distant_hills_3d (340.0 x 340.0 x 26.0 m).
 
-Hollow 3D rolling mountain/hill horizon ring surrounding the campus at radius 95..120 m.
+Smooth multi-ring subdivided rolling horizon ridges (zero sharp low-poly cone artifacts).
+Flat (z=0) across the entire inner 256m x 256m campus + neighborhood zone (given root at
+(-30, +45, -2), keeps world X in [-158, +98] and world Y in [-83, +173] completely clear)
+and rises smoothly at the far perimeter (128..170 m radial distance) to frame the 360-deg sky.
 """
 
 from __future__ import annotations
@@ -27,26 +30,44 @@ OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
 
 def build() -> bpy.types.Object:
     bm = bmesh.new()
-    rx, ry, hz = 120.0, 110.0, 36.0
-    segs = 48
-    inner_ring, ridge_ring, outer_ring = [], [], []
-    for i in range(segs):
-        ang = (2.0 * math.pi * i) / segs
-        ca, sa = math.cos(ang), math.sin(ang)
-        undul = 0.45 + 0.35 * math.sin(ang * 3.0 + 0.4) + 0.20 * math.cos(ang * 7.0 - 0.8)
-        inner_ring.append(bm.verts.new((ca * rx * 0.78, sa * ry * 0.78, 0.0)))
-        ridge_ring.append(bm.verts.new((ca * rx * 0.90, sa * ry * 0.90, hz * max(0.22, undul))))
-        outer_ring.append(bm.verts.new((ca * rx, sa * ry, 0.0)))
+    nx, ny = 40, 40
+    wx, dy = 340.0, 340.0
+    verts_grid: list[list[bmesh.types.BMVert]] = []
 
-    for i in range(segs):
-        j = (i + 1) % segs
-        f1 = bm.faces.new((inner_ring[i], inner_ring[j], ridge_ring[j], ridge_ring[i]))
-        f2 = bm.faces.new((ridge_ring[i], ridge_ring[j], outer_ring[j], outer_ring[i]))
-        f1.material_index = 0
-        f2.material_index = 0
+    for iy in range(ny + 1):
+        row: list[bmesh.types.BMVert] = []
+        y = -dy * 0.5 + (iy / ny) * dy
+        for ix in range(nx + 1):
+            x = -wx * 0.5 + (ix / nx) * wx
+            # Radial envelope: stay completely flat (z=0) inside r_box <= 0.76 (half-extent 129 m)
+            # so campus, street, and neighborhood apartments are never intersected.
+            rx_norm = abs(x) / (wx * 0.5)
+            ry_norm = abs(y) / (dy * 0.5)
+            r_box = max(rx_norm, ry_norm)
+            belt = max(0.0, math.sin(min(1.0, max(0.0, (r_box - 0.76) / 0.24)) * math.pi))
+            ridge_wave = (
+                0.58
+                + 0.24 * math.sin(x * 0.035 + 0.4) * math.cos(y * 0.032 - 0.3)
+                + 0.18 * math.sin((x + y) * 0.05)
+            )
+            hz = 26.0 * (belt**1.35) * max(0.32, ridge_wave)
+            row.append(bm.verts.new((x, y, hz)))
+        verts_grid.append(row)
+
+    for iy in range(ny):
+        for ix in range(nx):
+            f = bm.faces.new(
+                (
+                    verts_grid[iy][ix],
+                    verts_grid[iy][ix + 1],
+                    verts_grid[iy + 1][ix + 1],
+                    verts_grid[iy + 1][ix],
+                )
+            )
+            f.material_index = 0
 
     return build_mesh_object(
-        ASSET_ID, bm, ["SLOT_CONCRETE_AGED"], uv_scale=0.05, smooth_angle_deg=55.0
+        ASSET_ID, bm, ["SLOT_CONCRETE_AGED"], uv_scale=0.04, smooth_angle_deg=80.0
     )
 
 

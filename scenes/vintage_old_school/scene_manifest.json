@@ -148,10 +148,11 @@
         3.85,
         1.42
       ],
-      "dof_fstop": 5.6,
+      "dof_fstop": 3.2,
       "clip_start": 0.1,
       "clip_end": 500.0,
-      "is_active": true
+      "is_active": true,
+      "dof_focus_distance_m": 6.2
     },
     {
       "id": "Cam_02_WindowToCourtyard",
@@ -171,9 +172,10 @@
         0.85,
         1.75
       ],
-      "dof_fstop": 4.5,
+      "dof_fstop": 4.0,
       "clip_start": 0.1,
-      "clip_end": 500.0
+      "clip_end": 500.0,
+      "dof_focus_distance_m": 4.4
     },
     {
       "id": "Cam_03_CorridorTracking",
@@ -193,9 +195,10 @@
         6.2,
         1.45
       ],
-      "dof_fstop": 5.6,
+      "dof_fstop": 4.0,
       "clip_start": 0.1,
-      "clip_end": 500.0
+      "clip_end": 500.0,
+      "dof_focus_distance_m": 7.5
     },
     {
       "id": "Cam_04_ExteriorFacadeWide",
@@ -215,9 +218,10 @@
         1.2,
         3.8
       ],
-      "dof_fstop": 8.0,
+      "dof_fstop": 6.3,
       "clip_start": 0.1,
-      "clip_end": 500.0
+      "clip_end": 500.0,
+      "dof_focus_distance_m": 19.5
     },
     {
       "id": "Cam_05_CourtyardOrbit",
@@ -229,17 +233,18 @@
       "lens_mm": 32.0,
       "location_m": [
         -18.5,
-        -26.5,
-        7.2
+        -22.2,
+        9.2
       ],
       "target_m": [
-        -7.5,
-        -5.5,
-        2.2
+        -5.8,
+        -4.5,
+        2.5
       ],
-      "dof_fstop": 8.0,
+      "dof_fstop": 6.3,
       "clip_start": 0.1,
-      "clip_end": 500.0
+      "clip_end": 500.0,
+      "dof_focus_distance_m": 22.0
     },
     {
       "id": "Cam_06_NeighborhoodStreet",
@@ -258,7 +263,9 @@
       "resolution": [
         1280,
         854
-      ]
+      ],
+      "dof_fstop": 5.6,
+      "dof_focus_distance_m": 18.0
     }
   ],
   "lighting": {
@@ -6352,6 +6359,305 @@
           1,
           1,
           1
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l1_bay0",
+      "asset_id": "ext_facade_wall_bay_l1",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.72,
+          -3.6,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l1_bay2",
+      "asset_id": "ext_facade_wall_bay_l1",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.72,
+          1.2,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l1_bay3",
+      "asset_id": "ext_facade_wall_bay_l1",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.72,
+          3.6,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_sill_l1_bay0",
+      "asset_id": "ext_window_concrete_sill",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.78,
+          -3.6,
+          0.78
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_sill_l1_bay2",
+      "asset_id": "ext_window_concrete_sill",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.78,
+          1.2,
+          0.78
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_sill_l1_bay3",
+      "asset_id": "ext_window_concrete_sill",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.78,
+          3.6,
+          0.78
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_wing_north_annex",
+      "asset_id": "ext_adjacent_school_wing",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -19.2,
+          20.5,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_perim_wall_north",
+      "asset_id": "site_perimeter_brick_wall",
+      "zone": "zone_04_courtyard",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -8.0,
+          15.2,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_tree_nw_vista_1",
+      "asset_id": "tree_sycamore_hero_a",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -11.8,
+          12.2,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          38.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_tree_nw_vista_2",
+      "asset_id": "tree_sycamore_hero_b",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -13.5,
+          19.5,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          115.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_hedge_nw_vista",
+      "asset_id": "foliage_courtyard_hedge",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -14.5,
+          11.5,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_apt_west_street_end",
+      "asset_id": "env_vintage_apartment_block",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -46.0,
+          -29.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_tree_street_west",
+      "asset_id": "tree_sycamore_hero_b",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -36.0,
+          -25.5,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          42.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
         ]
       }
     }

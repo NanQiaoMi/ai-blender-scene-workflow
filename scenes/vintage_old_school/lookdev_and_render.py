@@ -79,6 +79,7 @@ REBUILD_ASSETS = (
     "site_perimeter_brick_wall",
     "yard_guard_booth_small",
     "yard_notice_kiosk",
+    "context_distant_hills_3d",
     "context_distant_treeline_3d",
     "context_distant_town_roofs_3d",
     "foliage_climbing_wall_ivy",
@@ -510,7 +511,7 @@ def _apply_hero_storytelling_overrides() -> None:
         "Accent_VintageGlobe", (0.28, 0.48, 0.56, 1.0), roughness=0.35, coat=0.35
     )
     flag_red_mat = _build_simple_pbr(
-        "Accent_RedFlagCloth", (0.76, 0.08, 0.07, 1.0), roughness=0.82, translucent=0.38
+        "Accent_RedFlagCloth", (0.62, 0.03, 0.03, 1.0), roughness=0.80, translucent=0.18
     )
     enamel_lamp_mat = _build_simple_pbr(
         "Accent_EnamelGreenLamp", (0.10, 0.24, 0.16, 1.0), roughness=0.22, metallic=0.35, coat=0.55
@@ -519,7 +520,13 @@ def _apply_hero_storytelling_overrides() -> None:
         "Accent_VintageMintFan", (0.48, 0.62, 0.56, 1.0), roughness=0.34, metallic=0.45
     )
     distant_hills_mat = _build_simple_pbr(
-        "Accent_DistantBlueHills", (0.18, 0.29, 0.22, 1.0), roughness=0.92
+        "Accent_DistantBlueHills", (0.24, 0.34, 0.36, 1.0), roughness=0.96
+    )
+    wash_trough_mat = _build_simple_pbr(
+        "Accent_AgedPorcelain", (0.84, 0.82, 0.76, 1.0), roughness=0.22, coat=0.55
+    )
+    fire_box_mat = _build_simple_pbr(
+        "Accent_FireRedEnamel", (0.52, 0.055, 0.045, 1.0), roughness=0.34, metallic=0.40, coat=0.35
     )
 
     for obj in list(bpy.data.objects):
@@ -593,6 +600,16 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[0] = fan_mint_mat
         elif name.startswith("context_distant_hills_3d"):
             obj.data.materials[0] = distant_hills_mat
+        elif name.startswith("prop_ceramic_wash_trough"):
+            obj.data.materials[0] = wash_trough_mat
+        elif name.startswith("prop_fire_extinguisher_box"):
+            obj.data.materials[0] = fire_box_mat
+        elif (
+            name.startswith("yard_notice_kiosk")
+            and chalkboard_mat is not None
+            and len(obj.data.materials) > 1
+        ):
+            obj.data.materials[1] = chalkboard_mat
         elif (
             name.startswith("tree_")
             and len(obj.data.materials) > 0
@@ -736,9 +753,9 @@ def _add_atmosphere_and_scatter() -> None:
         if n != out:
             nt.nodes.remove(n)
     scatter = nt.nodes.new("ShaderNodeVolumeScatter")
-    scatter.inputs["Color"].default_value = (1.0, 0.93, 0.80, 1.0)
-    scatter.inputs["Density"].default_value = 0.0042
-    scatter.inputs["Anisotropy"].default_value = 0.72
+    scatter.inputs["Color"].default_value = (1.0, 0.90, 0.72, 1.0)
+    scatter.inputs["Density"].default_value = 0.011
+    scatter.inputs["Anisotropy"].default_value = 0.80
     nt.links.new(scatter.outputs["Volume"], out.inputs["Volume"])
     vol_obj.data.materials.append(vol_mat)
     atmo_col.objects.link(vol_obj)
@@ -769,7 +786,7 @@ def _add_atmosphere_and_scatter() -> None:
         if em_col is not None:
             em_col.default_value = (1.0, 0.88, 0.58, 1.0)
         if em_str is not None:
-            em_str.default_value = 0.75
+            em_str.default_value = 1.15
     dust_obj.data.materials.append(dust_mat)
     atmo_col.objects.link(dust_obj)
 
@@ -860,58 +877,85 @@ def main() -> None:
 
     scene = bpy.context.scene
 
-    # 5. Physical Nishita Golden Hour Sky + Cycles OPTIX GPU + AgX + Filmic Glare Compositor
-    # Balanced sun_intensity (0.36) and sky strength (1.10) preserve rich golden-hour
-    # brick/concrete highlights without overexposure while keeping shadows open and readable.
+    # 5. Physical Nishita Golden Hour Sky + Cycles OPTIX GPU + AgX Punchy + Film Grade
+    # Dramatic golden-hour low sun angle (16.5 deg) + rich key/fill contrast + azure sky dome
     setup_nishita_sky(
         {
-            "sun_elevation_deg": 20.0,
-            "sun_rotation_deg": 232.0,
-            "sun_intensity": 0.36,
-            "sun_size_deg": 2.0,
-            "air_density": 1.40,
-            "dust_density": 1.65,
-            "ozone_density": 1.35,
-            "strength": 1.10,
+            "sun_elevation_deg": 16.5,
+            "sun_rotation_deg": 228.0,
+            "sun_intensity": 0.92,
+            "sun_size_deg": 1.15,
+            "air_density": 1.45,
+            "dust_density": 2.15,
+            "ozone_density": 1.65,
+            "strength": 1.05,
         },
         scene=scene,
     )
-    # Warm gentle window-bounce fill to preserve rich golden wood tones in classroom shadows
     light_col = ensure_collection("05_Lights_Cam")
-    bounce_d = bpy.data.lights.new("Golden_Classroom_Bounce", type="AREA")
-    bounce_d.energy = 68.0
-    bounce_d.size = 4.6
-    bounce_d.color = (1.0, 0.82, 0.56)
-    bounce_o = bpy.data.objects.new("Golden_Classroom_Bounce", bounce_d)
-    bounce_o.location = (-2.6, 0.2, 1.8)
-    bounce_o.rotation_euler = (0.0, math.radians(-90.0), 0.0)
-    light_col.objects.link(bounce_o)
 
-    # Soft skylight bounce across the east corridor windows so corridor shadows stay luminous
-    corr_d = bpy.data.lights.new("Corridor_Sky_Bounce", type="AREA")
-    corr_d.energy = 35.0
-    corr_d.size = 5.5
-    corr_d.color = (0.94, 0.96, 1.0)
-    corr_o = bpy.data.objects.new("Corridor_Sky_Bounce", corr_d)
-    corr_o.location = (5.45, 0.8, 2.0)
-    corr_o.rotation_euler = (0.0, math.radians(90.0), 0.0)
-    light_col.objects.link(corr_o)
+    # Gentle warm window-bounce & cool corridor-side fill for warm-vs-cool cinema contrast
+    for lname, loc, rot_deg, energy, size, col_rgb in (
+        (
+            "Golden_Classroom_Bounce",
+            (-2.6, 0.2, 1.8),
+            (0.0, -90.0, 0.0),
+            28.0,
+            4.6,
+            (1.0, 0.80, 0.52),
+        ),
+        (
+            "Classroom_Cool_Corridor_Fill",
+            (3.1, 0.2, 2.2),
+            (0.0, 90.0, 0.0),
+            16.0,
+            4.5,
+            (0.72, 0.85, 1.0),
+        ),
+        ("Corridor_Sky_Bounce", (5.45, 0.8, 2.0), (0.0, 90.0, 0.0), 32.0, 5.5, (0.86, 0.93, 1.0)),
+    ):
+        ld = bpy.data.lights.new(lname, type="AREA")
+        ld.energy = energy
+        ld.size = size
+        ld.color = col_rgb
+        lo = bpy.data.objects.new(lname, ld)
+        lo.location = loc
+        lo.rotation_euler = tuple(math.radians(a) for a in rot_deg)
+        light_col.objects.link(lo)
+
+    # Warm 2700K practical story lights (classroom pendants, corridor lamp, L2 windows & tuck shop)
+    for pname, loc, energy, radius in (
+        ("Practical_Classroom_Lamp_L", (-1.65, 2.25, 2.40), 22.0, 0.14),
+        ("Practical_Classroom_Lamp_R", (1.65, 2.25, 2.40), 22.0, 0.14),
+        ("Practical_Corridor_CageLamp", (4.8, 0.0, 3.05), 24.0, 0.16),
+        ("Practical_School_L2_InteriorGlow", (0.0, 1.0, 5.4), 140.0, 0.80),
+        ("Practical_TuckShop_WarmGlow", (-2.5, -34.2, 2.2), 95.0, 0.50),
+    ):
+        pld = bpy.data.lights.new(pname, type="POINT")
+        pld.energy = energy
+        pld.shadow_soft_size = radius
+        pld.color = (1.0, 0.74, 0.42)
+        plo = bpy.data.objects.new(pname, pld)
+        plo.location = loc
+        light_col.objects.link(plo)
 
     gpu_info = configure_cycles_and_compositor(
         scene,
         samples=96,
-        glare_threshold=2.2,
-        glare_strength=0.14,
+        glare_threshold=2.0,
+        glare_strength=0.18,
         enable_gpu=True,
         max_bounces=10,
         transparent_max_bounces=24,
         volume_bounces=1,
         enable_mist_pass=True,
-        mist_start_m=12.0,
-        mist_depth_m=110.0,
+        mist_start_m=14.0,
+        mist_depth_m=120.0,
+        look="AgX - Punchy",
+        color_balance=((0.985, 0.996, 1.018), (1.012, 1.00, 0.985), (1.035, 1.008, 0.955)),
     )
-    scene.cycles.diffuse_bounces = 6
-    scene.view_settings.exposure = -1.85
+    scene.cycles.diffuse_bounces = 8
+    scene.view_settings.exposure = -1.95
     scene.render.image_settings.file_format = "PNG"
 
     # Save final fully-lookdeved & animation-ready master scene (gitignored)
@@ -919,18 +963,18 @@ def main() -> None:
 
     # 6. Render 6 Golden-Hour Film Stills with per-camera physical exposure (interior vs exterior)
     shots: list[tuple[str, str, int, int, int, float]] = [
-        ("Cam_01_ClassroomHero", "05_final_cam01_classroom_golden.png", 1536, 1024, 96, 0.25),
-        ("Cam_02_WindowToCourtyard", "05_final_cam02_window_courtyard.png", 1280, 854, 72, -0.65),
+        ("Cam_01_ClassroomHero", "05_final_cam01_classroom_golden.png", 1536, 1024, 96, 0.15),
+        ("Cam_02_WindowToCourtyard", "05_final_cam02_window_courtyard.png", 1280, 854, 72, -0.95),
         ("Cam_03_CorridorTracking", "05_final_cam03_corridor_golden.png", 1280, 854, 72, 0.10),
-        ("Cam_04_ExteriorFacadeWide", "05_final_cam04_exterior_facade.png", 1280, 854, 72, -1.95),
-        ("Cam_05_CourtyardOrbit", "05_final_cam05_courtyard_orbit.png", 1280, 854, 72, -1.95),
+        ("Cam_04_ExteriorFacadeWide", "05_final_cam04_exterior_facade.png", 1280, 854, 72, -2.15),
+        ("Cam_05_CourtyardOrbit", "05_final_cam05_courtyard_orbit.png", 1280, 854, 72, -2.15),
         (
             "Cam_06_NeighborhoodStreet",
             "05_final_cam06_neighborhood_street.png",
             1280,
             854,
             72,
-            -1.90,
+            -2.05,
         ),
     ]
     only_cams_env = os.environ.get("ONLY_CAMS", "").strip()
@@ -970,7 +1014,9 @@ def main() -> None:
     scene.frame_set(1)
 
     # 8. Render Blue-Hour Dusk Twilight Mood Shot (warm glowing pendant lamps vs deep indigo sky)
-    bounce_d.energy = 0.0
+    bounce_light = bpy.data.lights.get("Golden_Classroom_Bounce")
+    if bounce_light is not None:
+        bounce_light.energy = 0.0
     setup_nishita_sky(
         {
             "sun_elevation_deg": -3.5,

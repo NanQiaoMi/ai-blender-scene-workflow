@@ -8,6 +8,22 @@ from typing import Any
 from blender_lib._compat import ensure_node_tree, find_node_by_type, get_socket, hex_to_rgba
 
 
+def _get_or_reset_material(name: str, *, with_bsdf: bool = True) -> Any:
+    """Reuse an existing material in-place (preserving mesh slot links) and reset its nodes."""
+    import bpy
+
+    mat = bpy.data.materials.get(name)
+    if mat is None:
+        mat = bpy.data.materials.new(name=name)
+    nt = ensure_node_tree(mat)
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    if with_bsdf:
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+
 def _load_image_datablock(path: Path, *, non_color: bool = False) -> Any:
     import bpy
 
@@ -189,16 +205,10 @@ def build_box_projected_handpainted_material(
     roughness_default: float = 0.72,
 ) -> Any:
     """Create a triplanar Box-Projected hand-painted material that avoids UV seams."""
-    import bpy
-
     if tile_size_m <= 0.0:
         raise ValueError("`tile_size_m` must be > 0.0")
 
-    existing = bpy.data.materials.get(name)
-    if existing is not None:
-        bpy.data.materials.remove(existing)
-
-    mat = bpy.data.materials.new(name=name)
+    mat = _get_or_reset_material(name)
     nt = ensure_node_tree(mat)
     bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED") or nt.nodes.new("ShaderNodeBsdfPrincipled")
 
@@ -255,13 +265,7 @@ def build_ortho_projected_material(
     roughness_default: float = 0.68,
 ) -> Any:
     """Create a UV-mapped FLAT orthographic decal/facade hand-painted material."""
-    import bpy
-
-    existing = bpy.data.materials.get(name)
-    if existing is not None:
-        bpy.data.materials.remove(existing)
-
-    mat = bpy.data.materials.new(name=name)
+    mat = _get_or_reset_material(name)
     nt = ensure_node_tree(mat)
     bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED") or nt.nodes.new("ShaderNodeBsdfPrincipled")
 
@@ -399,16 +403,10 @@ def build_uv_handpainted_material(
     metallic: float = 0.0,
 ) -> Any:
     """Create a repeating UV-mapped PBR/hand-painted material with Normal/Bump/Roughness/AO."""
-    import bpy
-
     if uv_scale[0] <= 0.0 or uv_scale[1] <= 0.0:
         raise ValueError("`uv_scale` components must be > 0.0")
 
-    existing = bpy.data.materials.get(name)
-    if existing is not None:
-        bpy.data.materials.remove(existing)
-
-    mat = bpy.data.materials.new(name=name)
+    mat = _get_or_reset_material(name)
     nt = ensure_node_tree(mat)
     bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED") or nt.nodes.new("ShaderNodeBsdfPrincipled")
 
@@ -476,17 +474,8 @@ def build_thin_glass_material(
     reflection_blend: float = 0.14,
 ) -> Any:
     """Create Cycles thin architectural glass with `Is Shadow Ray` sunlight bypass."""
-    import bpy
-
-    existing = bpy.data.materials.get(name)
-    if existing is not None:
-        bpy.data.materials.remove(existing)
-
-    mat = bpy.data.materials.new(name=name)
+    mat = _get_or_reset_material(name, with_bsdf=False)
     nt = ensure_node_tree(mat)
-    for node in list(nt.nodes):
-        if getattr(node, "type", None) != "OUTPUT_MATERIAL":
-            nt.nodes.remove(node)
     out_node = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
 
     transp_glass = nt.nodes.new("ShaderNodeBsdfTransparent")
@@ -568,13 +557,7 @@ def build_alpha_foliage_material(
     ao_samples: int = 4,
 ) -> Any:
     """Create an alpha-cutout 3D foliage leaf material with backlit Translucent BSDF mix."""
-    import bpy
-
-    existing = bpy.data.materials.get(name)
-    if existing is not None:
-        bpy.data.materials.remove(existing)
-
-    mat = bpy.data.materials.new(name=name)
+    mat = _get_or_reset_material(name)
     nt = ensure_node_tree(mat)
     bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED") or nt.nodes.new("ShaderNodeBsdfPrincipled")
     out_node = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
