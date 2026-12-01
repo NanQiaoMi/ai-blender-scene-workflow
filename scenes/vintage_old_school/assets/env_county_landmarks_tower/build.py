@@ -1,12 +1,14 @@
 """Standalone asset builder: env_county_landmarks_tower (48.0 x 26.0 x 34.0 m).
 
 Signature 1980s Chinese mountain-basin county-town skyline landmarks (山区小县城标志地标群):
-1) Elevated octagonal red-brick & concrete county water tower (`县自来水塔`, height 21.5 m)
-   with corbeled gallery walkway, ribbed cylindrical water drum, conical cap & lightning rod;
+1) Elevated octagonal red-brick & concrete county water tower (`县自来水塔`, height 22.8 m)
+   with arched brick entry door, caged steel climbing ladder, cantilever walkway safety
+   guardrails, crimson decorative tank band, vertical supply riser pipes & lightning rod;
 2) Tall tapered red-brick county factory smokestack (`红砖厂房大烟囱`, height 29.0 m) with
-   steel tension rings, red-and-white aviation warning bands & adjoining brick boiler shed;
-3) Steel lattice TV & radio relay mast (`电视转播铁塔`, height 33.5 m) with cross-bracing,
-   microwave relay drums & top red warning beacon.
+   steel climbing rungs, tension rings, red-and-white aviation warning bands, brick flue
+   tunnel & adjoining boiler hall with clerestory monitor roof vent & coal bunker;
+3) Lattice steel TV & radio relay tower (`电视转播铁塔`, height 35.6 m) with continuous tapered
+   corner legs, vertex-to-vertex X-bracing, microwave relay dishes & warning beacon.
 """
 
 from __future__ import annotations
@@ -68,20 +70,22 @@ def _add_strut(
 
 def build() -> bpy.types.Object:
     # Material indices:
-    # 0 = SLOT_BRICK_RED (red-brick water tower shaft, factory smokestack & workshop walls)
+    # 0 = SLOT_BRICK_RED (red-brick water tower shaft, tank stripe, smokestack & boiler hall)
     # 1 = SLOT_CONCRETE_AGED (concrete water tank drum, rings, foundations, cap)
     # 2 = SLOT_WALL_PLASTER (white aviation warning bands & upper relay tower sections)
-    # 3 = SLOT_METAL_IRON (steel tension bands, railings, ladder, lightning rod, tower bracing)
-    # 4 = SLOT_ROOF_TILE (factory workshop pitched clay-tile roof)
-    # 5 = SLOT_CHALKBOARD (dark recessed narrow tower windows & factory glazing)
+    # 3 = SLOT_METAL_IRON (steel tension bands, guardrails, ladders, riser pipes, X-bracing)
+    # 4 = SLOT_ROOF_TILE (factory boiler hall pitched clay-tile roof & monitor vent roof)
+    # 5 = SLOT_CHALKBOARD (dark recessed narrow tower windows, boiler glazing & coal heap)
     bm = bmesh.new()
 
     # --- 1. Elevated County Water Tower (`县自来水塔`, centered at x = -16.0, y = 0.0) ---
     wx, wy = -16.0, 0.0
-    # Concrete base plinth + octagonal brick shaft (z = 0 .. 14.2 m)
     add_cylinder(bm, (wx, wy, 0.45), 3.1, 2.9, 0.90, segments=8, mat_idx=1)
     add_cylinder(bm, (wx, wy, 7.50), 2.55, 2.05, 13.2, segments=8, mat_idx=0)
-    # Concrete stiffening collar bands & vertical slit windows along shaft
+    # Recessed iron access door + concrete lintel at shaft base (+Y face)
+    add_box_bottom(bm, wx, wy + 2.52, 0.90, 0.96, 0.14, 1.98, mat_idx=3)
+    add_box_bottom(bm, wx, wy + 2.58, 2.88, 1.18, 0.20, 0.20, mat_idx=1)
+
     for bz in (4.0, 8.2, 12.4):
         r_band = 2.55 - (bz / 14.0) * 0.45
         add_cylinder(bm, (wx, wy, bz), r_band + 0.14, r_band + 0.14, 0.30, segments=8, mat_idx=1)
@@ -96,7 +100,8 @@ def build() -> bpy.types.Object:
                 rot_deg=(0.0, 0.0, ang_deg),
                 mat_idx=5,
             )
-    # Corbeled concrete cantilever ring + ribbed cylindrical water drum (z = 14.0..19.4 m)
+
+    # Corbeled concrete cantilever ring + ribbed tank drum + crimson architectural accent band
     add_lathe(
         bm,
         [(2.05, 13.8), (3.45, 14.7), (3.55, 15.1), (3.50, 19.2), (3.68, 19.5)],
@@ -105,7 +110,7 @@ def build() -> bpy.types.Object:
         close_top=True,
         mat_idx=1,
     )
-    # Vertical architectural ribs around water tank drum
+    add_cylinder(bm, (wx, wy, 17.2), 3.56, 3.56, 0.56, segments=16, mat_idx=0)
     for ri in range(16):
         ang = (2.0 * math.pi * ri) / 16.0
         add_box(
@@ -115,7 +120,34 @@ def build() -> bpy.types.Object:
             rot_deg=(0.0, 0.0, math.degrees(ang)),
             mat_idx=1,
         )
-    # Conical roof cap + ventilation cupola + lightning rod (up to z = 22.8 m)
+
+    # Cantilever walkway circular steel safety guardrail (`z = 14.9 .. 16.0 m`)
+    guard_r = 3.58
+    for gi in range(16):
+        ang = (2.0 * math.pi * gi) / 16.0
+        gx, gy = wx + guard_r * math.cos(ang), wy + guard_r * math.sin(ang)
+        add_cylinder(bm, (gx, gy, 15.42), 0.035, 0.035, 1.05, segments=6, mat_idx=3)
+    for rail_z in (15.48, 15.94):
+        for gi in range(16):
+            a0 = (2.0 * math.pi * gi) / 16.0
+            a1 = (2.0 * math.pi * ((gi + 1) % 16)) / 16.0
+            _add_strut(
+                bm,
+                (wx + guard_r * math.cos(a0), wy + guard_r * math.sin(a0), rail_z),
+                (wx + guard_r * math.cos(a1), wy + guard_r * math.sin(a1), rail_z),
+                0.045,
+                mat_idx=3,
+            )
+
+    # Exterior steel caged climbing ladder (-X side) + vertical water supply/overflow pipes
+    lx = wx - 2.65
+    for sy_l in (-0.24, 0.24):
+        add_cylinder(bm, (lx, wy + sy_l, 7.6), 0.03, 0.03, 13.4, segments=6, mat_idx=3)
+    for rz_l in range(2, 15):
+        add_box_bottom(bm, lx, wy, float(rz_l), 0.03, 0.48, 0.03, mat_idx=3)
+    for py_off in (-0.52, 0.52):
+        add_cylinder(bm, (wx + 2.15, wy + py_off, 7.4), 0.11, 0.11, 13.8, segments=10, mat_idx=3)
+
     add_lathe(
         bm,
         [(3.72, 19.45), (1.80, 20.65), (0.65, 21.15), (0.65, 21.70), (0.05, 22.15)],
@@ -128,10 +160,11 @@ def build() -> bpy.types.Object:
 
     # --- 2. Red-Brick County Factory Smokestack & Boiler Workshop (x = +4.5, y = +2.5) ---
     cx, cy = 4.5, 2.5
-    # Square brick chimney pedestal (z = 0..4.5 m) + tapered round red-brick stack (z = 4.5..28.5 m)
     add_box_bottom(bm, cx, cy, 0.0, 3.2, 3.2, 4.5, bevel=0.03, mat_idx=0)
     add_box_bottom(bm, cx, cy, 4.4, 3.45, 3.45, 0.30, bevel=0.02, mat_idx=1)
-    # Tapered stack split into brick shaft + red/white top aviation warning stripes
+    # Arched brick flue tunnel connecting boiler hall (x = +6.5) into stack pedestal (x = +4.5)
+    add_box_bottom(bm, cx + 1.85, cy, 0.0, 2.4, 2.1, 2.65, bevel=0.02, mat_idx=0)
+    add_box_bottom(bm, cx + 1.85, cy, 2.65, 2.4, 2.25, 0.22, mat_idx=1)
     stack_segs = (
         (4.5, 18.5, 1.42, 0.96, 0),
         (18.5, 21.0, 0.96, 0.88, 2),
@@ -141,17 +174,16 @@ def build() -> bpy.types.Object:
     )
     for z0, z1, r0, r1, m_idx in stack_segs:
         add_cylinder(bm, (cx, cy, 0.5 * (z0 + z1)), r0, r1, z1 - z0, segments=16, mat_idx=m_idx)
-    # Steel reinforcement hoop bands & corbeled top chimney lip
     for hz in (8.0, 12.0, 16.0, 20.0, 24.0, 28.3):
         frac = (hz - 4.5) / 24.0
         rh = 1.42 * (1.0 - frac) + 0.65 * frac + 0.07
         add_cylinder(bm, (cx, cy, hz), rh, rh, 0.14, segments=16, mat_idx=3)
     add_cylinder(bm, (cx, cy, 28.65), 0.78, 0.82, 0.35, segments=16, mat_idx=1)
 
-    # Adjoining brick factory boiler hall (x = +12.5, y = +2.5, 12 x 8 x 5.6 m + pitched roof)
+    # Adjoining brick factory boiler hall with clerestory monitor vent & side coal bunker
     fx, fy = 12.5, 2.5
     add_box_bottom(bm, fx, fy, 0.0, 12.0, 8.2, 5.4, mat_idx=0)
-    # Seal both triangular brick gable ends under the pitched roof (z = 5.4 .. 7.45)
+    add_box_bottom(bm, fx, fy, 0.0, 12.3, 8.5, 0.45, mat_idx=1)
     for sx_g in (-1.0, 1.0):
         gx = fx + sx_g * 5.86
         for gi in range(5):
@@ -162,6 +194,7 @@ def build() -> bpy.types.Object:
     for fxi in (-4.2, -1.4, 1.4, 4.2):
         for side_y in (-1.0, 1.0):
             add_box_bottom(bm, fx + fxi, fy + side_y * 4.12, 2.4, 1.85, 0.06, 2.1, mat_idx=5)
+            add_box_bottom(bm, fx + fxi, fy + side_y * 4.15, 2.34, 1.98, 0.14, 0.10, mat_idx=1)
     for side in (-1.0, 1.0):
         add_box(
             bm,
@@ -171,13 +204,26 @@ def build() -> bpy.types.Object:
             mat_idx=4,
         )
     add_box_bottom(bm, fx, fy, 7.45, 12.7, 0.32, 0.22, mat_idx=4)
+    # Raised clerestory monitor roof vent along boiler hall ridge (`屋顶气楼天窗`)
+    add_box_bottom(bm, fx, fy, 7.25, 7.6, 2.1, 0.95, mat_idx=0)
+    for side in (-1.0, 1.0):
+        add_box_bottom(bm, fx, fy + side * 1.06, 7.45, 7.2, 0.05, 0.58, mat_idx=5)
+        add_box(
+            bm,
+            (fx, fy + side * 0.65, 8.38),
+            (8.0, 1.45, 0.12),
+            rot_deg=(-side * 20.0, 0.0, 0.0),
+            mat_idx=4,
+        )
+    # Concrete coal bunker with coal pile beside boiler hall (-Y wall)
+    add_box_bottom(bm, fx - 2.4, fy - 5.1, 0.0, 4.2, 2.0, 1.05, mat_idx=1)
+    add_box_bottom(bm, fx - 2.4, fy - 5.1, 0.35, 3.8, 1.6, 0.72, mat_idx=5)
 
     # --- 3. Lattice Steel TV & Radio Relay Tower (`电视转播铁塔`, x = -4.0, y = -8.5) ---
     tx, ty = -4.0, -8.5
     tower_h = 31.0
     levels = 7
     level_h = tower_h / levels
-    # Concrete base plinth pads under all 4 tower legs
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             add_box_bottom(bm, tx + sx * 2.6, ty + sy * 2.6, 0.0, 0.72, 0.72, 0.65, mat_idx=1)
@@ -200,17 +246,14 @@ def build() -> bpy.types.Object:
             (tx + w1, ty + w1, z1),
             (tx - w1, ty + w1, z1),
         ]
-        # 4 continuous inclined steel corner legs connecting c0[k] -> c1[k]
         for k in range(4):
             _add_strut(bm, c0[k], c1[k], 0.16, mat_idx=m_sec)
-        # Horizontal perimeter tie-beams at top of each level + full X-bracing on all 4 faces
         for k in range(4):
             kn = (k + 1) % 4
             _add_strut(bm, c1[k], c1[kn], 0.10, mat_idx=m_sec)
             _add_strut(bm, c0[k], c1[kn], 0.068, mat_idx=3)
             _add_strut(bm, c0[kn], c1[k], 0.068, mat_idx=3)
 
-    # Upper equipment platform, twin microwave relay dishes & broadcast antenna spire
     add_box_bottom(bm, tx, ty, 22.0, 2.4, 2.4, 0.20, mat_idx=3)
     for dy_d, rot_z in ((-1.25, 0.0), (1.25, 180.0)):
         add_cylinder(

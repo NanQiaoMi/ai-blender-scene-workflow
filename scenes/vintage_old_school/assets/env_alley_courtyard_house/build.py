@@ -1,11 +1,11 @@
 """Standalone asset builder: env_alley_courtyard_house (12.00 x 9.40 x 5.65 m).
 
 Richly detailed 1980s Chinese mountain-county single-story red-brick courtyard house
-(老县城瓦房平房院落): sealed brick gable ends, corrugated clay-tile pitched roof with
-front timber porch eaves & rafters, openable wooden window shutters, hanging bamboo laundry
-pole with drying cloth, stone doorstep & potted flowers, side coal-storage lean-to with
-stacked briquettes, brick chimney with concrete cap, galvanized rain downspout, & rooftop
-Yagi TV antenna.
+(老县城瓦房平房院落): sealed brick gable ends, corrugated clay-tile pitched roof,
+timber porch rafters & knee-braces, porch bulkhead lamp, glazed earthenware water/pickle
+vats with wood lids, stacked honeycomb coal briquettes in the side lean-to, wrought-iron
+window bars, bamboo laundry pole with sculpted 3D shirt & draped quilt, hanging dried
+red chili & corn strings, domed bamboo birdcage, & botanical potted geraniums.
 """
 
 from __future__ import annotations
@@ -25,8 +25,20 @@ from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
     add_box,
     add_box_bottom,
     add_cylinder,
+    add_lathe,
+    add_sphere,
     build_mesh_object,
     run_build_and_save,
+)
+from scenes.vintage_old_school.assets._town_detail_utils import (  # noqa: E402
+    add_bamboo_birdcage,
+    add_botanical_flowerpot,
+    add_enamel_washbasin,
+    add_hanging_chili_or_corn_string,
+    add_sculpted_draped_quilt,
+    add_sculpted_shirt,
+    add_sculpted_trousers,
+    add_slatted_wood_crate,
 )
 
 ASSET_ID = "env_alley_courtyard_house"
@@ -35,25 +47,21 @@ OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
 
 def build() -> bpy.types.Object:
     # Keep material slot 4 as SLOT_ROOF_TILE (rebound to HeroMat_ClayRoofTiles in lookdev!)
-    # 0 = SLOT_BRICK_RED
-    # 1 = SLOT_CONCRETE_AGED
-    # 2 = SLOT_DADO_GREEN
-    # 3 = SLOT_CHALKBOARD
-    # 4 = SLOT_ROOF_TILE
-    # 5 = SLOT_WOOD_DESK (timber eaves posts, rafters, shutters, bamboo pole)
-    # 6 = SLOT_WALL_PLASTER (drying laundry cloth, house number plaque)
-    # 7 = SLOT_METAL_IRON (downspout, rooftop TV aerial)
+    # 0 = SLOT_BRICK_RED, 1 = SLOT_CONCRETE_AGED, 2 = SLOT_DADO_GREEN, 3 = SLOT_CHALKBOARD,
+    # 4 = SLOT_ROOF_TILE, 5 = SLOT_WOOD_DESK, 6 = SLOT_WALL_PLASTER, 7 = SLOT_METAL_IRON
+    # Appended living-detail slots 8..13:
+    # 8 = laundry_sky_blue_mat, 9 = laundry_floral_coral_mat, 10 = laundry_cream_linen_mat,
+    # 11 = terracotta_pot_mat, 12 = balcony_foliage_mat, 13 = blossom_gold_red_mat
     bm = bmesh.new()
     wx, dy = 11.50, 8.20
     wall_h = 3.40
     roof_h = 1.85
 
-    # 1. Concrete plinth + red-brick house body + concrete eaves cornice
+    # 1. Concrete plinth + red-brick house body + concrete eaves cornice + sealed gables
     add_box_bottom(bm, 0.0, 0.0, 0.0, wx + 0.18, dy + 0.18, 0.42, bevel=0.008, mat_idx=1)
     add_box_bottom(bm, 0.0, 0.0, 0.42, wx, dy, wall_h - 0.42, mat_idx=0)
     add_box_bottom(bm, 0.0, 0.0, wall_h - 0.18, wx + 0.14, dy + 0.14, 0.18, bevel=0.006, mat_idx=1)
 
-    # Seal BOTH triangular brick gable ends (-X and +X) under the pitched roof
     for sx in (-1.0, 1.0):
         gx = sx * (wx * 0.5 - 0.12)
         for gi in range(6):
@@ -62,7 +70,7 @@ def build() -> bpy.types.Object:
             gz = wall_h + gi * (roof_h / 6.0)
             add_box_bottom(bm, gx, 0.0, gz, 0.24, gw, roof_h / 6.0 + 0.04, mat_idx=0)
 
-    # 2. Recessed front & back residential windows + louvered shutters + wooden door + doorstep
+    # 2. Front & back windows, burglar bars, wooden shutters, entry doors & threshold steps
     for side_y in (-1.0, 1.0):
         fy = side_y * (dy * 0.5)
         for bx in (-3.6, -1.35, 1.65, 3.85):
@@ -73,13 +81,23 @@ def build() -> bpy.types.Object:
                 bm, bx, fy + side_y * 0.04, 2.36, 1.46, 0.08, 0.11, bevel=0.004, mat_idx=1
             )
             add_box_bottom(bm, bx, fy + side_y * 0.02, 1.04, 1.26, 0.03, 1.32, mat_idx=3)
+            # Subtle cream interior curtain edges behind front windows
+            if side_y > 0.0:
+                for c_s in (-0.42, 0.42):
+                    add_box_bottom(
+                        bm, bx + c_s, fy + side_y * 0.026, 1.06, 0.34, 0.014, 1.26, mat_idx=10
+                    )
             for dx_m in (-0.61, 0.0, 0.61):
                 add_box_bottom(
                     bm, bx + dx_m, fy + side_y * 0.035, 1.04, 0.04, 0.04, 1.32, mat_idx=2
                 )
             add_box_bottom(bm, bx, fy + side_y * 0.035, 1.68, 1.26, 0.04, 0.04, mat_idx=2)
-            # Flanked open wooden shutters on front (+Y) windows
+            # Front (+Y) louvered wooden shutters & iron security window bars
             if side_y > 0.0:
+                for bi in (-0.42, -0.14, 0.14, 0.42):
+                    add_cylinder(
+                        bm, (bx + bi, fy + 0.06, 1.70), 0.008, 0.008, 1.28, segments=6, mat_idx=7
+                    )
                 for sh_s in (-1.0, 1.0):
                     add_box_bottom(
                         bm,
@@ -93,28 +111,87 @@ def build() -> bpy.types.Object:
                         bevel=0.003,
                         mat_idx=5,
                     )
-        # Double-leaf wooden house entry door + concrete threshold steps + house number plaque
         add_box_bottom(bm, 0.15, fy + side_y * 0.03, 0.14, 1.12, 0.06, 2.18, bevel=0.004, mat_idx=5)
         add_box_bottom(bm, 0.15, fy + side_y * 0.34, 0.0, 1.42, 0.62, 0.18, bevel=0.006, mat_idx=1)
 
-    # Front (+Y) timber porch awning over entry & living facade, potted plants & laundry pole
+    # Front (+Y) timber porch awning with rafters, knee-braces, porch lamp & living clutter
     fy_pos = dy * 0.5
     add_box(
         bm, (0.15, fy_pos + 0.62, 2.74), (4.60, 1.32, 0.07), rot_deg=(14.0, 0.0, 0.0), mat_idx=4
     )
+    add_box_bottom(bm, 0.15, fy_pos + 1.16, 2.52, 4.46, 0.09, 0.10, mat_idx=5)
+    for raf_x in (-1.95, -1.10, -0.25, 0.60, 1.45, 2.25):
+        add_box(
+            bm,
+            (raf_x, fy_pos + 0.60, 2.68),
+            (0.06, 1.26, 0.07),
+            rot_deg=(14.0, 0.0, 0.0),
+            mat_idx=5,
+        )
     for post_x in (-1.95, 2.25):
         add_cylinder(bm, (post_x, fy_pos + 1.16, 1.32), 0.065, 0.058, 2.52, segments=10, mat_idx=5)
         add_box_bottom(bm, post_x, fy_pos + 1.16, 0.0, 0.24, 0.24, 0.18, bevel=0.005, mat_idx=1)
-    # Potted geraniums beside doorstep & house number plaque
-    for px in (-0.82, 1.12):
-        add_cylinder(bm, (px, fy_pos + 0.36, 0.16), 0.12, 0.16, 0.28, segments=12, mat_idx=0)
-        add_cylinder(bm, (px, fy_pos + 0.36, 0.36), 0.16, 0.09, 0.18, segments=10, mat_idx=2)
+        # Angled timber knee-braces linking porch posts to tie beam
+        add_box(
+            bm,
+            (post_x + (-0.24 if post_x > 0 else 0.24), fy_pos + 1.16, 2.34),
+            (0.56, 0.06, 0.06),
+            rot_deg=(0.0, 42.0 if post_x > 0 else -42.0, 0.0),
+            mat_idx=5,
+        )
+    # Wall-mounted vintage porch bulkhead lamp above entry door + house number plaque
+    add_cylinder(bm, (0.15, fy_pos + 0.06, 2.46), 0.11, 0.04, 0.05, segments=12, mat_idx=7)
+    add_sphere(bm, (0.15, fy_pos + 0.07, 2.41), 0.045, u_segments=8, v_segments=6, mat_idx=10)
     add_box_bottom(bm, -0.58, fy_pos + 0.04, 1.92, 0.26, 0.02, 0.14, mat_idx=6)
 
-    # Protruding bamboo laundry pole with hanging drying towels/shirts on front-west wall
+    # Botanical flowerpots flanking doorstep + glazed earthenware water/pickle vats with lids!
+    for idx_p, px in enumerate((-0.82, 1.05, 1.62)):
+        add_botanical_flowerpot(
+            bm,
+            (px, fy_pos + 0.36, 0.0),
+            0.13 if idx_p != 2 else 0.16,
+            0.24 if idx_p != 2 else 0.28,
+            11,
+            12,
+            mat_flower=13 if idx_p % 2 == 0 else 10,
+            seed=idx_p * 7 + 3,
+        )
+    for vx, vr, vh in ((-1.45, 0.24, 0.56), (-1.92, 0.19, 0.44)):
+        add_lathe(
+            bm,
+            [(vr * 0.78, 0.0), (vr, vh * 0.58), (vr * 0.88, vh), (vr * 0.72, vh)],
+            segments=14,
+            center=(vx, fy_pos + 0.40, 0.0),
+            close_bottom=True,
+            close_top=True,
+            mat_idx=11,
+        )
+        add_cylinder(
+            bm, (vx, fy_pos + 0.40, vh + 0.016), vr * 0.92, vr * 0.92, 0.028, segments=12, mat_idx=5
+        )
+    # Slatted wooden vegetable crate & enamel washbasin beside porch post
+    add_slatted_wood_crate(bm, (1.88, fy_pos + 0.76, 0.0), (0.48, 0.36, 0.28), 5)
+    add_enamel_washbasin(bm, (1.88, fy_pos + 0.76, 0.28), 0.17, 10, 9)
+
+    # Dried red chili strings & domed bamboo birdcage suspended from front porch beam
+    add_hanging_chili_or_corn_string(bm, (-1.65, fy_pos + 1.05, 2.52), 8, 13, 5, is_chili=True)
+    add_hanging_chili_or_corn_string(bm, (-1.45, fy_pos + 1.05, 2.52), 7, 13, 5, is_chili=True)
+    add_bamboo_birdcage(bm, (1.75, fy_pos + 1.08, 2.50), 5, 7)
+
+    # Front-west bamboo laundry pole with sculpted 3D quilt, shirt & trousers
+    pole_y = fy_pos + 0.52
+    pole_z = 2.48
+    for br_x in (-4.45, -2.75):
+        add_box(
+            bm,
+            (br_x, fy_pos + 0.26, 2.42),
+            (0.024, 0.54, 0.024),
+            rot_deg=(12.0, 0.0, 0.0),
+            mat_idx=7,
+        )
     add_cylinder(
         bm,
-        (-3.6, fy_pos + 0.52, 2.48),
+        (-3.6, pole_y, pole_z),
         0.018,
         0.016,
         2.45,
@@ -122,14 +199,29 @@ def build() -> bpy.types.Object:
         rot_deg=(0.0, 90.0, 0.0),
         mat_idx=5,
     )
-    for cx_l, cw, ch, cmat in ((-4.2, 0.44, 0.60, 6), (-3.5, 0.38, 0.52, 2), (-2.9, 0.40, 0.48, 0)):
-        add_box_bottom(bm, cx_l, fy_pos + 0.52, 2.46 - ch, cw, 0.03, ch, bevel=0.006, mat_idx=cmat)
+    add_sculpted_draped_quilt(
+        bm, (-4.12, pole_y, pole_z), 0.86, 0.76, 1.0, 9, mat_trim=10, phase=0.3
+    )
+    add_sculpted_shirt(bm, (-3.40, pole_y, pole_z), 1.0, 8, 5, scale=0.94, phase=1.1)
+    add_sculpted_trousers(bm, (-2.86, pole_y, pole_z), 1.0, 2, 5, scale=0.92, phase=0.7)
 
-    # Small brick & plank coal-storage lean-to against right (+X) gable wall
-    add_box_bottom(bm, wx * 0.5 + 0.42, 1.4, 0.0, 0.85, 2.20, 1.05, bevel=0.006, mat_idx=0)
+    # Small brick & plank coal-storage lean-to against right (+X) gable wall + briquette stack
+    coal_x = wx * 0.5 + 0.42
+    add_box_bottom(bm, coal_x, 1.4, 0.0, 0.85, 2.20, 0.96, bevel=0.006, mat_idx=0)
     add_box(
         bm, (wx * 0.5 + 0.46, 1.4, 1.14), (0.98, 2.30, 0.05), rot_deg=(0.0, 14.0, 0.0), mat_idx=5
     )
+    for row_c in range(3):
+        for ci in range(4):
+            add_cylinder(
+                bm,
+                (coal_x + 0.12, 0.75 + ci * 0.24, 0.10 + row_c * 0.11),
+                0.085,
+                0.085,
+                0.105,
+                segments=10,
+                mat_idx=3,
+            )
 
     # 3. Double-pitched corrugated clay-tile roof + brick chimney + downspout + TV aerial
     roof_wx = wx + 0.85
@@ -158,11 +250,9 @@ def build() -> bpy.types.Object:
     add_box_bottom(
         bm, 0.0, 0.0, wall_h + roof_h - 0.05, roof_wx + 0.06, 0.24, 0.20, bevel=0.02, mat_idx=4
     )
-    # Brick chimney with concrete coping cap
     add_box_bottom(bm, 3.4, -1.2, wall_h + 0.5, 0.55, 0.55, 1.85, mat_idx=0)
     add_box_bottom(bm, 3.4, -1.2, wall_h + 2.35, 0.68, 0.68, 0.10, bevel=0.01, mat_idx=1)
 
-    # Galvanized rainwater downspouts & rooftop Yagi TV antenna
     for sx in (-1.0, 1.0):
         add_cylinder(
             bm,
@@ -200,6 +290,12 @@ def build() -> bpy.types.Object:
             "SLOT_WOOD_DESK",
             "SLOT_WALL_PLASTER",
             "SLOT_METAL_IRON",
+            "SLOT_FABRIC_CURTAIN",
+            "SLOT_BRICK_RED",
+            "SLOT_WALL_PLASTER",
+            "SLOT_BRICK_RED",
+            "SLOT_FOLIAGE_LEAF",
+            "SLOT_BRICK_RED",
         ],
         uv_scale=0.5,
     )
