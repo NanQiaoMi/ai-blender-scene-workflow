@@ -47,6 +47,10 @@ def setup_nishita_sky(sky_cfg: dict[str, Any], scene: Any | None = None) -> Any:
                 continue
     if hasattr(sky_tex, "sun_disc"):
         sky_tex.sun_disc = bool(sky_cfg.get("sun_disc", True))
+    if "sun_intensity" in sky_cfg and hasattr(sky_tex, "sun_intensity"):
+        sky_tex.sun_intensity = float(sky_cfg["sun_intensity"])
+    if "sun_size_deg" in sky_cfg and hasattr(sky_tex, "sun_size"):
+        sky_tex.sun_size = math.radians(float(sky_cfg["sun_size_deg"]))
     if hasattr(sky_tex, "sun_elevation"):
         sky_tex.sun_elevation = math.radians(float(sky_cfg.get("sun_elevation_deg", 22.0)))
     if hasattr(sky_tex, "sun_rotation"):

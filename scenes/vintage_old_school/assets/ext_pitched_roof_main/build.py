@@ -47,7 +47,7 @@ def build() -> bpy.types.Object:
             (v2, v5, v3, v0),
         ):
             f = bm.faces.new(face_verts)
-            f.material_index = 0
+            f.material_index = 1
 
     # Left (-X) & right (+X) pitched roof deck slabs + raised clay-tile corrugation ribs
     for side in (-1.0, 1.0):
@@ -79,9 +79,14 @@ def build() -> bpy.types.Object:
         # Exposed wooden rafter tails along lower overhanging eaves
         for ir in range(22):
             ry = -dy * 0.5 + 0.30 + ir * ((dy - 0.60) / 21.0)
-            add_box_bottom(bm, side * (half_x - 0.25), ry, -0.06, 0.65, 0.07, 0.09, mat_idx=0)
+            add_box_bottom(bm, side * (half_x - 0.25), ry, -0.06, 0.65, 0.07, 0.09, mat_idx=2)
 
-    return build_mesh_object(ASSET_ID, bm, ["SLOT_BRICK_RED"], uv_scale=0.45)
+    return build_mesh_object(
+        ASSET_ID,
+        bm,
+        ["SLOT_ROOF_TILE", "SLOT_BRICK_RED", "SLOT_WOOD_DESK"],
+        uv_scale=0.45,
+    )
 
 
 if __name__ == "__main__":

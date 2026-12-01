@@ -117,15 +117,34 @@ def build() -> bpy.types.Object:
     half_y = (dy + 1.0) * 0.5
     slope_len = math.hypot(half_y, roof_h)
     pitch_deg = math.degrees(math.atan2(roof_h, half_y))
+    # Seal both -X and +X brick triangular gable ends under the pitched roof (zero hollow gap)
+    for sx in (-1.0, 1.0):
+        gx = sx * (wx * 0.5 - 0.14)
+        for gi in range(6):
+            frac = (gi + 0.5) / 6.0
+            gd = dy * (1.0 - frac * 0.94)
+            gz = wall_h + gi * (roof_h / 6.0)
+            add_box_bottom(bm, gx, 0.0, gz, 0.28, gd, roof_h / 6.0 + 0.04, mat_idx=0)
+    roof_wx = wx + 0.90
     for side in (-1.0, 1.0):
         add_box(
             bm,
             (0.0, side * half_y * 0.5, wall_h + roof_h * 0.5),
-            (wx + 0.90, slope_len + 0.15, 0.16),
-            rot_deg=(side * pitch_deg, 0.0, 0.0),
+            (roof_wx, slope_len + 0.15, 0.16),
+            rot_deg=(-side * pitch_deg, 0.0, 0.0),
             bevel=0.01,
             mat_idx=6,
         )
+        num_ribs = int(roof_wx / 0.48)
+        for ri in range(num_ribs + 1):
+            rx = -roof_wx * 0.5 + ri * (roof_wx / num_ribs)
+            add_box(
+                bm,
+                (rx, side * half_y * 0.5, wall_h + roof_h * 0.5 + 0.085),
+                (0.065, slope_len + 0.12, 0.06),
+                rot_deg=(-side * pitch_deg, 0.0, 0.0),
+                mat_idx=6,
+            )
     add_box_bottom(
         bm, 0.0, 0.0, wall_h + roof_h - 0.06, wx + 0.95, 0.30, 0.22, bevel=0.02, mat_idx=6
     )

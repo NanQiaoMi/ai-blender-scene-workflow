@@ -77,7 +77,7 @@ def build() -> bpy.types.Object:
             bm,
             (0.0, side * half_y * 0.5, wall_h + roof_h * 0.5),
             (roof_wx, slope_len + 0.12, 0.14),
-            rot_deg=(side * pitch_deg, 0.0, 0.0),
+            rot_deg=(-side * pitch_deg, 0.0, 0.0),
             bevel=0.01,
             mat_idx=4,
         )
@@ -88,7 +88,7 @@ def build() -> bpy.types.Object:
                 bm,
                 (rx, side * half_y * 0.5, wall_h + roof_h * 0.5 + 0.075),
                 (0.06, slope_len + 0.10, 0.055),
-                rot_deg=(side * pitch_deg, 0.0, 0.0),
+                rot_deg=(-side * pitch_deg, 0.0, 0.0),
                 mat_idx=4,
             )
     add_box_bottom(

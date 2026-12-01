@@ -73,11 +73,14 @@ REBUILD_ASSETS = (
     "ext_facade_wall_bay_l2",
     "ext_facade_east_l2_wall",
     "ext_facade_north_south_ends",
+    "ext_pitched_roof_main",
     "ext_adjacent_school_wing",
     "site_courtyard_terrain",
     "site_perimeter_brick_wall",
     "yard_guard_booth_small",
+    "yard_notice_kiosk",
     "context_distant_treeline_3d",
+    "context_distant_town_roofs_3d",
     "foliage_climbing_wall_ivy",
     "tree_sycamore_hero_a",
     "tree_sycamore_hero_b",
@@ -541,9 +544,15 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[1] = clock_mat
 
         if roof_tile_mat is not None and name.startswith(
-            ("ext_pitched_roof_main", "ext_roof_ridge_and_eaves", "context_distant_town_roofs_3d")
+            ("ext_pitched_roof_main", "ext_roof_ridge_and_eaves")
         ):
             obj.data.materials[0] = roof_tile_mat
+        elif (
+            roof_tile_mat is not None
+            and name.startswith("context_distant_town_roofs_3d")
+            and len(obj.data.materials) > 1
+        ):
+            obj.data.materials[1] = roof_tile_mat
         elif (
             roof_tile_mat is not None
             and name.startswith("env_vintage_apartment_block")
@@ -852,14 +861,18 @@ def main() -> None:
     scene = bpy.context.scene
 
     # 5. Physical Nishita Golden Hour Sky + Cycles OPTIX GPU + AgX + Filmic Glare Compositor
+    # Lower sun_intensity (0.42) vs bright sky dome (strength=1.55) prevents harsh crushed black
+    # exterior shadows while keeping crisp golden-hour sunlight and luminous azure sky fill.
     setup_nishita_sky(
         {
-            "sun_elevation_deg": 18.0,
+            "sun_elevation_deg": 25.0,
             "sun_rotation_deg": 232.0,
-            "air_density": 1.45,
-            "dust_density": 2.4,
-            "ozone_density": 1.15,
-            "strength": 1.20,
+            "sun_intensity": 0.42,
+            "sun_size_deg": 1.8,
+            "air_density": 1.25,
+            "dust_density": 1.30,
+            "ozone_density": 1.25,
+            "strength": 1.55,
         },
         scene=scene,
     )
@@ -868,25 +881,37 @@ def main() -> None:
     bounce_d = bpy.data.lights.new("Golden_Classroom_Bounce", type="AREA")
     bounce_d.energy = 68.0
     bounce_d.size = 4.6
-    bounce_d.color = (1.0, 0.80, 0.52)
+    bounce_d.color = (1.0, 0.82, 0.56)
     bounce_o = bpy.data.objects.new("Golden_Classroom_Bounce", bounce_d)
     bounce_o.location = (-2.6, 0.2, 1.8)
     bounce_o.rotation_euler = (0.0, math.radians(-90.0), 0.0)
     light_col.objects.link(bounce_o)
 
+    # Soft skylight bounce across the east corridor windows so corridor shadows stay luminous
+    corr_d = bpy.data.lights.new("Corridor_Sky_Bounce", type="AREA")
+    corr_d.energy = 55.0
+    corr_d.size = 5.5
+    corr_d.color = (0.94, 0.96, 1.0)
+    corr_o = bpy.data.objects.new("Corridor_Sky_Bounce", corr_d)
+    corr_o.location = (5.45, 0.8, 2.0)
+    corr_o.rotation_euler = (0.0, math.radians(90.0), 0.0)
+    light_col.objects.link(corr_o)
+
     gpu_info = configure_cycles_and_compositor(
         scene,
         samples=96,
         glare_threshold=1.35,
-        glare_strength=0.28,
+        glare_strength=0.25,
         enable_gpu=True,
-        max_bounces=8,
+        max_bounces=10,
         transparent_max_bounces=24,
         volume_bounces=1,
         enable_mist_pass=True,
-        mist_start_m=8.0,
-        mist_depth_m=95.0,
+        mist_start_m=12.0,
+        mist_depth_m=110.0,
     )
+    scene.cycles.diffuse_bounces = 6
+    scene.view_settings.exposure = -1.45
     scene.render.image_settings.file_format = "PNG"
 
     # Save final fully-lookdeved & animation-ready master scene (gitignored)
@@ -894,18 +919,18 @@ def main() -> None:
 
     # 6. Render 6 Golden-Hour Film Stills with per-camera physical exposure (interior vs exterior)
     shots: list[tuple[str, str, int, int, int, float]] = [
-        ("Cam_01_ClassroomHero", "05_final_cam01_classroom_golden.png", 1536, 1024, 96, 0.25),
-        ("Cam_02_WindowToCourtyard", "05_final_cam02_window_courtyard.png", 1280, 854, 72, -0.55),
-        ("Cam_03_CorridorTracking", "05_final_cam03_corridor_golden.png", 1280, 854, 72, -0.15),
-        ("Cam_04_ExteriorFacadeWide", "05_final_cam04_exterior_facade.png", 1280, 854, 72, -2.35),
-        ("Cam_05_CourtyardOrbit", "05_final_cam05_courtyard_orbit.png", 1280, 854, 72, -2.35),
+        ("Cam_01_ClassroomHero", "05_final_cam01_classroom_golden.png", 1536, 1024, 96, 0.15),
+        ("Cam_02_WindowToCourtyard", "05_final_cam02_window_courtyard.png", 1280, 854, 72, -0.65),
+        ("Cam_03_CorridorTracking", "05_final_cam03_corridor_golden.png", 1280, 854, 72, 0.25),
+        ("Cam_04_ExteriorFacadeWide", "05_final_cam04_exterior_facade.png", 1280, 854, 72, -1.75),
+        ("Cam_05_CourtyardOrbit", "05_final_cam05_courtyard_orbit.png", 1280, 854, 72, -1.75),
         (
             "Cam_06_NeighborhoodStreet",
             "05_final_cam06_neighborhood_street.png",
             1280,
             854,
             72,
-            -2.35,
+            -1.75,
         ),
     ]
     only_cams_env = os.environ.get("ONLY_CAMS", "").strip()

@@ -73,7 +73,7 @@ def build() -> bpy.types.Object:
             bm,
             (0.0, side * 1.15, 3.36),
             (wx + 0.55, 2.45, 0.12),
-            rot_deg=(side * 16.0, 0.0, 0.0),
+            rot_deg=(-side * 16.0, 0.0, 0.0),
             bevel=0.01,
             mat_idx=0,
         )
