@@ -1,0 +1,75 @@
+"""Standalone asset builder: tree_sycamore_hero_b (7.20 x 7.00 x 9.20 m)."""
+
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[4]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import bmesh  # noqa: E402
+import bpy  # noqa: E402
+from mathutils import Vector  # noqa: E402
+
+from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
+    build_mesh_object,
+    run_build_and_save,
+)
+from scenes.vintage_old_school.assets.tree_sycamore_hero_a.build import (  # noqa: E402
+    _add_branch,
+    _add_leaf_cluster,
+)
+
+ASSET_ID = "tree_sycamore_hero_b"
+OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
+
+
+def build() -> bpy.types.Object:
+    bm = bmesh.new()
+
+    p0 = Vector((0.0, 0.0, 0.0))
+    p1 = Vector((-0.09, 0.05, 1.35))
+    p2 = Vector((0.06, -0.04, 2.75))
+    p3 = Vector((-0.03, 0.02, 3.85))
+    _add_branch(bm, p0, p1, 0.40, 0.29, segs=12, mat_idx=0)
+    _add_branch(bm, p1, p2, 0.29, 0.24, segs=10, mat_idx=0)
+    _add_branch(bm, p2, p3, 0.24, 0.19, segs=10, mat_idx=0)
+
+    seed = 41
+    for i in range(5):
+        ang = math.radians(24.0 + i * 72.0)
+        ca, sa = math.cos(ang), math.sin(ang)
+        reach = 2.45 + 0.35 * (i % 2)
+        top_z = 6.10 + 0.45 * (i % 3)
+        mid = p3 + Vector((ca * reach * 0.55, sa * reach * 0.55, (top_z - p3.z) * 0.56))
+        tip = Vector((ca * reach, sa * reach, top_z))
+        _add_branch(bm, p3, mid, 0.15, 0.10, segs=8, mat_idx=0)
+        _add_branch(bm, mid, tip, 0.10, 0.045, segs=7, mat_idx=0)
+        for sub_ang in (-0.42, 0.42):
+            sub_tip = tip + Vector(
+                (math.cos(ang + sub_ang) * 1.05, math.sin(ang + sub_ang) * 1.05, 0.85)
+            )
+            _add_branch(bm, mid, sub_tip, 0.065, 0.03, segs=6, mat_idx=0)
+            _add_leaf_cluster(bm, sub_tip, 1.18, 1.12, 0.88, seed, mat_idx=1)
+            seed += 1
+        _add_leaf_cluster(bm, tip + Vector((0.0, 0.0, 0.5)), 1.35, 1.30, 0.98, seed, mat_idx=1)
+        seed += 1
+
+    for cx, cy, cz, cr in (
+        (0.0, 0.0, 8.15, 1.55),
+        (0.85, -0.70, 7.65, 1.32),
+        (-0.85, 0.75, 7.75, 1.34),
+    ):
+        _add_leaf_cluster(bm, Vector((cx, cy, cz)), cr, cr * 0.95, cr * 0.72, seed, mat_idx=1)
+        seed += 1
+
+    return build_mesh_object(
+        ASSET_ID, bm, ["SLOT_BARK_TREE", "SLOT_FOLIAGE_LEAF"], uv_scale=0.5, smooth_angle_deg=45.0
+    )
+
+
+if __name__ == "__main__":
+    run_build_and_save(ASSET_ID, build, OUT_BLEND)

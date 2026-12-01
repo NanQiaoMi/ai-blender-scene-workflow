@@ -1,0 +1,64 @@
+{
+  "defaults": {
+    "size": "1536x1024",
+    "quality": "high"
+  },
+  "jobs": [
+    {
+      "id": "site_main_iron_gate_clay",
+      "mode": "edit",
+      "refs": ["05_courtyard_main_gate.png"],
+      "out": "zone45_clay/site_main_iron_gate_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese school main entrance gate from the reference: two tall square red-brick masonry gate piers with stepped concrete caps and finial orbs, flanking twin hinged wrought-iron gate leaves with vertical spear-tip pickets, scrolled iron top crest, and center latch. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "yard_flagpole_and_flag_clay",
+      "mode": "edit",
+      "refs": ["05_courtyard_main_gate.png"],
+      "out": "zone45_clay/yard_flagpole_and_flag_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese school courtyard flagpole plinth from the reference: three-tier stepped square concrete pedestal platform, central cylindrical stone collar, tall tapered tubular metal mast with finial orb, and gently rippling cloth flag hoisted near the top. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "yard_vintage_bicycle_clay",
+      "mode": "edit",
+      "refs": ["05_courtyard_main_gate.png"],
+      "out": "zone45_clay/yard_vintage_bicycle_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of a classic 1980s Chinese 28-inch utility bicycle (Flying Pigeon / Forever style): double-bar steel diamond frame, swept upright handlebars, sprung leather saddle, rear steel cargo rack, chain guard, spoked wheels with mudguards, and kickstand. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "yard_basketball_hoop_clay",
+      "mode": "edit",
+      "refs": ["05_courtyard_main_gate.png"],
+      "out": "zone45_clay/yard_basketball_hoop_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of a 1980s Chinese schoolyard outdoor basketball hoop from the reference: sturdy square/tubular steel gooseneck support pole with diagonal bracing strut, framed wooden plank backboard, iron rim hoop, and chain/cord net. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "yard_notice_kiosk_clay",
+      "mode": "edit",
+      "refs": ["05_courtyard_main_gate.png"],
+      "out": "zone45_clay/yard_notice_kiosk_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese schoolyard outdoor covered wooden notice bulletin pavilion from the reference: two square wooden/brick legs, glazed display board case, and overhanging double-pitched clay-tile mini roof with exposed rafters. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "yard_wooden_bench_clay",
+      "mode": "edit",
+      "refs": ["05_courtyard_main_gate.png"],
+      "out": "zone45_clay/yard_wooden_bench_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of the 1980s Chinese schoolyard courtyard park bench from the reference: cast-iron scrolled end frames with armrests, wooden plank seat slats, and angled twin wooden backrest slats. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "yard_pingpong_table_concrete_clay",
+      "mode": "edit",
+      "refs": ["06_campus_aerial_siteplan.png"],
+      "out": "zone45_clay/yard_pingpong_table_concrete_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of a classic 1980s Chinese schoolyard outdoor concrete ping-pong table: thick smooth precast concrete tabletop slab with beveled edges, two sturdy red-brick masonry pedestal support walls, and low central concrete/iron mesh divider net. Pure matte clay material, no textures, no color."
+    },
+    {
+      "id": "tree_sycamore_hero_a_clay",
+      "mode": "edit",
+      "refs": ["05_courtyard_main_gate.png"],
+      "out": "zone45_clay/tree_sycamore_hero_a_clay.png",
+      "prompt": "Orthographic 3-view matte neutral gray clay white-model turnaround sheet (Front, Side, Top + small 3/4 view) on a pure solid mid-gray background, of a mature 1980s Chinese campus plane/sycamore tree (Platanus): flared root buttress, slightly curving gnarled main trunk, 4-5 spreading primary limbs forking into secondary branches, and layered full-3D stylized Ghibli-style volumetric foliage cluster crown. Pure matte clay material, no textures, no color."
+    }
+  ]
+}
