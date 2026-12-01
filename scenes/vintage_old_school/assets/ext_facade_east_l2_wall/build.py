@@ -111,11 +111,12 @@ def build() -> bpy.types.Object:
             add_box_bottom(
                 bm, wx_c, ny + 0.15, floor_z + oh, ow + 0.20, 0.07, 0.14, bevel=0.005, mat_idx=1
             )
-            add_box_bottom(bm, wx_c, ny + 0.128, floor_z, ow, 0.015, oh, mat_idx=5)
+            add_box_bottom(bm, wx_c, ny + 0.122, floor_z, ow, 0.012, oh, mat_idx=5)
+            add_box_bottom(bm, wx_c, ny + 0.140, floor_z, ow, 0.012, oh, mat_idx=3)
             for dx_m in (-0.82, -0.41, 0.0, 0.41, 0.82):
-                add_box_bottom(bm, wx_c + dx_m, ny + 0.145, floor_z, 0.042, 0.045, oh, mat_idx=2)
+                add_box_bottom(bm, wx_c + dx_m, ny + 0.155, floor_z, 0.042, 0.045, oh, mat_idx=2)
             for dz_m in (0.02, 0.45, 0.90, 1.32, oh - 0.04):
-                add_box_bottom(bm, wx_c, ny + 0.145, floor_z + dz_m, ow, 0.045, 0.042, mat_idx=2)
+                add_box_bottom(bm, wx_c, ny + 0.155, floor_z + dz_m, ow, 0.045, 0.042, mat_idx=2)
 
     # Seal L1 north-west utility bay gap (world X=-3.72 -> local x=-9.84,
     # world Y=4.80..7.32 -> local y=3.60..6.12, L1 z=-3.60..0.0)

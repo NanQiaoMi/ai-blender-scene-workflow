@@ -12,6 +12,7 @@ Upgraded for the mountainous-basin small county town (`山区洼地中的小县�
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -61,6 +62,45 @@ def build() -> bpy.types.Object:
         zy = -28.0 + zi * 1.04
         add_box_bottom(bm, -1.2, zy, 0.371, 2.8, 0.44, 0.004, mat_idx=2)
 
+    # Segmented beveled concrete curbstones & cast-iron storm-drain grates along county street
+    for gx in range(-96, 97, 3):
+        if -3.0 <= gx <= 0.6:
+            continue
+        for cy_curb, cy_grate in ((-21.74, -22.02), (-29.06, -28.78)):
+            add_box_bottom(bm, float(gx), cy_curb, 0.365, 2.94, 0.16, 0.095, bevel=0.010, mat_idx=0)
+            if gx % 12 == 0:
+                # Recessed cast-iron roadside storm drain grate frame + 5 slatted bars (mat_idx=4)
+                add_box_bottom(bm, float(gx), cy_grate, 0.366, 0.64, 0.34, 0.012, mat_idx=4)
+                for b_i in range(-2, 3):
+                    add_box_bottom(
+                        bm, float(gx) + b_i * 0.11, cy_grate, 0.374, 0.035, 0.30, 0.010, mat_idx=4
+                    )
+
+    # Red-brick square tree-pit curbs (`树池`, mat_idx=3) around street sidewalk trees
+    for tx_w, ty_w in (
+        (-24.0, -22.2),
+        (-34.8, -22.2),
+        (4.5, -24.2),
+        (15.5, -24.2),
+        (-14.6, -32.15),
+        (15.6, -33.0),
+    ):
+        px, py = tx_w + 8.0, ty_w + 3.0
+        pit_s = 1.24 if ty_w > -28.0 else 1.32
+        curb_w = 0.16
+        half_p = pit_s * 0.5 - curb_w * 0.5
+        add_box_bottom(bm, px, py - half_p, 0.37, pit_s, curb_w, 0.17, bevel=0.008, mat_idx=3)
+        add_box_bottom(bm, px, py + half_p, 0.37, pit_s, curb_w, 0.17, bevel=0.008, mat_idx=3)
+        add_box_bottom(
+            bm, px - half_p, py, 0.37, curb_w, pit_s - curb_w * 1.9, 0.17, bevel=0.008, mat_idx=3
+        )
+        add_box_bottom(
+            bm, px + half_p, py, 0.37, curb_w, pit_s - curb_w * 1.9, 0.17, bevel=0.008, mat_idx=3
+        )
+        add_box_bottom(
+            bm, px, py, 0.37, pit_s - curb_w * 1.9, pit_s - curb_w * 1.9, 0.06, mat_idx=1
+        )
+
     # 3. Connecting county town cross-streets & southern back-avenue (clear of all buildings)
     # West cross-avenue (world x in [-41.2, -36.0] -> local x = -30.6, along T-junction)
     add_box_bottom(bm, -30.6, -24.0, 0.315, 5.2, 160.0, 0.052, mat_idx=0)
@@ -86,17 +126,83 @@ def build() -> bpy.types.Object:
                 mat_idx=0,
             )
 
-    # 5. Crisp painted white basketball half-court boundary lines (SLOT_WALL_PLASTER = 2)
+    # 5. Crisp painted white basketball half-court, free-throw key & chalk hopscotch grid
     cx, cy = -10.5, -10.0
     add_box_bottom(bm, cx, cy - 5.5, 0.401, 11.0, 0.09, 0.004, mat_idx=2)
     add_box_bottom(bm, cx, cy + 5.5, 0.401, 11.0, 0.09, 0.004, mat_idx=2)
     add_box_bottom(bm, cx - 5.5, cy, 0.401, 0.09, 11.0, 0.004, mat_idx=2)
     add_box_bottom(bm, cx + 5.5, cy, 0.401, 0.09, 11.0, 0.004, mat_idx=2)
+    # Free-throw key rectangle (width 3.6 m, depth 4.2 m) + segmented free-throw circle arc
+    key_y0 = cy - 5.5
+    key_y1 = key_y0 + 4.2
+    add_box_bottom(bm, cx - 1.8, 0.5 * (key_y0 + key_y1), 0.401, 0.08, 4.2, 0.004, mat_idx=2)
+    add_box_bottom(bm, cx + 1.8, 0.5 * (key_y0 + key_y1), 0.401, 0.08, 4.2, 0.004, mat_idx=2)
+    add_box_bottom(bm, cx, key_y1, 0.401, 3.68, 0.08, 0.004, mat_idx=2)
+    for si in range(14):
+        a0 = (si / 14.0) * math.pi
+        a1 = ((si + 1) / 14.0) * math.pi
+        am = 0.5 * (a0 + a1)
+        seg_len = 1.8 * (a1 - a0) * 1.05
+        add_box_bottom(
+            bm,
+            cx + 1.8 * math.cos(am),
+            key_y1 + 1.8 * math.sin(am),
+            0.401,
+            seg_len,
+            0.075,
+            0.004,
+            rot_deg=(0.0, 0.0, math.degrees(am) + 90.0),
+            mat_idx=2,
+        )
+
+    # Classic 1980s Chinese schoolyard chalk hopscotch grid (`跳房子`) in sunlit courtyard
+    hx, hy = -3.8, -6.2
+    bs = 0.55
+    lw = 0.035
+
+    def _chalk_box(bx: float, by: float) -> None:
+        add_box_bottom(bm, bx, by - bs * 0.5, 0.402, bs + lw, lw, 0.003, mat_idx=2)
+        add_box_bottom(bm, bx, by + bs * 0.5, 0.402, bs + lw, lw, 0.003, mat_idx=2)
+        add_box_bottom(bm, bx - bs * 0.5, by, 0.402, lw, bs, 0.003, mat_idx=2)
+        add_box_bottom(bm, bx + bs * 0.5, by, 0.402, lw, bs, 0.003, mat_idx=2)
+
+    # 1-2-1-2-1 layout running +Y toward classroom steps
+    _chalk_box(hx, hy)
+    _chalk_box(hx - bs * 0.5, hy + bs)
+    _chalk_box(hx + bs * 0.5, hy + bs)
+    _chalk_box(hx, hy + bs * 2.0)
+    _chalk_box(hx - bs * 0.5, hy + bs * 3.0)
+    _chalk_box(hx + bs * 0.5, hy + bs * 3.0)
+    _chalk_box(hx, hy + bs * 4.0)
+    # Semicircle "天" landing arc at far end
+    arc_y0 = hy + bs * 4.5
+    for si in range(8):
+        a0 = (si / 8.0) * math.pi
+        a1 = ((si + 1) / 8.0) * math.pi
+        am = 0.5 * (a0 + a1)
+        seg_l = bs * (a1 - a0) * 1.08
+        add_box_bottom(
+            bm,
+            hx + bs * math.cos(am),
+            arc_y0 + bs * math.sin(am),
+            0.402,
+            seg_l,
+            lw,
+            0.003,
+            rot_deg=(0.0, 0.0, math.degrees(am) + 90.0),
+            mat_idx=2,
+        )
 
     return build_mesh_object(
         ASSET_ID,
         bm,
-        ["SLOT_CONCRETE_AGED", "SLOT_FOLIAGE_LEAF", "SLOT_WALL_PLASTER"],
+        [
+            "SLOT_CONCRETE_AGED",
+            "SLOT_FOLIAGE_LEAF",
+            "SLOT_WALL_PLASTER",
+            "SLOT_BRICK_RED",
+            "SLOT_METAL_IRON",
+        ],
         uv_scale=0.18,
     )
 

@@ -60,17 +60,66 @@ def build() -> bpy.types.Object:
                 (math.cos(ang + sub_ang) * 1.05, math.sin(ang + sub_ang) * 1.05, 0.85)
             )
             _add_branch(bm, mid, sub_tip, 0.065, 0.03, segs=6, mat_idx=0)
-            _add_leaf_cluster(bm, sub_tip, 1.18, 1.12, 0.88, seed, mat_idx=1)
+            _add_leaf_cluster(
+                bm,
+                sub_tip,
+                1.18,
+                1.12,
+                0.88,
+                seed,
+                mat_idx=1,
+                num_cards=36,
+                card_scale=0.68,
+                max_card_size=0.84,
+            )
             seed += 1
-        _add_leaf_cluster(bm, tip + Vector((0.0, 0.0, 0.5)), 1.35, 1.30, 0.98, seed, mat_idx=1)
+        _add_leaf_cluster(
+            bm,
+            tip + Vector((0.0, 0.0, 0.5)),
+            1.35,
+            1.30,
+            0.98,
+            seed,
+            mat_idx=1,
+            num_cards=36,
+            card_scale=0.68,
+            max_card_size=0.84,
+        )
         seed += 1
+        if i in (0, 2, 4):
+            spray_tip = tip + Vector((ca * 1.12, sa * 1.12, 1.08))
+            _add_branch(bm, tip, spray_tip, 0.042, 0.020, segs=5, mat_idx=0)
+            _add_leaf_cluster(
+                bm,
+                spray_tip,
+                0.82,
+                0.78,
+                0.64,
+                seed,
+                mat_idx=1,
+                num_cards=22,
+                card_scale=0.68,
+                max_card_size=0.74,
+            )
+            seed += 1
 
     for cx, cy, cz, cr in (
         (0.0, 0.0, 8.15, 1.55),
         (0.85, -0.70, 7.65, 1.32),
         (-0.85, 0.75, 7.75, 1.34),
     ):
-        _add_leaf_cluster(bm, Vector((cx, cy, cz)), cr, cr * 0.95, cr * 0.72, seed, mat_idx=1)
+        _add_leaf_cluster(
+            bm,
+            Vector((cx, cy, cz)),
+            cr,
+            cr * 0.95,
+            cr * 0.72,
+            seed,
+            mat_idx=1,
+            num_cards=36,
+            card_scale=0.68,
+            max_card_size=0.84,
+        )
         seed += 1
 
     return _finalize_tree_mesh(ASSET_ID, bm, ["SLOT_BARK_TREE", "SLOT_FOLIAGE_LEAF"])

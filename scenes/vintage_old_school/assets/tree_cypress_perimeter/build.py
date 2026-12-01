@@ -42,7 +42,18 @@ def build() -> bpy.types.Object:
         (4.85, 0.30, 0.56),
     ]
     for idx, (tz, r_xy, r_z) in enumerate(tiers):
-        _add_leaf_cluster(bm, Vector((0.0, 0.0, tz)), r_xy, r_xy, r_z, 130 + idx, mat_idx=1)
+        _add_leaf_cluster(
+            bm,
+            Vector((0.0, 0.0, tz)),
+            r_xy,
+            r_xy,
+            r_z,
+            130 + idx,
+            mat_idx=1,
+            num_cards=32,
+            card_scale=0.72,
+            max_card_size=0.62,
+        )
         for sub in range(3):
             ang = math.radians(sub * 120.0 + idx * 45.0)
             _add_leaf_cluster(
@@ -53,6 +64,9 @@ def build() -> bpy.types.Object:
                 r_z * 0.65,
                 160 + idx * 5 + sub,
                 mat_idx=1,
+                num_cards=32,
+                card_scale=0.72,
+                max_card_size=0.62,
             )
 
     return _finalize_tree_mesh(ASSET_ID, bm, ["SLOT_BARK_TREE", "SLOT_FOLIAGE_LEAF"])

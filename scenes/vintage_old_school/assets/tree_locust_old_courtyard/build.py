@@ -56,14 +56,62 @@ def build() -> bpy.types.Object:
         tip = Vector((ca * reach, sa * reach, top_z))
         _add_branch(bm, p3, mid, 0.14, 0.09, segs=8, mat_idx=0)
         _add_branch(bm, mid, tip, 0.09, 0.04, segs=7, mat_idx=0)
-        _add_leaf_cluster(bm, tip + Vector((0.0, 0.0, 0.45)), 1.32, 1.24, 0.86, seed, mat_idx=1)
+        _add_leaf_cluster(
+            bm,
+            tip + Vector((0.0, 0.0, 0.45)),
+            1.32,
+            1.24,
+            0.86,
+            seed,
+            mat_idx=1,
+            num_cards=38,
+            card_scale=0.65,
+            max_card_size=0.78,
+        )
         seed += 1
         _add_leaf_cluster(
-            bm, mid + Vector((ca * 0.5, sa * 0.5, 1.1)), 1.15, 1.10, 0.80, seed, mat_idx=1
+            bm,
+            mid + Vector((ca * 0.5, sa * 0.5, 1.1)),
+            1.15,
+            1.10,
+            0.80,
+            seed,
+            mat_idx=1,
+            num_cards=38,
+            card_scale=0.65,
+            max_card_size=0.78,
+        )
+        seed += 1
+        # Delicate reaching umbrella bough & airy terminal foliage spray
+        reach_ang = ang + (0.28 if i % 2 == 0 else -0.25)
+        outer_tip = tip + Vector((math.cos(reach_ang) * 1.15, math.sin(reach_ang) * 1.15, 0.92))
+        _add_branch(bm, tip, outer_tip, 0.042, 0.020, segs=5, mat_idx=0)
+        _add_leaf_cluster(
+            bm,
+            outer_tip,
+            0.90,
+            0.86,
+            0.66,
+            seed,
+            mat_idx=1,
+            num_cards=24,
+            card_scale=0.65,
+            max_card_size=0.72,
         )
         seed += 1
 
-    _add_leaf_cluster(bm, Vector((0.1, 0.0, 7.65)), 1.55, 1.48, 0.95, seed, mat_idx=1)
+    _add_leaf_cluster(
+        bm,
+        Vector((0.1, 0.0, 7.65)),
+        1.55,
+        1.48,
+        0.95,
+        seed,
+        mat_idx=1,
+        num_cards=38,
+        card_scale=0.65,
+        max_card_size=0.78,
+    )
 
     return _finalize_tree_mesh(ASSET_ID, bm, ["SLOT_BARK_TREE", "SLOT_FOLIAGE_LEAF"])
 

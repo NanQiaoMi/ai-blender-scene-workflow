@@ -1000,15 +1000,20 @@ def _apply_hero_storytelling_overrides() -> None:
             roof_tile_mat is not None
             and len(obj.data.materials) > 6
             and name.startswith("env_corner_tuck_shop")
-            and not name.startswith("env_corner_tuck_shop_Sign")
+            and not name.startswith(("env_corner_tuck_shop_Sign", "env_corner_tuck_shop_Menu"))
         ):
             obj.data.materials[6] = roof_tile_mat
+            if len(obj.data.materials) > 9:
+                obj.data.materials[7] = arch_glass_mat
+                obj.data.materials[8] = dark_room_mat
+                obj.data.materials[9] = warm_room_mat
         elif (
             roof_tile_mat is not None
             and name.startswith("yard_notice_kiosk")
             and not name.startswith("yard_notice_kiosk_Board")
             and len(obj.data.materials) > 4
         ):
+            obj.data.materials[1] = arch_glass_mat
             obj.data.materials[3] = roof_tile_mat
             obj.data.materials[4] = brass_gold_mat
         elif (
@@ -1036,6 +1041,14 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[4] = dark_room_mat
             obj.data.materials[5] = warm_room_mat
             obj.data.materials[6] = laundry_cream_linen_mat
+        elif name.startswith("ext_facade_wall_bay_l2") and len(obj.data.materials) > 6:
+            obj.data.materials[2] = arch_glass_mat
+            obj.data.materials[4] = dark_room_mat
+            obj.data.materials[5] = warm_room_mat
+            obj.data.materials[6] = laundry_cream_linen_mat
+        elif name.startswith("ext_facade_east_l2_wall") and len(obj.data.materials) > 5:
+            obj.data.materials[3] = arch_glass_mat
+            obj.data.materials[5] = dark_room_mat
         elif (
             roof_tile_mat is not None
             and name.startswith("yard_guard_booth_small")
@@ -1127,6 +1140,7 @@ def _apply_hero_storytelling_overrides() -> None:
             and not name.startswith("env_street_newspaper_kiosk_Sign")
             and len(obj.data.materials) > 4
         ):
+            obj.data.materials[2] = arch_glass_mat
             obj.data.materials[4] = flag_red_mat
         elif (
             name.startswith("env_vintage_payphone_booth")
@@ -1134,6 +1148,7 @@ def _apply_hero_storytelling_overrides() -> None:
             and len(obj.data.materials) > 4
         ):
             obj.data.materials[0] = enamel_lamp_mat
+            obj.data.materials[1] = arch_glass_mat
             obj.data.materials[3] = fire_box_mat
             obj.data.materials[4] = porch_bulb_glow_mat
         elif (

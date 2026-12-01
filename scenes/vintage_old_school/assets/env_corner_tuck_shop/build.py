@@ -43,17 +43,60 @@ def build() -> bpy.types.Object:
     add_box_bottom(bm, 0.0, 0.0, 0.0, wx + 0.30, dy + 0.45, 0.16, bevel=0.01, mat_idx=4)
     add_box_bottom(bm, 1.65, dy * 0.5 + 0.25, 0.0, 1.24, 0.42, 0.14, bevel=0.008, mat_idx=4)
 
-    # 2. Main red-brick lower wall, cream-stucco upper facade (BRICK=0, PLASTER=1)
-    add_box_bottom(bm, 0.0, 0.0, 0.16, wx, dy, 1.15, mat_idx=0)
-    add_box_bottom(bm, 0.0, 0.0, 1.31, wx, dy, 1.72, mat_idx=1)
-
-    # 3. Wide front sliding counter window + wooden shop door facing +Y (toward school gate)
+    # 2. Brick lower wall, stucco upper wall with recessed counter niche (BRICK=0, PLASTER=1)
     front_y = dy * 0.5
-    add_box_bottom(bm, -0.75, front_y + 0.01, 1.05, 2.55, 0.04, 1.25, mat_idx=2)
+    niche_d = 0.42
+    # Rear core behind counter niche (y in [-2.10, front_y - niche_d])
+    add_box_bottom(bm, 0.0, -niche_d * 0.5, 0.16, wx, dy - niche_d, 1.15, mat_idx=0)
+    add_box_bottom(bm, 0.0, -niche_d * 0.5, 1.31, wx, dy - niche_d, 1.72, mat_idx=1)
+    # Front bay masonry around counter window opening (y in [front_y - niche_d, front_y])
+    ny_c = front_y - niche_d * 0.5
+    # Spandrel below counter sill (z = 0.16 .. 1.05) across full width
+    add_box_bottom(bm, 0.0, ny_c, 0.16, wx, niche_d, 0.89, mat_idx=0)
+    # Upper frieze above window & door (z = 2.30 .. 3.03) across full width
+    add_box_bottom(bm, 0.0, ny_c, 2.30, wx, niche_d, 0.73, mat_idx=1)
+    # Left wall pier (x = -2.80..-2.025) & center/right piers (x = 0.525..2.80)
+    add_box_bottom(bm, -2.4125, ny_c, 1.05, 0.775, niche_d, 0.26, mat_idx=0)
+    add_box_bottom(bm, -2.4125, ny_c, 1.31, 0.775, niche_d, 0.99, mat_idx=1)
+    add_box_bottom(bm, 1.6625, ny_c, 1.05, 2.275, niche_d, 0.26, mat_idx=0)
+    add_box_bottom(bm, 1.6625, ny_c, 1.31, 2.275, niche_d, 0.99, mat_idx=1)
+
+    # 3. Recessed warm-lit interior shelves + real reflective glass counter window (+Y)
+    # Warm-lit interior rear back wall (mat_idx=9) & two wooden display shelves
+    add_box_bottom(bm, -0.75, front_y - niche_d + 0.02, 1.05, 2.58, 0.03, 1.25, mat_idx=9)
+    for shelf_z in (1.38, 1.80):
+        add_box_bottom(bm, -0.75, front_y - 0.26, shelf_z, 2.48, 0.22, 0.032, mat_idx=2)
+        for ti in range(6):
+            tx = -1.78 + ti * 0.41
+            tin_mat = (0, 1, 3, 0, 1, 3)[ti % 6]
+            add_cylinder(
+                bm,
+                (tx, front_y - 0.25, shelf_z + 0.115),
+                0.055,
+                0.052,
+                0.16,
+                segments=12,
+                mat_idx=tin_mat,
+            )
+            add_box_bottom(
+                bm,
+                tx + 0.16,
+                front_y - 0.26,
+                shelf_z + 0.032,
+                0.14,
+                0.11,
+                0.15,
+                bevel=0.004,
+                mat_idx=1 if ti % 2 == 0 else 0,
+            )
+
+    # Reflective transparent glazing (fixed left/center panes + slightly slid-open right pane)
+    add_box_bottom(bm, -1.175, front_y + 0.02, 1.07, 1.68, 0.014, 1.21, mat_idx=7)
+    add_box_bottom(bm, 0.02, front_y + 0.045, 1.07, 0.92, 0.014, 1.21, mat_idx=7)
     for dx_m in (-2.00, -1.15, -0.35, 0.50):
-        add_box_bottom(bm, dx_m, front_y + 0.03, 1.05, 0.05, 0.06, 1.25, mat_idx=3)
-    add_box_bottom(bm, -0.75, front_y + 0.03, 1.05, 2.60, 0.06, 0.05, mat_idx=3)
-    add_box_bottom(bm, -0.75, front_y + 0.03, 2.26, 2.60, 0.06, 0.05, mat_idx=3)
+        add_box_bottom(bm, dx_m, front_y + 0.035, 1.05, 0.05, 0.06, 1.25, mat_idx=3)
+    add_box_bottom(bm, -0.75, front_y + 0.035, 1.05, 2.60, 0.06, 0.05, mat_idx=3)
+    add_box_bottom(bm, -0.75, front_y + 0.035, 2.26, 2.60, 0.06, 0.05, mat_idx=3)
 
     # Protruding wooden service counter ledge + display candy jars, stationery boxes & scale
     add_box_bottom(bm, -0.75, front_y + 0.16, 0.98, 2.68, 0.32, 0.07, bevel=0.006, mat_idx=2)
@@ -96,9 +139,15 @@ def build() -> bpy.types.Object:
             mat_idx=0 if si % 2 == 0 else 1,
         )
 
-    # Right-side shop wooden entrance door with upper window pane & brass doorknob
-    add_box_bottom(bm, 1.65, front_y + 0.02, 0.16, 1.08, 0.06, 2.15, bevel=0.005, mat_idx=2)
-    add_sphere(bm, (1.22, front_y + 0.07, 1.18), 0.028, u_segments=10, v_segments=8, mat_idx=5)
+    # Right-side shop wooden entrance door with upper glazed pane, dark room depth & doorknob
+    add_box_bottom(bm, 1.65, front_y - 0.04, 0.16, 1.08, 0.05, 2.15, bevel=0.005, mat_idx=2)
+    add_box_bottom(bm, 1.65, front_y + 0.002, 1.24, 0.72, 0.015, 0.84, mat_idx=8)
+    add_box_bottom(bm, 1.65, front_y + 0.022, 1.24, 0.72, 0.014, 0.84, mat_idx=7)
+    for d_mx in (1.29, 1.65, 2.01):
+        add_box_bottom(bm, d_mx, front_y + 0.032, 1.24, 0.042, 0.035, 0.86, mat_idx=2)
+    for d_mz in (1.24, 1.66, 2.06):
+        add_box_bottom(bm, 1.65, front_y + 0.032, d_mz, 0.76, 0.035, 0.042, mat_idx=2)
+    add_sphere(bm, (1.22, front_y + 0.06, 1.12), 0.028, u_segments=10, v_segments=8, mat_idx=5)
 
     # Side gable electrical meter box + vertical steel feeder conduit + ceramic water vat
     add_box_bottom(bm, wx * 0.5 + 0.06, 0.65, 1.55, 0.14, 0.28, 0.36, bevel=0.005, mat_idx=5)
@@ -170,11 +219,35 @@ def build() -> bpy.types.Object:
                 mat_idx=6,
             )
     add_box_bottom(bm, 0.0, 0.0, 3.62, wx + 0.58, 0.18, 0.12, bevel=0.015, mat_idx=6)
+    # Exposed under-eave wooden rafter tails & front/back galvanized iron rain gutters
+    for r_i in range(11):
+        rx_t = -wx * 0.5 - 0.14 + r_i * ((wx + 0.28) / 10.0)
+        for s_y in (-1.0, 1.0):
+            add_box_bottom(bm, rx_t, s_y * 2.12, 2.93, 0.055, 0.34, 0.075, mat_idx=2)
+            add_box_bottom(bm, rx_t, s_y * 2.30, 2.91, 0.025, 0.10, 0.022, mat_idx=5)
+    for s_y in (-1.0, 1.0):
+        add_box_bottom(bm, 0.0, s_y * 2.30, 2.92, wx + 0.54, 0.095, 0.085, bevel=0.006, mat_idx=5)
 
-    # 6. Street props outside: glass-top freezer, bottle-packed crates, stools & A-frame stand
+    # 6. Outdoor street props: glazed-lid ice-cream freezer, soda crates, stools & A-frame stand
     add_box_bottom(bm, -1.65, front_y + 0.55, 0.16, 1.08, 0.64, 0.72, bevel=0.010, mat_idx=1)
-    add_box_bottom(bm, -1.65, front_y + 0.55, 0.88, 1.12, 0.68, 0.08, bevel=0.006, mat_idx=5)
-    add_box_bottom(bm, -1.65, front_y + 0.55, 0.96, 0.96, 0.52, 0.02, mat_idx=4)
+    # Recessed cream-white cold well + colorful ice-cream boxes beneath transparent glass lid
+    add_box_bottom(bm, -1.65, front_y + 0.55, 0.88, 0.94, 0.50, 0.04, mat_idx=1)
+    for p_i, px_box in enumerate((-1.94, -1.66, -1.38)):
+        add_box_bottom(
+            bm,
+            px_box,
+            front_y + 0.55,
+            0.905,
+            0.22,
+            0.34,
+            0.036,
+            bevel=0.004,
+            mat_idx=0 if p_i % 2 == 0 else 3,
+        )
+    # Sliding metal perimeter frame + clear reflective glass freezer lids (mat_idx=7)
+    add_box_bottom(bm, -1.65, front_y + 0.55, 0.945, 1.12, 0.68, 0.03, bevel=0.005, mat_idx=5)
+    add_box_bottom(bm, -1.65, front_y + 0.55, 0.955, 0.035, 0.54, 0.03, mat_idx=5)
+    add_box_bottom(bm, -1.65, front_y + 0.55, 0.96, 0.96, 0.52, 0.014, mat_idx=7)
 
     # Two stacks of soda crates packed with 3x4 glass soda bottles
     for cx_s, cy_off, cz_base, rz in (
@@ -250,6 +323,9 @@ def build() -> bpy.types.Object:
             "SLOT_CONCRETE_AGED",
             "SLOT_METAL_IRON",
             "SLOT_ROOF_TILE",
+            "SLOT_GLASS_CLEAR",
+            "SLOT_CHALKBOARD",
+            "SLOT_WALL_PLASTER",
         ],
         uv_scale=0.6,
     )

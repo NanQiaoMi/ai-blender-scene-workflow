@@ -57,8 +57,23 @@ def build() -> bpy.types.Object:
         add_box_bottom(
             bm, -wx * 0.5 - 0.02, cy, head_z, 0.04, ow + 0.20, 0.14, bevel=0.005, mat_idx=1
         )
-        # Deep interior shadow box behind glass (mat_idx=4 SLOT_CHALKBOARD dark matte)
-        add_box_bottom(bm, 0.35, cy, sill_z, 0.06, ow, oh, mat_idx=4)
+        # Deep interior room backing behind glass (mat 5 = warm lit glow, mat 4 = cool dark)
+        room_mat = 5 if bay in (1, 3) else 4
+        add_box_bottom(bm, 0.42, cy, sill_z, 0.06, ow, oh, mat_idx=room_mat)
+        # Parted indoor sheer curtains + slender curtain rod behind glazing
+        for c_off in (-0.56, 0.56):
+            add_box_bottom(
+                bm,
+                0.11,
+                cy + c_off,
+                sill_z + 0.06,
+                0.025,
+                0.48,
+                oh - 0.12,
+                bevel=0.004,
+                mat_idx=6,
+            )
+        add_box_bottom(bm, 0.11, cy, sill_z + oh - 0.04, 0.020, ow - 0.08, 0.020, mat_idx=3)
         # Clear reflective glass pane (mat_idx=2 SLOT_GLASS_CLEAR)
         add_box_bottom(bm, 0.02, cy, sill_z + 0.02, 0.01, ow - 0.04, oh - 0.04, mat_idx=2)
         # Vintage green wooden perimeter frame & 2x3 mullions (mat_idx=3 SLOT_DADO_GREEN)
@@ -76,6 +91,8 @@ def build() -> bpy.types.Object:
             "SLOT_GLASS_CLEAR",
             "SLOT_DADO_GREEN",
             "SLOT_CHALKBOARD",
+            "SLOT_WALL_PLASTER",
+            "SLOT_CURTAIN_FABRIC",
         ],
         uv_scale=0.5,
     )

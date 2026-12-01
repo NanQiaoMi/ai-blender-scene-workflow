@@ -80,11 +80,57 @@ def build() -> bpy.types.Object:
         for ir in range(22):
             ry = -dy * 0.5 + 0.30 + ir * ((dy - 0.60) / 21.0)
             add_box_bottom(bm, side * (half_x - 0.25), ry, -0.06, 0.65, 0.07, 0.09, mat_idx=2)
+            # Galvanized iron gutter hanger bracket under eave tip
+            add_box_bottom(bm, side * (half_x + 0.04), ry, -0.115, 0.14, 0.028, 0.025, mat_idx=3)
+
+        # Horizontal galvanized iron eaves gutter trough + downspout collector hoppers
+        add_box_bottom(
+            bm,
+            side * (half_x + 0.04),
+            0.0,
+            -0.10,
+            0.13,
+            dy + 0.14,
+            0.11,
+            bevel=0.008,
+            mat_idx=3,
+        )
+        for end_y in (-dy * 0.5 - 0.05, dy * 0.5 + 0.05):
+            add_box_bottom(bm, side * (half_x + 0.04), end_y, -0.105, 0.14, 0.04, 0.12, mat_idx=3)
+        for hop_y in (-dy * 0.5 + 0.35, dy * 0.5 - 0.35):
+            add_box_bottom(
+                bm,
+                side * (half_x + 0.03),
+                hop_y,
+                -0.25,
+                0.15,
+                0.18,
+                0.18,
+                bevel=0.008,
+                mat_idx=3,
+            )
+
+        # Sloped concrete gable verge coping trim capping north & south rakes (slot 4)
+        for sy in (-dy * 0.5 + 0.05, dy * 0.5 - 0.05):
+            add_box(
+                bm,
+                (cx, sy, cz + 0.05),
+                (slope_len + 0.22, 0.18, 0.09),
+                rot_deg=(0.0, rot_y, 0.0),
+                bevel=0.008,
+                mat_idx=4,
+            )
 
     return build_mesh_object(
         ASSET_ID,
         bm,
-        ["SLOT_ROOF_TILE", "SLOT_BRICK_RED", "SLOT_WOOD_DESK"],
+        [
+            "SLOT_ROOF_TILE",
+            "SLOT_BRICK_RED",
+            "SLOT_WOOD_DESK",
+            "SLOT_METAL_IRON",
+            "SLOT_STUCCO_EXTERIOR",
+        ],
         uv_scale=0.45,
     )
 

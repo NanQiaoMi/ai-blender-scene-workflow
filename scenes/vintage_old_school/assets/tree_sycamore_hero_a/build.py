@@ -77,10 +77,14 @@ def _add_leaf_cluster(
     mat_idx: int = 1,
     *,
     num_cards: int = 26,
+    max_card_size: float | None = None,
+    card_scale: float = 1.18,
 ) -> None:
     """Create a feathery volumetric cluster of intersecting alpha-cutout 3D leaf sprig cards."""
     uv_layer = bm.loops.layers.uv.verify()
-    card_size = max(0.55, min(rx, ry) * 1.18)
+    card_size = max(0.42, min(rx, ry) * card_scale)
+    if max_card_size is not None:
+        card_size = min(card_size, max_card_size)
 
     for k in range(num_cards):
         # Golden-angle Fibonacci distribution across the ellipsoid shell & interior
@@ -248,10 +252,48 @@ def build() -> bpy.types.Object:
                 (math.cos(sa_tot) * 1.15, math.sin(sa_tot) * 1.15, 0.85 + 0.35 * (sub_i % 2))
             )
             _add_branch(bm, mid, sub_tip, r_base * 0.42, 0.035, segs=6, mat_idx=0)
-            _add_leaf_cluster(bm, sub_tip, 1.35, 1.28, 1.00, seed, mat_idx=1)
+            _add_leaf_cluster(
+                bm,
+                sub_tip,
+                1.35,
+                1.28,
+                1.00,
+                seed,
+                mat_idx=1,
+                num_cards=38,
+                card_scale=0.68,
+                max_card_size=0.86,
+            )
             seed += 1
-        _add_leaf_cluster(bm, tip + Vector((0.0, 0.0, 0.55)), 1.50, 1.42, 1.10, seed, mat_idx=1)
+        _add_leaf_cluster(
+            bm,
+            tip + Vector((0.0, 0.0, 0.55)),
+            1.50,
+            1.42,
+            1.10,
+            seed,
+            mat_idx=1,
+            num_cards=38,
+            card_scale=0.68,
+            max_card_size=0.86,
+        )
         seed += 1
+        if deg in (0.0, 122.0, 248.0):
+            spray_tip = tip + Vector((ca * 1.25, sa * 1.25, 1.15))
+            _add_branch(bm, tip, spray_tip, 0.045, 0.022, segs=5, mat_idx=0)
+            _add_leaf_cluster(
+                bm,
+                spray_tip,
+                0.85,
+                0.82,
+                0.68,
+                seed,
+                mat_idx=1,
+                num_cards=24,
+                card_scale=0.68,
+                max_card_size=0.76,
+            )
+            seed += 1
 
     for cx, cy, cz, cr in (
         (0.0, 0.0, 8.65, 1.75),
@@ -260,7 +302,18 @@ def build() -> bpy.types.Object:
         (0.65, -0.95, 8.05, 1.45),
         (-0.85, -0.80, 8.15, 1.45),
     ):
-        _add_leaf_cluster(bm, Vector((cx, cy, cz)), cr, cr * 0.95, cr * 0.74, seed, mat_idx=1)
+        _add_leaf_cluster(
+            bm,
+            Vector((cx, cy, cz)),
+            cr,
+            cr * 0.95,
+            cr * 0.74,
+            seed,
+            mat_idx=1,
+            num_cards=38,
+            card_scale=0.68,
+            max_card_size=0.86,
+        )
         seed += 1
 
     return _finalize_tree_mesh(ASSET_ID, bm, ["SLOT_BARK_TREE", "SLOT_FOLIAGE_LEAF"])
