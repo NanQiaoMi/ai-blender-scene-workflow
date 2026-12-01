@@ -31,6 +31,10 @@ SLOT_PREVIEW_COLORS: dict[str, tuple[float, float, float, float]] = {
     "SLOT_GLASS_CLEAR": (0.76, 0.86, 0.90, 1.0),
     "SLOT_FABRIC_CURTAIN": (0.94, 0.90, 0.82, 1.0),
     "SLOT_FOLIAGE_LEAF": (0.30, 0.50, 0.24, 1.0),
+    "SLOT_TERRAZZO_FLOOR": (0.70, 0.68, 0.63, 1.0),
+    "SLOT_CONCRETE_AGED": (0.60, 0.59, 0.56, 1.0),
+    "SLOT_BRICK_RED": (0.56, 0.27, 0.19, 1.0),
+    "SLOT_STUCCO_EXTERIOR": (0.82, 0.78, 0.70, 1.0),
 }
 
 
