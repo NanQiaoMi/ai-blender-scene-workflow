@@ -240,6 +240,25 @@
       "dof_fstop": 8.0,
       "clip_start": 0.1,
       "clip_end": 500.0
+    },
+    {
+      "id": "Cam_06_NeighborhoodStreet",
+      "name": "校门外老街区与小卖部居民楼全景",
+      "location_m": [
+        10.5,
+        -28.5,
+        3.2
+      ],
+      "target_m": [
+        -7.5,
+        -27.5,
+        3.2
+      ],
+      "lens_mm": 26.0,
+      "resolution": [
+        1280,
+        854
+      ]
     }
   ],
   "lighting": {
@@ -4609,6 +4628,189 @@
         "SLOT_BRICK_RED"
       ],
       "status": "planned"
+    },
+    {
+      "id": "env_corner_tuck_shop",
+      "name": "校门口阳光小卖部与文具店",
+      "zone": "zone_04_courtyard",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 5.6,
+        "depth_y": 4.2,
+        "height_z": 3.6
+      },
+      "transform": {
+        "location_m": [
+          -2.5,
+          -34.5,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "material_slots": [
+        "SLOT_BRICK_RED",
+        "SLOT_WALL_PLASTER",
+        "SLOT_WOOD_DESK",
+        "SLOT_DADO_GREEN",
+        "SLOT_CONCRETE_AGED",
+        "SLOT_METAL_IRON"
+      ]
+    },
+    {
+      "id": "env_vintage_apartment_block",
+      "name": "80年代4层红砖家属院居民楼",
+      "zone": "zone_05_foliage_context",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 18.0,
+        "depth_y": 8.8,
+        "height_z": 14.5
+      },
+      "transform": {
+        "location_m": [
+          -22.0,
+          -38.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "material_slots": [
+        "SLOT_BRICK_RED",
+        "SLOT_WALL_PLASTER",
+        "SLOT_CONCRETE_AGED",
+        "SLOT_DADO_GREEN",
+        "SLOT_CHALKBOARD",
+        "SLOT_METAL_IRON",
+        "SLOT_WOOD_DESK"
+      ]
+    },
+    {
+      "id": "env_street_utility_poles",
+      "name": "校门外林荫街混凝土电线杆与架空线",
+      "zone": "zone_04_courtyard",
+      "tier": "mid",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 36.0,
+        "depth_y": 1.2,
+        "height_z": 8.4
+      },
+      "transform": {
+        "location_m": [
+          -8.0,
+          -23.6,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "material_slots": [
+        "SLOT_CONCRETE_AGED",
+        "SLOT_METAL_IRON"
+      ]
+    },
+    {
+      "id": "env_street_newspaper_kiosk",
+      "name": "校门外复古绿色报刊亭与邮筒",
+      "zone": "zone_04_courtyard",
+      "tier": "mid",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 2.6,
+        "depth_y": 1.8,
+        "height_z": 2.55
+      },
+      "transform": {
+        "location_m": [
+          -15.2,
+          -23.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          180
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "material_slots": [
+        "SLOT_DADO_GREEN",
+        "SLOT_WOOD_DESK",
+        "SLOT_GLASS_CLEAR"
+      ]
+    },
+    {
+      "id": "env_alley_courtyard_house",
+      "name": "校外胡同红砖平房居民院落",
+      "zone": "zone_05_foliage_context",
+      "tier": "mid",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 11.5,
+        "depth_y": 8.2,
+        "height_z": 5.2
+      },
+      "transform": {
+        "location_m": [
+          18.5,
+          -8.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          90
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "material_slots": [
+        "SLOT_BRICK_RED",
+        "SLOT_CONCRETE_AGED",
+        "SLOT_DADO_GREEN",
+        "SLOT_CHALKBOARD",
+        "SLOT_WOOD_DESK"
+      ]
     }
   ],
   "instances": [
@@ -5874,6 +6076,282 @@
           1.0,
           1.0,
           1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_apt_south_east",
+      "asset_id": "env_vintage_apartment_block",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          16.5,
+          -39.5,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "inst_apt_west_flank",
+      "asset_id": "env_vintage_apartment_block",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -34.5,
+          6.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          90
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "inst_apt_north_bg",
+      "asset_id": "env_vintage_apartment_block",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -8.0,
+          26.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "inst_house_east_north",
+      "asset_id": "env_alley_courtyard_house",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          18.5,
+          8.5,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          90
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "inst_house_west_south",
+      "asset_id": "env_alley_courtyard_house",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -32.5,
+          -16.5,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          90
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "inst_house_south_mid",
+      "asset_id": "env_alley_courtyard_house",
+      "zone": "zone_05_foliage_context",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.0,
+          -36.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_south_side",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -8.0,
+          -33.4,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          180
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "inst_street_tree_w1",
+      "asset_id": "tree_sycamore_hero_a",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -28.5,
+          -22.5,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          25
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "inst_street_tree_e1",
+      "asset_id": "tree_sycamore_hero_b",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          4.5,
+          -24.2,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          75
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "inst_street_tree_s1",
+      "asset_id": "tree_locust_old_courtyard",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -12.0,
+          -33.8,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          120
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "inst_tuck_bike_1",
+      "asset_id": "yard_vintage_bicycle",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -0.2,
+          -31.8,
+          0.0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          72
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "inst_tuck_bike_2",
+      "asset_id": "yard_vintage_bicycle",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          0.8,
+          -32.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          84
+        ],
+        "scale": [
+          1,
+          1,
+          1
         ]
       }
     }

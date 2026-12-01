@@ -33,9 +33,9 @@ OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
 def build() -> bpy.types.Object:
     bm = bmesh.new()
 
-    # Two staggered dense 360-deg rings (radius 36..44 m and 48..62 m -> 120 full 3D trees)
+    # Two staggered dense 360-deg rings (radius 54..62 m and 68..78 m, outside neighborhood street)
     seed = 500
-    for ring_idx, (num_trees, r_base, h_base) in enumerate(((56, 37.0, 10.5), (64, 52.0, 14.0))):
+    for ring_idx, (num_trees, r_base, h_base) in enumerate(((56, 54.0, 12.5), (64, 68.0, 16.0))):
         for i in range(num_trees):
             ang = (2.0 * math.pi * (i + 0.35 * ring_idx)) / num_trees
             rad = r_base + 7.5 * ((i * 7 + ring_idx * 3) % 5) / 4.0

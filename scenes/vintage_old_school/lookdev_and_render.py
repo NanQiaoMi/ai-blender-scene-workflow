@@ -16,6 +16,7 @@ from __future__ import annotations
 import importlib
 import json
 import math
+import os
 import random
 import sys
 from pathlib import Path
@@ -59,6 +60,11 @@ RENDERS_DIR = SCENE_DIR / "renders"
 
 # Assets whose geometry was upgraded for PR 6 close-up micro-detail & 360-deg world realism.
 REBUILD_ASSETS = (
+    "env_corner_tuck_shop",
+    "env_vintage_apartment_block",
+    "env_street_utility_poles",
+    "env_street_newspaper_kiosk",
+    "env_alley_courtyard_house",
     "furn_curtain_rod_sheer",
     "arch_staircase_flight",
     "ext_facade_wall_bay_l2",
@@ -132,6 +138,7 @@ def _build_decal_material(
     *,
     roughness: float = 0.72,
     axis: str = "XZ",
+    flip_x: bool = False,
 ) -> bpy.types.Material:
     """Build a crisp flat-projected hero decal material (for slogan, map, clock, school plaque)."""
     mat = bpy.data.materials.new(name)
@@ -143,6 +150,9 @@ def _build_decal_material(
     mapping = nt.nodes.new("ShaderNodeMapping")
     if axis == "YZ":
         mapping.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(-90.0))
+    if flip_x:
+        mapping.inputs["Scale"].default_value = (-1.0, 1.0, 1.0)
+        mapping.inputs["Location"].default_value = (1.0, 0.0, 0.0)
     tex = nt.nodes.new("ShaderNodeTexImage")
     img = bpy.data.images.load(str(image_path), check_existing=True)
     img.colorspace_settings.name = "sRGB"
@@ -313,13 +323,18 @@ def _apply_hero_storytelling_overrides() -> None:
         ("prop_slogan_banner", slogan_file, "XZ", 0.78),
         ("prop_china_wall_map", "china_map_decal.png", "XZ", 0.80),
         ("ext_school_nameplate_sign", "school_plaque_decal.png", "YZ", 0.65),
+        ("env_corner_tuck_shop_Sign", "tuck_shop_sign_decal.png", "XZ", 0.62),
     ]
     decal_mats: dict[str, bpy.types.Material] = {}
     for prefix, fname, axis, rough in decal_map:
         img_p = TEX_DIR / fname
         if img_p.is_file():
             decal_mats[prefix] = _build_decal_material(
-                f"HeroDecal_{prefix}", img_p, roughness=rough, axis=axis
+                f"HeroDecal_{prefix}",
+                img_p,
+                roughness=rough,
+                axis=axis,
+                flip_x=(prefix == "env_corner_tuck_shop_Sign"),
             )
 
     chalkboard_p = TEX_DIR / "chalkboard_slate_albedo.png"
@@ -432,6 +447,18 @@ def _apply_hero_storytelling_overrides() -> None:
             ("ext_pitched_roof_main", "ext_roof_ridge_and_eaves", "context_distant_town_roofs_3d")
         ):
             obj.data.materials[0] = roof_tile_mat
+        elif (
+            roof_tile_mat is not None
+            and name.startswith("env_vintage_apartment_block")
+            and len(obj.data.materials) > 6
+        ):
+            obj.data.materials[6] = roof_tile_mat
+        elif (
+            roof_tile_mat is not None
+            and name.startswith("env_alley_courtyard_house")
+            and len(obj.data.materials) > 4
+        ):
+            obj.data.materials[4] = roof_tile_mat
         elif name.startswith("site_courtyard_terrain") and len(obj.data.materials) > 1:
             obj.data.materials[1] = ground_grass_mat
         elif name.startswith("prop_canvas_schoolbag"):
@@ -707,15 +734,30 @@ def main() -> None:
     # Save final fully-lookdeved & animation-ready master scene (gitignored)
     bpy.ops.wm.save_as_mainfile(filepath=str(SCENE_DIR / "scene_master.blend"), copy=True)
 
-    # 6. Render 5 Golden-Hour Film Stills with per-camera physical exposure (interior vs exterior)
+    # 6. Render 6 Golden-Hour Film Stills with per-camera physical exposure (interior vs exterior)
     shots: list[tuple[str, str, int, int, int, float]] = [
         ("Cam_01_ClassroomHero", "05_final_cam01_classroom_golden.png", 1536, 1024, 96, 0.25),
         ("Cam_02_WindowToCourtyard", "05_final_cam02_window_courtyard.png", 1280, 854, 72, -0.55),
         ("Cam_03_CorridorTracking", "05_final_cam03_corridor_golden.png", 1280, 854, 72, -0.15),
         ("Cam_04_ExteriorFacadeWide", "05_final_cam04_exterior_facade.png", 1280, 854, 72, -2.35),
         ("Cam_05_CourtyardOrbit", "05_final_cam05_courtyard_orbit.png", 1280, 854, 72, -2.35),
+        (
+            "Cam_06_NeighborhoodStreet",
+            "05_final_cam06_neighborhood_street.png",
+            1280,
+            854,
+            72,
+            -2.35,
+        ),
     ]
+    only_cams_env = os.environ.get("ONLY_CAMS", "").strip()
+    only_cams = (
+        {c.strip() for c in only_cams_env.split(",") if c.strip()} if only_cams_env else None
+    )
+
     for cam_id, fname, rx, ry, smp, exp_ev in shots:
+        if only_cams is not None and cam_id not in only_cams:
+            continue
         scene.camera = cameras[cam_id]
         scene.view_settings.exposure = exp_ev
         scene.render.resolution_x = rx
@@ -723,6 +765,10 @@ def main() -> None:
         scene.cycles.samples = smp
         scene.render.filepath = str(RENDERS_DIR / fname)
         bpy.ops.render.render(write_still=True)
+
+    if only_cams is not None:
+        print(f"[OK] Rendered filtered cameras {sorted(only_cams)} (loaded={loaded}).")
+        return
 
     # 7. Render 4-frame classroom animation dolly + fan spin test strip (frames 1, 40, 80, 120)
     hero_cam = cameras["Cam_01_ClassroomHero"]

@@ -19,6 +19,7 @@ FINAL_FILM_RENDERS = [
     "05_final_cam03_corridor_golden.png",
     "05_final_cam04_exterior_facade.png",
     "05_final_cam05_courtyard_orbit.png",
+    "05_final_cam06_neighborhood_street.png",
     "05_final_cam01_dusk_mood.png",
     "05_gate4_final_hero_compare.png",
     "05_gate4_final_film_grid.png",
