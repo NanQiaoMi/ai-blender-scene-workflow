@@ -70,28 +70,30 @@ def build() -> bpy.types.Object:
             gz = wall_h + gi * (roof_h / 6.0)
             add_box_bottom(bm, gx, 0.0, gz, 0.24, gw, roof_h / 6.0 + 0.04, mat_idx=0)
 
-    # 2. Front & back windows, burglar bars, wooden shutters, entry doors & threshold steps
+    # 2. Front & back windows: recessed interior + curtains behind reflective glass + shutters
     for side_y in (-1.0, 1.0):
         fy = side_y * (dy * 0.5)
-        for bx in (-3.6, -1.35, 1.65, 3.85):
+        for idx_w, bx in enumerate((-3.6, -1.35, 1.65, 3.85)):
             add_box_bottom(
-                bm, bx, fy + side_y * 0.05, 0.95, 1.42, 0.11, 0.09, bevel=0.004, mat_idx=1
+                bm, bx, fy + side_y * 0.06, 0.95, 1.46, 0.14, 0.09, bevel=0.004, mat_idx=1
             )
             add_box_bottom(
-                bm, bx, fy + side_y * 0.04, 2.36, 1.46, 0.08, 0.11, bevel=0.004, mat_idx=1
+                bm, bx, fy + side_y * 0.05, 2.36, 1.50, 0.10, 0.11, bevel=0.004, mat_idx=1
             )
-            add_box_bottom(bm, bx, fy + side_y * 0.02, 1.04, 1.26, 0.03, 1.32, mat_idx=3)
-            # Subtle cream interior curtain edges behind front windows
+            room_m = 15 if (idx_w == 2 and side_y > 0) else 14
+            add_box_bottom(bm, bx, fy + side_y * 0.008, 1.04, 1.26, 0.008, 1.32, mat_idx=room_m)
+            # Subtle cream interior curtain edges behind reflective transparent glass
             if side_y > 0.0:
                 for c_s in (-0.42, 0.42):
                     add_box_bottom(
-                        bm, bx + c_s, fy + side_y * 0.026, 1.06, 0.34, 0.014, 1.26, mat_idx=10
+                        bm, bx + c_s, fy + side_y * 0.016, 1.06, 0.34, 0.006, 1.26, mat_idx=10
                     )
+            add_box_bottom(bm, bx, fy + side_y * 0.026, 1.04, 1.26, 0.006, 1.32, mat_idx=3)
             for dx_m in (-0.61, 0.0, 0.61):
                 add_box_bottom(
-                    bm, bx + dx_m, fy + side_y * 0.035, 1.04, 0.04, 0.04, 1.32, mat_idx=2
+                    bm, bx + dx_m, fy + side_y * 0.040, 1.04, 0.04, 0.04, 1.32, mat_idx=2
                 )
-            add_box_bottom(bm, bx, fy + side_y * 0.035, 1.68, 1.26, 0.04, 0.04, mat_idx=2)
+            add_box_bottom(bm, bx, fy + side_y * 0.040, 1.68, 1.26, 0.04, 0.04, mat_idx=2)
             # Front (+Y) louvered wooden shutters & iron security window bars
             if side_y > 0.0:
                 for bi in (-0.42, -0.14, 0.14, 0.42):
@@ -247,6 +249,37 @@ def build() -> bpy.types.Object:
                 rot_deg=(-side * pitch_deg, 0.0, 0.0),
                 mat_idx=4,
             )
+        # Exposed under-eave wooden rafter tails & galvanized eaves rainwater gutter
+        for rfi in range(13):
+            rfx = -wx * 0.5 + 0.35 + rfi * ((wx - 0.70) / 12)
+            add_box(
+                bm,
+                (rfx, side * (dy * 0.5 + 0.24), wall_h - 0.04),
+                (0.055, 0.50, 0.075),
+                rot_deg=(-side * pitch_deg, 0.0, 0.0),
+                mat_idx=5,
+            )
+        add_box_bottom(
+            bm,
+            0.0,
+            side * (dy * 0.5 + 0.44),
+            wall_h - 0.14,
+            roof_wx - 0.08,
+            0.10,
+            0.09,
+            bevel=0.004,
+            mat_idx=7,
+        )
+    for sx_g in (-1.0, 1.0):
+        for side in (-1.0, 1.0):
+            add_box(
+                bm,
+                (sx_g * (wx * 0.5 + 0.32), side * half_y * 0.5, wall_h + roof_h * 0.5 - 0.02),
+                (0.14, slope_len + 0.16, 0.18),
+                rot_deg=(-side * pitch_deg, 0.0, 0.0),
+                bevel=0.006,
+                mat_idx=1,
+            )
     add_box_bottom(
         bm, 0.0, 0.0, wall_h + roof_h - 0.05, roof_wx + 0.06, 0.24, 0.20, bevel=0.02, mat_idx=4
     )
@@ -296,6 +329,8 @@ def build() -> bpy.types.Object:
             "SLOT_BRICK_RED",
             "SLOT_FOLIAGE_LEAF",
             "SLOT_BRICK_RED",
+            "SLOT_CHALKBOARD",
+            "SLOT_WALL_PLASTER",
         ],
         uv_scale=0.5,
     )

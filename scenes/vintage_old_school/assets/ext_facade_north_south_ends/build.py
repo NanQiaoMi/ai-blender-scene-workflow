@@ -56,8 +56,8 @@ def build() -> bpy.types.Object:
         (0.95, (-3.22, 0.0)),
         (4.55, (-3.22, 0.0, 3.22)),
     ]
-    for floor_z, x_centers in win_specs:
-        for wx_c in x_centers:
+    for floor_idx, (floor_z, x_centers) in enumerate(win_specs):
+        for w_idx, wx_c in enumerate(x_centers):
             ow, oh = 1.68, 1.72
             add_box_bottom(
                 bm,
@@ -81,20 +81,42 @@ def build() -> bpy.types.Object:
                 bevel=0.005,
                 mat_idx=1,
             )
-            add_box_bottom(bm, wx_c, -dy * 0.5 - 0.008, floor_z, ow, 0.015, oh, mat_idx=3)
+            # Dark or subtle warm-lit interior backing + cream curtains behind reflective glass
+            room_m = 5 if (floor_idx == 1 and w_idx == 1) else 4
+            add_box_bottom(bm, wx_c, -dy * 0.5 - 0.005, floor_z, ow, 0.006, oh, mat_idx=room_m)
+            for c_s in (-0.54, 0.54):
+                add_box_bottom(
+                    bm,
+                    wx_c + c_s,
+                    -dy * 0.5 - 0.012,
+                    floor_z + 0.03,
+                    0.46,
+                    0.004,
+                    oh - 0.06,
+                    mat_idx=6,
+                )
+            add_box_bottom(bm, wx_c, -dy * 0.5 - 0.020, floor_z, ow, 0.006, oh, mat_idx=3)
             for dx_m in (-0.82, -0.41, 0.0, 0.41, 0.82):
                 add_box_bottom(
-                    bm, wx_c + dx_m, -dy * 0.5 - 0.025, floor_z, 0.042, 0.045, oh, mat_idx=2
+                    bm, wx_c + dx_m, -dy * 0.5 - 0.032, floor_z, 0.042, 0.045, oh, mat_idx=2
                 )
             for dz_m in (0.02, 0.45, 0.90, 1.32, oh - 0.04):
                 add_box_bottom(
-                    bm, wx_c, -dy * 0.5 - 0.025, floor_z + dz_m, ow, 0.045, 0.042, mat_idx=2
+                    bm, wx_c, -dy * 0.5 - 0.032, floor_z + dz_m, ow, 0.045, 0.042, mat_idx=2
                 )
 
     return build_mesh_object(
         ASSET_ID,
         bm,
-        ["SLOT_BRICK_RED", "SLOT_CONCRETE_AGED", "SLOT_DADO_GREEN", "SLOT_CHALKBOARD"],
+        [
+            "SLOT_BRICK_RED",
+            "SLOT_CONCRETE_AGED",
+            "SLOT_DADO_GREEN",
+            "SLOT_CHALKBOARD",
+            "SLOT_CHALKBOARD",
+            "SLOT_WALL_PLASTER",
+            "SLOT_WALL_PLASTER",
+        ],
         uv_scale=0.5,
     )
 

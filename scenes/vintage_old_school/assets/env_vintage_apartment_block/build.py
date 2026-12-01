@@ -136,31 +136,53 @@ def build() -> bpy.types.Object:
                     continue
 
                 if bi == 2:
-                    # Central stairwell vertical glass bay + concrete sill & green mullions
+                    # Central stairwell vertical glass bay + recessed backing + reflective glass
                     add_box_bottom(
                         bm,
                         bx,
-                        fy + side_y * 0.05,
+                        fy + side_y * 0.06,
                         fz + 0.68,
-                        1.48,
-                        0.12,
+                        1.52,
+                        0.14,
                         0.09,
                         bevel=0.004,
                         mat_idx=2,
                     )
                     add_box_bottom(
-                        bm, bx, fy + side_y * 0.02, fz + 0.77, 1.35, 0.05, 1.85, mat_idx=4
+                        bm,
+                        bx,
+                        fy + side_y * 0.06,
+                        fz + 2.62,
+                        1.56,
+                        0.12,
+                        0.10,
+                        bevel=0.004,
+                        mat_idx=2,
+                    )
+                    add_box_bottom(
+                        bm,
+                        bx,
+                        fy + side_y * 0.008,
+                        fz + 0.77,
+                        1.35,
+                        0.008,
+                        1.85,
+                        mat_idx=16 if f_i in (1, 2) else 15,
+                    )
+                    add_box_bottom(
+                        bm, bx, fy + side_y * 0.028, fz + 0.77, 1.35, 0.006, 1.85, mat_idx=4
                     )
                     for dz_s in (0.77, 1.42, 2.02, 2.58):
                         add_box_bottom(
-                            bm, bx, fy + side_y * 0.04, fz + dz_s, 1.35, 0.04, 0.05, mat_idx=3
+                            bm, bx, fy + side_y * 0.044, fz + dz_s, 1.35, 0.04, 0.05, mat_idx=3
                         )
                     continue
 
                 if f_i == 0 and bi in (0, 4):
                     # Ground-floor streetfront commercial shopfronts (bays 0 & 4)
                     add_box_bottom(bm, bx, fy + side_y * 0.04, 0.22, 2.78, 0.09, 2.62, mat_idx=1)
-                    add_box_bottom(bm, bx, fy + side_y * 0.02, 0.22, 2.28, 0.05, 2.15, mat_idx=4)
+                    add_box_bottom(bm, bx, fy + side_y * 0.008, 0.22, 2.28, 0.008, 2.15, mat_idx=16)
+                    add_box_bottom(bm, bx, fy + side_y * 0.026, 0.22, 2.28, 0.006, 2.15, mat_idx=4)
                     for sx_d in (-1.08, -0.54, 0.0, 0.54, 1.08):
                         add_box_bottom(
                             bm, bx + sx_d, fy + side_y * 0.05, 0.22, 0.05, 0.06, 2.15, mat_idx=3
@@ -458,15 +480,15 @@ def build() -> bpy.types.Object:
                             phase=0.5,
                         )
 
-                # Recessed residential window with concrete sill, lintel, glass & green mullions
+                # Recessed window: deep stone surround, dark/warm room interior, curtains & glass
                 ow, oh = 1.65, 1.55
                 add_box_bottom(
                     bm,
                     bx,
-                    fy + side_y * 0.05,
+                    fy + side_y * 0.06,
                     fz + 0.85,
-                    ow + 0.18,
-                    0.13,
+                    ow + 0.22,
+                    0.16,
                     0.10,
                     bevel=0.005,
                     mat_idx=2,
@@ -474,35 +496,52 @@ def build() -> bpy.types.Object:
                 add_box_bottom(
                     bm,
                     bx,
-                    fy + side_y * 0.04,
+                    fy + side_y * 0.05,
                     fz + 2.50,
-                    ow + 0.22,
-                    0.10,
+                    ow + 0.24,
+                    0.12,
                     0.12,
                     bevel=0.005,
                     mat_idx=2,
                 )
-                add_box_bottom(bm, bx, fy + side_y * 0.015, fz + 0.95, ow, 0.03, oh, mat_idx=4)
-                # Subtle cream interior curtain edges visible behind select residential windows
-                if (f_i + bi) % 2 == 0 and bi not in (0, 4):
+                for jx in (-ow * 0.5 - 0.05, ow * 0.5 + 0.05):
+                    add_box_bottom(
+                        bm,
+                        bx + jx,
+                        fy + side_y * 0.035,
+                        fz + 0.95,
+                        0.09,
+                        0.07,
+                        oh,
+                        bevel=0.003,
+                        mat_idx=2,
+                    )
+                room_mat = 16 if (f_i + bi) % 4 == 1 else 15
+                add_box_bottom(
+                    bm, bx, fy + side_y * 0.008, fz + 0.95, ow, 0.008, oh, mat_idx=room_mat
+                )
+                # Interior cream curtains hanging behind the transparent reflective glass
+                if (f_i + bi) % 2 == 0:
                     for c_side in (-1.0, 1.0):
                         add_box_bottom(
                             bm,
-                            bx + c_side * 0.56,
-                            fy + side_y * 0.024,
+                            bx + c_side * 0.54,
+                            fy + side_y * 0.018,
                             fz + 0.98,
-                            0.42,
-                            0.015,
+                            0.44,
+                            0.006,
                             oh - 0.06,
                             mat_idx=9,
                         )
+                # Reflective transparent window glass pane in front of curtains & room interior
+                add_box_bottom(bm, bx, fy + side_y * 0.030, fz + 0.95, ow, 0.006, oh, mat_idx=4)
                 for dx_m in (-0.80, -0.26, 0.26, 0.80):
                     add_box_bottom(
-                        bm, bx + dx_m, fy + side_y * 0.035, fz + 0.95, 0.04, 0.04, oh, mat_idx=3
+                        bm, bx + dx_m, fy + side_y * 0.044, fz + 0.95, 0.045, 0.042, oh, mat_idx=3
                     )
                 for dz_m in (0.02, 0.76, oh - 0.04):
                     add_box_bottom(
-                        bm, bx, fy + side_y * 0.035, fz + 0.95 + dz_m, ow, 0.04, 0.04, mat_idx=3
+                        bm, bx, fy + side_y * 0.044, fz + 0.95 + dz_m, ow, 0.042, 0.045, mat_idx=3
                     )
 
                 # Classic 1980s-90s protruding steel window burglar cage & flower rack (`防盗窗`)
@@ -599,6 +638,34 @@ def build() -> bpy.types.Object:
                 rot_deg=(-side * pitch_deg, 0.0, 0.0),
                 mat_idx=6,
             )
+        # Exposed under-eave wooden rafter tails + horizontal iron eaves gutter + hopper box
+        num_rafters = int(wx / 0.85)
+        for rfi in range(num_rafters + 1):
+            rfx = -wx * 0.5 + 0.35 + rfi * ((wx - 0.70) / num_rafters)
+            add_box(
+                bm,
+                (rfx, side * (dy * 0.5 + 0.25), wall_h - 0.06),
+                (0.065, 0.56, 0.09),
+                rot_deg=(-side * pitch_deg, 0.0, 0.0),
+                mat_idx=14,
+            )
+        gutter_y = side * (dy * 0.5 + 0.46)
+        add_box_bottom(
+            bm, 0.0, gutter_y, wall_h - 0.15, roof_wx - 0.08, 0.12, 0.10, bevel=0.005, mat_idx=5
+        )
+        for hx in (-wx * 0.5 + 0.08, wx * 0.5 - 0.08):
+            add_box_bottom(bm, hx, gutter_y * 0.96, wall_h - 0.26, 0.16, 0.16, 0.14, mat_idx=5)
+    # Sloped concrete gable verge copings framing -X and +X roof ends
+    for sx in (-1.0, 1.0):
+        for side in (-1.0, 1.0):
+            add_box(
+                bm,
+                (sx * (wx * 0.5 + 0.36), side * half_y * 0.5, wall_h + roof_h * 0.5 - 0.02),
+                (0.18, slope_len + 0.18, 0.22),
+                rot_deg=(-side * pitch_deg, 0.0, 0.0),
+                bevel=0.008,
+                mat_idx=2,
+            )
     add_box_bottom(
         bm, 0.0, 0.0, wall_h + roof_h - 0.06, wx + 0.95, 0.30, 0.22, bevel=0.02, mat_idx=6
     )
@@ -621,13 +688,14 @@ def build() -> bpy.types.Object:
                     bevel=0.004,
                     mat_idx=2,
                 )
-                add_box_bottom(bm, fx + sx * 0.015, wy_c, fz + 0.98, 0.03, ow, oh, mat_idx=4)
+                add_box_bottom(bm, fx + sx * 0.008, wy_c, fz + 0.98, 0.008, ow, oh, mat_idx=15)
+                add_box_bottom(bm, fx + sx * 0.024, wy_c, fz + 0.98, 0.006, ow, oh, mat_idx=4)
                 for dy_m in (-0.64, 0.0, 0.64):
                     add_box_bottom(
-                        bm, fx + sx * 0.035, wy_c + dy_m, fz + 0.98, 0.04, 0.04, oh, mat_idx=3
+                        bm, fx + sx * 0.038, wy_c + dy_m, fz + 0.98, 0.04, 0.04, oh, mat_idx=3
                     )
                 add_box_bottom(
-                    bm, fx + sx * 0.035, wy_c, fz + 0.98 + oh * 0.5, 0.04, ow, 0.04, mat_idx=3
+                    bm, fx + sx * 0.038, wy_c, fz + 0.98 + oh * 0.5, 0.04, ow, 0.04, mat_idx=3
                 )
         for dy_c in (-dy * 0.5 + 0.16, dy * 0.5 - 0.16):
             add_cylinder(
@@ -703,6 +771,8 @@ def build() -> bpy.types.Object:
             "SLOT_FOLIAGE_LEAF",
             "SLOT_BRICK_RED",
             "SLOT_WOOD_DESK",
+            "SLOT_CHALKBOARD",
+            "SLOT_WALL_PLASTER",
         ],
         uv_scale=0.45,
     )

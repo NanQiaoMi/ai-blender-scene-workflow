@@ -48,7 +48,6 @@ from blender_lib.scene_assembler import (  # noqa: E402
 )
 from blender_lib.stylized_shader import (  # noqa: E402
     build_alpha_foliage_material,
-    build_thin_glass_material,
     build_uv_handpainted_material,
 )
 from scenes.vintage_old_school.assets._geo_utils import reset_empty_scene  # noqa: E402
@@ -320,6 +319,108 @@ def _add_physical_edge_bevel_and_weathering(
     return mat
 
 
+def _build_fresnel_glass_material(
+    name: str,
+    *,
+    tint_rgba: tuple[float, float, float, float] = (0.90, 0.96, 0.95, 1.0),
+    min_refl: float = 0.14,
+    max_refl: float = 0.88,
+    roughness: float = 0.030,
+    waviness_strength: float = 0.014,
+) -> bpy.types.Material:
+    """Build physical Fresnel reflective + transparent glass with Cycles shadow-ray bypass."""
+    mat = bpy.data.materials.new(name)
+    nt = ensure_node_tree(mat)
+    out = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
+    for n in list(nt.nodes):
+        if n != out:
+            nt.nodes.remove(n)
+
+    transp = nt.nodes.new("ShaderNodeBsdfTransparent")
+    transp.inputs["Color"].default_value = tint_rgba
+
+    glossy = nt.nodes.new("ShaderNodeBsdfGlossy")
+    glossy.inputs["Color"].default_value = (0.94, 0.98, 1.0, 1.0)
+    glossy.inputs["Roughness"].default_value = roughness
+
+    if waviness_strength > 0.0:
+        geom = nt.nodes.new("ShaderNodeNewGeometry")
+        w_noise = nt.nodes.new("ShaderNodeTexNoise")
+        w_noise.inputs["Scale"].default_value = 1.8
+        w_noise.inputs["Detail"].default_value = 2.0
+        nt.links.new(geom.outputs["Position"], w_noise.inputs["Vector"])
+        bump = nt.nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = waviness_strength
+        bump.inputs["Distance"].default_value = 0.02
+        nt.links.new(w_noise.outputs["Fac"], bump.inputs["Height"])
+        nt.links.new(bump.outputs["Normal"], glossy.inputs["Normal"])
+
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.30
+    fres_map = nt.nodes.new("ShaderNodeMapRange")
+    fres_map.inputs["To Min"].default_value = min_refl
+    fres_map.inputs["To Max"].default_value = max_refl
+    nt.links.new(lw.outputs["Fresnel"], fres_map.inputs["Value"])
+
+    mix_refl = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(fres_map.outputs["Result"], mix_refl.inputs["Fac"])
+    nt.links.new(transp.outputs[0], mix_refl.inputs[1])
+    nt.links.new(glossy.outputs[0], mix_refl.inputs[2])
+
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    mix_sh = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(lp.outputs["Is Shadow Ray"], mix_sh.inputs["Fac"])
+    nt.links.new(mix_refl.outputs[0], mix_sh.inputs[1])
+    nt.links.new(transp.outputs[0], mix_sh.inputs[2])
+    nt.links.new(mix_sh.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+def _build_tinted_sprig_foliage(
+    name: str,
+    tint_rgba: tuple[float, float, float, float],
+    translucent_hex: str,
+) -> bpy.types.Material:
+    """Build an alpha-cutout sprig foliage shader tinted for distinct tree species."""
+    sprig_alb = TEX_DIR / "foliage_leaf_sprig_cutout.png"
+    sprig_alpha = TEX_DIR / "foliage_leaf_sprig_cutout_alpha.png"
+    if sprig_alb.is_file() and sprig_alpha.is_file():
+        mat = build_alpha_foliage_material(
+            name,
+            sprig_alb,
+            alpha_path=sprig_alpha,
+            translucent_factor=0.42,
+            translucent_tint_hex=translucent_hex,
+            roughness_default=0.58,
+            ao_strength=0.28,
+        )
+    else:
+        return _build_simple_pbr(name, tint_rgba, roughness=0.65, translucent=0.35)
+
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if bsdf is not None:
+        base_in = get_socket(bsdf.inputs, "Base Color")
+        if base_in is not None and base_in.is_linked:
+            prev_col = base_in.links[0].from_socket
+            mix = nt.nodes.new("ShaderNodeMix")
+            mix.data_type = "RGBA"
+            mix.blend_type = "MULTIPLY"
+            fac_s = get_socket(mix.inputs, "Factor_Float", "Factor", "Fac")
+            a_s = get_socket(mix.inputs, "A_Color", "A")
+            b_s = get_socket(mix.inputs, "B_Color", "B")
+            res_s = get_socket(mix.outputs, "Result_Color", "Result")
+            if fac_s is not None:
+                fac_s.default_value = 1.0
+            if a_s is not None:
+                nt.links.new(prev_col, a_s)
+            if b_s is not None:
+                b_s.default_value = tint_rgba
+            if res_s is not None:
+                nt.links.new(res_s, base_in)
+    return mat
+
+
 def _build_material_library() -> dict[str, bpy.types.Material]:
     """Create all 11 physically-tuned `SLOT_*` PBR materials from generated seamless textures."""
     specs: list[tuple[str, str, float, float, float, float, float]] = [
@@ -431,9 +532,14 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
         )
         lib["SLOT_FOLIAGE_LEAF"] = foliage_mat
 
-    # Physical thin architectural window glass
-    lib["SLOT_GLASS_CLEAR"] = build_thin_glass_material(
-        "SLOT_GLASS_CLEAR", tint_hex="#eef7f3", roughness=0.05, ior=1.45
+    # Physical Fresnel reflective + shadow-bypassing architectural window glass
+    lib["SLOT_GLASS_CLEAR"] = _build_fresnel_glass_material(
+        "SLOT_GLASS_CLEAR",
+        tint_rgba=(0.90, 0.96, 0.95, 1.0),
+        min_refl=0.14,
+        max_refl=0.88,
+        roughness=0.028,
+        waviness_strength=0.012,
     )
 
     # Weathered clay roof tiles directly in shared library so SLOT_ROOF_TILE never stays unbound
@@ -510,24 +616,24 @@ def _build_mountain_basin_material() -> bpy.types.Material:
     z_norm.inputs["To Max"].default_value = 1.0
     nt.links.new(z_add.outputs["Value"], z_norm.inputs["Value"])
 
-    # 4-stop Chinese mountain forest palette: olive foothills -> deep pine -> jade -> misty peak
+    # 4-stop Chinese mountain forest palette: mossy foothill -> deep pine -> jade -> misty peak
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     cr = ramp.color_ramp
     cr.elements[0].position = 0.0
-    cr.elements[0].color = (0.11, 0.18, 0.06, 1.0)
+    cr.elements[0].color = (0.08, 0.14, 0.05, 1.0)
     cr.elements[1].position = 0.34
-    cr.elements[1].color = (0.06, 0.13, 0.07, 1.0)
+    cr.elements[1].color = (0.05, 0.11, 0.06, 1.0)
     e_mid = cr.elements.new(0.68)
-    e_mid.color = (0.08, 0.15, 0.13, 1.0)
+    e_mid.color = (0.07, 0.13, 0.11, 1.0)
     e_top = cr.elements.new(0.95)
-    e_top.color = (0.15, 0.22, 0.27, 1.0)
+    e_top.color = (0.13, 0.19, 0.22, 1.0)
     nt.links.new(z_norm.outputs["Result"], ramp.inputs["Fac"])
 
-    # Expose dark weathered mountain rock only on truly steep cliff faces (Normal.Z < 0.74)
+    # Expose weathered rocky crags only on sheer steep cliff faces (Normal.Z < 0.58)
     slope_mask = nt.nodes.new("ShaderNodeMapRange")
-    slope_mask.inputs["From Min"].default_value = 0.56
-    slope_mask.inputs["From Max"].default_value = 0.74
-    slope_mask.inputs["To Min"].default_value = 0.55
+    slope_mask.inputs["From Min"].default_value = 0.36
+    slope_mask.inputs["From Max"].default_value = 0.58
+    slope_mask.inputs["To Min"].default_value = 0.78
     slope_mask.inputs["To Max"].default_value = 0.0
     nt.links.new(sep_nrm.outputs["Z"], slope_mask.inputs["Value"])
 
@@ -543,7 +649,7 @@ def _build_mountain_basin_material() -> bpy.types.Material:
     if ra is not None:
         nt.links.new(ramp.outputs["Color"], ra)
     if rb is not None:
-        rb.default_value = (0.14, 0.15, 0.14, 1.0)
+        rb.default_value = (0.20, 0.19, 0.17, 1.0)
 
     # Strong wooded-canopy light/shadow clumping breakup so slopes never read flat
     shade_map = nt.nodes.new("ShaderNodeMapRange")
@@ -578,8 +684,8 @@ def _build_mountain_basin_material() -> bpy.types.Material:
     nt.links.new(noise_rock.outputs["Distance"], bump_sum.inputs[2])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.68
-    bump.inputs["Distance"].default_value = 2.6
+    bump.inputs["Strength"].default_value = 0.82
+    bump.inputs["Distance"].default_value = 2.8
     nt.links.new(bump_sum.outputs["Value"], bump.inputs["Height"])
     norm_in = get_socket(bsdf.inputs, "Normal")
     if norm_in is not None:
@@ -793,6 +899,43 @@ def _apply_hero_storytelling_overrides() -> None:
     blossom_gold_red_mat = _build_simple_pbr(
         "Accent_BlossomGoldRed", (0.84, 0.18, 0.10, 1.0), roughness=0.62
     )
+    arch_glass_mat = _build_fresnel_glass_material(
+        "HeroMat_ArchReflectiveGlass",
+        tint_rgba=(0.30, 0.38, 0.42, 1.0),
+        min_refl=0.24,
+        max_refl=0.92,
+        roughness=0.032,
+        waviness_strength=0.018,
+    )
+    distant_glass_mat = _build_simple_pbr(
+        "HeroMat_DistantReflectiveGlass",
+        (0.04, 0.08, 0.11, 1.0),
+        roughness=0.04,
+        metallic=0.15,
+        coat=0.88,
+    )
+    dark_room_mat = _build_simple_pbr(
+        "Accent_DarkRoomInterior", (0.035, 0.04, 0.05, 1.0), roughness=0.94
+    )
+    warm_room_mat = _build_simple_pbr("Accent_WarmLitRoom", (0.86, 0.72, 0.50, 1.0), roughness=0.90)
+    w_bsdf = find_node_by_type(ensure_node_tree(warm_room_mat), "BSDF_PRINCIPLED")
+    if w_bsdf is not None:
+        w_ec = get_socket(w_bsdf.inputs, "Emission Color")
+        w_es = get_socket(w_bsdf.inputs, "Emission Strength")
+        if w_ec is not None:
+            w_ec.default_value = (1.0, 0.76, 0.42, 1.0)
+        if w_es is not None:
+            w_es.default_value = 0.65
+
+    foliage_deep_pine = _build_tinted_sprig_foliage(
+        "Foliage_DeepPineGreen", (0.24, 0.56, 0.30, 1.0), "#204a28"
+    )
+    foliage_jade_green = _build_tinted_sprig_foliage(
+        "Foliage_ForestJadeGreen", (0.38, 0.72, 0.34, 1.0), "#35682a"
+    )
+    foliage_autumn_amber = _build_tinted_sprig_foliage(
+        "Foliage_AutumnAmber", (1.22, 0.72, 0.24, 1.0), "#b56a1e"
+    )
 
     for obj in list(bpy.data.objects):
         if obj.type != "MESH" or obj.data is None:
@@ -828,6 +971,8 @@ def _apply_hero_storytelling_overrides() -> None:
             and len(obj.data.materials) > 1
         ):
             obj.data.materials[1] = roof_tile_mat
+            if len(obj.data.materials) > 3:
+                obj.data.materials[3] = distant_glass_mat
             if len(obj.data.materials) > 8:
                 obj.data.materials[6] = laundry_floral_coral_mat
                 obj.data.materials[7] = laundry_sky_blue_mat
@@ -838,6 +983,7 @@ def _apply_hero_storytelling_overrides() -> None:
             and name.startswith("env_vintage_apartment_block")
             and not name.startswith("env_vintage_apartment_block_Sign")
         ):
+            obj.data.materials[4] = arch_glass_mat
             obj.data.materials[6] = roof_tile_mat
             if len(obj.data.materials) > 13:
                 obj.data.materials[7] = laundry_sky_blue_mat
@@ -847,6 +993,9 @@ def _apply_hero_storytelling_overrides() -> None:
                 obj.data.materials[11] = terracotta_pot_mat
                 obj.data.materials[12] = balcony_foliage_mat
                 obj.data.materials[13] = blossom_gold_red_mat
+            if len(obj.data.materials) > 16:
+                obj.data.materials[15] = dark_room_mat
+                obj.data.materials[16] = warm_room_mat
         elif (
             roof_tile_mat is not None
             and len(obj.data.materials) > 6
@@ -867,14 +1016,26 @@ def _apply_hero_storytelling_overrides() -> None:
             and name.startswith(("env_alley_courtyard_house", "ext_adjacent_school_wing"))
             and len(obj.data.materials) > 4
         ):
+            obj.data.materials[3] = arch_glass_mat
             obj.data.materials[4] = roof_tile_mat
-            if name.startswith("env_alley_courtyard_house") and len(obj.data.materials) > 13:
+            if name.startswith("env_alley_courtyard_house") and len(obj.data.materials) > 15:
                 obj.data.materials[8] = laundry_sky_blue_mat
                 obj.data.materials[9] = laundry_floral_coral_mat
                 obj.data.materials[10] = laundry_cream_linen_mat
                 obj.data.materials[11] = terracotta_pot_mat
                 obj.data.materials[12] = balcony_foliage_mat
                 obj.data.materials[13] = blossom_gold_red_mat
+                obj.data.materials[14] = dark_room_mat
+                obj.data.materials[15] = warm_room_mat
+            elif name.startswith("ext_adjacent_school_wing") and len(obj.data.materials) > 8:
+                obj.data.materials[6] = dark_room_mat
+                obj.data.materials[7] = warm_room_mat
+                obj.data.materials[8] = laundry_cream_linen_mat
+        elif name.startswith("ext_facade_north_south_ends") and len(obj.data.materials) > 6:
+            obj.data.materials[3] = arch_glass_mat
+            obj.data.materials[4] = dark_room_mat
+            obj.data.materials[5] = warm_room_mat
+            obj.data.materials[6] = laundry_cream_linen_mat
         elif (
             roof_tile_mat is not None
             and name.startswith("yard_guard_booth_small")
@@ -1012,11 +1173,16 @@ def _apply_hero_storytelling_overrides() -> None:
         elif (
             roof_tile_mat is not None
             and name.startswith("env_county_landmarks_tower")
-            and len(obj.data.materials) > 4
+            and len(obj.data.materials) > 5
         ):
             obj.data.materials[4] = roof_tile_mat
+            obj.data.materials[5] = distant_glass_mat
         elif name.startswith("context_distant_hills_3d"):
             obj.data.materials[0] = distant_hills_mat
+        elif name.startswith("context_distant_treeline_3d") and len(obj.data.materials) > 4:
+            obj.data.materials[2] = foliage_jade_green
+            obj.data.materials[3] = foliage_autumn_amber
+            obj.data.materials[4] = foliage_deep_pine
         elif name.startswith("prop_ceramic_wash_trough"):
             obj.data.materials[0] = wash_trough_mat
         elif name.startswith("prop_fire_extinguisher_box") and not name.startswith(
@@ -1031,14 +1197,16 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[2] = brass_gold_mat
             obj.data.materials[3] = flag_red_mat
             obj.data.materials[4] = paper_mat
-        elif (
-            name.startswith("tree_")
-            and len(obj.data.materials) > 0
-            and obj.data.materials[0] is None
-        ):
-            bark_mat = bpy.data.materials.get("SLOT_BARK_TREE")
-            if bark_mat is not None:
-                obj.data.materials[0] = bark_mat
+        elif name.startswith("tree_"):
+            if len(obj.data.materials) > 0 and obj.data.materials[0] is None:
+                bark_mat = bpy.data.materials.get("SLOT_BARK_TREE")
+                if bark_mat is not None:
+                    obj.data.materials[0] = bark_mat
+            if len(obj.data.materials) > 1:
+                if name.startswith("tree_cypress_perimeter"):
+                    obj.data.materials[1] = foliage_deep_pine
+                elif name.startswith(("tree_locust_old_courtyard", "tree_sycamore_hero_b")):
+                    obj.data.materials[1] = foliage_jade_green
 
 
 def _rebuild_upgraded_foliage() -> None:

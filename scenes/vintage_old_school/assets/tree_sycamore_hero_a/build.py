@@ -75,10 +75,11 @@ def _add_leaf_cluster(
     rz: float,
     seed: int,
     mat_idx: int = 1,
+    *,
+    num_cards: int = 26,
 ) -> None:
-    """Create a feathery volumetric cluster of 26 intersecting alpha-cutout 3D leaf sprig cards."""
+    """Create a feathery volumetric cluster of intersecting alpha-cutout 3D leaf sprig cards."""
     uv_layer = bm.loops.layers.uv.verify()
-    num_cards = 26
     card_size = max(0.55, min(rx, ry) * 1.18)
 
     for k in range(num_cards):

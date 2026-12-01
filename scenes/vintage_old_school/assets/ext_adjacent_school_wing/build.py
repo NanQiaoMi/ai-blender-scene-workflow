@@ -68,8 +68,23 @@ def build() -> bpy.types.Object:
                     )
                     continue
                 ow, oh = 1.76, 1.76
-                # Glazed pane (SLOT_GLASS_CLEAR = 3)
-                add_box_bottom(bm, fx + sx * 0.015, cy, fz + 0.88, 0.025, ow, oh, mat_idx=3)
+                # Recessed interior dark/warm backing + curtains behind reflective glass
+                room_m = 7 if (floor_idx == 1 and bay in (2, 4)) else 6
+                add_box_bottom(bm, fx + sx * 0.006, cy, fz + 0.88, 0.006, ow, oh, mat_idx=room_m)
+                if (floor_idx + bay) % 2 == 0:
+                    for c_s in (-0.56, 0.56):
+                        add_box_bottom(
+                            bm,
+                            fx + sx * 0.013,
+                            cy + c_s,
+                            fz + 0.91,
+                            0.004,
+                            0.44,
+                            oh - 0.06,
+                            mat_idx=8,
+                        )
+                # Reflective glazed pane (SLOT_GLASS_CLEAR -> HeroMat_ArchReflectiveGlass)
+                add_box_bottom(bm, fx + sx * 0.022, cy, fz + 0.88, 0.006, ow, oh, mat_idx=3)
                 # Concrete sill & lintel
                 add_box_bottom(
                     bm, fx + sx * 0.06, cy, fz + 0.78, 0.12, ow + 0.16, 0.11, bevel=0.005, mat_idx=1
@@ -80,11 +95,11 @@ def build() -> bpy.types.Object:
                 # Vintage green window mullions (SLOT_DADO_GREEN = 2)
                 for dy_m in (-ow * 0.5 + 0.02, -0.44, 0.0, 0.44, ow * 0.5 - 0.02):
                     add_box_bottom(
-                        bm, fx + sx * 0.035, cy + dy_m, fz + 0.88, 0.045, 0.042, oh, mat_idx=2
+                        bm, fx + sx * 0.036, cy + dy_m, fz + 0.88, 0.045, 0.042, oh, mat_idx=2
                     )
                 for dz_m in (0.02, 0.45, 0.90, 1.32, oh - 0.04):
                     add_box_bottom(
-                        bm, fx + sx * 0.035, cy, fz + 0.88 + dz_m, 0.045, ow, 0.042, mat_idx=2
+                        bm, fx + sx * 0.036, cy, fz + 0.88 + dz_m, 0.045, ow, 0.042, mat_idx=2
                     )
 
     # 3. South (-Y) and North (+Y) gable end windows + triangular brick gable infill
@@ -94,7 +109,8 @@ def build() -> bpy.types.Object:
             fz = floor_idx * 3.60
             for cx in (-1.75, 1.75):
                 ow, oh = 1.56, 1.72
-                add_box_bottom(bm, cx, fy + sy * 0.015, fz + 0.88, ow, 0.025, oh, mat_idx=3)
+                add_box_bottom(bm, cx, fy + sy * 0.006, fz + 0.88, ow, 0.006, oh, mat_idx=6)
+                add_box_bottom(bm, cx, fy + sy * 0.020, fz + 0.88, ow, 0.006, oh, mat_idx=3)
                 add_box_bottom(
                     bm, cx, fy + sy * 0.06, fz + 0.78, ow + 0.16, 0.12, 0.11, bevel=0.005, mat_idx=1
                 )
@@ -103,11 +119,11 @@ def build() -> bpy.types.Object:
                 )
                 for dx_m in (-0.76, -0.38, 0.0, 0.38, 0.76):
                     add_box_bottom(
-                        bm, cx + dx_m, fy + sy * 0.035, fz + 0.88, 0.042, 0.045, oh, mat_idx=2
+                        bm, cx + dx_m, fy + sy * 0.036, fz + 0.88, 0.042, 0.045, oh, mat_idx=2
                     )
                 for dz_m in (0.02, 0.45, 0.90, 1.32, oh - 0.04):
                     add_box_bottom(
-                        bm, cx, fy + sy * 0.035, fz + 0.88 + dz_m, ow, 0.045, 0.042, mat_idx=2
+                        bm, cx, fy + sy * 0.036, fz + 0.88 + dz_m, ow, 0.045, 0.042, mat_idx=2
                     )
         # Stepped triangular brick gable infill sealing under the pitched roof
         for gi in range(6):
@@ -186,6 +202,9 @@ def build() -> bpy.types.Object:
             "SLOT_GLASS_CLEAR",
             "SLOT_ROOF_TILE",
             "SLOT_METAL_IRON",
+            "SLOT_CHALKBOARD",
+            "SLOT_WALL_PLASTER",
+            "SLOT_WALL_PLASTER",
         ],
         uv_scale=0.45,
     )
