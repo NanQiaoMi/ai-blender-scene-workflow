@@ -166,7 +166,7 @@ def build() -> bpy.types.Object:
                     mat_idx=3,
                 )
 
-        # Seated double-pitched clay-tile roof slopes + ridge cap
+        # Seated clay-tile roof slopes + ridge cap + concrete verges + iron eaves gutters
         for side in (-1.0, 1.0):
             add_box(
                 bm,
@@ -175,6 +175,28 @@ def build() -> bpy.types.Object:
                 rot_deg=(-side * pitch_deg, 0.0, 0.0),
                 mat_idx=1,
             )
+            add_box_bottom(
+                bm,
+                bx,
+                by + side * (half_y + 0.04),
+                bh - 0.02,
+                bw + 0.72,
+                0.09,
+                0.09,
+                mat_idx=5,
+            )
+            for sx_v in (-1.0, 1.0):
+                add_box(
+                    bm,
+                    (
+                        bx + sx_v * (bw * 0.5 + 0.25),
+                        by + side * half_y * 0.5,
+                        bh + roof_h * 0.5 + 0.04,
+                    ),
+                    (0.18, slope_len + 0.18, 0.12),
+                    rot_deg=(-side * pitch_deg, 0.0, 0.0),
+                    mat_idx=4,
+                )
         add_box_bottom(bm, bx, by, bh + roof_h - 0.05, bw + 0.76, 0.26, 0.18, mat_idx=1)
 
         # Brick chimney with concrete coping, legged water tanks & slender TV aerial
@@ -197,12 +219,21 @@ def build() -> bpy.types.Object:
             add_cylinder(bm, (ax, ay, bh + roof_h + 0.95), 0.03, 0.02, 2.0, segments=6, mat_idx=5)
             add_box_bottom(bm, ax, ay, bh + roof_h + 1.85, 0.95, 0.04, 0.04, mat_idx=5)
 
-        # Occasional tucked brick courtyard garden wall & foliage tree between adjacent blocks
+        # Tucked red-brick courtyard garden wall with concrete coping + 4-lobe organic foliage tree
         if col < 5 and i % 3 == 0:
-            tx = bx + bw * 0.5 + 1.65
-            ty = by + 0.6
-            add_cylinder(bm, (tx, ty, 1.6), 0.20, 0.12, 3.2, segments=6, mat_idx=0)
-            add_sphere(bm, (tx, ty, 3.6), 1.45, u_segments=8, v_segments=6, mat_idx=8)
+            wx_wall = bx + bw * 0.5 + 1.65
+            add_box_bottom(bm, wx_wall, by - 0.4, 0.0, 3.2, 0.24, 1.05, mat_idx=0)
+            add_box_bottom(bm, wx_wall, by - 0.4, 1.05, 3.28, 0.30, 0.08, mat_idx=4)
+            tx = wx_wall
+            ty = by + 0.75
+            add_cylinder(bm, (tx, ty, 1.55), 0.20, 0.11, 3.1, segments=7, mat_idx=0)
+            for ox, oy, oz, rad in (
+                (0.0, 0.0, 3.85, 1.15),
+                (0.78, 0.42, 3.35, 0.92),
+                (-0.72, 0.55, 3.45, 0.96),
+                (0.15, -0.76, 3.30, 0.88),
+            ):
+                add_sphere(bm, (tx + ox, ty + oy, oz), rad, u_segments=8, v_segments=6, mat_idx=8)
 
     return build_mesh_object(
         ASSET_ID,

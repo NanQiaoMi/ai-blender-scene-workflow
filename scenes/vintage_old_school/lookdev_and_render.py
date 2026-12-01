@@ -76,6 +76,7 @@ REBUILD_ASSETS = (
     "furn_student_chair_vintage",
     "furn_back_storage_locker",
     "furn_wall_clock_vintage",
+    "furn_chalkboard_framed",
     "arch_corridor_ceiling_slab",
     "arch_wall_front_blackboard",
     "arch_staircase_flight",
@@ -101,6 +102,8 @@ REBUILD_ASSETS = (
     "yard_trash_bin_vintage",
     "yard_wooden_bench",
     "yard_playground_swing",
+    "yard_bicycle_shed",
+    "prop_ceramic_wash_trough",
     "prop_trophy_notice_cabinet",
     "prop_chalk_box_eraser",
     "prop_tin_pencil_case",
@@ -951,6 +954,11 @@ def _apply_hero_storytelling_overrides() -> None:
             and len(obj.data.materials) > 1
         ):
             obj.data.materials[1] = chalkboard_mat
+            if len(obj.data.materials) > 5:
+                obj.data.materials[2] = brass_gold_mat
+                obj.data.materials[3] = paper_mat
+                obj.data.materials[4] = chalk_yellow_mat
+                obj.data.materials[5] = flag_red_mat
         if (
             name.startswith("furn_wall_clock_vintage")
             and clock_mat is not None
@@ -1200,6 +1208,11 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[4] = foliage_deep_pine
         elif name.startswith("prop_ceramic_wash_trough"):
             obj.data.materials[0] = wash_trough_mat
+            if len(obj.data.materials) > 4:
+                obj.data.materials[3] = enamel_lamp_mat
+                obj.data.materials[4] = flag_red_mat
+        elif name.startswith("yard_bicycle_shed") and len(obj.data.materials) > 3:
+            obj.data.materials[3] = enamel_lamp_mat
         elif name.startswith("prop_fire_extinguisher_box") and not name.startswith(
             ("prop_fire_extinguisher_box_Sign", "prop_fire_extinguisher_box_Glass")
         ):
@@ -1453,13 +1466,13 @@ def _setup_24fps_animation() -> None:
 
 
 def _add_practical_dusk_lamps() -> list[bpy.types.Object]:
-    """Create focused warm tungsten enamel pendant spotlights for the blue-hour twilight render."""
+    """Create warm tungsten pendant spotlights & cool dusk sky fill for blue-hour twilight."""
     light_col = ensure_collection("05_Lights_Cam")
     lamps: list[bpy.types.Object] = []
     for name, loc, energy in (
-        ("Dusk_Lamp_L", (-1.55, 2.25, 2.50), 260.0),
-        ("Dusk_Lamp_R", (1.65, 2.25, 2.50), 260.0),
-        ("Dusk_Lamp_Center", (0.0, -0.80, 2.55), 140.0),
+        ("Dusk_Lamp_L", (-1.55, 2.25, 2.50), 340.0),
+        ("Dusk_Lamp_R", (1.65, 2.25, 2.50), 340.0),
+        ("Dusk_Lamp_Center", (0.0, -0.80, 2.55), 180.0),
     ):
         ld = bpy.data.lights.new(name, type="SPOT")
         ld.energy = energy
@@ -1471,6 +1484,26 @@ def _add_practical_dusk_lamps() -> list[bpy.types.Object]:
         lo.location = loc
         light_col.objects.link(lo)
         lamps.append(lo)
+
+    # Soft warm lectern/blackboard bounce + cool cobalt twilight coming through west windows
+    fw_data = bpy.data.lights.new("Dusk_FrontWall_Glow", type="POINT")
+    fw_data.energy = 55.0
+    fw_data.shadow_soft_size = 0.35
+    fw_data.color = (1.0, 0.72, 0.36)
+    fw_obj = bpy.data.objects.new("Dusk_FrontWall_Glow", fw_data)
+    fw_obj.location = (0.2, 3.55, 2.45)
+    light_col.objects.link(fw_obj)
+    lamps.append(fw_obj)
+
+    sky_data = bpy.data.lights.new("Dusk_Window_BlueHour", type="AREA")
+    sky_data.energy = 22.0
+    sky_data.size = 3.8
+    sky_data.color = (0.26, 0.48, 1.0)
+    sky_obj = bpy.data.objects.new("Dusk_Window_BlueHour", sky_data)
+    sky_obj.location = (-3.3, 1.0, 2.0)
+    sky_obj.rotation_euler = (0.0, math.radians(-90.0), 0.0)
+    light_col.objects.link(sky_obj)
+    lamps.append(sky_obj)
     return lamps
 
 
@@ -1550,13 +1583,18 @@ def main() -> None:
         lo.rotation_euler = tuple(math.radians(a) for a in rot_deg)
         light_col.objects.link(lo)
 
-    # Warm 2700K practical story lights (classroom pendants, corridor lamp, L2 windows & tuck shop)
+    # Warm 2700K practical story lights (classroom pendants, corridor, street kiosks & shop)
     for pname, loc, energy, radius in (
         ("Practical_Classroom_Lamp_L", (-1.65, 2.25, 2.40), 22.0, 0.14),
         ("Practical_Classroom_Lamp_R", (1.65, 2.25, 2.40), 22.0, 0.14),
         ("Practical_Corridor_CageLamp", (4.8, 0.0, 3.05), 24.0, 0.16),
+        ("Practical_Stairwell_Landing", (4.8, 5.35, 3.05), 32.0, 0.22),
+        ("Practical_Portico_Lamp", (4.8, -6.07, 2.92), 38.0, 0.14),
         ("Practical_School_L2_InteriorGlow", (0.0, 1.0, 5.4), 140.0, 0.80),
-        ("Practical_TuckShop_WarmGlow", (-2.5, -34.2, 2.2), 95.0, 0.50),
+        ("Practical_TuckShop_WarmGlow", (-3.25, -32.6, 1.85), 125.0, 0.38),
+        ("Practical_TuckShop_PorchLamp", (-1.85, -31.85, 2.18), 65.0, 0.14),
+        ("Practical_Newsstand_Lamp", (-15.32, -22.8, 1.85), 45.0, 0.14),
+        ("Practical_Payphone_Light", (-4.4, -22.6, 2.02), 32.0, 0.14),
     ):
         pld = bpy.data.lights.new(pname, type="POINT")
         pld.energy = energy
@@ -1662,18 +1700,18 @@ def main() -> None:
         bounce_light.energy = 0.0
     setup_nishita_sky(
         {
-            "sun_elevation_deg": -3.5,
+            "sun_elevation_deg": -1.0,
             "sun_rotation_deg": 258.0,
             "air_density": 1.6,
             "dust_density": 1.0,
-            "ozone_density": 2.8,
-            "strength": 0.08,
+            "ozone_density": 3.6,
+            "strength": 0.30,
         },
         scene=scene,
     )
     _add_practical_dusk_lamps()
     scene.camera = hero_cam
-    scene.view_settings.exposure = -0.85
+    scene.view_settings.exposure = -0.50
     scene.render.resolution_x = 1280
     scene.render.resolution_y = 854
     scene.cycles.samples = 72
