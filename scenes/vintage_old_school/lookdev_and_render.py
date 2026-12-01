@@ -209,6 +209,75 @@ def _build_simple_pbr(
     return mat
 
 
+def _add_physical_edge_bevel_and_weathering(
+    mat: bpy.types.Material,
+    *,
+    bevel_radius_m: float = 0.026,
+    grunge_scale: float = 0.32,
+    grunge_strength: float = 0.24,
+) -> bpy.types.Material:
+    """Enhance a Cycles PBR shader with ShaderNodeBevel edge-rounding & world weathering."""
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if bsdf is None:
+        return mat
+
+    # 1. Cycles raytraced Bevel node: softly rounds every 90-deg masonry/concrete/wood corner!
+    bevel_node = nt.nodes.new("ShaderNodeBevel")
+    bevel_node.samples = 4
+    rad_in = get_socket(bevel_node.inputs, "Radius")
+    if rad_in is not None:
+        rad_in.default_value = bevel_radius_m
+
+    norm_in = get_socket(bsdf.inputs, "Normal")
+    if norm_in is not None:
+        if norm_in.is_linked:
+            prev_norm = norm_in.links[0].from_socket
+            bev_norm_in = get_socket(bevel_node.inputs, "Normal")
+            if bev_norm_in is not None:
+                nt.links.new(prev_norm, bev_norm_in)
+        bev_out = get_socket(bevel_node.outputs, "Normal")
+        if bev_out is not None:
+            nt.links.new(bev_out, norm_in)
+
+    # 2. World-space multi-scale weathering grunge (breaks flat tiling on big walls & streets)
+    if grunge_strength > 0.0:
+        base_in = get_socket(bsdf.inputs, "Base Color")
+        if base_in is not None and base_in.is_linked:
+            prev_col = base_in.links[0].from_socket
+            tcoord = nt.nodes.new("ShaderNodeTexCoord")
+            noise = nt.nodes.new("ShaderNodeTexNoise")
+            noise.inputs["Scale"].default_value = grunge_scale
+            noise.inputs["Detail"].default_value = 6.0
+            noise.inputs["Roughness"].default_value = 0.65
+            nt.links.new(tcoord.outputs["Object"], noise.inputs["Vector"])
+
+            ramp = nt.nodes.new("ShaderNodeMapRange")
+            ramp.inputs["From Min"].default_value = 0.28
+            ramp.inputs["From Max"].default_value = 0.74
+            ramp.inputs["To Min"].default_value = 1.0 - grunge_strength
+            ramp.inputs["To Max"].default_value = 1.0 + grunge_strength * 0.35
+            nt.links.new(noise.outputs["Fac"], ramp.inputs["Value"])
+
+            mix = nt.nodes.new("ShaderNodeMix")
+            mix.data_type = "RGBA"
+            mix.blend_type = "MULTIPLY"
+            fac_s = get_socket(mix.inputs, "Factor_Float", "Factor", "Fac")
+            a_s = get_socket(mix.inputs, "A_Color", "A")
+            b_s = get_socket(mix.inputs, "B_Color", "B")
+            res_s = get_socket(mix.outputs, "Result_Color", "Result")
+            if fac_s is not None:
+                fac_s.default_value = 1.0
+            if a_s is not None:
+                nt.links.new(prev_col, a_s)
+            if b_s is not None:
+                nt.links.new(ramp.outputs["Result"], b_s)
+            if res_s is not None:
+                nt.links.new(res_s, base_in)
+
+    return mat
+
+
 def _build_material_library() -> dict[str, bpy.types.Material]:
     """Create all 11 physically-tuned `SLOT_*` PBR materials from generated seamless textures."""
     specs: list[tuple[str, str, float, float, float, float, float]] = [
@@ -241,6 +310,22 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
             normal_strength=n_str,
             ao_strength=ao_s,
         )
+        # Apply Cycles raytraced edge bevel + organic weathering variation to architectural slots
+        if slot in (
+            "SLOT_BRICK_RED",
+            "SLOT_CONCRETE_AGED",
+            "SLOT_WALL_PLASTER",
+            "SLOT_STUCCO_EXTERIOR",
+            "SLOT_DADO_GREEN",
+            "SLOT_WOOD_DESK",
+            "SLOT_METAL_IRON",
+        ):
+            _add_physical_edge_bevel_and_weathering(
+                mat,
+                bevel_radius_m=0.028 if "BRICK" in slot or "CONCRETE" in slot else 0.016,
+                grunge_scale=0.28 if "BRICK" in slot or "CONCRETE" in slot else 0.55,
+                grunge_strength=0.28 if "BRICK" in slot or "CONCRETE" in slot else 0.16,
+            )
         lib[slot] = mat
 
     # Translucent + slightly sheer backlit linen curtain shader (sunlight glows through gauze!)
@@ -354,16 +439,21 @@ def _apply_hero_storytelling_overrides() -> None:
     # Textured weathered clay roof tiles for pitched roofs & town roofs
     r_alb, r_norm, r_bump, r_rough = _tex_stem("roof_tiles_clay")
     roof_tile_mat = (
-        build_uv_handpainted_material(
-            "HeroMat_ClayRoofTiles",
-            r_alb,
-            normal_path=r_norm,
-            bump_path=r_bump,
-            roughness_path=r_rough,
-            uv_scale=(0.55, 0.55),
-            bump_strength=0.25,
-            normal_strength=1.20,
-            ao_strength=0.38,
+        _add_physical_edge_bevel_and_weathering(
+            build_uv_handpainted_material(
+                "HeroMat_ClayRoofTiles",
+                r_alb,
+                normal_path=r_norm,
+                bump_path=r_bump,
+                roughness_path=r_rough,
+                uv_scale=(0.55, 0.55),
+                bump_strength=0.25,
+                normal_strength=1.25,
+                ao_strength=0.40,
+            ),
+            bevel_radius_m=0.025,
+            grunge_scale=0.35,
+            grunge_strength=0.26,
         )
         if r_alb.is_file()
         else None
@@ -547,6 +637,52 @@ def _assemble_campus(manifest: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     return loaded, cameras
 
 
+def _soften_exterior_silhouettes_and_scatter_weeds() -> None:
+    """Add real 3D Bevel modifiers to exterior masonry/buildings & wall-base weed tufts."""
+    # 1. Physical Bevel modifier softens hard 90-deg silhouettes on all exterior buildings & props
+    bevel_prefixes = ("ext_", "env_", "site_", "yard_")
+    for obj in list(bpy.data.objects):
+        if obj.type != "MESH" or not obj.name.startswith(bevel_prefixes):
+            continue
+        if "terrain" in obj.name or "flag" in obj.name or "bicycle" in obj.name:
+            continue
+        mod = obj.modifiers.new(name="ExteriorSoftBevel", type="BEVEL")
+        mod.width = 0.016
+        mod.segments = 2
+        mod.limit_method = "ANGLE"
+        mod.angle_limit = math.radians(32.0)
+        mod.harden_normals = False
+
+    # 2. Scatter 85 organic 3D grass/weed tufts along wall bases, curbs & gate piers
+    grass_blend = SCENE_DIR / "assets" / "foliage_grass_tuft_cluster" / "asset.blend"
+    if grass_blend.is_file():
+        tmpl_grass = _load_instance_template_collection(
+            "foliage_grass_tuft_cluster", grass_blend, link=False
+        )
+        fol_col = ensure_collection("04_Foliage")
+        rng = random.Random(1991)
+        # Edge zones: along perimeter brick wall, teaching building plinth, tuck shop & street curb
+        edge_zones = [
+            (-24.0, 8.0, -20.9, -20.2),  # along perimeter brick wall
+            (-4.2, -3.7, -4.5, 6.5),  # along main school west plinth
+            (-16.0, -15.2, -4.5, 10.0),  # along adjacent school wing base
+            (-22.0, 12.0, -24.1, -23.3),  # along school-side street curb
+            (-18.0, 10.0, -33.2, -32.4),  # along tuck-shop / apartment sidewalk curb
+        ]
+        idx = 0
+        for x0, x1, y0, y1 in edge_zones:
+            for _ in range(18):
+                inst = bpy.data.objects.new(f"Scatter_WallWeed_{idx:03d}", None)
+                inst.instance_type = "COLLECTION"
+                inst.instance_collection = tmpl_grass
+                inst.location = (rng.uniform(x0, x1), rng.uniform(y0, y1), -0.05)
+                inst.rotation_euler = (0.0, 0.0, rng.uniform(0.0, math.tau))
+                sc = rng.uniform(0.75, 1.55)
+                inst.scale = (sc, sc, sc * rng.uniform(0.7, 1.25))
+                fol_col.objects.link(inst)
+                idx += 1
+
+
 def _add_atmosphere_and_scatter() -> None:
     """Add bounded physical classroom Tyndall volume, sunlit dust motes & courtyard leaf scatter."""
     atmo_col = ensure_collection("06_Atmosphere")
@@ -687,8 +823,9 @@ def main() -> None:
     bound_counts = bind_material_library(mat_lib)
     _apply_hero_storytelling_overrides()
 
-    # 4. Inject physical volumetric sunbeams, dust motes, leaf scatter & 24 fps animation
+    # 4. Inject physical volumetric sunbeams, dust motes, leaf scatter, bevel softening & animation
     _add_atmosphere_and_scatter()
+    _soften_exterior_silhouettes_and_scatter_weeds()
     _setup_24fps_animation()
 
     scene = bpy.context.scene

@@ -149,17 +149,79 @@ def _finalize_tree_mesh(
     return obj
 
 
+def _add_welded_trunk(
+    bm: bmesh.types.BMesh,
+    points_and_radii: list[tuple[Vector, float]],
+    *,
+    segs: int = 14,
+    mat_idx: int = 0,
+) -> None:
+    """Build a continuous, smooth, welded organic trunk with flared root buttress (zero seams)."""
+    uv_layer = bm.loops.layers.uv.verify()
+    rings: list[list[bmesh.types.BMVert]] = []
+    v_accum = 0.0
+    v_coords: list[float] = []
+
+    for idx, (pt, rad) in enumerate(points_and_radii):
+        if idx > 0:
+            v_accum += (pt - points_and_radii[idx - 1][0]).length * 0.65
+        v_coords.append(v_accum)
+
+        if idx == 0:
+            tangent = (points_and_radii[1][0] - pt).normalized()
+        elif idx == len(points_and_radii) - 1:
+            tangent = (pt - points_and_radii[idx - 1][0]).normalized()
+        else:
+            tangent = (points_and_radii[idx + 1][0] - points_and_radii[idx - 1][0]).normalized()
+
+        up = Vector((1.0, 0.0, 0.0)) if abs(tangent.z) > 0.9 else Vector((0.0, 0.0, 1.0))
+        x_axis = up.cross(tangent).normalized()
+        y_axis = tangent.cross(x_axis).normalized()
+
+        ring: list[bmesh.types.BMVert] = []
+        for i in range(segs):
+            ang = (2.0 * math.pi * i) / segs
+            # Organic root buttress fluting near ground (idx == 0..1) + subtle bark gnarl
+            root_flute = 1.0 + (
+                0.24 * math.cos(ang * 5.0)
+                if idx == 0
+                else (0.08 * math.cos(ang * 5.0) if idx == 1 else 0.0)
+            )
+            gnarl = 1.0 + 0.045 * math.sin(ang * 3.0 + idx * 1.4)
+            r_local = rad * root_flute * gnarl
+            d = x_axis * math.cos(ang) + y_axis * math.sin(ang)
+            ring.append(bm.verts.new(pt + d * r_local))
+        rings.append(ring)
+
+    for ri in range(len(rings) - 1):
+        r0, r1 = rings[ri], rings[ri + 1]
+        v0, v1 = v_coords[ri], v_coords[ri + 1]
+        for i in range(segs):
+            j = (i + 1) % segs
+            f = bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
+            f.material_index = mat_idx
+            u0, u1 = i / segs, (i + 1) / segs
+            for loop, uv in zip(f.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1)), strict=False):
+                loop[uv_layer].uv = uv
+
+
 def build() -> bpy.types.Object:
     bm = bmesh.new()
 
-    # 1. Flared curving sycamore trunk (z = 0.0 .. 4.15 m, SLOT_BARK_TREE = index 0)
-    p0 = Vector((0.0, 0.0, 0.0))
-    p1 = Vector((0.08, -0.06, 1.45))
-    p2 = Vector((-0.05, 0.05, 2.95))
+    # 1. Continuous welded organic sycamore trunk with flared root buttress (zero horizontal seams!)
     p3 = Vector((0.04, 0.02, 4.15))
-    _add_branch(bm, p0, p1, 0.44, 0.32, segs=12, mat_idx=0)
-    _add_branch(bm, p1, p2, 0.32, 0.27, segs=10, mat_idx=0)
-    _add_branch(bm, p2, p3, 0.27, 0.22, segs=10, mat_idx=0)
+    _add_welded_trunk(
+        bm,
+        [
+            (Vector((0.0, 0.0, -0.05)), 0.56),
+            (Vector((0.04, -0.03, 0.55)), 0.39),
+            (Vector((0.08, -0.06, 1.55)), 0.32),
+            (Vector((-0.04, 0.04, 2.85)), 0.27),
+            (p3, 0.22),
+        ],
+        segs=16,
+        mat_idx=0,
+    )
 
     # 2. 6 primary limbs + 18 secondary boughs + feathery alpha-cutout 3D foliage clusters
     limb_specs = [

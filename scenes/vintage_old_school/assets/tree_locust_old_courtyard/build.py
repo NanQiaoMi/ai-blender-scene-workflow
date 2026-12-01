@@ -20,6 +20,7 @@ from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
 from scenes.vintage_old_school.assets.tree_sycamore_hero_a.build import (  # noqa: E402
     _add_branch,
     _add_leaf_cluster,
+    _add_welded_trunk,
     _finalize_tree_mesh,
 )
 
@@ -30,14 +31,20 @@ OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
 def build() -> bpy.types.Object:
     bm = bmesh.new()
 
-    # Gnarled older courtyard scholar/locust tree (slightly leaning trunk + wide umbrella crown)
-    p0 = Vector((0.0, 0.0, 0.0))
-    p1 = Vector((0.18, 0.08, 1.30))
-    p2 = Vector((0.26, -0.06, 2.65))
+    # Gnarled welded courtyard scholar/locust tree (continuous organic trunk + flared root buttress)
     p3 = Vector((0.14, -0.02, 3.60))
-    _add_branch(bm, p0, p1, 0.38, 0.28, segs=12, mat_idx=0)
-    _add_branch(bm, p1, p2, 0.28, 0.22, segs=10, mat_idx=0)
-    _add_branch(bm, p2, p3, 0.22, 0.17, segs=10, mat_idx=0)
+    _add_welded_trunk(
+        bm,
+        [
+            (Vector((0.0, 0.0, -0.05)), 0.48),
+            (Vector((0.08, 0.04, 0.50)), 0.34),
+            (Vector((0.18, 0.08, 1.40)), 0.28),
+            (Vector((0.26, -0.06, 2.60)), 0.22),
+            (p3, 0.17),
+        ],
+        segs=16,
+        mat_idx=0,
+    )
 
     seed = 97
     for i in range(5):
