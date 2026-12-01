@@ -5554,6 +5554,328 @@
           1.0
         ]
       }
+    },
+    {
+      "id": "inst_bike_04",
+      "asset_id": "yard_vintage_bicycle",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -13.8,
+          -8.3,
+          0.0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          86.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_bike_05",
+      "asset_id": "yard_vintage_bicycle",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -13.8,
+          -7.5,
+          0.0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          92.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_bike_06",
+      "asset_id": "yard_vintage_bicycle",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -13.8,
+          -11.4,
+          0.0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          88.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_bike_07",
+      "asset_id": "yard_vintage_bicycle",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -13.8,
+          -12.2,
+          0.0
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          94.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_bench_east",
+      "asset_id": "yard_wooden_bench",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -6.2,
+          -6.5,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_bench_gate",
+      "asset_id": "yard_wooden_bench",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -4.8,
+          -17.2,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_sycamore_gate_e",
+      "asset_id": "tree_sycamore_hero_b",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          2.5,
+          -16.5,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          40.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_sycamore_north",
+      "asset_id": "tree_sycamore_hero_a",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -12.5,
+          11.5,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          115.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_cypress_04",
+      "asset_id": "tree_cypress_perimeter",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          5.5,
+          -19.2,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          25.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_cypress_05",
+      "asset_id": "tree_cypress_perimeter",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -22.5,
+          -12.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          60.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_hedge_west",
+      "asset_id": "foliage_courtyard_hedge",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -15.0,
+          4.5,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_shrub_entry",
+      "asset_id": "foliage_flowerbed_shrubs",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -5.8,
+          -6.2,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_perim_wall_east",
+      "asset_id": "site_perimeter_brick_wall",
+      "zone": "zone_04_courtyard",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          10.2,
+          -3.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_perim_wall_west",
+      "asset_id": "site_perimeter_brick_wall",
+      "zone": "zone_04_courtyard",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -25.5,
+          -3.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0,
+          0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
     }
   ],
   "override_instances": [

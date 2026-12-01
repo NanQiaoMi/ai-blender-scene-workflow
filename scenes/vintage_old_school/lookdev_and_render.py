@@ -46,6 +46,7 @@ from blender_lib.scene_assembler import (  # noqa: E402
     setup_all_cameras,
 )
 from blender_lib.stylized_shader import (  # noqa: E402
+    build_alpha_foliage_material,
     build_thin_glass_material,
     build_uv_handpainted_material,
 )
@@ -56,8 +57,14 @@ MANIFEST_PATH = SCENE_DIR / "scene_manifest.json"
 TEX_DIR = SCENE_DIR / "refs" / "textures"
 RENDERS_DIR = SCENE_DIR / "renders"
 
-# Assets whose geometry was upgraded for PR 6 close-up micro-detail realism.
+# Assets whose geometry was upgraded for PR 6 close-up micro-detail & 360-deg world realism.
 REBUILD_ASSETS = (
+    "furn_curtain_rod_sheer",
+    "arch_staircase_flight",
+    "ext_facade_wall_bay_l2",
+    "ext_facade_north_south_ends",
+    "site_courtyard_terrain",
+    "context_distant_treeline_3d",
     "foliage_climbing_wall_ivy",
     "tree_sycamore_hero_a",
     "tree_sycamore_hero_b",
@@ -226,7 +233,7 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
         )
         lib[slot] = mat
 
-    # Translucent backlit sheer linen curtain shader (sunlight glows warmly through folds!)
+    # Translucent + slightly sheer backlit linen curtain shader (sunlight glows through gauze!)
     c_alb, c_norm, c_bump, c_rough = _tex_stem("curtain_linen_sheer")
     curtain_mat = build_uv_handpainted_material(
         "SLOT_FABRIC_CURTAIN",
@@ -234,33 +241,58 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
         normal_path=c_norm,
         bump_path=c_bump,
         roughness_path=c_rough,
-        uv_scale=(2.2, 2.2),
-        bump_strength=0.10,
-        normal_strength=0.55,
-        ao_strength=0.18,
+        uv_scale=(2.6, 2.6),
+        bump_strength=0.14,
+        normal_strength=0.65,
+        ao_strength=0.15,
     )
     _add_translucency_to_material(
-        curtain_mat, translucent_factor=0.52, tint_rgba=(1.0, 0.93, 0.76, 1.0)
+        curtain_mat, translucent_factor=0.56, tint_rgba=(1.0, 0.94, 0.78, 1.0)
     )
+    # Mix 18% physical Transparent BSDF so sheer cotton gauze gently reveals exterior light/trees
+    cnt = ensure_node_tree(curtain_mat)
+    cout = find_node_by_type(cnt, "OUTPUT_MATERIAL")
+    if cout is not None and cout.inputs["Surface"].is_linked:
+        prev_sock = cout.inputs["Surface"].links[0].from_socket
+        transp = cnt.nodes.new("ShaderNodeBsdfTransparent")
+        transp.inputs["Color"].default_value = (1.0, 0.96, 0.88, 1.0)
+        sheer_mix = cnt.nodes.new("ShaderNodeMixShader")
+        sheer_mix.inputs[0].default_value = 0.20
+        cnt.links.new(prev_sock, sheer_mix.inputs[1])
+        cnt.links.new(transp.outputs[0], sheer_mix.inputs[2])
+        cnt.links.new(sheer_mix.outputs[0], cout.inputs["Surface"])
     lib["SLOT_FABRIC_CURTAIN"] = curtain_mat
 
-    # Translucent backlit sunlit sycamore foliage shader
-    f_alb, f_norm, f_bump, f_rough = _tex_stem("foliage_sycamore_leaf")
-    foliage_mat = build_uv_handpainted_material(
-        "SLOT_FOLIAGE_LEAF",
-        f_alb,
-        normal_path=f_norm,
-        bump_path=f_bump,
-        roughness_path=f_rough,
-        uv_scale=(0.85, 0.85),
-        bump_strength=0.18,
-        normal_strength=0.80,
-        ao_strength=0.25,
-    )
-    _add_translucency_to_material(
-        foliage_mat, translucent_factor=0.42, tint_rgba=(0.68, 0.72, 0.22, 1.0)
-    )
-    lib["SLOT_FOLIAGE_LEAF"] = foliage_mat
+    # Feathery alpha-cutout backlit sycamore foliage shader (zero blocky icosphere blobs!)
+    sprig_alb = TEX_DIR / "foliage_leaf_sprig_cutout.png"
+    sprig_alpha = TEX_DIR / "foliage_leaf_sprig_cutout_alpha.png"
+    if sprig_alb.is_file() and sprig_alpha.is_file():
+        lib["SLOT_FOLIAGE_LEAF"] = build_alpha_foliage_material(
+            "SLOT_FOLIAGE_LEAF",
+            sprig_alb,
+            alpha_path=sprig_alpha,
+            translucent_factor=0.45,
+            translucent_tint_hex="#b5bd3a",
+            roughness_default=0.58,
+            ao_strength=0.28,
+        )
+    else:
+        f_alb, f_norm, f_bump, f_rough = _tex_stem("foliage_sycamore_leaf")
+        foliage_mat = build_uv_handpainted_material(
+            "SLOT_FOLIAGE_LEAF",
+            f_alb,
+            normal_path=f_norm,
+            bump_path=f_bump,
+            roughness_path=f_rough,
+            uv_scale=(0.85, 0.85),
+            bump_strength=0.18,
+            normal_strength=0.80,
+            ao_strength=0.25,
+        )
+        _add_translucency_to_material(
+            foliage_mat, translucent_factor=0.42, tint_rgba=(0.68, 0.72, 0.22, 1.0)
+        )
+        lib["SLOT_FOLIAGE_LEAF"] = foliage_mat
 
     # Physical thin architectural window glass
     lib["SLOT_GLASS_CLEAR"] = build_thin_glass_material(
@@ -271,9 +303,14 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
 
 
 def _apply_hero_storytelling_overrides() -> None:
-    """Bind bespoke decals & period-accurate colors to hero props for photographic realism."""
+    """Bind bespoke decals & textured PBR hero shaders for photographic realism."""
+    slogan_file = (
+        "slogan_banner_decal_cropped.png"
+        if (TEX_DIR / "slogan_banner_decal_cropped.png").is_file()
+        else "slogan_banner_decal.png"
+    )
     decal_map: list[tuple[str, str, str, float]] = [
-        ("prop_slogan_banner", "slogan_banner_decal.png", "XZ", 0.78),
+        ("prop_slogan_banner", slogan_file, "XZ", 0.78),
         ("prop_china_wall_map", "china_map_decal.png", "XZ", 0.80),
         ("ext_school_nameplate_sign", "school_plaque_decal.png", "YZ", 0.65),
     ]
@@ -285,11 +322,64 @@ def _apply_hero_storytelling_overrides() -> None:
                 f"HeroDecal_{prefix}", img_p, roughness=rough, axis=axis
             )
 
+    chalkboard_p = TEX_DIR / "chalkboard_slate_albedo.png"
+    chalkboard_mat = (
+        _build_decal_material("HeroDecal_Chalkboard", chalkboard_p, roughness=0.88, axis="XZ")
+        if chalkboard_p.is_file()
+        else None
+    )
+
     clock_dial_p = TEX_DIR / "clock_dial_decal.png"
     clock_mat = (
         _build_decal_material("HeroDecal_ClockDial", clock_dial_p, roughness=0.55, axis="XZ")
         if clock_dial_p.is_file()
         else None
+    )
+
+    # Textured weathered clay roof tiles for pitched roofs & town roofs
+    r_alb, r_norm, r_bump, r_rough = _tex_stem("roof_tiles_clay")
+    roof_tile_mat = (
+        build_uv_handpainted_material(
+            "HeroMat_ClayRoofTiles",
+            r_alb,
+            normal_path=r_norm,
+            bump_path=r_bump,
+            roughness_path=r_rough,
+            uv_scale=(0.55, 0.55),
+            bump_strength=0.25,
+            normal_strength=1.20,
+            ao_strength=0.38,
+        )
+        if r_alb.is_file()
+        else None
+    )
+
+    # Textured weathered vintage green-painted wood for classroom casement windows (not flat RGB!)
+    g_alb, g_norm, g_bump, g_rough = _tex_stem("wall_dado_green")
+    window_green_mat = build_uv_handpainted_material(
+        "HeroMat_WindowGreenWood",
+        g_alb,
+        normal_path=g_norm,
+        bump_path=g_bump,
+        roughness_path=g_rough,
+        uv_scale=(1.4, 1.4),
+        bump_strength=0.18,
+        normal_strength=0.85,
+        ao_strength=0.36,
+    )
+
+    # Textured lush meadow grass ground (solid, non-alpha) for 320 m surrounding terrain skirt
+    f_alb, f_norm, f_bump, f_rough = _tex_stem("foliage_sycamore_leaf")
+    ground_grass_mat = build_uv_handpainted_material(
+        "HeroMat_MeadowGrassGround",
+        f_alb,
+        normal_path=f_norm,
+        bump_path=f_bump,
+        roughness_path=f_rough,
+        uv_scale=(0.25, 0.25),
+        bump_strength=0.20,
+        normal_strength=0.75,
+        ao_strength=0.30,
     )
 
     # Period-accurate accent shaders for signature 1980s props
@@ -307,9 +397,6 @@ def _apply_hero_storytelling_overrides() -> None:
     flag_red_mat = _build_simple_pbr(
         "Accent_RedFlagCloth", (0.76, 0.08, 0.07, 1.0), roughness=0.82, translucent=0.38
     )
-    window_green_mat = _build_simple_pbr(
-        "Accent_WindowGreenWood", (0.20, 0.34, 0.22, 1.0), roughness=0.58
-    )
     enamel_lamp_mat = _build_simple_pbr(
         "Accent_EnamelGreenLamp", (0.10, 0.24, 0.16, 1.0), roughness=0.22, metallic=0.35, coat=0.55
     )
@@ -317,7 +404,7 @@ def _apply_hero_storytelling_overrides() -> None:
         "Accent_VintageMintFan", (0.48, 0.62, 0.56, 1.0), roughness=0.34, metallic=0.45
     )
     distant_hills_mat = _build_simple_pbr(
-        "Accent_DistantBlueHills", (0.24, 0.34, 0.28, 1.0), roughness=0.92
+        "Accent_DistantBlueHills", (0.18, 0.29, 0.22, 1.0), roughness=0.92
     )
 
     for obj in list(bpy.data.objects):
@@ -325,10 +412,15 @@ def _apply_hero_storytelling_overrides() -> None:
             continue
         name = obj.name
 
-        # Hero flat decals
         for prefix, dmat in decal_mats.items():
             if name.startswith(prefix) and len(obj.data.materials) > 0:
                 obj.data.materials[0] = dmat
+        if (
+            name.startswith("furn_chalkboard_framed")
+            and chalkboard_mat is not None
+            and len(obj.data.materials) > 1
+        ):
+            obj.data.materials[1] = chalkboard_mat
         if (
             name.startswith("furn_wall_clock_vintage")
             and clock_mat is not None
@@ -336,8 +428,13 @@ def _apply_hero_storytelling_overrides() -> None:
         ):
             obj.data.materials[1] = clock_mat
 
-        # Signature 1980s color accents
-        if name.startswith("prop_canvas_schoolbag"):
+        if roof_tile_mat is not None and name.startswith(
+            ("ext_pitched_roof_main", "ext_roof_ridge_and_eaves", "context_distant_town_roofs_3d")
+        ):
+            obj.data.materials[0] = roof_tile_mat
+        elif name.startswith("site_courtyard_terrain") and len(obj.data.materials) > 1:
+            obj.data.materials[1] = ground_grass_mat
+        elif name.startswith("prop_canvas_schoolbag"):
             obj.data.materials[0] = satchel_mat
         elif name.startswith("prop_tin_pencil_case"):
             obj.data.materials[0] = pencil_mat

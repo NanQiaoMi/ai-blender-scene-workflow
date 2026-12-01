@@ -16,11 +16,11 @@ from mathutils import Vector  # noqa: E402
 
 from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
     add_cylinder,
-    build_mesh_object,
     run_build_and_save,
 )
 from scenes.vintage_old_school.assets.tree_sycamore_hero_a.build import (  # noqa: E402
     _add_leaf_cluster,
+    _finalize_tree_mesh,
 )
 
 ASSET_ID = "tree_cypress_perimeter"
@@ -55,9 +55,7 @@ def build() -> bpy.types.Object:
                 mat_idx=1,
             )
 
-    return build_mesh_object(
-        ASSET_ID, bm, ["SLOT_BARK_TREE", "SLOT_FOLIAGE_LEAF"], uv_scale=0.8, smooth_angle_deg=45.0
-    )
+    return _finalize_tree_mesh(ASSET_ID, bm, ["SLOT_BARK_TREE", "SLOT_FOLIAGE_LEAF"])
 
 
 if __name__ == "__main__":

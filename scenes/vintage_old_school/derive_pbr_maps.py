@@ -27,6 +27,7 @@ TILING_SPECS: list[tuple[str, float, float, float, bool]] = [
     ("curtain_linen_sheer_albedo.png", 0.72, 0.95, 0.8, True),
     ("bark_sycamore_albedo.png", 0.70, 0.96, 2.4, True),
     ("foliage_sycamore_leaf_albedo.png", 0.42, 0.75, 1.4, True),
+    ("roof_tiles_clay_albedo.png", 0.62, 0.92, 2.5, True),
 ]
 
 
@@ -46,7 +47,22 @@ def main() -> None:
             normal_strength=n_str,
         )
         count += 1
-    print(f"[OK] Derived seamless PBR Normal/Bump/Roughness sets for {count} textures in {TEX_DIR}")
+
+    sprig = TEX_DIR / "foliage_leaf_sprig_cutout.png"
+    if sprig.is_file():
+        derive_texture_set(
+            sprig,
+            TEX_DIR,
+            make_seamless=False,
+            derive_normal=True,
+            normal_strength=1.2,
+            derive_alpha_cutout=True,
+            alpha_bg_threshold=238.0,
+            alpha_feather=14.0,
+            alpha_erode_px=1,
+        )
+        count += 1
+    print(f"[OK] Derived seamless PBR Normal/Bump/Roughness/Alpha for {count} maps in {TEX_DIR}")
 
 
 if __name__ == "__main__":

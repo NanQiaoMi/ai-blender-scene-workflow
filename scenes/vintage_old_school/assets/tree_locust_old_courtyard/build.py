@@ -15,12 +15,12 @@ import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
-    build_mesh_object,
     run_build_and_save,
 )
 from scenes.vintage_old_school.assets.tree_sycamore_hero_a.build import (  # noqa: E402
     _add_branch,
     _add_leaf_cluster,
+    _finalize_tree_mesh,
 )
 
 ASSET_ID = "tree_locust_old_courtyard"
@@ -58,9 +58,7 @@ def build() -> bpy.types.Object:
 
     _add_leaf_cluster(bm, Vector((0.1, 0.0, 7.65)), 1.55, 1.48, 0.95, seed, mat_idx=1)
 
-    return build_mesh_object(
-        ASSET_ID, bm, ["SLOT_BARK_TREE", "SLOT_FOLIAGE_LEAF"], uv_scale=0.5, smooth_angle_deg=45.0
-    )
+    return _finalize_tree_mesh(ASSET_ID, bm, ["SLOT_BARK_TREE", "SLOT_FOLIAGE_LEAF"])
 
 
 if __name__ == "__main__":

@@ -1,8 +1,10 @@
 """Standalone asset builder: tree_sycamore_hero_a (7.80 x 7.60 x 9.80 m).
 
-Full 3D branching campus sycamore (Platanus) with flared trunk, primary & secondary limbs,
-and layered Ghibli-style volumetric 3D foliage clusters that cast dappled sunlight through
-the classroom windows.
+Upgraded to studio botanical quality:
+- Zero blocky icosphere blobs!
+- Every canopy cluster is built from 24 intersecting curved 3D leaf-branch cards with
+  explicit `[0..1]` UVs mapped to the alpha-cutout sycamore leaf sprig texture,
+  creating feathery, backlit Ghibli-style tree crowns and crisp dappled sunlight shadows.
 """
 
 from __future__ import annotations
@@ -17,10 +19,10 @@ if str(ROOT) not in sys.path:
 
 import bmesh  # noqa: E402
 import bpy  # noqa: E402
-from mathutils import Matrix, Vector  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
 from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
-    build_mesh_object,
+    ensure_slot_material,
     run_build_and_save,
 )
 
@@ -47,6 +49,7 @@ def _add_branch(
     x_axis = up.cross(z_axis).normalized()
     y_axis = z_axis.cross(x_axis).normalized()
 
+    uv_layer = bm.loops.layers.uv.verify()
     ring0, ring1 = [], []
     for i in range(segs):
         ang = (2.0 * math.pi * i) / segs
@@ -58,6 +61,10 @@ def _add_branch(
         j = (i + 1) % segs
         f = bm.faces.new((ring0[i], ring0[j], ring1[j], ring1[i]))
         f.material_index = mat_idx
+        u0, u1 = i / segs, (i + 1) / segs
+        v0, v1 = 0.0, length * 0.65
+        for loop, uv in zip(f.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1)), strict=False):
+            loop[uv_layer].uv = uv
 
 
 def _add_leaf_cluster(
@@ -69,43 +76,83 @@ def _add_leaf_cluster(
     seed: int,
     mat_idx: int = 1,
 ) -> None:
-    """Create a Ghibli-style volumetric foliage cluster wrapped with 3D peripheral leaf sprigs."""
-    res = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
-    verts = res["verts"]
-    vset = set(verts)
-    for idx, v in enumerate(verts):
-        n = 0.78 + 0.30 * math.sin(idx * 1.9 + seed * 3.1) * math.cos(v.co.z * 2.7 + seed)
-        v.co = Vector(
-            (center.x + v.co.x * rx * n, center.y + v.co.y * ry * n, center.z + v.co.z * rz * n)
-        )
-    for f in bm.faces:
-        if all(v in vset for v in f.verts):
-            f.material_index = mat_idx
+    """Create a feathery volumetric cluster of 26 intersecting alpha-cutout 3D leaf sprig cards."""
+    uv_layer = bm.loops.layers.uv.verify()
+    num_cards = 26
+    card_size = max(0.55, min(rx, ry) * 1.18)
 
-    # Add 18 angled 3D leaf-sprig cards around the perimeter for feathery backlit Gobo silhouettes
-    for k in range(18):
-        phi = (2.0 * math.pi * k) / 18.0 + seed * 0.37
-        elev = -0.35 + 0.85 * ((k * 7 + seed) % 9) / 8.0
-        ce, se = math.cos(elev), math.sin(elev)
-        dir_v = Vector((math.cos(phi) * ce, math.sin(phi) * ce, se))
-        pos = center + Vector((dir_v.x * rx * 0.92, dir_v.y * ry * 0.92, dir_v.z * rz * 0.92))
-        up = Vector((0.0, 0.0, 1.0)) if abs(dir_v.z) < 0.85 else Vector((1.0, 0.0, 0.0))
-        t1 = dir_v.cross(up).normalized()
-        t2 = dir_v.cross(t1).normalized()
-        lw = min(rx, ry) * 0.28
-        lh = lw * 1.15
-        v0 = bm.verts.new(pos - t1 * lw * 0.5 - t2 * lh * 0.4)
-        v1 = bm.verts.new(pos + t1 * lw * 0.5 - t2 * lh * 0.3)
-        v2 = bm.verts.new(pos + t1 * lw * 0.35 + t2 * lh * 0.65)
-        v3 = bm.verts.new(pos - t1 * lw * 0.35 + t2 * lh * 0.65)
-        f = bm.faces.new((v0, v1, v2, v3))
-        f.material_index = mat_idx
+    for k in range(num_cards):
+        # Golden-angle Fibonacci distribution across the ellipsoid shell & interior
+        t = (k + 0.5) / num_cards
+        phi = k * 2.39996323 + seed * 0.71
+        z_unit = 1.0 - 2.0 * t
+        r_xy = math.sqrt(max(0.0, 1.0 - z_unit * z_unit))
+        shell_r = 0.42 + 0.58 * (((k * 7 + seed * 3) % 11) / 10.0)
+
+        offset = Vector(
+            (
+                math.cos(phi) * r_xy * rx * shell_r,
+                math.sin(phi) * r_xy * ry * shell_r,
+                z_unit * rz * shell_r,
+            )
+        )
+        pos = center + offset
+
+        # Orient card outward & slightly tilted so light catches every angle naturally
+        normal = offset.normalized() if offset.length > 1e-4 else Vector((0.0, 0.0, 1.0))
+        ref_up = Vector((0.0, 0.0, 1.0)) if abs(normal.z) < 0.85 else Vector((1.0, 0.0, 0.0))
+        u_dir = normal.cross(ref_up).normalized()
+        v_dir = u_dir.cross(normal).normalized()
+
+        # Spin card randomly in its tangent plane so leaf branches never align artificially
+        spin = (k * 1.37 + seed * 0.93) % math.tau
+        cs, ss = math.cos(spin), math.sin(spin)
+        ax = u_dir * cs + v_dir * ss
+        ay = -u_dir * ss + v_dir * cs
+
+        half = card_size * (0.40 + 0.22 * ((k + seed) % 3) * 0.5)
+        bow = normal * (half * 0.18)
+
+        # Slightly bowed 2-quad leaf sprig card for soft 3D depth (zero flat cardboard look)
+        v_bl = bm.verts.new(pos - ax * half - ay * half)
+        v_bm = bm.verts.new(pos - ay * half + bow)
+        v_br = bm.verts.new(pos + ax * half - ay * half)
+        v_tl = bm.verts.new(pos - ax * half + ay * half)
+        v_tm = bm.verts.new(pos + ay * half + bow)
+        v_tr = bm.verts.new(pos + ax * half + ay * half)
+
+        for verts_q, uvs_q in (
+            ((v_bl, v_bm, v_tm, v_tl), ((0.0, 0.0), (0.5, 0.0), (0.5, 1.0), (0.0, 1.0))),
+            ((v_bm, v_br, v_tr, v_tm), ((0.5, 0.0), (1.0, 0.0), (1.0, 1.0), (0.5, 1.0))),
+        ):
+            f = bm.faces.new(verts_q)
+            f.material_index = mat_idx
+            for loop, uv in zip(f.loops, uvs_q, strict=False):
+                loop[uv_layer].uv = uv
+
+
+def _finalize_tree_mesh(
+    name: str,
+    bm: bmesh.types.BMesh,
+    slots: list[str],
+) -> bpy.types.Object:
+    """Finalize tree mesh preserving explicit per-card `[0..1]` UVs (no box UV overwrite)."""
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(f"{name}_Mesh")
+    bm.to_mesh(mesh)
+    bm.free()
+    for slot in slots:
+        mesh.materials.append(ensure_slot_material(slot))
+    mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
 
 
 def build() -> bpy.types.Object:
     bm = bmesh.new()
 
-    # 1. Flared curving sycamore trunk (z = 0.0 .. 4.1 m, SLOT_BARK_TREE = index 0)
+    # 1. Flared curving sycamore trunk (z = 0.0 .. 4.15 m, SLOT_BARK_TREE = index 0)
     p0 = Vector((0.0, 0.0, 0.0))
     p1 = Vector((0.08, -0.06, 1.45))
     p2 = Vector((-0.05, 0.05, 2.95))
@@ -114,7 +161,7 @@ def build() -> bpy.types.Object:
     _add_branch(bm, p1, p2, 0.32, 0.27, segs=10, mat_idx=0)
     _add_branch(bm, p2, p3, 0.27, 0.22, segs=10, mat_idx=0)
 
-    # 2. 6 primary limbs + 18 secondary boughs + 3D leaf clusters (SLOT_FOLIAGE_LEAF = 1)
+    # 2. 6 primary limbs + 18 secondary boughs + feathery alpha-cutout 3D foliage clusters
     limb_specs = [
         (0.0, 2.7, 6.4, 0.16),
         (58.0, 3.0, 6.8, 0.17),
@@ -132,34 +179,28 @@ def build() -> bpy.types.Object:
         _add_branch(bm, p3, mid, r_base, r_base * 0.68, segs=8, mat_idx=0)
         _add_branch(bm, mid, tip, r_base * 0.68, r_base * 0.32, segs=7, mat_idx=0)
 
-        # Secondary forks & clusters around each primary limb
         for sub_i, sub_ang in enumerate((-0.45, 0.0, 0.48)):
             sa_tot = ang + sub_ang
             sub_tip = tip + Vector(
                 (math.cos(sa_tot) * 1.15, math.sin(sa_tot) * 1.15, 0.85 + 0.35 * (sub_i % 2))
             )
             _add_branch(bm, mid, sub_tip, r_base * 0.42, 0.035, segs=6, mat_idx=0)
-            _add_leaf_cluster(bm, sub_tip, 1.25, 1.18, 0.92, seed, mat_idx=1)
+            _add_leaf_cluster(bm, sub_tip, 1.35, 1.28, 1.00, seed, mat_idx=1)
             seed += 1
-        _add_leaf_cluster(bm, tip + Vector((0.0, 0.0, 0.55)), 1.45, 1.38, 1.05, seed, mat_idx=1)
+        _add_leaf_cluster(bm, tip + Vector((0.0, 0.0, 0.55)), 1.50, 1.42, 1.10, seed, mat_idx=1)
         seed += 1
 
-    # Central upper crown dome clusters (up to z = 9.8 m)
     for cx, cy, cz, cr in (
-        (0.0, 0.0, 8.65, 1.65),
-        (0.95, 0.75, 8.10, 1.40),
-        (-0.95, 0.65, 8.20, 1.42),
-        (0.65, -0.95, 8.05, 1.38),
-        (-0.85, -0.80, 8.15, 1.40),
+        (0.0, 0.0, 8.65, 1.75),
+        (0.95, 0.75, 8.10, 1.48),
+        (-0.95, 0.65, 8.20, 1.48),
+        (0.65, -0.95, 8.05, 1.45),
+        (-0.85, -0.80, 8.15, 1.45),
     ):
         _add_leaf_cluster(bm, Vector((cx, cy, cz)), cr, cr * 0.95, cr * 0.74, seed, mat_idx=1)
         seed += 1
 
-    # Keep Matrix imported/clean
-    _ = Matrix.Identity(4)
-    return build_mesh_object(
-        ASSET_ID, bm, ["SLOT_BARK_TREE", "SLOT_FOLIAGE_LEAF"], uv_scale=0.5, smooth_angle_deg=45.0
-    )
+    return _finalize_tree_mesh(ASSET_ID, bm, ["SLOT_BARK_TREE", "SLOT_FOLIAGE_LEAF"])
 
 
 if __name__ == "__main__":
