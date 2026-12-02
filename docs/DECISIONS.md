@@ -39,3 +39,21 @@
 - **状态**：已采纳
 - **决策**：Blockout 占位与几十轮单物体粘土对比一律用 EEVEE 秒出图；最终光影、体积雾与成片切换 Cycles + OpenImageDenoise + AgX。全流程设立 4 个强制人工确认闸门（主图清单 → 空间占位 → 分批白模 → 终版成片）。
 - **理由**：在保证电影级光影质感的前提下，把视觉自检闭环的耗时压缩到最低，并在每个高成本分支前阻断返工风险。
+
+## ADR-007：v3 四圈层 360° 封口与「1+3」零盲写高覆盖生图策略
+
+- **状态**：已采纳（v3 升级）
+- **决策**：吸取 `vintage_old_school` 早期只建孤岛并仅生成 26/112 张参考图导致 10 轮返工的教训，v3 强制立项阶段覆盖 `L0_core` → `L1_transition` → `L2_context_street` → `L3_horizon_360` 四圈层与 `vignettes[]` 故事聚落；生图贯彻「1+3 结合」——10–14 张视觉圣经 + 100% Hero/Mid/近景 Small 独立彩图与粘土多视图 + `<= 6` 件微杂物拼板，并由 `tools/manifest_tool.py gen-jobs` 与 `tools/scene_qa.py gate25` 硬门禁兜底。
+- **理由**：彻底消灭“凭空盲写代码导致的粗模、露空与背面穿帮”，依托本地 SHA-256 哈希缓存做到宁可前期多出图也不后期多轮改模。
+
+## ADR-008：真实世界物理材质风化与 Blender 5.x 多重散射 / 光门 / Light Linking 体系
+
+- **状态**：已采纳（v3 升级）
+- **决策**：遵循 `docs/MODELING_CRAFT_GUIDE.md`，所有贴图经 `calibrate_pbr_albedo()` 锁定 `sRGB 30–240` 能量守恒；通用着色器强制集成五层方向风化（顶部积灰、底部返潮、垂直雨痕、宏观脏迹、`ShaderNodeBevel`）、OpenPBR `Coat`/`Sheen`、真实 Fresnel 波纹玻璃与双面正立 UV 标牌；光影层采用 Blender 5.x `MULTIPLE_SCATTERING` 天空 + 分机位 EV100 曝光 + Cycles 窗洞 Light Portals + Light Linking + 安全双段辉光（明令禁用会产生白点伪影的 `GHOSTS`）。
+- **理由**：从物理机理上根治塑料感、哑光假窗、太阳压暗泥泞感以及室内采样噪点问题。
+
+## ADR-009：自动化 3D 几何与曝光直方图硬门禁前置拦截低级缺陷
+
+- **状态**：已采纳（v3 升级）
+- **决策**：在 Gate 3 与 Gate 4 渲染交图前强制执行 `blender_lib/asset_qa.py`（检查底面原点、尺寸、UV、多边形下限、空材质槽、屋顶法线防 V 型反顶、AABB 穿模碰撞、相机防卡墙射线）及 `tools/scene_qa.py`（曝光过曝/死黑直方图 + 灰阶 Squint 检查卡），并在 `scene_assembler` 中启用 `auto_rebuild_stale=True`。
+- **理由**：把原本需要人工打开 `.blend` 肉眼排查的问题全自动前置秒级拦截，将单场景修改轮次压缩至 1–2 轮。

@@ -1,0 +1,217 @@
+"""Automated render exposure histogram, PBR albedo compliance, and Gate 2.5 audits."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from PIL import Image
+
+from tools.compare_sheet import create_squint_value_sheet
+from tools.manifest_tool import check_reference_coverage, load_manifest
+
+
+def analyze_render_exposure(
+    image_path: Path,
+    *,
+    max_blown_pct: float = 3.5,
+    max_crushed_pct: float = 6.0,
+    min_contrast_std: float = 18.0,
+    min_mean_luma: float = 18.0,
+    max_mean_luma: float = 235.0,
+    allow_backlit_sun: bool = False,
+) -> dict[str, Any]:
+    """Audit rendered image exposure, crushed blacks, blown whites, and tonal dynamic range."""
+    with Image.open(image_path) as img:
+        rgb = np.asarray(img.convert("RGB"), dtype=np.float32)
+
+    luma = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
+    pct_blown = float(np.mean(luma >= 252.0) * 100.0)
+    pct_crushed = float(np.mean(luma <= 4.0) * 100.0)
+    mean_luma = float(np.mean(luma))
+    std_luma = float(np.std(luma))
+    p05, p50, p95 = (float(v) for v in np.percentile(luma, (5.0, 50.0, 95.0)))
+    dyn_range = p95 - p05
+
+    eff_max_blown = max(float(max_blown_pct), 8.0) if allow_backlit_sun else float(max_blown_pct)
+    issues: list[str] = []
+    if pct_blown > eff_max_blown:
+        issues.append(
+            f"BLOWN_HIGHLIGHTS: {pct_blown:.2f}% pixels >= 252 (limit {eff_max_blown:.2f}%)"
+        )
+    if pct_crushed > max_crushed_pct:
+        issues.append(
+            f"CRUSHED_BLACKS: {pct_crushed:.2f}% pixels <= 4 (limit {max_crushed_pct:.2f}%)"
+        )
+    if mean_luma < min_mean_luma:
+        issues.append(f"TOO_DARK_OR_BLOCKED_FRAME: mean_luma={mean_luma:.1f} < {min_mean_luma:.1f}")
+    if mean_luma > max_mean_luma:
+        issues.append(f"OVEREXPOSED_FRAME: mean_luma={mean_luma:.1f} > {max_mean_luma:.1f}")
+    if std_luma < min_contrast_std:
+        issues.append(f"LOW_CONTRAST_FLAT: std_luma={std_luma:.1f} < {min_contrast_std:.1f}")
+
+    return {
+        "passed": len(issues) == 0,
+        "issues": issues,
+        "metrics": {
+            "pct_blown_white": round(pct_blown, 3),
+            "pct_crushed_black": round(pct_crushed, 3),
+            "mean_luma": round(mean_luma, 2),
+            "std_luma": round(std_luma, 2),
+            "p05": round(p05, 1),
+            "p50": round(p50, 1),
+            "p95": round(p95, 1),
+            "dynamic_range": round(dyn_range, 1),
+        },
+    }
+
+
+def _resolve_albedo_candidate(scene_dir: Path, tex: dict[str, Any]) -> Path | None:
+    tid = tex["id"]
+    raw_alb = tex.get("albedo_path") or f"refs/textures/{tid}_albedo.png"
+    base_p = Path(raw_alb)
+    abs_base = base_p if base_p.is_absolute() else (scene_dir / base_p)
+    cal_candidate = abs_base.with_name(f"{abs_base.stem}_calibrated.png")
+    if cal_candidate.is_file():
+        return cal_candidate
+    if abs_base.is_file():
+        return abs_base
+    return None
+
+
+def audit_pbr_albedo_textures(
+    manifest_path: Path,
+    *,
+    min_srgb: int = 24,
+    max_srgb: int = 245,
+    max_violation_pct: float = 5.0,
+) -> dict[str, Any]:
+    """Check non-cutout Albedo textures stay within physically plausible sRGB luminance bounds."""
+    manifest = load_manifest(manifest_path)
+    scene_dir = manifest_path.parent.resolve()
+
+    checked = 0
+    skipped_missing = 0
+    violations: list[str] = []
+
+    for tex in manifest.get("textures", []):
+        mapping = tex.get("mapping")
+        if mapping in {"thin_glass", "fresnel_glass", "solid_pbr", "procedural", "alpha_foliage"}:
+            continue
+        alb_path = _resolve_albedo_candidate(scene_dir, tex)
+        if alb_path is None:
+            skipped_missing += 1
+            continue
+
+        checked += 1
+        with Image.open(alb_path) as img:
+            rgb = np.asarray(img.convert("RGB"), dtype=np.float32)
+        luma = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
+        pct_dark = float(np.mean(luma < float(min_srgb)) * 100.0)
+        pct_bright = float(np.mean(luma > float(max_srgb)) * 100.0)
+        if pct_dark > max_violation_pct:
+            violations.append(
+                f"{tex['id']}: {pct_dark:.2f}% pixels < sRGB {min_srgb} ({alb_path.name})"
+            )
+        if pct_bright > max_violation_pct:
+            violations.append(
+                f"{tex['id']}: {pct_bright:.2f}% pixels > sRGB {max_srgb} ({alb_path.name})"
+            )
+
+    return {
+        "passed": len(violations) == 0,
+        "checked": checked,
+        "skipped_missing": skipped_missing,
+        "violations": violations,
+    }
+
+
+def run_gate25_audit(
+    manifest_path: Path,
+    *,
+    min_resolution: int = 512,
+) -> dict[str, Any]:
+    """Run full Gate 2.5 audit combining 100% reference coverage and PBR albedo calibration."""
+    cov = check_reference_coverage(manifest_path, min_resolution=min_resolution)
+    albedo = audit_pbr_albedo_textures(manifest_path)
+    return {
+        "passed": bool(cov["passed"] and albedo["passed"]),
+        "coverage": cov,
+        "albedo": albedo,
+    }
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m tools.scene_qa",
+        description="Automated Gate 2.5 (coverage/albedo) and Gate 4 (exposure/squint) QA checks.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_ren = sub.add_parser("check-render", help="Audit rendered frame exposure & tonal contrast.")
+    p_ren.add_argument("image", type=Path, help="Rendered PNG/JPEG path.")
+    p_ren.add_argument(
+        "--backlit", action="store_true", help="Allow higher highlight % for sundisc."
+    )
+    p_ren.add_argument("--squint-out", type=Path, default=None, help="Optional Squint sheet path.")
+    p_ren.add_argument("--blur", type=float, default=6.0, help="Squint blur radius (default: 6.0).")
+
+    p_alb = sub.add_parser("check-albedo", help="Audit PBR Albedo luminance energy conservation.")
+    p_alb.add_argument("manifest", type=Path, help="Path to scene_manifest.json.")
+
+    p_g25 = sub.add_parser("gate25", help="Run Gate 2.5 reference coverage + PBR albedo audit.")
+    p_g25.add_argument("manifest", type=Path, help="Path to scene_manifest.json.")
+    p_g25.add_argument("--min-res", type=int, default=512)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint for `tools.scene_qa`."""
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+
+    if args.command == "check-render":
+        report = analyze_render_exposure(args.image, allow_backlit_sun=args.backlit)
+        if args.squint_out is not None:
+            create_squint_value_sheet(args.image, args.squint_out, blur_radius=args.blur)
+        m = report["metrics"]
+        print(
+            f"[RENDER QA] {'PASS' if report['passed'] else 'FAIL'} | "
+            f"mean={m['mean_luma']} std={m['std_luma']} "
+            f"blown={m['pct_blown_white']}% crushed={m['pct_crushed_black']}%"
+        )
+        for iss in report["issues"]:
+            print(f"  [ISSUE] {iss}", file=sys.stderr)
+        return 0 if report["passed"] else 1
+
+    if args.command == "check-albedo":
+        res = audit_pbr_albedo_textures(args.manifest)
+        print(
+            f"[ALBEDO QA] {'PASS' if res['passed'] else 'FAIL'} | "
+            f"checked={res['checked']}, skipped_missing={res['skipped_missing']}"
+        )
+        for v in res["violations"]:
+            print(f"  [VIOLATION] {v}", file=sys.stderr)
+        return 0 if res["passed"] else 1
+
+    if args.command == "gate25":
+        res = run_gate25_audit(args.manifest, min_resolution=args.min_res)
+        cov = res["coverage"]
+        alb = res["albedo"]
+        print(
+            f"[GATE 2.5] {'PASS' if res['passed'] else 'FAIL'} | "
+            f"coverage={cov['present']}/{cov['total_expected']} ({cov['coverage_pct']:.1f}%), "
+            f"albedo_checked={alb['checked']}, albedo_violations={len(alb['violations'])}"
+        )
+        for msg in cov["missing"] + cov["undersized"] + cov["corrupt"] + alb["violations"]:
+            print(f"  [FAIL] {msg}", file=sys.stderr)
+        return 0 if res["passed"] else 1
+
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

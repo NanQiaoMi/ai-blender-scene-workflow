@@ -1,97 +1,89 @@
-# 系统架构与工作流设计（ARCHITECTURE）
+# 系统架构与工作流设计（ARCHITECTURE v3）
 
 ## 1. 总体分层架构
 
-系统按**“数据契约 → 视觉拆解工具层 → Blender 资产与渲染层 → 场景实例层”**四层解耦，确保新增场景或替换底层图像/渲染引擎时互不污染：
+系统按**“工艺与数据契约 → 视觉拆解与质检工具层 → Blender 物理建模/材质/光影库 → 场景实例层”**四层解耦，确保新增场景或升级引擎时互不污染，并将 80% 返工拦截在进入下一阶段之前：
 
 ```mermaid
 flowchart LR
-    subgraph Contract["1. 契约与提示词层"]
-        M["scene_manifest.json<br/>(单一真相源)"]
+    subgraph Contract["1. 工艺规范与数据契约层"]
+        CG["MODELING_CRAFT_GUIDE.md<br/>(十大专业工艺圣经)"]
+        M["scene_manifest.json<br/>(v3 四圈层 / vignettes / subparts)"]
         S["schemas/scene_manifest.schema.json"]
-        P["prompts/*.md<br/>(拆解模板)"]
+        P["prompts/*.md (7 套 v3 拆解模板)"]
     end
 
-    subgraph Tools["2. 本地自动化工具层 (tools/)"]
-        IG["image_gen.py<br/>(gpt-image API + 缓存)"]
-        TM["texture_maps.py<br/>(Albedo → Bump/Roughness)"]
-        CS["compare_sheet.py<br/>(并排 / 叠图对比卡)"]
-        MT["manifest_tool.py<br/>(校验与资产脚手架)"]
+    subgraph Tools["2. 本地自动化与 QA 工具层 (tools/)"]
+        MT["manifest_tool.py<br/>(校验 / gen-jobs / coverage)"]
+        IG["image_gen.py + batch_image_gen.py<br/>(high质量 + 本地单并发防503)"]
+        TM["texture_maps.py<br/>(Albedo物理校准 + Normal/Bump/Rough)"]
+        CS["compare_sheet.py<br/>(叠图 / 并排 / 灰阶 Squint 卡)"]
+        SQ["scene_qa.py<br/>(Gate 2.5 / 反照率 / 曝光直方图)"]
     end
 
-    subgraph Blender["3. Blender 模块库 (blender_lib/)"]
+    subgraph Blender["3. Blender 物理引擎库 (blender_lib/)"]
+        GP["geo_primitives.py + env_details.py<br/>(窗洞进深 / 防反顶屋顶 / 达芬奇树)"]
         CT["clay_turntable.py<br/>(EEVEE 粘土四视图舞台)"]
-        SS["stylized_shader.py<br/>(手绘三平面 / 视角投影 / AO节点)"]
-        SA["scene_assembler.py<br/>(非破坏性总装与分层)"]
-        LE["lighting_env.py<br/>(四层布光 + 体积雾 + Cycles AgX)"]
+        SS["stylized_shader.py<br/>(5层风化 / OpenPBR / Fresnel玻璃)"]
+        SA["scene_assembler.py<br/>(自动重导stale资产 + 分层总装)"]
+        LE["lighting_env.py<br/>(Blender 5.1多散射 / Portals / Light Linking)"]
+        AQ["asset_qa.py<br/>(单资产/全场景碰撞/反顶/相机射线门禁)"]
     end
 
     subgraph Scene["4. 场景实例层 (scenes/<name>/)"]
-        R["refs/ (主图/白模/贴图)"]
+        R["refs/ (视觉圣经 / 全覆盖白模彩图 / 贴图)"]
         A["assets/<id>/ (build.py + asset.blend)"]
         ASM["assemble.py + renders/"]
     end
 
+    CG -.指导.-> M
     S -.校验.-> M
-    P --> IG
-    M --> MT --> A
-    IG --> R
+    P --> MT
+    M --> MT --> IG --> R
     R --> TM --> R
+    R --> SQ
+    GP --> A
     A --> CT --> CS
-    R --> CS
+    A --> AQ
     A --> SA --> ASM
     R --> SS --> ASM
     LE --> ASM
+    AQ --> ASM
+    ASM --> SQ
 ```
 
-## 2. 六阶段端到端流水线详解
+## 2. 六阶段端到端流水线详解（含 Gate 1 / 2 / 2.5 / 3 / 4）
 
-### Stage 0：环境分析与主控清单
-- 支持双入口：**文字灵感生主图**（`gpt-image` generation）或 **直接导入参考图**。
-- 将画面拆解为 `scene_manifest.json`，明确记录：
-  - `environment`：风格、时段、天气、主色调、体积雾与微尘参数；
-  - `camera`：目标画幅、等效焦距、机位与视点；
-  - `lighting`：世界天光、主光方向/色温/软硬、局部故事光、轮廓补光；
-  - `assets[]`：每个物体的 `id`、`tier`（`hero`/`mid`/`small`/`foliage`）、`source`（`bpy_script`/`polyhaven`）、真实米制 `dimensions_m`、`transform`（位置/旋转/缩放）以及所需贴图策略。
+### Stage 0：四圈层环境分析与主控清单（Gate 1）
+- 支持双入口：**文字灵感生主图**（`prompts/00_master_concept.md`）或 **直接导入参考图**。
+- 严格遵循 `docs/MODELING_CRAFT_GUIDE.md` 一次性规划 **四圈层 360° 空间封口（`L0_core` → `L1_transition` → `L2_context_street` → `L3_horizon_360`）**、**大-中-小形体阶梯** 与 **`vignettes[]` 故事聚落**，并编写 `scene_manifest.json`（Schema v3.0）。
+- 运行 `manifest_tool validate`、`scaffold` 与 **`gen-jobs`**，自动编译出全部视觉圣经、全覆盖资产图与贴图任务单。
 
-### Stage 1：空间白模占位与相机对齐（Blockout）
-- 读取 `scene_manifest.json` 在 Blender 中生成低成本灰白占位盒与目标相机。
-- EEVEE 渲染占位图后，调用 `tools/compare_sheet.py` 生成 **50% 半透明叠图与并排对比图**。
-- 校准相机焦距与各资产包围盒尺寸后，回写锁定 `scene_manifest.json`（Gate 2）。
+### Stage 1：空间白模占位与相机对齐（Gate 2）
+- 运行 `blender_lib.scene_assembler.build_blockout()` 摆放灰盒与多机位相机。
+- EEVEE 渲染后用 `tools/compare_sheet.py overlay` 生成 50% 叠图核对透视、地平线与四圈层封口情况，锁定坐标与焦距。
 
-### Stage 2：单物体视觉拆解（Image Edit 条件生成）
-- **始终以 Master Concept 原图作为参考输入调用 `gpt-image` Image Edit**，锁定外形与画风一致性。
-- 分级拆解策略（兼顾精度与 API 成本）：
-  - `hero`：孤立彩色去遮挡图 + 正/侧/背(顶) 纯正交粘土白模三视图 + 按需细节特写；
-  - `mid`：正/侧/3/4 合并粘土白模板 + 正面彩色图；
-  - `small`：合并道具参考板（Props Sheet）；
-  - `foliage` / 通用自然物：跳过拆图，走 PolyHaven 拉取并进入风格化滤镜通道。
+### Stage 2：全场景视觉圣经与「1+3」高覆盖拆解（Gate 2.5 硬门禁）
+- 依据 `prompts/00b_visual_bible_pack.md` 先生成 10–14 张全场景视觉圣经（L0–L3 多视角、鸟瞰总图、多时段光影脚本、2×3 材质风化板、道具风貌板）。
+- 再用 `batch_image_gen` 跑通 **「1+3 结合」零盲写拆解**：100% Hero（彩图 + 四视图 + 多局部特写）、100% Mid（彩图 + 四视图）、近景可见 Small（逐件独立彩图 + 三视图）、散落微件（`<= 6` 件高密板）及全套贴图/双面标牌/镂空叶簇。
+- **强制门禁**：必须通过 `uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json`（100% 预期图存在且最短边 `>= 512 px` + PBR 反照率合规）才允许进入建模阶段。
 
-### Stage 3：独立建模与视觉闭环（Render-Compare-Refine）
-- 每个 `bpy_script` 资产在 `scenes/<scene>/assets/<id>/build.py` 中独立构建：
-  - 严格真实米制尺寸；
-  - 原点位于底面几何中心 `(0, 0, 0)`，默认正面朝 `-Y`。
-- 建完后自动送入 `blender_lib/clay_turntable.py`，套用统一哑光粘土覆盖材质，用 **EEVEE** 极速渲染正视图、侧视图、背/顶视图与 3/4 透视图。
-- `tools/compare_sheet.py` 将目标粘土三视图与渲染四视图拼成对比卡，Agent 读图核查比例、轮廓、厚度与倒角差异，自动修改 `build.py` 迭代（默认上限 3 轮），通过后保存独立 `asset.blend`。
+### Stage 3：高工艺独立建模与 3D 硬门禁（Gate 3）
+- 优先复用 `blender_lib/geo_primitives.py`（深窗洞进深、4mm 阴影缝勒脚、防 V 型反顶坡屋顶、正反双面 UV 标牌、悬链线、`Bevel + WeightedNormal` 与人类微扰动）与 `blender_lib/env_details.py`（达芬奇分枝树、盆栽、垂坠晾衣、接地杂草落叶）。
+- 每个资产建完后，自动通过 `clay_turntable.py` 渲染四视图对比卡，并强制运行 **`blender_lib/asset_qa.audit_standalone_asset()`**（校验原点、尺寸、零 `None` 槽、UV 层、最小多边形复杂度、`PIVOT_*` 与屋顶法线方向）。
 
-### Stage 4：AI 手绘贴图优先与风格化着材
-针对「手绘笔触高度统一 + 避免自动建模 UV 撕裂」的核心难题，采用三路着色策略：
-1. **无缝手绘基底 + 三平面盒式映射（Box Projection）**：由 `gpt-image` 生成无缝平铺手绘材质（石膏墙、老木板、石板、织物），使用 Object Coordinate + Box Blend 贴合任意硬表面。
-2. **核心立面/图案视角投影（Project from View）**：看板、门窗彩绘、海报、地毯花纹生成正面正交彩色图，用脚本执行正交投影 UV，零变形保留笔触。
-3. **立体化派生 + 节点叠层**：`tools/texture_maps.py` 从手绘 Albedo 自动计算低频柔和的 `Bump`（凹凸）与 `Roughness`（粗糙度）图；`blender_lib/stylized_shader.py` 统一叠加 **AO 凹槽染色** 与 **边缘磨损微高光**；PolyHaven 植物/岩石同步挂载同色系风格化调色节点，消除写实与手绘的割裂感。
+### Stage 4：物理能量守恒校准与五层方向性风化材质
+- 先运行 `tools/texture_maps.py derive --calibrate-albedo --normal` 将 AI 反照率贴图校准到 `sRGB 30–240` 并派生法线/凹凸/粗糙度（植物枝叶额外 `--alpha-cutout`）。
+- 调用 `blender_lib/stylized_shader.py` 的 `build_physical_pbr_material()`（OpenPBR `Coat`/`Sheen`/`Subsurface` + 顶部积灰/底部毛细返潮/垂直雨水流挂/宏观脏迹/Cycles 光追 `ShaderNodeBevel`）、物理 Fresnel 波纹玻璃、半透薄纱织物、正交双面标牌与坡度山地着色器。
 
-### Stage 5：总场景装配、光影与环境因素还原
-- `blender_lib/scene_assembler.py` 按 `scene_manifest.json` 非破坏性装配所有独立 `.blend` 资产并按标准 Collection 分层：
-  - `01_Architecture` / `02_Hero` / `03_Props` / `04_Foliage` / `05_Lights_Cam` / `06_Atmosphere`
-- `blender_lib/lighting_env.py` 落地四层布光（天光环境 → 主方向光 → 局部冷暖故事光/自发光 → 轮廓补光）+ 环境因素（局部体积雾盒子、Geometry Nodes 微尘/落叶散布、树影 Gobo 投影、相机景深）。
-- 切换 **Cycles + OpenImageDenoise + AgX 色彩管理 + 合成器柔和辉光（Glare）与色彩微调**，输出终版成片并与主概念图并排对比验收（Gate 4）。
+### Stage 5：智能总装、Blender 5.1 物理光影与全自动质检（Gate 4）
+- `scene_assembler.assemble_scene(..., auto_rebuild_stale=True)` 自动重导过期 `asset.blend` 并验证零 `None` 空槽。
+- `lighting_env.py` 应用 Blender 5.1 `MULTIPLE_SCATTERING` 物理天空、分机位 EV100 曝光、Cycles 窗洞 **Light Portals**、**Light Linking** 暗部故事灯（开尔文色温）、平滑径向体积雾，以及安全的 **双段光学辉光（`STREAKS` + `FOG_GLOW`，严禁 `GHOSTS`）**。
+- 交图审阅前强制运行两道硬门禁：
+  1. `asset_qa.audit_assembled_scene()`：零空槽、防 V 型反屋顶、防穿模碰撞、全机位防卡墙/防遮挡射线检测；
+  2. `tools/scene_qa.py check-render --squint-out`：直方图过曝/死黑/对比度门禁 + 三联灰度 Squint 明度检查卡。
 
 ## 3. Blender-MCP 与 CLI 双轨执行策略
 
-- **优先交互模式**：通过用户已连接的 Blender-MCP 执行模块化脚本片段（导入 `blender_lib` 与 `scenes/<scene>/assets/<id>/build.py`），在用户打开的 Blender 窗口中实时看到场景生长。
-- **可复现兜底模式**：同一套脚本零改动支持 `blender --background --python <script.py>` 离线重跑与批量回归渲染，确保资产永不因误操作“炸档”。
-
-## 4. 长期演进与扩展点
-
-- **图像后端可插拔**：`tools/image_gen.py` 通过 OpenAI 兼容协议封装，未来可零成本扩展 Gemini / Flux / 本地 ComfyUI 适配器。
-- **复杂有机建模二期扩展**：`scene_manifest.json` 的 `source` 字段已预留扩展位（如未来接入 `ai_3d_mesh`），无需改动总装、材质与渲染层。
+- **优先交互模式**：通过 Blender-MCP 实时执行模块化脚本片段与资产测试，注意所有文件保存均使用 `copy=True` 避免锁定已加载场景或卸载 MCP 插件。
+- **可复现兜底模式**：全套流程支持 `blender --background --factory-startup --python-exit-code 1 --python <script.py>` 离线无头复现与回归验收。

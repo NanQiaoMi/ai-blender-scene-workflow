@@ -8,7 +8,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 
 def _draw_header(
@@ -167,6 +167,42 @@ def create_grid(
     return output_path
 
 
+def create_squint_value_sheet(
+    image_path: Path,
+    output_path: Path,
+    *,
+    blur_radius: float = 6.0,
+    gap: int = 12,
+    header_h: int = 32,
+    bg_color: tuple[int, int, int] = (24, 24, 28),
+) -> Path:
+    """Create a 3-panel Value & Squint Test inspection sheet (Color | Grayscale | Squint Blur)."""
+    if blur_radius < 0.0:
+        raise ValueError("`blur_radius` must be >= 0.0")
+
+    with Image.open(image_path) as src:
+        color = src.convert("RGB")
+
+    gray = ImageOps.grayscale(color).convert("RGB")
+    squint = gray.filter(ImageFilter.GaussianBlur(radius=float(blur_radius)))
+
+    panel_w, panel_h = color.size
+    canvas = Image.new("RGB", (panel_w * 3 + gap * 2, header_h + panel_h), bg_color)
+    panels = [
+        ("Original Render", color),
+        ("Grayscale Value", gray),
+        (f"Squint Blur (r={blur_radius:.1f})", squint),
+    ]
+    for idx, (label, panel) in enumerate(panels):
+        x = idx * (panel_w + gap)
+        _draw_header(canvas, x, 0, panel_w, header_h, label)
+        canvas.paste(panel, (x, header_h))
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(output_path, format="PNG")
+    return output_path
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m tools.compare_sheet",
@@ -195,6 +231,11 @@ def _build_parser() -> argparse.ArgumentParser:
     p_grid.add_argument("--images", type=Path, nargs="+", required=True)
     p_grid.add_argument("--cols", type=int, default=2)
     p_grid.add_argument("--labels", type=str, nargs="*", default=None)
+
+    p_sq = sub.add_parser("squint", help="Create a 3-panel Value & Squint Blur inspection sheet.")
+    p_sq.add_argument("image", type=Path)
+    p_sq.add_argument("output", type=Path)
+    p_sq.add_argument("--blur", type=float, default=6.0)
     return parser
 
 
@@ -220,6 +261,12 @@ def main(argv: list[str] | None = None) -> int:
                 include_split=not args.no_split,
                 base_label=args.base_label,
                 overlay_label=args.overlay_label,
+            )
+        elif args.command == "squint":
+            out = create_squint_value_sheet(
+                args.image,
+                args.output,
+                blur_radius=args.blur,
             )
         else:
             out = create_grid(
