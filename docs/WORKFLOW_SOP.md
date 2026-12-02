@@ -1,103 +1,99 @@
-# 端到端操作手册（WORKFLOW SOP）
+# 端到端操作手册（WORKFLOW SOP v3）
 
-本手册规范了每一个新场景从 0 到终版 Cycles 成片的完整执行步骤与 4 个强制人工把关闸门。
+本手册规范了每一个新场景从 0 到电影级 Cycles 成片的完整执行步骤，结合 `docs/MODELING_CRAFT_GUIDE.md` 的专业工艺标准与 **5 大强制把关闸门（Gate 1 / 2 / 2.5 / 3 / 4）**，将人工返工压至最低。
 
 ---
 
-## Stage 0：环境与需求分析 →【闸门 1】
+## Stage 0：四圈层规划与主控清单 →【闸门 1】
 
 1. **确定入口**：
-   - **灵感起手**：依据 `prompts/00_master_concept.md` 分析世界观、构图、光线、材质笔触，调用 `tools/image_gen.py` 生成 `scenes/<scene>/refs/00_master_concept.png`。
-   - **参考图起手**：直接将用户提供的参考图放入 `scenes/<scene>/refs/00_master_concept.png`。
-2. **编写场景总控清单**：
-   - Agent 读图完成环境、相机、四层光影与全量物体拆解，生成 `scenes/<scene>/scene_manifest.json`。
-   - 运行校验与脚手架生成：
+   - **灵感起手**：依据 `prompts/00_master_concept.md` 生成 `scenes/<scene>/refs/00_master_concept.png`。
+   - **参考图起手**：放入 `scenes/<scene>/refs/00_master_concept.png`。
+2. **编写 v3 场景总控清单（`schema_version: "3.0"`）**：
+   - 必须完整规划 `world_rings`（`L0_core` → `L1_transition` → `L2_context_street` → `L3_horizon_360`）、`visual_bible`（10–14 张圣经图）、`vignettes`（故事聚落）及所有资产的 `subparts`、`detail_regions`、`closeup_visible`、`material_slots` 与相机 `exposure_ev`。
+   - 运行校验、脚手架与 **一键编译全部生图任务单**：
      ```powershell
      uv run python -m tools.manifest_tool validate scenes/<scene>/scene_manifest.json
      uv run python -m tools.manifest_tool scaffold scenes/<scene>/scene_manifest.json
+     uv run python -m tools.manifest_tool gen-jobs scenes/<scene>/scene_manifest.json
      ```
-3. **【闸门 1 检查表】**（需用户拍板后才进入拆图与建模）：
-   - [ ] 主概念图画风、氛围、构图满意；
-   - [ ] 物体分级表（Hero / Mid / Small / Foliage）无明显遗漏；
-   - [ ] 自建（`bpy_script`）与开源库（`polyhaven`）分工合理；
-   - [ ] 预计调用 `gpt-image` API 张数透明可控。
+3. **【闸门 1 检查表】**（用户拍板后才进入生图与建模）：
+   - [ ] 主概念图画风、空间层次与物理构造清晰；
+   - [ ] 四圈层 360° 封口规划无露空死角，无 2D 纸片背景板；
+   - [ ] Hero/Mid/近景 Small 细拆粒度与 `vignettes` 故事聚落充实。
 
 ---
 
-## Stage 1：空间白模占位与相机对齐 →【闸门 2】
+## Stage 1：空间白模占位与多机位对齐 →【闸门 2】
 
-1. 在 Blender 中运行 `blender_lib.scene_assembler.build_blockout("scenes/<scene>/scene_manifest.json")`，自动摆放全场景灰盒占位体与主相机。
-2. EEVEE 渲染 `scenes/<scene>/renders/01_blockout_cam.png`。
-3. 生成叠图对比卡：
+1. 在 Blender 中运行 `blender_lib.scene_assembler.build_blockout()` 摆放灰盒与主/辅机位。
+2. EEVEE 渲染 `renders/01_blockout_cam.png` 并生成 50% 叠图：
    ```powershell
    uv run python -m tools.compare_sheet overlay scenes/<scene>/refs/00_master_concept.png scenes/<scene>/renders/01_blockout_cam.png scenes/<scene>/renders/01_gate2_overlay.png --alpha 0.45
    ```
-4. 微调相机焦距、机位及关键物体尺寸，直至空间透视、前景/中景/背景遮挡比例完全对齐，并回写同步 `scene_manifest.json`。
-5. **【闸门 2 检查表】**：
-   - [ ] 叠图轮廓与地平线高度吻合；
-   - [ ] 主体建筑与各核心道具的大小比例协调无穿模。
+3. 调整焦距、机位与包围盒尺寸直至透视、地平线与周边遮挡完全对齐，回写锁定 `scene_manifest.json`。
 
 ---
 
-## Stage 2：单物体视觉拆解（`gpt-image` API）
+## Stage 2：全覆盖视觉拆解 →【闸门 2.5 硬门禁】
 
-严格按 `scene_manifest.json` 逐项生成参考图（**必须传入 `00_master_concept.png` 作为条件参考图调用 Edit 接口**）：
+严格使用 `manifest_tool gen-jobs` 编译出的任务清单分批跑通（本地中转自动单并发防 503）：
 
-- **Hero 核心大件**：
-  1. 孤立去遮挡彩色图：`refs/assets/<id>/isolated_color.png`
-  2. 粘土白模三视图（Front | Side | Back/Top）：`refs/assets/<id>/clay_ortho.png`
-  3. （仅高细节结构件）局部特写图：`refs/assets/<id>/detail_closeup.png`
-- **Mid 中景道具**：
-  1. 粘土白模组合板（Front | Side | 3/4）：`refs/assets/<id>/clay_ortho.png`
-  2. 正面彩色参考：`refs/assets/<id>/isolated_color.png`
-- **Small 小件**：按主题分组生成拼板参考 `refs/props/<group>_sheet.png`。
-- **拆解自检**：Agent 需目视确认生成的正视图与侧视图高度、比例、结构自洽，若严重错位则在记录原因后调参重生成一次。
+```powershell
+uv run python -m tools.batch_image_gen run scenes/<scene>/refs/visual_bible_jobs.json
+uv run python -m tools.batch_image_gen run scenes/<scene>/refs/asset_refs_jobs.json
+uv run python -m tools.batch_image_gen run scenes/<scene>/refs/texture_jobs.json
+```
 
----
-
-## Stage 3：独立建模与视觉自检闭环 →【闸门 3】
-
-对每个 `source == "bpy_script"` 的资产独立循环执行：
-
-1. 阅读 `refs/assets/<id>/clay_ortho.png` 与 `dimensions_m`，编写 `scenes/<scene>/assets/<id>/build.py`：
-   - 坐标原点位于物体底面中心 `(0, 0, 0)`，正面朝 `-Y`；
-   - 善用细分曲面、倒角、阵列、镜像、贝塞尔曲线与几何节点，拒绝生硬未倒角的原始方块。
-2. 通过 Blender-MCP（或 CLI）运行 `build.py` 导出 `scenes/<scene>/assets/<id>/asset.blend`，并用 `blender_lib.clay_turntable` 渲染 EEVEE 粘土四视图 `clay_render_grid.png`。
-3. 运行 `tools/compare_sheet.py side-by-side` 将目标白模三视图与渲染白模四视图拼成对比卡 `clay_compare.png`。
-4. Agent 逐项审视对比卡（外轮廓、长宽高比例、子部件完整度、倒角厚度），修正 `build.py` 最多迭代 **2～3 轮**直至达标。
-5. 对 `source == "polyhaven"` 的自然物通过 Blender-MCP 拉取并保存为本地标准化 `.blend` 资产。
-6. **【闸门 3 检查表】**（按 Hero 批 → Mid/Small 批展示对比总表）：
-   - [ ] 各独立资产比例、细节、倒角轮廓与白模三视图一致；
-   - [ ] 无破面、法线翻转、悬空浮件。
+**【闸门 2.5 硬门禁 — 100% 通过后才许开建模型】**：
+```powershell
+uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --min-res 512
+```
+- [ ] 100% 预期圣经图、独立彩图、粘土四视图、局部特写、拼板与贴图均已存在且分辨率达标；
+- [ ] 所有 PBR Albedo 贴图（除白底镂空叶簇外）符合 `sRGB 24–245` 物理能量守恒。
 
 ---
 
-## Stage 4：AI 手绘贴图定制与风格化着材
+## Stage 3：高工艺独立建模与 3D 单件硬门禁 →【闸门 3】
 
-1. 依据 `prompts/03_handpainted_texture.md` 为场景核心材质家族生成无缝平铺手绘 Albedo 贴图（如墙面、木料、砖石、织物）及独有正面贴花（招牌、挂画、地毯）。
-2. 自动派生凹凸与粗糙度贴图：
+对每个 `source == "bpy_script"` 资产严格按 `docs/MODELING_CRAFT_GUIDE.md` 构建 `build.py`：
+1. 坐标原点位于底面中心 `(0, 0, 0)`，默认正面朝 `-Y`，单位米制；
+2. 优先复用 `blender_lib.geo_primitives`（深窗洞进深、4mm 阴影缝勒脚、安全 `/\` 坡屋顶 + 山墙封口、双面正立 UV 标牌、悬链线、`Bevel + WeightedNormal` 与人类微扰动）及 `blender_lib.env_details`（达芬奇分枝树、盆栽、垂坠布料、木箱盆具）；
+3. 自动运行两项单资产校验：
+   - **3D 几何体检**：`blender_lib.asset_qa.audit_standalone_asset()` 必须通过（底面原点、尺寸吻合、零 `None` 空槽、UV 存在、多边形复杂度达标、`PIVOT_*` 齐全、屋顶法线向上）；
+   - **视觉闭环对比**：`clay_turntable.render_asset_clay_views()` + `compare_sheet side-by-side` 拼出目标白模与渲染四视图对比卡，迭代至轮廓厚度与构造完全一致。
+4. **【闸门 3 检查表】**：
+   - [ ] 全资产 `audit_standalone_asset()` 100% 通过，无简陋裸方块与 V 型反顶；
+   - [ ] 四视图白模对比卡经视觉核验过关。
+
+---
+
+## Stage 4：反照率校准与五层方向性风化着材
+
+1. 批量校准 Albedo 并派生法线/凹凸/粗糙度（叶片加 `--alpha-cutout`）：
    ```powershell
-   uv run python -m tools.texture_maps derive scenes/<scene>/refs/textures/<mat>_albedo.png --out-dir scenes/<scene>/refs/textures
+   uv run python -m tools.texture_maps derive scenes/<scene>/refs/textures/<mat>_albedo.png --out-dir scenes/<scene>/refs/textures --calibrate-albedo --normal
    ```
-3. 使用 `blender_lib.stylized_shader` 批量创建风格化材质：
-   - 大面基底采用 **Box Projection（三平面盒式混合）** + 派生 Bump/Roughness + AO 缝隙压暗 + 边缘磨损高光；
-   - 招牌/花绘面采用 **正交视图 UV 投影**；
-   - PolyHaven 自然物套用同色系风格化滤镜节点统一笔触色调。
+2. 使用 `blender_lib.stylized_shader` 创建物理材质库：
+   - 架构与道具使用 `build_physical_pbr_material()`（OpenPBR 分层 + 顶部积灰 + 底部毛细返潮 + 垂直雨痕 + `ShaderNodeBevel`）；
+   - 玻璃使用 `build_thin_glass_material()`（真实 Fresnel 反光波纹 + `Is Shadow Ray` 透光）；
+   - 窗帘使用 `build_sheer_fabric_material()`；标牌使用 `build_decal_material(..., use_uv=True)`；远山使用 `build_terrain_slope_material()`。
 
 ---
 
-## Stage 5：总装、光影与环境氛围还原 →【闸门 4】
+## Stage 5：智能总装、Blender 5.1 物理光影与终审硬门禁 →【闸门 4】
 
-1. 运行 `scenes/<scene>/assemble.py` 将所有独立资产按 `scene_manifest.json` 装入标准 Collection 分层，并校验最终相机机位。
-2. 调用 `blender_lib.lighting_env` 落实四层布光与环境因素：
-   - **L1 世界环境光**：色温匹配的程序化天空或 HDRI（决定阴影底色）；
-   - **L2 主方向光**：匹配原图主投影角度与阴影软硬度；
-   - **L3 局部故事光**：窗内暖光、路灯/提灯点面光、自发光材质；
-   - **L4 轮廓与暗部微补光**：勾勒主体层次，防止死黑；
-   - **环境因素**：局部体积雾盒子、悬浮微尘/落叶散布、树影 Gobo 投影、相机景深（DOF）。
-3. 切换 **Cycles + OpenImageDenoise + AgX 色彩管理 + 合成器（柔和辉光 Glare + 轻暗角 + 色彩平衡）** 渲染最终成片 `renders/04_final_cycles.png`。
-4. 生成终审并排对比卡 `renders/04_gate4_final_compare.png`（Master Concept vs Final Cycles Render）。
-5. **【闸门 4 检查表】**：
-   - [ ] 构图透视与空间层次准确还原；
-   - [ ] 手绘材质质感统一，无明显接缝或塑料感；
-   - [ ] 光影主次、冷暖对比、体积雾与环境细节氛围达标。
+1. **智能总装**：调用 `scene_assembler.assemble_scene(..., auto_rebuild_stale=True)`，自动重导过期 `asset.blend` 并完成 `bind_material_library()` 材质槽绑定。
+2. **物理光影搭建**：调用 `blender_lib.lighting_env`：
+   - `apply_lighting_preset()` 启用 Blender 5.x `MULTIPLE_SCATTERING` 物理天光、分机位 EV100 曝光与安全双段辉光（`STREAKS` + `FOG_GLOW`，严禁 `GHOSTS`）；
+   - `add_window_light_portals()` 在室内开窗处放置 Cycles 光门消噪；
+   - `add_shadow_pocket_practicals()` 配合 `apply_light_linking()` 以真实开尔文色温点亮暗部；
+   - `add_radial_volume_fog()` 构建零硬边体积光束与微尘。
+3. **交图前两道自动化硬门禁（不达标禁止呈交用户）**：
+   - **总场景 3D 体检**：`blender_lib.asset_qa.audit_assembled_scene()` 必须通过（`UNBOUND_MATERIAL_SLOT` 为 0、零 `INVERTED_V_ROOF`、零 `HARD_COLLISION`、全机位零 `CAMERA_OBSTRUCTED`）；
+   - **成片直方图与 Squint 明度体检**：
+     ```powershell
+     uv run python -m tools.scene_qa check-render scenes/<scene>/renders/04_final_cycles.png --squint-out scenes/<scene>/renders/04_squint_value.png
+     ```
+     确认无大面积过曝死白（`< 3.5%`，逆光镜头 `--backlit` `< 8%`）、无死黑吞没（`< 6%`），且 Squint 三联灰阶图前/中/远景明度层次清晰。
+4. 生成终审并排对比卡 `04_gate4_final_compare.png` 呈交用户终审。

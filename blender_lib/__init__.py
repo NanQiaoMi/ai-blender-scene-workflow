@@ -2,6 +2,7 @@
 
 from blender_lib import (
     _compat,
+    asset_qa,
     clay_turntable,
     env_details,
     geo_primitives,
@@ -12,6 +13,7 @@ from blender_lib import (
 
 __all__ = [
     "_compat",
+    "asset_qa",
     "clay_turntable",
     "env_details",
     "geo_primitives",
