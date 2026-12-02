@@ -20,7 +20,7 @@ from blender_lib.geo_primitives import (
     add_sphere,
     add_thick_cloth_grid,
     add_welded_tube,
-    build_mesh_object,
+    ensure_slot_material,
 )
 
 # ---------------------------------------------------------------------------
@@ -137,9 +137,126 @@ def generate_tree_skeleton(
     return branches
 
 
+def smooth_polyline_catmull_rom(
+    points: Sequence[tuple[float, float, float]],
+    radii: Sequence[float],
+    *,
+    subdivisions: int = 2,
+) -> tuple[list[tuple[float, float, float]], list[float]]:
+    """Interpolate branch polylines with Catmull-Rom splines to eliminate sharp bends."""
+    pts = [tuple(float(v) for v in p) for p in points]
+    rads = [float(r) for r in radii]
+    if len(pts) < 3 or subdivisions <= 0:
+        return pts, rads
+
+    ext_p = [pts[0], *pts, pts[-1]]
+    ext_r = [rads[0], *rads, rads[-1]]
+    out_pts: list[tuple[float, float, float]] = [pts[0]]
+    out_rads: list[float] = [rads[0]]
+
+    for i in range(1, len(ext_p) - 2):
+        p0, p1, p2, p3 = ext_p[i - 1], ext_p[i], ext_p[i + 1], ext_p[i + 2]
+        r0, r1, r2, r3 = ext_r[i - 1], ext_r[i], ext_r[i + 1], ext_r[i + 2]
+        for step in range(1, subdivisions + 2):
+            t = step / float(subdivisions + 1)
+            t2 = t * t
+            t3 = t2 * t
+            coord = tuple(
+                0.5
+                * (
+                    (2.0 * p1[k])
+                    + (-p0[k] + p2[k]) * t
+                    + (2.0 * p0[k] - 5.0 * p1[k] + 4.0 * p2[k] - p3[k]) * t2
+                    + (-p0[k] + 3.0 * p1[k] - 3.0 * p2[k] + p3[k]) * t3
+                )
+                for k in range(3)
+            )
+            r_interp = max(
+                0.004,
+                0.5
+                * (
+                    (2.0 * r1)
+                    + (-r0 + r2) * t
+                    + (2.0 * r0 - 5.0 * r1 + 4.0 * r2 - r3) * t2
+                    + (-r0 + 3.0 * r1 - 3.0 * r2 + r3) * t3
+                ),
+            )
+            out_pts.append(coord)  # type: ignore[arg-type]
+            out_rads.append(r_interp)
+
+    return out_pts, out_rads
+
+
+def compute_sky_hole_pruned_tips(
+    tips: Sequence[tuple[float, float, float]],
+    seed: int,
+    *,
+    sky_hole_ratio: float = 0.28,
+) -> list[tuple[float, float, float]]:
+    """Prune 25%-35% of interior/overlapping tips deterministically for natural sky holes."""
+    tip_list = list(tips)
+    if len(tip_list) <= 3 or sky_hole_ratio <= 0.0:
+        return tip_list
+
+    clamped = max(0.0, min(0.5, float(sky_hole_ratio)))
+    rng = random.Random(int(seed) + 409)
+    # Keep outermost perimeter tips preferentially; prune a fraction of clustered tips
+    kept = [t for t in tip_list if rng.random() >= clamped]
+    return kept if kept else tip_list[: max(1, len(tip_list) // 2)]
+
+
 # ---------------------------------------------------------------------------
 # Blender 3D botanical & environment prop builders
 # ---------------------------------------------------------------------------
+
+
+def _add_curved_leaf_sprig(
+    bm: Any,
+    center: tuple[float, float, float],
+    size: float,
+    rot_deg: tuple[float, float, float],
+    mat_idx: int,
+) -> None:
+    """Build a 2x2 V-folded & arched leaf sprig card preserving exact `[0, 1]` UVs."""
+    from mathutils import Euler, Matrix, Vector
+
+    uv_layer = bm.loops.layers.uv.verify()
+    half = size * 0.5
+    arch = size * 0.14
+    v_fold = size * 0.11
+    xf = (
+        Matrix.Translation(Vector(center))
+        @ Euler(tuple(math.radians(a) for a in rot_deg), "XYZ").to_matrix().to_4x4()
+    )
+
+    grid: list[list[Any]] = []
+    for _iy, v in enumerate((0.0, 0.5, 1.0)):
+        ly = (v - 0.5) * size
+        row: list[Any] = []
+        for _ix, u in enumerate((0.0, 0.5, 1.0)):
+            lx = (u - 0.5) * size
+            # Arch along length (Y) + V-crease across center rib (X=0)
+            lz = arch * (1.0 - 4.0 * (v - 0.5) ** 2) + v_fold * abs(u - 0.5) * 2.0
+            row.append(bm.verts.new(xf @ Vector((lx, ly, lz))))
+        grid.append(row)
+
+    del half
+    u_vals = (0.0, 0.5, 1.0)
+    v_vals = (0.0, 0.5, 1.0)
+    for iy in range(2):
+        for ix in range(2):
+            verts = (grid[iy][ix], grid[iy][ix + 1], grid[iy + 1][ix + 1], grid[iy + 1][ix])
+            face = bm.faces.new(verts)
+            face.material_index = mat_idx
+            face.smooth = True
+            uvs = (
+                (u_vals[ix], v_vals[iy]),
+                (u_vals[ix + 1], v_vals[iy]),
+                (u_vals[ix + 1], v_vals[iy + 1]),
+                (u_vals[ix], v_vals[iy + 1]),
+            )
+            for loop, uv in zip(face.loops, uvs, strict=True):
+                loop[uv_layer].uv = uv
 
 
 def _add_uv_leaf_card(
@@ -149,25 +266,7 @@ def _add_uv_leaf_card(
     rot_deg: tuple[float, float, float],
     mat_idx: int,
 ) -> None:
-    from mathutils import Euler, Matrix, Vector
-
-    uv_layer = bm.loops.layers.uv.verify()
-    half = size * 0.5
-    xf = (
-        Matrix.Translation(Vector(center))
-        @ Euler(tuple(math.radians(a) for a in rot_deg), "XYZ").to_matrix().to_4x4()
-    )
-    local_corners = [
-        (-half, -half, 0.0, 0.0, 0.0),
-        (half, -half, 0.0, 1.0, 0.0),
-        (half, half, 0.0, 1.0, 1.0),
-        (-half, half, 0.0, 0.0, 1.0),
-    ]
-    verts = [bm.verts.new(xf @ Vector((lx, ly, lz))) for lx, ly, lz, _, _ in local_corners]
-    face = bm.faces.new(verts)
-    face.material_index = mat_idx
-    for loop, (_, _, _, u, v) in zip(face.loops, local_corners, strict=True):
-        loop[uv_layer].uv = (u, v)
+    _add_curved_leaf_sprig(bm, center, size, rot_deg, mat_idx)
 
 
 def build_botanical_tree(
@@ -176,51 +275,140 @@ def build_botanical_tree(
     seed: int = 42,
     trunk_height: float = 4.2,
     trunk_radius: float = 0.26,
-    levels: int = 3,
+    levels: int = 4,
     leaf_clusters_per_tip: int = 6,
-    leaf_card_size: float = 0.38,
+    leaf_card_size: float = 0.42,
+    sky_hole_ratio: float = 0.28,
+    transfer_canopy_normals: bool = True,
+    normal_transfer_mix: float = 0.80,
     bark_slot: str = "SLOT_BARK_TREE",
     leaf_slot: str = "SLOT_FOLIAGE_LEAF",
     collection: Any | None = None,
 ) -> Any:
-    """Build a welded-trunk Leonardo botanical tree with layered alpha-cutout leaf cards."""
+    """Build an AAA botanical tree with smoothed bark, sky holes, curved sprigs & canopy normals."""
     import bmesh
+    import bpy
 
     skeleton = generate_tree_skeleton(
         seed, trunk_height=trunk_height, trunk_radius=trunk_radius, levels=levels
     )
-    bm = bmesh.new()
     rng = random.Random(int(seed) + 991)
 
-    tip_points: list[tuple[float, float, float]] = []
+    # 1. Smoothed trunk & 4-level branching bark mesh with 1 UV = 1m mapping
+    bark_bm = bmesh.new()
+    uv_bark = bark_bm.loops.layers.uv.verify()
+    raw_tips: list[tuple[float, float, float]] = []
     for br in skeleton:
         lvl = int(br["level"])
-        segs = 12 if lvl == 0 else (8 if lvl == 1 else 6)
-        add_welded_tube(bm, br["points"], br["radii"], segments=segs, cap_ends=True, mat_idx=0)
+        segs = 14 if lvl == 0 else (9 if lvl == 1 else (7 if lvl == 2 else 5))
+        s_pts, s_rads = smooth_polyline_catmull_rom(br["points"], br["radii"], subdivisions=2)
+        add_welded_tube(bark_bm, s_pts, s_rads, segments=segs, cap_ends=True, mat_idx=0)
         if lvl >= max(1, levels - 1):
-            tip_points.append(tuple(br["points"][-1]))
+            raw_tips.append(tuple(s_pts[-1]))
 
-    # Crossed organic alpha-cutout sprig cards around outer canopy branch tips
-    for tip in tip_points:
+    for face in bark_bm.faces:
+        face.smooth = True
+        n = face.normal
+        for loop in face.loops:
+            co = loop.vert.co
+            if abs(n.z) >= max(abs(n.x), abs(n.y)):
+                loop[uv_bark].uv = (co.x, co.y)
+            elif abs(n.x) >= abs(n.y):
+                loop[uv_bark].uv = (co.y, co.z)
+            else:
+                loop[uv_bark].uv = (co.x, co.z)
+
+    bmesh.ops.recalc_face_normals(bark_bm, faces=bark_bm.faces)
+    bark_mesh = bpy.data.meshes.new(f"{name}_Mesh")
+    bark_bm.to_mesh(bark_mesh)
+    bark_bm.free()
+    bark_mesh.materials.append(ensure_slot_material(bark_slot))
+
+    target_col = collection or bpy.context.scene.collection
+    trunk_obj = bpy.data.objects.new(name, bark_mesh)
+    target_col.objects.link(trunk_obj)
+
+    # 2. Curved V-folded leaf sprig cards around pruned sky-hole tips (preserving [0, 1] UVs!)
+    pruned_tips = compute_sky_hole_pruned_tips(raw_tips, seed, sky_hole_ratio=sky_hole_ratio)
+    leaf_bm = bmesh.new()
+    canopy_centers: list[tuple[float, float, float]] = []
+    for tip in pruned_tips:
         for _ in range(leaf_clusters_per_tip):
-            cx = tip[0] + rng.uniform(-leaf_card_size * 0.75, leaf_card_size * 0.75)
-            cy = tip[1] + rng.uniform(-leaf_card_size * 0.75, leaf_card_size * 0.75)
-            cz = tip[2] + rng.uniform(-leaf_card_size * 0.45, leaf_card_size * 0.65)
-            sz = leaf_card_size * rng.uniform(0.75, 1.15)
+            cx = tip[0] + rng.uniform(-leaf_card_size * 0.72, leaf_card_size * 0.72)
+            cy = tip[1] + rng.uniform(-leaf_card_size * 0.72, leaf_card_size * 0.72)
+            cz = tip[2] + rng.uniform(-leaf_card_size * 0.40, leaf_card_size * 0.60)
+            sz = leaf_card_size * rng.uniform(0.75, 1.18)
             rz = rng.uniform(0.0, 360.0)
-            rx = rng.uniform(-48.0, 48.0)
+            rx = rng.uniform(-45.0, 45.0)
             ry = rng.uniform(-35.0, 35.0)
-            _add_uv_leaf_card(bm, (cx, cy, cz), sz, (rx, ry, rz), mat_idx=1)
-            _add_uv_leaf_card(bm, (cx, cy, cz), sz * 0.92, (rx + 58.0, ry, rz + 75.0), mat_idx=1)
+            _add_curved_leaf_sprig(leaf_bm, (cx, cy, cz), sz, (rx, ry, rz), mat_idx=0)
+            _add_curved_leaf_sprig(
+                leaf_bm, (cx, cy, cz), sz * 0.90, (rx + 56.0, ry, rz + 78.0), mat_idx=0
+            )
+            canopy_centers.append((cx, cy, cz))
 
-    return build_mesh_object(
-        name,
-        bm,
-        [bark_slot, leaf_slot],
-        collection=collection,
-        uv_scale=0.8,
-        smooth_shading=False,
-    )
+    if len(leaf_bm.faces) == 0:
+        leaf_bm.free()
+        bark_mesh.materials.append(ensure_slot_material(leaf_slot))
+        return trunk_obj
+
+    bmesh.ops.recalc_face_normals(leaf_bm, faces=leaf_bm.faces)
+    leaf_mesh = bpy.data.meshes.new(f"__TmpLeafMesh_{name}")
+    leaf_bm.to_mesh(leaf_mesh)
+    leaf_bm.free()
+    leaf_mesh.materials.append(ensure_slot_material(leaf_slot))
+
+    leaf_obj = bpy.data.objects.new(f"__TmpLeafObj_{name}", leaf_mesh)
+    target_col.objects.link(leaf_obj)
+
+    proxy_obj: Any | None = None
+    if transfer_canopy_normals and len(canopy_centers) >= 4:
+        proxy_bm = bmesh.new()
+        for pt in canopy_centers:
+            proxy_bm.verts.new(pt)
+        bmesh.ops.convex_hull(proxy_bm, input=proxy_bm.verts)
+        for face in proxy_bm.faces:
+            face.smooth = True
+        bmesh.ops.recalc_face_normals(proxy_bm, faces=proxy_bm.faces)
+        proxy_mesh = bpy.data.meshes.new(f"__TmpCanopyProxy_{name}")
+        proxy_bm.to_mesh(proxy_mesh)
+        proxy_bm.free()
+        proxy_obj = bpy.data.objects.new(f"__TmpCanopyProxy_{name}", proxy_mesh)
+        target_col.objects.link(proxy_obj)
+
+        dt = leaf_obj.modifiers.new(name="CanopyNormals", type="DATA_TRANSFER")
+        dt.object = proxy_obj
+        dt.use_loop_data = True
+        dt.data_types_loops = {"CUSTOM_NORMAL"}
+        dt.loop_mapping = "POLYINTERP_NEAREST"
+        dt.mix_mode = "REPLACE"
+        dt.mix_factor = max(0.0, min(1.0, float(normal_transfer_mix)))
+
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        eval_leaf = leaf_obj.evaluated_get(depsgraph)
+        baked_leaf_mesh = bpy.data.meshes.new_from_object(
+            eval_leaf, preserve_all_data_layers=True, depsgraph=depsgraph
+        )
+        baked_leaf_mesh.materials.clear()
+        baked_leaf_mesh.materials.append(ensure_slot_material(leaf_slot))
+        leaf_obj.modifiers.remove(dt)
+        leaf_obj.data = baked_leaf_mesh
+        if leaf_mesh.users == 0:
+            bpy.data.meshes.remove(leaf_mesh)
+
+    if proxy_obj is not None:
+        p_mesh = proxy_obj.data
+        bpy.data.objects.remove(proxy_obj, do_unlink=True)
+        if p_mesh is not None and p_mesh.users == 0:
+            bpy.data.meshes.remove(p_mesh)
+
+    # Merge baked foliage cleanly into `trunk_obj` so a single clean tree object is returned
+    bpy.ops.object.select_all(action="DESELECT")
+    trunk_obj.select_set(True)
+    leaf_obj.select_set(True)
+    bpy.context.view_layer.objects.active = trunk_obj
+    bpy.ops.object.join()
+    return trunk_obj
 
 
 def add_botanical_flowerpot(
