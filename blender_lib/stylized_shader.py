@@ -209,6 +209,156 @@ def _wire_ao_tint(
         nt.links.new(final_res, base_in)
 
 
+def _wire_triplanar_whiteout_normal(
+    nt: Any,
+    vec_output: Any,
+    normal_path: Path,
+    *,
+    box_blend: float = 0.25,
+    normal_strength: float = 0.75,
+) -> Any | None:
+    """Blend three orthogonal flat normal samples in object space via Whiteout swizzling.
+
+    Avoids the Cycles tangent-space mismatch caused by feeding `projection='BOX'` directly
+    into a tangent-space `ShaderNodeNormalMap`.
+    """
+    img = _load_image_datablock(normal_path, non_color=True)
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
+
+    vt_in = nt.nodes.new("ShaderNodeVectorTransform")
+    vt_in.vector_type = "NORMAL"
+    vt_in.convert_from = "WORLD"
+    vt_in.convert_to = "OBJECT"
+    nt.links.new(geom.outputs["Normal"], vt_in.inputs["Vector"])
+    n_obj = vt_in.outputs["Vector"]
+
+    sep_n = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(n_obj, sep_n.inputs["Vector"])
+
+    # Compute normalized |N|^p triplanar blend weights
+    sharpness = max(1.5, min(8.0, 1.5 / max(0.08, float(box_blend))))
+    raw_weights: list[Any] = []
+    for comp in ("X", "Y", "Z"):
+        abs_m = nt.nodes.new("ShaderNodeMath")
+        abs_m.operation = "ABSOLUTE"
+        nt.links.new(sep_n.outputs[comp], abs_m.inputs[0])
+
+        pow_m = nt.nodes.new("ShaderNodeMath")
+        pow_m.operation = "POWER"
+        nt.links.new(abs_m.outputs["Value"], pow_m.inputs[0])
+        pow_m.inputs[1].default_value = sharpness
+        raw_weights.append(pow_m.outputs["Value"])
+
+    sum_xy = nt.nodes.new("ShaderNodeMath")
+    sum_xy.operation = "ADD"
+    nt.links.new(raw_weights[0], sum_xy.inputs[0])
+    nt.links.new(raw_weights[1], sum_xy.inputs[1])
+
+    sum_all = nt.nodes.new("ShaderNodeMath")
+    sum_all.operation = "ADD"
+    nt.links.new(sum_xy.outputs["Value"], sum_all.inputs[0])
+    nt.links.new(raw_weights[2], sum_all.inputs[1])
+
+    sum_safe = nt.nodes.new("ShaderNodeMath")
+    sum_safe.operation = "MAXIMUM"
+    nt.links.new(sum_all.outputs["Value"], sum_safe.inputs[0])
+    sum_safe.inputs[1].default_value = 1e-5
+
+    norm_weights: list[Any] = []
+    for rw in raw_weights:
+        div_m = nt.nodes.new("ShaderNodeMath")
+        div_m.operation = "DIVIDE"
+        nt.links.new(rw, div_m.inputs[0])
+        nt.links.new(sum_safe.outputs["Value"], div_m.inputs[1])
+        norm_weights.append(div_m.outputs["Value"])
+
+    sep_uv = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(vec_output, sep_uv.inputs["Vector"])
+
+    # Plane coordinate pairs: X uses (Y, Z), Y uses (X, Z), Z uses (X, Y)
+    plane_defs = (
+        ("Y", "Z", "X"),  # X-plane
+        ("X", "Z", "Y"),  # Y-plane
+        ("X", "Y", "Z"),  # Z-plane
+    )
+    weighted_vectors: list[Any] = []
+    for idx, (u_comp, v_comp, axis_comp) in enumerate(plane_defs):
+        comb_uv = nt.nodes.new("ShaderNodeCombineXYZ")
+        nt.links.new(sep_uv.outputs[u_comp], comb_uv.inputs["X"])
+        nt.links.new(sep_uv.outputs[v_comp], comb_uv.inputs["Y"])
+
+        t_node = nt.nodes.new("ShaderNodeTexImage")
+        t_node.image = img
+        t_node.projection = "FLAT"
+        nt.links.new(comb_uv.outputs["Vector"], t_node.inputs["Vector"])
+
+        decode = nt.nodes.new("ShaderNodeVectorMath")
+        decode.operation = "MULTIPLY_ADD"
+        decode.inputs[1].default_value = (2.0, 2.0, 2.0)
+        decode.inputs[2].default_value = (-1.0, -1.0, -1.0)
+        nt.links.new(t_node.outputs["Color"], decode.inputs[0])
+
+        sep_t = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(decode.outputs["Vector"], sep_t.inputs["Vector"])
+
+        tx_scaled = nt.nodes.new("ShaderNodeMath")
+        tx_scaled.operation = "MULTIPLY"
+        tx_scaled.inputs[1].default_value = float(normal_strength)
+        nt.links.new(sep_t.outputs["X"], tx_scaled.inputs[0])
+
+        ty_scaled = nt.nodes.new("ShaderNodeMath")
+        ty_scaled.operation = "MULTIPLY"
+        ty_scaled.inputs[1].default_value = float(normal_strength)
+        nt.links.new(sep_t.outputs["Y"], ty_scaled.inputs[0])
+
+        tz_mul_n = nt.nodes.new("ShaderNodeMath")
+        tz_mul_n.operation = "MULTIPLY"
+        nt.links.new(sep_t.outputs["Z"], tz_mul_n.inputs[0])
+        nt.links.new(sep_n.outputs[axis_comp], tz_mul_n.inputs[1])
+
+        u_add = nt.nodes.new("ShaderNodeMath")
+        u_add.operation = "ADD"
+        nt.links.new(tx_scaled.outputs["Value"], u_add.inputs[0])
+        nt.links.new(sep_n.outputs[u_comp], u_add.inputs[1])
+
+        v_add = nt.nodes.new("ShaderNodeMath")
+        v_add.operation = "ADD"
+        nt.links.new(ty_scaled.outputs["Value"], v_add.inputs[0])
+        nt.links.new(sep_n.outputs[v_comp], v_add.inputs[1])
+
+        blended_plane = nt.nodes.new("ShaderNodeCombineXYZ")
+        nt.links.new(u_add.outputs["Value"], blended_plane.inputs[u_comp])
+        nt.links.new(v_add.outputs["Value"], blended_plane.inputs[v_comp])
+        nt.links.new(tz_mul_n.outputs["Value"], blended_plane.inputs[axis_comp])
+
+        scale_v = nt.nodes.new("ShaderNodeVectorMath")
+        scale_v.operation = "SCALE"
+        nt.links.new(blended_plane.outputs["Vector"], scale_v.inputs[0])
+        nt.links.new(norm_weights[idx], scale_v.inputs["Scale"])
+        weighted_vectors.append(scale_v.outputs["Vector"])
+
+    add_01 = nt.nodes.new("ShaderNodeVectorMath")
+    add_01.operation = "ADD"
+    nt.links.new(weighted_vectors[0], add_01.inputs[0])
+    nt.links.new(weighted_vectors[1], add_01.inputs[1])
+
+    add_012 = nt.nodes.new("ShaderNodeVectorMath")
+    add_012.operation = "ADD"
+    nt.links.new(add_01.outputs["Vector"], add_012.inputs[0])
+    nt.links.new(weighted_vectors[2], add_012.inputs[1])
+
+    norm_obj = nt.nodes.new("ShaderNodeVectorMath")
+    norm_obj.operation = "NORMALIZE"
+    nt.links.new(add_012.outputs["Vector"], norm_obj.inputs[0])
+
+    vt_out = nt.nodes.new("ShaderNodeVectorTransform")
+    vt_out.vector_type = "NORMAL"
+    vt_out.convert_from = "OBJECT"
+    vt_out.convert_to = "WORLD"
+    nt.links.new(norm_obj.outputs["Vector"], vt_out.inputs["Vector"])
+    return vt_out.outputs["Vector"]
+
+
 def _wire_bump_and_roughness(
     nt: Any,
     bsdf: Any,
@@ -244,26 +394,33 @@ def _wire_bump_and_roughness(
 
     normal_out: Any | None = None
     if normal_path is not None and normal_path.is_file():
-        n_tex = nt.nodes.new("ShaderNodeTexImage")
-        n_tex.image = _load_image_datablock(normal_path, non_color=True)
-        n_tex.projection = projection
         if projection == "BOX":
-            n_tex.projection_blend = box_blend
-        if extension is not None:
-            n_tex.extension = extension
-        n_vec = get_socket(n_tex.inputs, "Vector")
-        if n_vec is not None:
-            nt.links.new(vec_output, n_vec)
+            normal_out = _wire_triplanar_whiteout_normal(
+                nt,
+                vec_output,
+                normal_path,
+                box_blend=box_blend,
+                normal_strength=normal_strength,
+            )
+        else:
+            n_tex = nt.nodes.new("ShaderNodeTexImage")
+            n_tex.image = _load_image_datablock(normal_path, non_color=True)
+            n_tex.projection = projection
+            if extension is not None:
+                n_tex.extension = extension
+            n_vec = get_socket(n_tex.inputs, "Vector")
+            if n_vec is not None:
+                nt.links.new(vec_output, n_vec)
 
-        norm_node = nt.nodes.new("ShaderNodeNormalMap")
-        n_str = get_socket(norm_node.inputs, "Strength")
-        if n_str is not None:
-            n_str.default_value = normal_strength
-        n_col_out = get_socket(n_tex.outputs, "Color")
-        n_col_in = get_socket(norm_node.inputs, "Color")
-        if n_col_out is not None and n_col_in is not None:
-            nt.links.new(n_col_out, n_col_in)
-        normal_out = get_socket(norm_node.outputs, "Normal")
+            norm_node = nt.nodes.new("ShaderNodeNormalMap")
+            n_str = get_socket(norm_node.inputs, "Strength")
+            if n_str is not None:
+                n_str.default_value = normal_strength
+            n_col_out = get_socket(n_tex.outputs, "Color")
+            n_col_in = get_socket(norm_node.inputs, "Color")
+            if n_col_out is not None and n_col_in is not None:
+                nt.links.new(n_col_out, n_col_in)
+            normal_out = get_socket(norm_node.outputs, "Normal")
 
     bsdf_norm = get_socket(bsdf.inputs, "Normal")
     if bump_path is not None and bump_path.is_file():
@@ -307,12 +464,14 @@ def build_box_projected_handpainted_material(
     name: str,
     albedo_path: Path,
     *,
+    normal_path: Path | None = None,
     bump_path: Path | None = None,
     roughness_path: Path | None = None,
     tile_size_m: float = 1.0,
     box_blend: float = 0.25,
     ao_tint_hex: str = "#3A2D28",
     ao_strength: float = 0.35,
+    normal_strength: float = 0.75,
     bump_strength: float = 0.18,
     roughness_default: float = 0.72,
 ) -> Any:
@@ -357,6 +516,8 @@ def build_box_projected_handpainted_material(
             map_vec_out,
             projection="BOX",
             box_blend=box_blend,
+            normal_path=normal_path,
+            normal_strength=normal_strength,
             bump_path=bump_path,
             roughness_path=roughness_path,
             bump_strength=bump_strength,
@@ -584,11 +745,14 @@ def build_thin_glass_material(
     roughness: float = 0.03,
     ior: float = 1.45,
     reflection_blend: float = 0.28,
-    min_refl: float = 0.14,
+    min_refl: float = 0.0,
     max_refl: float = 0.88,
     waviness_strength: float = 0.012,
 ) -> Any:
     """Create Cycles Fresnel reflective + wavy thin glass with `Is Shadow Ray` sunlight bypass."""
+    del (
+        reflection_blend
+    )  # Retained in signature for backward compatibility; Fresnel IOR drives curve.
     mat = _get_or_reset_material(name, with_bsdf=False)
     nt = ensure_node_tree(mat)
     out_node = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
@@ -605,6 +769,11 @@ def build_thin_glass_material(
         gl_col.default_value = (0.94, 0.98, 1.0, 1.0)
     if gl_rough is not None:
         gl_rough.default_value = max(0.0, min(1.0, float(roughness)))
+
+    fresnel = nt.nodes.new("ShaderNodeFresnel")
+    ior_in = get_socket(fresnel.inputs, "IOR")
+    if ior_in is not None:
+        ior_in.default_value = max(1.01, float(ior))
 
     # Subtle architectural float-glass surface waviness breaks flat CG mirror reflections
     if waviness_strength > 0.0:
@@ -634,32 +803,31 @@ def build_thin_glass_material(
             nt.links.new(fac_out, h_in)
         b_norm = get_socket(bump.outputs, "Normal")
         gl_norm = get_socket(glossy.inputs, "Normal")
+        fr_norm = get_socket(fresnel.inputs, "Normal")
         if b_norm is not None and gl_norm is not None:
             nt.links.new(b_norm, gl_norm)
+        if b_norm is not None and fr_norm is not None:
+            nt.links.new(b_norm, fr_norm)
 
-    layer_weight = nt.nodes.new("ShaderNodeLayerWeight")
-    lw_blend = get_socket(layer_weight.inputs, "Blend")
-    if lw_blend is not None:
-        lw_blend.default_value = max(0.01, min(0.99, float(reflection_blend)))
-
-    fres_map = nt.nodes.new("ShaderNodeMapRange")
-    to_min = get_socket(fres_map.inputs, "To Min")
-    to_max = get_socket(fres_map.inputs, "To Max")
-    if to_min is not None:
-        to_min.default_value = max(0.0, min(1.0, float(min_refl)))
-    if to_max is not None:
-        to_max.default_value = max(0.0, min(1.0, float(max_refl)))
-
-    fresnel_out = get_socket(layer_weight.outputs, "Fresnel", "Facing")
-    fm_val = get_socket(fres_map.inputs, "Value")
-    if fresnel_out is not None and fm_val is not None:
-        nt.links.new(fresnel_out, fm_val)
+    fres_out = get_socket(fresnel.outputs, "Fac")
+    refl_socket = fres_out
+    if min_refl > 0.0 and refl_socket is not None:
+        clamp_lo = nt.nodes.new("ShaderNodeMath")
+        clamp_lo.operation = "MAXIMUM"
+        nt.links.new(refl_socket, clamp_lo.inputs[0])
+        clamp_lo.inputs[1].default_value = max(0.0, min(1.0, float(min_refl)))
+        refl_socket = clamp_lo.outputs["Value"]
+    if max_refl < 1.0 and refl_socket is not None:
+        clamp_hi = nt.nodes.new("ShaderNodeMath")
+        clamp_hi.operation = "MINIMUM"
+        nt.links.new(refl_socket, clamp_hi.inputs[0])
+        clamp_hi.inputs[1].default_value = max(0.0, min(1.0, float(max_refl)))
+        refl_socket = clamp_hi.outputs["Value"]
 
     surface_mix = nt.nodes.new("ShaderNodeMixShader")
-    fm_res = get_socket(fres_map.outputs, "Result")
     sm_fac = get_socket(surface_mix.inputs, "Fac")
-    if fm_res is not None and sm_fac is not None:
-        nt.links.new(fm_res, sm_fac)
+    if refl_socket is not None and sm_fac is not None:
+        nt.links.new(refl_socket, sm_fac)
 
     tg_out = get_socket(transp_glass.outputs, "BSDF")
     gl_out = get_socket(glossy.outputs, "BSDF")
@@ -758,8 +926,12 @@ def build_alpha_foliage_material(
             extension="CLIP",
         )
 
-    # Backlit translucency mix
+    # Backlit translucency mix (forward BSDF bump/normal into Translucent BSDF too)
     translucent = nt.nodes.new("ShaderNodeBsdfTranslucent")
+    bsdf_norm_in = get_socket(bsdf.inputs, "Normal")
+    tr_norm_in = get_socket(translucent.inputs, "Normal")
+    if bsdf_norm_in is not None and bsdf_norm_in.is_linked and tr_norm_in is not None:
+        nt.links.new(bsdf_norm_in.links[0].from_socket, tr_norm_in)
     tr_col_in = get_socket(translucent.inputs, "Color")
     if a_col_out is not None and tr_col_in is not None:
         tint_mix = nt.nodes.new("ShaderNodeMix")
@@ -865,6 +1037,35 @@ def _mix_rgba(
     return get_socket(mix.outputs, "Result_Color", "Result")
 
 
+def _mix_float(
+    nt: Any,
+    fac: float | Any,
+    a_val: float | Any,
+    b_val: float | Any,
+) -> Any | None:
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "FLOAT"
+    f_sock = get_socket(mix.inputs, "Factor_Float", "Factor", "Fac")
+    a_sock = get_socket(mix.inputs, "A_Float", "A")
+    b_sock = get_socket(mix.inputs, "B_Float", "B")
+    if f_sock is not None:
+        if isinstance(fac, int | float):
+            f_sock.default_value = max(0.0, min(1.0, float(fac)))
+        else:
+            nt.links.new(fac, f_sock)
+    if a_sock is not None:
+        if isinstance(a_val, int | float):
+            a_sock.default_value = float(a_val)
+        else:
+            nt.links.new(a_val, a_sock)
+    if b_sock is not None:
+        if isinstance(b_val, int | float):
+            b_sock.default_value = float(b_val)
+        else:
+            nt.links.new(b_val, b_sock)
+    return get_socket(mix.outputs, "Result_Float", "Result")
+
+
 def add_directional_weathering_stack(
     mat: Any,
     *,
@@ -875,8 +1076,11 @@ def add_directional_weathering_stack(
     rain_streaks_strength: float = 0.15,
     edge_wear_strength: float = 0.12,
     macro_grunge_strength: float = 0.18,
+    ground_z_m: float = 0.0,
+    sync_roughness: bool = True,
+    use_bevel_curvature: bool = True,
 ) -> Any:
-    """Layer Cycles micro-bevel, world grunge, top dust, rising damp, rain streaks & edge wear."""
+    """Layer micro-bevel, world grunge, top dust, damp, rain, roughness sync & curvature wear."""
     nt = ensure_node_tree(mat)
     bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
     if bsdf is None:
@@ -917,40 +1121,47 @@ def add_directional_weathering_stack(
             return mat
 
     geom = nt.nodes.new("ShaderNodeNewGeometry")
-    tcoord = nt.nodes.new("ShaderNodeTexCoord")
+    world_pos = geom.outputs["Position"]
 
-    # 2. Macro world-space organic grunge (breaks tile repetition)
+    # 2. Macro world-space organic grunge (capped <= 1.0 to preserve PBR energy conservation)
     if macro_grunge_strength > 0.0:
         g_noise = nt.nodes.new("ShaderNodeTexNoise")
         g_noise.inputs["Scale"].default_value = 0.35
         g_noise.inputs["Detail"].default_value = 6.0
         g_noise.inputs["Roughness"].default_value = 0.65
-        nt.links.new(tcoord.outputs["Object"], g_noise.inputs["Vector"])
+        nt.links.new(world_pos, g_noise.inputs["Vector"])
 
         g_map = nt.nodes.new("ShaderNodeMapRange")
+        g_map.clamp = True
         g_map.inputs["From Min"].default_value = 0.28
         g_map.inputs["From Max"].default_value = 0.74
         g_map.inputs["To Min"].default_value = max(0.35, 1.0 - macro_grunge_strength)
-        g_map.inputs["To Max"].default_value = 1.0 + macro_grunge_strength * 0.25
+        g_map.inputs["To Max"].default_value = 1.0
         nt.links.new(g_noise.outputs["Fac"], g_map.inputs["Value"])
         mixed = _mix_rgba(nt, "MULTIPLY", 1.0, cur_col, g_map.outputs["Result"])
         if mixed is not None:
             cur_col = mixed
 
-    # 3. Rising damp / bottom ground grime (capillary moisture below rising_damp_height_m)
+    # 3. Rising damp / bottom ground grime in world Z relative to ground_z_m
+    damp_fac_out: Any | None = None
     if rising_damp_strength > 0.0 and rising_damp_height_m > 0.0:
         sep_pos = nt.nodes.new("ShaderNodeSeparateXYZ")
-        nt.links.new(tcoord.outputs["Object"], sep_pos.inputs["Vector"])
+        nt.links.new(world_pos, sep_pos.inputs["Vector"])
+        z_rel = nt.nodes.new("ShaderNodeMath")
+        z_rel.operation = "SUBTRACT"
+        nt.links.new(sep_pos.outputs["Z"], z_rel.inputs[0])
+        z_rel.inputs[1].default_value = float(ground_z_m)
+
         damp_noise = nt.nodes.new("ShaderNodeTexNoise")
         damp_noise.inputs["Scale"].default_value = 3.2
         damp_noise.inputs["Detail"].default_value = 4.0
-        nt.links.new(tcoord.outputs["Object"], damp_noise.inputs["Vector"])
+        nt.links.new(world_pos, damp_noise.inputs["Vector"])
 
         z_warp = nt.nodes.new("ShaderNodeMath")
         z_warp.operation = "MULTIPLY_ADD"
         z_warp.inputs[1].default_value = 0.25
         nt.links.new(damp_noise.outputs["Fac"], z_warp.inputs[0])
-        nt.links.new(sep_pos.outputs["Z"], z_warp.inputs[2])
+        nt.links.new(z_rel.outputs["Value"], z_warp.inputs[2])
 
         damp_map = nt.nodes.new("ShaderNodeMapRange")
         damp_map.clamp = True
@@ -959,22 +1170,23 @@ def add_directional_weathering_stack(
         damp_map.inputs["To Min"].default_value = float(rising_damp_strength)
         damp_map.inputs["To Max"].default_value = 0.0
         nt.links.new(z_warp.outputs["Value"], damp_map.inputs["Value"])
+        damp_fac_out = damp_map.outputs["Result"]
 
         mixed = _mix_rgba(
             nt,
             "MIX",
-            damp_map.outputs["Result"],
+            damp_fac_out,
             cur_col,
             hex_to_rgba("#2B261E"),
         )
         if mixed is not None:
             cur_col = mixed
 
-    # 4. Vertical rain streaks (Z-stretched noise trickling down facades)
+    # 4. Vertical rain streaks (world-Z stretched noise trickling down facades)
     if rain_streaks_strength > 0.0:
         r_map_coord = nt.nodes.new("ShaderNodeMapping")
         r_map_coord.inputs["Scale"].default_value = (4.5, 4.5, 0.35)
-        nt.links.new(tcoord.outputs["Object"], r_map_coord.inputs["Vector"])
+        nt.links.new(world_pos, r_map_coord.inputs["Vector"])
         r_noise = nt.nodes.new("ShaderNodeTexNoise")
         r_noise.inputs["Scale"].default_value = 2.2
         r_noise.inputs["Detail"].default_value = 5.0
@@ -997,7 +1209,8 @@ def add_directional_weathering_stack(
         if mixed is not None:
             cur_col = mixed
 
-    # 5. Top-facing gravity dust (Normal.Z > 0.68 + noise)
+    # 5. Top-facing gravity dust (Normal.Z > 0.62)
+    dust_fac_out: Any | None = None
     if top_dust_strength > 0.0:
         sep_nrm = nt.nodes.new("ShaderNodeSeparateXYZ")
         nt.links.new(geom.outputs["Normal"], sep_nrm.inputs["Vector"])
@@ -1008,25 +1221,51 @@ def add_directional_weathering_stack(
         dust_range.inputs["To Min"].default_value = 0.0
         dust_range.inputs["To Max"].default_value = float(top_dust_strength)
         nt.links.new(sep_nrm.outputs["Z"], dust_range.inputs["Value"])
+        dust_fac_out = dust_range.outputs["Result"]
         mixed = _mix_rgba(
             nt,
             "MIX",
-            dust_range.outputs["Result"],
+            dust_fac_out,
             cur_col,
             hex_to_rgba("#B5AEA0"),
         )
         if mixed is not None:
             cur_col = mixed
 
-    # 6. Convex edge wear highlight (Geometry.Pointiness)
+    # 6. Convex edge wear highlight (clean un-bumped Bevel curvature preferred over Pointiness)
     if edge_wear_strength > 0.0:
-        edge_map = nt.nodes.new("ShaderNodeMapRange")
-        edge_map.clamp = True
-        edge_map.inputs["From Min"].default_value = 0.52
-        edge_map.inputs["From Max"].default_value = 0.64
-        edge_map.inputs["To Min"].default_value = 0.0
-        edge_map.inputs["To Max"].default_value = float(edge_wear_strength)
-        nt.links.new(geom.outputs["Pointiness"], edge_map.inputs["Value"])
+        if use_bevel_curvature:
+            curv_bevel = nt.nodes.new("ShaderNodeBevel")
+            curv_bevel.samples = 4
+            cb_rad = get_socket(curv_bevel.inputs, "Radius")
+            if cb_rad is not None:
+                cb_rad.default_value = max(0.012, float(bevel_radius_m) * 1.4)
+            # Leave `curv_bevel.inputs["Normal"]` unlinked so surface bump does not pollute edges.
+            dot_n = nt.nodes.new("ShaderNodeVectorMath")
+            dot_n.operation = "DOT_PRODUCT"
+            nt.links.new(geom.outputs["Normal"], dot_n.inputs[0])
+            nt.links.new(curv_bevel.outputs["Normal"], dot_n.inputs[1])
+
+            curv_amt = nt.nodes.new("ShaderNodeMath")
+            curv_amt.operation = "SUBTRACT"
+            curv_amt.inputs[0].default_value = 1.0
+            nt.links.new(dot_n.outputs["Value"], curv_amt.inputs[1])
+
+            edge_map = nt.nodes.new("ShaderNodeMapRange")
+            edge_map.clamp = True
+            edge_map.inputs["From Min"].default_value = 0.015
+            edge_map.inputs["From Max"].default_value = 0.16
+            edge_map.inputs["To Min"].default_value = 0.0
+            edge_map.inputs["To Max"].default_value = float(edge_wear_strength)
+            nt.links.new(curv_amt.outputs["Value"], edge_map.inputs["Value"])
+        else:
+            edge_map = nt.nodes.new("ShaderNodeMapRange")
+            edge_map.clamp = True
+            edge_map.inputs["From Min"].default_value = 0.52
+            edge_map.inputs["From Max"].default_value = 0.64
+            edge_map.inputs["To Min"].default_value = 0.0
+            edge_map.inputs["To Max"].default_value = float(edge_wear_strength)
+            nt.links.new(geom.outputs["Pointiness"], edge_map.inputs["Value"])
         mixed = _mix_rgba(
             nt,
             "SCREEN",
@@ -1036,6 +1275,23 @@ def add_directional_weathering_stack(
         )
         if mixed is not None:
             cur_col = mixed
+
+    # 7. Sync Roughness with dust (matte 0.92) & rising damp (wet 0.26)
+    rough_in = get_socket(bsdf.inputs, "Roughness")
+    if sync_roughness and rough_in is not None and (dust_fac_out or damp_fac_out):
+        cur_rough: float | Any = (
+            rough_in.links[0].from_socket if rough_in.is_linked else float(rough_in.default_value)
+        )
+        if dust_fac_out is not None:
+            r_dust = _mix_float(nt, dust_fac_out, cur_rough, 0.92)
+            if r_dust is not None:
+                cur_rough = r_dust
+        if damp_fac_out is not None:
+            r_damp = _mix_float(nt, damp_fac_out, cur_rough, 0.26)
+            if r_damp is not None:
+                cur_rough = r_damp
+        if not isinstance(cur_rough, float):
+            nt.links.new(cur_rough, rough_in)
 
     nt.links.new(cur_col, base_in)
     return mat
@@ -1199,6 +1455,10 @@ def build_sheer_fabric_material(
         sheen_s.default_value = float(sheen_weight)
 
     transl = nt.nodes.new("ShaderNodeBsdfTranslucent")
+    bsdf_norm_in = get_socket(bsdf.inputs, "Normal")
+    tr_norm = get_socket(transl.inputs, "Normal")
+    if bsdf_norm_in is not None and bsdf_norm_in.is_linked and tr_norm is not None:
+        nt.links.new(bsdf_norm_in.links[0].from_socket, tr_norm)
     tr_col = get_socket(transl.inputs, "Color")
     base_in = get_socket(bsdf.inputs, "Base Color")
     if tr_col is not None:
@@ -1237,8 +1497,9 @@ def build_decal_material(
     coat_weight: float = 0.0,
     emission_strength: float = 0.0,
     use_uv: bool = False,
+    use_alpha: bool = True,
 ) -> Any:
-    """Build an upright, distortion-free decal shader using UV or clean XZ/YZ Generated coords."""
+    """Build an upright, distortion-free decal shader with optional RGBA Alpha transparency."""
     mat = _get_or_reset_material(name)
     nt = ensure_node_tree(mat)
     out = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
@@ -1271,10 +1532,15 @@ def build_decal_material(
     nt.links.new(mapping.outputs["Vector"], tex.inputs["Vector"])
 
     base_in = get_socket(bsdf.inputs, "Base Color")
+    alpha_in = get_socket(bsdf.inputs, "Alpha")
     rough_in = get_socket(bsdf.inputs, "Roughness")
     coat_in = get_socket(bsdf.inputs, "Coat Weight")
     if base_in is not None:
         nt.links.new(tex.outputs["Color"], base_in)
+    if use_alpha and alpha_in is not None:
+        tex_alpha_out = get_socket(tex.outputs, "Alpha")
+        if tex_alpha_out is not None:
+            nt.links.new(tex_alpha_out, alpha_in)
     if rough_in is not None:
         rough_in.default_value = float(roughness)
     if coat_in is not None:

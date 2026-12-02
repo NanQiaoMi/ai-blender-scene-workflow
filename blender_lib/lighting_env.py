@@ -262,6 +262,13 @@ def setup_four_layer_lighting(
 
     # Layer 2: Key light
     key_cfg = lighting_cfg["key_light"]
+    # Avoid double-sun conflict when sky dome sun_disc is active alongside SUN KeyLight
+    if str(key_cfg.get("type", "")).upper() == "SUN":
+        w_nt = getattr(world, "node_tree", None)
+        if w_nt is not None:
+            sky_node = find_node_by_type(w_nt, "TEX_SKY")
+            if sky_node is not None and hasattr(sky_node, "sun_disc"):
+                sky_node.sun_disc = False
     key_data = bpy.data.lights.new("KeyLight", type=key_cfg["type"])
     key_data.energy = float(key_cfg["energy"])
     key_rgba = hex_to_rgba(key_cfg["color_hex"])
@@ -289,7 +296,14 @@ def setup_four_layer_lighting(
         if "radius_m" in item and hasattr(pdata, "shadow_soft_size"):
             pdata.shadow_soft_size = float(item["radius_m"])
         pobj = bpy.data.objects.new(item["name"], pdata)
-        pobj.location = tuple(float(v) for v in item["location_m"])
+        loc_m = tuple(float(v) for v in item["location_m"])
+        pobj.location = loc_m
+        if "rotation_deg" in item and item["rotation_deg"] is not None:
+            pobj.rotation_euler = tuple(math.radians(float(a)) for a in item["rotation_deg"])
+        elif "target_m" in item and item["target_m"] is not None:
+            pobj.rotation_euler = compute_look_at_rotation_euler(
+                loc_m, tuple(float(v) for v in item["target_m"])
+            )
         col.objects.link(pobj)
         practical_names.append(pobj.name)
 
@@ -396,17 +410,24 @@ def setup_atmosphere(
         bm.free()
 
         dust_obj = bpy.data.objects.new("DustMotes", dust_mesh)
+        dust_obj.visible_shadow = False
         dust_mat = bpy.data.materials.new("DustMotes_Mat")
         d_nt = ensure_node_tree(dust_mat)
         bsdf = find_node_by_type(d_nt, "BSDF_PRINCIPLED") or d_nt.nodes.new(
             "ShaderNodeBsdfPrincipled"
         )
+        base_col = get_socket(bsdf.inputs, "Base Color")
+        alpha_in = get_socket(bsdf.inputs, "Alpha")
         em_col = get_socket(bsdf.inputs, "Emission Color")
         em_str = get_socket(bsdf.inputs, "Emission Strength")
+        if base_col is not None:
+            base_col.default_value = (1.0, 0.95, 0.85, 1.0)
+        if alpha_in is not None:
+            alpha_in.default_value = float(atmo.get("dust_alpha", 0.25))
         if em_col is not None:
             em_col.default_value = (1.0, 0.93, 0.78, 1.0)
         if em_str is not None:
-            em_str.default_value = 0.9
+            em_str.default_value = float(atmo.get("dust_emission_strength", 0.08))
         dust_obj.data.materials.append(dust_mat)
         col.objects.link(dust_obj)
         created["dust_motes"] = dust_obj.name
@@ -603,14 +624,22 @@ def configure_cycles_and_compositor(
     lens_dispersion: float = 0.0,
     enable_gpu: bool = True,
     max_bounces: int = 8,
+    diffuse_bounces: int = 4,
+    glossy_bounces: int = 4,
+    transmission_bounces: int = 8,
     transparent_max_bounces: int = 24,
-    volume_bounces: int = 0,
+    volume_bounces: int = 2,
+    adaptive_threshold: float = 0.012,
+    use_light_tree: bool = True,
+    denoising_input_passes: str = "RGB_ALBEDO_NORMAL",
     sample_clamp_direct: float | None = None,
     sample_clamp_indirect: float = 10.0,
     exposure_ev: float | None = None,
     enable_mist_pass: bool = False,
     mist_start_m: float = 5.0,
     mist_depth_m: float = 60.0,
+    mist_tint_hex: str = "#B9C9DC",
+    mist_strength: float = 0.18,
     look: str | None = None,
     color_balance: tuple[
         tuple[float, float, float],
@@ -646,13 +675,26 @@ def configure_cycles_and_compositor(
         target_scene.cycles.samples = samples
         if hasattr(target_scene.cycles, "use_adaptive_sampling"):
             target_scene.cycles.use_adaptive_sampling = True
+        if hasattr(target_scene.cycles, "adaptive_threshold"):
+            target_scene.cycles.adaptive_threshold = float(adaptive_threshold)
         if hasattr(target_scene.cycles, "use_denoising"):
             target_scene.cycles.use_denoising = True
         if hasattr(target_scene.cycles, "denoiser"):
             with contextlib.suppress(TypeError):
                 target_scene.cycles.denoiser = "OPENIMAGEDENOISE"
+        if hasattr(target_scene.cycles, "denoising_input_passes"):
+            with contextlib.suppress(TypeError):
+                target_scene.cycles.denoising_input_passes = str(denoising_input_passes)
+        if hasattr(target_scene.cycles, "use_light_tree"):
+            target_scene.cycles.use_light_tree = bool(use_light_tree)
         if hasattr(target_scene.cycles, "max_bounces"):
             target_scene.cycles.max_bounces = int(max_bounces)
+        if hasattr(target_scene.cycles, "diffuse_bounces"):
+            target_scene.cycles.diffuse_bounces = int(diffuse_bounces)
+        if hasattr(target_scene.cycles, "glossy_bounces"):
+            target_scene.cycles.glossy_bounces = int(glossy_bounces)
+        if hasattr(target_scene.cycles, "transmission_bounces"):
+            target_scene.cycles.transmission_bounces = int(transmission_bounces)
         if hasattr(target_scene.cycles, "transparent_max_bounces"):
             target_scene.cycles.transparent_max_bounces = int(transparent_max_bounces)
         if hasattr(target_scene.cycles, "volume_bounces"):
@@ -679,10 +721,43 @@ def configure_cycles_and_compositor(
     if hasattr(target_scene, "use_nodes"):
         target_scene.use_nodes = True
 
-    def _populate_compositor_tree(tree: Any, *, is_v5_group: bool) -> None:
+    def _populate_compositor_tree(tree: Any, *, is_v5_group: bool) -> bool:
         tree.nodes.clear()
         rl = tree.nodes.new("CompositorNodeRLayers")
         last_img = get_socket(rl.outputs, "Image")
+        mist_wired = False
+
+        if mist_enabled and mist_strength > 0.0:
+            mist_out = get_socket(rl.outputs, "Mist")
+            if mist_out is not None and last_img is not None:
+                mul_m = tree.nodes.new("ShaderNodeMath")
+                mul_m.operation = "MULTIPLY"
+                mul_m.use_clamp = True
+                tree.links.new(mist_out, mul_m.inputs[0])
+                mul_m.inputs[1].default_value = max(0.0, min(1.0, float(mist_strength)))
+
+                try:
+                    mist_mix = tree.nodes.new("ShaderNodeMix")
+                    mist_mix.data_type = "RGBA"
+                    mist_mix.blend_type = "MIX"
+                    m_fac = get_socket(mist_mix.inputs, "Factor_Float", "Factor", "Fac")
+                    m_a = get_socket(mist_mix.inputs, "A_Color", "A")
+                    m_b = get_socket(mist_mix.inputs, "B_Color", "B")
+                    m_res = get_socket(mist_mix.outputs, "Result_Color", "Result")
+                except RuntimeError:
+                    mist_mix = tree.nodes.new("CompositorNodeMixRGB")
+                    mist_mix.blend_type = "MIX"
+                    m_fac = get_socket(mist_mix.inputs, "Fac")
+                    m_a = mist_mix.inputs[1]
+                    m_b = mist_mix.inputs[2]
+                    m_res = get_socket(mist_mix.outputs, "Image")
+
+                if m_fac is not None and m_a is not None and m_b is not None and m_res is not None:
+                    tree.links.new(mul_m.outputs["Value"], m_fac)
+                    tree.links.new(last_img, m_a)
+                    m_b.default_value = hex_to_rgba(mist_tint_hex)
+                    last_img = m_res
+                    mist_wired = True
 
         def _chain(node: Any) -> None:
             nonlocal last_img
@@ -731,8 +806,10 @@ def configure_cycles_and_compositor(
         out_in = get_socket(out.inputs, "Image")
         if last_img and out_in:
             tree.links.new(last_img, out_in)
+        return mist_wired
 
     compositor_mode = "none"
+    mist_wired = False
     if hasattr(target_scene, "compositing_node_group"):
         ng = target_scene.compositing_node_group
         if ng is None:
@@ -747,10 +824,10 @@ def configure_cycles_and_compositor(
                 in_out="OUTPUT",
                 socket_type="NodeSocketColor",
             )
-        _populate_compositor_tree(ng, is_v5_group=True)
+        mist_wired = _populate_compositor_tree(ng, is_v5_group=True)
         compositor_mode = "compositing_node_group_v5"
     elif hasattr(target_scene, "node_tree") and target_scene.node_tree is not None:
-        _populate_compositor_tree(target_scene.node_tree, is_v5_group=False)
+        mist_wired = _populate_compositor_tree(target_scene.node_tree, is_v5_group=False)
         compositor_mode = "scene_node_tree_v4"
 
     return {
@@ -760,6 +837,7 @@ def configure_cycles_and_compositor(
         "device": gpu_info["device"],
         "gpu_backend": gpu_info["backend"],
         "mist_pass_enabled": mist_enabled,
+        "mist_wired": mist_wired,
         "compositor_mode": compositor_mode,
     }
 
@@ -873,7 +951,14 @@ def add_shadow_pocket_practicals(
                 ldata.spot_blend = float(spec["spot_blend"])
 
         lobj = bpy.data.objects.new(str(spec["name"]), ldata)
-        lobj.location = tuple(float(v) for v in spec["location_m"])
+        loc_m = tuple(float(v) for v in spec["location_m"])
+        lobj.location = loc_m
+        if "rotation_deg" in spec and spec["rotation_deg"] is not None:
+            lobj.rotation_euler = tuple(math.radians(float(a)) for a in spec["rotation_deg"])
+        elif "target_m" in spec and spec["target_m"] is not None:
+            lobj.rotation_euler = compute_look_at_rotation_euler(
+                loc_m, tuple(float(v) for v in spec["target_m"])
+            )
         col.objects.link(lobj)
 
         link_col_name = spec.get("light_link_collection")

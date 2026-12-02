@@ -24,6 +24,11 @@ from blender_lib.scene_assembler import find_unbound_material_slots
 # ---------------------------------------------------------------------------
 
 
+def is_inst_lib_collection_name(name: str) -> bool:
+    """Return True if collection name is an internal `scene_assembler` instance library."""
+    return str(name).startswith("_InstLib_")
+
+
 def aabb_overlap_volume(
     a_min: Sequence[float],
     a_max: Sequence[float],
@@ -138,14 +143,21 @@ def check_pitched_roof_normals(
 # ---------------------------------------------------------------------------
 
 
-def _world_bbox(obj: Any) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+def _world_bbox_with_matrix(
+    obj: Any,
+    matrix_world: Any,
+) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
     from mathutils import Vector
 
-    pts = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+    pts = [matrix_world @ Vector(c) for c in obj.bound_box]
     xs = [p.x for p in pts]
     ys = [p.y for p in pts]
     zs = [p.z for p in pts]
     return (min(xs), min(ys), min(zs)), (max(xs), max(ys), max(zs))
+
+
+def _world_bbox(obj: Any) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    return _world_bbox_with_matrix(obj, obj.matrix_world)
 
 
 def _combined_world_bbox(
@@ -166,17 +178,25 @@ def _combined_world_bbox(
     return (min(xs), min(ys), min(zs)), (max(xs), max(ys), max(zs))
 
 
-def _mesh_world_slope_samples(
+def _mesh_world_slope_samples_with_matrix(
     obj: Any,
+    matrix_world: Any,
 ) -> list[tuple[tuple[float, float, float], tuple[float, float, float], float]]:
-    nmat = obj.matrix_world.to_3x3().inverted_safe().transposed()
-    area_scale = max(1e-6, abs(float(obj.matrix_world.to_3x3().determinant())) ** (2.0 / 3.0))
+    m3 = matrix_world.to_3x3()
+    nmat = m3.inverted_safe().transposed()
+    area_scale = max(1e-6, abs(float(m3.determinant())) ** (2.0 / 3.0))
     samples: list[tuple[tuple[float, float, float], tuple[float, float, float], float]] = []
     for poly in obj.data.polygons:
         wn = (nmat @ poly.normal).normalized()
-        wc = obj.matrix_world @ poly.center
+        wc = matrix_world @ poly.center
         samples.append(((wn.x, wn.y, wn.z), (wc.x, wc.y, wc.z), float(poly.area) * area_scale))
     return samples
+
+
+def _mesh_world_slope_samples(
+    obj: Any,
+) -> list[tuple[tuple[float, float, float], tuple[float, float, float], float]]:
+    return _mesh_world_slope_samples_with_matrix(obj, obj.matrix_world)
 
 
 def audit_standalone_asset(
@@ -282,7 +302,38 @@ def audit_assembled_scene(
     for slot_err in find_unbound_material_slots(check_placeholders=False):
         errors.append(f"UNBOUND_MATERIAL_SLOT: {slot_err}")
 
-    # 2. Pitched roof orientation checks
+    # Collect evaluated mesh instances via depsgraph (covers Collection Instances,
+    # ignores unlinked `_InstLib_*` origin templates, and evaluates true world matrices).
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    evaluated_meshes: list[tuple[Any, str, str, str, Any]] = []
+    for inst in depsgraph.object_instances:
+        inst_obj = getattr(inst, "object", None)
+        if inst_obj is None or getattr(inst_obj, "type", None) != "MESH":
+            continue
+        if getattr(inst_obj, "hide_render", False):
+            continue
+        is_inst = bool(getattr(inst, "is_instance", False))
+        parent_obj = getattr(inst, "parent", None) if is_inst else None
+        if not is_inst and any(
+            is_inst_lib_collection_name(getattr(c, "name", ""))
+            for c in getattr(inst_obj, "users_collection", ()) or ()
+        ):
+            continue
+        if parent_obj is not None:
+            if getattr(parent_obj, "hide_render", False):
+                continue
+            display_name = f"{parent_obj.name}::{inst_obj.name}"
+            root_name = _root_ancestor(parent_obj)
+            grp_name = _collection_group(parent_obj) or _collection_group(inst_obj)
+        else:
+            display_name = inst_obj.name
+            root_name = _root_ancestor(inst_obj)
+            grp_name = _collection_group(inst_obj)
+        evaluated_meshes.append(
+            (inst_obj, display_name, root_name, grp_name, inst.matrix_world.copy())
+        )
+
+    # 2. Pitched roof orientation checks (across evaluated meshes & instances)
     roof_prefixes = list(roof_object_prefixes)
     if manifest is not None:
         for asset in manifest.get("assets", []):
@@ -290,35 +341,44 @@ def audit_assembled_scene(
                 roof_prefixes.append(asset["id"])
 
     roof_checked = 0
-    for obj in bpy.data.objects:
-        if getattr(obj, "type", None) != "MESH":
-            continue
-        if any(obj.name.startswith(pref) for pref in roof_prefixes) or "roof" in obj.name.lower():
-            bmin, bmax = _world_bbox(obj)
+    for inst_obj, display_name, _, _, mat_world in evaluated_meshes:
+        if (
+            any(
+                display_name.startswith(pref) or inst_obj.name.startswith(pref)
+                for pref in roof_prefixes
+            )
+            or "roof" in display_name.lower()
+        ):
+            bmin, bmax = _world_bbox_with_matrix(inst_obj, mat_world)
             ridge_x = 0.5 * (bmin[0] + bmax[0])
-            roof_errs = check_pitched_roof_normals(_mesh_world_slope_samples(obj), ridge_x=ridge_x)
+            roof_errs = check_pitched_roof_normals(
+                _mesh_world_slope_samples_with_matrix(inst_obj, mat_world),
+                ridge_x=ridge_x,
+            )
             for err in roof_errs:
-                errors.append(f"{err} [object={obj.name}]")
+                errors.append(f"{err} [object={display_name}]")
             roof_checked += 1
 
-    # 3. Hard AABB collision check (props vs props; standalone buildings vs buildings)
+    # 3. Hard AABB collision check (evaluated props vs props; buildings vs buildings)
     ignore_lower = tuple(p.lower() for p in ignore_collision_prefixes)
     candidates: list[
-        tuple[Any, str, str, tuple[float, float, float], tuple[float, float, float]]
+        tuple[str, str, str, tuple[float, float, float], tuple[float, float, float]]
     ] = []
-    for obj in bpy.data.objects:
-        if getattr(obj, "type", None) != "MESH" or getattr(obj, "hide_render", False):
+    for inst_obj, display_name, root_name, grp_name, mat_world in evaluated_meshes:
+        name_low = display_name.lower()
+        raw_low = inst_obj.name.lower()
+        if any(
+            name_low.startswith(p) or raw_low.startswith(p) or p in name_low for p in ignore_lower
+        ):
             continue
-        if any(obj.name.lower().startswith(p) or p in obj.name.lower() for p in ignore_lower):
-            continue
-        bmin, bmax = _world_bbox(obj)
-        candidates.append((obj, _root_ancestor(obj), _collection_group(obj), bmin, bmax))
+        bmin, bmax = _world_bbox_with_matrix(inst_obj, mat_world)
+        candidates.append((display_name, root_name, grp_name, bmin, bmax))
 
     collision_count = 0
     for i in range(len(candidates)):
-        obj_a, root_a, grp_a, min_a, max_a = candidates[i]
+        name_a, root_a, grp_a, min_a, max_a = candidates[i]
         for j in range(i + 1, len(candidates)):
-            obj_b, root_b, grp_b, min_b, max_b = candidates[j]
+            name_b, root_b, grp_b, min_b, max_b = candidates[j]
             if root_a == root_b:
                 continue
             # Do not flag interior furniture sitting inside a surrounding building shell
@@ -330,13 +390,12 @@ def audit_assembled_scene(
             if vol >= min_collision_volume_m3:
                 collision_count += 1
                 errors.append(
-                    f"HARD_COLLISION: `{obj_a.name}` overlaps `{obj_b.name}` "
+                    f"HARD_COLLISION: `{name_a}` overlaps `{name_b}` "
                     f"(overlap_vol={vol:.3f}m^3 >= {min_collision_volume_m3:.3f}m^3)"
                 )
 
     # 4. Camera forward clearance & trapped-inside-solid-mesh raycast checks
     scene = bpy.context.scene
-    depsgraph = bpy.context.evaluated_depsgraph_get()
     cam_checked = 0
     cardinal_dirs = (
         Vector((1.0, 0.0, 0.0)),
