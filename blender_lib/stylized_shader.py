@@ -3,10 +3,41 @@
 from __future__ import annotations
 
 import contextlib
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
 from blender_lib._compat import ensure_node_tree, find_node_by_type, get_socket, hex_to_rgba
+
+
+def compute_height_lerp_weight(
+    h_base: float,
+    h_overlay: float,
+    mask: float,
+    *,
+    contrast: float = 0.15,
+) -> float:
+    """Compute height-contrast blend weight where peaks poke through overlays sharply."""
+    c = max(1e-4, float(contrast))
+    val = ((float(h_overlay) + float(mask)) - (float(h_base) + (1.0 - float(mask)))) / c + 0.5
+    return max(0.0, min(1.0, float(val)))
+
+
+def compute_interior_parallax_uv(
+    uv_xy: Sequence[float],
+    view_dir_tangent: Sequence[float],
+    *,
+    room_depth: float = 1.4,
+) -> tuple[float, float]:
+    """Compute analytical interior-room parallax UV offset for a unit window pane."""
+    vz = float(view_dir_tangent[2])
+    denom = abs(vz) if abs(vz) > 0.15 else 0.15
+    scale = max(0.05, float(room_depth)) * 0.25 / denom
+    u = float(uv_xy[0]) + (float(view_dir_tangent[0]) / denom) * 0.25 * max(0.05, float(room_depth))
+    v = float(uv_xy[1]) + (float(view_dir_tangent[1]) / denom) * 0.25 * max(0.05, float(room_depth))
+    del scale
+    return (max(0.0, min(1.0, u)), max(0.0, min(1.0, v)))
+
 
 PHYSICAL_MATERIAL_PRESETS: dict[str, dict[str, Any]] = {
     "brick_masonry": {
@@ -1079,8 +1110,12 @@ def add_directional_weathering_stack(
     ground_z_m: float = 0.0,
     sync_roughness: bool = True,
     use_bevel_curvature: bool = True,
+    use_raycast_occlusion: bool = True,
+    eave_ray_length_m: float = 4.0,
+    contact_moss_strength: float = 0.0,
+    contact_ray_length_m: float = 0.18,
 ) -> Any:
-    """Layer micro-bevel, world grunge, top dust, damp, rain, roughness sync & curvature wear."""
+    """Layer micro-bevel, world grunge, Raycast occlusion rain/dust, contact moss & wear."""
     nt = ensure_node_tree(mat)
     bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
     if bsdf is None:
@@ -1122,6 +1157,35 @@ def add_directional_weathering_stack(
 
     geom = nt.nodes.new("ShaderNodeNewGeometry")
     world_pos = geom.outputs["Position"]
+
+    # 1b. Blender 5.1 Raycast sky-exposure occlusion (sheltered eaves/interiors stay rain-free)
+    sky_exposed_out: Any | None = None
+    ray_origin_out: Any | None = None
+    if use_raycast_occlusion or contact_moss_strength > 0.0:
+        nrm_eps = nt.nodes.new("ShaderNodeVectorMath")
+        nrm_eps.operation = "SCALE"
+        nrm_eps.inputs["Scale"].default_value = 0.005
+        nt.links.new(geom.outputs["Normal"], nrm_eps.inputs[0])
+
+        r_orig = nt.nodes.new("ShaderNodeVectorMath")
+        r_orig.operation = "ADD"
+        nt.links.new(world_pos, r_orig.inputs[0])
+        nt.links.new(nrm_eps.outputs["Vector"], r_orig.inputs[1])
+        ray_origin_out = r_orig.outputs["Vector"]
+
+    if use_raycast_occlusion:
+        sky_rc = nt.nodes.new("ShaderNodeRaycast")
+        sky_rc.only_local = False
+        nt.links.new(ray_origin_out, sky_rc.inputs["Position"])
+        sky_rc.inputs["Direction"].default_value = (0.0, 0.0, 1.0)
+        sky_rc.inputs["Length"].default_value = max(0.1, float(eave_ray_length_m))
+
+        sky_exp = nt.nodes.new("ShaderNodeMath")
+        sky_exp.operation = "SUBTRACT"
+        sky_exp.use_clamp = True
+        sky_exp.inputs[0].default_value = 1.0
+        nt.links.new(sky_rc.outputs["Is Hit"], sky_exp.inputs[1])
+        sky_exposed_out = sky_exp.outputs["Value"]
 
     # 2. Macro world-space organic grunge (capped <= 1.0 to preserve PBR energy conservation)
     if macro_grunge_strength > 0.0:
@@ -1199,17 +1263,25 @@ def add_directional_weathering_stack(
         r_range.inputs["To Min"].default_value = 0.0
         r_range.inputs["To Max"].default_value = float(rain_streaks_strength)
         nt.links.new(r_noise.outputs["Fac"], r_range.inputs["Value"])
+        rain_fac_out = r_range.outputs["Result"]
+        if sky_exposed_out is not None:
+            rain_occ = nt.nodes.new("ShaderNodeMath")
+            rain_occ.operation = "MULTIPLY"
+            rain_occ.use_clamp = True
+            nt.links.new(rain_fac_out, rain_occ.inputs[0])
+            nt.links.new(sky_exposed_out, rain_occ.inputs[1])
+            rain_fac_out = rain_occ.outputs["Value"]
         mixed = _mix_rgba(
             nt,
             "MIX",
-            r_range.outputs["Result"],
+            rain_fac_out,
             cur_col,
             hex_to_rgba("#38342E"),
         )
         if mixed is not None:
             cur_col = mixed
 
-    # 5. Top-facing gravity dust (Normal.Z > 0.62)
+    # 5. Top-facing gravity dust (Normal.Z > 0.62, gated by sky exposure when active)
     dust_fac_out: Any | None = None
     if top_dust_strength > 0.0:
         sep_nrm = nt.nodes.new("ShaderNodeSeparateXYZ")
@@ -1222,6 +1294,13 @@ def add_directional_weathering_stack(
         dust_range.inputs["To Max"].default_value = float(top_dust_strength)
         nt.links.new(sep_nrm.outputs["Z"], dust_range.inputs["Value"])
         dust_fac_out = dust_range.outputs["Result"]
+        if sky_exposed_out is not None:
+            dust_occ = nt.nodes.new("ShaderNodeMath")
+            dust_occ.operation = "MULTIPLY"
+            dust_occ.use_clamp = True
+            nt.links.new(dust_fac_out, dust_occ.inputs[0])
+            nt.links.new(sky_exposed_out, dust_occ.inputs[1])
+            dust_fac_out = dust_occ.outputs["Value"]
         mixed = _mix_rgba(
             nt,
             "MIX",
@@ -1229,6 +1308,35 @@ def add_directional_weathering_stack(
             cur_col,
             hex_to_rgba("#B5AEA0"),
         )
+        if mixed is not None:
+            cur_col = mixed
+
+    # 5b. Proximity contact moss via downward world-space Raycast against neighboring surfaces
+    contact_fac_out: Any | None = None
+    if contact_moss_strength > 0.0 and ray_origin_out is not None:
+        c_rc = nt.nodes.new("ShaderNodeRaycast")
+        c_rc.only_local = False
+        nt.links.new(ray_origin_out, c_rc.inputs["Position"])
+        c_rc.inputs["Direction"].default_value = (0.0, 0.0, -1.0)
+        c_len = max(0.04, float(contact_ray_length_m))
+        c_rc.inputs["Length"].default_value = c_len
+
+        dist_map = nt.nodes.new("ShaderNodeMapRange")
+        dist_map.clamp = True
+        dist_map.inputs["From Min"].default_value = 0.0
+        dist_map.inputs["From Max"].default_value = c_len
+        dist_map.inputs["To Min"].default_value = float(contact_moss_strength)
+        dist_map.inputs["To Max"].default_value = 0.0
+        nt.links.new(c_rc.outputs["Hit Distance"], dist_map.inputs["Value"])
+
+        c_mul = nt.nodes.new("ShaderNodeMath")
+        c_mul.operation = "MULTIPLY"
+        c_mul.use_clamp = True
+        nt.links.new(c_rc.outputs["Is Hit"], c_mul.inputs[0])
+        nt.links.new(dist_map.outputs["Result"], c_mul.inputs[1])
+        contact_fac_out = c_mul.outputs["Value"]
+
+        mixed = _mix_rgba(nt, "MIX", contact_fac_out, cur_col, hex_to_rgba("#2D3B21"))
         if mixed is not None:
             cur_col = mixed
 
@@ -1276,9 +1384,13 @@ def add_directional_weathering_stack(
         if mixed is not None:
             cur_col = mixed
 
-    # 7. Sync Roughness with dust (matte 0.92) & rising damp (wet 0.26)
+    # 7. Sync Roughness with dust (0.92), damp (0.26) & contact moss (0.38)
     rough_in = get_socket(bsdf.inputs, "Roughness")
-    if sync_roughness and rough_in is not None and (dust_fac_out or damp_fac_out):
+    if (
+        sync_roughness
+        and rough_in is not None
+        and (dust_fac_out or damp_fac_out or contact_fac_out)
+    ):
         cur_rough: float | Any = (
             rough_in.links[0].from_socket if rough_in.is_linked else float(rough_in.default_value)
         )
@@ -1290,6 +1402,10 @@ def add_directional_weathering_stack(
             r_damp = _mix_float(nt, damp_fac_out, cur_rough, 0.26)
             if r_damp is not None:
                 cur_rough = r_damp
+        if contact_fac_out is not None:
+            r_moss = _mix_float(nt, contact_fac_out, cur_rough, 0.38)
+            if r_moss is not None:
+                cur_rough = r_moss
         if not isinstance(cur_rough, float):
             nt.links.new(cur_rough, rough_in)
 
@@ -1654,4 +1770,373 @@ def build_terrain_slope_material(
     rough_in = get_socket(bsdf.inputs, "Roughness")
     if rough_in is not None:
         rough_in.default_value = 0.88
+    return mat
+
+
+def build_height_lerp_puddle_material(
+    name: str,
+    base_albedo_path: Path,
+    *,
+    base_height_path: Path | None = None,
+    base_normal_path: Path | None = None,
+    base_roughness_path: Path | None = None,
+    moss_albedo_path: Path | None = None,
+    tile_size_m: float = 1.5,
+    puddle_level: float = 0.38,
+    puddle_roughness: float = 0.018,
+    puddle_ripple_strength: float = 0.015,
+    wetness_band_width: float = 0.14,
+    height_contrast: float = 0.10,
+) -> Any:
+    """Build HeightLerp pavement shader with crevice moss, dark wet rims & mirror water puddles."""
+    if tile_size_m <= 0.0:
+        raise ValueError("`tile_size_m` must be > 0.0")
+
+    mat = _get_or_reset_material(name)
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if bsdf is None:
+        return mat
+
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    scale = 1.0 / float(tile_size_m)
+    mapping.inputs["Scale"].default_value = (scale, scale, scale)
+    nt.links.new(tex_coord.outputs["UV"], mapping.inputs["Vector"])
+    uv_vec = mapping.outputs["Vector"]
+
+    alb_tex = nt.nodes.new("ShaderNodeTexImage")
+    alb_tex.image = _load_image_datablock(base_albedo_path, non_color=False)
+    nt.links.new(uv_vec, alb_tex.inputs["Vector"])
+    cur_col: Any = alb_tex.outputs["Color"]
+
+    # Height source (explicit height/bump map or procedural noise proxy)
+    if base_height_path is not None and base_height_path.is_file():
+        h_tex = nt.nodes.new("ShaderNodeTexImage")
+        h_tex.image = _load_image_datablock(base_height_path, non_color=True)
+        nt.links.new(uv_vec, h_tex.inputs["Vector"])
+        h_out = h_tex.outputs["Color"]
+    else:
+        h_noise = nt.nodes.new("ShaderNodeTexNoise")
+        h_noise.inputs["Scale"].default_value = 4.5
+        h_noise.inputs["Detail"].default_value = 6.0
+        nt.links.new(uv_vec, h_noise.inputs["Vector"])
+        h_out = h_noise.outputs["Fac"]
+
+    # Macro basin mask so puddles pool naturally in localized low pockets
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
+    basin_noise = nt.nodes.new("ShaderNodeTexNoise")
+    basin_noise.inputs["Scale"].default_value = 0.45
+    basin_noise.inputs["Detail"].default_value = 4.0
+    nt.links.new(geom.outputs["Position"], basin_noise.inputs["Vector"])
+
+    # Height-contrast puddle threshold: `clamp((puddle_level + (0.6 - basin) - h) / contrast)`
+    basin_bias = nt.nodes.new("ShaderNodeMapRange")
+    basin_bias.clamp = True
+    basin_bias.inputs["From Min"].default_value = 0.30
+    basin_bias.inputs["From Max"].default_value = 0.70
+    basin_bias.inputs["To Min"].default_value = float(puddle_level) + 0.18
+    basin_bias.inputs["To Max"].default_value = max(0.0, float(puddle_level) - 0.18)
+    nt.links.new(basin_noise.outputs["Fac"], basin_bias.inputs["Value"])
+
+    puddle_diff = nt.nodes.new("ShaderNodeMath")
+    puddle_diff.operation = "SUBTRACT"
+    nt.links.new(basin_bias.outputs["Result"], puddle_diff.inputs[0])
+    nt.links.new(h_out, puddle_diff.inputs[1])
+
+    puddle_mask = nt.nodes.new("ShaderNodeMapRange")
+    puddle_mask.clamp = True
+    puddle_mask.inputs["From Min"].default_value = 0.0
+    puddle_mask.inputs["From Max"].default_value = max(0.02, float(height_contrast))
+    puddle_mask.inputs["To Min"].default_value = 0.0
+    puddle_mask.inputs["To Max"].default_value = 1.0
+    nt.links.new(puddle_diff.outputs["Value"], puddle_mask.inputs["Value"])
+    p_mask_out = puddle_mask.outputs["Result"]
+
+    # Wet saturation rim extending `wetness_band_width` above puddle edges
+    wet_mask = nt.nodes.new("ShaderNodeMapRange")
+    wet_mask.clamp = True
+    wet_mask.inputs["From Min"].default_value = -float(wetness_band_width)
+    wet_mask.inputs["From Max"].default_value = 0.02
+    wet_mask.inputs["To Min"].default_value = 0.0
+    wet_mask.inputs["To Max"].default_value = 1.0
+    nt.links.new(puddle_diff.outputs["Value"], wet_mask.inputs["Value"])
+    w_mask_out = wet_mask.outputs["Result"]
+
+    if moss_albedo_path is not None and moss_albedo_path.is_file():
+        m_tex = nt.nodes.new("ShaderNodeTexImage")
+        m_tex.image = _load_image_datablock(moss_albedo_path, non_color=False)
+        nt.links.new(uv_vec, m_tex.inputs["Vector"])
+        m_mix = _mix_rgba(nt, "MIX", w_mask_out, cur_col, m_tex.outputs["Color"])
+        if m_mix is not None:
+            cur_col = m_mix
+
+    # Darken wet stone albedo cleanly (`* 0.48`)
+    wet_dark = _mix_rgba(nt, "MULTIPLY", w_mask_out, cur_col, (0.48, 0.48, 0.50, 1.0))
+    if wet_dark is not None:
+        cur_col = wet_dark
+    puddle_tint = _mix_rgba(nt, "MIX", p_mask_out, cur_col, hex_to_rgba("#1E2326"))
+    if puddle_tint is not None:
+        cur_col = puddle_tint
+    nt.links.new(cur_col, get_socket(bsdf.inputs, "Base Color"))
+
+    # Roughness: base roughness -> wet rim 0.28 -> puddle 0.018
+    if base_roughness_path is not None and base_roughness_path.is_file():
+        r_tex = nt.nodes.new("ShaderNodeTexImage")
+        r_tex.image = _load_image_datablock(base_roughness_path, non_color=True)
+        nt.links.new(uv_vec, r_tex.inputs["Vector"])
+        base_r: float | Any = r_tex.outputs["Color"]
+    else:
+        base_r = 0.78
+    r_wet = _mix_float(nt, w_mask_out, base_r, 0.28)
+    r_pud = _mix_float(nt, p_mask_out, r_wet if r_wet is not None else base_r, puddle_roughness)
+    if r_pud is not None:
+        nt.links.new(r_pud, get_socket(bsdf.inputs, "Roughness"))
+
+    coat_in = get_socket(bsdf.inputs, "Coat Weight")
+    if coat_in is not None:
+        nt.links.new(p_mask_out, coat_in)
+
+    # Normal: base normal flattened toward +Z with subtle wind ripples inside puddle
+    _wire_bump_and_roughness(
+        nt,
+        bsdf,
+        uv_vec,
+        projection="FLAT",
+        box_blend=0.0,
+        normal_path=base_normal_path,
+        bump_path=base_height_path,
+        roughness_path=None,
+        bump_strength=0.18,
+        roughness_default=0.78,
+    )
+    bsdf_norm_in = get_socket(bsdf.inputs, "Normal")
+    ripple_noise = nt.nodes.new("ShaderNodeTexNoise")
+    ripple_noise.inputs["Scale"].default_value = 9.0
+    ripple_noise.inputs["Detail"].default_value = 2.0
+    nt.links.new(geom.outputs["Position"], ripple_noise.inputs["Vector"])
+
+    ripple_bump = nt.nodes.new("ShaderNodeBump")
+    ripple_bump.inputs["Strength"].default_value = float(puddle_ripple_strength)
+    ripple_bump.inputs["Distance"].default_value = 0.005
+    nt.links.new(ripple_noise.outputs["Fac"], ripple_bump.inputs["Height"])
+
+    if bsdf_norm_in is not None:
+        stone_norm = (
+            bsdf_norm_in.links[0].from_socket if bsdf_norm_in.is_linked else geom.outputs["Normal"]
+        )
+        norm_mix = nt.nodes.new("ShaderNodeMix")
+        norm_mix.data_type = "VECTOR"
+        f_sock = get_socket(norm_mix.inputs, "Factor_Float", "Factor", "Fac")
+        a_sock = get_socket(norm_mix.inputs, "A_Vector", "A")
+        b_sock = get_socket(norm_mix.inputs, "B_Vector", "B")
+        res_sock = get_socket(norm_mix.outputs, "Result_Vector", "Result")
+        if f_sock and a_sock and b_sock and res_sock:
+            nt.links.new(p_mask_out, f_sock)
+            nt.links.new(stone_norm, a_sock)
+            nt.links.new(ripple_bump.outputs["Normal"], b_sock)
+            nt.links.new(res_sock, bsdf_norm_in)
+    return mat
+
+
+def build_interior_mapping_window_material(
+    name: str,
+    room_atlas_path: Path,
+    *,
+    room_depth: float = 1.4,
+    emission_strength: float = 0.65,
+    glass_ior: float = 1.50,
+    glass_roughness: float = 0.03,
+    grid_cols: int = 1,
+    grid_rows: int = 1,
+    randomize_per_object: bool = True,
+) -> Any:
+    """Build parallax Interior Mapping window shader with Fresnel outer glass reflection."""
+    mat = _get_or_reset_material(name, with_bsdf=False)
+    nt = ensure_node_tree(mat)
+    out = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
+
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
+    obj_info = nt.nodes.new("ShaderNodeObjectInfo")
+
+    # Transform incoming ray into Object space to drive analytical room parallax offset
+    vt = nt.nodes.new("ShaderNodeVectorTransform")
+    vt.vector_type = "VECTOR"
+    vt.convert_from = "WORLD"
+    vt.convert_to = "OBJECT"
+    nt.links.new(geom.outputs["Incoming"], vt.inputs["Vector"])
+
+    sep_in = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(vt.outputs["Vector"], sep_in.inputs["Vector"])
+
+    # Compute parallax scale: depth_factor / max(|Incoming.Y|, 0.18)
+    abs_y = nt.nodes.new("ShaderNodeMath")
+    abs_y.operation = "ABSOLUTE"
+    nt.links.new(sep_in.outputs["Y"], abs_y.inputs[0])
+
+    safe_y = nt.nodes.new("ShaderNodeMath")
+    safe_y.operation = "MAXIMUM"
+    nt.links.new(abs_y.outputs["Value"], safe_y.inputs[0])
+    safe_y.inputs[1].default_value = 0.18
+
+    par_scale = nt.nodes.new("ShaderNodeMath")
+    par_scale.operation = "DIVIDE"
+    par_scale.inputs[0].default_value = max(0.05, float(room_depth)) * 0.22
+    nt.links.new(safe_y.outputs["Value"], par_scale.inputs[1])
+
+    dx = nt.nodes.new("ShaderNodeMath")
+    dx.operation = "MULTIPLY"
+    nt.links.new(sep_in.outputs["X"], dx.inputs[0])
+    nt.links.new(par_scale.outputs["Value"], dx.inputs[1])
+
+    dz = nt.nodes.new("ShaderNodeMath")
+    dz.operation = "MULTIPLY"
+    nt.links.new(sep_in.outputs["Z"], dz.inputs[0])
+    nt.links.new(par_scale.outputs["Value"], dz.inputs[1])
+
+    comb_off = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(dx.outputs["Value"], comb_off.inputs["X"])
+    nt.links.new(dz.outputs["Value"], comb_off.inputs["Y"])
+
+    uv_shift = nt.nodes.new("ShaderNodeVectorMath")
+    uv_shift.operation = "ADD"
+    nt.links.new(tex_coord.outputs["UV"], uv_shift.inputs[0])
+    nt.links.new(comb_off.outputs["Vector"], uv_shift.inputs[1])
+    room_uv = uv_shift.outputs["Vector"]
+
+    # Optional multi-tile room atlas subdivision
+    if grid_cols > 1 or grid_rows > 1:
+        tile_map = nt.nodes.new("ShaderNodeMapping")
+        tile_map.inputs["Scale"].default_value = (
+            1.0 / max(1, grid_cols),
+            1.0 / max(1, grid_rows),
+            1.0,
+        )
+        nt.links.new(room_uv, tile_map.inputs["Vector"])
+        room_uv = tile_map.outputs["Vector"]
+
+    room_tex = nt.nodes.new("ShaderNodeTexImage")
+    room_tex.image = _load_image_datablock(room_atlas_path, non_color=False)
+    room_tex.extension = "CLIP"
+    nt.links.new(room_uv, room_tex.inputs["Vector"])
+
+    em_node = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(room_tex.outputs["Color"], em_node.inputs["Color"])
+    if randomize_per_object:
+        em_var = nt.nodes.new("ShaderNodeMapRange")
+        em_var.clamp = True
+        em_var.inputs["From Min"].default_value = 0.0
+        em_var.inputs["From Max"].default_value = 1.0
+        em_var.inputs["To Min"].default_value = float(emission_strength) * 0.25
+        em_var.inputs["To Max"].default_value = float(emission_strength) * 1.35
+        nt.links.new(obj_info.outputs["Random"], em_var.inputs["Value"])
+        nt.links.new(em_var.outputs["Result"], em_node.inputs["Strength"])
+    else:
+        em_node.inputs["Strength"].default_value = float(emission_strength)
+
+    glossy = nt.nodes.new("ShaderNodeBsdfGlossy")
+    glossy.inputs["Color"].default_value = (0.94, 0.98, 1.0, 1.0)
+    glossy.inputs["Roughness"].default_value = max(0.0, min(1.0, float(glass_roughness)))
+
+    fresnel = nt.nodes.new("ShaderNodeFresnel")
+    fresnel.inputs["IOR"].default_value = max(1.01, float(glass_ior))
+
+    glass_mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(fresnel.outputs["Fac"], glass_mix.inputs["Fac"])
+    nt.links.new(em_node.outputs["Emission"], glass_mix.inputs[1])
+    nt.links.new(glossy.outputs["BSDF"], glass_mix.inputs[2])
+
+    # Shadow ray bypass so sunlight passes cleanly into interior rooms
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    shadow_t = nt.nodes.new("ShaderNodeBsdfTransparent")
+    sh_mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(lp.outputs["Is Shadow Ray"], sh_mix.inputs["Fac"])
+    nt.links.new(glass_mix.outputs["Shader"], sh_mix.inputs[1])
+    nt.links.new(shadow_t.outputs["BSDF"], sh_mix.inputs[2])
+    nt.links.new(sh_mix.outputs["Shader"], out.inputs["Surface"])
+    return mat
+
+
+def add_detail_normal_and_object_variation(
+    mat: Any,
+    *,
+    detail_scale: float = 14.0,
+    detail_bump_strength: float = 0.10,
+    hue_jitter: float = 0.018,
+    value_jitter: float = 0.08,
+    roughness_jitter: float = 0.06,
+) -> Any:
+    """Layer high-frequency micro-bump + `Object Info -> Random` color/roughness variation."""
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if bsdf is None:
+        return mat
+
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
+    obj_info = nt.nodes.new("ShaderNodeObjectInfo")
+
+    # 1. Procedural high-frequency micro-detail bump chained onto BSDF.Normal
+    norm_in = get_socket(bsdf.inputs, "Normal")
+    if norm_in is not None and detail_bump_strength > 0.0:
+        d_noise = nt.nodes.new("ShaderNodeTexNoise")
+        d_noise.inputs["Scale"].default_value = float(detail_scale)
+        d_noise.inputs["Detail"].default_value = 8.0
+        d_noise.inputs["Roughness"].default_value = 0.6
+        nt.links.new(geom.outputs["Position"], d_noise.inputs["Vector"])
+
+        d_bump = nt.nodes.new("ShaderNodeBump")
+        d_bump.inputs["Strength"].default_value = float(detail_bump_strength)
+        d_bump.inputs["Distance"].default_value = 0.008
+        nt.links.new(d_noise.outputs["Fac"], d_bump.inputs["Height"])
+        if norm_in.is_linked:
+            nt.links.new(norm_in.links[0].from_socket, d_bump.inputs["Normal"])
+        nt.links.new(d_bump.outputs["Normal"], norm_in)
+
+    # 2. Per-instance / per-object subtle HSV tint jitter via Object Info -> Random
+    base_in = get_socket(bsdf.inputs, "Base Color")
+    if base_in is not None and (hue_jitter > 0.0 or value_jitter > 0.0):
+        hsv = nt.nodes.new("ShaderNodeHueSaturation")
+        if base_in.is_linked:
+            nt.links.new(base_in.links[0].from_socket, hsv.inputs["Color"])
+        else:
+            hsv.inputs["Color"].default_value = tuple(base_in.default_value)
+
+        hue_map = nt.nodes.new("ShaderNodeMapRange")
+        hue_map.inputs["From Min"].default_value = 0.0
+        hue_map.inputs["From Max"].default_value = 1.0
+        hue_map.inputs["To Min"].default_value = 0.5 - float(hue_jitter)
+        hue_map.inputs["To Max"].default_value = 0.5 + float(hue_jitter)
+        nt.links.new(obj_info.outputs["Random"], hue_map.inputs["Value"])
+        nt.links.new(hue_map.outputs["Result"], hsv.inputs["Hue"])
+
+        val_map = nt.nodes.new("ShaderNodeMapRange")
+        val_map.inputs["From Min"].default_value = 0.0
+        val_map.inputs["From Max"].default_value = 1.0
+        val_map.inputs["To Min"].default_value = max(0.7, 1.0 - float(value_jitter))
+        val_map.inputs["To Max"].default_value = min(1.25, 1.0 + float(value_jitter))
+        nt.links.new(obj_info.outputs["Random"], val_map.inputs["Value"])
+        nt.links.new(val_map.outputs["Result"], hsv.inputs["Value"])
+        nt.links.new(hsv.outputs["Color"], base_in)
+
+    # 3. Per-object Roughness jitter
+    rough_in = get_socket(bsdf.inputs, "Roughness")
+    if rough_in is not None and roughness_jitter > 0.0:
+        r_off = nt.nodes.new("ShaderNodeMapRange")
+        r_off.inputs["From Min"].default_value = 0.0
+        r_off.inputs["From Max"].default_value = 1.0
+        r_off.inputs["To Min"].default_value = -float(roughness_jitter)
+        r_off.inputs["To Max"].default_value = float(roughness_jitter)
+        nt.links.new(obj_info.outputs["Random"], r_off.inputs["Value"])
+
+        r_add = nt.nodes.new("ShaderNodeMath")
+        r_add.operation = "ADD"
+        r_add.use_clamp = True
+        if rough_in.is_linked:
+            nt.links.new(rough_in.links[0].from_socket, r_add.inputs[0])
+        else:
+            r_add.inputs[0].default_value = float(rough_in.default_value)
+        nt.links.new(r_off.outputs["Result"], r_add.inputs[1])
+        nt.links.new(r_add.outputs["Value"], rough_in)
+
     return mat
