@@ -1004,6 +1004,8 @@ def _apply_hero_storytelling_overrides() -> None:
             if len(obj.data.materials) > 16:
                 obj.data.materials[15] = dark_room_mat
                 obj.data.materials[16] = warm_room_mat
+            if len(obj.data.materials) > 17:
+                obj.data.materials[17] = porch_bulb_glow_mat
         elif (
             roof_tile_mat is not None
             and len(obj.data.materials) > 6
@@ -1040,6 +1042,8 @@ def _apply_hero_storytelling_overrides() -> None:
                 obj.data.materials[13] = blossom_gold_red_mat
                 obj.data.materials[14] = dark_room_mat
                 obj.data.materials[15] = warm_room_mat
+            if name.startswith("env_alley_courtyard_house") and len(obj.data.materials) > 16:
+                obj.data.materials[16] = porch_bulb_glow_mat
             elif name.startswith("ext_adjacent_school_wing") and len(obj.data.materials) > 8:
                 obj.data.materials[6] = dark_room_mat
                 obj.data.materials[7] = warm_room_mat
@@ -1062,7 +1066,12 @@ def _apply_hero_storytelling_overrides() -> None:
             and name.startswith("yard_guard_booth_small")
             and len(obj.data.materials) > 5
         ):
+            obj.data.materials[3] = arch_glass_mat
             obj.data.materials[5] = roof_tile_mat
+            if len(obj.data.materials) > 9:
+                obj.data.materials[7] = warm_room_mat
+                obj.data.materials[8] = laundry_cream_linen_mat
+                obj.data.materials[9] = porch_bulb_glow_mat
         elif name.startswith("site_courtyard_terrain") and len(obj.data.materials) > 1:
             obj.data.materials[1] = ground_grass_mat
         elif name.startswith("prop_canvas_schoolbag"):
@@ -1168,6 +1177,10 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[3] = book_blue_mat
             obj.data.materials[4] = enamel_mug_mat
             obj.data.materials[5] = fire_box_mat
+            if len(obj.data.materials) > 6:
+                obj.data.materials[6] = porch_bulb_glow_mat
+        elif name.startswith("env_street_utility_poles") and len(obj.data.materials) > 3:
+            obj.data.materials[3] = porch_bulb_glow_mat
         elif (
             name.startswith("prop_street_vendor_pushcart")
             and not name.startswith("prop_street_vendor_pushcart_Sign")
@@ -1213,6 +1226,8 @@ def _apply_hero_storytelling_overrides() -> None:
                 obj.data.materials[4] = flag_red_mat
         elif name.startswith("yard_bicycle_shed") and len(obj.data.materials) > 3:
             obj.data.materials[3] = enamel_lamp_mat
+            if len(obj.data.materials) > 5:
+                obj.data.materials[5] = porch_bulb_glow_mat
         elif name.startswith("prop_fire_extinguisher_box") and not name.startswith(
             ("prop_fire_extinguisher_box_Sign", "prop_fire_extinguisher_box_Glass")
         ):
@@ -1583,18 +1598,33 @@ def main() -> None:
         lo.rotation_euler = tuple(math.radians(a) for a in rot_deg)
         light_col.objects.link(lo)
 
-    # Warm 2700K practical story lights (classroom pendants, corridor, street kiosks & shop)
+    # Warm 2700K localized shadow-pocket practicals & glowing lamps (keeps global exposure)
     for pname, loc, energy, radius in (
         ("Practical_Classroom_Lamp_L", (-1.65, 2.25, 2.40), 22.0, 0.14),
         ("Practical_Classroom_Lamp_R", (1.65, 2.25, 2.40), 22.0, 0.14),
         ("Practical_Corridor_CageLamp", (4.8, 0.0, 3.05), 24.0, 0.16),
+        ("Practical_UnderStair_Bulb", (5.15, 4.35, 1.85), 16.0, 0.18),
+        ("Practical_TrophyCabinet_Glow", (3.85, 2.20, 1.85), 10.0, 0.15),
         ("Practical_Stairwell_Landing", (4.8, 5.35, 3.05), 32.0, 0.22),
         ("Practical_Portico_Lamp", (4.8, -6.07, 2.92), 38.0, 0.14),
         ("Practical_School_L2_InteriorGlow", (0.0, 1.0, 5.4), 140.0, 0.80),
+        ("Practical_BikeShed_Lamp_N", (-13.8, -8.3, 1.98), 48.0, 0.14),
+        ("Practical_BikeShed_Lamp_S", (-13.8, -11.3, 1.98), 48.0, 0.14),
+        ("Practical_NoticeKiosk_Light", (-6.35, -14.8, 1.85), 28.0, 0.16),
+        ("Practical_GuardBooth_Light", (-5.95, -18.6, 2.15), 45.0, 0.18),
         ("Practical_TuckShop_WarmGlow", (-3.25, -32.6, 1.85), 125.0, 0.38),
-        ("Practical_TuckShop_PorchLamp", (-1.85, -31.85, 2.18), 65.0, 0.14),
-        ("Practical_Newsstand_Lamp", (-15.32, -22.8, 1.85), 45.0, 0.14),
-        ("Practical_Payphone_Light", (-4.4, -22.6, 2.02), 32.0, 0.14),
+        ("Practical_TuckShop_PorchLamp", (-1.85, -31.85, 2.18), 85.0, 0.14),
+        ("Practical_Newsstand_Lamp", (-15.32, -22.8, 1.85), 75.0, 0.14),
+        ("Practical_Payphone_Light", (-4.4, -22.6, 2.02), 55.0, 0.14),
+        ("Practical_RepairStall_Lamp", (-9.6, -33.3, 1.88), 75.0, 0.14),
+        ("Practical_WestApt_EntryLamp", (-41.4, -29.0, 2.48), 145.0, 0.22),
+        ("Practical_WestApt_Shop_N", (-41.4, -22.2, 2.18), 80.0, 0.18),
+        ("Practical_WestApt_Shop_S", (-41.4, -35.8, 2.18), 80.0, 0.18),
+        ("Practical_SouthApt_EntryLamp", (-22.0, -33.0, 2.48), 95.0, 0.20),
+        ("Practical_SouthApt_ShopLamp", (-15.2, -33.0, 2.18), 85.0, 0.18),
+        ("Practical_Streetlamp_W", (-24.5, -24.76, 6.12), 55.0, 0.22),
+        ("Practical_Streetlamp_M", (-13.5, -24.76, 6.12), 55.0, 0.22),
+        ("Practical_Streetlamp_E", (-2.5, -24.76, 6.12), 55.0, 0.22),
     ):
         pld = bpy.data.lights.new(pname, type="POINT")
         pld.energy = energy

@@ -16,6 +16,7 @@ from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
     add_box,
     add_box_bottom,
     add_cylinder,
+    add_sphere,
     build_mesh_object,
     run_build_and_save,
 )
@@ -89,6 +90,12 @@ def build() -> bpy.types.Object:
     add_box_bottom(bm, wx * 0.5 + 0.15, 0.0, 2.34, 0.025, 2.26, 0.26, mat_idx=1)
     add_box_bottom(bm, wx * 0.5 + 0.16, 0.0, 2.36, 0.022, 2.16, 0.22, mat_idx=4)
 
+    # Two suspended green enamel shed work-lamps with glowing bulbs under roof canopy
+    for ly in (-1.50, 1.50):
+        add_cylinder(bm, (-0.05, ly, 2.14), 0.010, 0.010, 0.20, segments=8, mat_idx=0)
+        add_cylinder(bm, (-0.05, ly, 2.04), 0.16, 0.04, 0.08, segments=14, mat_idx=3)
+        add_sphere(bm, (-0.05, ly, 1.98), 0.042, u_segments=10, v_segments=8, mat_idx=5)
+
     return build_mesh_object(
         ASSET_ID,
         bm,
@@ -97,6 +104,7 @@ def build() -> bpy.types.Object:
             "SLOT_BRICK_RED",
             "SLOT_CONCRETE_AGED",
             "SLOT_DADO_GREEN",
+            "SLOT_WALL_PLASTER",
             "SLOT_WALL_PLASTER",
         ],
         uv_scale=0.6,

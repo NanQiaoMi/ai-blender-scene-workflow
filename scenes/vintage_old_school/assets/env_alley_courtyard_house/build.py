@@ -113,8 +113,38 @@ def build() -> bpy.types.Object:
                         bevel=0.003,
                         mat_idx=5,
                     )
-        add_box_bottom(bm, 0.15, fy + side_y * 0.03, 0.14, 1.12, 0.06, 2.18, bevel=0.004, mat_idx=5)
-        add_box_bottom(bm, 0.15, fy + side_y * 0.34, 0.0, 1.42, 0.62, 0.18, bevel=0.006, mat_idx=1)
+        # Twin wooden doors with stepped brick jambs, brass knockers & glazed transom
+        if side_y > 0.0:
+            for d_sx in (-0.64, 0.64):
+                add_box_bottom(
+                    bm, 0.15 + d_sx, fy + 0.06, 0.18, 0.16, 0.14, 2.16, bevel=0.004, mat_idx=0
+                )
+            add_box_bottom(bm, 0.15, fy + 0.07, 2.34, 1.48, 0.16, 0.12, bevel=0.005, mat_idx=1)
+            add_box_bottom(bm, 0.15, fy + 0.34, 0.0, 1.42, 0.62, 0.18, bevel=0.006, mat_idx=1)
+            for leaf_x in (-0.13, 0.43):
+                add_box_bottom(
+                    bm, leaf_x, fy + 0.03, 0.18, 0.54, 0.055, 1.80, bevel=0.004, mat_idx=5
+                )
+                add_sphere(
+                    bm,
+                    (leaf_x + (0.14 if leaf_x < 0.15 else -0.14), fy + 0.075, 1.08),
+                    0.026,
+                    u_segments=8,
+                    v_segments=6,
+                    mat_idx=7,
+                )
+            add_box_bottom(bm, 0.15, fy + 0.04, 1.98, 1.12, 0.06, 0.045, mat_idx=5)
+            add_box_bottom(bm, 0.15, fy + 0.008, 2.025, 1.10, 0.008, 0.30, mat_idx=15)
+            add_box_bottom(bm, 0.15, fy + 0.028, 2.025, 1.10, 0.006, 0.30, mat_idx=3)
+            for tm_x in (-0.22, 0.15, 0.52):
+                add_box_bottom(bm, tm_x, fy + 0.038, 2.025, 0.035, 0.04, 0.30, mat_idx=2)
+        else:
+            add_box_bottom(
+                bm, 0.15, fy + side_y * 0.03, 0.14, 1.12, 0.06, 2.18, bevel=0.004, mat_idx=5
+            )
+            add_box_bottom(
+                bm, 0.15, fy + side_y * 0.34, 0.0, 1.42, 0.62, 0.18, bevel=0.006, mat_idx=1
+            )
 
     # Front (+Y) timber porch awning with rafters, knee-braces, porch lamp & living clutter
     fy_pos = dy * 0.5
@@ -143,8 +173,38 @@ def build() -> bpy.types.Object:
         )
     # Wall-mounted vintage porch bulkhead lamp above entry door + house number plaque
     add_cylinder(bm, (0.15, fy_pos + 0.06, 2.46), 0.11, 0.04, 0.05, segments=12, mat_idx=7)
-    add_sphere(bm, (0.15, fy_pos + 0.07, 2.41), 0.045, u_segments=8, v_segments=6, mat_idx=10)
+    add_sphere(bm, (0.15, fy_pos + 0.07, 2.41), 0.045, u_segments=8, v_segments=6, mat_idx=16)
     add_box_bottom(bm, -0.58, fy_pos + 0.04, 1.92, 0.26, 0.02, 0.14, mat_idx=6)
+
+    # Shaded porch living vignette: wooden folding stool, round tea table with teapot & red lantern
+    st_x, st_y = 0.88, fy_pos + 0.72
+    add_box_bottom(bm, st_x, st_y, 0.31, 0.30, 0.24, 0.030, rot_deg=(0.0, 0.0, -14.0), mat_idx=5)
+    for lx_s in (-0.10, 0.10):
+        for ly_s in (-0.08, 0.08):
+            add_box_bottom(bm, st_x + lx_s, st_y + ly_s, 0.0, 0.028, 0.028, 0.31, mat_idx=5)
+    tb_x, tb_y = 1.24, fy_pos + 0.72
+    add_cylinder(bm, (tb_x, tb_y, 0.46), 0.24, 0.24, 0.032, segments=16, mat_idx=5)
+    add_cylinder(bm, (tb_x, tb_y, 0.23), 0.032, 0.032, 0.45, segments=10, mat_idx=5)
+    add_box_bottom(bm, tb_x, tb_y, 0.0, 0.34, 0.05, 0.035, mat_idx=5)
+    add_box_bottom(bm, tb_x, tb_y, 0.0, 0.05, 0.34, 0.035, mat_idx=5)
+    # Enamel teapot & teacup on round porch table
+    add_lathe(
+        bm,
+        [(0.048, 0.476), (0.068, 0.525), (0.058, 0.585), (0.042, 0.595), (0.015, 0.610)],
+        segments=12,
+        center=(tb_x - 0.05, tb_y + 0.02, 0.0),
+        close_bottom=True,
+        close_top=True,
+        mat_idx=10,
+    )
+    add_cylinder(
+        bm, (tb_x + 0.08, tb_y - 0.04, 0.506), 0.028, 0.032, 0.060, segments=10, mat_idx=10
+    )
+    # Hanging red festive paper lantern suspended from front porch beam
+    add_cylinder(bm, (0.95, fy_pos + 1.12, 2.46), 0.008, 0.008, 0.16, segments=6, mat_idx=7)
+    add_sphere(bm, (0.95, fy_pos + 1.12, 2.28), 0.14, u_segments=14, v_segments=10, mat_idx=13)
+    add_cylinder(bm, (0.95, fy_pos + 1.12, 2.40), 0.055, 0.055, 0.028, segments=12, mat_idx=5)
+    add_cylinder(bm, (0.95, fy_pos + 1.12, 2.15), 0.055, 0.055, 0.028, segments=12, mat_idx=5)
 
     # Botanical flowerpots flanking doorstep + glazed earthenware water/pickle vats with lids!
     for idx_p, px in enumerate((-0.82, 1.05, 1.62)):
@@ -283,6 +343,35 @@ def build() -> bpy.types.Object:
     add_box_bottom(
         bm, 0.0, 0.0, wall_h + roof_h - 0.05, roof_wx + 0.06, 0.24, 0.20, bevel=0.02, mat_idx=4
     )
+    # Pitched brick-and-wood attic dormer vent (`阁楼气窗`) on rear/north slope + spare roof tiles
+    dm_x, dm_y, dm_z = -0.8, 1.25, wall_h + 0.95
+    add_box_bottom(bm, dm_x, dm_y - 0.10, dm_z - 0.15, 0.96, 0.88, 0.78, mat_idx=0)
+    add_box_bottom(bm, dm_x, dm_y + 0.35, dm_z + 0.05, 0.76, 0.04, 0.50, mat_idx=5)
+    for d_sl in range(4):
+        add_box(
+            bm,
+            (dm_x, dm_y + 0.37, dm_z + 0.12 + d_sl * 0.10),
+            (0.70, 0.04, 0.022),
+            rot_deg=(28.0, 0.0, 0.0),
+            mat_idx=5,
+        )
+    for d_sx in (-1.0, 1.0):
+        add_box(
+            bm,
+            (dm_x + d_sx * 0.28, dm_y - 0.06, dm_z + 0.72),
+            (0.60, 1.02, 0.065),
+            rot_deg=(0.0, d_sx * 24.0, 0.0),
+            mat_idx=4,
+        )
+    # Spare curved clay roof tiles stacked leaning against -X gable base
+    for ti in range(5):
+        add_box(
+            bm,
+            (-wx * 0.5 - 0.12 - ti * 0.045, -0.60, 0.22),
+            (0.032, 0.36, 0.44),
+            rot_deg=(0.0, -14.0, 0.0),
+            mat_idx=4,
+        )
     add_box_bottom(bm, 3.4, -1.2, wall_h + 0.5, 0.55, 0.55, 1.85, mat_idx=0)
     add_box_bottom(bm, 3.4, -1.2, wall_h + 2.35, 0.68, 0.68, 0.10, bevel=0.01, mat_idx=1)
 
@@ -330,6 +419,7 @@ def build() -> bpy.types.Object:
             "SLOT_FOLIAGE_LEAF",
             "SLOT_BRICK_RED",
             "SLOT_CHALKBOARD",
+            "SLOT_WALL_PLASTER",
             "SLOT_WALL_PLASTER",
         ],
         uv_scale=0.5,

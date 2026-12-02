@@ -100,8 +100,67 @@ def build() -> bpy.types.Object:
                     add_box_bottom(
                         bm, bx, fy + side_y * 0.56, 2.70, 2.55, 1.18, 0.16, bevel=0.008, mat_idx=2
                     )
-                    add_box_bottom(bm, bx, fy + side_y * 0.03, 0.22, 1.32, 0.06, 2.28, mat_idx=5)
-                    # Steel multi-household electric meter box & residents' mailbox bank
+                    # Caged stairwell entrance porch lamp under concrete canopy soffit
+                    add_cylinder(
+                        bm, (bx, fy + side_y * 0.56, 2.66), 0.10, 0.04, 0.06, segments=10, mat_idx=5
+                    )
+                    add_sphere(
+                        bm,
+                        (bx, fy + side_y * 0.56, 2.58),
+                        0.042,
+                        u_segments=8,
+                        v_segments=6,
+                        mat_idx=17,
+                    )
+                    # Steel entry door + upper glazed peep-panel + warm-lit glazed transom window
+                    add_box_bottom(bm, bx, fy + side_y * 0.03, 0.22, 1.32, 0.06, 1.88, mat_idx=5)
+                    add_box_bottom(bm, bx, fy + side_y * 0.008, 1.38, 0.72, 0.008, 0.60, mat_idx=16)
+                    add_box_bottom(bm, bx, fy + side_y * 0.035, 1.38, 0.72, 0.006, 0.60, mat_idx=4)
+                    for g_x in (-0.22, 0.0, 0.22):
+                        add_box_bottom(
+                            bm, bx + g_x, fy + side_y * 0.055, 1.38, 0.02, 0.02, 0.60, mat_idx=5
+                        )
+                    add_box_bottom(bm, bx, fy + side_y * 0.008, 2.12, 1.32, 0.008, 0.36, mat_idx=16)
+                    add_box_bottom(bm, bx, fy + side_y * 0.035, 2.12, 1.32, 0.006, 0.36, mat_idx=4)
+                    for t_x in (-0.64, -0.22, 0.22, 0.64):
+                        add_box_bottom(
+                            bm, bx + t_x, fy + side_y * 0.045, 2.12, 0.035, 0.045, 0.36, mat_idx=3
+                        )
+                    # Blue/cream unit-number plaque beside left canopy pier
+                    add_box_bottom(
+                        bm, bx - 0.98, fy + side_y * 1.10, 2.34, 0.28, 0.02, 0.20, mat_idx=7
+                    )
+                    add_box_bottom(
+                        bm, bx - 0.98, fy + side_y * 1.11, 2.36, 0.22, 0.015, 0.14, mat_idx=9
+                    )
+                    # Small brick curb & doorstep wooden stool beside stairwell steps
+                    add_box_bottom(
+                        bm,
+                        bx + 1.42,
+                        fy + side_y * 0.62,
+                        0.0,
+                        0.42,
+                        0.34,
+                        0.14,
+                        bevel=0.006,
+                        mat_idx=2,
+                    )
+                    add_box_bottom(
+                        bm, bx + 1.42, fy + side_y * 0.62, 0.38, 0.30, 0.24, 0.03, mat_idx=14
+                    )
+                    for sx_l in (-0.10, 0.10):
+                        for sy_l in (-0.08, 0.08):
+                            add_box_bottom(
+                                bm,
+                                bx + 1.42 + sx_l,
+                                fy + side_y * 0.62 + sy_l,
+                                0.14,
+                                0.028,
+                                0.028,
+                                0.24,
+                                mat_idx=14,
+                            )
+                    # Steel multi-household electric meter box & divided green mailbox bank
                     add_box_bottom(
                         bm,
                         bx + 1.48,
@@ -133,6 +192,10 @@ def build() -> bpy.types.Object:
                         bevel=0.004,
                         mat_idx=3,
                     )
+                    for mb_z in (1.49, 1.66):
+                        add_box_bottom(
+                            bm, bx - 1.48, fy + side_y * 0.14, mb_z, 0.36, 0.015, 0.02, mat_idx=5
+                        )
                     continue
 
                 if bi == 2:
@@ -235,7 +298,7 @@ def build() -> bpy.types.Object:
                         0.042,
                         u_segments=8,
                         v_segments=6,
-                        mat_idx=9,
+                        mat_idx=17,
                     )
                     # Shopfront sidewalk props: slatted produce crate & potted flower
                     add_slatted_wood_crate(
@@ -573,7 +636,7 @@ def build() -> bpy.types.Object:
                         add_box_bottom(
                             bm, bx + vi * 0.25, cy_f, fz + 0.96, 0.016, 0.016, 1.48, mat_idx=5
                         )
-                    # Botanical flowerpot sitting inside the protruding window flower rack!
+                    # Botanical flowerpots sitting inside the protruding window flower rack!
                     if (f_i + bi) % 2 == 0:
                         add_botanical_flowerpot(
                             bm,
@@ -584,6 +647,17 @@ def build() -> bpy.types.Object:
                             12,
                             mat_flower=13,
                             seed=bi + f_i * 5,
+                        )
+                    if f_i == 1 and bi in (1, 3):
+                        add_botanical_flowerpot(
+                            bm,
+                            (bx + 0.36, fy + side_y * 0.14, fz + 0.97),
+                            0.080,
+                            0.14,
+                            11,
+                            12,
+                            mat_flower=9,
+                            seed=bi * 3 + 11,
                         )
                     if bi == 1 and f_i in (1, 2):
                         add_cylinder(
@@ -724,6 +798,73 @@ def build() -> bpy.types.Object:
     for rz_l in (0.05, 0.35, 0.65, 0.95):
         add_box_bottom(bm, wt_x - 0.86, 0.0, wt_z + rz_l, 0.022, 0.36, 0.022, mat_idx=5)
 
+    # Rooftop 1980s-90s solar water heater (`太阳热水器`) on south roof slope (-0.8, -1.75)
+    sw_x, sw_y, sw_z = -0.8, -1.75, wall_h + 1.55
+    for leg_x in (-0.62, 0.62):
+        add_box_bottom(bm, sw_x + leg_x, sw_y + 0.35, sw_z - 0.10, 0.045, 0.045, 0.92, mat_idx=5)
+        add_box_bottom(bm, sw_x + leg_x, sw_y - 0.45, sw_z - 0.36, 0.045, 0.045, 0.36, mat_idx=5)
+        add_box(
+            bm,
+            (sw_x + leg_x, sw_y - 0.05, sw_z + 0.38),
+            (0.04, 1.32, 0.04),
+            rot_deg=(38.0, 0.0, 0.0),
+            mat_idx=5,
+        )
+    add_cylinder(
+        bm,
+        (sw_x, sw_y + 0.35, sw_z + 0.96),
+        0.22,
+        0.22,
+        1.55,
+        segments=14,
+        rot_deg=(0.0, 90.0, 0.0),
+        mat_idx=1,
+    )
+    for cap_x in (-0.78, 0.78):
+        add_cylinder(
+            bm,
+            (sw_x + cap_x, sw_y + 0.35, sw_z + 0.96),
+            0.228,
+            0.228,
+            0.03,
+            segments=14,
+            rot_deg=(0.0, 90.0, 0.0),
+            mat_idx=5,
+        )
+    for ti in range(8):
+        tx_t = sw_x - 0.56 + ti * 0.16
+        add_cylinder(
+            bm,
+            (tx_t, sw_y - 0.06, sw_z + 0.46),
+            0.026,
+            0.026,
+            1.28,
+            segments=8,
+            rot_deg=(52.0, 0.0, 0.0),
+            mat_idx=4,
+        )
+
+    # Pitched timber & brick attic dormer vent (`老虎窗`) near (3.2, -1.65)
+    dm_x, dm_y, dm_z = 3.2, -1.65, wall_h + 1.38
+    add_box_bottom(bm, dm_x, dm_y + 0.12, dm_z - 0.25, 1.10, 0.96, 0.92, mat_idx=0)
+    add_box_bottom(bm, dm_x, dm_y - 0.36, dm_z + 0.02, 0.86, 0.04, 0.56, mat_idx=14)
+    for sl_i in range(4):
+        add_box(
+            bm,
+            (dm_x, dm_y - 0.38, dm_z + 0.10 + sl_i * 0.12),
+            (0.80, 0.04, 0.025),
+            rot_deg=(-28.0, 0.0, 0.0),
+            mat_idx=14,
+        )
+    for d_sx in (-1.0, 1.0):
+        add_box(
+            bm,
+            (dm_x + d_sx * 0.32, dm_y + 0.08, dm_z + 0.78),
+            (0.68, 1.12, 0.07),
+            rot_deg=(0.0, d_sx * 24.0, 0.0),
+            mat_idx=6,
+        )
+
     # Wooden rooftop pigeon coop (`鸽子笼`) + perch rail near x = -3.8
     pc_x, pc_y, pc_z = -3.8, -1.6, wall_h + 1.40
     add_box_bottom(bm, pc_x, pc_y, pc_z - 0.45, 1.10, 0.85, 0.45, mat_idx=14)
@@ -772,6 +913,7 @@ def build() -> bpy.types.Object:
             "SLOT_BRICK_RED",
             "SLOT_WOOD_DESK",
             "SLOT_CHALKBOARD",
+            "SLOT_WALL_PLASTER",
             "SLOT_WALL_PLASTER",
         ],
         uv_scale=0.45,

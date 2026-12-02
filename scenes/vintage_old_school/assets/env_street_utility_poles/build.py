@@ -77,10 +77,10 @@ def build() -> bpy.types.Object:
                     mat_idx=1,
                 )
 
-        # 5. Cantilevered streetlamp arm + hood + white frosted bulb diffuser over road (-Y)
+        # 5. Cantilevered streetlamp arm + hood + warm glowing bulb over road (-Y)
         add_box(bm, (px, -0.58, 6.25), (0.04, 1.25, 0.04), rot_deg=(-14.0, 0.0, 0.0), mat_idx=1)
         add_cylinder(bm, (px, -1.16, 6.38), 0.20, 0.06, 0.14, segments=14, mat_idx=1)
-        add_sphere(bm, (px, -1.16, 6.31), 0.055, u_segments=10, v_segments=8, mat_idx=2)
+        add_sphere(bm, (px, -1.16, 6.31), 0.058, u_segments=10, v_segments=8, mat_idx=3)
 
     # Overhead sagging catenary power cables connecting consecutive poles
     for idx in range(len(pole_xs) - 1):
@@ -108,7 +108,10 @@ def build() -> bpy.types.Object:
                 )
 
     return build_mesh_object(
-        ASSET_ID, bm, ["SLOT_CONCRETE_AGED", "SLOT_METAL_IRON", "SLOT_WALL_PLASTER"], uv_scale=0.8
+        ASSET_ID,
+        bm,
+        ["SLOT_CONCRETE_AGED", "SLOT_METAL_IRON", "SLOT_WALL_PLASTER", "SLOT_WALL_PLASTER"],
+        uv_scale=0.8,
     )
 
 

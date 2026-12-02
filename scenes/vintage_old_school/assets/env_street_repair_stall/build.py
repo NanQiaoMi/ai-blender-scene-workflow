@@ -25,6 +25,7 @@ from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
     add_box,
     add_box_bottom,
     add_cylinder,
+    add_sphere,
     build_mesh_object,
     run_build_and_save,
 )
@@ -148,6 +149,23 @@ def build() -> bpy.types.Object:
     for ti, tx_off in enumerate((-0.06, 0.02, 0.10)):
         _add_tire_ring(bm, (1.20 + tx_off, 0.05 + ti * 0.06, 1.48), 0.31, 0.026, mat_idx=2)
 
+    # 7. Hanging enamel work-lamp + propped spoked wheel & green parts crate
+    add_cylinder(bm, (0.0, -0.10, 2.02), 0.010, 0.010, 0.20, segments=8, mat_idx=1)
+    add_cylinder(bm, (0.0, -0.10, 1.92), 0.14, 0.04, 0.075, segments=14, mat_idx=3)
+    add_sphere(bm, (0.0, -0.10, 1.87), 0.038, u_segments=10, v_segments=8, mat_idx=6)
+
+    # Propped spare spoked wheel leaning against right end of workbench
+    _add_tire_ring(bm, (0.42, 0.35, 0.34), 0.30, 0.022, mat_idx=2)
+    _add_tire_ring(bm, (0.42, 0.35, 0.34), 0.28, 0.010, mat_idx=1)
+    add_cylinder(
+        bm, (0.42, 0.35, 0.34), 0.024, 0.024, 0.07, segments=10, rot_deg=(0.0, 90.0, 0.0), mat_idx=1
+    )
+    for sp_i in range(6):
+        ang_sp = sp_i * 30.0
+        add_box(bm, (0.42, 0.35, 0.34), (0.008, 0.54, 0.008), rot_deg=(ang_sp, 0.0, 0.0), mat_idx=1)
+    # Green wooden parts crate tucked under workbench
+    add_box_bottom(bm, -0.45, 0.16, 0.248, 0.44, 0.32, 0.20, bevel=0.005, mat_idx=3)
+
     stall_obj = build_mesh_object(
         ASSET_ID,
         bm,
@@ -158,6 +176,7 @@ def build() -> bpy.types.Object:
             "SLOT_DADO_GREEN",
             "SLOT_WALL_PLASTER",
             "SLOT_BRICK_RED",
+            "SLOT_WALL_PLASTER",
         ],
         uv_scale=1.0,
     )
