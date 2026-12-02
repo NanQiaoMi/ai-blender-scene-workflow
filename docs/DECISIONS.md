@@ -75,3 +75,11 @@
 ## ADR-013：RTX 4060 8GB 显存与 `UVMap (1m)` + `BakeUV` 双通道契约（2026-12）
 - **决策**：近景（`<= 8m`）方允许开启 Adaptive Micro-Displacement 且锁定 `dicing_rate >= 1.5..1.8`、`max_subdivisions <= 5..6`、`offscreen_dicing_scale = 8.0`；Hero 贴图 `<= 2K`，平铺/贴花 `<= 1K`；所有资产主 `UVMap` 强制 `1 UV = 1m`。
 - **理由**：确保在 8GB 笔记本显卡上稳定高速出图（约 17 秒/帧 @ 96 samples），同时跨资产木/砖/石物理尺度自然一致。
+
+## ADR-014：v5 P0 引擎底层加固（真微置换、防双倍风化、筒瓦/分叉藤、刚体质心与防呆门禁）（2026-12）
+- **决策**：
+  1. 在 `stylized_shader.build_height_lerp_puddle_material()` 打通 `ShaderNodeDisplacement` → `OutputMaterial.Displacement` 真实位移接线，配合 `geonodes_craft` 默认 `SIMPLE` 自适应细分保硬边直角；
+  2. `add_directional_weathering_stack()` 增加节点幂等锚点防双倍叠加，`build_interior_mapping_window_material()` 升级防 `CLIP` 黑边斜视角钳制并提供 `compute_interior_box_uv()`；
+  3. `build_3d_interlocking_roof_tiles()` 默认升级弧形 `barrel` 筒瓦，`build_surface_creeping_vine()` 升级细藤分叉与高密折叶；
+  4. `geo_primitives.begin_clean_asset_scene()` + `asset_qa.find_factory_default_leaks()` 硬拦截默认 `Cube/Camera/Light` 泄漏；`physics_bake.bake_rigid_body_settle()` 自动做刚体质心归一化；`texture_maps` 内置 `prep-decal`/`prep-gobo`；`batch_image_gen` 消除 `refs/scenes/` 双拼路径；`ci.yml` 增加 `workflow_dispatch`。
+- **理由**：彻底根除 v4 实机压测与逐行代码审阅中发现的暗病与高发踩坑，确保后续 v5 视觉与 AI-3D 迭代在零底层缺陷基线上快速推进。

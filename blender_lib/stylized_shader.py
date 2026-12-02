@@ -32,11 +32,51 @@ def compute_interior_parallax_uv(
     """Compute analytical interior-room parallax UV offset for a unit window pane."""
     vz = float(view_dir_tangent[2])
     denom = abs(vz) if abs(vz) > 0.15 else 0.15
-    scale = max(0.05, float(room_depth)) * 0.25 / denom
     u = float(uv_xy[0]) + (float(view_dir_tangent[0]) / denom) * 0.25 * max(0.05, float(room_depth))
     v = float(uv_xy[1]) + (float(view_dir_tangent[1]) / denom) * 0.25 * max(0.05, float(room_depth))
-    del scale
     return (max(0.0, min(1.0, u)), max(0.0, min(1.0, v)))
+
+
+def compute_interior_box_uv(
+    uv_xy: Sequence[float],
+    view_dir_obj: Sequence[float],
+    *,
+    room_depth: float = 1.4,
+    back_wall_inset: float = 0.18,
+) -> tuple[float, float]:
+    """Intersect ray with a 3D unit room box and project continuously onto a 1-pt room atlas.
+
+    Eliminates black `CLIP` border artifacts at steep grazing angles (`±75°`) by mapping back wall
+    hits to the inner atlas window and side/ceiling/floor hits to perspective border trapezoids.
+    """
+    u = max(1e-4, min(1.0 - 1e-4, float(uv_xy[0])))
+    v = max(1e-4, min(1.0 - 1e-4, float(uv_xy[1])))
+    vx, vy, vz = float(view_dir_obj[0]), float(view_dir_obj[1]), float(view_dir_obj[2])
+    depth = max(0.1, float(room_depth))
+    inset = max(0.05, min(0.35, float(back_wall_inset)))
+    inner = 1.0 - 2.0 * inset
+
+    # Ensure ray enters the room (+Y in local window-plane coordinates)
+    if vy < 0.0:
+        vx, vy, vz = -vx, -vy, -vz
+    vy = max(vy, 1e-4)
+
+    t_back = depth / vy
+    t_x = ((1.0 - u) / vx) if vx > 1e-5 else ((-u / vx) if vx < -1e-5 else 1e9)
+    t_z = ((1.0 - v) / vz) if vz > 1e-5 else ((-v / vz) if vz < -1e-5 else 1e9)
+    t_hit = min(t_back, t_x, t_z)
+
+    hit_x = max(0.0, min(1.0, u + vx * t_hit))
+    hit_z = max(0.0, min(1.0, v + vz * t_hit))
+    d_frac = max(0.0, min(1.0, t_hit / t_back))
+
+    # Perspective contraction maps front glass [0, 1] -> back wall [inset, 1 - inset]
+    s = inset * d_frac
+    scale = 1.0 - 2.0 * s
+    atlas_u = s + hit_x * scale if t_hit < t_x else (1.0 - s if vx > 0.0 else s)
+    atlas_v = s + hit_z * scale if t_hit < t_z else (1.0 - s if vz > 0.0 else s)
+    del inner
+    return (max(0.01, min(0.99, float(atlas_u))), max(0.01, min(0.99, float(atlas_v))))
 
 
 PHYSICAL_MATERIAL_PRESETS: dict[str, dict[str, Any]] = {
@@ -1114,12 +1154,21 @@ def add_directional_weathering_stack(
     eave_ray_length_m: float = 4.0,
     contact_moss_strength: float = 0.0,
     contact_ray_length_m: float = 0.18,
+    allow_duplicate: bool = False,
 ) -> Any:
     """Layer micro-bevel, world grunge, Raycast occlusion rain/dust, contact moss & wear."""
     nt = ensure_node_tree(mat)
+    if not allow_duplicate and (
+        bool(mat.get("__weathering_stack_applied"))
+        or any(getattr(n, "label", "") == "__WeatheringStackAnchor" for n in nt.nodes)
+    ):
+        return mat
+
     bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
     if bsdf is None:
         return mat
+
+    mat["__weathering_stack_applied"] = True
 
     # 1. Cycles raytraced micro-bevel edge rounding
     if bevel_radius_m > 0.0:
@@ -1156,6 +1205,7 @@ def add_directional_weathering_stack(
             return mat
 
     geom = nt.nodes.new("ShaderNodeNewGeometry")
+    geom.label = "__WeatheringStackAnchor"
     world_pos = geom.outputs["Position"]
 
     # 1b. Blender 5.1 Raycast sky-exposure occlusion (sheltered eaves/interiors stay rain-free)
@@ -1433,6 +1483,7 @@ def build_physical_pbr_material(
     subsurface_scale_m: float = 0.02,
     bevel_radius_m: float | None = None,
     weathering: dict[str, float] | None = None,
+    apply_weathering: bool = True,
     ao_tint_hex: str = "#352A24",
     ao_strength: float = 0.30,
     bump_strength: float = 0.16,
@@ -1515,22 +1566,28 @@ def build_physical_pbr_material(
             nt.links.new(r_map.outputs["Result"], rough_in)
 
     w_cfg = weathering or {}
-    add_directional_weathering_stack(
-        mat,
-        bevel_radius_m=eff_bevel,
-        top_dust_strength=float(w_cfg.get("top_dust_strength", cfg.get("top_dust_strength", 0.16))),
-        rising_damp_strength=float(
-            w_cfg.get("rising_damp_strength", cfg.get("rising_damp_strength", 0.20))
-        ),
-        rising_damp_height_m=float(w_cfg.get("rising_damp_height_m", 0.55)),
-        rain_streaks_strength=float(
-            w_cfg.get("rain_streaks_strength", cfg.get("rain_streaks_strength", 0.14))
-        ),
-        edge_wear_strength=float(w_cfg.get("edge_wear_strength", 0.10)),
-        macro_grunge_strength=float(
-            w_cfg.get("macro_grunge_strength", cfg.get("macro_grunge_strength", 0.16))
-        ),
-    )
+    if apply_weathering:
+        add_directional_weathering_stack(
+            mat,
+            bevel_radius_m=eff_bevel,
+            top_dust_strength=float(
+                w_cfg.get("top_dust_strength", cfg.get("top_dust_strength", 0.16))
+            ),
+            rising_damp_strength=float(
+                w_cfg.get("rising_damp_strength", cfg.get("rising_damp_strength", 0.20))
+            ),
+            rising_damp_height_m=float(w_cfg.get("rising_damp_height_m", 0.55)),
+            rain_streaks_strength=float(
+                w_cfg.get("rain_streaks_strength", cfg.get("rain_streaks_strength", 0.14))
+            ),
+            edge_wear_strength=float(w_cfg.get("edge_wear_strength", 0.10)),
+            macro_grunge_strength=float(
+                w_cfg.get("macro_grunge_strength", cfg.get("macro_grunge_strength", 0.16))
+            ),
+            ground_z_m=float(w_cfg.get("ground_z_m", 0.0)),
+            use_raycast_occlusion=bool(w_cfg.get("use_raycast_occlusion", True)),
+            contact_moss_strength=float(w_cfg.get("contact_moss_strength", 0.0)),
+        )
     return mat
 
 
@@ -1787,6 +1844,9 @@ def build_height_lerp_puddle_material(
     puddle_ripple_strength: float = 0.015,
     wetness_band_width: float = 0.14,
     height_contrast: float = 0.10,
+    displacement_scale_m: float = 0.022,
+    displacement_midlevel: float = 0.50,
+    enable_displacement: bool = True,
 ) -> Any:
     """Build HeightLerp pavement shader with crevice moss, dark wet rims & mirror water puddles."""
     if tile_size_m <= 0.0:
@@ -1936,6 +1996,28 @@ def build_height_lerp_puddle_material(
             nt.links.new(stone_norm, a_sock)
             nt.links.new(ripple_bump.outputs["Normal"], b_sock)
             nt.links.new(res_sock, bsdf_norm_in)
+
+    # Wire real adaptive micro-displacement (raised stones + flat puddle water level)
+    out = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
+    disp_in = get_socket(out.inputs, "Displacement")
+    if enable_displacement and float(displacement_scale_m) > 0.0 and disp_in is not None:
+        flat_h = _mix_float(nt, p_mask_out, h_out, float(displacement_midlevel))
+        disp_node = nt.nodes.new("ShaderNodeDisplacement")
+        disp_node.space = "OBJECT"
+        mid_sock = get_socket(disp_node.inputs, "Midlevel")
+        scale_sock = get_socket(disp_node.inputs, "Scale")
+        h_sock = get_socket(disp_node.inputs, "Height")
+        if mid_sock is not None:
+            mid_sock.default_value = float(displacement_midlevel)
+        if scale_sock is not None:
+            scale_sock.default_value = float(displacement_scale_m)
+        if h_sock is not None:
+            nt.links.new(flat_h if flat_h is not None else h_out, h_sock)
+        disp_out = get_socket(disp_node.outputs, "Displacement")
+        if disp_out is not None:
+            nt.links.new(disp_out, disp_in)
+        if hasattr(mat, "displacement_method"):
+            mat.displacement_method = "BOTH"
     return mat
 
 
@@ -1960,17 +2042,22 @@ def build_interior_mapping_window_material(
     geom = nt.nodes.new("ShaderNodeNewGeometry")
     obj_info = nt.nodes.new("ShaderNodeObjectInfo")
 
-    # Transform incoming ray into Object space to drive analytical room parallax offset
+    # Transform negated Incoming (surface -> view inverted to view -> room) into Object space
+    neg_in = nt.nodes.new("ShaderNodeVectorMath")
+    neg_in.operation = "SCALE"
+    neg_in.inputs["Scale"].default_value = -1.0
+    nt.links.new(geom.outputs["Incoming"], neg_in.inputs[0])
+
     vt = nt.nodes.new("ShaderNodeVectorTransform")
     vt.vector_type = "VECTOR"
     vt.convert_from = "WORLD"
     vt.convert_to = "OBJECT"
-    nt.links.new(geom.outputs["Incoming"], vt.inputs["Vector"])
+    nt.links.new(neg_in.outputs["Vector"], vt.inputs["Vector"])
 
     sep_in = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(vt.outputs["Vector"], sep_in.inputs["Vector"])
 
-    # Compute parallax scale: depth_factor / max(|Incoming.Y|, 0.18)
+    # Compute parallax scale: depth_factor / max(|Incoming.Y|, 0.24)
     abs_y = nt.nodes.new("ShaderNodeMath")
     abs_y.operation = "ABSOLUTE"
     nt.links.new(sep_in.outputs["Y"], abs_y.inputs[0])
@@ -1978,11 +2065,11 @@ def build_interior_mapping_window_material(
     safe_y = nt.nodes.new("ShaderNodeMath")
     safe_y.operation = "MAXIMUM"
     nt.links.new(abs_y.outputs["Value"], safe_y.inputs[0])
-    safe_y.inputs[1].default_value = 0.18
+    safe_y.inputs[1].default_value = 0.24
 
     par_scale = nt.nodes.new("ShaderNodeMath")
     par_scale.operation = "DIVIDE"
-    par_scale.inputs[0].default_value = max(0.05, float(room_depth)) * 0.22
+    par_scale.inputs[0].default_value = max(0.05, float(room_depth)) * 0.20
     nt.links.new(safe_y.outputs["Value"], par_scale.inputs[1])
 
     dx = nt.nodes.new("ShaderNodeMath")
@@ -2003,7 +2090,30 @@ def build_interior_mapping_window_material(
     uv_shift.operation = "ADD"
     nt.links.new(tex_coord.outputs["UV"], uv_shift.inputs[0])
     nt.links.new(comb_off.outputs["Vector"], uv_shift.inputs[1])
-    room_uv = uv_shift.outputs["Vector"]
+
+    # Clamp U/V smoothly inside [0.02, 0.98] + EXTEND so grazing angles never clip black
+    sep_uv = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(uv_shift.outputs["Vector"], sep_uv.inputs["Vector"])
+    clamp_u = nt.nodes.new("ShaderNodeMapRange")
+    clamp_u.clamp = True
+    clamp_u.inputs["From Min"].default_value = 0.0
+    clamp_u.inputs["From Max"].default_value = 1.0
+    clamp_u.inputs["To Min"].default_value = 0.02
+    clamp_u.inputs["To Max"].default_value = 0.98
+    nt.links.new(sep_uv.outputs["X"], clamp_u.inputs["Value"])
+
+    clamp_v = nt.nodes.new("ShaderNodeMapRange")
+    clamp_v.clamp = True
+    clamp_v.inputs["From Min"].default_value = 0.0
+    clamp_v.inputs["From Max"].default_value = 1.0
+    clamp_v.inputs["To Min"].default_value = 0.02
+    clamp_v.inputs["To Max"].default_value = 0.98
+    nt.links.new(sep_uv.outputs["Y"], clamp_v.inputs["Value"])
+
+    clamped_uv = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(clamp_u.outputs["Result"], clamped_uv.inputs["X"])
+    nt.links.new(clamp_v.outputs["Result"], clamped_uv.inputs["Y"])
+    room_uv = clamped_uv.outputs["Vector"]
 
     # Optional multi-tile room atlas subdivision
     if grid_cols > 1 or grid_rows > 1:
@@ -2018,7 +2128,7 @@ def build_interior_mapping_window_material(
 
     room_tex = nt.nodes.new("ShaderNodeTexImage")
     room_tex.image = _load_image_datablock(room_atlas_path, non_color=False)
-    room_tex.extension = "CLIP"
+    room_tex.extension = "EXTEND"
     nt.links.new(room_uv, room_tex.inputs["Vector"])
 
     em_node = nt.nodes.new("ShaderNodeEmission")

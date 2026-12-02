@@ -943,6 +943,18 @@ def apply_micro_jitter_to_object(
     obj.scale = (obj.scale[0] * sx, obj.scale[1] * sy, obj.scale[2] * sz)
 
 
+def begin_clean_asset_scene() -> None:
+    """Remove factory-startup `Cube`/`Camera`/`Light` objects & orphans before building an asset."""
+    import bpy
+
+    for obj in list(bpy.data.objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
+    for datablock in (bpy.data.meshes, bpy.data.cameras, bpy.data.lights, bpy.data.materials):
+        for item in list(datablock):
+            if item.users == 0:
+                datablock.remove(item)
+
+
 def save_asset_blend(out_path: Path) -> Path:
     """Save standalone `.blend` asset file cleanly using `copy=True` (MCP-safe)."""
     import bpy

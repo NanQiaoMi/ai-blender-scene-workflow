@@ -246,6 +246,29 @@ def bake_rigid_body_settle(
         rbw.point_cache.frame_end = frames
 
     added_rb: list[Any] = []
+    recentered_offsets: dict[Any, Any] = {}
+
+    def _center_mesh_to_bbox(target_obj: Any) -> None:
+        from mathutils import Vector
+
+        if getattr(target_obj, "type", None) != "MESH" or target_obj.data is None:
+            return
+        mesh = target_obj.data
+        if len(mesh.vertices) == 0:
+            return
+        pts = [v.co.copy() for v in mesh.vertices]
+        cx = 0.5 * (min(p.x for p in pts) + max(p.x for p in pts))
+        cy = 0.5 * (min(p.y for p in pts) + max(p.y for p in pts))
+        cz = 0.5 * (min(p.z for p in pts) + max(p.z for p in pts))
+        local_center = Vector((cx, cy, cz))
+        if local_center.length <= 1e-4:
+            return
+        for v in mesh.vertices:
+            v.co -= local_center
+        mesh.update()
+        world_delta = target_obj.matrix_world.to_3x3() @ local_center
+        target_obj.location = Vector(target_obj.location) + world_delta
+        recentered_offsets[target_obj] = local_center
 
     def _add_rb(target_obj: Any, rb_type: str, shape: str) -> None:
         bpy.ops.object.select_all(action="DESELECT")
@@ -257,10 +280,17 @@ def bake_rigid_body_settle(
         rb = target_obj.rigid_body
         rb.type = rb_type
         rb.collision_shape = shape
+        if hasattr(rb, "use_margin"):
+            rb.use_margin = True
+            rb.collision_margin = 0.002
         rb.friction = float(friction)
         rb.restitution = float(bounciness)
 
     try:
+        for obj in (*ground_objects, *prop_objects):
+            _center_mesh_to_bbox(obj)
+        bpy.context.view_layer.update()
+
         for g_obj in ground_objects:
             _add_rb(g_obj, "PASSIVE", "MESH")
         for p_obj in prop_objects:
@@ -287,6 +317,20 @@ def bake_rigid_body_settle(
     settled_locs: list[tuple[float, float, float]] = []
     for p_obj, mat_w in zip(prop_objects, final_matrices, strict=True):
         p_obj.matrix_world = mat_w
+        if p_obj in recentered_offsets:
+            delta = recentered_offsets[p_obj]
+            for v in p_obj.data.vertices:
+                v.co += delta
+            p_obj.data.update()
+            p_obj.location = p_obj.location - (mat_w.to_3x3() @ delta)
         loc = p_obj.location
         settled_locs.append((float(loc.x), float(loc.y), float(loc.z)))
+    for g_obj in ground_objects:
+        if g_obj in recentered_offsets:
+            delta = recentered_offsets[g_obj]
+            for v in g_obj.data.vertices:
+                v.co += delta
+            g_obj.data.update()
+            g_obj.location = g_obj.location - (g_obj.matrix_world.to_3x3() @ delta)
+    bpy.context.view_layer.update()
     return settled_locs
