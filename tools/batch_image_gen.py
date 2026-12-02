@@ -12,7 +12,27 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from tools.image_gen import ImageGenConfig, ImageGenResult, edit_image, generate_image
+from tools.image_gen import (
+    ImageGenConfig,
+    ImageGenResult,
+    _is_loopback_url,
+    edit_image,
+    generate_image,
+    load_config,
+)
+
+
+def resolve_safe_workers(
+    requested_workers: int | None,
+    config: ImageGenConfig | None = None,
+) -> int:
+    """Use single-worker serialization on local loopback proxies to avoid HTTP 503 overload."""
+    if requested_workers is not None:
+        if requested_workers < 1:
+            raise ValueError("`workers` must be >= 1.")
+        return requested_workers
+    cfg = config or load_config()
+    return 1 if _is_loopback_url(cfg.base_url) else 2
 
 
 @dataclass(frozen=True)
@@ -269,7 +289,10 @@ def _build_parser() -> argparse.ArgumentParser:
     p_run = sub.add_parser("run", help="Execute a JSON batch job list.")
     p_run.add_argument("jobs", type=Path, help="Path to JSON batch jobs file.")
     p_run.add_argument(
-        "--workers", type=int, default=2, help="Concurrent worker threads (default: 2)."
+        "--workers",
+        type=int,
+        default=None,
+        help="Concurrent worker threads (auto: 1 for loopback proxies, 2 for remote endpoints).",
     )
     p_run.add_argument(
         "--quality",
@@ -304,9 +327,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[{done}/{total}] [{tag}] {outcome.job_id} -> {outcome.output_path}")
 
     try:
+        eff_workers = resolve_safe_workers(args.workers)
         summary = run_batch_jobs(
             jobs,
-            workers=args.workers,
+            workers=eff_workers,
             force=args.force,
             model=args.model,
             quality=args.quality,
@@ -315,6 +339,9 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1
+    if summary.failed > 0:
+        failed_ids = ", ".join(o.job_id for o in summary.outcomes if o.status == "failed")
+        print(f"[FAILED JOBS] {failed_ids}", file=sys.stderr)
     print(
         f"[SUMMARY] total={summary.total}, generated={summary.generated}, "
         f"cached={summary.cached}, failed={summary.failed}"

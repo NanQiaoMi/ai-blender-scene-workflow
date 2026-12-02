@@ -17,7 +17,7 @@
   "properties": {
     "schema_version": {
       "type": "string",
-      "enum": ["1.0", "2.0"]
+      "enum": ["1.0", "2.0", "3.0"]
     },
     "scene_id": {
       "type": "string",
@@ -70,6 +70,77 @@
         }
       }
     },
+    "world_rings": {
+      "type": "array",
+      "description": "Optional v3 4-ring 360-deg world containment definitions (L0_core through L3_horizon_360).",
+      "items": {
+        "type": "object",
+        "required": ["id", "ring", "name"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "ring": {
+            "type": "string",
+            "enum": ["L0_core", "L1_transition", "L2_context_street", "L3_horizon_360"]
+          },
+          "name": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" },
+          "min_props_count": { "type": "integer", "minimum": 0 },
+          "sightline_sealed": { "type": "boolean" }
+        }
+      }
+    },
+    "visual_bible": {
+      "type": "array",
+      "description": "Optional v3 multi-angle establishing, lighting script, material & prop boards.",
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "path"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_]{1,64}$" },
+          "category": {
+            "type": "string",
+            "enum": [
+              "establishing",
+              "zone_angle",
+              "lighting_script",
+              "material_board",
+              "prop_style_board",
+              "aerial_siteplan"
+            ]
+          },
+          "path": { "type": "string", "minLength": 1 },
+          "prompt": { "type": "string" },
+          "ref_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "size": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "vignettes": {
+      "type": "array",
+      "description": "Optional v3 storytelling prop clusters / micro-scenes enforcing Big-Medium-Small logic.",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "prop_asset_ids"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "name": { "type": "string", "minLength": 1 },
+          "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "ring": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{1,48}$" },
+          "anchor_location_m": { "$ref": "#/$defs/vec3" },
+          "hero_asset_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "prop_asset_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" }
+          },
+          "story_note": { "type": "string" }
+        }
+      }
+    },
     "style": {
       "type": "object",
       "required": ["art_direction", "palette", "texture_strategy"],
@@ -106,7 +177,13 @@
         "shift_x": { "type": "number" },
         "shift_y": { "type": "number" },
         "clip_start": { "type": "number", "exclusiveMinimum": 0 },
-        "clip_end": { "type": "number", "exclusiveMinimum": 0 }
+        "clip_end": { "type": "number", "exclusiveMinimum": 0 },
+        "exposure_ev": { "type": "number", "minimum": -10, "maximum": 10 },
+        "lighting_preset": {
+          "type": "string",
+          "enum": ["golden_hour", "blue_hour_dusk", "backlit_cinema", "overcast_soft", "custom"]
+        },
+        "is_interior": { "type": "boolean" }
       }
     },
     "cameras": {
@@ -133,7 +210,13 @@
           "shift_y": { "type": "number" },
           "clip_start": { "type": "number", "exclusiveMinimum": 0 },
           "clip_end": { "type": "number", "exclusiveMinimum": 0 },
-          "is_main": { "type": "boolean" }
+          "is_main": { "type": "boolean" },
+          "exposure_ev": { "type": "number", "minimum": -10, "maximum": 10 },
+          "lighting_preset": {
+            "type": "string",
+            "enum": ["golden_hour", "blue_hour_dusk", "backlit_cinema", "overcast_soft", "custom"]
+          },
+          "is_interior": { "type": "boolean" }
         }
       }
     },
@@ -142,7 +225,11 @@
       "required": ["world_mood", "key_light", "atmosphere"],
       "properties": {
         "world_mood": { "type": "string", "minLength": 1 },
-        "sky_type": { "type": "string", "enum": ["background", "nishita"] },
+        "sky_type": { "type": "string", "enum": ["background", "nishita", "multiple_scattering"] },
+        "preset": {
+          "type": "string",
+          "enum": ["golden_hour", "blue_hour_dusk", "backlit_cinema", "overcast_soft", "custom"]
+        },
         "world_color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
         "world_strength": { "type": "number", "minimum": 0 },
         "nishita_sky": {
@@ -153,8 +240,11 @@
             "altitude_m": { "type": "number", "minimum": 0 },
             "air_density": { "type": "number", "minimum": 0 },
             "dust_density": { "type": "number", "minimum": 0 },
+            "aerosol_density": { "type": "number", "minimum": 0 },
             "ozone_density": { "type": "number", "minimum": 0 },
             "sun_disc": { "type": "boolean" },
+            "sun_intensity": { "type": "number", "minimum": 0 },
+            "sun_size_deg": { "type": "number", "exclusiveMinimum": 0 },
             "strength": { "type": "number", "minimum": 0 }
           }
         },
@@ -182,7 +272,32 @@
               "location_m": { "$ref": "#/$defs/vec3" },
               "color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
               "energy": { "type": "number", "minimum": 0 },
-              "radius_m": { "type": "number", "minimum": 0 }
+              "radius_m": { "type": "number", "minimum": 0 },
+              "kelvin": { "type": "integer", "minimum": 1500, "maximum": 15000 },
+              "spot_size_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 180 },
+              "spot_blend": { "type": "number", "minimum": 0, "maximum": 1 },
+              "light_link_collection": { "type": "string" },
+              "shadow_pocket": { "type": "boolean" },
+              "fixture_asset_id": { "type": "string" }
+            }
+          }
+        },
+        "light_portals": {
+          "type": "array",
+          "description": "Optional v3 Cycles Area Light portals placed over window/door openings.",
+          "items": {
+            "type": "object",
+            "required": ["name", "location_m", "rotation_deg", "size_xy_m"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "location_m": { "$ref": "#/$defs/vec3" },
+              "rotation_deg": { "$ref": "#/$defs/vec3" },
+              "size_xy_m": {
+                "type": "array",
+                "items": { "type": "number", "exclusiveMinimum": 0 },
+                "minItems": 2,
+                "maxItems": 2
+              }
             }
           }
         },
@@ -225,10 +340,30 @@
               "thin_glass",
               "alpha_foliage",
               "solid_pbr",
-              "procedural"
+              "procedural",
+              "sheer_fabric",
+              "fresnel_glass",
+              "terrain_slope",
+              "decal_double_sided"
             ]
           },
           "tile_size_m": { "type": "number", "minimum": 0.05 },
+          "real_world_tile_m": { "type": "number", "exclusiveMinimum": 0 },
+          "material_preset": {
+            "type": "string",
+            "enum": [
+              "brick_masonry",
+              "painted_wood",
+              "aged_plaster",
+              "brushed_metal",
+              "glazed_ceramic",
+              "cotton_fabric",
+              "concrete_aged",
+              "wet_asphalt",
+              "bare_wood",
+              "custom"
+            ]
+          },
           "uv_scale": {
             "type": "array",
             "items": { "type": "number", "exclusiveMinimum": 0 },
@@ -243,9 +378,35 @@
           "alpha_path": { "type": "string" },
           "base_color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
           "roughness": { "type": "number", "minimum": 0, "maximum": 1 },
+          "roughness_range": {
+            "type": "array",
+            "items": { "type": "number", "minimum": 0, "maximum": 1 },
+            "minItems": 2,
+            "maxItems": 2
+          },
           "metallic": { "type": "number", "minimum": 0, "maximum": 1 },
           "ior": { "type": "number", "minimum": 1, "maximum": 3 },
-          "translucent_factor": { "type": "number", "minimum": 0, "maximum": 1 }
+          "translucent_factor": { "type": "number", "minimum": 0, "maximum": 1 },
+          "coat_weight": { "type": "number", "minimum": 0, "maximum": 1 },
+          "coat_roughness": { "type": "number", "minimum": 0, "maximum": 1 },
+          "sheen_weight": { "type": "number", "minimum": 0, "maximum": 1 },
+          "subsurface_weight": { "type": "number", "minimum": 0, "maximum": 1 },
+          "subsurface_scale_m": { "type": "number", "minimum": 0 },
+          "transmission_weight": { "type": "number", "minimum": 0, "maximum": 1 },
+          "bevel_radius_m": { "type": "number", "minimum": 0 },
+          "weathering": {
+            "type": "object",
+            "properties": {
+              "top_dust_strength": { "type": "number", "minimum": 0, "maximum": 1 },
+              "rising_damp_strength": { "type": "number", "minimum": 0, "maximum": 1 },
+              "rising_damp_height_m": { "type": "number", "minimum": 0 },
+              "rain_streaks_strength": { "type": "number", "minimum": 0, "maximum": 1 },
+              "edge_wear_strength": { "type": "number", "minimum": 0, "maximum": 1 },
+              "macro_grunge_strength": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          },
+          "double_sided_decal": { "type": "boolean" },
+          "albedo_calibrated": { "type": "boolean" }
         }
       }
     },
@@ -271,6 +432,48 @@
           "name": { "type": "string", "minLength": 1 },
           "description": { "type": "string" },
           "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "layer_ring": {
+            "type": "string",
+            "enum": ["L0_core", "L1_transition", "L2_context_street", "L3_horizon_360"]
+          },
+          "shape_scale": {
+            "type": "string",
+            "enum": ["primary", "secondary", "tertiary"]
+          },
+          "closeup_visible": { "type": "boolean" },
+          "prop_sheet_group": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "subparts": {
+            "type": "array",
+            "description": "Explicit articulated construction sub-assemblies for this asset.",
+            "items": {
+              "type": "object",
+              "required": ["name"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1 },
+                "material_slot": { "type": "string", "pattern": "^SLOT_[A-Z0-9_]+$" },
+                "description": { "type": "string" }
+              }
+            }
+          },
+          "detail_regions": {
+            "type": "array",
+            "description": "Specific close-up regions requiring dedicated detail_closeup reference renders.",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "expected_forward_axis": {
+            "type": "string",
+            "enum": ["-Y", "+Y", "-X", "+X"]
+          },
+          "has_pitched_roof": { "type": "boolean" },
+          "min_poly_count": { "type": "integer", "minimum": 4 },
+          "micro_jitter": {
+            "type": "object",
+            "properties": {
+              "pos_m": { "type": "number", "minimum": 0 },
+              "rot_deg": { "type": "number", "minimum": 0 },
+              "scale_pct": { "type": "number", "minimum": 0 }
+            }
+          },
           "tier": {
             "type": "string",
             "enum": ["hero", "mid", "small", "foliage"]
@@ -297,7 +500,15 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": ["isolated_color", "clay_ortho", "detail_closeup", "none"]
+              "enum": [
+                "isolated_color",
+                "clay_ortho",
+                "clay_turnaround_4view",
+                "detail_closeup",
+                "subpart_exploded",
+                "prop_sheet",
+                "none"
+              ]
             }
           },
           "dimensions_m": {

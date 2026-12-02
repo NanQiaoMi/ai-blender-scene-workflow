@@ -1,27 +1,28 @@
-# 00 — 环境分析与主概念图生成模板（Master Concept）
+# 00 — 环境分析与主概念图生成模板（Master Concept v3）
 
-用于 **Stage 0**（当起点是一句话想法而非现成参考图时），调用 `gpt-image` 生成一张**适合 3D 建模拆解**的高可读性主场景概念图。
+用于 **Stage 0**（当起点是一句话想法而非现成参考图时），调用 `gpt-image` 生成一张**兼具电影级物理光影、真实建筑构造深度与高 3D 可拆解性**的主场景概念图。
 
-> 关键原则：为了让后续容易还原为 3D，概念图必须避免极端鱼眼畸变、过度糊成一团的景深以及结构物理上不可能存在的透视错觉。
+> 关键原则：为了让后续完美还原为精细 3D 资产与真实物理光影，主概念图必须展示清晰的 **大-中-小形体阶梯、真实窗洞/檐口进深、自然风化层次以及合理的透视构图**，避免极端鱼眼畸变或纯靠模糊糊弄细节。
 
 ## Prompt 模板（英文发送给 `gpt-image`）
 
 ```text
-Create a highly detailed stylized 3D diorama / storybook environment concept art of {scene_subject}.
+Create a highly detailed, physically grounded cinematic 3D film environment concept art of {scene_subject}.
 
-Style & Brushwork:
-- {art_style} (e.g., cozy hand-painted semi-realistic 3D animated film aesthetic, rich tactile brushwork, soft painterly wood, plaster, stone, and fabric textures, cohesive color harmony).
+Art Direction & Material Realism:
+- {art_style} (e.g., Makoto Shinkai / Ghibli-inspired semi-realistic 3D animated cinema aesthetic, physically believable materials, subtle edge wear, micro-imperfections, realistic wood grain, weathered plaster, brick mortar depth, crisp specular/roughness separation, zero plastic look).
+- Avoid flat unweathered blocks: include authentic architectural reveals (recessed window frames, sloped sills with drip edges, overhanging eaves with exposed rafters, plinths, and grounded wall-to-floor transitions).
 
-Composition & Camera (3D-Modeling Friendly):
-- {camera_framing} (e.g., 3/4 establishing view, natural 35mm-50mm lens feel, clear ground plane, readable spatial depth with foreground, midground, and background layers).
-- No extreme fisheye distortion, no heavy motion blur, no text watermarks or UI borders.
-- Every major architectural piece and prop must have physically plausible 3D proportions and clear silhouettes so it can be modeled in Blender.
+Composition, Scale Hierarchy & Camera (3D-Modeling Friendly):
+- {camera_framing} (e.g., 3/4 establishing view, natural 32mm-45mm cinema lens feel, clear foreground / midground / background depth planes).
+- Strict Big-Medium-Small (70/20/10) detail hierarchy with logical lived-in prop clusters (vignettes) rather than empty floors or random clutter.
+- Physically plausible 3D proportions and crisp readable silhouettes for every building, tree, and prop; no fisheye distortion, no motion blur, no text watermarks or UI borders.
 
-Lighting & Atmosphere:
+Physical Lighting & Atmosphere:
 - {time_of_day_and_weather}
-- Clear primary key light direction casting soft readable shadows, warm vs. cool color contrast between ambient sky light and localized practical lights ({practical_lights}), gentle atmospheric depth haze and subtle dust motes.
+- Real-world sun-to-sky irradiance ratio with clear key light direction, natural soft shadows, warm practical light pockets ({practical_lights}) contrasting against cool sky ambient bounce, subtle volumetric depth haze, and crisp optical clarity.
 
-Key Elements to Include Clearly:
+Key Architectural Zones, Structural Details & Story Props:
 {key_elements_bullet_list}
 ```
 
@@ -29,9 +30,9 @@ Key Elements to Include Clearly:
 
 | 占位符 | 填写示例 |
 | --- | --- |
-| `{scene_subject}` | a cozy twilight street-corner wooden tea kiosk and small reading bench |
-| `{art_style}` | Ghibli-inspired hand-painted stylized 3D film look, warm matte textures |
-| `{camera_framing}` | three-quarter eye-level view, clean 40mm focal length perspective |
-| `{time_of_day_and_weather}` | late golden hour transitioning into blue twilight, calm clear evening |
-| `{practical_lights}` | glowing warm paper lantern and amber interior window light |
-| `{key_elements_bullet_list}` | 逐条列出 4~8 个核心大件与故事道具 |
+| `{scene_subject}` | a nostalgic 1980s Chinese hillside old school classroom overlooking a sycamore courtyard |
+| `{art_style}` | Semi-realistic 3D animated film aesthetic with rich tactile PBR weathering and crisp brushwork |
+| `{camera_framing}` | three-quarter eye-level establishing shot, natural 35mm cinema lens, clear FG/MG/BG layers |
+| `{time_of_day_and_weather}` | late golden hour low sun at 18 degrees casting warm diagonal rays, crisp autumn air |
+| `{practical_lights}` | warm 2700K enamel pendant lamps and glowing wooden porch lanterns |
+| `{key_elements_bullet_list}` | 逐条列出 L0 核心结构、中型家具构造、窗外 L1 过渡与故事聚落道具 |

@@ -1,9 +1,10 @@
-"""Scene manifest validation, directory scaffolding, and cost-estimation summary tool."""
+"""Scene manifest validation, directory scaffolding, job compilation, and coverage tools."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from collections import Counter
 from pathlib import Path
@@ -14,6 +15,16 @@ import jsonschema
 DEFAULT_SCHEMA_PATH = (
     Path(__file__).resolve().parent.parent / "schemas" / "scene_manifest.schema.json"
 )
+TEXTURE_GEN_MAPPINGS = {
+    "box_seamless",
+    "ortho_project",
+    "uv_pbr",
+    "alpha_foliage",
+    "sheer_fabric",
+    "decal_double_sided",
+}
+_CLAY_VIEW_TYPES = {"clay_ortho", "clay_turnaround_4view"}
+_MAX_PROP_SHEET_ITEMS = 6
 
 _BUILD_SCRIPT_TEMPLATE = '''"""Standalone Blender build script for `{asset_id}` ({asset_name}).
 
@@ -151,6 +162,20 @@ def validate_manifest(
             errors.append(f"Duplicate zone id: `{zid}`")
         seen_zones.add(zid)
 
+    seen_rings: set[str] = set()
+    for ring_entry in manifest.get("world_rings", []):
+        rid = ring_entry["id"]
+        if rid in seen_rings:
+            errors.append(f"Duplicate world_ring id: `{rid}`")
+        seen_rings.add(rid)
+
+    seen_bible: set[str] = set()
+    for plate in manifest.get("visual_bible", []):
+        bid = plate["id"]
+        if bid in seen_bible:
+            errors.append(f"Duplicate visual_bible id: `{bid}`")
+        seen_bible.add(bid)
+
     seen_cameras: set[str] = set()
     for cam in manifest.get("cameras", []):
         cid = cam["id"]
@@ -159,12 +184,19 @@ def validate_manifest(
         seen_cameras.add(cid)
 
     seen_textures: set[str] = set()
+    seen_slots: set[str] = set()
     for tex in manifest.get("textures", []):
         tid = tex["id"]
         if tid in seen_textures:
             errors.append(f"Duplicate texture id: `{tid}`")
         seen_textures.add(tid)
+        slot_name = tex.get("slot_name")
+        if slot_name:
+            if slot_name in seen_slots:
+                errors.append(f"Duplicate texture slot_name: `{slot_name}`")
+            seen_slots.add(slot_name)
 
+    is_v3 = manifest.get("schema_version") == "3.0"
     seen_assets: set[str] = set()
     for asset in manifest.get("assets", []):
         aid = asset["id"]
@@ -185,12 +217,82 @@ def validate_manifest(
         if seen_zones and "zone" in asset and asset["zone"] not in seen_zones:
             errors.append(f"Asset `{aid}` references unknown zone id `{asset['zone']}`")
 
+        if seen_rings and "layer_ring" in asset and asset["layer_ring"] not in seen_rings:
+            # Allow matching either ring enum name or world_rings[].id
+            ring_enums = {r["ring"] for r in manifest.get("world_rings", [])}
+            if asset["layer_ring"] not in ring_enums:
+                errors.append(
+                    f"Asset `{aid}` references unknown layer_ring `{asset['layer_ring']}`"
+                )
+
         seen_pivots: set[str] = set()
         for pivot in asset.get("rig_pivots", []):
             pname = pivot["name"]
             if pname in seen_pivots:
                 errors.append(f"Asset `{aid}` has duplicate rig pivot `{pname}`")
             seen_pivots.add(pname)
+
+        if is_v3 and asset.get("source") == "bpy_script":
+            tier = asset.get("tier")
+            views = set(asset.get("views_required") or [])
+            if not asset.get("material_slots"):
+                errors.append(
+                    f"v3 Asset `{aid}` uses `bpy_script` and must declare "
+                    "non-empty `material_slots`"
+                )
+            if tier in {"hero", "mid"}:
+                if not views or views == {"none"}:
+                    errors.append(
+                        f"v3 {tier} asset `{aid}` must declare non-empty `views_required` "
+                        "(cannot omit or set ['none'])"
+                    )
+                else:
+                    if "isolated_color" not in views:
+                        errors.append(
+                            f"v3 {tier} asset `{aid}` must include `isolated_color` "
+                            "in `views_required`"
+                        )
+                    if not (views & _CLAY_VIEW_TYPES):
+                        errors.append(
+                            f"v3 {tier} asset `{aid}` must include `clay_ortho` or "
+                            "`clay_turnaround_4view` in `views_required`"
+                        )
+            if tier == "hero" and len(asset.get("subparts") or []) < 2:
+                errors.append(
+                    f"v3 hero asset `{aid}` must declare at least 2 articulated `subparts`"
+                )
+            if tier == "small" and views != {"none"}:
+                if asset.get("closeup_visible"):
+                    if "isolated_color" not in views or not (views & _CLAY_VIEW_TYPES):
+                        errors.append(
+                            f"v3 closeup_visible small asset `{aid}` must include `isolated_color` "
+                            "and `clay_ortho`/`clay_turnaround_4view` in `views_required`"
+                        )
+                elif not asset.get("prop_sheet_group") and not (
+                    "isolated_color" in views and (views & _CLAY_VIEW_TYPES)
+                ):
+                    errors.append(
+                        f"v3 small asset `{aid}` must set `prop_sheet_group` or standalone views"
+                    )
+
+    seen_vignettes: set[str] = set()
+    for vig in manifest.get("vignettes", []):
+        vid = vig["id"]
+        if vid in seen_vignettes:
+            errors.append(f"Duplicate vignette id: `{vid}`")
+        seen_vignettes.add(vid)
+        hero_aid = vig.get("hero_asset_id")
+        if hero_aid and hero_aid not in seen_assets:
+            errors.append(f"Vignette `{vid}` references unknown hero_asset_id `{hero_aid}`")
+        for pid in vig.get("prop_asset_ids", []):
+            if pid not in seen_assets:
+                errors.append(f"Vignette `{vid}` references unknown prop asset_id `{pid}`")
+        if seen_zones and "zone" in vig and vig["zone"] not in seen_zones:
+            errors.append(f"Vignette `{vid}` references unknown zone id `{vig['zone']}`")
+        if seen_rings and "ring" in vig:
+            ring_enums = {r["ring"] for r in manifest.get("world_rings", [])}
+            if vig["ring"] not in seen_rings and vig["ring"] not in ring_enums:
+                errors.append(f"Vignette `{vid}` references unknown ring `{vig['ring']}`")
 
     seen_instances: set[str] = set()
     for group_name in ("instances", "override_instances"):
@@ -360,7 +462,452 @@ def summarize_manifest(manifest_path: Path) -> str:
         total_scattered = sum(int(s.get("count", 0)) for s in scatters)
         lines.append(f"- **Scatter Systems**: {len(scatters)} (total count={total_scattered})")
 
+    world_rings = manifest.get("world_rings", [])
+    visual_bible = manifest.get("visual_bible", [])
+    vignettes = manifest.get("vignettes", [])
+    closeup_small = sum(1 for a in assets if a.get("tier") == "small" and a.get("closeup_visible"))
+    total_subparts = sum(len(a.get("subparts") or []) for a in assets)
+    if world_rings:
+        lines.append(f"- **World Rings**: {len(world_rings)}")
+    if visual_bible:
+        lines.append(f"- **Visual Bible Plates**: {len(visual_bible)}")
+    if vignettes:
+        lines.append(f"- **Storytelling Vignettes**: {len(vignettes)}")
+    if closeup_small:
+        lines.append(f"- **Closeup-Visible Small Props**: {closeup_small}")
+    if total_subparts:
+        lines.append(f"- **Articulated Subparts**: {total_subparts}")
+
     return "\n".join(lines)
+
+
+def _resolve_scene_path(scene_dir: Path, raw: str) -> Path:
+    p = Path(raw)
+    return p if p.is_absolute() else (scene_dir / p)
+
+
+def _rel_pos_path(target: Path, base_dir: Path) -> str:
+    return Path(os.path.relpath(target.resolve(), base_dir.resolve())).as_posix()
+
+
+def generate_image_jobs(
+    manifest_path: Path,
+    out_dir: Path | None = None,
+    *,
+    default_quality: str = "high",
+) -> dict[str, Any]:
+    """Compile deterministic `gpt-image` batch job files from a validated `scene_manifest.json`."""
+    errors = validate_manifest(manifest_path)
+    if errors:
+        joined = "\n  - ".join(errors)
+        raise ValueError(f"Invalid manifest `{manifest_path}`:\n  - {joined}")
+
+    manifest = load_manifest(manifest_path)
+    scene_dir = manifest_path.parent.resolve()
+    refs_root = (scene_dir / "refs").resolve()
+    jobs_dir = out_dir.resolve() if out_dir is not None else refs_root
+
+    master_rel = manifest.get("master_concept") or "refs/00_master_concept.png"
+    master_abs = _resolve_scene_path(scene_dir, master_rel).resolve()
+    art_dir = manifest["style"]["art_direction"]
+    title = manifest["title"]
+
+    bible_by_id: dict[str, Path] = {}
+    material_board_abs: Path | None = None
+    zone_bible_abs: dict[str, Path] = {}
+
+    visual_bible_jobs: list[dict[str, Any]] = []
+    expected_outputs: list[Path] = []
+    seen_abs_outputs: set[Path] = set()
+
+    def _register_output(path: Path) -> None:
+        resolved = path.resolve()
+        if resolved in seen_abs_outputs:
+            raise ValueError(f"Duplicate generated job output path: `{resolved}`")
+        seen_abs_outputs.add(resolved)
+        expected_outputs.append(resolved)
+
+    # 1. Master concept + Visual Bible plates
+    _register_output(master_abs)
+    visual_bible_jobs.append(
+        {
+            "id": "00_master_concept",
+            "mode": "generate",
+            "size": "1536x1024",
+            "quality": default_quality,
+            "out": _rel_pos_path(master_abs, jobs_dir),
+            "prompt": (
+                f"Create a highly detailed, physically grounded cinematic 3D film environment "
+                f"concept art of {title}. Style: {art_dir}. "
+                "Natural 35mm cinema lens, clear foreground/midground/background depth planes, "
+                "authentic architectural reveals, overhangs, bevels, and physical lighting "
+                "contrast. Zero watermarks, zero text labels."
+            ),
+        }
+    )
+
+    for plate in manifest.get("visual_bible", []):
+        pid = plate["id"]
+        plate_abs = _resolve_scene_path(scene_dir, plate["path"]).resolve()
+        bible_by_id[pid] = plate_abs
+        if plate["category"] == "material_board" and material_board_abs is None:
+            material_board_abs = plate_abs
+        for zone in manifest.get("zones", []):
+            zid = zone["id"]
+            if zid in pid or zid in plate["path"]:
+                zone_bible_abs.setdefault(zid, plate_abs)
+
+        if plate_abs == master_abs:
+            continue
+        _register_output(plate_abs)
+        ref_paths = [bible_by_id.get(rid, master_abs) for rid in (plate.get("ref_ids") or [])] or [
+            master_abs
+        ]
+        prompt_text = (plate.get("prompt") or "").strip() or (
+            f"Using the attached master concept art strictly as the style, material patina, "
+            f"and lighting anchor, render a clear 3D-modeling-ready {plate['category']} plate "
+            f"for {plate.get('description') or pid}. Style: {art_dir}. Zero people, zero text."
+        )
+        visual_bible_jobs.append(
+            {
+                "id": pid,
+                "mode": "edit",
+                "refs": [_rel_pos_path(rp, jobs_dir) for rp in ref_paths],
+                "size": plate.get("size") or "1536x1024",
+                "quality": default_quality,
+                "out": _rel_pos_path(plate_abs, jobs_dir),
+                "prompt": prompt_text,
+            }
+        )
+
+    # 2. Asset reference breakdown jobs (Hero + Mid + closeup-visible Small + chunked prop sheets)
+    asset_refs_jobs: list[dict[str, Any]] = []
+    sheet_groups: dict[str, list[dict[str, Any]]] = {}
+
+    for asset in manifest.get("assets", []):
+        if asset.get("source") != "bpy_script":
+            continue
+        aid = asset["id"]
+        tier = asset["tier"]
+        views = list(asset.get("views_required") or [])
+        if views == ["none"]:
+            continue
+
+        desc = (asset.get("description") or asset["name"]).strip()
+        subparts = asset.get("subparts") or []
+        subparts_hint = (
+            " Construction subparts: " + ", ".join(sp["name"] for sp in subparts) + "."
+            if subparts
+            else ""
+        )
+        anchor_abs = zone_bible_abs.get(asset.get("zone", ""), master_abs)
+        anchor_rel = _rel_pos_path(anchor_abs, jobs_dir)
+        asset_ref_dir = refs_root / "assets" / aid
+
+        def _append_isolated(
+            *,
+            _aid: str = aid,
+            _desc: str = desc,
+            _sub: str = subparts_hint,
+            _anchor_rel: str = anchor_rel,
+            _dir: Path = asset_ref_dir,
+            _name: str = asset["name"],
+        ) -> None:
+            out_p = (_dir / "isolated_color.png").resolve()
+            _register_output(out_p)
+            asset_refs_jobs.append(
+                {
+                    "id": f"{_aid}__isolated_color",
+                    "mode": "edit",
+                    "refs": [_anchor_rel],
+                    "size": "1024x1024",
+                    "quality": default_quality,
+                    "out": _rel_pos_path(out_p, jobs_dir),
+                    "prompt": (
+                        f"Using the attached scene concept image strictly as the visual anchor, "
+                        f"isolate ONLY the single complete object: {_name} ({_desc}).{_sub} "
+                        "Reconstruct occluded sides and hardware joints on a clean solid neutral "
+                        "gray background (#E4E4E4), 3/4 view, zero other props, zero text."
+                    ),
+                }
+            )
+
+        def _append_clay(
+            *,
+            _aid: str = aid,
+            _desc: str = desc,
+            _sub: str = subparts_hint,
+            _anchor_rel: str = anchor_rel,
+            _dir: Path = asset_ref_dir,
+            _name: str = asset["name"],
+        ) -> None:
+            out_p = (_dir / "clay_ortho.png").resolve()
+            _register_output(out_p)
+            asset_refs_jobs.append(
+                {
+                    "id": f"{_aid}__clay_ortho",
+                    "mode": "edit",
+                    "refs": [_anchor_rel],
+                    "size": "1536x1024",
+                    "quality": default_quality,
+                    "out": _rel_pos_path(out_p, jobs_dir),
+                    "prompt": (
+                        f"Using the attached reference image, generate a precision 4-view matte "
+                        f"light-gray clay turnaround sheet (Front | Right Side | Back | 3/4) on "
+                        f"a solid mid-gray background of ONLY {_name} ({_desc}).{_sub} "
+                        "Untextured matte clay (#C8C8C8), crisp reveals, bevels, and 2-4mm "
+                        "shadow gaps, zero text, zero color."
+                    ),
+                }
+            )
+
+        def _append_closeup(
+            region: str,
+            idx: int,
+            *,
+            _aid: str = aid,
+            _desc: str = desc,
+            _anchor_rel: str = anchor_rel,
+            _dir: Path = asset_ref_dir,
+            _name: str = asset["name"],
+        ) -> None:
+            safe_slug = "".join(ch if ch.isalnum() or ch == "_" else "_" for ch in region.lower())
+            out_p = (_dir / f"detail_closeup_{idx:02d}_{safe_slug}.png").resolve()
+            _register_output(out_p)
+            asset_refs_jobs.append(
+                {
+                    "id": f"{_aid}__closeup_{idx:02d}_{safe_slug}",
+                    "mode": "edit",
+                    "refs": [_anchor_rel],
+                    "size": "1536x1024",
+                    "quality": default_quality,
+                    "out": _rel_pos_path(out_p, jobs_dir),
+                    "prompt": (
+                        f"Using the attached reference image, render a two-panel close-up detail "
+                        f"study (Left: matte clay geometry; Right: physical PBR wear/color) "
+                        f"focused strictly on `{region}` of {_name} ({_desc}). "
+                        "Reveal bevels, fasteners, joints, and weather patina; zero text labels."
+                    ),
+                }
+            )
+
+        if tier in {"hero", "mid"}:
+            want_iso = not views or "isolated_color" in views
+            want_clay = not views or bool(set(views) & _CLAY_VIEW_TYPES)
+            if want_iso:
+                _append_isolated()
+            if want_clay:
+                _append_clay()
+            detail_regions = list(asset.get("detail_regions") or [])
+            if detail_regions:
+                for idx, region in enumerate(detail_regions, start=1):
+                    _append_closeup(region, idx)
+            elif "detail_closeup" in views:
+                _append_closeup("primary_joints_and_reveals", 1)
+            if "subpart_exploded" in views:
+                exp_out = (asset_ref_dir / "subpart_exploded.png").resolve()
+                _register_output(exp_out)
+                asset_refs_jobs.append(
+                    {
+                        "id": f"{aid}__subpart_exploded",
+                        "mode": "edit",
+                        "refs": [anchor_rel],
+                        "size": "1536x1024",
+                        "quality": default_quality,
+                        "out": _rel_pos_path(exp_out, jobs_dir),
+                        "prompt": (
+                            f"Using the attached reference image, render an exploded matte clay "
+                            f"structural breakdown of {asset['name']} ({desc}).{subparts_hint} "
+                            "Solid light-gray background (#EAEAEA), zero text labels."
+                        ),
+                    }
+                )
+        elif tier == "small":
+            has_standalone = bool(asset.get("closeup_visible")) or (
+                "isolated_color" in views and bool(set(views) & _CLAY_VIEW_TYPES)
+            )
+            if has_standalone:
+                _append_isolated()
+                _append_clay()
+                for idx, region in enumerate(asset.get("detail_regions") or [], start=1):
+                    _append_closeup(region, idx)
+            else:
+                group_name = asset.get("prop_sheet_group") or "misc_small"
+                sheet_groups.setdefault(group_name, []).append(asset)
+        else:  # foliage with explicit bpy_script views
+            if "isolated_color" in views:
+                _append_isolated()
+            if set(views) & _CLAY_VIEW_TYPES:
+                _append_clay()
+
+    for group_name in sorted(sheet_groups):
+        group_assets = sheet_groups[group_name]
+        for chunk_idx, start in enumerate(
+            range(0, len(group_assets), _MAX_PROP_SHEET_ITEMS), start=1
+        ):
+            chunk = group_assets[start : start + _MAX_PROP_SHEET_ITEMS]
+            sheet_out = (refs_root / "props" / f"{group_name}_sheet_{chunk_idx:02d}.png").resolve()
+            _register_output(sheet_out)
+            item_lines = "; ".join(
+                f"{i}) {a['name']} ({a.get('description') or a['id']})"
+                for i, a in enumerate(chunk, start=1)
+            )
+            asset_refs_jobs.append(
+                {
+                    "id": f"prop_sheet__{group_name}_{chunk_idx:02d}",
+                    "mode": "edit",
+                    "refs": [_rel_pos_path(master_abs, jobs_dir)],
+                    "size": "1536x1024",
+                    "quality": default_quality,
+                    "out": _rel_pos_path(sheet_out, jobs_dir),
+                    "prompt": (
+                        f"Using the attached scene concept image strictly as the style anchor, "
+                        f"create a clean 2x3 studio reference sheet of ONLY these {len(chunk)} "
+                        f"items on a solid gray background (#E5E5E5): {item_lines}. "
+                        "Crisp 3/4 views, zero overlap, zero text labels."
+                    ),
+                }
+            )
+
+    # 3. Physical PBR / hand-painted texture jobs
+    texture_jobs: list[dict[str, Any]] = []
+    tex_anchor_abs = material_board_abs or master_abs
+    tex_anchor_rel = _rel_pos_path(tex_anchor_abs, jobs_dir)
+
+    for tex in manifest.get("textures", []):
+        mapping = tex.get("mapping")
+        if mapping not in TEXTURE_GEN_MAPPINGS:
+            continue
+        tid = tex["id"]
+        raw_alb = tex.get("albedo_path") or f"refs/textures/{tid}_albedo.png"
+        alb_abs = _resolve_scene_path(scene_dir, raw_alb).resolve()
+        _register_output(alb_abs)
+        tile_m = tex.get("real_world_tile_m") or tex.get("tile_size_m") or 1.0
+
+        if mapping == "alpha_foliage":
+            texture_jobs.append(
+                {
+                    "id": f"tex__{tid}",
+                    "mode": "generate",
+                    "size": "1024x1024",
+                    "quality": default_quality,
+                    "out": _rel_pos_path(alb_abs, jobs_dir),
+                    "prompt": (
+                        f"Clean flat top-down orthographic botanical sprite of "
+                        f"{tex['description']} centered on a 100% pure uniform solid white "
+                        "(#FFFFFF) background with generous clean white margin, crisp leaf "
+                        "edges, zero drop shadow, zero text."
+                    ),
+                }
+            )
+        elif mapping in {"ortho_project", "decal_double_sided"}:
+            texture_jobs.append(
+                {
+                    "id": f"tex__{tid}",
+                    "mode": "edit",
+                    "refs": [_rel_pos_path(master_abs, jobs_dir)],
+                    "size": "1024x1024",
+                    "quality": default_quality,
+                    "out": _rel_pos_path(alb_abs, jobs_dir),
+                    "prompt": (
+                        f"Using the attached scene concept image as the style and era anchor, "
+                        f"render a strictly flat FRONT ORTHOGRAPHIC 2D full-bleed graphic texture "
+                        f"of: {tex['description']}. Fill 100% of the canvas edge-to-edge with zero "
+                        "white margins, flat shadowless diffuse lighting, upright readable text, "
+                        "calibrated sRGB 30..235 luminance."
+                    ),
+                }
+            )
+        else:
+            texture_jobs.append(
+                {
+                    "id": f"tex__{tid}",
+                    "mode": "edit",
+                    "refs": [tex_anchor_rel],
+                    "size": "1024x1024",
+                    "quality": default_quality,
+                    "out": _rel_pos_path(alb_abs, jobs_dir),
+                    "prompt": (
+                        f"Using the attached reference strictly as the palette and patina anchor, "
+                        f"generate a seamlessly tileable top-down orthographic PBR albedo texture "
+                        f"for {tex['description']} representing {tile_m}m x {tile_m}m. "
+                        "Strictly shadowless flat diffuse illumination, calibrated luminance "
+                        "(sRGB 30..240), zero baked AO or highlights, rich micro-grain."
+                    ),
+                }
+            )
+
+    written_files: dict[str, Path] = {}
+    if out_dir is not None:
+        jobs_dir.mkdir(parents=True, exist_ok=True)
+        for fname, job_list in (
+            ("visual_bible_jobs.json", visual_bible_jobs),
+            ("asset_refs_jobs.json", asset_refs_jobs),
+            ("texture_jobs.json", texture_jobs),
+        ):
+            target_file = jobs_dir / fname
+            payload = {"defaults": {"quality": default_quality}, "jobs": job_list}
+            target_file.write_text(
+                json.dumps(payload, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            written_files[fname] = target_file
+
+    return {
+        "jobs_dir": jobs_dir,
+        "visual_bible_jobs": visual_bible_jobs,
+        "asset_refs_jobs": asset_refs_jobs,
+        "texture_jobs": texture_jobs,
+        "expected_outputs": expected_outputs,
+        "written_files": written_files,
+    }
+
+
+def check_reference_coverage(
+    manifest_path: Path,
+    *,
+    min_resolution: int = 512,
+) -> dict[str, Any]:
+    """Verify every expected generated reference and texture image exists and meets resolution."""
+    from PIL import Image
+
+    plan = generate_image_jobs(manifest_path, out_dir=None)
+    expected: list[Path] = plan["expected_outputs"]
+    scene_dir = manifest_path.parent.resolve()
+
+    missing: list[str] = []
+    undersized: list[str] = []
+    corrupt: list[str] = []
+    present = 0
+
+    for img_path in expected:
+        rel = _rel_pos_path(img_path, scene_dir)
+        if not img_path.is_file():
+            missing.append(rel)
+            continue
+        try:
+            with Image.open(img_path) as im:
+                w, h = im.size
+        except Exception:  # noqa: BLE001
+            corrupt.append(rel)
+            continue
+        if min(w, h) < min_resolution:
+            undersized.append(f"{rel} ({w}x{h} < {min_resolution})")
+            continue
+        present += 1
+
+    total = len(expected)
+    coverage_pct = (100.0 * present / total) if total > 0 else 100.0
+    passed = total > 0 and not missing and not undersized and not corrupt
+    return {
+        "total_expected": total,
+        "present": present,
+        "missing": missing,
+        "undersized": undersized,
+        "corrupt": corrupt,
+        "coverage_pct": round(coverage_pct, 2),
+        "passed": passed,
+    }
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -386,11 +933,39 @@ def _build_parser() -> argparse.ArgumentParser:
 
     p_sum = sub.add_parser("summary", help="Print asset counts and API call estimate.")
     p_sum.add_argument("manifest", type=Path, help="Path to scene_manifest.json")
+
+    p_jobs = sub.add_parser(
+        "gen-jobs", help="Compile visual bible, asset reference, and texture batch job JSONs."
+    )
+    p_jobs.add_argument("manifest", type=Path, help="Path to scene_manifest.json")
+    p_jobs.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help="Output directory for job JSONs (defaults to <scene>/refs).",
+    )
+    p_jobs.add_argument(
+        "--quality",
+        type=str,
+        default="high",
+        help="Default image quality for compiled jobs (default: high).",
+    )
+
+    p_cov = sub.add_parser(
+        "coverage", help="Verify 100% of expected reference and texture images exist on disk."
+    )
+    p_cov.add_argument("manifest", type=Path, help="Path to scene_manifest.json")
+    p_cov.add_argument(
+        "--min-res",
+        type=int,
+        default=512,
+        help="Minimum allowed shorter edge resolution in pixels (default: 512).",
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entrypoint for manifest validation and scaffolding."""
+    """CLI entrypoint for manifest validation, scaffolding, job compilation, and coverage."""
     parser = _build_parser()
     args = parser.parse_args(argv)
 
@@ -425,6 +1000,44 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(summarize_manifest(args.manifest))
         return 0
+
+    if args.command == "gen-jobs":
+        try:
+            res = generate_image_jobs(
+                args.manifest,
+                out_dir=args.out_dir or (args.manifest.parent / "refs"),
+                default_quality=args.quality,
+            )
+        except ValueError as exc:
+            print(f"[ERROR] {exc}", file=sys.stderr)
+            return 1
+        print(
+            "[OK] Generated batch job files in "
+            f"`{res['jobs_dir']}`: "
+            f"visual_bible={len(res['visual_bible_jobs'])}, "
+            f"asset_refs={len(res['asset_refs_jobs'])}, "
+            f"textures={len(res['texture_jobs'])} "
+            f"(total={len(res['expected_outputs'])})."
+        )
+        return 0
+
+    if args.command == "coverage":
+        try:
+            cov = check_reference_coverage(args.manifest, min_resolution=args.min_res)
+        except ValueError as exc:
+            print(f"[ERROR] {exc}", file=sys.stderr)
+            return 1
+        print(
+            f"[COVERAGE] {cov['present']}/{cov['total_expected']} present "
+            f"({cov['coverage_pct']:.1f}%)"
+        )
+        for item in cov["missing"]:
+            print(f"  [MISSING] {item}", file=sys.stderr)
+        for item in cov["undersized"]:
+            print(f"  [UNDERSIZED] {item}", file=sys.stderr)
+        for item in cov["corrupt"]:
+            print(f"  [CORRUPT] {item}", file=sys.stderr)
+        return 0 if cov["passed"] else 1
 
     return 1
 
