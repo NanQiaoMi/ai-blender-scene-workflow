@@ -1,4 +1,4 @@
-"""Four-layer lighting, atmospheric fog/dust/gobo, and Cycles + AgX compositor setup."""
+"""Physical sky, Kelvin practicals, Light Portals, Light Linking, and Cycles + AgX presets."""
 
 from __future__ import annotations
 
@@ -17,7 +17,132 @@ from blender_lib._compat import (
     hex_to_rgba,
     set_render_engine,
     set_view_transform_safe,
+    srgb_to_linear,
 )
+
+LIGHTING_PRESETS: dict[str, dict[str, Any]] = {
+    "golden_hour": {
+        "sky": {
+            "sun_elevation_deg": 17.0,
+            "sun_rotation_deg": 228.0,
+            "sun_intensity": 1.0,
+            "sun_size_deg": 1.15,
+            "air_density": 1.45,
+            "aerosol_density": 2.15,
+            "ozone_density": 1.65,
+            "sun_disc": True,
+            "strength": 1.05,
+        },
+        "exterior_ev": -2.05,
+        "interior_ev": 0.15,
+        "look": "AgX - Punchy",
+        "color_balance": ((0.985, 0.996, 1.018), (1.012, 1.000, 0.985), (1.035, 1.008, 0.955)),
+        "dual_stage_glare": True,
+        "streaks_threshold": 10.0,
+        "streaks_strength": 0.18,
+        "streaks_count": 6,
+        "glare_threshold": 4.5,
+        "glare_strength": 0.18,
+        "sample_clamp_direct": 12.0,
+    },
+    "blue_hour_dusk": {
+        "sky": {
+            "sun_elevation_deg": -1.0,
+            "sun_rotation_deg": 258.0,
+            "sun_intensity": 0.45,
+            "sun_size_deg": 1.50,
+            "air_density": 1.60,
+            "aerosol_density": 1.05,
+            "ozone_density": 3.60,
+            "sun_disc": False,
+            "strength": 0.30,
+        },
+        "exterior_ev": -1.10,
+        "interior_ev": -0.50,
+        "look": "AgX - Punchy",
+        "color_balance": ((0.960, 0.975, 1.030), (1.000, 0.995, 1.005), (1.050, 1.005, 0.945)),
+        "dual_stage_glare": False,
+        "streaks_threshold": 4.0,
+        "streaks_strength": 0.0,
+        "streaks_count": 4,
+        "glare_threshold": 1.8,
+        "glare_strength": 0.24,
+        "sample_clamp_direct": 10.0,
+    },
+    "backlit_cinema": {
+        "sky": {
+            "sun_elevation_deg": 18.5,
+            "sun_rotation_deg": 225.0,
+            "sun_intensity": 1.35,
+            "sun_size_deg": 1.75,
+            "air_density": 1.55,
+            "aerosol_density": 2.95,
+            "ozone_density": 1.50,
+            "sun_disc": True,
+            "strength": 1.12,
+        },
+        "exterior_ev": -2.45,
+        "interior_ev": 0.10,
+        "look": "AgX - Punchy",
+        "color_balance": ((0.985, 0.980, 0.990), (1.020, 1.005, 0.985), (1.070, 1.015, 0.935)),
+        "dual_stage_glare": True,
+        "streaks_threshold": 8.5,
+        "streaks_strength": 0.24,
+        "streaks_count": 6,
+        "glare_threshold": 3.8,
+        "glare_strength": 0.24,
+        "sample_clamp_direct": 0.0,
+    },
+    "overcast_soft": {
+        "sky": {
+            "sun_elevation_deg": 42.0,
+            "sun_rotation_deg": 180.0,
+            "sun_intensity": 0.35,
+            "sun_size_deg": 12.0,
+            "air_density": 1.30,
+            "aerosol_density": 3.80,
+            "ozone_density": 1.20,
+            "sun_disc": False,
+            "strength": 0.90,
+        },
+        "exterior_ev": -1.45,
+        "interior_ev": 0.45,
+        "look": "AgX - Medium High Contrast",
+        "color_balance": ((0.990, 0.995, 1.010), (1.000, 1.000, 1.000), (1.010, 1.005, 0.995)),
+        "dual_stage_glare": False,
+        "streaks_threshold": 5.0,
+        "streaks_strength": 0.0,
+        "streaks_count": 4,
+        "glare_threshold": 4.0,
+        "glare_strength": 0.12,
+        "sample_clamp_direct": 10.0,
+    },
+}
+
+
+def kelvin_to_rgb(kelvin: float) -> tuple[float, float, float]:
+    """Convert blackbody temperature in Kelvin (1500..15000) to linear Blender RGB."""
+    temp = max(1000.0, min(40000.0, float(kelvin))) / 100.0
+    if temp <= 66.0:
+        r_srgb = 1.0
+        g_srgb = max(0.0, min(1.0, (99.4708025861 * math.log(temp) - 161.1195681661) / 255.0))
+        if temp <= 19.0:
+            b_srgb = 0.0
+        else:
+            b_srgb = max(
+                0.0, min(1.0, (138.5177312231 * math.log(temp - 10.0) - 305.0447927307) / 255.0)
+            )
+    else:
+        r_srgb = max(0.0, min(1.0, (329.698727446 * ((temp - 60.0) ** -0.1332047592)) / 255.0))
+        g_srgb = max(0.0, min(1.0, (288.1221695283 * ((temp - 60.0) ** -0.0755148492)) / 255.0))
+        b_srgb = 1.0
+    return (srgb_to_linear(r_srgb), srgb_to_linear(g_srgb), srgb_to_linear(b_srgb))
+
+
+def recommend_camera_exposure_ev(preset: str, *, is_interior: bool = False) -> float:
+    """Return physical camera exposure EV calibrated for interior vs exterior vistas."""
+    cfg = LIGHTING_PRESETS.get(preset, LIGHTING_PRESETS["golden_hour"])
+    return float(cfg["interior_ev"] if is_interior else cfg["exterior_ev"])
 
 
 def setup_nishita_sky(sky_cfg: dict[str, Any], scene: Any | None = None) -> Any:
@@ -38,8 +163,14 @@ def setup_nishita_sky(sky_cfg: dict[str, Any], scene: Any | None = None) -> Any:
 
     sky_tex = nt.nodes.new("ShaderNodeTexSky")
     if hasattr(sky_tex, "sky_type"):
-        # Blender 4.x uses "NISHITA"; Blender 5.x uses "MULTIPLE_SCATTERING" / "SINGLE_SCATTERING".
-        for sky_enum in ("NISHITA", "MULTIPLE_SCATTERING", "SINGLE_SCATTERING"):
+        # Blender 5.x prefers MULTIPLE_SCATTERING; fallback cleanly to NISHITA / SINGLE_SCATTERING.
+        prefer_multi = bool(sky_cfg.get("prefer_multiple_scattering", True))
+        enum_order = (
+            ("MULTIPLE_SCATTERING", "NISHITA", "SINGLE_SCATTERING")
+            if prefer_multi
+            else ("NISHITA", "MULTIPLE_SCATTERING", "SINGLE_SCATTERING")
+        )
+        for sky_enum in enum_order:
             try:
                 sky_tex.sky_type = sky_enum
                 break
@@ -59,8 +190,11 @@ def setup_nishita_sky(sky_cfg: dict[str, Any], scene: Any | None = None) -> Any:
         sky_tex.altitude = float(sky_cfg.get("altitude_m", 100.0))
     if hasattr(sky_tex, "air_density"):
         sky_tex.air_density = float(sky_cfg.get("air_density", 1.2))
+    aerosol = float(sky_cfg.get("aerosol_density", sky_cfg.get("dust_density", 1.5)))
+    if hasattr(sky_tex, "aerosol_density"):
+        sky_tex.aerosol_density = aerosol
     if hasattr(sky_tex, "dust_density"):
-        sky_tex.dust_density = float(sky_cfg.get("dust_density", 1.5))
+        sky_tex.dust_density = aerosol
     if hasattr(sky_tex, "ozone_density"):
         sky_tex.ozone_density = float(sky_cfg.get("ozone_density", 1.0))
 
@@ -83,9 +217,12 @@ def setup_nishita_sky(sky_cfg: dict[str, Any], scene: Any | None = None) -> Any:
 
 
 def setup_world_sky(lighting_cfg: dict[str, Any], scene: Any | None = None) -> Any:
-    """Configure Layer 1 World ambient sky (solid color or physical Nishita sky)."""
-    if lighting_cfg.get("sky_type") == "nishita":
-        return setup_nishita_sky(lighting_cfg.get("nishita_sky", {}), scene=scene)
+    """Configure Layer 1 World ambient sky (solid color or physical multiple-scattering sky)."""
+    if lighting_cfg.get("sky_type") in {"nishita", "multiple_scattering"}:
+        sky_cfg = dict(lighting_cfg.get("nishita_sky", {}))
+        if lighting_cfg.get("sky_type") == "multiple_scattering":
+            sky_cfg.setdefault("prefer_multiple_scattering", True)
+        return setup_nishita_sky(sky_cfg, scene=scene)
 
     import bpy
 
@@ -315,34 +452,57 @@ def setup_atmosphere(
     return created
 
 
-def _configure_glare_node(glare_node: Any, *, threshold: float, strength: float) -> None:
+def _configure_glare_node(
+    glare_node: Any,
+    *,
+    glare_type_choices: Sequence[str] = ("FOG_GLOW", "Fog Glow", "BLOOM", "Bloom"),
+    threshold: float,
+    strength: float,
+    streaks: int | None = None,
+    size: int = 8,
+) -> None:
     type_sock = get_socket(glare_node.inputs, "Type")
     if type_sock is not None:
-        for choice in ("FOG_GLOW", "Fog Glow", "BLOOM", "Bloom"):
+        for choice in glare_type_choices:
             try:
                 type_sock.default_value = choice
                 break
             except (TypeError, ValueError):
                 continue
     elif hasattr(glare_node, "glare_type"):
-        for choice in ("FOG_GLOW", "BLOOM"):
+        for choice in glare_type_choices:
             try:
-                glare_node.glare_type = choice
+                glare_node.glare_type = choice.upper().replace(" ", "_")
                 break
             except TypeError:
                 continue
 
     thresh_sock = get_socket(glare_node.inputs, "Highlights Threshold", "Threshold")
     if thresh_sock is not None:
-        thresh_sock.default_value = threshold
+        thresh_sock.default_value = float(threshold)
     elif hasattr(glare_node, "threshold"):
-        glare_node.threshold = threshold
+        glare_node.threshold = float(threshold)
 
     str_sock = get_socket(glare_node.inputs, "Strength")
     if str_sock is not None:
-        str_sock.default_value = max(0.0, min(1.0, strength))
+        str_sock.default_value = max(0.0, min(1.0, float(strength)))
     elif hasattr(glare_node, "mix"):
         glare_node.mix = -0.6
+
+    if streaks is not None:
+        s_sock = get_socket(glare_node.inputs, "Streaks")
+        if s_sock is not None:
+            s_sock.default_value = int(streaks)
+        elif hasattr(glare_node, "streaks"):
+            glare_node.streaks = int(streaks)
+
+    sz_sock = get_socket(glare_node.inputs, "Size")
+    if sz_sock is not None:
+        with contextlib.suppress(TypeError):
+            sz_sock.default_value = int(size)
+    elif hasattr(glare_node, "size"):
+        with contextlib.suppress(TypeError):
+            glare_node.size = int(size)
 
 
 def enable_cycles_gpu(
@@ -436,11 +596,18 @@ def configure_cycles_and_compositor(
     samples: int = 96,
     glare_threshold: float = 1.2,
     glare_strength: float = 0.35,
+    dual_stage_glare: bool = False,
+    streaks_threshold: float = 2.8,
+    streaks_strength: float = 0.22,
+    streaks_count: int = 6,
+    lens_dispersion: float = 0.0,
     enable_gpu: bool = True,
     max_bounces: int = 8,
     transparent_max_bounces: int = 24,
     volume_bounces: int = 0,
+    sample_clamp_direct: float | None = None,
     sample_clamp_indirect: float = 10.0,
+    exposure_ev: float | None = None,
     enable_mist_pass: bool = False,
     mist_start_m: float = 5.0,
     mist_depth_m: float = 60.0,
@@ -452,7 +619,7 @@ def configure_cycles_and_compositor(
     ]
     | None = None,
 ) -> dict[str, Any]:
-    """Configure Cycles (GPU, denoising, AgX, Mist Pass) and Glare/ColorBalance compositor."""
+    """Configure Cycles (GPU, OIDN, AgX, EV) and safe Glare (STREAKS + FOG_GLOW, zero GHOSTS)."""
     import bpy
 
     target_scene = scene if scene is not None else bpy.context.scene
@@ -465,6 +632,9 @@ def configure_cycles_and_compositor(
                 break
             except TypeError:
                 continue
+    if exposure_ev is not None and hasattr(target_scene, "view_settings"):
+        with contextlib.suppress(TypeError, AttributeError):
+            target_scene.view_settings.exposure = float(exposure_ev)
 
     gpu_info = (
         enable_cycles_gpu(target_scene)
@@ -487,6 +657,8 @@ def configure_cycles_and_compositor(
             target_scene.cycles.transparent_max_bounces = int(transparent_max_bounces)
         if hasattr(target_scene.cycles, "volume_bounces"):
             target_scene.cycles.volume_bounces = int(volume_bounces)
+        if sample_clamp_direct is not None and hasattr(target_scene.cycles, "sample_clamp_direct"):
+            target_scene.cycles.sample_clamp_direct = float(sample_clamp_direct)
         if hasattr(target_scene.cycles, "sample_clamp_indirect"):
             target_scene.cycles.sample_clamp_indirect = float(sample_clamp_indirect)
 
@@ -507,13 +679,65 @@ def configure_cycles_and_compositor(
     if hasattr(target_scene, "use_nodes"):
         target_scene.use_nodes = True
 
+    def _populate_compositor_tree(tree: Any, *, is_v5_group: bool) -> None:
+        tree.nodes.clear()
+        rl = tree.nodes.new("CompositorNodeRLayers")
+        last_img = get_socket(rl.outputs, "Image")
+
+        def _chain(node: Any) -> None:
+            nonlocal last_img
+            img_in = get_socket(node.inputs, "Image")
+            img_out = get_socket(node.outputs, "Image")
+            if last_img and img_in and img_out:
+                tree.links.new(last_img, img_in)
+                last_img = img_out
+
+        # Safe dual-stage glare: STREAKS + FOG_GLOW only (NEVER GHOSTS dot artifacts)
+        if dual_stage_glare and streaks_strength > 0.0:
+            g_streaks = tree.nodes.new("CompositorNodeGlare")
+            _configure_glare_node(
+                g_streaks,
+                glare_type_choices=("STREAKS", "Streaks"),
+                threshold=streaks_threshold,
+                strength=streaks_strength,
+                streaks=streaks_count,
+            )
+            _chain(g_streaks)
+
+        g_glow = tree.nodes.new("CompositorNodeGlare")
+        _configure_glare_node(
+            g_glow,
+            glare_type_choices=("FOG_GLOW", "Fog Glow", "BLOOM", "Bloom"),
+            threshold=glare_threshold,
+            strength=glare_strength,
+            size=8,
+        )
+        _chain(g_glow)
+
+        cb = tree.nodes.new("CompositorNodeColorBalance")
+        if color_balance is not None:
+            _configure_color_balance_node(cb, color_balance)
+        _chain(cb)
+
+        if lens_dispersion > 0.0:
+            with contextlib.suppress(RuntimeError, TypeError):
+                ld = tree.nodes.new("CompositorNodeLensdist")
+                disp_in = get_socket(ld.inputs, "Dispersion")
+                if disp_in is not None:
+                    disp_in.default_value = float(lens_dispersion)
+                _chain(ld)
+
+        out = tree.nodes.new("NodeGroupOutput" if is_v5_group else "CompositorNodeComposite")
+        out_in = get_socket(out.inputs, "Image")
+        if last_img and out_in:
+            tree.links.new(last_img, out_in)
+
     compositor_mode = "none"
     if hasattr(target_scene, "compositing_node_group"):
         ng = target_scene.compositing_node_group
         if ng is None:
             ng = bpy.data.node_groups.new(f"{target_scene.name}_Compositor", "CompositorNodeTree")
             target_scene.compositing_node_group = ng
-        ng.nodes.clear()
         if hasattr(ng, "interface") and not any(
             getattr(item, "name", "") == "Image" and getattr(item, "in_out", "") == "OUTPUT"
             for item in ng.interface.items_tree
@@ -523,50 +747,10 @@ def configure_cycles_and_compositor(
                 in_out="OUTPUT",
                 socket_type="NodeSocketColor",
             )
-        rl = ng.nodes.new("CompositorNodeRLayers")
-        glare = ng.nodes.new("CompositorNodeGlare")
-        _configure_glare_node(glare, threshold=glare_threshold, strength=glare_strength)
-        cb = ng.nodes.new("CompositorNodeColorBalance")
-        if color_balance is not None:
-            _configure_color_balance_node(cb, color_balance)
-        out = ng.nodes.new("NodeGroupOutput")
-
-        rl_img = get_socket(rl.outputs, "Image")
-        gl_in = get_socket(glare.inputs, "Image")
-        gl_out = get_socket(glare.outputs, "Image")
-        cb_in = get_socket(cb.inputs, "Image")
-        cb_out = get_socket(cb.outputs, "Image")
-        out_in = get_socket(out.inputs, "Image")
-        if rl_img and gl_in:
-            ng.links.new(rl_img, gl_in)
-        if gl_out and cb_in:
-            ng.links.new(gl_out, cb_in)
-        if cb_out and out_in:
-            ng.links.new(cb_out, out_in)
+        _populate_compositor_tree(ng, is_v5_group=True)
         compositor_mode = "compositing_node_group_v5"
     elif hasattr(target_scene, "node_tree") and target_scene.node_tree is not None:
-        nt = target_scene.node_tree
-        nt.nodes.clear()
-        rl = nt.nodes.new("CompositorNodeRLayers")
-        glare = nt.nodes.new("CompositorNodeGlare")
-        _configure_glare_node(glare, threshold=glare_threshold, strength=glare_strength)
-        cb = nt.nodes.new("CompositorNodeColorBalance")
-        if color_balance is not None:
-            _configure_color_balance_node(cb, color_balance)
-        comp = nt.nodes.new("CompositorNodeComposite")
-
-        rl_img = get_socket(rl.outputs, "Image")
-        gl_in = get_socket(glare.inputs, "Image")
-        gl_out = get_socket(glare.outputs, "Image")
-        cb_in = get_socket(cb.inputs, "Image")
-        cb_out = get_socket(cb.outputs, "Image")
-        comp_in = get_socket(comp.inputs, "Image")
-        if rl_img and gl_in:
-            nt.links.new(rl_img, gl_in)
-        if gl_out and cb_in:
-            nt.links.new(gl_out, cb_in)
-        if cb_out and comp_in:
-            nt.links.new(cb_out, comp_in)
+        _populate_compositor_tree(target_scene.node_tree, is_v5_group=False)
         compositor_mode = "scene_node_tree_v4"
 
     return {
@@ -578,3 +762,188 @@ def configure_cycles_and_compositor(
         "mist_pass_enabled": mist_enabled,
         "compositor_mode": compositor_mode,
     }
+
+
+def apply_lighting_preset(
+    preset_name: str,
+    *,
+    scene: Any | None = None,
+    is_interior: bool = False,
+    sun_elevation_override: float | None = None,
+    sun_rotation_override: float | None = None,
+    samples: int = 96,
+    enable_gpu: bool = True,
+) -> dict[str, Any]:
+    """Apply a complete physical lighting preset (sky + EV100 + Cycles + safe dual glare)."""
+    if preset_name not in LIGHTING_PRESETS:
+        raise ValueError(
+            f"Unknown lighting preset `{preset_name}`; expected one of {sorted(LIGHTING_PRESETS)}"
+        )
+    preset = LIGHTING_PRESETS[preset_name]
+    sky_cfg = dict(preset["sky"])
+    if sun_elevation_override is not None:
+        sky_cfg["sun_elevation_deg"] = float(sun_elevation_override)
+    if sun_rotation_override is not None:
+        sky_cfg["sun_rotation_deg"] = float(sun_rotation_override)
+
+    world = setup_nishita_sky(sky_cfg, scene=scene)
+    ev = recommend_camera_exposure_ev(preset_name, is_interior=is_interior)
+    cycles_info = configure_cycles_and_compositor(
+        scene=scene,
+        samples=samples,
+        glare_threshold=float(preset["glare_threshold"]),
+        glare_strength=float(preset["glare_strength"]),
+        dual_stage_glare=bool(preset["dual_stage_glare"]),
+        streaks_threshold=float(preset["streaks_threshold"]),
+        streaks_strength=float(preset["streaks_strength"]),
+        streaks_count=int(preset["streaks_count"]),
+        sample_clamp_direct=float(preset["sample_clamp_direct"]),
+        exposure_ev=ev,
+        look=str(preset["look"]),
+        color_balance=preset["color_balance"],
+        enable_gpu=enable_gpu,
+    )
+    return {"preset": preset_name, "world": world.name, "exposure_ev": ev, **cycles_info}
+
+
+def add_window_light_portals(
+    portal_specs: Sequence[dict[str, Any]],
+    *,
+    collection_name: str = "05_Lights_Cam",
+) -> list[str]:
+    """Place Cycles Area Light Portals over interior window/door openings to cut noise."""
+    import bpy
+
+    col = ensure_collection(collection_name)
+    created: list[str] = []
+    for spec in portal_specs:
+        name = str(spec["name"])
+        ldata = bpy.data.lights.new(name, type="AREA")
+        ldata.shape = "RECTANGLE"
+        sx, sy = spec.get("size_xy_m", (1.8, 1.8))
+        ldata.size = float(sx)
+        if hasattr(ldata, "size_y"):
+            ldata.size_y = float(sy)
+        if hasattr(ldata, "is_portal"):
+            ldata.is_portal = True
+        elif hasattr(ldata, "cycles") and hasattr(ldata.cycles, "is_portal"):
+            ldata.cycles.is_portal = True
+
+        lobj = bpy.data.objects.new(name, ldata)
+        lobj.location = tuple(float(v) for v in spec["location_m"])
+        lobj.rotation_euler = tuple(math.radians(float(a)) for a in spec["rotation_deg"])
+        col.objects.link(lobj)
+        created.append(lobj.name)
+    return created
+
+
+def apply_light_linking(light_obj: Any, receiver_collection: Any) -> bool:
+    """Restrict a light to illuminate only `receiver_collection` via Blender 4/5 Light Linking."""
+    ll = getattr(light_obj, "light_linking", None)
+    if ll is None or not hasattr(ll, "receiver_collection"):
+        return False
+    ll.receiver_collection = receiver_collection
+    return True
+
+
+def add_shadow_pocket_practicals(
+    practical_specs: Sequence[dict[str, Any]],
+    *,
+    collection_name: str = "05_Lights_Cam",
+) -> list[str]:
+    """Create Kelvin-calibrated practical story lights with optional Light Linking."""
+    import bpy
+
+    col = ensure_collection(collection_name)
+    created: list[str] = []
+    for spec in practical_specs:
+        ltype = str(spec.get("type", "POINT")).upper()
+        ldata = bpy.data.lights.new(str(spec["name"]), type=ltype)
+        ldata.energy = float(spec["energy"])
+        if "kelvin" in spec and spec["kelvin"] is not None:
+            ldata.color = kelvin_to_rgb(float(spec["kelvin"]))
+        else:
+            ldata.color = hex_to_rgba(str(spec.get("color_hex", "#FFA95C")))[:3]
+        if "radius_m" in spec and hasattr(ldata, "shadow_soft_size"):
+            ldata.shadow_soft_size = float(spec["radius_m"])
+        if ltype == "SPOT":
+            if "spot_size_deg" in spec and hasattr(ldata, "spot_size"):
+                ldata.spot_size = math.radians(float(spec["spot_size_deg"]))
+            if "spot_blend" in spec and hasattr(ldata, "spot_blend"):
+                ldata.spot_blend = float(spec["spot_blend"])
+
+        lobj = bpy.data.objects.new(str(spec["name"]), ldata)
+        lobj.location = tuple(float(v) for v in spec["location_m"])
+        col.objects.link(lobj)
+
+        link_col_name = spec.get("light_link_collection")
+        if link_col_name:
+            target_col = bpy.data.collections.get(str(link_col_name))
+            if target_col is not None:
+                apply_light_linking(lobj, target_col)
+        created.append(lobj.name)
+    return created
+
+
+def add_radial_volume_fog(
+    name: str,
+    location: tuple[float, float, float],
+    scale: tuple[float, float, float],
+    *,
+    density_peak: float = 0.012,
+    anisotropy: float = 0.75,
+    color_hex: str = "#FFE8C2",
+    collection_name: str = "06_Atmosphere",
+) -> Any:
+    """Create a smooth radial-falloff volumetric scatter domain with zero hard cube seams."""
+    import bmesh
+    import bpy
+
+    col = ensure_collection(collection_name)
+    mesh = bpy.data.meshes.new(f"{name}_Mesh")
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    bm.to_mesh(mesh)
+    bm.free()
+
+    mat = bpy.data.materials.new(f"{name}_Mat")
+    nt = ensure_node_tree(mat)
+    for node in list(nt.nodes):
+        if getattr(node, "type", None) != "OUTPUT_MATERIAL":
+            nt.nodes.remove(node)
+    out = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
+
+    tcoord = nt.nodes.new("ShaderNodeTexCoord")
+    vec_len = nt.nodes.new("ShaderNodeVectorMath")
+    vec_len.operation = "LENGTH"
+    map_r = nt.nodes.new("ShaderNodeMapRange")
+    map_r.clamp = True
+    map_r.inputs["From Min"].default_value = 0.0
+    map_r.inputs["From Max"].default_value = 0.98
+    map_r.inputs["To Min"].default_value = float(density_peak)
+    map_r.inputs["To Max"].default_value = 0.0
+
+    vol = nt.nodes.new("ShaderNodeVolumeScatter")
+    col_in = get_socket(vol.inputs, "Color")
+    ani_in = get_socket(vol.inputs, "Anisotropy")
+    den_in = get_socket(vol.inputs, "Density")
+    if col_in is not None:
+        col_in.default_value = hex_to_rgba(color_hex)
+    if ani_in is not None:
+        ani_in.default_value = float(anisotropy)
+
+    nt.links.new(tcoord.outputs["Object"], vec_len.inputs[0])
+    nt.links.new(vec_len.outputs["Value"], map_r.inputs["Value"])
+    if den_in is not None:
+        nt.links.new(map_r.outputs["Result"], den_in)
+    vol_out = get_socket(vol.outputs, "Volume")
+    surf_vol = get_socket(out.inputs, "Volume")
+    if vol_out is not None and surf_vol is not None:
+        nt.links.new(vol_out, surf_vol)
+
+    obj = bpy.data.objects.new(name, mesh)
+    obj.location = location
+    obj.scale = scale
+    obj.data.materials.append(mat)
+    col.objects.link(obj)
+    return obj
