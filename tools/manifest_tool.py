@@ -60,16 +60,17 @@ def build_asset() -> object:
 
     bm.normal_update()
     uv_layer = bm.loops.layers.uv.verify()
+    # Enforce canonical 1 UV = 1m metric mapping (material Mapping controls tile_size_m).
     for face in bm.faces:
         normal = face.normal
         for loop in face.loops:
             co = loop.vert.co
             if abs(normal.z) >= max(abs(normal.x), abs(normal.y)):
-                u, v = (co.x / max(wx, 1e-5)) + 0.5, (co.y / max(dy, 1e-5)) + 0.5
+                u, v = co.x, co.y
             elif abs(normal.x) >= abs(normal.y):
-                u, v = (co.y / max(dy, 1e-5)) + 0.5, co.z / max(hz, 1e-5)
+                u, v = co.y, co.z
             else:
-                u, v = (co.x / max(wx, 1e-5)) + 0.5, co.z / max(hz, 1e-5)
+                u, v = co.x, co.z
             loop[uv_layer].uv = (u, v)
 
     bm.to_mesh(mesh)
@@ -91,7 +92,7 @@ def main() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     build_asset()
     out_blend = Path(__file__).resolve().parent / "asset.blend"
-    bpy.ops.wm.save_as_mainfile(filepath=str(out_blend))
+    bpy.ops.wm.save_as_mainfile(filepath=str(out_blend), copy=True)
 
 
 if __name__ == "__main__":
@@ -102,17 +103,34 @@ _ASSEMBLE_SCRIPT_TEMPLATE = '''"""Master scene assembly and lighting runner for 
 
 from __future__ import annotations
 
+import json
+import sys
 from pathlib import Path
 
 SCENE_DIR = Path(__file__).resolve().parent
 MANIFEST_PATH = SCENE_DIR / "scene_manifest.json"
+ROOT_DIR = SCENE_DIR.parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 
 def main() -> None:
-    """Assemble all assets and configure lighting from `scene_manifest.json`."""
-    raise NotImplementedError(
-        "Stage 5 assembly is wired in PR 3/PR 4 using blender_lib.scene_assembler."
-    )
+    """Assemble all assets, configure physical lighting & Cycles, and run Gate 4 QA."""
+    import bpy
+
+    from blender_lib import asset_qa, lighting_env, scene_assembler
+
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    scene_assembler.assemble_scene(MANIFEST_PATH)
+    lighting_env.setup_four_layer_lighting(manifest)
+    lighting_env.setup_atmosphere(manifest)
+    lighting_env.configure_cycles_and_compositor()
+    qa_report = asset_qa.audit_assembled_scene(manifest=manifest)
+    if not qa_report["passed"]:
+        joined = "\\n - ".join(qa_report["errors"])
+        raise RuntimeError(f"Gate 4 scene QA failed:\\n - {{joined}}")
+    out_blend = SCENE_DIR / "scene_assembled.blend"
+    bpy.ops.wm.save_as_mainfile(filepath=str(out_blend), copy=True)
 
 
 if __name__ == "__main__":
@@ -495,6 +513,7 @@ def generate_image_jobs(
     out_dir: Path | None = None,
     *,
     default_quality: str = "high",
+    unlimited_cg_mode: bool = False,
 ) -> dict[str, Any]:
     """Compile deterministic `gpt-image` batch job files from a validated `scene_manifest.json`."""
     errors = validate_manifest(manifest_path)
@@ -503,6 +522,7 @@ def generate_image_jobs(
         raise ValueError(f"Invalid manifest `{manifest_path}`:\n  - {joined}")
 
     manifest = load_manifest(manifest_path)
+    effective_cg = bool(unlimited_cg_mode or manifest.get("cg_profile") == "game_cg")
     scene_dir = manifest_path.parent.resolve()
     refs_root = (scene_dir / "refs").resolve()
     jobs_dir = out_dir.resolve() if out_dir is not None else refs_root
@@ -691,6 +711,42 @@ def generate_image_jobs(
                 }
             )
 
+        def _append_standalone_orthos(
+            *,
+            _aid: str = aid,
+            _desc: str = desc,
+            _sub: str = subparts_hint,
+            _anchor_rel: str = anchor_rel,
+            _dir: Path = asset_ref_dir,
+            _name: str = asset["name"],
+        ) -> None:
+            view_specs = (
+                ("front", "strict front orthographic elevation (-Y)"),
+                ("back", "strict back orthographic elevation (+Y)"),
+                ("left", "strict left side orthographic elevation (-X)"),
+                ("right", "strict right side orthographic elevation (+X)"),
+                ("top", "strict top-down orthographic plan view (+Z)"),
+            )
+            for v_key, v_desc in view_specs:
+                out_v = (_dir / "views" / f"view_{v_key}.png").resolve()
+                _register_output(out_v)
+                asset_refs_jobs.append(
+                    {
+                        "id": f"{_aid}__view_{v_key}",
+                        "mode": "edit",
+                        "refs": [_anchor_rel],
+                        "size": "1024x1024",
+                        "quality": default_quality,
+                        "out": _rel_pos_path(out_v, jobs_dir),
+                        "prompt": (
+                            f"Using the attached reference as style and proportions anchor, "
+                            f"render a high-resolution standalone {v_desc} blueprint of ONLY "
+                            f"{_name} ({_desc}).{_sub} Clean neutral background (#E4E4E4), crisp "
+                            "silhouette, flat shadowless illumination, zero text labels."
+                        ),
+                    }
+                )
+
         if tier in {"hero", "mid"}:
             want_iso = not views or "isolated_color" in views
             want_clay = not views or bool(set(views) & _CLAY_VIEW_TYPES)
@@ -698,6 +754,8 @@ def generate_image_jobs(
                 _append_isolated()
             if want_clay:
                 _append_clay()
+            if effective_cg and tier == "hero":
+                _append_standalone_orthos()
             detail_regions = list(asset.get("detail_regions") or [])
             if detail_regions:
                 for idx, region in enumerate(detail_regions, start=1):
@@ -729,6 +787,8 @@ def generate_image_jobs(
             if has_standalone:
                 _append_isolated()
                 _append_clay()
+                if effective_cg:
+                    _append_standalone_orthos()
                 for idx, region in enumerate(asset.get("detail_regions") or [], start=1):
                     _append_closeup(region, idx)
             else:
@@ -837,14 +897,179 @@ def generate_image_jobs(
                 }
             )
 
+    # 4. Game-CG unlimited pack: decals, interior mapping atlases, trims & shot paintovers
+    decal_jobs: list[dict[str, Any]] = []
+    interior_jobs: list[dict[str, Any]] = []
+    trim_jobs: list[dict[str, Any]] = []
+    shot_paintover_jobs: list[dict[str, Any]] = []
+
+    if effective_cg:
+        master_rel_str = _rel_pos_path(master_abs, jobs_dir)
+        decal_specs = (
+            (
+                "rain_streak_drip",
+                "vertical dark rainwater runoff streaks with mineral stains below window sill",
+            ),
+            (
+                "plaster_spall_brick",
+                "peeling aged lime plaster patch revealing weathered red bricks underneath",
+            ),
+            (
+                "wall_base_moss",
+                "organic damp olive-green wall-base moss and creeping algae cluster",
+            ),
+            (
+                "road_oil_grime",
+                "subtle pavement oil stain and weathered grit puddle rim scatter",
+            ),
+            (
+                "cast_iron_drain_grate",
+                "weathered cast-iron street curb storm drain grate with rust patina",
+            ),
+            (
+                "torn_vintage_poster",
+                "faded sun-bleached nostalgic torn street wall poster without legible modern text",
+            ),
+        )
+        for d_id, d_desc in decal_specs:
+            d_out = (refs_root / "decals" / f"{d_id}.png").resolve()
+            _register_output(d_out)
+            decal_jobs.append(
+                {
+                    "id": f"decal__{d_id}",
+                    "mode": "edit",
+                    "refs": [tex_anchor_rel],
+                    "size": "1024x1024",
+                    "quality": default_quality,
+                    "background": "transparent",
+                    "output_format": "png",
+                    "out": _rel_pos_path(d_out, jobs_dir),
+                    "prompt": (
+                        f"Using the attached material board strictly as color and patina anchor, "
+                        f"generate an orthographic game-CG transparent PNG decal of {d_desc}. "
+                        "Isolated centered silhouette with clean transparent background, "
+                        "zero harsh cast shadows."
+                    ),
+                }
+            )
+
+        interior_themes = (
+            (
+                "classroom_day",
+                "1980s sunlit wooden school classroom interior with desks and chalkboard",
+            ),
+            (
+                "classroom_warm_lit",
+                "cozy evening warm tungsten lit classroom interior with wooden rafters",
+            ),
+            (
+                "living_room_day",
+                "retro family living room interior with bookshelf, curtain, and cabinet",
+            ),
+            ("living_room_lit", "warm evening apartment living room with vintage floor lamp glow"),
+            (
+                "corner_shop_day",
+                "nostalgic neighborhood tuck shop interior with stocked wooden shelves",
+            ),
+            ("corner_shop_lit", "warm amber lit corner shop interior with glass jars and counter"),
+            (
+                "study_desk_day",
+                "quiet study room with wooden bookcase, stacked books, and window drapes",
+            ),
+            ("study_desk_lit", "warm evening study room with green banker lamp on wooden desk"),
+            (
+                "stairwell_corridor",
+                "aged terrazzo apartment stairwell corridor with painted green dado",
+            ),
+            ("kitchen_pantry", "retro tiled kitchen interior with enamelware and hanging utensils"),
+            (
+                "workshop_studio",
+                "cluttered artisan carpentry workshop interior with shelves and tools",
+            ),
+            ("attic_storage", "dim dusty attic storage room with timber beams and stacked crates"),
+        )
+        for i_id, i_desc in interior_themes:
+            i_out = (refs_root / "interiors" / f"interior_{i_id}.png").resolve()
+            _register_output(i_out)
+            interior_jobs.append(
+                {
+                    "id": f"interior__{i_id}",
+                    "mode": "edit",
+                    "refs": [master_rel_str],
+                    "size": "1024x1024",
+                    "quality": default_quality,
+                    "out": _rel_pos_path(i_out, jobs_dir),
+                    "prompt": (
+                        f"Using the attached scene concept as era and color anchor, render an "
+                        f"Interior Mapping cubemap room view of a {i_desc}. "
+                        "Deep perspective room interior with back wall, side walls, ceiling, "
+                        "floor, and sheer curtains; clean rectangular frame, zero glass glare."
+                    ),
+                }
+            )
+
+        trim_out = (refs_root / "trims" / "arch_trim_albedo.png").resolve()
+        _register_output(trim_out)
+        trim_jobs.append(
+            {
+                "id": "trim__arch_trim_sheet",
+                "mode": "edit",
+                "refs": [tex_anchor_rel],
+                "size": "1024x1024",
+                "quality": default_quality,
+                "out": _rel_pos_path(trim_out, jobs_dir),
+                "prompt": (
+                    "Using the attached swatch board as material anchor, generate a horizontal "
+                    "AAA architectural Trim Sheet PBR albedo with 6 equal horizontal seamless "
+                    "strips top to bottom: 1) chamfered stone plinth, 2) cornice timber molding, "
+                    "3) galvanized gutter metal, 4) window sill drip strip, 5) worn stair nosing, "
+                    "6) wrought iron bracket & bolts. Flat shadowless light, sRGB 30..240."
+                ),
+            }
+        )
+
+        cameras = list(manifest.get("cameras") or [])
+        if not cameras and "camera" in manifest:
+            cameras = [{"id": "main_hero_cam"}]
+        for cam in cameras:
+            cid = cam["id"]
+            shot_out = (refs_root / "shots" / f"{cid}_target_paintover.png").resolve()
+            _register_output(shot_out)
+            shot_paintover_jobs.append(
+                {
+                    "id": f"shot_paintover__{cid}",
+                    "mode": "edit",
+                    "refs": [master_rel_str],
+                    "size": "1536x1024",
+                    "quality": default_quality,
+                    "out": _rel_pos_path(shot_out, jobs_dir),
+                    "prompt": (
+                        f"Using the attached concept art as mood anchor, paint a AAA "
+                        f"semi-realistic CG target frame for camera `{cid}` ({title}). "
+                        "Show layered micro-weathering, damp puddles, backlit foliage, "
+                        "interior window depth, negative-fill contrast, and cinematic mist."
+                    ),
+                }
+            )
+
     written_files: dict[str, Path] = {}
     if out_dir is not None:
         jobs_dir.mkdir(parents=True, exist_ok=True)
-        for fname, job_list in (
+        bundles: list[tuple[str, list[dict[str, Any]]]] = [
             ("visual_bible_jobs.json", visual_bible_jobs),
             ("asset_refs_jobs.json", asset_refs_jobs),
             ("texture_jobs.json", texture_jobs),
-        ):
+        ]
+        if effective_cg:
+            bundles.extend(
+                [
+                    ("decal_jobs.json", decal_jobs),
+                    ("interior_jobs.json", interior_jobs),
+                    ("trim_jobs.json", trim_jobs),
+                    ("shot_paintover_jobs.json", shot_paintover_jobs),
+                ]
+            )
+        for fname, job_list in bundles:
             target_file = jobs_dir / fname
             payload = {"defaults": {"quality": default_quality}, "jobs": job_list}
             target_file.write_text(
@@ -858,6 +1083,10 @@ def generate_image_jobs(
         "visual_bible_jobs": visual_bible_jobs,
         "asset_refs_jobs": asset_refs_jobs,
         "texture_jobs": texture_jobs,
+        "decal_jobs": decal_jobs,
+        "interior_jobs": interior_jobs,
+        "trim_jobs": trim_jobs,
+        "shot_paintover_jobs": shot_paintover_jobs,
         "expected_outputs": expected_outputs,
         "written_files": written_files,
     }
@@ -950,6 +1179,11 @@ def _build_parser() -> argparse.ArgumentParser:
         default="high",
         help="Default image quality for compiled jobs (default: high).",
     )
+    p_jobs.add_argument(
+        "--unlimited-cg",
+        action="store_true",
+        help="Enable v4 game-CG unlimited packs (orthos, decals, interiors, trims, shots).",
+    )
 
     p_cov = sub.add_parser(
         "coverage", help="Verify 100% of expected reference and texture images exist on disk."
@@ -1007,6 +1241,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.manifest,
                 out_dir=args.out_dir or (args.manifest.parent / "refs"),
                 default_quality=args.quality,
+                unlimited_cg_mode=args.unlimited_cg,
             )
         except ValueError as exc:
             print(f"[ERROR] {exc}", file=sys.stderr)
