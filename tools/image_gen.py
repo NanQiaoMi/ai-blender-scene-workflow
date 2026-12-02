@@ -33,7 +33,7 @@ class ImageGenConfig:
     api_key: str
     base_url: str = "https://api.openai.com/v1"
     model: str = "gpt-image-1"
-    default_quality: str = "medium"
+    default_quality: str = "high"
     default_size: str = "1024x1024"
     max_retries: int = 3
     timeout_s: float = 240.0
@@ -59,7 +59,7 @@ def load_config() -> ImageGenConfig:
         api_key=os.getenv("OPENAI_API_KEY", "").strip(),
         base_url=os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").strip(),
         model=os.getenv("OPENAI_IMAGE_MODEL", "gpt-image-1").strip(),
-        default_quality=os.getenv("OPENAI_IMAGE_QUALITY", "medium").strip(),
+        default_quality=os.getenv("OPENAI_IMAGE_QUALITY", "high").strip(),
     )
 
 
@@ -195,6 +195,12 @@ def _write_result_and_logs(
         fh.write(json.dumps(log_entry, ensure_ascii=False) + "\n")
 
 
+def _is_rate_limit_or_overload_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    tokens = ("429", "503", "rate limit", "too many requests", "service unavailable")
+    return any(tok in msg for tok in tokens)
+
+
 def _run_with_retries(
     fn: Callable[[], Any],
     *,
@@ -209,7 +215,10 @@ def _run_with_retries(
         except Exception as exc:  # noqa: BLE001
             last_exc = exc
             if attempt < attempts:
-                sleep_fn(float(2 ** (attempt - 1)))
+                delay = float(2 ** (attempt - 1))
+                if _is_rate_limit_or_overload_error(exc):
+                    delay = max(delay, 3.0 * attempt)
+                sleep_fn(delay)
     assert last_exc is not None
     raise last_exc
 
