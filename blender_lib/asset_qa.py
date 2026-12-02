@@ -14,6 +14,7 @@ unit-testable offline outside Blender.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from typing import Any
 
@@ -136,6 +137,92 @@ def check_pitched_roof_normals(
             f"valid_faces={valid_slopes})"
         ]
     return []
+
+
+def _vec_sub(a: Sequence[float], b: Sequence[float]) -> tuple[float, float, float]:
+    return (float(a[0]) - float(b[0]), float(a[1]) - float(b[1]), float(a[2]) - float(b[2]))
+
+
+def _vec_dot(a: Sequence[float], b: Sequence[float]) -> float:
+    return float(a[0]) * float(b[0]) + float(a[1]) * float(b[1]) + float(a[2]) * float(b[2])
+
+
+def _vec_cross(a: Sequence[float], b: Sequence[float]) -> tuple[float, float, float]:
+    return (
+        float(a[1]) * float(b[2]) - float(a[2]) * float(b[1]),
+        float(a[2]) * float(b[0]) - float(a[0]) * float(b[2]),
+        float(a[0]) * float(b[1]) - float(a[1]) * float(b[0]),
+    )
+
+
+def _vec_norm(v: Sequence[float]) -> tuple[float, float, float]:
+    length = math.sqrt(float(v[0]) ** 2 + float(v[1]) ** 2 + float(v[2]) ** 2)
+    if length <= 1e-8:
+        return (0.0, 0.0, 0.0)
+    return (float(v[0]) / length, float(v[1]) / length, float(v[2]) / length)
+
+
+def check_camera_focus_in_frustum(
+    cam_loc: Sequence[float],
+    cam_target: Sequence[float],
+    focus_point: Sequence[float],
+    *,
+    lens_mm: float = 35.0,
+    sensor_width_mm: float = 36.0,
+    aspect: float = 16.0 / 9.0,
+    safe_margin: float = 0.05,
+) -> list[str]:
+    """Verify DOF focus point projects inside camera frustum with margin (pre-render DOF gate)."""
+    fwd = _vec_norm(_vec_sub(cam_target, cam_loc))
+    if _vec_dot(fwd, fwd) <= 1e-6:
+        return ["FOCUS_INVALID_CAMERA: camera location equals target location"]
+
+    world_up = (0.0, 0.0, 1.0)
+    right = _vec_norm(_vec_cross(fwd, world_up))
+    if _vec_dot(right, right) <= 1e-6:
+        right = _vec_norm(_vec_cross(fwd, (0.0, 1.0, 0.0)))
+    up = _vec_norm(_vec_cross(right, fwd))
+
+    delta = _vec_sub(focus_point, cam_loc)
+    x_c = _vec_dot(delta, right)
+    y_c = _vec_dot(delta, up)
+    z_c = _vec_dot(delta, fwd)
+
+    if z_c <= 0.05:
+        return [f"FOCUS_BEHIND_CAMERA: focus depth z_cam={z_c:.3f}m <= 0.05m"]
+
+    tan_hx = (float(sensor_width_mm) * 0.5) / max(float(lens_mm), 1e-3)
+    tan_hy = tan_hx / max(float(aspect), 1e-3)
+    ndc_x = x_c / (z_c * tan_hx)
+    ndc_y = y_c / (z_c * tan_hy)
+    limit = max(0.1, 1.0 - float(safe_margin))
+
+    if abs(ndc_x) > limit or abs(ndc_y) > limit:
+        return [
+            f"FOCUS_OUT_OF_FRUSTUM: ndc=({ndc_x:.2f}, {ndc_y:.2f}) exceeds ±{limit:.2f} "
+            f"(z_cam={z_c:.2f}m)"
+        ]
+    return []
+
+
+def compute_metric_texel_density_ratio(uv_area: float, world_area: float) -> float:
+    """Return `sqrt(uv_area / world_area)`; ideal `1 UV = 1m` equals `1.0`."""
+    return float(math.sqrt(max(0.0, float(uv_area)) / max(float(world_area), 1e-8)))
+
+
+def classify_grounding_clearance(
+    min_clearance_m: float,
+    *,
+    max_float_m: float = 0.005,
+    max_sink_m: float = 0.015,
+) -> str:
+    """Classify prop vertical clearance vs supporting ground (`GROUNDED` / `FLOATING` / `SUNK`)."""
+    val = float(min_clearance_m)
+    if val > float(max_float_m):
+        return "FLOATING"
+    if val < -float(max_sink_m):
+        return "SUNK"
+    return "GROUNDED"
 
 
 # ---------------------------------------------------------------------------
@@ -272,6 +359,163 @@ def _collection_group(obj: Any) -> str:
     return ""
 
 
+def audit_metric_uv_density(
+    objects: Sequence[Any],
+    *,
+    uv_name: str = "UVMap",
+    min_ratio: float = 0.75,
+    max_ratio: float = 1.30,
+    ignore_slot_tokens: Sequence[str] = (
+        "slot_foliage",
+        "slot_leaf",
+        "slot_decal",
+        "slot_signboard",
+        "slot_interior",
+        "slot_glass",
+        "slot_lantern",
+        "slot_blossom",
+        "leaf",
+        "foliage",
+        "decal",
+        "signboard",
+        "interior",
+        "glass",
+    ),
+) -> dict[str, Any]:
+    """Audit `1 UV = 1 meter` texel density ratio across mesh objects using `UVMap`."""
+    errors: list[str] = []
+    object_ratios: dict[str, float] = {}
+    ignore_low = tuple(tok.lower() for tok in ignore_slot_tokens)
+
+    for obj in objects:
+        if getattr(obj, "type", None) != "MESH" or getattr(obj, "data", None) is None:
+            continue
+        mesh = obj.data
+        uv_layer = mesh.uv_layers.get(uv_name) or mesh.uv_layers.active
+        if uv_layer is None:
+            continue
+
+        mat_names = [
+            str(getattr(slot.material, "name", "")).lower() if slot.material else ""
+            for slot in obj.material_slots
+        ]
+        world_area_sum = 0.0
+        uv_area_sum = 0.0
+        m_world = obj.matrix_world
+
+        for poly in mesh.polygons:
+            m_name = mat_names[poly.material_index] if poly.material_index < len(mat_names) else ""
+            if any(tok in m_name for tok in ignore_low):
+                continue
+            loop_indices = list(poly.loop_indices)
+            if len(loop_indices) < 3:
+                continue
+
+            v0 = m_world @ mesh.vertices[mesh.loops[loop_indices[0]].vertex_index].co
+            uv0 = uv_layer.data[loop_indices[0]].uv
+            for k in range(1, len(loop_indices) - 1):
+                v1 = m_world @ mesh.vertices[mesh.loops[loop_indices[k]].vertex_index].co
+                v2 = m_world @ mesh.vertices[mesh.loops[loop_indices[k + 1]].vertex_index].co
+                world_area_sum += 0.5 * float((v1 - v0).cross(v2 - v0).length)
+
+                uv1 = uv_layer.data[loop_indices[k]].uv
+                uv2 = uv_layer.data[loop_indices[k + 1]].uv
+                uv_area_sum += 0.5 * abs(
+                    (float(uv1[0]) - float(uv0[0])) * (float(uv2[1]) - float(uv0[1]))
+                    - (float(uv2[0]) - float(uv0[0])) * (float(uv1[1]) - float(uv0[1]))
+                )
+
+        if world_area_sum <= 1e-6:
+            continue
+        ratio = compute_metric_texel_density_ratio(uv_area_sum, world_area_sum)
+        object_ratios[obj.name] = round(ratio, 3)
+        if ratio < float(min_ratio) or ratio > float(max_ratio):
+            errors.append(
+                f"UV_TEXEL_DENSITY_OUT_OF_RANGE: `{obj.name}` ratio={ratio:.3f} "
+                f"(expected [{min_ratio:.2f}, {max_ratio:.2f}])"
+            )
+
+    return {
+        "passed": len(errors) == 0,
+        "errors": errors,
+        "object_ratios": object_ratios,
+    }
+
+
+def audit_grounding_clearance(
+    prop_objects: Sequence[Any],
+    ground_objects: Sequence[Any],
+    *,
+    max_float_m: float = 0.005,
+    max_sink_m: float = 0.015,
+    sample_bottom_band_m: float = 0.06,
+    ray_start_offset_m: float = 0.5,
+) -> dict[str, Any]:
+    """Raycast lowest vertices of prop meshes down onto ground BVHs to catch float/sink."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+
+    bvhs: list[BVHTree] = []
+    for gobj in ground_objects:
+        if getattr(gobj, "type", None) != "MESH" or getattr(gobj, "data", None) is None:
+            continue
+        gm = gobj.data
+        verts_world = [gobj.matrix_world @ v.co for v in gm.vertices]
+        tris: list[tuple[int, int, int]] = []
+        for poly in gm.polygons:
+            vids = list(poly.vertices)
+            for k in range(1, len(vids) - 1):
+                tris.append((vids[0], vids[k], vids[k + 1]))
+        if verts_world and tris:
+            bvhs.append(BVHTree.FromPolygons(verts_world, tris))
+
+    errors: list[str] = []
+    clearances: dict[str, float] = {}
+    if not bvhs:
+        return {"passed": True, "errors": errors, "clearances_m": clearances}
+
+    down_dir = Vector((0.0, 0.0, -1.0))
+    for prop in prop_objects:
+        if getattr(prop, "type", None) != "MESH" or getattr(prop, "data", None) is None:
+            continue
+        pts_world = [prop.matrix_world @ v.co for v in prop.data.vertices]
+        if not pts_world:
+            continue
+        min_z = min(p.z for p in pts_world)
+        band = [p for p in pts_world if p.z <= min_z + float(sample_bottom_band_m)]
+        band.sort(key=lambda p: p.z)
+        samples = band[:64]
+
+        prop_clearances: list[float] = []
+        for pt in samples:
+            origin = Vector((pt.x, pt.y, pt.z + float(ray_start_offset_m)))
+            best_z: float | None = None
+            for bvh in bvhs:
+                loc, _, _, _ = bvh.ray_cast(origin, down_dir, float(ray_start_offset_m) + 10.0)
+                if loc is not None and (best_z is None or loc.z > best_z):
+                    best_z = float(loc.z)
+            if best_z is not None:
+                prop_clearances.append(float(pt.z) - best_z)
+
+        if not prop_clearances:
+            continue
+        min_clr = min(prop_clearances)
+        clearances[prop.name] = round(min_clr, 4)
+        status = classify_grounding_clearance(
+            min_clr, max_float_m=max_float_m, max_sink_m=max_sink_m
+        )
+        if status == "FLOATING":
+            errors.append(
+                f"PROP_FLOATING: `{prop.name}` min_clearance={min_clr:.4f}m > {max_float_m:.4f}m"
+            )
+        elif status == "SUNK":
+            errors.append(
+                f"PROP_SUNK: `{prop.name}` min_clearance={min_clr:.4f}m < -{max_sink_m:.4f}m"
+            )
+
+    return {"passed": len(errors) == 0, "errors": errors, "clearances_m": clearances}
+
+
 def audit_assembled_scene(
     manifest: dict[str, Any] | None = None,
     *,
@@ -279,6 +523,8 @@ def audit_assembled_scene(
     min_collision_volume_m3: float = 0.05,
     camera_clearance_m: float = 0.35,
     roof_object_prefixes: Sequence[str] = (),
+    check_focus_frustum: bool = True,
+    check_metric_uv: bool = False,
     ignore_collision_prefixes: Sequence[str] = (
         "site_courtyard",
         "context_",
@@ -429,12 +675,48 @@ def audit_assembled_scene(
         for dvec in cardinal_dirs:
             c_hit, _, c_norm, _, c_obj, _ = scene.ray_cast(depsgraph, cam_loc, dvec, distance=25.0)
             if c_hit and c_obj is not None and c_norm.dot(dvec) > 0.15:
+                cname_low = c_obj.name.lower()
+                if any(tok in cname_low for tok in ("fog", "volume", "dust", "glass")):
+                    continue
                 backface_hits[c_obj.name] = backface_hits.get(c_obj.name, 0) + 1
         trapped_in = [name for name, cnt in backface_hits.items() if cnt >= 4]
         if trapped_in:
             errors.append(
                 f"CAMERA_OBSTRUCTED: `{obj.name}` appears trapped inside solid `{trapped_in[0]}`"
             )
+
+        if check_focus_frustum and getattr(obj.data, "dof", None) is not None:
+            dof = obj.data.dof
+            focus_obj = getattr(dof, "focus_object", None)
+            if getattr(dof, "use_dof", False) and focus_obj is not None:
+                aspect = float(scene.render.resolution_x) / max(
+                    1.0, float(scene.render.resolution_y)
+                )
+                f_errs = check_camera_focus_in_frustum(
+                    tuple(cam_loc),
+                    tuple(cam_loc + cam_fwd * 5.0),
+                    tuple(focus_obj.matrix_world.translation),
+                    lens_mm=float(obj.data.lens),
+                    sensor_width_mm=float(obj.data.sensor_width),
+                    aspect=aspect,
+                )
+                for err in f_errs:
+                    errors.append(f"{err} [camera={obj.name}, focus={focus_obj.name}]")
+
+    uv_report: dict[str, Any] | None = None
+    if check_metric_uv:
+        non_inst_meshes = [
+            obj
+            for obj in bpy.data.objects
+            if getattr(obj, "type", None) == "MESH"
+            and not getattr(obj, "hide_render", False)
+            and not any(
+                is_inst_lib_collection_name(getattr(c, "name", ""))
+                for c in getattr(obj, "users_collection", ()) or ()
+            )
+        ]
+        uv_report = audit_metric_uv_density(non_inst_meshes)
+        errors.extend(uv_report["errors"])
 
     return {
         "passed": len(errors) == 0,
@@ -444,5 +726,6 @@ def audit_assembled_scene(
             "roofs_checked": roof_checked,
             "collision_pairs": collision_count,
             "cameras_checked": cam_checked,
+            "uv_checked": len(uv_report["object_ratios"]) if uv_report is not None else 0,
         },
     }

@@ -1,39 +1,41 @@
-# 系统架构与工作流设计（ARCHITECTURE v3）
+# 系统架构与工作流设计（ARCHITECTURE v4）
 
 ## 1. 总体分层架构
 
-系统按**“工艺与数据契约 → 视觉拆解与质检工具层 → Blender 物理建模/材质/光影库 → 场景实例层”**四层解耦，确保新增场景或升级引擎时互不污染，并将 80% 返工拦截在进入下一阶段之前：
+系统按**“工艺与数据契约 → 视觉拆解与质检工具层 → Blender 物理建模/材质/光影库 → 场景实例层”**四层解耦，在 v4 中全面补齐了 **无限单视角生图与混合投影重烘、物理布料/刚体静态烘焙、Blender 5.1 Raycast 遮挡风化与 Interior Mapping、电影塑光与 VFX 校色，以及游资级硬门禁**，将返工拦截在提交之前：
 
 ```mermaid
 flowchart LR
     subgraph Contract["1. 工艺规范与数据契约层"]
-        CG["MODELING_CRAFT_GUIDE.md<br/>(十大专业工艺圣经)"]
-        M["scene_manifest.json<br/>(v3 四圈层 / vignettes / subparts)"]
+        CG["MODELING_CRAFT_GUIDE.md<br/>(v4 游戏级 CG 工艺圣经)"]
+        M["scene_manifest.json<br/>(v3 四圈层 + cg_profile=game_cg)"]
         S["schemas/scene_manifest.schema.json"]
-        P["prompts/*.md (7 套 v3 拆解模板)"]
+        P["prompts/*.md (拆解提示词库)"]
     end
 
     subgraph Tools["2. 本地自动化与 QA 工具层 (tools/)"]
-        MT["manifest_tool.py<br/>(校验 / gen-jobs / coverage)"]
-        IG["image_gen.py + batch_image_gen.py<br/>(high质量 + 本地单并发防503)"]
-        TM["texture_maps.py<br/>(Albedo物理校准 + Normal/Bump/Rough)"]
-        CS["compare_sheet.py<br/>(叠图 / 并排 / 灰阶 Squint 卡)"]
-        SQ["scene_qa.py<br/>(Gate 2.5 / 反照率 / 曝光直方图)"]
+        MT["manifest_tool.py<br/>(校验 / --unlimited-cg / coverage)"]
+        IG["image_gen.py + batch_image_gen.py<br/>(透明抠图/mask/fidelity + 防503)"]
+        TM["texture_maps.py<br/>(亮度保色校准 + 十字无缝 + Multiscale/DeepBump法线)"]
+        AD["mesh_3d_adapter.py<br/>(AI 3D .glb/.obj 导入适配)"]
+        CS["compare_sheet.py<br/>(叠图 / 并排 / Squint / 6宫格2x roi-zoom)"]
+        SQ["scene_qa.py<br/>(Gate 2.5 / 曝光直方图 / --check-sharpness)"]
     end
 
-    subgraph Blender["3. Blender 物理引擎库 (blender_lib/)"]
-        GP["geo_primitives.py + env_details.py<br/>(窗洞进深 / 防反顶屋顶 / 达芬奇树)"]
-        CT["clay_turntable.py<br/>(EEVEE 粘土四视图舞台)"]
-        SS["stylized_shader.py<br/>(5层风化 / OpenPBR / Fresnel玻璃)"]
+    subgraph Blender["3. Blender 5.1 物理引擎库 (blender_lib/)"]
+        GP["geo_primitives + env_details + geonodes_craft<br/>(窗洞/阴影缝/3D瓦片/贴面藤蔓/微置换/曲线植物)"]
+        PB["physics_bake + decal_system + trim_uv + mesh_normalize<br/>(布料/刚体烘焙 / 无阴影贴花 / TrimUV / 双UV规整)"]
+        HP["hero_projection + clay_turntable<br/>(多视角Raycast投影重烘 + 粘土四视图)"]
+        SS["stylized_shader.py<br/>(Raycast遮挡风化/HeightLerp水洼/视差窗/Fresnel玻璃)"]
         SA["scene_assembler.py<br/>(自动重导stale资产 + 分层总装)"]
-        LE["lighting_env.py<br/>(Blender 5.1多散射 / Portals / Light Linking)"]
-        AQ["asset_qa.py<br/>(单资产/全场景碰撞/反顶/相机射线门禁)"]
+        LE["lighting_env.py<br/>(5.1天光/Portals/黑旗/Gobo/IES/Halation/VFX校色)"]
+        AQ["asset_qa.py<br/>(碰撞/反顶/视锥对焦/米制UV密度/贴地BVH门禁)"]
     end
 
     subgraph Scene["4. 场景实例层 (scenes/<name>/)"]
-        R["refs/ (视觉圣经 / 全覆盖白模彩图 / 贴图)"]
+        R["refs/ (圣经 / 彩图 / 贴图 / decals / interiors)"]
         A["assets/<id>/ (build.py + asset.blend)"]
-        ASM["assemble.py + renders/"]
+        ASM["assemble_and_render.py + renders/"]
     end
 
     CG -.指导.-> M
@@ -43,13 +45,16 @@ flowchart LR
     R --> TM --> R
     R --> SQ
     GP --> A
-    A --> CT --> CS
+    PB --> A
+    AD --> HP --> A
+    A --> CT["clay_turntable"] --> CS
     A --> AQ
     A --> SA --> ASM
     R --> SS --> ASM
     LE --> ASM
     AQ --> ASM
     ASM --> SQ
+    CS --> SQ
 ```
 
 ## 2. 六阶段端到端流水线详解（含 Gate 1 / 2 / 2.5 / 3 / 4）

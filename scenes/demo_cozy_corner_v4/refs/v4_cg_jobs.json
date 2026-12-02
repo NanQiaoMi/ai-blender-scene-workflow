@@ -1,0 +1,94 @@
+{
+  "jobs": [
+    {
+      "id": "master_concept_v4",
+      "output_path": "00_master_concept.png",
+      "size": "1536x1024",
+      "quality": "high",
+      "prompt": "Next-gen cinematic 3D game CG environment concept render (The Last of Us / Blender Studio Charge style): after-rain blue-hour twilight street-corner timber tea kiosk at 3/4 eye-level camera, deeply recessed warm amber 2700K interior window visible behind hand-waved glass and draped linen noren curtains, 3D interlocking dark slate clay roof tiles, glowing octagonal wooden washi paper lantern on wrought-iron post, wet dark cobblestone street with mossy crevices and mirror puddles reflecting warm amber window glow, leafy courtyard tree arching into upper right frame, mossy brick garden wall in deep twilight background, moody volumetric dusk lighting, physically plausible albedo and rich filmic contrast, zero white dust dots."
+    },
+    {
+      "id": "aged_cedar_v4",
+      "output_path": "textures/aged_cedar_v4_albedo.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "prompt": "Strictly flat 90-degree top-down orthographic seamless PBR albedo texture map of weathered dark chestnut cedar timber planks, fine natural wood grain, subtle nail holes and plank seams, completely diffuse even flat overcast lighting with zero baked shadows, zero highlights, zero perspective, no pure black, no pure white, game CG film texture."
+    },
+    {
+      "id": "weathered_plaster_v4",
+      "output_path": "textures/weathered_plaster_v4_albedo.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "prompt": "Strictly flat 90-degree front orthographic seamless PBR albedo texture map of warm cream-ochre aged lime stucco plaster wall, subtle trowel strokes, hairline aging cracks and faint lower damp mottling, completely diffuse flat lighting with zero cast shadows, zero highlights, midtone range 35-235, game CG wall texture."
+    },
+    {
+      "id": "mossy_cobble_v4",
+      "output_path": "textures/mossy_cobble_v4_albedo.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "prompt": "Strictly flat 90-degree bird's-eye top-down orthographic seamless PBR albedo texture map of old damp dark charcoal-slate cobblestone street paving stones with earthy green moss tucked deep in mortar joints, subtle tonal variation per stone, completely even flat diffuse lighting with zero directional shadows and zero specular glints."
+    },
+    {
+      "id": "clay_roof_tile_v4",
+      "output_path": "textures/clay_roof_tile_v4_albedo.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "prompt": "Strictly flat 90-degree orthographic seamless PBR albedo texture map of aged dark slate-grey ceramic roof tiles with faint olive-brown moss patina, uniform even flat lighting, zero harsh specular reflections, zero baked drop shadows."
+    },
+    {
+      "id": "brick_garden_wall_v4",
+      "output_path": "textures/brick_garden_wall_v4_albedo.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "prompt": "Strictly flat 90-degree front orthographic seamless PBR albedo texture map of aged weathered courtyard red-brown and soot-charcoal brick masonry wall with recessed sandy lime mortar and patches of dark green moss, flat uniform diffuse overcast lighting, zero cast shadows."
+    },
+    {
+      "id": "sycamore_leaf_sprig_v4",
+      "output_path": "textures/sycamore_leaf_sprig_v4_albedo.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "transparent",
+      "output_format": "png",
+      "prompt": "Botanical alpha-card albedo sheet of a single complete slender woody twig branching out into 9 lush semi-realistic deep olive-green leaves with subtle yellow-autumn tips, centered cleanly with generous margin on a pure flat solid white background (#FFFFFF) for clean alpha extraction, flat diffuse lighting, zero drop shadows."
+    },
+    {
+      "id": "tea_kiosk_signboard_v4",
+      "output_path": "textures/tea_kiosk_signboard_v4_albedo.png",
+      "size": "1536x1024",
+      "quality": "high",
+      "prompt": "Strictly flat 90-degree front orthographic game CG wooden signboard texture panel: rich carved dark walnut wood frame with hand-painted antique cream inner plaque, central steaming celadon teacup emblem flanked by delicate botanical tea-leaf scrollwork and warm tarnished gold-leaf trim, completely even diffuse lighting, fills full rectangular frame edge to edge."
+    },
+    {
+      "id": "tea_shop_interior_lit",
+      "output_path": "interiors/tea_shop_interior_lit.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "prompt": "1-point straight-on front interior room atlas view looking straight inside a cozy artisan wooden Japanese/vintage street-corner tea room at twilight: warm 2700K amber hanging paper pendant lamp illuminating rear cedar shelves lined with stoneware tea canisters, clay teapots, stacked ceramic cups, hanging botanical scroll, and warm oak back wall, clear 3D box room perspective depth suitable for Cycles interior mapping shader, no exterior frame."
+    },
+    {
+      "id": "rain_streak_decal",
+      "output_path": "decals/rain_streak_decal.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "transparent",
+      "output_format": "png",
+      "prompt": "Vertical dark damp water run-off stain and subtle mossy drip streak decal under a window sill, soft organic feathered edges, isolated cleanly on a pure solid white background (#FFFFFF) with zero border frame, PBR weathering decal texture."
+    },
+    {
+      "id": "vintage_tea_poster",
+      "output_path": "decals/vintage_tea_poster.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "background": "transparent",
+      "output_format": "png",
+      "prompt": "Aged cream parchment tea menu poster taped slightly crooked with subtle torn corner and watercolor teacup + herbal tea botanical illustration in warm sepia and sage tones, flat lighting, centered with wide clear pure white (#FFFFFF) margin around edges."
+    },
+    {
+      "id": "tree_canopy_gobo",
+      "output_path": "decals/tree_canopy_gobo.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "prompt": "High-contrast black-and-white silhouette mask of delicate overlapping tree branches and leaves for a film lighting gobo projector: crisp dark foliage silhouette casting soft mottled dappled light openings against pure white sky background, crisp contrast."
+    }
+  ]
+}

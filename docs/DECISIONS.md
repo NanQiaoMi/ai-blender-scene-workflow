@@ -57,3 +57,21 @@
 - **状态**：已采纳（v3 升级）
 - **决策**：在 Gate 3 与 Gate 4 渲染交图前强制执行 `blender_lib/asset_qa.py`（检查底面原点、尺寸、UV、多边形下限、空材质槽、屋顶法线防 V 型反顶、AABB 穿模碰撞、相机防卡墙射线）及 `tools/scene_qa.py`（曝光过曝/死黑直方图 + 灰阶 Squint 检查卡），并在 `scene_assembler` 中启用 `auto_rebuild_stale=True`。
 - **理由**：把原本需要人工打开 `.blend` 肉眼排查的问题全自动前置秒级拦截，将单场景修改轮次压缩至 1–2 轮。
+
+---
+
+## ADR-010：v4 交付定位锁定 Blender 5.1 Cycles 离线电影级 CG（2026-12）
+- **决策**：v4 升级以 **Blender 5.1 Cycles 离线电影 CG**（对标 *The Last of Us* / *Charge*）为唯一目标渲染环境，暂不引入 UE5/Unity 实时低模 LOD 与 ORM 打包妥协。
+- **理由**：保留完整多边形倒角、物理布料、真体积光、OpenPBR 多层着色与视差窗等高写实细节，最大化单帧/短片画质上限。
+
+## ADR-011：混合建模路线（架构 GN/程序化 × 复杂道具 AI 图生 3D + 多视角投影重烘）（2026-12）
+- **决策**：建筑与规则结构延续 `geo_primitives` / `geonodes_craft`（3D 交错瓦片、贴面藤蔓、窗洞进深）精确建模；复杂有机道具通过 `mesh_3d_adapter` + `mesh_normalize` 导入 AI 3D 白模并由 `hero_projection`（`ShaderNodeRaycast` 自遮挡剔除）投影烘培至 2K 统一贴图。
+- **理由**：兼顾建筑的精确米制模数与复杂有机道具的美术细节上限。
+
+## ADR-012：零版权风险 PBR 通道分解策略（`MultiScaleGradient` + 可选 `DeepBump ONNX`）（2026-12）
+- **决策**：拒绝捆绑存在非商用条款重权重的本地大模型（如 CHORD），由 `gpt-image` API 负责平光去影、十字 Mask 真无缝修补与干湿/青苔变体，本机通过零漂移 `MultiScaleGradientNormalEstimator` 与可选轻量开源 `DeepBumpOnnxNormalEstimator` 派生 Normal/Bump/Roughness。
+- **理由**：保证商业与开源分发零合规风险，且不与 Cycles 抢占 8GB VRAM。
+
+## ADR-013：RTX 4060 8GB 显存与 `UVMap (1m)` + `BakeUV` 双通道契约（2026-12）
+- **决策**：近景（`<= 8m`）方允许开启 Adaptive Micro-Displacement 且锁定 `dicing_rate >= 1.5..1.8`、`max_subdivisions <= 5..6`、`offscreen_dicing_scale = 8.0`；Hero 贴图 `<= 2K`，平铺/贴花 `<= 1K`；所有资产主 `UVMap` 强制 `1 UV = 1m`。
+- **理由**：确保在 8GB 笔记本显卡上稳定高速出图（约 17 秒/帧 @ 96 samples），同时跨资产木/砖/石物理尺度自然一致。

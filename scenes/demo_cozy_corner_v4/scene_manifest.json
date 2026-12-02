@@ -1,0 +1,367 @@
+{
+  "schema_version": "3.0",
+  "cg_profile": "game_cg",
+  "scene_id": "demo_cozy_corner_v4",
+  "title": "暮色雨后暖光街角小茶亭 (v4 次世代游戏级 CG 样板)",
+  "master_concept": "refs/00_master_concept.png",
+  "style": {
+    "art_direction": "Next-gen semi-realistic cinematic game CG (The Last of Us / Blender Studio Charge look): richly weathered damp twilight street corner tea kiosk with physical wood/plaster/moss PBR, 3D interlocking roof tiles, depth-parallax warm interior window, cloth-draped noren curtains, puddle reflections, and cinematic lighting.",
+    "palette": ["#1B2845", "#FFB266", "#D9CBB8", "#61422C", "#3D5A3B", "#2B343B"],
+    "texture_strategy": "hybrid_pbr_procedural",
+    "time_of_day": "twilight",
+    "weather": "after rain damp clear dusk"
+  },
+  "camera": {
+    "resolution": [1280, 720],
+    "lens_mm": 40.0,
+    "location_m": [4.2, -5.0, 2.05],
+    "target_m": [0.0, 0.1, 1.25],
+    "dof_fstop": 5.6
+  },
+  "lighting": {
+    "world_mood": "deep indigo blue-hour dusk sky after rain",
+    "world_color_hex": "#2B4378",
+    "world_strength": 1.15,
+    "key_light": {
+      "type": "SUN",
+      "color_hex": "#FFB573",
+      "energy": 2.4,
+      "rotation_deg": [66.0, 0.0, 38.0],
+      "softness_deg_or_size": 4.5
+    },
+    "practical_lights": [
+      {
+        "name": "LanternGlow",
+        "type": "POINT",
+        "location_m": [-0.85, -1.05, 2.10],
+        "color_hex": "#FF9838",
+        "energy": 95.0,
+        "radius_m": 0.10,
+        "kelvin": 2400
+      },
+      {
+        "name": "WindowWarmSpill",
+        "type": "AREA",
+        "location_m": [0.0, -0.35, 1.38],
+        "color_hex": "#FFAD54",
+        "energy": 115.0,
+        "radius_m": 0.42,
+        "kelvin": 2700
+      }
+    ],
+    "atmosphere": {
+      "volume_fog_density": 0.004,
+      "volume_fog_color_hex": "#33476E",
+      "dust_motes_enabled": false,
+      "gobo_tree_shadow": true,
+      "mist_pass_enabled": true,
+      "mist_start_m": 3.5,
+      "mist_depth_m": 28.0
+    }
+  },
+  "world_rings": [
+    {
+      "id": "ring_core",
+      "ring": "L0_core",
+      "name": "街角茶亭主舞台与湿润石板水洼",
+      "min_props_count": 5,
+      "sightline_sealed": true
+    },
+    {
+      "id": "ring_transition",
+      "ring": "L1_transition",
+      "name": "庭院垂枝乔木、长椅、伞筒与黑板茶单",
+      "min_props_count": 4,
+      "sightline_sealed": true
+    },
+    {
+      "id": "ring_context",
+      "ring": "L2_context_street",
+      "name": "暮色古砖院墙、木栅栏与远邻暖窗剪影",
+      "min_props_count": 3,
+      "sightline_sealed": true
+    }
+  ],
+  "textures": [
+    {
+      "id": "aged_cedar_v4",
+      "slot_name": "SLOT_AGED_CEDAR",
+      "mapping": "uv_pbr",
+      "material_preset": "bare_wood",
+      "real_world_tile_m": 1.1,
+      "description": "Calibrated weathered dark cedar wood planks with fine grain and bevel edge wear",
+      "albedo_path": "refs/textures/aged_cedar_v4_albedo.png",
+      "normal_path": "refs/textures/aged_cedar_v4_normal.png",
+      "roughness_path": "refs/textures/aged_cedar_v4_roughness.png",
+      "albedo_calibrated": true
+    },
+    {
+      "id": "weathered_plaster_v4",
+      "slot_name": "SLOT_WEATHERED_PLASTER",
+      "mapping": "uv_pbr",
+      "material_preset": "aged_plaster",
+      "real_world_tile_m": 1.5,
+      "description": "Warm off-white aged lime plaster wall with micro-cracks and dampness variation",
+      "albedo_path": "refs/textures/weathered_plaster_v4_albedo.png",
+      "normal_path": "refs/textures/weathered_plaster_v4_normal.png",
+      "roughness_path": "refs/textures/weathered_plaster_v4_roughness.png",
+      "albedo_calibrated": true
+    },
+    {
+      "id": "mossy_cobble_v4",
+      "slot_name": "SLOT_MOSSY_COBBLE",
+      "mapping": "uv_pbr",
+      "material_preset": "wet_asphalt",
+      "real_world_tile_m": 1.4,
+      "description": "Wet dusk cobblestone street paving with mossy mortar seams and HeightLerp puddles",
+      "albedo_path": "refs/textures/mossy_cobble_v4_albedo.png",
+      "normal_path": "refs/textures/mossy_cobble_v4_normal.png",
+      "bump_path": "refs/textures/mossy_cobble_v4_bump.png",
+      "roughness_path": "refs/textures/mossy_cobble_v4_roughness.png",
+      "albedo_calibrated": true
+    },
+    {
+      "id": "clay_roof_tile_v4",
+      "slot_name": "SLOT_ROOF_TILE",
+      "mapping": "uv_pbr",
+      "material_preset": "brick_masonry",
+      "real_world_tile_m": 0.9,
+      "description": "Weathered slate-grey clay roof tiles with subtle lichen dusting",
+      "albedo_path": "refs/textures/clay_roof_tile_v4_albedo.png",
+      "normal_path": "refs/textures/clay_roof_tile_v4_normal.png",
+      "roughness_path": "refs/textures/clay_roof_tile_v4_roughness.png",
+      "albedo_calibrated": true
+    },
+    {
+      "id": "brick_garden_wall_v4",
+      "slot_name": "SLOT_BRICK_WALL",
+      "mapping": "uv_pbr",
+      "material_preset": "brick_masonry",
+      "real_world_tile_m": 1.4,
+      "description": "Aged red-grey garden brick masonry with mossy mortar for street backdrop walls",
+      "albedo_path": "refs/textures/brick_garden_wall_v4_albedo.png",
+      "normal_path": "refs/textures/brick_garden_wall_v4_normal.png",
+      "roughness_path": "refs/textures/brick_garden_wall_v4_roughness.png",
+      "albedo_calibrated": true
+    },
+    {
+      "id": "sycamore_leaf_sprig_v4",
+      "slot_name": "SLOT_FOLIAGE_LEAF",
+      "mapping": "alpha_foliage",
+      "description": "Botanical leafy twig sprig with clean alpha cutout for trees, shrub, and ivy",
+      "albedo_path": "refs/textures/sycamore_leaf_sprig_v4_albedo.png",
+      "normal_path": "refs/textures/sycamore_leaf_sprig_v4_normal.png",
+      "roughness_path": "refs/textures/sycamore_leaf_sprig_v4_roughness.png",
+      "alpha_path": "refs/textures/sycamore_leaf_sprig_v4_alpha.png"
+    },
+    {
+      "id": "tea_kiosk_signboard_v4",
+      "slot_name": "SLOT_SIGNBOARD",
+      "mapping": "ortho_project",
+      "description": "Carved dark wooden tea kiosk signboard with gilded teacup emblem and scroll border",
+      "albedo_path": "refs/textures/tea_kiosk_signboard_v4_albedo.png",
+      "normal_path": "refs/textures/tea_kiosk_signboard_v4_normal.png",
+      "roughness_path": "refs/textures/tea_kiosk_signboard_v4_roughness.png",
+      "albedo_calibrated": true
+    },
+    {
+      "id": "tea_shop_interior_lit",
+      "slot_name": "SLOT_INTERIOR_WINDOW",
+      "mapping": "solid_pbr",
+      "description": "Warm 2700K interior parallax tea shop room atlas with shelves, ceramic jars, and hanging paper lamp",
+      "albedo_path": "refs/interiors/tea_shop_interior_lit.png"
+    },
+    {
+      "id": "linen_noren_fabric",
+      "slot_name": "SLOT_NOREN_FABRIC",
+      "mapping": "sheer_fabric",
+      "uv_scale": [2.0, 2.0],
+      "base_color_hex": "#8B5A3C",
+      "description": "Woven indigo-chestnut linen noren curtain cloth with wind drape and translucent sheen"
+    },
+    {
+      "id": "glass_ripple_v4",
+      "slot_name": "SLOT_GLASS_WINDOW",
+      "mapping": "fresnel_glass",
+      "ior": 1.5,
+      "roughness": 0.03,
+      "description": "Physical Fresnel glass pane with subtle hand-rolled waviness"
+    },
+    {
+      "id": "wrought_iron_v4",
+      "slot_name": "SLOT_WROUGHT_IRON",
+      "mapping": "solid_pbr",
+      "base_color_hex": "#2A2C30",
+      "metallic": 0.85,
+      "roughness": 0.42,
+      "description": "Forged weathered black wrought iron hardware, brackets, lantern scrolls, and grate"
+    },
+    {
+      "id": "lantern_washi_v4",
+      "slot_name": "SLOT_LANTERN_WASHI",
+      "mapping": "sheer_fabric",
+      "base_color_hex": "#FFE2B0",
+      "description": "Warm glowing textured washi paper diffuser inside octagonal wooden lantern"
+    }
+  ],
+  "assets": [
+    {
+      "id": "cobble_base_v4",
+      "name": "雨后湿润街角石板台基",
+      "description": "High-density beveled cobblestone corner platform with granite curb, recessed iron drain grate, and puddle displacement topology",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "layer_ring": "L0_core",
+      "shape_scale": "primary",
+      "views_required": ["isolated_color", "clay_ortho"],
+      "material_slots": ["SLOT_MOSSY_COBBLE", "SLOT_WROUGHT_IRON"],
+      "subparts": [
+        { "name": "CobbleDeck", "material_slot": "SLOT_MOSSY_COBBLE", "description": "Subdivided cobble pavement" },
+        { "name": "DrainGrate", "material_slot": "SLOT_WROUGHT_IRON", "description": "Recessed cast-iron drain grate" }
+      ],
+      "dimensions_m": { "width_x": 5.6, "depth_y": 4.8, "height_z": 0.18 },
+      "transform": { "location_m": [0.0, 0.0, 0.0], "rotation_deg": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0] },
+      "materials": ["mossy_cobble_v4", "wrought_iron_v4"]
+    },
+    {
+      "id": "tea_kiosk_v4",
+      "name": "次世代木构雕檐茶亭主体",
+      "description": "Timber-frame tea kiosk with stone plinth, 3mm shadow gaps, 18cm window reveal, 3D interlocking clay roof tiles, cloth-baked noren curtains, interior parallax window, and chained signboard",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "layer_ring": "L0_core",
+      "shape_scale": "primary",
+      "has_pitched_roof": true,
+      "views_required": ["isolated_color", "clay_ortho", "detail_closeup"],
+      "material_slots": [
+        "SLOT_AGED_CEDAR",
+        "SLOT_WEATHERED_PLASTER",
+        "SLOT_ROOF_TILE",
+        "SLOT_SIGNBOARD",
+        "SLOT_INTERIOR_WINDOW",
+        "SLOT_NOREN_FABRIC",
+        "SLOT_GLASS_WINDOW",
+        "SLOT_WROUGHT_IRON"
+      ],
+      "subparts": [
+        { "name": "TimberFrameAndPlaster", "material_slot": "SLOT_AGED_CEDAR", "description": "Timber frame, shadow gaps, and recessed counter" },
+        { "name": "InterlockingTileRoof", "material_slot": "SLOT_ROOF_TILE", "description": "3D staggered clay roof tiles and fascia" },
+        { "name": "ParallaxWindowAndNoren", "material_slot": "SLOT_INTERIOR_WINDOW", "description": "Interior mapping window and physics cloth noren" }
+      ],
+      "dimensions_m": { "width_x": 2.45, "depth_y": 1.85, "height_z": 2.95 },
+      "transform": { "location_m": [0.0, 0.45, 0.18], "rotation_deg": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0] },
+      "materials": [
+        "aged_cedar_v4",
+        "weathered_plaster_v4",
+        "clay_roof_tile_v4",
+        "tea_kiosk_signboard_v4",
+        "tea_shop_interior_lit",
+        "linen_noren_fabric",
+        "glass_ripple_v4",
+        "wrought_iron_v4"
+      ]
+    },
+    {
+      "id": "wooden_bench_v4",
+      "name": "曲木铸铁榫卯长椅",
+      "description": "Contoured slatted cedar bench with wrought-iron scroll armrests and joinery bolts",
+      "tier": "mid",
+      "collection": "02_Hero",
+      "source": "bpy_script",
+      "layer_ring": "L0_core",
+      "shape_scale": "secondary",
+      "views_required": ["isolated_color", "clay_ortho"],
+      "material_slots": ["SLOT_AGED_CEDAR", "SLOT_WROUGHT_IRON"],
+      "subparts": [
+        { "name": "SlattedCedarSeat", "material_slot": "SLOT_AGED_CEDAR" },
+        { "name": "ScrollArmrests", "material_slot": "SLOT_WROUGHT_IRON" }
+      ],
+      "dimensions_m": { "width_x": 1.38, "depth_y": 0.56, "height_z": 0.84 },
+      "transform": { "location_m": [-1.55, -0.75, 0.145], "rotation_deg": [0.0, 0.0, 22.0], "scale": [1.0, 1.0, 1.0] },
+      "materials": ["aged_cedar_v4", "wrought_iron_v4"]
+    },
+    {
+      "id": "hanging_lantern_post_v4",
+      "name": "八角和纸灯笼柱",
+      "description": "Carved granite base, chamfered timber post, scroll-iron bracket, and octagonal wooden lattice lantern with glowing washi core",
+      "tier": "mid",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "layer_ring": "L0_core",
+      "shape_scale": "secondary",
+      "views_required": ["isolated_color", "clay_ortho"],
+      "material_slots": ["SLOT_AGED_CEDAR", "SLOT_WROUGHT_IRON", "SLOT_LANTERN_WASHI", "SLOT_MOSSY_COBBLE"],
+      "subparts": [
+        { "name": "GraniteBaseAndPost", "material_slot": "SLOT_AGED_CEDAR" },
+        { "name": "WashiLanternCage", "material_slot": "SLOT_LANTERN_WASHI" }
+      ],
+      "dimensions_m": { "width_x": 0.62, "depth_y": 0.58, "height_z": 2.38 },
+      "transform": { "location_m": [-0.85, -1.05, 0.145], "rotation_deg": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0] },
+      "materials": ["aged_cedar_v4", "wrought_iron_v4", "lantern_washi_v4", "mossy_cobble_v4"]
+    },
+    {
+      "id": "wooden_planter_shrub_v4",
+      "name": "企口木花箱与多枝V折灌木",
+      "description": "Corner-iron timber planter box with soil bed, multi-branch woody stems, curved V-fold leaf sprigs, and small blossoms",
+      "tier": "small",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "layer_ring": "L0_core",
+      "shape_scale": "tertiary",
+      "prop_sheet_group": "corner_props",
+      "views_required": ["isolated_color", "clay_ortho"],
+      "material_slots": ["SLOT_AGED_CEDAR", "SLOT_WROUGHT_IRON", "SLOT_FOLIAGE_LEAF"],
+      "dimensions_m": { "width_x": 0.78, "depth_y": 0.50, "height_z": 1.05 },
+      "transform": { "location_m": [1.55, -0.45, 0.145], "rotation_deg": [0.0, 0.0, -18.0], "scale": [1.0, 1.0, 1.0] },
+      "materials": ["aged_cedar_v4", "wrought_iron_v4", "sycamore_leaf_sprig_v4"]
+    },
+    {
+      "id": "courtyard_tree_v4",
+      "name": "暮色庭院悬垂乔木",
+      "description": "4-level Catmull-Rom branching corner tree with 28% sky-hole pruning and custom canopy-normal curved leaf sprigs",
+      "tier": "mid",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "layer_ring": "L1_transition",
+      "shape_scale": "primary",
+      "views_required": ["isolated_color", "clay_ortho"],
+      "material_slots": ["SLOT_AGED_CEDAR", "SLOT_FOLIAGE_LEAF"],
+      "dimensions_m": { "width_x": 3.4, "depth_y": 3.2, "height_z": 4.4 },
+      "transform": { "location_m": [2.25, 1.15, 0.0], "rotation_deg": [0.0, 0.0, -35.0], "scale": [1.0, 1.0, 1.0] },
+      "materials": ["aged_cedar_v4", "sycamore_leaf_sprig_v4"]
+    },
+    {
+      "id": "tea_story_props_v4",
+      "name": "吧台茶具托盘、A字茶单牌与伞筒",
+      "description": "Storytelling cluster: wooden tray, ceramic teapot and twin teacups, timber A-frame menu board, and porcelain umbrella stand",
+      "tier": "small",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "layer_ring": "L1_transition",
+      "shape_scale": "tertiary",
+      "prop_sheet_group": "corner_props",
+      "views_required": ["isolated_color", "clay_ortho"],
+      "material_slots": ["SLOT_AGED_CEDAR", "SLOT_WEATHERED_PLASTER", "SLOT_WROUGHT_IRON"],
+      "dimensions_m": { "width_x": 3.8, "depth_y": 2.2, "height_z": 1.4 },
+      "transform": { "location_m": [0.0, 0.0, 0.145], "rotation_deg": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0] },
+      "materials": ["aged_cedar_v4", "weathered_plaster_v4", "wrought_iron_v4"]
+    },
+    {
+      "id": "twilight_backdrop_v4",
+      "name": "街角后景古砖院墙与远邻暖窗",
+      "description": "L2 context depth enclosure: mossy brick garden wall with tile coping, timber fence, low hedge, and distant warm-lit neighbor window facade",
+      "tier": "mid",
+      "collection": "07_Horizon",
+      "source": "bpy_script",
+      "layer_ring": "L2_context_street",
+      "shape_scale": "primary",
+      "views_required": ["isolated_color", "clay_ortho"],
+      "material_slots": ["SLOT_BRICK_WALL", "SLOT_ROOF_TILE", "SLOT_AGED_CEDAR", "SLOT_WEATHERED_PLASTER", "SLOT_INTERIOR_WINDOW"],
+      "dimensions_m": { "width_x": 17.5, "depth_y": 9.5, "height_z": 4.2 },
+      "transform": { "location_m": [-1.2, 2.8, 0.0], "rotation_deg": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0] },
+      "materials": ["brick_garden_wall_v4", "clay_roof_tile_v4", "aged_cedar_v4", "weathered_plaster_v4", "tea_shop_interior_lit"]
+    }
+  ]
+}
