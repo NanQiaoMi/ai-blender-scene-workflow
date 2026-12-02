@@ -797,6 +797,167 @@ def generate_shopfront_sign_decal(out_path: Path) -> None:
     img.save(out_path)
 
 
+def generate_town_coop_sign_decal(out_path: Path) -> None:
+    """Generate a 1280x280 1980s town Supply & Marketing Cooperative marquee sign."""
+    w, h = 1280, 280
+    img = Image.new("RGB", (w, h), (156, 26, 22))
+    noise = Image.effect_noise((w, h), 10.0).convert("RGB")
+    img = Image.blend(img, noise, 0.04)
+
+    draw = ImageDraw.Draw(img)
+    gold = (246, 212, 86)
+    cream = (248, 240, 214)
+    draw.rectangle((12, 12, w - 12, h - 12), outline=gold, width=6)
+    draw.rectangle((24, 24, w - 24, h - 24), outline=cream, width=2)
+    _draw_five_point_star(draw, 72, h * 0.44, 26, 0.0, gold)
+    _draw_five_point_star(draw, w - 72, h * 0.44, 26, 0.0, gold)
+
+    title_font = _load_cjk_font(86)
+    sub_font = _load_cjk_font(34)
+    title = "青 山 镇 供 销 合 作 社"
+    tb = draw.textbbox((0, 0), title, font=title_font)
+    draw.text(((w - (tb[2] - tb[0])) * 0.5, 42), title, font=title_font, fill=gold)
+
+    sub = "发 展 经 济  ·  保 障 供 给  ·  百 货 副 食"
+    sb = draw.textbbox((0, 0), sub, font=sub_font)
+    draw.text(((w - (sb[2] - sb[0])) * 0.5, h - 72), sub, font=sub_font, fill=cream)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def generate_town_cinema_sign_decal(out_path: Path) -> None:
+    """Generate a 1280x280 vintage town cinema marquee board."""
+    w, h = 1280, 280
+    img = Image.new("RGB", (w, h), (238, 228, 198))
+    noise = Image.effect_noise((w, h), 14.0).convert("RGB")
+    img = Image.blend(img, noise, 0.04)
+
+    draw = ImageDraw.Draw(img)
+    crimson = (178, 26, 22)
+    navy = (28, 48, 76)
+    draw.rectangle((12, 12, w - 12, h - 12), outline=crimson, width=8)
+    draw.rectangle((26, 26, w - 26, h - 26), outline=navy, width=3)
+    _draw_five_point_star(draw, 74, h * 0.44, 26, 0.0, crimson)
+    _draw_five_point_star(draw, w - 74, h * 0.44, 26, 0.0, crimson)
+
+    title_font = _load_cjk_font(84)
+    sub_font = _load_cjk_font(34)
+    title = "红 星 人 民 电 影 院"
+    tb = draw.textbbox((0, 0), title, font=title_font)
+    draw.text(((w - (tb[2] - tb[0])) * 0.5, 40), title, font=title_font, fill=crimson)
+
+    sub = "今日放映：少林寺  ·  庐山恋  ·  每晚 19:00"
+    sb = draw.textbbox((0, 0), sub, font=sub_font)
+    draw.text(((w - (sb[2] - sb[0])) * 0.5, h - 72), sub, font=sub_font, fill=navy)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def generate_town_post_sign_decal(out_path: Path) -> None:
+    """Generate a 1280x260 China Post & Township Clinic green signboard."""
+    w, h = 1280, 260
+    img = Image.new("RGB", (w, h), (20, 90, 52))
+    noise = Image.effect_noise((w, h), 10.0).convert("RGB")
+    img = Image.blend(img, noise, 0.03)
+
+    draw = ImageDraw.Draw(img)
+    cream = (246, 242, 226)
+    gold = (244, 208, 76)
+    draw.rectangle((12, 12, w - 12, h - 12), outline=cream, width=6)
+    draw.rectangle((24, 24, w - 24, h - 24), outline=gold, width=2)
+
+    title_font = _load_cjk_font(78)
+    sub_font = _load_cjk_font(32)
+    title = "中国邮电 · 青山镇邮电所"
+    tb = draw.textbbox((0, 0), title, font=title_font)
+    draw.text(((w - (tb[2] - tb[0])) * 0.5, 38), title, font=title_font, fill=cream)
+
+    sub = "邮政储蓄  ·  电报长途电话  ·  镇卫生院门诊"
+    sb = draw.textbbox((0, 0), sub, font=sub_font)
+    draw.text(((w - (sb[2] - sb[0])) * 0.5, h - 68), sub, font=sub_font, fill=gold)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def generate_town_shophouse_sign_decal(out_path: Path) -> None:
+    """Generate a 1024x240 hand-painted wooden noodle & tailor shophouse board."""
+    w, h = 1024, 240
+    img = Image.new("RGB", (w, h), (108, 66, 38))
+    noise = Image.effect_noise((w, h), 14.0).convert("RGB")
+    img = Image.blend(img, noise, 0.05)
+
+    draw = ImageDraw.Draw(img)
+    cream = (248, 236, 204)
+    gold = (244, 200, 84)
+    draw.rectangle((12, 12, w - 12, h - 12), outline=cream, width=5)
+    draw.rectangle((22, 22, w - 22, h - 22), outline=gold, width=2)
+
+    title_font = _load_cjk_font(72)
+    sub_font = _load_cjk_font(30)
+    title = "老街面馆 · 裁缝理发"
+    tb = draw.textbbox((0, 0), title, font=title_font)
+    draw.text(((w - (tb[2] - tb[0])) * 0.5, 36), title, font=title_font, fill=cream)
+
+    sub = "手工拉面 3毛  ·  缝补衣裤  ·  国营理发"
+    sb = draw.textbbox((0, 0), sub, font=sub_font)
+    draw.text(((w - (sb[2] - sb[0])) * 0.5, h - 64), sub, font=sub_font, fill=gold)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def generate_town_bus_stop_decal(out_path: Path) -> None:
+    """Generate a 1024x380 retro Chinese town bus-stop route placard."""
+    w, h = 1024, 380
+    img = Image.new("RGB", (w, h), (238, 236, 222))
+    draw = ImageDraw.Draw(img)
+    green = (22, 92, 54)
+    red = (184, 34, 28)
+    ink = (34, 38, 42)
+
+    draw.rectangle((0, 0, w, 118), fill=green)
+    draw.rectangle((10, 10, w - 10, h - 10), outline=green, width=6)
+
+    head_font = _load_cjk_font(56)
+    stop_font = _load_cjk_font(30)
+    note_font = _load_cjk_font(26)
+
+    head = "红星小学站  (1路 · 3路)"
+    hb = draw.textbbox((0, 0), head, font=head_font)
+    draw.text(((w - (hb[2] - hb[0])) * 0.5, 28), head, font=head_font, fill=(246, 242, 224))
+
+    # Horizontal bus line with stop dots
+    draw.line((100, 200, w - 100, 200), fill=green, width=8)
+    stops = ("县汽车站", "供销社", "红星小学", "电影院", "山南农场")
+    for idx, st_name in enumerate(stops):
+        cx = 100 + idx * ((w - 200) / 4.0)
+        is_here = st_name == "红星小学"
+        r_dot = 18 if is_here else 13
+        draw.ellipse(
+            (cx - r_dot, 200 - r_dot, cx + r_dot, 200 + r_dot),
+            fill=red if is_here else (244, 240, 224),
+            outline=green,
+            width=4,
+        )
+        sb = draw.textbbox((0, 0), st_name, font=stop_font)
+        draw.text(
+            (cx - (sb[2] - sb[0]) * 0.5, 238),
+            st_name,
+            font=stop_font,
+            fill=red if is_here else ink,
+        )
+
+    note = "首班 06:10  ·  末班 19:30  ·  票价 1角"
+    nb = draw.textbbox((0, 0), note, font=note_font)
+    draw.text(((w - (nb[2] - nb[0])) * 0.5, h - 62), note, font=note_font, fill=green)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
 def main() -> None:
     generate_red_flag_fabric(TEX_DIR / "red_flag_fabric.png")
     generate_notice_kiosk_decal(TEX_DIR / "notice_kiosk_decal.png")
@@ -813,7 +974,12 @@ def main() -> None:
     generate_pushcart_sign_decal(TEX_DIR / "pushcart_sign_decal.png")
     generate_tuck_shop_menu_decal(TEX_DIR / "tuck_shop_menu_decal.png")
     generate_shopfront_sign_decal(TEX_DIR / "shopfront_sign_decal.png")
-    print("[OK] Generated all 13 deterministic 1980s school & county-street decals.")
+    generate_town_coop_sign_decal(TEX_DIR / "town_coop_sign_decal.png")
+    generate_town_cinema_sign_decal(TEX_DIR / "town_cinema_sign_decal.png")
+    generate_town_post_sign_decal(TEX_DIR / "town_post_sign_decal.png")
+    generate_town_shophouse_sign_decal(TEX_DIR / "town_shophouse_sign_decal.png")
+    generate_town_bus_stop_decal(TEX_DIR / "town_bus_stop_decal.png")
+    print("[OK] Generated all 20 deterministic 1980s school & mountain-town decals.")
 
 
 if __name__ == "__main__":

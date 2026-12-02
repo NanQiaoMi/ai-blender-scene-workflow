@@ -44,16 +44,16 @@ def build() -> bpy.types.Object:
     add_box_bottom(bm, 0.0, 0.0, -0.08, 640.0, 640.0, 0.40, mat_idx=1)
 
     # 2. Main east-west county street (`红星路`, world y in [-32.0, -24.8] -> local y = -25.4)
-    add_box_bottom(bm, 0.0, -25.4, 0.32, 260.0, 7.2, 0.05, mat_idx=0)
+    add_box_bottom(bm, 8.0, -25.4, 0.32, 200.0, 7.2, 0.05, mat_idx=0)
     # Raised north sidewalk (world y in [-24.8, -20.4] -> local y = -19.6)
-    add_box_bottom(bm, 0.0, -19.6, 0.32, 260.0, 4.4, 0.085, bevel=0.012, mat_idx=0)
+    add_box_bottom(bm, 8.0, -19.6, 0.32, 200.0, 4.4, 0.085, bevel=0.012, mat_idx=0)
     # Raised south sidewalk (world y in [-35.2, -32.0] -> local y = -30.6)
-    add_box_bottom(bm, 0.0, -30.6, 0.32, 260.0, 3.2, 0.085, bevel=0.012, mat_idx=0)
+    add_box_bottom(bm, 8.0, -30.6, 0.32, 200.0, 3.2, 0.085, bevel=0.012, mat_idx=0)
 
     # Subtle weathered white dashed road centerline along main county street
-    for di in range(-18, 19):
-        cx_line = di * 6.5
-        if abs(cx_line - (-1.2)) < 3.6:
+    for di in range(-14, 15):
+        cx_line = 8.0 + di * 6.5
+        if abs(cx_line - (-1.2)) < 3.6 or abs(cx_line - 65.4) < 4.5:
             continue
         add_box_bottom(bm, cx_line, -25.4, 0.371, 3.0, 0.11, 0.004, mat_idx=2)
 
@@ -63,8 +63,8 @@ def build() -> bpy.types.Object:
         add_box_bottom(bm, -1.2, zy, 0.371, 2.8, 0.44, 0.004, mat_idx=2)
 
     # Segmented beveled concrete curbstones & cast-iron storm-drain grates along county street
-    for gx in range(-96, 97, 3):
-        if -3.0 <= gx <= 0.6:
+    for gx in range(-88, 105, 3):
+        if (-3.0 <= gx <= 0.6) or (62.5 <= gx <= 68.3):
             continue
         for cy_curb, cy_grate in ((-21.74, -22.02), (-29.06, -28.78)):
             add_box_bottom(bm, float(gx), cy_curb, 0.365, 2.94, 0.16, 0.095, bevel=0.010, mat_idx=0)
@@ -101,13 +101,25 @@ def build() -> bpy.types.Object:
             bm, px, py, 0.37, pit_s - curb_w * 1.9, pit_s - curb_w * 1.9, 0.06, mat_idx=1
         )
 
-    # 3. Connecting county town cross-streets & southern back-avenue (clear of all buildings)
+    # 3. Connecting county town cross-streets & expanded town avenues (clear of all buildings)
     # West cross-avenue (world x in [-41.2, -36.0] -> local x = -30.6, along T-junction)
-    add_box_bottom(bm, -30.6, -24.0, 0.315, 5.2, 160.0, 0.052, mat_idx=0)
+    add_box_bottom(bm, -30.6, -4.0, 0.315, 5.2, 118.0, 0.052, mat_idx=0)
     # East side-alley (world x in [11.2, 15.6] -> local x = +21.4, runs cleanly east of school wall)
-    add_box_bottom(bm, 21.4, -22.0, 0.315, 4.4, 150.0, 0.052, mat_idx=0)
+    add_box_bottom(bm, 21.4, -4.0, 0.315, 4.4, 118.0, 0.052, mat_idx=0)
+    # Eastern main cross-avenue (world x in [54.8, 60.0] -> local x = +65.4) serving Coop & Cinema
+    add_box_bottom(bm, 65.4, -4.0, 0.315, 5.2, 118.0, 0.052, mat_idx=0)
+    # Crosswalk stripes at East Cross-Avenue junction
+    for zi in range(6):
+        add_box_bottom(bm, 65.4, -28.0 + zi * 1.04, 0.371, 2.8, 0.44, 0.004, mat_idx=2)
     # Parallel southern town backstreet (world y in [-52.0, -46.0] -> local y = -46.0)
-    add_box_bottom(bm, 0.0, -46.0, 0.315, 220.0, 6.0, 0.052, mat_idx=0)
+    add_box_bottom(bm, 8.0, -46.0, 0.315, 196.0, 6.0, 0.052, mat_idx=0)
+    # Northern residential avenue (world y in [33.6, 37.2] -> local y = +38.4)
+    add_box_bottom(bm, 8.0, 38.4, 0.315, 192.0, 3.6, 0.052, mat_idx=0)
+    # Town Crossroads Pocket Plaza (`镇中心小广场`) & planter at NE corner (world ~[68, -20.5])
+    plx, ply = 76.0, -17.6
+    add_box_bottom(bm, plx, ply, 0.318, 12.0, 5.2, 0.065, bevel=0.012, mat_idx=0)
+    add_box_bottom(bm, plx - 3.6, ply - 0.6, 0.383, 2.0, 2.0, 0.30, bevel=0.01, mat_idx=3)
+    add_box_bottom(bm, plx - 3.6, ply - 0.6, 0.383, 1.6, 1.6, 0.34, mat_idx=1)
 
     # 4. Main schoolyard concrete paving slab (world x in [-26, +10.2], y in [-20.5, +15.5])
     # Centered locally around (0.0, 0.5) spanning 38 x 37 m

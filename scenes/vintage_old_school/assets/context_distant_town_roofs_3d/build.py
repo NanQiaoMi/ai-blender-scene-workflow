@@ -44,6 +44,7 @@ def build() -> bpy.types.Object:
     # 6 = SLOT_BRICK_RED (rebound -> laundry_floral_coral_mat for hanging balcony quilts)
     # 7 = SLOT_DADO_GREEN (rebound -> laundry_sky_blue_mat for hanging laundry & frames)
     # 8 = SLOT_FOLIAGE_LEAF (rebound -> balcony_foliage_mat for tucked courtyard greenery)
+    # 9 = SLOT_WALL_PLASTER (rebound -> warm_room_mat for warm lit interior window pockets)
     bm = bmesh.new()
 
     # 24 varied 1980s county-town buildings strictly inside the existing 92 x 64 m footprint
@@ -66,7 +67,7 @@ def build() -> bpy.types.Object:
             fz = 0.35 + fi * 2.95
             add_box_bottom(bm, bx, by, fz - 0.08, bw + 0.16, bd + 0.16, 0.14, mat_idx=4)
 
-        # Window grids with concrete sills, lintels & center mullion dividers (+Y and -Y)
+        # Window grids with concrete sills, lintels, center dividers & ~20% warm lit windows
         num_wins = max(3, int(bw / 2.6))
         for fi in range(floors):
             wz = 0.35 + fi * 2.95 + 0.95
@@ -74,7 +75,10 @@ def build() -> bpy.types.Object:
                 wx = bx - bw * 0.38 + (wi / max(1, num_wins - 1)) * (bw * 0.76)
                 for sy in (-1.0, 1.0):
                     wy_f = by + sy * (bd * 0.5)
-                    add_box_bottom(bm, wx, wy_f + sy * 0.02, wz, 1.15, 0.04, 1.25, mat_idx=3)
+                    is_lit = (i + fi * 3 + wi) % 5 == 0
+                    add_box_bottom(
+                        bm, wx, wy_f + sy * 0.02, wz, 1.15, 0.04, 1.25, mat_idx=9 if is_lit else 3
+                    )
                     add_box_bottom(bm, wx, wy_f + sy * 0.04, wz - 0.06, 1.28, 0.10, 0.07, mat_idx=4)
                     add_box_bottom(
                         bm, wx, wy_f + sy * 0.035, wz + 1.25, 1.30, 0.08, 0.08, mat_idx=4
@@ -218,6 +222,31 @@ def build() -> bpy.types.Object:
             ax, ay = bx - bw * 0.18, by + 0.15
             add_cylinder(bm, (ax, ay, bh + roof_h + 0.95), 0.03, 0.02, 2.0, segments=6, mat_idx=5)
             add_box_bottom(bm, ax, ay, bh + roof_h + 1.85, 0.95, 0.04, 0.04, mat_idx=5)
+        # Attic dormer (`老虎窗`) & rooftop solar water heater (`太阳热水器`) on varied rooftops
+        if i % 3 == 1:
+            dm_x = bx + bw * 0.14
+            add_box_bottom(bm, dm_x, by - bd * 0.24, bh + 0.25, 1.35, 1.15, 0.95, mat_idx=wall_mat)
+            add_box_bottom(bm, dm_x, by - bd * 0.24 - 0.58, bh + 0.42, 0.85, 0.04, 0.58, mat_idx=3)
+            add_box_bottom(bm, dm_x, by - bd * 0.24, bh + 1.20, 1.50, 1.28, 0.14, mat_idx=1)
+        if i % 3 == 2:
+            sh_x = bx + bw * 0.18
+            add_cylinder(
+                bm,
+                (sh_x, by - 0.55, bh + roof_h + 0.35),
+                0.20,
+                0.20,
+                1.45,
+                segments=10,
+                rot_deg=(0.0, 90.0, 0.0),
+                mat_idx=2,
+            )
+            add_box(
+                bm,
+                (sh_x, by - 0.95, bh + roof_h - 0.08),
+                (1.35, 1.02, 0.05),
+                rot_deg=(-28.0, 0.0, 0.0),
+                mat_idx=3,
+            )
 
         # Tucked red-brick courtyard garden wall with concrete coping + 4-lobe organic foliage tree
         if col < 5 and i % 3 == 0:
@@ -248,6 +277,7 @@ def build() -> bpy.types.Object:
             "SLOT_BRICK_RED",
             "SLOT_DADO_GREEN",
             "SLOT_FOLIAGE_LEAF",
+            "SLOT_WALL_PLASTER",
         ],
         uv_scale=0.40,
     )

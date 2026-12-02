@@ -68,6 +68,12 @@ REBUILD_ASSETS = (
     "env_vintage_payphone_booth",
     "env_street_repair_stall",
     "env_county_landmarks_tower",
+    "env_town_supply_coop",
+    "env_town_cinema_hall",
+    "env_town_post_clinic",
+    "env_town_two_story_shophouse",
+    "env_town_courtyard_compound",
+    "prop_town_bus_stop_kiosk",
     "prop_vintage_standing_fan",
     "prop_street_vendor_pushcart",
     "prop_vintage_cargo_tricycle",
@@ -773,6 +779,11 @@ def _apply_hero_storytelling_overrides() -> None:
         ("yard_notice_kiosk_BoardBack", "notice_kiosk_decal.png", "XZ", 0.84),
         ("site_main_iron_gate_Sign", "gate_arch_sign_decal.png", "XZ", 0.55),
         ("site_main_iron_gate_SignBack", "gate_arch_sign_back_decal.png", "XZ", 0.55),
+        ("env_town_supply_coop_Sign", "town_coop_sign_decal.png", "XZ", 0.55),
+        ("env_town_cinema_hall_Sign", "town_cinema_sign_decal.png", "XZ", 0.58),
+        ("env_town_post_clinic_Sign", "town_post_sign_decal.png", "XZ", 0.55),
+        ("env_town_two_story_shophouse_Sign", "town_shophouse_sign_decal.png", "XZ", 0.72),
+        ("prop_town_bus_stop_kiosk_Sign", "town_bus_stop_decal.png", "XZ", 0.65),
     ]
     flip_x_prefixes = {
         "env_corner_tuck_shop_Sign",
@@ -1072,6 +1083,32 @@ def _apply_hero_storytelling_overrides() -> None:
                 obj.data.materials[6] = laundry_floral_coral_mat
                 obj.data.materials[7] = laundry_sky_blue_mat
                 obj.data.materials[8] = balcony_foliage_mat
+            if len(obj.data.materials) > 9:
+                obj.data.materials[9] = warm_room_mat
+        elif (
+            name.startswith(
+                (
+                    "env_town_supply_coop",
+                    "env_town_cinema_hall",
+                    "env_town_post_clinic",
+                    "env_town_two_story_shophouse",
+                    "env_town_courtyard_compound",
+                    "prop_town_bus_stop_kiosk",
+                )
+            )
+            and "_Sign" not in name
+            and len(obj.data.materials) >= 15
+        ):
+            obj.data.materials[3] = arch_glass_mat
+            if roof_tile_mat is not None:
+                obj.data.materials[4] = roof_tile_mat
+            obj.data.materials[8] = dark_room_mat
+            obj.data.materials[9] = warm_room_mat
+            obj.data.materials[10] = porch_bulb_glow_mat
+            obj.data.materials[11] = couplet_red_mat
+            obj.data.materials[12] = enamel_lamp_mat
+            obj.data.materials[13] = laundry_sky_blue_mat
+            obj.data.materials[14] = balcony_foliage_mat
         elif (
             roof_tile_mat is not None
             and len(obj.data.materials) > 6
@@ -1725,6 +1762,12 @@ def main() -> None:
         ("Practical_Streetlamp_W", (-24.5, -24.76, 6.12), 55.0, 0.22),
         ("Practical_Streetlamp_M", (-13.5, -24.76, 6.12), 55.0, 0.22),
         ("Practical_Streetlamp_E", (-2.5, -24.76, 6.12), 55.0, 0.22),
+        ("Practical_Town_Coop_Portico", (71.0, -18.8, 3.05), 115.0, 0.24),
+        ("Practical_Town_Cinema_Marquee", (61.0, 11.0, 3.20), 150.0, 0.28),
+        ("Practical_Town_PostClinic_Porch", (71.0, -34.8, 2.75), 95.0, 0.20),
+        ("Practical_Town_Shophouse_Awning", (86.0, -23.1, 2.65), 95.0, 0.20),
+        ("Practical_Town_BusStop_East", (64.8, -23.4, 2.55), 75.0, 0.18),
+        ("Practical_Town_BusStop_West", (30.0, -33.2, 2.55), 75.0, 0.18),
     ):
         pld = bpy.data.lights.new(pname, type="POINT")
         pld.energy = energy
