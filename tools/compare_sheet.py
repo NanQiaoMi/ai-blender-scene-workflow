@@ -203,6 +203,91 @@ def create_squint_value_sheet(
     return output_path
 
 
+DEFAULT_GAME_CG_ROIS: tuple[tuple[str, tuple[float, float, float, float]], ...] = (
+    ("1. Roof & Eave Tiles", (0.28, 0.02, 0.72, 0.28)),
+    ("2. Window & Interior Parallax", (0.35, 0.25, 0.65, 0.56)),
+    ("3. Lantern & Kiosk Signboard", (0.14, 0.12, 0.54, 0.44)),
+    ("4. Bench & Facade Craft", (0.08, 0.44, 0.46, 0.78)),
+    ("5. Cobblestone & Puddle Specular", (0.12, 0.70, 0.68, 0.98)),
+    ("6. Foliage & Planter Detail", (0.56, 0.48, 0.88, 0.88)),
+)
+
+
+def create_roi_zoom_sheet(
+    left_path: Path,
+    right_path: Path,
+    output_path: Path,
+    *,
+    rois: Sequence[tuple[str, tuple[float, float, float, float]]] | None = None,
+    zoom_factor: float = 2.0,
+    left_label: str = "Baseline",
+    right_label: str = "v4 Game-CG",
+    cols: int = 2,
+    gap: int = 12,
+    header_h: int = 30,
+    bg_color: tuple[int, int, int] = (24, 24, 28),
+) -> Path:
+    """Create a 6-panel 2x zoomed ROI side-by-side detail comparison PNG."""
+    if zoom_factor <= 0.0:
+        raise ValueError("`zoom_factor` must be > 0.0")
+    if cols < 1:
+        raise ValueError("`cols` must be >= 1")
+
+    roi_list = list(rois) if rois is not None else list(DEFAULT_GAME_CG_ROIS)
+    if not roi_list:
+        raise ValueError("`rois` cannot be empty.")
+
+    with Image.open(left_path) as l_img, Image.open(right_path) as r_img:
+        left = l_img.convert("RGB")
+        right = r_img.convert("RGB")
+
+    if right.size != left.size:
+        right = right.resize(left.size, Image.Resampling.LANCZOS)
+
+    w, h = left.size
+    divider_w = 4
+    pairs: list[tuple[str, Image.Image]] = []
+    for label, (x0, y0, x1, y1) in roi_list:
+        px0 = max(0, min(w - 2, round(float(x0) * w)))
+        py0 = max(0, min(h - 2, round(float(y0) * h)))
+        px1 = max(px0 + 2, min(w, round(float(x1) * w)))
+        py1 = max(py0 + 2, min(h, round(float(y1) * h)))
+
+        cw = max(2, round((px1 - px0) * float(zoom_factor)))
+        ch = max(2, round((py1 - py0) * float(zoom_factor)))
+        lc = left.crop((px0, py0, px1, py1)).resize((cw, ch), Image.Resampling.LANCZOS)
+        rc = right.crop((px0, py0, px1, py1)).resize((cw, ch), Image.Resampling.LANCZOS)
+
+        pair = Image.new("RGB", (cw * 2 + divider_w, ch), (195, 200, 210))
+        pair.paste(lc, (0, 0))
+        pair.paste(rc, (cw + divider_w, 0))
+        pairs.append((f"{label}  [{left_label} | {right_label}]", pair))
+
+    cell_w = max(p.width for _, p in pairs)
+    cell_h = max(p.height for _, p in pairs)
+    rows = math.ceil(len(pairs) / cols)
+    slot_h = header_h + cell_h
+    canvas = Image.new(
+        "RGB",
+        (cols * cell_w + (cols - 1) * gap, rows * slot_h + (rows - 1) * gap),
+        bg_color,
+    )
+
+    for idx, (title, pair_img) in enumerate(pairs):
+        r, c = divmod(idx, cols)
+        x = c * (cell_w + gap)
+        y = r * (slot_h + gap)
+        _draw_header(canvas, x, y, cell_w, header_h, title)
+        fitted = ImageOps.pad(
+            pair_img, (cell_w, cell_h), method=Image.Resampling.LANCZOS, color=bg_color
+        )
+        canvas.paste(fitted, (x, y + header_h))
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(output_path, format="PNG")
+    return output_path
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m tools.compare_sheet",
@@ -236,6 +321,16 @@ def _build_parser() -> argparse.ArgumentParser:
     p_sq.add_argument("image", type=Path)
     p_sq.add_argument("output", type=Path)
     p_sq.add_argument("--blur", type=float, default=6.0)
+
+    p_roi = sub.add_parser(
+        "roi-zoom", help="Create a 6-panel 2x zoomed ROI side-by-side detail comparison PNG."
+    )
+    p_roi.add_argument("left", type=Path)
+    p_roi.add_argument("right", type=Path)
+    p_roi.add_argument("output", type=Path)
+    p_roi.add_argument("--zoom", type=float, default=2.0)
+    p_roi.add_argument("--left-label", type=str, default="Baseline")
+    p_roi.add_argument("--right-label", type=str, default="v4 Game-CG")
     return parser
 
 
@@ -267,6 +362,15 @@ def main(argv: list[str] | None = None) -> int:
                 args.image,
                 args.output,
                 blur_radius=args.blur,
+            )
+        elif args.command == "roi-zoom":
+            out = create_roi_zoom_sheet(
+                args.left,
+                args.right,
+                args.output,
+                zoom_factor=args.zoom,
+                left_label=args.left_label,
+                right_label=args.right_label,
             )
         else:
             out = create_grid(

@@ -69,6 +69,45 @@ def analyze_render_exposure(
     }
 
 
+def analyze_roi_sharpness(
+    image_path: Path,
+    *,
+    focus_roi: tuple[float, float, float, float] = (0.20, 0.20, 0.80, 0.80),
+    min_laplacian_var: float = 18.0,
+) -> dict[str, Any]:
+    """Compute discrete 4-neighbor Laplacian variance inside focus ROI to catch blurred DOF."""
+    with Image.open(image_path) as img:
+        gray = np.asarray(img.convert("L"), dtype=np.float32)
+
+    h, w = gray.shape
+    x0 = max(0, min(w - 3, round(float(focus_roi[0]) * w)))
+    y0 = max(0, min(h - 3, round(float(focus_roi[1]) * h)))
+    x1 = max(x0 + 3, min(w, round(float(focus_roi[2]) * w)))
+    y1 = max(y0 + 3, min(h, round(float(focus_roi[3]) * h)))
+
+    crop = gray[y0:y1, x0:x1]
+    lap = (
+        -4.0 * crop[1:-1, 1:-1]
+        + crop[:-2, 1:-1]
+        + crop[2:, 1:-1]
+        + crop[1:-1, :-2]
+        + crop[1:-1, 2:]
+    )
+    lap_var = float(np.var(lap))
+    issues: list[str] = []
+    if lap_var < float(min_laplacian_var):
+        issues.append(
+            f"OUT_OF_FOCUS_BLURRY_ROI: laplacian_var={lap_var:.2f} < min={min_laplacian_var:.2f}"
+        )
+
+    return {
+        "passed": len(issues) == 0,
+        "laplacian_var": round(lap_var, 2),
+        "min_laplacian_var": float(min_laplacian_var),
+        "issues": issues,
+    }
+
+
 def _resolve_albedo_candidate(scene_dir: Path, tex: dict[str, Any]) -> Path | None:
     tid = tex["id"]
     raw_alb = tex.get("albedo_path") or f"refs/textures/{tid}_albedo.png"
@@ -158,6 +197,17 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_ren.add_argument("--squint-out", type=Path, default=None, help="Optional Squint sheet path.")
     p_ren.add_argument("--blur", type=float, default=6.0, help="Squint blur radius (default: 6.0).")
+    p_ren.add_argument(
+        "--check-sharpness",
+        action="store_true",
+        help="Also verify focus-plane ROI Laplacian sharpness.",
+    )
+    p_ren.add_argument(
+        "--min-laplacian",
+        type=float,
+        default=18.0,
+        help="Minimum Laplacian variance when --check-sharpness is enabled (default: 18.0).",
+    )
 
     p_alb = sub.add_parser("check-albedo", help="Audit PBR Albedo luminance energy conservation.")
     p_alb.add_argument("manifest", type=Path, help="Path to scene_manifest.json.")
@@ -175,17 +225,25 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "check-render":
         report = analyze_render_exposure(args.image, allow_backlit_sun=args.backlit)
+        issues = list(report["issues"])
+        passed = bool(report["passed"])
+        sharp_msg = ""
+        if args.check_sharpness:
+            sharp = analyze_roi_sharpness(args.image, min_laplacian_var=args.min_laplacian)
+            sharp_msg = f" lap_var={sharp['laplacian_var']}"
+            passed = passed and bool(sharp["passed"])
+            issues.extend(sharp["issues"])
         if args.squint_out is not None:
             create_squint_value_sheet(args.image, args.squint_out, blur_radius=args.blur)
         m = report["metrics"]
         print(
-            f"[RENDER QA] {'PASS' if report['passed'] else 'FAIL'} | "
+            f"[RENDER QA] {'PASS' if passed else 'FAIL'} | "
             f"mean={m['mean_luma']} std={m['std_luma']} "
-            f"blown={m['pct_blown_white']}% crushed={m['pct_crushed_black']}%"
+            f"blown={m['pct_blown_white']}% crushed={m['pct_crushed_black']}%{sharp_msg}"
         )
-        for iss in report["issues"]:
+        for iss in issues:
             print(f"  [ISSUE] {iss}", file=sys.stderr)
-        return 0 if report["passed"] else 1
+        return 0 if passed else 1
 
     if args.command == "check-albedo":
         res = audit_pbr_albedo_textures(args.manifest)

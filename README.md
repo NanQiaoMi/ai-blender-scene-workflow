@@ -230,9 +230,30 @@
 
 ---
 
-## 工作流 6 阶段、自动化硬门禁（v3）与多轮细节演进实录
+## 工作流 6 阶段、v4 游戏级 CG 引擎与同机位跨越对比
 
-> 工作流现已全面升级至 **v3 物理工艺与自动化质检版**（详见 [docs/MODELING_CRAFT_GUIDE.md](docs/MODELING_CRAFT_GUIDE.md)）：沉淀了 **四圈层 360° 封口与 1+3 零盲写高覆盖生图**、**建筑窗洞进深 / 阴影缝 / 防反顶屋顶 / 达芬奇树通用积木**、**Albedo 能量守恒 + 五层方向风化与 Blender 5.1 多重散射 / 光门 / Light Linking**，以及 **`asset_qa` + `scene_qa`（直方图与 Squint 灰阶体检）自动化硬门禁**。
+> 工作流现已全面升级至 **v4 游戏级 CG 建模与无限生图引擎**（[docs/MODELING_CRAFT_GUIDE.md](docs/MODELING_CRAFT_GUIDE.md) | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | [docs/WORKFLOW_SOP.md](docs/WORKFLOW_SOP.md)）：在 v3 专业工程基线之上，新增 **无限单视角 `gpt-image` 生图与 AI 图生 3D 多视角投影重烘**（`hero_projection` / `mesh_3d_adapter`）、**无头物理布料与刚体落位烘焙**（`physics_bake`）、**3D 交错瓦片/贴面藤蔓与 8GB 显存安全微置换**（`geonodes_craft`）、**Blender 5.1 `ShaderNodeRaycast` 屋檐遮挡/接触苔藓 + `HeightLerp` 雨后水洼 + `Interior Mapping` 视差窗**（`stylized_shader`）、**黑旗负补光/Alpha 树影 Gobo/IES/Halation/VFX 校色转台**（`lighting_env`），以及 **`asset_qa`（视锥对焦/米制 UV/BVH 贴地）+ `scene_qa --check-sharpness` + `compare_sheet roi-zoom` 6 宫格 2× 放大硬门禁**。
+
+### 同机位 Benchmark 实测对比（`demo_cozy_corner` 基线 vs `demo_cozy_corner_v4` 次世代游戏 CG，RTX 4060 OPTIX）
+
+<table>
+  <tr>
+    <td align="center" width="100%" colspan="2">
+      <img src="scenes/demo_cozy_corner_v4/renders/06_compare_v1_vs_v4.png" alt="同机位 v1/v3 基线 vs v4 游戏级 CG 对比" width="100%" />
+      <br /><sub><b>100% 同相机位 `[4.2, -5.0, 2.05]` 正面对比</b>：彻底根除旧版空洞蓝底、雪花白点、过曝白窗、低模土豆灌木与平整塑料屋顶</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="scenes/demo_cozy_corner_v4/renders/07_roi_2x_compare_v1_vs_v4.png" alt="6 宫格 2x 放大细节对比" width="100%" />
+      <br /><sub><b>6 宫格 2× ROI 细节放大</b>：3D 交错陶瓦、布料烘焙暖帘、Interior Mapping 3D 视差茶室、水洼倒影与折叶树冠</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="scenes/demo_cozy_corner_v4/renders/05_vfx_lookdev_calibration.png" alt="VFX 铬球/灰球/24色卡校色实拍" width="100%" />
+      <br /><sub><b>VFX Lookdev 实体校色验证</b>：场景原生光照下嵌入铬球、18% 中灰球与 24 色卡板校验材质物理反射与色彩准确度</sub>
+    </td>
+  </tr>
+</table>
 
 1. **Stage 0 — 四圈层环境分析与主控清单**：一句话生主概念图（或导入参考图）→ 输出结构化 v3 `scene_manifest.json` → `manifest_tool gen-jobs` 自动编译全部生图任务单 → **【闸门 1 确认】**
 2. **Stage 1 — 空间白模占位与相机对齐**：在 Blender 里摆出极简灰盒与多机位相机，EEVEE 叠图对齐透视和比例 → **【闸门 2 确认】**
@@ -320,9 +341,9 @@ uv run pytest -v
 
 - **专业 3D 建模与物理光影工艺圣经**：[docs/MODELING_CRAFT_GUIDE.md](docs/MODELING_CRAFT_GUIDE.md)
 - 需求与范围定义：[docs/PRD.md](docs/PRD.md)
-- 系统架构与模块边界（v3）：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- 系统架构与模块边界（v4）：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - 建筑模数与材质槽契约：[docs/ARCH_GRID.md](docs/ARCH_GRID.md)
-- 关键架构决策记录（ADR-001 ~ ADR-009）：[docs/DECISIONS.md](docs/DECISIONS.md)
-- 端到端实操 SOP 与闸门检查表（v3）：[docs/WORKFLOW_SOP.md](docs/WORKFLOW_SOP.md)
+- 关键架构决策记录（ADR-001 ~ ADR-013）：[docs/DECISIONS.md](docs/DECISIONS.md)
+- 端到端实操 SOP 与闸门检查表（v4）：[docs/WORKFLOW_SOP.md](docs/WORKFLOW_SOP.md)
 - `gpt-image` 7 套 v3 拆解提示词模板库：[prompts/](prompts/)
 - Agent 协作地图与禁忌：[AGENTS.md](AGENTS.md)

@@ -4,11 +4,11 @@
 
 ## 1. 项目定位
 
-本项目旨在构建一套 **「ChatGPT Image (`gpt-image` API) + AI Agent + Blender-MCP」** 协同的风格化/半写实电影级 3D 场景端到端建模工作流（当前已升级至 **v3 物理工艺与自动化质检版**）：
+本项目旨在构建一套 **「ChatGPT Image (`gpt-image` API) + AI Agent + Blender-MCP」** 协同的风格化/半写实电影级 3D 场景端到端建模工作流（当前已升级至 **v4 游戏级 CG 建模与无限生图引擎**）：
 
-- **上游高覆盖拆解**：通过 `gpt-image` API 生成 10–14 张四圈层视觉圣经、100% Hero/Mid/近景 Small 独立去遮挡彩图与粘土多视图、多局部构造特写及 AI 贴图/双面标牌，并经 `Gate 2.5` 覆盖率与反照率硬门禁验收；
-- **中游专业工艺建模**：遵循 [MODELING_CRAFT_GUIDE.md](docs/MODELING_CRAFT_GUIDE.md) 十大法则（大中小阶梯、窗洞进深、物理阴影缝、防反顶屋顶、`Bevel + WeightedNormal`、达芬奇分枝树、人类微扰动），采用「一物一脚本 + 一物一 `.blend`」模块化构建并通过 `asset_qa` 3D 硬检与 EEVEE 四视图对比；
-- **下游真实物理光影还原**：校准 Albedo 物理能量守恒（`sRGB 30–240`），叠加五层方向性风化与 OpenPBR/Fresnel 波纹玻璃，配合 Blender 5.1 `MULTIPLE_SCATTERING` 天空、窗洞 Light Portals、Light Linking、分机位 EV100 曝光与安全双段辉光，最终经 `asset_qa` + `scene_qa`（直方图 + Squint 灰阶图）双门禁把关输出电影成片。
+- **上游无限拆解与零版权 PBR**：通过 `gpt-image` API（`--unlimited-cg` 解禁生图上限，支持透明底/Mask 十字无缝/高保真）生成四圈层圣经、独立单视角多视图、透明贴花、Interior Mapping 视差窗、Trim Sheet 与 Per-Shot 精修目标，并经 `Gate 2.5` 验收；本机以零漂移 `MultiScaleGradient`（及可选轻量 DeepBump ONNX）生成无错位 Normal/Height/Roughness；
+- **中游混合工艺与物理烘焙**：遵循 [MODELING_CRAFT_GUIDE.md](docs/MODELING_CRAFT_GUIDE.md)，建筑采用程序化 + `geonodes_craft`（3D 交错瓦片、贴面藤蔓、8GB 安全微置换），复杂道具采用 AI 3D 导入 + `hero_projection`（Blender 5.1 `ShaderNodeRaycast` 多视角投影重烘），布料/杂物采用 `physics_bake` 无头静态烘焙，统一 `1 UV = 1m`；
+- **下游真实物理光影与四重硬门禁**：校准 Albedo（亮度保色 `sRGB 30–240`），启用 `ShaderNodeRaycast` 屋檐避雨/接触生苔、`HeightLerp` 雨后镜面水洼、Interior Mapping 视差窗、负补光黑旗、Gobo 树影、IES 与 Halation；渲染前后强制通过 `asset_qa`（含视锥对焦、米制 UV、BVH 贴地）与 `scene_qa check-render --check-sharpness` + `compare_sheet roi-zoom` 6 宫格 2× 放大及 VFX Lookdev 校色验收。
 
 ## 2. 目录地图
 
@@ -27,21 +27,28 @@
 ├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板库
 ├── schemas/                          # JSON Schema 契约（兼容 v1.0 / v2.0 / v3.0）
 ├── tools/
-│   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs 任务编译与 coverage 检查
-│   ├── image_gen.py                  # gpt-image API 封装（默认 high、SHA-256 缓存、429/503 退避）
+│   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg) 与 coverage
+│   ├── image_gen.py                  # gpt-image API 封装（透明底/mask/fidelity、SHA-256 缓存、400探测）
 │   ├── batch_image_gen.py            # 批量生图调度（本地回环自动单并发防 503）
-│   ├── texture_maps.py               # PBR Albedo 校准 + Normal/Bump/Roughness/Alpha 派生
-│   ├── compare_sheet.py              # 叠图 / 并排 / 多视图 / Squint 三联灰阶体检卡
-│   └── scene_qa.py                   # Gate 2.5 覆盖率+反照率校验 & 渲染曝光直方图门禁
+│   ├── texture_maps.py               # 亮度保色 Albedo 校准 + 十字无缝 + Multiscale/DeepBump 法线
+│   ├── mesh_3d_adapter.py            # AI 图生 3D (.glb/.obj/.fbx) 导入与规整适配
+│   ├── compare_sheet.py              # 叠图 / 并排 / 6宫格2x roi-zoom / Squint 三联体检卡
+│   └── scene_qa.py                   # Gate 2.5、曝光直方图与 --check-sharpness 焦平面质检
 ├── blender_lib/
 │   ├── _compat.py                    # Blender 4.x / 5.x 跨版本兼容层
 │   ├── geo_primitives.py             # 高工艺建筑/硬表面积木（窗洞/阴影缝/防反顶屋顶/双面牌/悬链线）
-│   ├── env_details.py                # 达芬奇分枝树、盆栽、垂坠晾衣、接地杂草散布
+│   ├── geonodes_craft.py             # 3D 交错瓦片、贴面藤蔓与 RTX 4060 8GB 安全自适应微置换
+│   ├── physics_bake.py               # 无头布料悬垂与刚体落位静态烘焙
+│   ├── decal_system.py               # 2mm 射线贴合与无阴影透明贴花
+│   ├── trim_uv.py                    # 建筑线脚 Trim Sheet UV 带状映射
+│   ├── mesh_normalize.py             # AI 3D 资产底心米制规整与 UVMap(1m)+BakeUV 双通道
+│   ├── hero_projection.py            # Blender 5.1 Raycast 多视角渐进投影重烘（<= 2K）
+│   ├── env_details.py                # 4级曲线骨架 + 天空负空间 + V折弧面叶卡 + 凸包法线树冠
 │   ├── clay_turntable.py             # EEVEE 粘土四视图转台渲染
-│   ├── stylized_shader.py            # 五层方向性风化、OpenPBR、Fresnel波纹玻璃、薄纱、地形材质
-│   ├── lighting_env.py               # Blender 5.1 多散射天空、4套物理预设、Portals、Light Linking
+│   ├── stylized_shader.py            # 5.1 Raycast遮挡风化、HeightLerp水洼、视差窗、Fresnel玻璃
+│   ├── lighting_env.py               # 5.1 多散射天空、黑旗、Gobo、IES、Halation、VFX 校色转台
 │   ├── scene_assembler.py            # 自动重导过期资产、SLOT_* 绑定与分层总装
-│   └── asset_qa.py                   # Gate 3/4 3D 硬门禁（原点/尺寸/空槽/反顶/穿模/相机射线）
+│   └── asset_qa.py                   # 3D/材质/视锥对焦/米制UV/贴地BVH 全链路硬门禁
 ├── scenes/                           # 具体场景实例目录（每个场景独立目录与资产库）
 ├── tests/                            # 单元测试与冒烟测试
 └── .github/                          # CI 工作流与 PR 模板
@@ -77,11 +84,12 @@ uv run python -m tools.batch_image_gen run scenes/<scene>/refs/texture_jobs.json
 # Albedo 物理校准（sRGB 30..240）+ 派生 Normal / Bump / Roughness（叶片可加 --alpha-cutout）
 uv run python -m tools.texture_maps derive scenes/<scene>/refs/textures/brick_albedo.png --out-dir scenes/<scene>/refs/textures --calibrate-albedo --normal
 
-# 视觉对比卡 + Squint 灰阶体检卡 + 渲染曝光直方图质检
+# 视觉对比卡 + 6 宫格 2x ROI 放大 + Squint 灰阶体检 + 曝光/清晰度质检
 uv run python -m tools.compare_sheet overlay ref.png render.png out_overlay.png --alpha 0.45
 uv run python -m tools.compare_sheet side-by-side ref.png render.png out_compare.png
+uv run python -m tools.compare_sheet roi-zoom ref.png render.png out_roi_2x.png --zoom 2.0
 uv run python -m tools.compare_sheet squint render.png out_squint.png --blur 6.0
-uv run python -m tools.scene_qa check-render render.png --squint-out out_squint.png
+uv run python -m tools.scene_qa check-render render.png --squint-out out_squint.png --check-sharpness
 ```
 
 ## 4. 核心工程规范与禁忌事项

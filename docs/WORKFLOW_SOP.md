@@ -1,6 +1,6 @@
-# 端到端操作手册（WORKFLOW SOP v3）
+# 端到端操作手册（WORKFLOW SOP v4）
 
-本手册规范了每一个新场景从 0 到电影级 Cycles 成片的完整执行步骤，结合 `docs/MODELING_CRAFT_GUIDE.md` 的专业工艺标准与 **5 大强制把关闸门（Gate 1 / 2 / 2.5 / 3 / 4）**，将人工返工压至最低。
+本手册规范了每一个新场景从 0 到次世代游戏级 Cycles CG 成片的完整执行步骤，结合 `docs/MODELING_CRAFT_GUIDE.md` 的专业工艺标准与 **5 大强制把关闸门（Gate 1 / 2 / 2.5 / 3 / 4）**，将人工返工压至最低。
 
 ---
 
@@ -9,13 +9,13 @@
 1. **确定入口**：
    - **灵感起手**：依据 `prompts/00_master_concept.md` 生成 `scenes/<scene>/refs/00_master_concept.png`。
    - **参考图起手**：放入 `scenes/<scene>/refs/00_master_concept.png`。
-2. **编写 v3 场景总控清单（`schema_version: "3.0"`）**：
-   - 必须完整规划 `world_rings`（`L0_core` → `L1_transition` → `L2_context_street` → `L3_horizon_360`）、`visual_bible`（10–14 张圣经图）、`vignettes`（故事聚落）及所有资产的 `subparts`、`detail_regions`、`closeup_visible`、`material_slots` 与相机 `exposure_ev`。
-   - 运行校验、脚手架与 **一键编译全部生图任务单**：
+2. **编写 v3/v4 场景总控清单（`schema_version: "3.0"`, 可设 `cg_profile: "game_cg"`）**：
+   - 必须完整规划 `world_rings`（`L0_core` → `L1_transition` → `L2_context_street` → `L3_horizon_360`）、`visual_bible`、`vignettes` 及所有资产的 `subparts`、`detail_regions`、`closeup_visible`、`material_slots` 与相机 `exposure_ev`。
+   - 运行校验、脚手架与 **一键编译全部生图任务单（`--unlimited-cg` 解禁独立视角、贴花、视差窗与 Trim Sheet）**：
      ```powershell
      uv run python -m tools.manifest_tool validate scenes/<scene>/scene_manifest.json
      uv run python -m tools.manifest_tool scaffold scenes/<scene>/scene_manifest.json
-     uv run python -m tools.manifest_tool gen-jobs scenes/<scene>/scene_manifest.json
+     uv run python -m tools.manifest_tool gen-jobs scenes/<scene>/scene_manifest.json --unlimited-cg
      ```
 3. **【闸门 1 检查表】**（用户拍板后才进入生图与建模）：
    - [ ] 主概念图画风、空间层次与物理构造清晰；
@@ -89,11 +89,11 @@ uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --min-
    - `add_window_light_portals()` 在室内开窗处放置 Cycles 光门消噪；
    - `add_shadow_pocket_practicals()` 配合 `apply_light_linking()` 以真实开尔文色温点亮暗部；
    - `add_radial_volume_fog()` 构建零硬边体积光束与微尘。
-3. **交图前两道自动化硬门禁（不达标禁止呈交用户）**：
-   - **总场景 3D 体检**：`blender_lib.asset_qa.audit_assembled_scene()` 必须通过（`UNBOUND_MATERIAL_SLOT` 为 0、零 `INVERTED_V_ROOF`、零 `HARD_COLLISION`、全机位零 `CAMERA_OBSTRUCTED`）；
-   - **成片直方图与 Squint 明度体检**：
+3. **交图前多道自动化硬门禁（不达标禁止呈交用户）**：
+   - **总场景 3D 体检**：`blender_lib.asset_qa.audit_assembled_scene(..., check_focus_frustum=True)` 必须通过（零 `UNBOUND_MATERIAL_SLOT`、零 `INVERTED_V_ROOF`、零 `HARD_COLLISION`、全机位零 `CAMERA_OBSTRUCTED` 与 `FOCUS_OUT_OF_FRUSTUM`），配合 `audit_metric_uv_density()`（`1 UV = 1m`）与 `audit_grounding_clearance()`（防浮空/过陷）。
+   - **成片直方图、焦平面清晰度与 Squint 明度体检**：
      ```powershell
-     uv run python -m tools.scene_qa check-render scenes/<scene>/renders/04_final_cycles.png --squint-out scenes/<scene>/renders/04_squint_value.png
+     uv run python -m tools.scene_qa check-render scenes/<scene>/renders/04_final_cycles_v4.png --squint-out scenes/<scene>/renders/08_squint_v4.png --check-sharpness
      ```
-     确认无大面积过曝死白（`< 3.5%`，逆光镜头 `--backlit` `< 8%`）、无死黑吞没（`< 6%`），且 Squint 三联灰阶图前/中/远景明度层次清晰。
-4. 生成终审并排对比卡 `04_gate4_final_compare.png` 呈交用户终审。
+     确认无大面积过曝死白（`< 3.5%`，逆光 `--backlit < 8%`）、无死黑吞没（`< 6%`）、焦平面 ROI 拉普拉斯方差 `>= 18.0`，且 Squint 三联灰阶图前/中/远景明度层次清晰。
+4. 生成并排对比卡、6 宫格 2× ROI 细节放大对比卡（`tools/compare_sheet.py roi-zoom`）与 VFX Lookdev 校色图呈交用户终审。

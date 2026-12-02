@@ -128,3 +128,27 @@
 1. **Gate 2.5（生图完备门禁）**：`manifest_tool coverage` 达标 `100%`，所有预期参考图与贴图存在且最短边 `>= 512 px`；所有 PBR Albedo 符合能量守恒校准。
 2. **Gate 3（单资产硬门禁）**：底面几何中心在 `(0, 0, 0)`、真实米制包围盒误差可控、法线外翻、零 `None` 空材质槽、多边形复杂度达标（拦截未细化裸方块）、`PIVOT_*` 齐全、`build.py` 更新后自动强制重导 `asset.blend`。
 3. **Gate 4（总场景与成片硬门禁）**：零未绑定材质槽、斜坡屋顶世界法线朝上（拦截 V 型反顶）、资产朝向与碰撞穿模检测通过、全机位防卡墙/防前遮挡射线检测通过、以及成片灰度 Squint 图与曝光直方图达标。
+
+
+---
+
+## 十一、v4 次世代游戏级 CG 工艺跃升规范
+
+在 v3 物理基线之上，v4 针对 *The Last of Us* / Blender Studio *Charge* 级别的离线 CG 成片补充以下核心硬规范：
+
+1. **无限单视角 `gpt-image` 生图与「AI 图生 3D → 多视角投影重烘」**：
+   - `manifest_tool gen-jobs --unlimited-cg` 解禁生图上限：输出独立高清蓝图、透明贴花（`decal_jobs.json`）、Interior Mapping 视差房间（`interior_jobs.json`）、Trim Sheet（`trim_jobs.json`）与灰模对齐电影精修图（`shot_paintover_jobs.json`）；
+   - 复杂有机道具（单车、布包、雕塑等）通过 `tools/mesh_3d_adapter.py` + `blender_lib/mesh_normalize.py` 导入 AI 3D 网格，规整至 **`1 UV = 1m` (`UVMap`) + `[0,1]` 不重叠 `BakeUV`**，再由 `blender_lib/hero_projection.py`（Blender 5.1 `ShaderNodeRaycast(only_local=True)` 自遮挡剔除 + 16px Alpha 外扩）渐进多视角重烘至 ≤ `2K` 统一贴图。
+2. **Blender 5.1 Raycast 环境交互着材与 `HeightLerp` 雨后水洼**：
+   - `add_directional_weathering_stack(use_raycast_occlusion=True, contact_moss_strength=...)` 利用世界空间 `ShaderNodeRaycast(only_local=False)` 实现真屋檐避雨遮挡与贴地接触生苔；
+   - `build_height_lerp_puddle_material()` 在凹凸高度低谷形成低粗糙度（`0.012–0.025`）真实镜面水洼与渐湿暗化过渡带；
+   - `build_interior_mapping_window_material()` 仅凭单张室内房间平面，用切线空间光线步进还原带窗帘、家具与灯光纵深的真 3D 室内空间。
+3. **实体 3D 微构造与物理静态烘焙（替代僵硬几何与大片平整曲面）**：
+   - `blender_lib/geonodes_craft.py`：屋面铺设错落 **3D 交错瓦片**（`build_3d_interlocking_roof_tiles`）、墙面吸附 **3D 贴面藤蔓**（`build_surface_creeping_vine`），仅近景（`<= 8m`）开启 8GB VRAM 安全微置换（`dicing_rate >= 1.5..1.8`、`max_subdivisions <= 5..6`、`offscreen_dicing_scale = 8.0`）；
+   - `blender_lib/physics_bake.py`：无头预演布料防穿模悬垂（`bake_cloth_to_static_mesh`）与桌面茶具/杂物刚体落位（`bake_rigid_body_settle`）后固化为静态网格；
+   - `blender_lib/decal_system.py`：`2–4 mm` 射线贴合 + `visible_shadow = False` 无影子透明污渍/招贴贴花；
+   - `blender_lib/trim_uv.py`：建筑物脚线、檐口与线脚采用标准化横带 Trim Sheet UV；
+   - `blender_lib/env_details.py`：4 级 Catmull-Rom 植物曲线主干 + 25–35% 天空负空间修剪 + 弧面 V 折叶卡 + 凸包法线传递柔和树冠受光。
+4. **电影塑光校准与 v4 收官四重硬门禁**：
+   - `lighting_env.py` 新增镜头外吸光黑旗（`add_negative_fill_flag`）、Alpha 树影 Gobo（`add_alpha_gobo_card`）、IES 光域网（`attach_ies_profile`）、Halation 红晕/胶片颗粒与包含灰球/铬球/24 色卡的 **VFX Lookdev 转台（`create_vfx_lookdev_calibration_rig`）**；
+   - 渲染前必须通过 `asset_qa.check_camera_focus_in_frustum()`（杜绝 DOF 脱靶）、`audit_metric_uv_density()`（`0.75–1.30`）、`audit_grounding_clearance()`（防浮空/过陷）；渲染后通过 `compare_sheet roi-zoom` 6 宫格 2× 放大与 `scene_qa check-render --check-sharpness` 焦平面拉普拉斯清晰度硬检。
