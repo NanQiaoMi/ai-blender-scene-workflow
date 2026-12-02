@@ -144,7 +144,7 @@ def build_asset() -> list[Any]:
     created: list[Any] = []
 
     # 1. Core timber-frame kiosk structure + plaster walls + molded plinth + shadow gaps
-    # Slots: 0 = CEDAR, 1 = PLASTER, 2 = IRON, 3 = GLASS, 4 = ROOF_TILE
+    # Slots: 0 = CEDAR, 1 = PLASTER, 2 = IRON, 3 = GLASS, 4 = ROOF_TILE, 5 = STONE_PLINTH
     bm = bmesh.new()
     slots = [
         "SLOT_AGED_CEDAR",
@@ -152,6 +152,7 @@ def build_asset() -> list[Any]:
         "SLOT_WROUGHT_IRON",
         "SLOT_GLASS_WINDOW",
         "SLOT_ROOF_TILE",
+        "SLOT_STONE_PLINTH",
     ]
     w_x, d_y = 2.02, 1.46
     # Stone plinth (`z: 0.0..0.30m`) with 4mm physical shadow gap below timber sills
@@ -164,7 +165,7 @@ def build_asset() -> list[Any]:
         overhang=0.025,
         shadow_gap_h=0.005,
         shadow_gap_inset=0.005,
-        mat_plinth=4,
+        mat_plinth=5,
         mat_gap=2,
     )
 
@@ -306,7 +307,7 @@ def build_asset() -> list[Any]:
     tu.apply_trim_band_uv(shell_obj, "plinth_stone", face_indices=[], tile_u_m=1.0)
     created.append(shell_obj)
 
-    # 2. 3D Interlocking Staggered Clay Roof Tiles sitting cleanly atop the pitched roof
+    # 2. 3D Interlocking Staggered Clay Roof Tiles (curved barrel tiles + drip caps)
     tiles_obj = gc.build_3d_interlocking_roof_tiles(
         "TeaKiosk_RoofTiles3D",
         span_x=w_x + 0.06,
@@ -318,6 +319,7 @@ def build_asset() -> list[Any]:
         tile_l=0.28,
         seed=204,
         missing_ratio=0.015,
+        tile_style="barrel",
         tile_slot="SLOT_ROOF_TILE",
         collection=col,
     )
@@ -380,7 +382,7 @@ def build_asset() -> list[Any]:
             seg_y=12,
             pin_edge="top",
             location_m=(nx, -d_y * 0.5 - 0.08, 1.88),
-            slot_name="SLOT_NOREN_FABRIC",
+            slot_name="SLOT_NOREN_CENTER" if n_idx == 1 else "SLOT_NOREN_FABRIC",
             collection=col,
         )
         pb.bake_cloth_to_static_mesh(
@@ -402,13 +404,10 @@ def build_asset() -> list[Any]:
 
 def main() -> None:
     """Build standalone asset, run Gate 3 QA, and export `asset.blend`."""
-    import bpy
-
     from blender_lib import asset_qa
-    from blender_lib.geo_primitives import save_asset_blend
+    from blender_lib.geo_primitives import begin_clean_asset_scene, save_asset_blend
 
-    for obj in list(bpy.data.objects):
-        bpy.data.objects.remove(obj, do_unlink=True)
+    begin_clean_asset_scene()
     objs = build_asset()
     qa = asset_qa.audit_standalone_asset(
         objs,

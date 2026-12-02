@@ -201,7 +201,51 @@
       "slot_name": "SLOT_LANTERN_WASHI",
       "mapping": "sheer_fabric",
       "base_color_hex": "#FFE2B0",
-      "description": "Warm glowing textured washi paper diffuser inside octagonal wooden lantern"
+      "description": "Warm glowing textured washi paper diffuser inside octagonal wooden lantern",
+      "albedo_path": "refs/textures/washi_paper_v5_albedo.png",
+      "normal_path": "refs/textures/washi_paper_v5_normal.png",
+      "roughness_path": "refs/textures/washi_paper_v5_roughness.png",
+      "albedo_calibrated": true
+    },
+    {
+      "id": "stone_plinth_v5",
+      "slot_name": "SLOT_STONE_PLINTH",
+      "mapping": "uv_pbr",
+      "material_preset": "brick_masonry",
+      "real_world_tile_m": 1.1,
+      "description": "Carved dressed granite ashlar stone plinth blocks with joint moss",
+      "albedo_path": "refs/textures/stone_plinth_v5_albedo.png",
+      "normal_path": "refs/textures/stone_plinth_v5_normal.png",
+      "roughness_path": "refs/textures/stone_plinth_v5_roughness.png",
+      "albedo_calibrated": true
+    },
+    {
+      "id": "noren_cloth_v5",
+      "slot_name": "SLOT_NOREN_CENTER",
+      "mapping": "sheer_fabric",
+      "uv_scale": [1.0, 1.0],
+      "base_color_hex": "#2A3A4E",
+      "description": "Indigo-charcoal coarse woven linen noren curtain with hand-brushed 茶 calligraphy",
+      "albedo_path": "refs/textures/noren_cloth_v5_albedo.png",
+      "normal_path": "refs/textures/noren_cloth_v5_normal.png",
+      "roughness_path": "refs/textures/noren_cloth_v5_roughness.png",
+      "albedo_calibrated": true
+    },
+    {
+      "id": "chalkboard_menu_v5",
+      "slot_name": "SLOT_CHALKBOARD_MENU",
+      "mapping": "ortho_project",
+      "description": "Hand-lettered slate chalkboard menu board texture (TEA CORNER)",
+      "albedo_path": "refs/textures/chalkboard_menu_v5_albedo.png",
+      "normal_path": "refs/textures/chalkboard_menu_v5_normal.png",
+      "roughness_path": "refs/textures/chalkboard_menu_v5_roughness.png",
+      "albedo_calibrated": true
+    },
+    {
+      "id": "ceramic_tea_jar_projected_v5",
+      "slot_name": "SLOT_CERAMIC_JAR_HERO",
+      "mapping": "ortho_project",
+      "description": "Multi-view ShaderNodeRaycast baked stoneware ceramic tea caddy jar albedo on BakeUV (refs/assets/ceramic_tea_jar_hero/projected_albedo.png)"
     }
   ],
   "assets": [
@@ -239,9 +283,11 @@
         "SLOT_AGED_CEDAR",
         "SLOT_WEATHERED_PLASTER",
         "SLOT_ROOF_TILE",
+        "SLOT_STONE_PLINTH",
         "SLOT_SIGNBOARD",
         "SLOT_INTERIOR_WINDOW",
         "SLOT_NOREN_FABRIC",
+        "SLOT_NOREN_CENTER",
         "SLOT_GLASS_WINDOW",
         "SLOT_WROUGHT_IRON"
       ],
@@ -256,9 +302,11 @@
         "aged_cedar_v4",
         "weathered_plaster_v4",
         "clay_roof_tile_v4",
+        "stone_plinth_v5",
         "tea_kiosk_signboard_v4",
         "tea_shop_interior_lit",
         "linen_noren_fabric",
+        "noren_cloth_v5",
         "glass_ripple_v4",
         "wrought_iron_v4"
       ]
@@ -292,14 +340,14 @@
       "layer_ring": "L0_core",
       "shape_scale": "secondary",
       "views_required": ["isolated_color", "clay_ortho"],
-      "material_slots": ["SLOT_AGED_CEDAR", "SLOT_WROUGHT_IRON", "SLOT_LANTERN_WASHI", "SLOT_MOSSY_COBBLE"],
+      "material_slots": ["SLOT_AGED_CEDAR", "SLOT_WROUGHT_IRON", "SLOT_LANTERN_WASHI", "SLOT_STONE_PLINTH"],
       "subparts": [
-        { "name": "GraniteBaseAndPost", "material_slot": "SLOT_AGED_CEDAR" },
+        { "name": "GraniteBaseAndPost", "material_slot": "SLOT_STONE_PLINTH" },
         { "name": "WashiLanternCage", "material_slot": "SLOT_LANTERN_WASHI" }
       ],
       "dimensions_m": { "width_x": 0.62, "depth_y": 0.58, "height_z": 2.38 },
       "transform": { "location_m": [-0.85, -1.05, 0.145], "rotation_deg": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0] },
-      "materials": ["aged_cedar_v4", "wrought_iron_v4", "lantern_washi_v4", "mossy_cobble_v4"]
+      "materials": ["aged_cedar_v4", "wrought_iron_v4", "lantern_washi_v4", "stone_plinth_v5"]
     },
     {
       "id": "wooden_planter_shrub_v4",
@@ -343,10 +391,29 @@
       "shape_scale": "tertiary",
       "prop_sheet_group": "corner_props",
       "views_required": ["isolated_color", "clay_ortho"],
-      "material_slots": ["SLOT_AGED_CEDAR", "SLOT_WEATHERED_PLASTER", "SLOT_WROUGHT_IRON"],
+      "material_slots": ["SLOT_AGED_CEDAR", "SLOT_WEATHERED_PLASTER", "SLOT_WROUGHT_IRON", "SLOT_CHALKBOARD_MENU"],
       "dimensions_m": { "width_x": 3.8, "depth_y": 2.2, "height_z": 1.4 },
       "transform": { "location_m": [0.0, 0.0, 0.145], "rotation_deg": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0] },
-      "materials": ["aged_cedar_v4", "weathered_plaster_v4", "wrought_iron_v4"]
+      "materials": ["aged_cedar_v4", "weathered_plaster_v4", "wrought_iron_v4", "chalkboard_menu_v5"]
+    },
+    {
+      "id": "ceramic_tea_jar_hero",
+      "name": "多视角投影烘焙窑变茶罐（Hero AI-3D 闭环）",
+      "description": "AI-3D stoneware ceramic tea caddy jar with fitted woven bamboo lid and multi-view Raycast projected kiln celadon glaze resting flush on the wooden tea crate",
+      "tier": "hero",
+      "collection": "03_Props",
+      "source": "ai_3d_mesh",
+      "layer_ring": "L0_core",
+      "shape_scale": "tertiary",
+      "prop_sheet_group": "corner_props",
+      "views_required": ["isolated_color", "clay_ortho", "detail_closeup"],
+      "material_slots": ["SLOT_CERAMIC_JAR_HERO"],
+      "subparts": [
+        { "name": "ceramic_tea_jar_hero", "material_slot": "SLOT_CERAMIC_JAR_HERO", "description": "Glazed stoneware tea jar with woven bamboo lid mapped to BakeUV" }
+      ],
+      "dimensions_m": { "width_x": 0.343, "depth_y": 0.343, "height_z": 0.42 },
+      "transform": { "location_m": [-1.62, -1.28, 0.385], "rotation_deg": [0.0, 0.0, 26.0], "scale": [0.72, 0.72, 0.72] },
+      "materials": ["ceramic_tea_jar_projected_v5"]
     },
     {
       "id": "twilight_backdrop_v4",

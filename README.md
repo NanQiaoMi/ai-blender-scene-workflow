@@ -255,6 +255,39 @@
   </tr>
 </table>
 
+### v5 内核加固与 AI-3D 多视角投影闭环演进（`v1 → v4 → v5`）
+
+v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风化幂等去重、真实 `ShaderNodeDisplacement` + `SIMPLE` 微置换、视差窗三维盒采样与 `EXTEND` 钳位、弧面筒瓦/花瓦、多枝贴面攀缘藤、空场景工厂残留零泄漏门禁与透明/Gobo 一键预处理），并在 `demo_cozy_corner_v4` 中打通 **`ceramic_tea_jar_hero` AI-3D `.glb` 导入 → `mesh_normalize` 双通道 UV → `ShaderNodeRaycast` 多视角投影烘焙至 `BakeUV` → 实体成片落地** 完整闭环；成品对比图按 88% 优化 JPG 轻量化沉淀于 `docs/showcase/v5/`：
+
+<table>
+  <tr>
+    <td align="center" width="100%" colspan="2">
+      <img src="docs/showcase/v5/01_evolution_v1_v4_v5.jpg" alt="v1 到 v4 到 v5 同机位三代演进" width="100%" />
+      <br /><sub><b>三代同机位演进（v1 基线 → v4 游戏级重构 → v5 投影烘焙与内核加固）</b>：新增雕凿花岗岩勒脚、弧面筒瓦屋檐、手写茶字 Indigo 麻布门帘、A 字手写茶单黑板与 AI-3D 多视角烘焙窑变陶罐</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v5/04_final_v5.jpg" alt="v5 最终成片渲染" width="100%" />
+      <br /><sub><b>v5 Cycles + AgX 成片（RTX 4060 OPTIX）</b>：真实石板位移起伏、渐变暮色天光、和纸纤维暖灯与无灰尘点体积光</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v5/02_roi_2x_v4_vs_v5.jpg" alt="v4 vs v5 6宫格2x特写对比" width="100%" />
+      <br /><sub><b>6 宫格 2× ROI 局部对比（v4 vs v5）</b>：屋檐筒瓦、茶字门帘/内景无拉伸视差窗、灯笼和纸纹理、陶罐与花岗岩基座细节对照</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v5/05_vfx_calib_v5.jpg" alt="v5 VFX Lookdev 校色球与24色卡" width="100%" />
+      <br /><sub><b>v5 VFX 铬球/中灰球/24色卡实拍校色</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v5/06_squint_v5.jpg" alt="v5 Squint 眯眼明度体检图" width="100%" />
+      <br /><sub><b>v5 Squint 三联明度层阶与焦平面体检</b>：曝光/清晰度通过（`lap_var > 200`，过曝 `0.01%`）</sub>
+    </td>
+  </tr>
+</table>
+
 1. **Stage 0 — 四圈层环境分析与主控清单**：一句话生主概念图（或导入参考图）→ 输出结构化 v3 `scene_manifest.json` → `manifest_tool gen-jobs` 自动编译全部生图任务单 → **【闸门 1 确认】**
 2. **Stage 1 — 空间白模占位与相机对齐**：在 Blender 里摆出极简灰盒与多机位相机，EEVEE 叠图对齐透视和比例 → **【闸门 2 确认】**
 3. **Stage 2 — 「1+3」全覆盖视觉拆解**：先出 10–14 张视觉圣经，再批量拆出 100% Hero/Mid/近景 Small 独立彩图与粘土四视图、局部特写及贴图标牌 → **`scene_qa gate25`【闸门 2.5 硬门禁】**
@@ -343,7 +376,7 @@ uv run pytest -v
 - 需求与范围定义：[docs/PRD.md](docs/PRD.md)
 - 系统架构与模块边界（v4）：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - 建筑模数与材质槽契约：[docs/ARCH_GRID.md](docs/ARCH_GRID.md)
-- 关键架构决策记录（ADR-001 ~ ADR-013）：[docs/DECISIONS.md](docs/DECISIONS.md)
+- 关键架构决策记录（ADR-001 ~ ADR-014）：[docs/DECISIONS.md](docs/DECISIONS.md)
 - 端到端实操 SOP 与闸门检查表（v4）：[docs/WORKFLOW_SOP.md](docs/WORKFLOW_SOP.md)
 - `gpt-image` 7 套 v3 拆解提示词模板库：[prompts/](prompts/)
 - Agent 协作地图与禁忌：[AGENTS.md](AGENTS.md)
