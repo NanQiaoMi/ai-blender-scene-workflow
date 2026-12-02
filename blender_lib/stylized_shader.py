@@ -1,11 +1,123 @@
-"""Stylized hand-painted shader factory: Box Projection, Planar UV, AO & Foliage filters."""
+"""Physical PBR weathering shaders, Fresnel wavy glass, sheer fabric, decals, and terrain."""
 
 from __future__ import annotations
 
+import contextlib
 from pathlib import Path
 from typing import Any
 
 from blender_lib._compat import ensure_node_tree, find_node_by_type, get_socket, hex_to_rgba
+
+PHYSICAL_MATERIAL_PRESETS: dict[str, dict[str, Any]] = {
+    "brick_masonry": {
+        "roughness_range": (0.68, 0.92),
+        "metallic": 0.0,
+        "coat_weight": 0.0,
+        "coat_roughness": 0.35,
+        "sheen_weight": 0.05,
+        "bevel_radius_m": 0.018,
+        "top_dust_strength": 0.22,
+        "rising_damp_strength": 0.34,
+        "rain_streaks_strength": 0.26,
+        "macro_grunge_strength": 0.24,
+    },
+    "painted_wood": {
+        "roughness_range": (0.38, 0.72),
+        "metallic": 0.0,
+        "coat_weight": 0.18,
+        "coat_roughness": 0.24,
+        "sheen_weight": 0.02,
+        "bevel_radius_m": 0.012,
+        "top_dust_strength": 0.14,
+        "rising_damp_strength": 0.16,
+        "rain_streaks_strength": 0.12,
+        "macro_grunge_strength": 0.16,
+    },
+    "bare_wood": {
+        "roughness_range": (0.52, 0.84),
+        "metallic": 0.0,
+        "coat_weight": 0.0,
+        "coat_roughness": 0.35,
+        "sheen_weight": 0.04,
+        "bevel_radius_m": 0.010,
+        "top_dust_strength": 0.16,
+        "rising_damp_strength": 0.14,
+        "rain_streaks_strength": 0.08,
+        "macro_grunge_strength": 0.18,
+    },
+    "aged_plaster": {
+        "roughness_range": (0.64, 0.90),
+        "metallic": 0.0,
+        "coat_weight": 0.0,
+        "coat_roughness": 0.40,
+        "sheen_weight": 0.08,
+        "bevel_radius_m": 0.016,
+        "top_dust_strength": 0.18,
+        "rising_damp_strength": 0.30,
+        "rain_streaks_strength": 0.24,
+        "macro_grunge_strength": 0.22,
+    },
+    "brushed_metal": {
+        "roughness_range": (0.24, 0.56),
+        "metallic": 0.82,
+        "coat_weight": 0.08,
+        "coat_roughness": 0.18,
+        "sheen_weight": 0.0,
+        "bevel_radius_m": 0.008,
+        "top_dust_strength": 0.12,
+        "rising_damp_strength": 0.10,
+        "rain_streaks_strength": 0.14,
+        "macro_grunge_strength": 0.14,
+    },
+    "glazed_ceramic": {
+        "roughness_range": (0.12, 0.34),
+        "metallic": 0.0,
+        "coat_weight": 0.65,
+        "coat_roughness": 0.08,
+        "sheen_weight": 0.0,
+        "bevel_radius_m": 0.006,
+        "top_dust_strength": 0.08,
+        "rising_damp_strength": 0.12,
+        "rain_streaks_strength": 0.06,
+        "macro_grunge_strength": 0.08,
+    },
+    "cotton_fabric": {
+        "roughness_range": (0.72, 0.95),
+        "metallic": 0.0,
+        "coat_weight": 0.0,
+        "coat_roughness": 0.50,
+        "sheen_weight": 0.48,
+        "bevel_radius_m": 0.0,
+        "top_dust_strength": 0.08,
+        "rising_damp_strength": 0.05,
+        "rain_streaks_strength": 0.0,
+        "macro_grunge_strength": 0.10,
+    },
+    "concrete_aged": {
+        "roughness_range": (0.66, 0.92),
+        "metallic": 0.0,
+        "coat_weight": 0.0,
+        "coat_roughness": 0.45,
+        "sheen_weight": 0.04,
+        "bevel_radius_m": 0.018,
+        "top_dust_strength": 0.24,
+        "rising_damp_strength": 0.32,
+        "rain_streaks_strength": 0.22,
+        "macro_grunge_strength": 0.26,
+    },
+    "wet_asphalt": {
+        "roughness_range": (0.18, 0.78),
+        "metallic": 0.0,
+        "coat_weight": 0.35,
+        "coat_roughness": 0.10,
+        "sheen_weight": 0.0,
+        "bevel_radius_m": 0.012,
+        "top_dust_strength": 0.10,
+        "rising_damp_strength": 0.15,
+        "rain_streaks_strength": 0.0,
+        "macro_grunge_strength": 0.28,
+    },
+}
 
 
 def _get_or_reset_material(name: str, *, with_bsdf: bool = True) -> Any:
@@ -469,11 +581,14 @@ def build_thin_glass_material(
     *,
     tint_hex: str = "#DCE8E6",
     shadow_tint_hex: str = "#F5FAF9",
-    roughness: float = 0.05,
+    roughness: float = 0.03,
     ior: float = 1.45,
-    reflection_blend: float = 0.14,
+    reflection_blend: float = 0.28,
+    min_refl: float = 0.14,
+    max_refl: float = 0.88,
+    waviness_strength: float = 0.012,
 ) -> Any:
-    """Create Cycles thin architectural glass with `Is Shadow Ray` sunlight bypass."""
+    """Create Cycles Fresnel reflective + wavy thin glass with `Is Shadow Ray` sunlight bypass."""
     mat = _get_or_reset_material(name, with_bsdf=False)
     nt = ensure_node_tree(mat)
     out_node = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
@@ -487,20 +602,64 @@ def build_thin_glass_material(
     gl_col = get_socket(glossy.inputs, "Color")
     gl_rough = get_socket(glossy.inputs, "Roughness")
     if gl_col is not None:
-        gl_col.default_value = (1.0, 1.0, 1.0, 1.0)
+        gl_col.default_value = (0.94, 0.98, 1.0, 1.0)
     if gl_rough is not None:
         gl_rough.default_value = max(0.0, min(1.0, float(roughness)))
+
+    # Subtle architectural float-glass surface waviness breaks flat CG mirror reflections
+    if waviness_strength > 0.0:
+        geom = nt.nodes.new("ShaderNodeNewGeometry")
+        w_noise = nt.nodes.new("ShaderNodeTexNoise")
+        scale_s = get_socket(w_noise.inputs, "Scale")
+        det_s = get_socket(w_noise.inputs, "Detail")
+        if scale_s is not None:
+            scale_s.default_value = 1.8
+        if det_s is not None:
+            det_s.default_value = 2.0
+        pos_out = get_socket(geom.outputs, "Position")
+        vec_in = get_socket(w_noise.inputs, "Vector")
+        if pos_out is not None and vec_in is not None:
+            nt.links.new(pos_out, vec_in)
+
+        bump = nt.nodes.new("ShaderNodeBump")
+        b_str = get_socket(bump.inputs, "Strength")
+        b_dist = get_socket(bump.inputs, "Distance")
+        if b_str is not None:
+            b_str.default_value = float(waviness_strength)
+        if b_dist is not None:
+            b_dist.default_value = 0.02
+        fac_out = get_socket(w_noise.outputs, "Fac")
+        h_in = get_socket(bump.inputs, "Height")
+        if fac_out is not None and h_in is not None:
+            nt.links.new(fac_out, h_in)
+        b_norm = get_socket(bump.outputs, "Normal")
+        gl_norm = get_socket(glossy.inputs, "Normal")
+        if b_norm is not None and gl_norm is not None:
+            nt.links.new(b_norm, gl_norm)
 
     layer_weight = nt.nodes.new("ShaderNodeLayerWeight")
     lw_blend = get_socket(layer_weight.inputs, "Blend")
     if lw_blend is not None:
         lw_blend.default_value = max(0.01, min(0.99, float(reflection_blend)))
 
+    fres_map = nt.nodes.new("ShaderNodeMapRange")
+    to_min = get_socket(fres_map.inputs, "To Min")
+    to_max = get_socket(fres_map.inputs, "To Max")
+    if to_min is not None:
+        to_min.default_value = max(0.0, min(1.0, float(min_refl)))
+    if to_max is not None:
+        to_max.default_value = max(0.0, min(1.0, float(max_refl)))
+
+    fresnel_out = get_socket(layer_weight.outputs, "Fresnel", "Facing")
+    fm_val = get_socket(fres_map.inputs, "Value")
+    if fresnel_out is not None and fm_val is not None:
+        nt.links.new(fresnel_out, fm_val)
+
     surface_mix = nt.nodes.new("ShaderNodeMixShader")
-    fresnel_out = get_socket(layer_weight.outputs, "Facing", "Fresnel")
+    fm_res = get_socket(fres_map.outputs, "Result")
     sm_fac = get_socket(surface_mix.inputs, "Fac")
-    if fresnel_out is not None and sm_fac is not None:
-        nt.links.new(fresnel_out, sm_fac)
+    if fm_res is not None and sm_fac is not None:
+        nt.links.new(fm_res, sm_fac)
 
     tg_out = get_socket(transp_glass.outputs, "BSDF")
     gl_out = get_socket(glossy.outputs, "BSDF")
@@ -534,7 +693,6 @@ def build_thin_glass_material(
     if final_out is not None and surf_in is not None:
         nt.links.new(final_out, surf_in)
 
-    # Store IOR metadata on material custom property for downstream inspection
     mat["thin_glass_ior"] = float(ior)
     return mat
 
@@ -674,3 +832,560 @@ def assign_material(obj: Any, material: Any, *, replace_all: bool = True) -> Non
     if replace_all:
         obj.data.materials.clear()
     obj.data.materials.append(material)
+
+
+def _mix_rgba(
+    nt: Any,
+    blend_type: str,
+    fac: float | Any,
+    a_val: Any,
+    b_val: Any,
+) -> Any | None:
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = blend_type
+    f_sock = get_socket(mix.inputs, "Factor_Float", "Factor", "Fac")
+    a_sock = get_socket(mix.inputs, "A_Color", "A")
+    b_sock = get_socket(mix.inputs, "B_Color", "B")
+    if f_sock is not None:
+        if isinstance(fac, int | float):
+            f_sock.default_value = max(0.0, min(1.0, float(fac)))
+        else:
+            nt.links.new(fac, f_sock)
+    if a_sock is not None:
+        if isinstance(a_val, tuple):
+            a_sock.default_value = a_val
+        else:
+            nt.links.new(a_val, a_sock)
+    if b_sock is not None:
+        if isinstance(b_val, tuple):
+            b_sock.default_value = b_val
+        else:
+            nt.links.new(b_val, b_sock)
+    return get_socket(mix.outputs, "Result_Color", "Result")
+
+
+def add_directional_weathering_stack(
+    mat: Any,
+    *,
+    bevel_radius_m: float = 0.014,
+    top_dust_strength: float = 0.18,
+    rising_damp_strength: float = 0.22,
+    rising_damp_height_m: float = 0.55,
+    rain_streaks_strength: float = 0.15,
+    edge_wear_strength: float = 0.12,
+    macro_grunge_strength: float = 0.18,
+) -> Any:
+    """Layer Cycles micro-bevel, world grunge, top dust, rising damp, rain streaks & edge wear."""
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if bsdf is None:
+        return mat
+
+    # 1. Cycles raytraced micro-bevel edge rounding
+    if bevel_radius_m > 0.0:
+        bevel_node = nt.nodes.new("ShaderNodeBevel")
+        bevel_node.samples = 4
+        rad_in = get_socket(bevel_node.inputs, "Radius")
+        if rad_in is not None:
+            rad_in.default_value = float(bevel_radius_m)
+        norm_in = get_socket(bsdf.inputs, "Normal")
+        if norm_in is not None:
+            if norm_in.is_linked:
+                prev_norm = norm_in.links[0].from_socket
+                bev_norm_in = get_socket(bevel_node.inputs, "Normal")
+                if bev_norm_in is not None:
+                    nt.links.new(prev_norm, bev_norm_in)
+            bev_out = get_socket(bevel_node.outputs, "Normal")
+            if bev_out is not None:
+                nt.links.new(bev_out, norm_in)
+
+    base_in = get_socket(bsdf.inputs, "Base Color")
+    if base_in is None:
+        return mat
+
+    # Anchor Base Color to a socket so sequential weathering filters chain cleanly
+    if base_in.is_linked:
+        cur_col = base_in.links[0].from_socket
+    else:
+        rgb_node = nt.nodes.new("ShaderNodeRGB")
+        col_out = get_socket(rgb_node.outputs, "Color")
+        if col_out is not None:
+            col_out.default_value = tuple(base_in.default_value)
+            cur_col = col_out
+        else:
+            return mat
+
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
+    tcoord = nt.nodes.new("ShaderNodeTexCoord")
+
+    # 2. Macro world-space organic grunge (breaks tile repetition)
+    if macro_grunge_strength > 0.0:
+        g_noise = nt.nodes.new("ShaderNodeTexNoise")
+        g_noise.inputs["Scale"].default_value = 0.35
+        g_noise.inputs["Detail"].default_value = 6.0
+        g_noise.inputs["Roughness"].default_value = 0.65
+        nt.links.new(tcoord.outputs["Object"], g_noise.inputs["Vector"])
+
+        g_map = nt.nodes.new("ShaderNodeMapRange")
+        g_map.inputs["From Min"].default_value = 0.28
+        g_map.inputs["From Max"].default_value = 0.74
+        g_map.inputs["To Min"].default_value = max(0.35, 1.0 - macro_grunge_strength)
+        g_map.inputs["To Max"].default_value = 1.0 + macro_grunge_strength * 0.25
+        nt.links.new(g_noise.outputs["Fac"], g_map.inputs["Value"])
+        mixed = _mix_rgba(nt, "MULTIPLY", 1.0, cur_col, g_map.outputs["Result"])
+        if mixed is not None:
+            cur_col = mixed
+
+    # 3. Rising damp / bottom ground grime (capillary moisture below rising_damp_height_m)
+    if rising_damp_strength > 0.0 and rising_damp_height_m > 0.0:
+        sep_pos = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(tcoord.outputs["Object"], sep_pos.inputs["Vector"])
+        damp_noise = nt.nodes.new("ShaderNodeTexNoise")
+        damp_noise.inputs["Scale"].default_value = 3.2
+        damp_noise.inputs["Detail"].default_value = 4.0
+        nt.links.new(tcoord.outputs["Object"], damp_noise.inputs["Vector"])
+
+        z_warp = nt.nodes.new("ShaderNodeMath")
+        z_warp.operation = "MULTIPLY_ADD"
+        z_warp.inputs[1].default_value = 0.25
+        nt.links.new(damp_noise.outputs["Fac"], z_warp.inputs[0])
+        nt.links.new(sep_pos.outputs["Z"], z_warp.inputs[2])
+
+        damp_map = nt.nodes.new("ShaderNodeMapRange")
+        damp_map.clamp = True
+        damp_map.inputs["From Min"].default_value = 0.0
+        damp_map.inputs["From Max"].default_value = float(rising_damp_height_m)
+        damp_map.inputs["To Min"].default_value = float(rising_damp_strength)
+        damp_map.inputs["To Max"].default_value = 0.0
+        nt.links.new(z_warp.outputs["Value"], damp_map.inputs["Value"])
+
+        mixed = _mix_rgba(
+            nt,
+            "MIX",
+            damp_map.outputs["Result"],
+            cur_col,
+            hex_to_rgba("#2B261E"),
+        )
+        if mixed is not None:
+            cur_col = mixed
+
+    # 4. Vertical rain streaks (Z-stretched noise trickling down facades)
+    if rain_streaks_strength > 0.0:
+        r_map_coord = nt.nodes.new("ShaderNodeMapping")
+        r_map_coord.inputs["Scale"].default_value = (4.5, 4.5, 0.35)
+        nt.links.new(tcoord.outputs["Object"], r_map_coord.inputs["Vector"])
+        r_noise = nt.nodes.new("ShaderNodeTexNoise")
+        r_noise.inputs["Scale"].default_value = 2.2
+        r_noise.inputs["Detail"].default_value = 5.0
+        nt.links.new(r_map_coord.outputs["Vector"], r_noise.inputs["Vector"])
+
+        r_range = nt.nodes.new("ShaderNodeMapRange")
+        r_range.clamp = True
+        r_range.inputs["From Min"].default_value = 0.56
+        r_range.inputs["From Max"].default_value = 0.82
+        r_range.inputs["To Min"].default_value = 0.0
+        r_range.inputs["To Max"].default_value = float(rain_streaks_strength)
+        nt.links.new(r_noise.outputs["Fac"], r_range.inputs["Value"])
+        mixed = _mix_rgba(
+            nt,
+            "MIX",
+            r_range.outputs["Result"],
+            cur_col,
+            hex_to_rgba("#38342E"),
+        )
+        if mixed is not None:
+            cur_col = mixed
+
+    # 5. Top-facing gravity dust (Normal.Z > 0.68 + noise)
+    if top_dust_strength > 0.0:
+        sep_nrm = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(geom.outputs["Normal"], sep_nrm.inputs["Vector"])
+        dust_range = nt.nodes.new("ShaderNodeMapRange")
+        dust_range.clamp = True
+        dust_range.inputs["From Min"].default_value = 0.62
+        dust_range.inputs["From Max"].default_value = 0.92
+        dust_range.inputs["To Min"].default_value = 0.0
+        dust_range.inputs["To Max"].default_value = float(top_dust_strength)
+        nt.links.new(sep_nrm.outputs["Z"], dust_range.inputs["Value"])
+        mixed = _mix_rgba(
+            nt,
+            "MIX",
+            dust_range.outputs["Result"],
+            cur_col,
+            hex_to_rgba("#B5AEA0"),
+        )
+        if mixed is not None:
+            cur_col = mixed
+
+    # 6. Convex edge wear highlight (Geometry.Pointiness)
+    if edge_wear_strength > 0.0:
+        edge_map = nt.nodes.new("ShaderNodeMapRange")
+        edge_map.clamp = True
+        edge_map.inputs["From Min"].default_value = 0.52
+        edge_map.inputs["From Max"].default_value = 0.64
+        edge_map.inputs["To Min"].default_value = 0.0
+        edge_map.inputs["To Max"].default_value = float(edge_wear_strength)
+        nt.links.new(geom.outputs["Pointiness"], edge_map.inputs["Value"])
+        mixed = _mix_rgba(
+            nt,
+            "SCREEN",
+            edge_map.outputs["Result"],
+            cur_col,
+            hex_to_rgba("#D6CDBF"),
+        )
+        if mixed is not None:
+            cur_col = mixed
+
+    nt.links.new(cur_col, base_in)
+    return mat
+
+
+def build_physical_pbr_material(
+    name: str,
+    albedo_path: Path,
+    *,
+    preset: str = "custom",
+    normal_path: Path | None = None,
+    bump_path: Path | None = None,
+    roughness_path: Path | None = None,
+    real_world_tile_m: float = 1.0,
+    projection: str = "UV",
+    box_blend: float = 0.25,
+    roughness_range: tuple[float, float] | None = None,
+    metallic: float | None = None,
+    coat_weight: float | None = None,
+    coat_roughness: float | None = None,
+    sheen_weight: float | None = None,
+    subsurface_weight: float = 0.0,
+    subsurface_scale_m: float = 0.02,
+    bevel_radius_m: float | None = None,
+    weathering: dict[str, float] | None = None,
+    ao_tint_hex: str = "#352A24",
+    ao_strength: float = 0.30,
+    bump_strength: float = 0.16,
+    normal_strength: float = 0.78,
+) -> Any:
+    """Create a physically calibrated OpenPBR material with directional weathering."""
+    if real_world_tile_m <= 0.0:
+        raise ValueError("`real_world_tile_m` must be > 0.0")
+
+    cfg = dict(PHYSICAL_MATERIAL_PRESETS.get(preset, {}))
+    eff_rough_range = roughness_range or cfg.get("roughness_range", (0.45, 0.85))
+    eff_metallic = float(cfg.get("metallic", 0.0) if metallic is None else metallic)
+    eff_coat = float(cfg.get("coat_weight", 0.0) if coat_weight is None else coat_weight)
+    eff_coat_r = float(
+        cfg.get("coat_roughness", 0.18) if coat_roughness is None else coat_roughness
+    )
+    eff_sheen = float(cfg.get("sheen_weight", 0.0) if sheen_weight is None else sheen_weight)
+    eff_bevel = float(
+        cfg.get("bevel_radius_m", 0.014) if bevel_radius_m is None else bevel_radius_m
+    )
+
+    proj_upper = projection.strip().upper()
+    uv_scale = 1.0 / float(real_world_tile_m)
+    if proj_upper == "BOX":
+        mat = build_box_projected_handpainted_material(
+            name,
+            albedo_path,
+            bump_path=bump_path,
+            roughness_path=roughness_path,
+            tile_size_m=real_world_tile_m,
+            box_blend=box_blend,
+            ao_tint_hex=ao_tint_hex,
+            ao_strength=ao_strength,
+            bump_strength=bump_strength,
+            roughness_default=0.5 * (eff_rough_range[0] + eff_rough_range[1]),
+        )
+    else:
+        mat = build_uv_handpainted_material(
+            name,
+            albedo_path,
+            normal_path=normal_path,
+            bump_path=bump_path,
+            roughness_path=roughness_path,
+            uv_scale=(uv_scale, uv_scale),
+            ao_tint_hex=ao_tint_hex,
+            ao_strength=ao_strength,
+            normal_strength=normal_strength,
+            bump_strength=bump_strength,
+            roughness_default=0.5 * (eff_rough_range[0] + eff_rough_range[1]),
+            metallic=eff_metallic,
+        )
+
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if bsdf is not None:
+        for sock_name, val in (
+            ("Metallic", eff_metallic),
+            ("Coat Weight", eff_coat),
+            ("Coat Roughness", eff_coat_r),
+            ("Sheen Weight", eff_sheen),
+            ("Subsurface Weight", float(subsurface_weight)),
+            ("Subsurface Scale", float(subsurface_scale_m)),
+        ):
+            s = get_socket(bsdf.inputs, sock_name)
+            if s is not None:
+                with contextlib.suppress(TypeError):
+                    s.default_value = float(val)
+
+        # Remap derived roughness texture strictly inside physical material bounds
+        rough_in = get_socket(bsdf.inputs, "Roughness")
+        if rough_in is not None and rough_in.is_linked:
+            src_sock = rough_in.links[0].from_socket
+            r_map = nt.nodes.new("ShaderNodeMapRange")
+            r_map.clamp = True
+            r_map.inputs["From Min"].default_value = 0.0
+            r_map.inputs["From Max"].default_value = 1.0
+            r_map.inputs["To Min"].default_value = float(eff_rough_range[0])
+            r_map.inputs["To Max"].default_value = float(eff_rough_range[1])
+            nt.links.new(src_sock, r_map.inputs["Value"])
+            nt.links.new(r_map.outputs["Result"], rough_in)
+
+    w_cfg = weathering or {}
+    add_directional_weathering_stack(
+        mat,
+        bevel_radius_m=eff_bevel,
+        top_dust_strength=float(w_cfg.get("top_dust_strength", cfg.get("top_dust_strength", 0.16))),
+        rising_damp_strength=float(
+            w_cfg.get("rising_damp_strength", cfg.get("rising_damp_strength", 0.20))
+        ),
+        rising_damp_height_m=float(w_cfg.get("rising_damp_height_m", 0.55)),
+        rain_streaks_strength=float(
+            w_cfg.get("rain_streaks_strength", cfg.get("rain_streaks_strength", 0.14))
+        ),
+        edge_wear_strength=float(w_cfg.get("edge_wear_strength", 0.10)),
+        macro_grunge_strength=float(
+            w_cfg.get("macro_grunge_strength", cfg.get("macro_grunge_strength", 0.16))
+        ),
+    )
+    return mat
+
+
+def build_sheer_fabric_material(
+    name: str,
+    albedo_path: Path,
+    *,
+    normal_path: Path | None = None,
+    bump_path: Path | None = None,
+    roughness_path: Path | None = None,
+    uv_scale: tuple[float, float] = (2.4, 2.4),
+    translucent_factor: float = 0.52,
+    transparent_factor: float = 0.18,
+    sheen_weight: float = 0.45,
+    tint_hex: str = "#FFF2D6",
+) -> Any:
+    """Build OpenPBR cotton/linen sheer fabric with backlit Translucent + Transparent layers."""
+    mat = build_uv_handpainted_material(
+        name,
+        albedo_path,
+        normal_path=normal_path,
+        bump_path=bump_path,
+        roughness_path=roughness_path,
+        uv_scale=uv_scale,
+        ao_strength=0.14,
+        bump_strength=0.14,
+        normal_strength=0.65,
+        roughness_default=0.84,
+    )
+    nt = ensure_node_tree(mat)
+    out = find_node_by_type(nt, "OUTPUT_MATERIAL")
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if out is None or bsdf is None:
+        return mat
+
+    sheen_s = get_socket(bsdf.inputs, "Sheen Weight")
+    if sheen_s is not None:
+        sheen_s.default_value = float(sheen_weight)
+
+    transl = nt.nodes.new("ShaderNodeBsdfTranslucent")
+    tr_col = get_socket(transl.inputs, "Color")
+    base_in = get_socket(bsdf.inputs, "Base Color")
+    if tr_col is not None:
+        if base_in is not None and base_in.is_linked:
+            nt.links.new(base_in.links[0].from_socket, tr_col)
+        else:
+            tr_col.default_value = hex_to_rgba(tint_hex)
+
+    mix_tr = nt.nodes.new("ShaderNodeMixShader")
+    mix_tr.inputs[0].default_value = max(0.0, min(1.0, float(translucent_factor)))
+    nt.links.new(bsdf.outputs[0], mix_tr.inputs[1])
+    nt.links.new(transl.outputs[0], mix_tr.inputs[2])
+
+    if transparent_factor > 0.0:
+        transp = nt.nodes.new("ShaderNodeBsdfTransparent")
+        t_col = get_socket(transp.inputs, "Color")
+        if t_col is not None:
+            t_col.default_value = hex_to_rgba(tint_hex)
+        mix_sheer = nt.nodes.new("ShaderNodeMixShader")
+        mix_sheer.inputs[0].default_value = max(0.0, min(1.0, float(transparent_factor)))
+        nt.links.new(mix_tr.outputs[0], mix_sheer.inputs[1])
+        nt.links.new(transp.outputs[0], mix_sheer.inputs[2])
+        nt.links.new(mix_sheer.outputs[0], out.inputs["Surface"])
+    else:
+        nt.links.new(mix_tr.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+def build_decal_material(
+    name: str,
+    image_path: Path,
+    *,
+    axis: str = "XZ",
+    flip_x: bool = False,
+    roughness: float = 0.68,
+    coat_weight: float = 0.0,
+    emission_strength: float = 0.0,
+    use_uv: bool = False,
+) -> Any:
+    """Build an upright, distortion-free decal shader using UV or clean XZ/YZ Generated coords."""
+    mat = _get_or_reset_material(name)
+    nt = ensure_node_tree(mat)
+    out = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED") or nt.nodes.new("ShaderNodeBsdfPrincipled")
+
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    if flip_x:
+        mapping.inputs["Scale"].default_value = (-1.0, 1.0, 1.0)
+        mapping.inputs["Location"].default_value = (1.0, 0.0, 0.0)
+
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = _load_image_datablock(image_path, non_color=False)
+    tex.extension = "EXTEND"
+
+    if use_uv:
+        nt.links.new(tex_coord.outputs["UV"], mapping.inputs["Vector"])
+    else:
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        comb = nt.nodes.new("ShaderNodeCombineXYZ")
+        nt.links.new(tex_coord.outputs["Generated"], sep.inputs["Vector"])
+        if axis.upper() == "YZ":
+            nt.links.new(sep.outputs["Y"], comb.inputs["X"])
+            nt.links.new(sep.outputs["Z"], comb.inputs["Y"])
+        else:
+            nt.links.new(sep.outputs["X"], comb.inputs["X"])
+            nt.links.new(sep.outputs["Z"], comb.inputs["Y"])
+        nt.links.new(comb.outputs["Vector"], mapping.inputs["Vector"])
+
+    nt.links.new(mapping.outputs["Vector"], tex.inputs["Vector"])
+
+    base_in = get_socket(bsdf.inputs, "Base Color")
+    rough_in = get_socket(bsdf.inputs, "Roughness")
+    coat_in = get_socket(bsdf.inputs, "Coat Weight")
+    if base_in is not None:
+        nt.links.new(tex.outputs["Color"], base_in)
+    if rough_in is not None:
+        rough_in.default_value = float(roughness)
+    if coat_in is not None:
+        with contextlib.suppress(TypeError):
+            coat_in.default_value = float(coat_weight)
+    if emission_strength > 0.0:
+        em_col = get_socket(bsdf.inputs, "Emission Color")
+        em_str = get_socket(bsdf.inputs, "Emission Strength")
+        if em_col is not None:
+            nt.links.new(tex.outputs["Color"], em_col)
+        if em_str is not None:
+            em_str.default_value = float(emission_strength)
+    nt.links.new(bsdf.outputs[0], get_socket(out.inputs, "Surface"))
+    return mat
+
+
+def build_terrain_slope_material(
+    name: str = "Terrain_Slope_Mat",
+    *,
+    low_color_hex: str = "#1E3314",
+    mid_color_hex: str = "#16291A",
+    peak_color_hex: str = "#2E424A",
+    cliff_rock_hex: str = "#4A4640",
+    max_elevation_m: float = 95.0,
+) -> Any:
+    """Build elevation- and slope-blended wooded foothill, misty peak & cliff rock shader."""
+    mat = _get_or_reset_material(name)
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if bsdf is None:
+        return mat
+
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
+    sep_pos = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geom.outputs["Position"], sep_pos.inputs["Vector"])
+    sep_nrm = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geom.outputs["Normal"], sep_nrm.inputs["Vector"])
+
+    noise_macro = nt.nodes.new("ShaderNodeTexNoise")
+    noise_macro.inputs["Scale"].default_value = 0.025
+    noise_macro.inputs["Detail"].default_value = 8.0
+    nt.links.new(geom.outputs["Position"], noise_macro.inputs["Vector"])
+
+    noise_canopy = nt.nodes.new("ShaderNodeTexNoise")
+    noise_canopy.inputs["Scale"].default_value = 0.22
+    noise_canopy.inputs["Detail"].default_value = 7.0
+    nt.links.new(geom.outputs["Position"], noise_canopy.inputs["Vector"])
+
+    z_jit = nt.nodes.new("ShaderNodeMath")
+    z_jit.operation = "MULTIPLY_ADD"
+    z_jit.inputs[1].default_value = 24.0
+    z_jit.inputs[2].default_value = -12.0
+    nt.links.new(noise_macro.outputs["Fac"], z_jit.inputs[0])
+
+    z_add = nt.nodes.new("ShaderNodeMath")
+    z_add.operation = "ADD"
+    nt.links.new(sep_pos.outputs["Z"], z_add.inputs[0])
+    nt.links.new(z_jit.outputs["Value"], z_add.inputs[1])
+
+    z_norm = nt.nodes.new("ShaderNodeMapRange")
+    z_norm.clamp = True
+    z_norm.inputs["From Min"].default_value = 2.0
+    z_norm.inputs["From Max"].default_value = max(10.0, float(max_elevation_m))
+    nt.links.new(z_add.outputs["Value"], z_norm.inputs["Value"])
+
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    cr = ramp.color_ramp
+    cr.elements[0].position = 0.0
+    cr.elements[0].color = hex_to_rgba(low_color_hex)
+    cr.elements[1].position = 0.55
+    cr.elements[1].color = hex_to_rgba(mid_color_hex)
+    e_top = cr.elements.new(0.95)
+    e_top.color = hex_to_rgba(peak_color_hex)
+    nt.links.new(z_norm.outputs["Result"], ramp.inputs["Fac"])
+
+    slope_mask = nt.nodes.new("ShaderNodeMapRange")
+    slope_mask.clamp = True
+    slope_mask.inputs["From Min"].default_value = 0.36
+    slope_mask.inputs["From Max"].default_value = 0.58
+    slope_mask.inputs["To Min"].default_value = 0.80
+    slope_mask.inputs["To Max"].default_value = 0.0
+    nt.links.new(sep_nrm.outputs["Z"], slope_mask.inputs["Value"])
+
+    rock_mix = _mix_rgba(
+        nt, "MIX", slope_mask.outputs["Result"], ramp.outputs["Color"], hex_to_rgba(cliff_rock_hex)
+    )
+
+    shade_map = nt.nodes.new("ShaderNodeMapRange")
+    shade_map.inputs["From Min"].default_value = 0.22
+    shade_map.inputs["From Max"].default_value = 0.78
+    shade_map.inputs["To Min"].default_value = 0.58
+    shade_map.inputs["To Max"].default_value = 1.25
+    nt.links.new(noise_canopy.outputs["Fac"], shade_map.inputs["Value"])
+
+    final_col = (
+        _mix_rgba(nt, "MULTIPLY", 1.0, rock_mix, shade_map.outputs["Result"])
+        if rock_mix is not None
+        else None
+    )
+    base_in = get_socket(bsdf.inputs, "Base Color")
+    if base_in is not None and final_col is not None:
+        nt.links.new(final_col, base_in)
+
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.78
+    bump.inputs["Distance"].default_value = 2.5
+    nt.links.new(noise_canopy.outputs["Fac"], bump.inputs["Height"])
+    norm_in = get_socket(bsdf.inputs, "Normal")
+    if norm_in is not None:
+        nt.links.new(bump.outputs["Normal"], norm_in)
+    rough_in = get_socket(bsdf.inputs, "Roughness")
+    if rough_in is not None:
+        rough_in.default_value = 0.88
+    return mat

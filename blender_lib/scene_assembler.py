@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import math
 import re
@@ -39,6 +40,110 @@ def normalize_slot_name(name: str) -> str:
 def resolve_asset_blend_path(scene_dir: Path, asset_id: str) -> Path:
     """Return the canonical standalone `.blend` asset path for `asset_id`."""
     return scene_dir / "assets" / asset_id / "asset.blend"
+
+
+def find_stale_assets(manifest_path: Path) -> list[dict[str, Any]]:
+    """Return `bpy_script` assets whose `asset.blend` is missing or older than `build.py`."""
+    manifest = _load_manifest_safe(manifest_path, validate=False)
+    scene_dir = manifest_path.parent
+    stale: list[dict[str, Any]] = []
+    for asset in manifest.get("assets", []):
+        if asset.get("source") != "bpy_script":
+            continue
+        aid = asset["id"]
+        build_py = scene_dir / "assets" / aid / "build.py"
+        blend_path = resolve_asset_blend_path(scene_dir, aid)
+        reason: str | None = None
+        if not blend_path.is_file():
+            reason = "missing_blend"
+        elif build_py.is_file() and build_py.stat().st_mtime > blend_path.stat().st_mtime:
+            reason = "build_py_newer"
+        if reason is not None:
+            stale.append(
+                {
+                    "id": aid,
+                    "build_py": build_py,
+                    "blend_path": blend_path,
+                    "reason": reason,
+                }
+            )
+    return stale
+
+
+def rebuild_stale_assets(manifest_path: Path, *, force_all: bool = False) -> list[str]:
+    """Rebuild missing or stale `bpy_script` assets in Blender and save `asset.blend`."""
+    import bpy
+
+    if force_all:
+        manifest = _load_manifest_safe(manifest_path, validate=False)
+        scene_dir = manifest_path.parent
+        targets = [
+            {
+                "id": a["id"],
+                "build_py": scene_dir / "assets" / a["id"] / "build.py",
+                "blend_path": resolve_asset_blend_path(scene_dir, a["id"]),
+            }
+            for a in manifest.get("assets", [])
+            if a.get("source") == "bpy_script"
+        ]
+    else:
+        targets = find_stale_assets(manifest_path)
+
+    rebuilt: list[str] = []
+    for item in targets:
+        build_py: Path = item["build_py"]
+        blend_path: Path = item["blend_path"]
+        if not build_py.is_file():
+            continue
+        spec = importlib.util.spec_from_file_location(f"_rebuild_{item['id']}", build_py)
+        if spec is None or spec.loader is None:
+            continue
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        _clear_scene_objects()
+        if hasattr(mod, "build"):
+            mod.build()
+        elif hasattr(mod, "build_asset"):
+            mod.build_asset()
+        else:
+            continue
+
+        blend_path.parent.mkdir(parents=True, exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=str(blend_path), copy=True)
+        rebuilt.append(item["id"])
+    return rebuilt
+
+
+def find_unbound_material_slots(
+    objects: Sequence[Any] | None = None,
+    *,
+    check_placeholders: bool = False,
+) -> list[str]:
+    """Return `obj[idx]` identifiers for `None` (or optionally raw `SLOT_*`) material slots."""
+    if objects is None:
+        import bpy
+
+        target_objects: Sequence[Any] = list(bpy.data.objects)
+    else:
+        target_objects = objects
+
+    unbound: list[str] = []
+    for obj in target_objects:
+        if getattr(obj, "type", None) != "MESH":
+            continue
+        mesh = getattr(obj, "data", None)
+        mats = getattr(mesh, "materials", None)
+        if mats is None:
+            continue
+        for idx, mat in enumerate(mats):
+            if mat is None:
+                unbound.append(f"{getattr(obj, 'name', 'Mesh')}[{idx}]")
+            elif check_placeholders and normalize_slot_name(getattr(mat, "name", "")).startswith(
+                "SLOT_"
+            ):
+                unbound.append(f"{getattr(obj, 'name', 'Mesh')}[{idx}]({mat.name})")
+    return unbound
 
 
 def _load_manifest_safe(manifest_path: Path, *, validate: bool = True) -> dict[str, Any]:
@@ -189,6 +294,11 @@ def _apply_camera_config(cam_obj: Any, cam_cfg: dict[str, Any]) -> None:
         )
     elif hasattr(cam_obj.data, "dof"):
         cam_obj.data.dof.use_dof = False
+
+    if hasattr(cam_obj, "__setitem__"):
+        for meta_key in ("exposure_ev", "lighting_preset", "is_interior"):
+            if meta_key in cam_cfg:
+                cam_obj[meta_key] = cam_cfg[meta_key]
 
 
 def setup_scene_camera(manifest: dict[str, Any], collection_name: str = "05_Lights_Cam") -> Any:
@@ -392,9 +502,14 @@ def assemble_scene(
     clear_existing: bool = True,
     link: bool = False,
     material_library: dict[str, Any] | None = None,
+    auto_rebuild_stale: bool = False,
 ) -> dict[str, Any]:
     """Import standalone `asset.blend` files, v2 Collection Instances, and Override Instances."""
     import bpy
+
+    rebuilt_assets: list[str] = []
+    if auto_rebuild_stale:
+        rebuilt_assets = rebuild_stale_assets(manifest_path)
 
     items = plan_assembly(manifest_path)
     inst_plan = plan_instances(manifest_path)
@@ -541,6 +656,8 @@ def assemble_scene(
         "missing_assets": missing,
         "instances": instanced,
         "override_instances": overridden,
+        "rebuilt_assets": rebuilt_assets,
+        "unbound_none_slots": find_unbound_material_slots(),
         "camera": active_cam_name,
         "cameras": camera_names,
     }

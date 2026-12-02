@@ -21,6 +21,7 @@ class DerivedTexturePaths:
     seamless_albedo_path: Path | None = None
     normal_path: Path | None = None
     alpha_path: Path | None = None
+    calibrated_albedo_path: Path | None = None
 
 
 def _to_luminance(image: Image.Image) -> np.ndarray:
@@ -204,6 +205,62 @@ def make_seamless_blend(image: Image.Image, *, border_ratio: float = 0.12) -> Im
     return Image.fromarray(out, mode="RGB")
 
 
+def calibrate_pbr_albedo(
+    image: Image.Image,
+    *,
+    min_srgb: int = 30,
+    max_srgb: int = 240,
+    deshadow_strength: float = 0.0,
+) -> tuple[Image.Image, dict[str, float]]:
+    """Clamp/compress Albedo into physically valid PBR luminance bounds (sRGB 30..240)."""
+    if not (0 <= min_srgb < max_srgb <= 255):
+        raise ValueError("`min_srgb` and `max_srgb` must satisfy 0 <= min_srgb < max_srgb <= 255")
+    if not (0.0 <= deshadow_strength <= 1.0):
+        raise ValueError("`deshadow_strength` must be in [0.0, 1.0]")
+
+    base_img = image.convert("RGB")
+    rgb = np.asarray(base_img, dtype=np.float32)
+    lum = _to_luminance(base_img)
+
+    orig_min = float(np.min(rgb))
+    orig_max = float(np.max(rgb))
+    pct_crushed = float(np.mean(lum < float(min_srgb)) * 100.0)
+    pct_blown = float(np.mean(lum > float(max_srgb)) * 100.0)
+
+    working = rgb.copy()
+    if deshadow_strength > 0.0:
+        blur_r = max(4.0, max(base_img.size) * 0.08)
+        local_lum = _to_luminance(base_img.filter(ImageFilter.GaussianBlur(radius=blur_r)))
+        global_mean = float(np.mean(lum))
+        gain = (global_mean + 1e-3) / (local_lum + 1e-3)
+        gain = np.clip(gain, 0.65, 1.5)
+        blended_gain = 1.0 + deshadow_strength * (gain - 1.0)
+        working = np.clip(working * blended_gain[..., None], 0.0, 255.0)
+
+    cur_min = float(np.min(working))
+    cur_max = float(np.max(working))
+    if cur_min < float(min_srgb) or cur_max > float(max_srgb):
+        low = min(float(min_srgb), cur_min)
+        high = max(float(max_srgb), cur_max)
+        out_min = max(float(min_srgb), cur_min)
+        out_max = min(float(max_srgb), cur_max)
+        if high - low > 1e-5:
+            working = out_min + (working - low) * ((out_max - out_min) / (high - low))
+        working = np.clip(working, float(min_srgb), float(max_srgb))
+
+    out_u8 = np.clip(np.round(working), min_srgb, max_srgb).astype(np.uint8)
+    cal_img = Image.fromarray(out_u8, mode="RGB")
+    stats = {
+        "orig_min": round(orig_min, 2),
+        "orig_max": round(orig_max, 2),
+        "pct_crushed_black": round(pct_crushed, 3),
+        "pct_blown_white": round(pct_blown, 3),
+        "calibrated_min": float(np.min(out_u8)),
+        "calibrated_max": float(np.max(out_u8)),
+    }
+    return cal_img, stats
+
+
 def _base_stem(albedo_path: Path) -> str:
     stem = albedo_path.stem
     if stem.endswith("_albedo"):
@@ -226,18 +283,31 @@ def derive_texture_set(
     alpha_bg_threshold: float = 240.0,
     alpha_feather: float = 12.0,
     alpha_erode_px: int = 0,
+    calibrate_albedo: bool = False,
+    albedo_min_srgb: int = 30,
+    albedo_max_srgb: int = 240,
 ) -> DerivedTexturePaths:
-    """Derive Bump, Roughness, and optional seamless/Normal/Alpha files from an input texture."""
+    """Derive Bump, Roughness, and optional calibrated/seamless/Normal/Alpha files."""
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = _base_stem(albedo_path)
 
     with Image.open(albedo_path) as img:
         source_img = img.convert("RGB")
 
-    seamless_path: Path | None = None
+    calibrated_path: Path | None = None
     working_img = source_img
+    if calibrate_albedo:
+        working_img, _ = calibrate_pbr_albedo(
+            source_img,
+            min_srgb=albedo_min_srgb,
+            max_srgb=albedo_max_srgb,
+        )
+        calibrated_path = out_dir / f"{stem}_albedo_calibrated.png"
+        working_img.save(calibrated_path, format="PNG")
+
+    seamless_path: Path | None = None
     if make_seamless:
-        working_img = make_seamless_blend(source_img)
+        working_img = make_seamless_blend(working_img)
         seamless_path = out_dir / f"{stem}_albedo_seamless.png"
         working_img.save(seamless_path, format="PNG")
 
@@ -281,6 +351,7 @@ def derive_texture_set(
         seamless_albedo_path=seamless_path,
         normal_path=normal_path,
         alpha_path=alpha_path,
+        calibrated_albedo_path=calibrated_path,
     )
 
 
@@ -315,6 +386,13 @@ def _build_parser() -> argparse.ArgumentParser:
     p_derive.add_argument("--alpha-threshold", type=float, default=240.0)
     p_derive.add_argument("--alpha-feather", type=float, default=12.0)
     p_derive.add_argument("--alpha-erode-px", type=int, default=0)
+    p_derive.add_argument(
+        "--calibrate-albedo",
+        action="store_true",
+        help="Clamp albedo into physical PBR luminance bounds (sRGB 30..240).",
+    )
+    p_derive.add_argument("--albedo-min-srgb", type=int, default=30)
+    p_derive.add_argument("--albedo-max-srgb", type=int, default=240)
     return parser
 
 
@@ -337,6 +415,9 @@ def main(argv: list[str] | None = None) -> int:
             alpha_bg_threshold=args.alpha_threshold,
             alpha_feather=args.alpha_feather,
             alpha_erode_px=args.alpha_erode_px,
+            calibrate_albedo=args.calibrate_albedo,
+            albedo_min_srgb=args.albedo_min_srgb,
+            albedo_max_srgb=args.albedo_max_srgb,
         )
     except Exception as exc:  # noqa: BLE001
         print(f"[ERROR] {exc}", file=sys.stderr)
@@ -344,6 +425,8 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"[OK] Bump: {paths.bump_path}")
     print(f"[OK] Roughness: {paths.roughness_path}")
+    if paths.calibrated_albedo_path is not None:
+        print(f"[OK] Calibrated Albedo: {paths.calibrated_albedo_path}")
     if paths.seamless_albedo_path is not None:
         print(f"[OK] Seamless Albedo: {paths.seamless_albedo_path}")
     if paths.normal_path is not None:
