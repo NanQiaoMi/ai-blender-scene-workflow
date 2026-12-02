@@ -6,6 +6,7 @@ import contextlib
 import math
 import random
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 from blender_lib._compat import (
@@ -19,6 +20,72 @@ from blender_lib._compat import (
     set_view_transform_safe,
     srgb_to_linear,
 )
+
+DIAGNOSTIC_AOV_PASSES: tuple[str, ...] = (
+    "use_pass_diffuse_color",
+    "use_pass_glossy_direct",
+    "use_pass_normal",
+    "use_pass_ambient_occlusion",
+    "use_pass_mist",
+    "use_pass_cryptomatte_object",
+    "use_pass_cryptomatte_material",
+)
+
+# Canonical 24-patch Macbeth ColorChecker (6 columns x 4 rows, top-left to bottom-right)
+MACBETH_COLORCHECKER_SRGB: tuple[tuple[int, int, int], ...] = (
+    (115, 82, 68),
+    (194, 150, 130),
+    (98, 122, 157),
+    (87, 108, 67),
+    (133, 128, 177),
+    (103, 189, 170),
+    (214, 126, 44),
+    (80, 91, 166),
+    (193, 90, 99),
+    (94, 60, 108),
+    (157, 188, 64),
+    (224, 163, 46),
+    (56, 61, 150),
+    (70, 148, 73),
+    (175, 54, 60),
+    (231, 199, 31),
+    (187, 86, 149),
+    (8, 133, 161),
+    (243, 243, 242),
+    (200, 200, 200),
+    (160, 160, 160),
+    (122, 122, 121),
+    (85, 85, 85),
+    (52, 52, 52),
+)
+
+
+def compute_negative_fill_placement(
+    camera_loc: Sequence[float],
+    target_loc: Sequence[float],
+    *,
+    side: str = "left",
+    distance_m: float = 3.5,
+) -> dict[str, tuple[float, float, float]]:
+    """Compute off-camera black flag location and look-at Euler facing `target_loc`."""
+    cx, cy, _ = float(camera_loc[0]), float(camera_loc[1]), float(camera_loc[2])
+    tx, ty, tz = float(target_loc[0]), float(target_loc[1]), float(target_loc[2])
+    fx, fy = tx - cx, ty - cy
+    horiz = math.hypot(fx, fy)
+    if horiz < 1e-5:
+        fx, fy = 0.0, 1.0
+    else:
+        fx, fy = fx / horiz, fy / horiz
+
+    # Camera right = (fy, -fx, 0); left = (-fy, fx, 0)
+    sign = -1.0 if side.strip().lower() == "left" else 1.0
+    rx, ry = sign * fy, sign * (-fx)
+    dist = max(0.5, float(distance_m))
+    # Place slightly forward of target perpendicular plane to stay cleanly out of frame
+    flag_loc = (tx + rx * dist - fx * 0.4, ty + ry * dist - fy * 0.4, tz)
+    flag_rot = compute_look_at_rotation_euler(flag_loc, (tx, ty, tz))
+    return {"location_m": flag_loc, "rotation_euler": flag_rot}
+
 
 LIGHTING_PRESETS: dict[str, dict[str, Any]] = {
     "golden_hour": {
@@ -640,6 +707,11 @@ def configure_cycles_and_compositor(
     mist_depth_m: float = 60.0,
     mist_tint_hex: str = "#B9C9DC",
     mist_strength: float = 0.18,
+    enable_halation: bool = False,
+    halation_strength: float = 0.14,
+    halation_size_px: float = 18.0,
+    film_grain_strength: float = 0.0,
+    enable_diagnostic_aovs: bool = False,
     look: str | None = None,
     color_balance: tuple[
         tuple[float, float, float],
@@ -718,14 +790,20 @@ def configure_cycles_and_compositor(
             if hasattr(mist_settings, "depth"):
                 mist_settings.depth = float(mist_depth_m)
 
+    diagnostic_aovs: list[str] = []
+    if enable_diagnostic_aovs:
+        diagnostic_aovs = configure_diagnostic_aovs(target_scene, enable_cryptomatte=True)
+
     if hasattr(target_scene, "use_nodes"):
         target_scene.use_nodes = True
 
-    def _populate_compositor_tree(tree: Any, *, is_v5_group: bool) -> bool:
+    def _populate_compositor_tree(tree: Any, *, is_v5_group: bool) -> dict[str, bool]:
         tree.nodes.clear()
         rl = tree.nodes.new("CompositorNodeRLayers")
         last_img = get_socket(rl.outputs, "Image")
         mist_wired = False
+        halation_wired = False
+        grain_wired = False
 
         if mist_enabled and mist_strength > 0.0:
             mist_out = get_socket(rl.outputs, "Mist")
@@ -802,14 +880,93 @@ def configure_cycles_and_compositor(
                     disp_in.default_value = float(lens_dispersion)
                 _chain(ld)
 
+        # Warm crimson film halation on highlights > 0.65
+        if enable_halation and halation_strength > 0.0 and last_img is not None:
+            with contextlib.suppress(RuntimeError, TypeError):
+                hl_sub = tree.nodes.new("ShaderNodeVectorMath")
+                hl_sub.operation = "SUBTRACT"
+                hl_sub.inputs[1].default_value = (0.65, 0.65, 0.65)
+                tree.links.new(last_img, hl_sub.inputs[0])
+
+                hl_max = tree.nodes.new("ShaderNodeVectorMath")
+                hl_max.operation = "MAXIMUM"
+                hl_max.inputs[1].default_value = (0.0, 0.0, 0.0)
+                tree.links.new(hl_sub.outputs["Vector"], hl_max.inputs[0])
+
+                blur = tree.nodes.new("CompositorNodeBlur")
+                size_in = get_socket(blur.inputs, "Size")
+                if size_in is not None:
+                    sz = float(halation_size_px)
+                    try:
+                        size_in.default_value = (sz, sz)
+                    except TypeError:
+                        size_in.default_value = (sz, sz, 0.0)
+                else:
+                    if hasattr(blur, "size_x"):
+                        blur.size_x = int(halation_size_px)
+                    if hasattr(blur, "size_y"):
+                        blur.size_y = int(halation_size_px)
+                b_img_in = get_socket(blur.inputs, "Image")
+                b_img_out = get_socket(blur.outputs, "Image")
+                if b_img_in is not None and b_img_out is not None:
+                    tree.links.new(hl_max.outputs["Vector"], b_img_in)
+                    tint_mul = tree.nodes.new("ShaderNodeVectorMath")
+                    tint_mul.operation = "MULTIPLY"
+                    tint_mul.inputs[1].default_value = (1.0, 0.28, 0.12)
+                    tree.links.new(b_img_out, tint_mul.inputs[0])
+
+                    hal_mix = tree.nodes.new("ShaderNodeMix")
+                    hal_mix.data_type = "RGBA"
+                    hal_mix.blend_type = "ADD"
+                    h_fac = get_socket(hal_mix.inputs, "Factor_Float", "Factor", "Fac")
+                    h_a = get_socket(hal_mix.inputs, "A_Color", "A")
+                    h_b = get_socket(hal_mix.inputs, "B_Color", "B")
+                    h_res = get_socket(hal_mix.outputs, "Result_Color", "Result")
+                    if (
+                        h_fac is not None
+                        and h_a is not None
+                        and h_b is not None
+                        and h_res is not None
+                    ):
+                        h_fac.default_value = max(0.0, min(1.0, float(halation_strength)))
+                        tree.links.new(last_img, h_a)
+                        tree.links.new(tint_mul.outputs["Vector"], h_b)
+                        last_img = h_res
+                        halation_wired = True
+
+        # Fine film grain overlay
+        if film_grain_strength > 0.0 and last_img is not None:
+            with contextlib.suppress(RuntimeError, TypeError):
+                grain_noise = tree.nodes.new("ShaderNodeTexNoise")
+                g_scale = get_socket(grain_noise.inputs, "Scale")
+                if g_scale is not None:
+                    g_scale.default_value = 280.0
+                grain_mix = tree.nodes.new("ShaderNodeMix")
+                grain_mix.data_type = "RGBA"
+                grain_mix.blend_type = "OVERLAY"
+                g_fac = get_socket(grain_mix.inputs, "Factor_Float", "Factor", "Fac")
+                g_a = get_socket(grain_mix.inputs, "A_Color", "A")
+                g_b = get_socket(grain_mix.inputs, "B_Color", "B")
+                g_res = get_socket(grain_mix.outputs, "Result_Color", "Result")
+                if g_fac is not None and g_a is not None and g_b is not None and g_res is not None:
+                    g_fac.default_value = max(0.0, min(0.5, float(film_grain_strength)))
+                    tree.links.new(last_img, g_a)
+                    tree.links.new(grain_noise.outputs["Color"], g_b)
+                    last_img = g_res
+                    grain_wired = True
+
         out = tree.nodes.new("NodeGroupOutput" if is_v5_group else "CompositorNodeComposite")
         out_in = get_socket(out.inputs, "Image")
         if last_img and out_in:
             tree.links.new(last_img, out_in)
-        return mist_wired
+        return {
+            "mist_wired": mist_wired,
+            "halation_wired": halation_wired,
+            "grain_wired": grain_wired,
+        }
 
     compositor_mode = "none"
-    mist_wired = False
+    comp_flags = {"mist_wired": False, "halation_wired": False, "grain_wired": False}
     if hasattr(target_scene, "compositing_node_group"):
         ng = target_scene.compositing_node_group
         if ng is None:
@@ -824,10 +981,10 @@ def configure_cycles_and_compositor(
                 in_out="OUTPUT",
                 socket_type="NodeSocketColor",
             )
-        mist_wired = _populate_compositor_tree(ng, is_v5_group=True)
+        comp_flags = _populate_compositor_tree(ng, is_v5_group=True)
         compositor_mode = "compositing_node_group_v5"
     elif hasattr(target_scene, "node_tree") and target_scene.node_tree is not None:
-        mist_wired = _populate_compositor_tree(target_scene.node_tree, is_v5_group=False)
+        comp_flags = _populate_compositor_tree(target_scene.node_tree, is_v5_group=False)
         compositor_mode = "scene_node_tree_v4"
 
     return {
@@ -837,7 +994,10 @@ def configure_cycles_and_compositor(
         "device": gpu_info["device"],
         "gpu_backend": gpu_info["backend"],
         "mist_pass_enabled": mist_enabled,
-        "mist_wired": mist_wired,
+        "mist_wired": comp_flags["mist_wired"],
+        "halation_wired": comp_flags["halation_wired"],
+        "grain_wired": comp_flags["grain_wired"],
+        "diagnostic_aovs": diagnostic_aovs,
         "compositor_mode": compositor_mode,
     }
 
@@ -1032,3 +1192,279 @@ def add_radial_volume_fog(
     obj.data.materials.append(mat)
     col.objects.link(obj)
     return obj
+
+
+# ---------------------------------------------------------------------------
+# Cinema grip (negative fill, Alpha Gobo, IES), diagnostic AOVs & VFX rig
+# ---------------------------------------------------------------------------
+
+
+def configure_diagnostic_aovs(
+    scene: Any | None = None,
+    *,
+    enable_cryptomatte: bool = True,
+) -> list[str]:
+    """Enable Cycles diagnostic AOV passes (Albedo, GlossyDirect, Normal, AO, Mist, Cryptomatte)."""
+    import bpy
+
+    target_scene = scene if scene is not None else bpy.context.scene
+    view_layers = getattr(target_scene, "view_layers", None)
+    if not view_layers:
+        return []
+    vl = view_layers[0]
+    enabled: list[str] = []
+    for attr in DIAGNOSTIC_AOV_PASSES:
+        if "cryptomatte" in attr and not enable_cryptomatte:
+            continue
+        if hasattr(vl, attr):
+            setattr(vl, attr, True)
+            enabled.append(attr)
+    return enabled
+
+
+def add_negative_fill_flag(
+    name: str,
+    target_loc: Sequence[float],
+    camera_loc: Sequence[float],
+    *,
+    side: str = "left",
+    distance_m: float = 3.5,
+    size_xy_m: tuple[float, float] = (3.2, 2.8),
+    collection_name: str = "05_Lights_Cam",
+) -> Any:
+    """Spawn a pure-black off-camera negative-fill grip flag to deepen shadow contrast."""
+    import bmesh
+    import bpy
+
+    xf = compute_negative_fill_placement(camera_loc, target_loc, side=side, distance_m=distance_m)
+    col = ensure_collection(collection_name)
+
+    hw, hh = float(size_xy_m[0]) * 0.5, float(size_xy_m[1]) * 0.5
+    bm = bmesh.new()
+    v0 = bm.verts.new((-hw, -hh, 0.0))
+    v1 = bm.verts.new((hw, -hh, 0.0))
+    v2 = bm.verts.new((hw, hh, 0.0))
+    v3 = bm.verts.new((-hw, hh, 0.0))
+    bm.faces.new((v0, v1, v2, v3))
+
+    mesh = bpy.data.meshes.new(f"{name}_Mesh")
+    bm.to_mesh(mesh)
+    bm.free()
+
+    mat = bpy.data.materials.get(f"{name}_Mat") or bpy.data.materials.new(f"{name}_Mat")
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED") or nt.nodes.new("ShaderNodeBsdfPrincipled")
+    base_in = get_socket(bsdf.inputs, "Base Color")
+    rough_in = get_socket(bsdf.inputs, "Roughness")
+    spec_in = get_socket(bsdf.inputs, "Specular IOR Level", "Specular")
+    if base_in is not None:
+        base_in.default_value = (0.01, 0.01, 0.01, 1.0)
+    if rough_in is not None:
+        rough_in.default_value = 1.0
+    if spec_in is not None:
+        spec_in.default_value = 0.0
+    mesh.materials.append(mat)
+
+    obj = bpy.data.objects.new(name, mesh)
+    obj.location = xf["location_m"]
+    obj.rotation_euler = xf["rotation_euler"]
+    obj.visible_camera = False
+    col.objects.link(obj)
+    return obj
+
+
+def add_alpha_gobo_card(
+    name: str,
+    alpha_image_path: Path,
+    light_location: Sequence[float],
+    target_location: Sequence[float],
+    *,
+    distance_from_light_m: float = 1.8,
+    size_m: float = 2.5,
+    collection_name: str = "06_Atmosphere",
+) -> Any:
+    """Place a transparent-PNG foliage/lattice shadow gobo between key light and scene target."""
+    import bmesh
+    import bpy
+    from mathutils import Vector
+
+    resolved = alpha_image_path.resolve()
+    if not resolved.is_file():
+        raise FileNotFoundError(f"Gobo alpha image not found: {resolved}")
+
+    col = ensure_collection(collection_name)
+    l_vec = Vector(light_location)
+    t_vec = Vector(target_location)
+    fwd = (t_vec - l_vec).normalized()
+    pos = l_vec + fwd * float(distance_from_light_m)
+
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.verify()
+    half = float(size_m) * 0.5
+    corners = (
+        (-half, -half, 0.0, 0.0, 0.0),
+        (half, -half, 0.0, 1.0, 0.0),
+        (half, half, 0.0, 1.0, 1.0),
+        (-half, half, 0.0, 0.0, 1.0),
+    )
+    verts = [bm.verts.new((cx, cy, cz)) for cx, cy, cz, _, _ in corners]
+    face = bm.faces.new(verts)
+    for loop, (_, _, _, u, v) in zip(face.loops, corners, strict=True):
+        loop[uv_layer].uv = (u, v)
+
+    mesh = bpy.data.meshes.new(f"{name}_Mesh")
+    bm.to_mesh(mesh)
+    bm.free()
+
+    mat = bpy.data.materials.get(f"{name}_Mat") or bpy.data.materials.new(f"{name}_Mat")
+    nt = ensure_node_tree(mat)
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(str(resolved), check_existing=True)
+    tex.extension = "CLIP"
+
+    transp = nt.nodes.new("ShaderNodeBsdfTransparent")
+    opaque = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    opaque.inputs["Color"].default_value = (0.02, 0.02, 0.02, 1.0)
+    mix = nt.nodes.new("ShaderNodeMixShader")
+
+    alpha_out = get_socket(tex.outputs, "Alpha") or get_socket(tex.outputs, "Color")
+    if alpha_out is not None:
+        nt.links.new(alpha_out, mix.inputs["Fac"])
+    nt.links.new(transp.outputs["BSDF"], mix.inputs[1])
+    nt.links.new(opaque.outputs["BSDF"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+    mesh.materials.append(mat)
+
+    obj = bpy.data.objects.new(name, mesh)
+    obj.location = (float(pos.x), float(pos.y), float(pos.z))
+    obj.rotation_euler = compute_look_at_rotation_euler(
+        (pos.x, pos.y, pos.z), (t_vec.x, t_vec.y, t_vec.z)
+    )
+    obj.visible_camera = False
+    col.objects.link(obj)
+    return obj
+
+
+def attach_ies_profile(
+    light_obj: Any,
+    ies_path: Path,
+    *,
+    strength: float = 1.0,
+) -> Any:
+    """Attach an external photometric `.ies` profile to a Cycles light node tree."""
+    resolved = ies_path.resolve()
+    if not resolved.is_file():
+        raise FileNotFoundError(f"IES profile not found: {resolved}")
+    ldata = getattr(light_obj, "data", None)
+    if ldata is None:
+        raise TypeError("`light_obj` must be a Blender LIGHT object.")
+
+    nt = ensure_node_tree(ldata)
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputLight")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (*tuple(ldata.color), 1.0)
+
+    ies = nt.nodes.new("ShaderNodeTexIES")
+    ies.mode = "EXTERNAL"
+    ies.filepath = str(resolved)
+    s_in = get_socket(ies.inputs, "Strength")
+    if s_in is not None:
+        s_in.default_value = float(strength)
+
+    nt.links.new(ies.outputs["Fac"], em.inputs["Strength"])
+    nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+    return ldata
+
+
+def create_vfx_lookdev_calibration_rig(
+    location_m: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    *,
+    sphere_radius_m: float = 0.14,
+    collection_name: str = "05_Lights_Cam",
+) -> dict[str, Any]:
+    """Create chrome ball, 18% middle-gray ball & 24-patch Macbeth ColorChecker for lookdev."""
+    import bmesh
+    import bpy
+
+    col = ensure_collection(collection_name)
+    lx, ly, lz = (float(v) for v in location_m)
+    r = max(0.04, float(sphere_radius_m))
+
+    def _make_ball(
+        b_name: str, offset_x: float, metallic: float, rough: float, col_lin: tuple
+    ) -> Any:
+        mesh = bpy.data.meshes.new(f"{b_name}_Mesh")
+        bm = bmesh.new()
+        bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=16, radius=r)
+        for f in bm.faces:
+            f.smooth = True
+        bm.to_mesh(mesh)
+        bm.free()
+
+        mat = bpy.data.materials.new(f"{b_name}_Mat")
+        nt = ensure_node_tree(mat)
+        bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED") or nt.nodes.new("ShaderNodeBsdfPrincipled")
+        bsdf.inputs["Base Color"].default_value = col_lin
+        bsdf.inputs["Metallic"].default_value = metallic
+        bsdf.inputs["Roughness"].default_value = rough
+        mesh.materials.append(mat)
+
+        obj = bpy.data.objects.new(b_name, mesh)
+        obj.location = (lx + offset_x, ly, lz + r)
+        col.objects.link(obj)
+        return obj
+
+    chrome = _make_ball("Lookdev_ChromeBall", -r * 1.4, 1.0, 0.01, (0.95, 0.95, 0.95, 1.0))
+    gray18 = _make_ball("Lookdev_Gray18Ball", r * 1.4, 0.0, 0.55, (0.18, 0.18, 0.18, 1.0))
+
+    # 24-patch Macbeth ColorChecker (6 cols x 4 rows) seated centered above balls
+    bm_board = bmesh.new()
+    mesh_board = bpy.data.meshes.new("Lookdev_MacbethBoard_Mesh")
+    patch_w = r * 0.48
+    gap = r * 0.06
+    cell = patch_w + gap
+    start_x = -2.5 * cell
+    start_z = lz + r * 2.4 + 3.0 * cell
+
+    for idx, (sr, sg, sb) in enumerate(MACBETH_COLORCHECKER_SRGB):
+        row = idx // 6
+        col_i = idx % 6
+        px = lx + start_x + col_i * cell
+        pz = start_z - row * cell
+        hw = patch_w * 0.5
+        v0 = bm_board.verts.new((px - hw, ly, pz - hw))
+        v1 = bm_board.verts.new((px + hw, ly, pz - hw))
+        v2 = bm_board.verts.new((px + hw, ly, pz + hw))
+        v3 = bm_board.verts.new((px - hw, ly, pz + hw))
+        face = bm_board.faces.new((v0, v1, v2, v3))
+        face.material_index = idx
+
+        pmat = bpy.data.materials.new(f"Macbeth_{idx:02d}")
+        p_nt = ensure_node_tree(pmat)
+        p_bsdf = find_node_by_type(p_nt, "BSDF_PRINCIPLED") or p_nt.nodes.new(
+            "ShaderNodeBsdfPrincipled"
+        )
+        p_bsdf.inputs["Base Color"].default_value = (
+            srgb_to_linear(sr / 255.0),
+            srgb_to_linear(sg / 255.0),
+            srgb_to_linear(sb / 255.0),
+            1.0,
+        )
+        p_bsdf.inputs["Roughness"].default_value = 0.72
+        mesh_board.materials.append(pmat)
+
+    bmesh.ops.recalc_face_normals(bm_board, faces=bm_board.faces)
+    bm_board.to_mesh(mesh_board)
+    bm_board.free()
+    board_obj = bpy.data.objects.new("Lookdev_MacbethBoard", mesh_board)
+    col.objects.link(board_obj)
+
+    return {
+        "chrome_ball": chrome.name,
+        "gray_ball": gray18.name,
+        "macbeth_board": board_obj.name,
+        "patch_count": len(MACBETH_COLORCHECKER_SRGB),
+    }
