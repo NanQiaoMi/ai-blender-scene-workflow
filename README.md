@@ -2,9 +2,235 @@
 
 一套将 **ChatGPT Image (`gpt-image` API)**、**AI Agent 代码建模** 与 **Blender-MCP** 深度串联的**风格化/半写实 3D 场景端到端生产工作流**。
 
-核心思想是**“先分析、再定构图占位、拆白模三视图逐件精建、再定制手绘贴图与四层光影还原”**，解决 AI 辅助 3D 场景中常见的“比例失调、画风割裂、细节崩坏、大场景越改越乱”四大痛点。
+核心思想是**“先分析、再定构图占位、拆白模三视图逐件精建、再定制手绘贴图与四层光影还原”**，系统解决 AI 辅助 3D 场景中常见的“比例失调、画风割裂、细节崩坏、大场景越改越乱”四大痛点。
 
-## 工作流 6 阶段与 4 大闸门
+<p align="center">
+  <img src="docs/showcase/town/07_town_grand_aerial.jpg" alt="青山镇 180×180 m 复古山城与红星小学全域航拍" width="100%" />
+</p>
+
+> **示范工程实绩 —《1980s 山城盆地 · 红星小学与青山镇》**：从一间复古教室起步，历经 10 轮精细迭代扩展至 **`180 × 180 m`** 山城盆地小镇，累计 **112 个独立 `.blend` 资产脚本**、**143 个零碰撞实例布局**、**20 张确定性年代看板贴花**、Cycles OPTIX + AgX 四层电影级布光（体积光丁达尔、室内外暖光补光、动态风吹旗帜与窗帘）。
+
+---
+
+## 核心电影级成片演示（9 大主镜头 + 动态风吹连环帧）
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/master/05_final_cam01_classroom_golden.jpg" alt="黄金夕阳教室主镜头" width="100%" />
+      <br /><sub><b>Cam 01 · 教室黄金夕阳</b>：夕阳斜射课桌椅、讲台地球仪、吊扇与纱帘透光</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/master/05_final_cam01_dusk_mood.jpg" alt="暮色冷暖对比教室" width="100%" />
+      <br /><sub><b>Cam 01 · 暮色暗调氛围</b>：吊灯 2700K 暖光与窗外冷青暮色形成电影级冷暖反差</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/master/05_final_cam02_window_courtyard.jpg" alt="窗景望向校园庭院" width="100%" />
+      <br /><sub><b>Cam 02 · 临窗望向庭院</b>：前景竹壳热水瓶与课桌，窗外红砖牌坊与梧桐绿荫</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/master/05_final_cam03_corridor_golden.jpg" alt="二层走廊与楼梯间" width="100%" />
+      <br /><sub><b>Cam 03 · 走廊与水磨石楼梯</b>：釉面陶瓷洗手槽、消防箱、光荣榜与长廊斜阳</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/master/05_final_cam04_exterior_facade.jpg" alt="校园主立面" width="100%" />
+      <br /><sub><b>Cam 04 · 教学楼正立面</b>：青瓦坡顶、红砖砌体、校门门廊与操场升旗台</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/master/05_final_cam05_courtyard_orbit.jpg" alt="校园操场全景" width="100%" />
+      <br /><sub><b>Cam 05 · 校园操场全景</b>：篮球架、水泥乒乓球台、秋千架、车棚与红旗</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/master/05_final_cam06_neighborhood_street.jpg" alt="红星路老街透视" width="100%" />
+      <br /><sub><b>Cam 06 · 红星路老街纵深</b>：阳光小卖部、老冰棍手推车、报刊亭、电线杆与远景水塔</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/master/05_final_cam07_county_basin_overview.jpg" alt="山城盆地高空鸟瞰" width="100%" />
+      <br /><sub><b>Cam 07 · 青山镇盆地俯瞰</b>：错落红砖与米白家属楼、太阳能热水器与层峦秋林群山</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/master/05_final_cam08_street_details_closeup.jpg" alt="街头生活道具特写" width="100%" />
+      <br /><sub><b>Cam 08 · 街头烟火气特写</b>：小卖部价目黑板、修车摊打气筒、煤炉茶壶与三轮货车</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/master/05_final_anim_strip.jpg" alt="24fps动态微风动画四连帧" width="100%" />
+      <br /><sub><b>24fps 物理动态帧（F1→F120）</b>：红旗飘动、教室白纱帘曳动、推镜景深自然呼吸</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 青山镇 `180×180 m` 小镇扩建成果（Batch 10 · 6 大新增核心建筑与街景）
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/town/01_town_supply_coop.jpg" alt="青山镇供销合作社综合大楼" width="100%" />
+      <br /><sub><b>青山镇供销合作社</b>：二层红砖水刷石壁柱、木货架玻璃橱窗、五角星女儿墙与檐口暖灯</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/town/02_town_cinema_hall.jpg" alt="红星人民电影院" width="100%" />
+      <br /><sub><b>红星人民电影院</b>：高跨映厅礼堂、霓虹红星雨棚招牌、木框电影海报窗与映前暖光</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/town/03_town_post_clinic.jpg" alt="青山镇邮电所与卫生院" width="100%" />
+      <br /><sub><b>青山镇邮电所与镇卫生院</b>：绿漆邮政雨棚、圆柱邮筒、红十字门廊与二层挑台晾衣</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/town/04_town_shophouse.jpg" alt="临街二层骑楼商住老屋" width="100%" />
+      <br /><sub><b>临街二层骑楼老屋</b>：老街面馆/裁缝理发双店面、街边方桌板凳、竹鸟笼与二层木阳台</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/town/05_town_bus_stop.jpg" alt="红星小学站公交候车亭" width="100%" />
+      <br /><sub><b>红星小学站公交候车亭</b>：1路/3路手绘线路站牌、绿漆钢架雨棚、候车长椅与分类果皮箱</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/town/06_town_courtyard_compound.jpg" alt="传统四合小院砖木民居组团" width="100%" />
+      <br /><sub><b>四合小院砖木民居组团</b>：红纸春联垂花门楼、青砖围墙、坡瓦厢房与院内庭院树影</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 《复古校园山城精选摄影集》（多机位全场景 16 景）
+
+<p align="center">
+  <img src="docs/showcase/portfolio/00_Portfolio_16Shot_Contact_Sheet.jpg" alt="复古校园山城精选摄影集 16 景总览接触印相" width="100%" />
+</p>
+
+<details>
+<summary><b>展开浏览全部 16 张精选单帧摄影作品</b>（点击展开 2 列高清大图）</summary>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/01_backlit_curtain_sunbeam_halo.jpg" width="100%" /><br /><sub><b>01</b> · 教室窗纱逆光光晕与丁达尔光束</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/02_backlit_sycamore_canopy_flare.jpg" width="100%" /><br /><sub><b>02</b> · 梧桐树冠逆光透射光斑</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/03_backlit_red_flag_sunset_rim.jpg" width="100%" /><br /><sub><b>03</b> · 落日逆光中的红旗金边轮廓</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/04_backlit_basketball_courtyard_halo.jpg" width="100%" /><br /><sub><b>04</b> · 篮球场黄昏逆光光晕</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/05_backlit_old_street_silhouettes.jpg" width="100%" /><br /><sub><b>05</b> · 红星路老街逆光剪影</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/06_classroom_lectern_globe_bokeh.jpg" width="100%" /><br /><sub><b>06</b> · 讲台、地球仪与粉笔盒浅景深虚化</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/07_classroom_blue_hour_twilight.jpg" width="100%" /><br /><sub><b>07</b> · 教室蓝调时刻冷暖对话</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/08_corridor_wash_trough_stairwell.jpg" width="100%" /><br /><sub><b>08</b> · 走廊瓷砖洗手池与楼梯转角光影</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/09_classroom_reverse_desks_fan.jpg" width="100%" /><br /><sub><b>09</b> · 教室反向机位课桌阵列与吊扇</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/10_tuck_shop_warm_counter_portrait.jpg" width="100%" /><br /><sub><b>10</b> · 阳光小卖部暖光橱窗与货柜</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/11_alley_house_porch_lantern_tea.jpg" width="100%" /><br /><sub><b>11</b> · 巷口砖木老屋廊灯茶座</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/12_newsstand_payphone_school_wall.jpg" width="100%" /><br /><sub><b>12</b> · 报刊亭、公用电话亭与红星小学围墙</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/13_apartment_balconies_solar_roof.jpg" width="100%" /><br /><sub><b>13</b> · 家属楼阳台晾衣与屋顶太阳能</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/14_aerial_campus_courtyard_birdseye.jpg" width="100%" /><br /><sub><b>14</b> · 校园红砖庭院俯拍全景</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/15_county_town_watertower_skyline.jpg" width="100%" /><br /><sub><b>15</b> · 山城水塔与转播塔天际线</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/portfolio/16_mountain_basin_golden_panorama.jpg" width="100%" /><br /><sub><b>16</b> · 群山环抱的金色盆地小镇全貌</sub></td>
+  </tr>
+</table>
+
+</details>
+
+---
+
+## 《复古校园山城逆光电影感 30 景》
+
+<p align="center">
+  <img src="docs/showcase/backlit30/00_Backlit_Cinema_30Shot_Contact_Sheet.jpg" alt="复古校园山城逆光电影感 30 景总览印相表" width="100%" />
+</p>
+
+<details>
+<summary><b>展开浏览全部 30 张逆光电影感单帧</b>（点击展开 2 列高清大图）</summary>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/01_classroom_textbook_godrays.jpg" width="100%" /><br /><sub><b>01</b> · 课本与丁达尔耶稣光</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/02_classroom_standing_fan_rim.jpg" width="100%" /><br /><sub><b>02</b> · 老式落地电扇逆光金边</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/03_classroom_globe_silhouette_flare.jpg" width="100%" /><br /><sub><b>03</b> · 地球仪剪影与炫光</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/04_corridor_window_long_shadows.jpg" width="100%" /><br /><sub><b>04</b> · 长廊方格窗长影投射</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/05_portico_steps_golden_exit.jpg" width="100%" /><br /><sub><b>05</b> · 教学楼门廊台阶出校背光</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/06_swings_chains_sunset_bokeh.jpg" width="100%" /><br /><sub><b>06</b> · 操场秋千铁链落日虚化</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/07_bicycle_shed_spokes_flare.jpg" width="100%" /><br /><sub><b>07</b> · 车棚二八大杠车轮辐条眩光</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/08_pingpong_table_golden_rim.jpg" width="100%" /><br /><sub><b>08</b> · 水泥乒乓球台落日亮边</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/09_courtyard_bench_fallen_leaves.jpg" width="100%" /><br /><sub><b>09</b> · 操场木长椅与秋日落叶</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/10_outdoor_faucet_sycamore_rays.jpg" width="100%" /><br /><sub><b>10</b> · 庭院水龙头台与梧桐透光</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/11_school_gate_front_sunburst.jpg" width="100%" /><br /><sub><b>11</b> · 红星小学铁艺校门星芒</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/12_red_flag_crimson_glow_telephoto.jpg" width="100%" /><br /><sub><b>12</b> · 长焦透亮迎风红旗</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/13_school_facade_roof_eaves_rim.jpg" width="100%" /><br /><sub><b>13</b> · 教学楼挑檐青瓦金边</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/14_north_wing_courtyard_trees_flare.jpg" width="100%" /><br /><sub><b>14</b> · 北翼教学楼树影眩光</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/15_guard_booth_lamppost_dusk_halo.jpg" width="100%" /><br /><sub><b>15</b> · 传达室小门亭与路灯光晕</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/16_popsicle_cart_umbrella_rim.jpg" width="100%" /><br /><sub><b>16</b> · 老冰棍手推车红白遮阳伞</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/17_cargo_tricycle_long_shadow.jpg" width="100%" /><br /><sub><b>17</b> · 平板三轮货车街头长影</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/18_tuck_shop_awning_backlight.jpg" width="100%" /><br /><sub><b>18</b> · 阳光小卖部条纹雨棚透光</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/19_newsstand_mailbox_golden_flare.jpg" width="100%" /><br /><sub><b>19</b> · 人民报刊亭与邮筒逆光</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/20_payphone_booth_sunset_glass.jpg" width="100%" /><br /><sub><b>20</b> · 公用电话亭玻璃夕阳反光</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/21_bicycle_repair_stall_backlit.jpg" width="100%" /><br /><sub><b>21</b> · 街角修车摊背光烟火气</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/22_east_alley_laundry_sunbeams.jpg" width="100%" /><br /><sub><b>22</b> · 东巷晾衣被单斜阳穿束</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/23_coal_stove_kettle_steam_rim.jpg" width="100%" /><br /><sub><b>23</b> · 蜂窝煤炉水壶余晖微烟</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/24_apartment_balconies_quilt_glow.jpg" width="100%" /><br /><sub><b>24</b> · 筒子楼阳台花棉被透暖光</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/25_west_street_canyon_wires_flare.jpg" width="100%" /><br /><sub><b>25</b> · 西街架空电线杆斜阳峡谷</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/26_rooftop_antennas_solar_sunset.jpg" width="100%" /><br /><sub><b>26</b> · 屋顶鱼骨天线与太阳能剪影</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/27_watertower_smokestack_backlit_steam.jpg" width="100%" /><br /><sub><b>27</b> · 县城水塔与红白烟囱背光</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/28_campus_aerial_golden_veil.jpg" width="100%" /><br /><sub><b>28</b> · 校园鸟瞰金色暮霭轻纱</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/29_street_aerial_sunset_corridor.jpg" width="100%" /><br /><sub><b>29</b> · 街道走廊落日通透感</sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/backlit30/30_mountain_basin_epic_sunset_finale.jpg" width="100%" /><br /><sub><b>30</b> · 青山盆地史诗夕阳终章</sub></td>
+  </tr>
+</table>
+
+</details>
+
+---
+
+## 工作流 6 阶段、4 大人工闸门与多轮细节演进实录
 
 1. **Stage 0 — 环境与场景分析**：一句话生主概念图（或导入参考图）→ 输出结构化 `scene_manifest.json` → **【闸门 1 确认】**
 2. **Stage 1 — 空间白模占位与相机对齐**：在 Blender 里摆出极简灰盒与主相机，EEVEE 叠图对齐透视和比例 → **【闸门 2 确认】**
@@ -13,12 +239,57 @@
 5. **Stage 4 — AI 手绘贴图与风格化着材**：无缝手绘贴图 + Box Projection 映射、正面视角投影贴花、自动派生 Bump/Roughness 与 AO 边缘增强节点
 6. **Stage 5 — 总装、光影与环境还原**：非破坏性总装 + 四层布光 + 体积雾/微尘/树影 Gobo + Cycles 降噪与 AgX 后期合成 → **【闸门 4 成片终审】**
 
+<details>
+<summary><b>展开查看工作流 Gate 1~4 对比验收集 & Batch 2~8 细节演进记录（17 张）</b></summary>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/01_gate1_visual_bible.jpg" width="100%" /><br /><sub><b>Gate 1 · 视觉圣经多机位参考图</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/02_gate2_blockout_grid.jpg" width="100%" /><br /><sub><b>Gate 2 · 5 机位灰盒空间占位网格</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/03_gate2_hero_overlay.jpg" width="100%" /><br /><sub><b>Gate 2 · 灰盒透视与主概念叠图对齐</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/04_gate3_zone1_compare.jpg" width="100%" /><br /><sub><b>Gate 3 · Zone 1 教室白模四视图比对</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/05_gate3_zone2_compare.jpg" width="100%" /><br /><sub><b>Gate 3 · Zone 2 走廊白模四视图比对</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/06_gate3_zone3_compare.jpg" width="100%" /><br /><sub><b>Gate 3 · Zone 3 教学楼外观白模比对</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/07_gate3_zone45_compare.jpg" width="100%" /><br /><sub><b>Gate 3 · Zone 4/5 操场与街区白模比对</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/08_gate4_pbr_textures.jpg" width="100%" /><br /><sub><b>Gate 4 · 自主手绘 PBR 贴图库总览</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/09_gate4_hero_compare.jpg" width="100%" /><br /><sub><b>Gate 4 · 主镜头与初始概念成片对照</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/10_detail_batch2.jpg" width="100%" /><br /><sub><b>迭代 Batch 2 · 室内软装与门窗细化</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/11_detail_batch3.jpg" width="100%" /><br /><sub><b>迭代 Batch 3 · 操场器材与街角杂物加密</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/12_detail_batch4_town.jpg" width="100%" /><br /><sub><b>迭代 Batch 4 · 县城背景楼群实体化</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/13_detail_batch5_glass_forest.jpg" width="100%" /><br /><sub><b>迭代 Batch 5 · 物理反射玻璃与山林植物加密</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/14_detail_batch6_trees_shop.jpg" width="100%" /><br /><sub><b>迭代 Batch 6 · 树冠层级、小卖部与屋檐瓦片细化</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/15_detail_batch7_props_light.jpg" width="100%" /><br /><sub><b>迭代 Batch 7 · 街头道具刻画与局部暖灯补光</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/workflow/16_detail_batch8_houses.jpg" width="100%" /><br /><sub><b>迭代 Batch 8 · 暗部灯效平衡与民居丰富度提升</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="100%" colspan="2"><img src="docs/showcase/workflow/17_demo_cozy_corner_final.jpg" width="55%" /><br /><sub><b>最小验证场景 ·《暮色暖光街角小茶亭》Cycles 端到端闭环成片</b></sub></td>
+  </tr>
+</table>
+
+</details>
+
+---
+
 ## 3 分钟快速上手
 
 ### 1. 环境准备
 
 - Python 3.11+（推荐已安装 `uv`）
-- Blender 4.x + 已连接的 **Blender-MCP**
+- Blender 4.x / 5.x + 已连接的 **Blender-MCP**（支持无头命令行 `--background` 与 GPU OPTIX/CUDA 加速）
 - OpenAI 或兼容协议的 `gpt-image` API Key
 
 ### 2. 配置密钥与环境
@@ -33,13 +304,21 @@ Copy-Item .env.example .env
 ```powershell
 uv sync --extra dev
 uv run ruff check .
+uv run ruff format --check .
 uv run pytest -v
+```
+
+### 4. 一键重建并渲染主场景（Blender Cycles）
+
+```powershell
+& "D:\Blender 5.1\blender.exe" --background --factory-startup --python-exit-code 1 --python scenes/vintage_old_school/lookdev_and_render.py
 ```
 
 ## 文档导航
 
 - 需求与范围定义：[docs/PRD.md](docs/PRD.md)
 - 系统架构与模块边界：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- v2 建筑模数与材质槽契约：[docs/ARCH_GRID.md](docs/ARCH_GRID.md)
 - 关键架构决策记录（ADR）：[docs/DECISIONS.md](docs/DECISIONS.md)
 - 端到端实操 SOP 与闸门检查表：[docs/WORKFLOW_SOP.md](docs/WORKFLOW_SOP.md)
 - `gpt-image` 拆解提示词模板库：[prompts/](prompts/)

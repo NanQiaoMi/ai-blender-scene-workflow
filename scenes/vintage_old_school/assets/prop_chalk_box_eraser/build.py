@@ -1,4 +1,8 @@
-"""Standalone asset builder: prop_chalk_box_eraser (0.32 x 0.10 x 0.06 m)."""
+"""Standalone asset builder: prop_chalk_box_eraser (0.32 x 0.11 x 0.065 m).
+
+Detailed wooden chalk box packed with white & yellow chalk sticks, loose chalk pieces
+resting on the lectern ledge, and a 2-layer grooved wood + felt chalkboard eraser.
+"""
 
 from __future__ import annotations
 
@@ -26,28 +30,61 @@ OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
 def build() -> bpy.types.Object:
     bm = bmesh.new()
 
-    # Open wooden chalk box on the left (x = -0.08)
-    add_box_bottom(bm, -0.08, 0.0, 0.0, 0.12, 0.085, 0.055, bevel=0.002, mat_idx=0)
-    # Scattered chalk sticks resting beside the box
-    for _i, (cx, cy, yaw) in enumerate(
-        ((-0.01, -0.015, 18.0), (0.015, 0.01, -12.0), (0.0, 0.025, 42.0))
+    # 1. Hollow 4-walled open wooden chalk box on the left (x = -0.085, SLOT_WOOD_DESK = 0)
+    bx, by = -0.085, 0.0
+    bw, bd, bh, wt = 0.125, 0.088, 0.054, 0.007
+    add_box_bottom(bm, bx, by, 0.0, bw, bd, wt, bevel=0.001, mat_idx=0)
+    add_box_bottom(bm, bx, by - bd * 0.5 + wt * 0.5, wt, bw, wt, bh - wt, bevel=0.001, mat_idx=0)
+    add_box_bottom(bm, bx, by + bd * 0.5 - wt * 0.5, wt, bw, wt, bh - wt, bevel=0.001, mat_idx=0)
+    add_box_bottom(bm, bx - bw * 0.5 + wt * 0.5, by, wt, wt, bd - 2 * wt, bh - wt, mat_idx=0)
+    add_box_bottom(bm, bx + bw * 0.5 - wt * 0.5, by, wt, wt, bd - 2 * wt, bh - wt, mat_idx=0)
+
+    # Packed upright white & yellow cylindrical chalk sticks inside the open box
+    for ix in range(4):
+        for iy in range(4):
+            cx = bx - 0.036 + ix * 0.024
+            cy = by - 0.024 + iy * 0.016
+            chalk_len = 0.058 + ((ix + iy) % 3) * 0.006
+            mat = 2 if (ix == 3 and iy % 2 == 0) else 1  # white=1, yellow=2
+            add_cylinder(
+                bm,
+                (cx, cy, wt + chalk_len * 0.5),
+                0.0048,
+                0.0044,
+                chalk_len,
+                segments=8,
+                rot_deg=(((ix - 1.5) * 4.0), (iy - 1.5) * 3.0, 0.0),
+                mat_idx=mat,
+            )
+
+    # 3 loose chalk sticks & stubs resting beside the box
+    for cx, cy, clen, yaw, mat in (
+        (-0.005, -0.018, 0.064, 18.0, 1),
+        (0.015, 0.012, 0.046, -14.0, 2),
+        (0.002, 0.028, 0.035, 42.0, 1),
     ):
         add_cylinder(
             bm,
-            (cx, cy, 0.006),
-            0.005,
-            0.005,
-            0.068,
+            (cx, cy, 0.005),
+            0.0048,
+            0.0044,
+            clen,
             segments=8,
             rot_deg=(0.0, 90.0, yaw),
-            mat_idx=0,
+            mat_idx=mat,
         )
 
-    # Felt-pad wooden chalkboard eraser on the right (x = +0.095)
-    add_box_bottom(bm, 0.095, 0.0, 0.0, 0.125, 0.052, 0.022, bevel=0.002, mat_idx=0)
-    add_box_bottom(bm, 0.095, 0.0, 0.022, 0.120, 0.044, 0.020, bevel=0.004, mat_idx=0)
+    # 2. Felt-pad (mat_idx=3) + grooved wooden handle (mat_idx=0) chalkboard eraser at x = +0.098
+    add_box_bottom(bm, 0.098, 0.0, 0.0, 0.130, 0.054, 0.020, bevel=0.002, mat_idx=3)
+    add_box_bottom(bm, 0.098, 0.0, 0.020, 0.128, 0.050, 0.014, bevel=0.003, mat_idx=0)
+    add_box_bottom(bm, 0.098, 0.0, 0.034, 0.122, 0.038, 0.012, bevel=0.004, mat_idx=0)
 
-    return build_mesh_object(ASSET_ID, bm, ["SLOT_WOOD_DESK"], uv_scale=4.0)
+    return build_mesh_object(
+        ASSET_ID,
+        bm,
+        ["SLOT_WOOD_DESK", "SLOT_WALL_PLASTER", "SLOT_WOOD_DESK", "SLOT_CHALKBOARD"],
+        uv_scale=4.0,
+    )
 
 
 if __name__ == "__main__":

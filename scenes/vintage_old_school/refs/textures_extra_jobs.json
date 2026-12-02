@@ -1,0 +1,21 @@
+{
+  "defaults": {
+    "size": "1024x1024",
+    "quality": "high"
+  },
+  "jobs": [
+    {
+      "id": "roof_tiles_clay_albedo",
+      "mode": "edit",
+      "refs": ["08_material_weathering_board.png"],
+      "out": "textures/roof_tiles_clay_albedo.png",
+      "prompt": "Seamless tileable top-down orthographic albedo texture of weathered 1980s Chinese school dark terracotta and charcoal-gray interlocking half-round clay roof tiles from the material board: deep rich aged reddish-brown and mossy gray-brown barrel tiles in neat overlapping vertical courses, subtle soot and moss patina in valleys, flat even diffuse lighting, zero cast shadows."
+    },
+    {
+      "id": "foliage_leaf_sprig_cutout",
+      "mode": "generate",
+      "out": "textures/foliage_leaf_sprig_cutout.png",
+      "prompt": "Clean flat orthographic botanical studio cutout of a single lush golden-green Chinese sycamore (Platanus) tree twig branch with 12-16 overlapping hand-painted lobed maple-like leaves in warm olive-green, sunlit lime, and autumn-gold tones, centered on a 100% pure solid flat white (#FFFFFF) background, crisp sharp leaf edges with generous white margin around the entire cluster, zero drop shadow, Ghibli stylized semi-realistic texture sprite."
+    }
+  ]
+}

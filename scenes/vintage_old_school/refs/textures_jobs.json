@@ -1,0 +1,121 @@
+{
+  "defaults": {
+    "size": "1024x1024",
+    "quality": "high"
+  },
+  "jobs": [
+    {
+      "id": "wood_desk_aged_albedo",
+      "mode": "edit",
+      "refs": ["08_material_weathering_board.png"],
+      "out": "textures/wood_desk_aged_albedo.png",
+      "prompt": "Seamless tileable top-down orthographic albedo texture of 1980s Chinese school vintage worn honey-oak wooden desk planks from the material board: warm amber-brown wood grain, subtle ink stains, scratched varnish patina, flat even diffuse studio lighting, zero cast shadows, no perspective distortion, Ghibli/Makoto Shinkai stylized semi-realistic hand-painted PBR finish."
+    },
+    {
+      "id": "wood_floor_planks_albedo",
+      "mode": "edit",
+      "refs": ["08_material_weathering_board.png"],
+      "out": "textures/wood_floor_planks_albedo.png",
+      "prompt": "Seamless tileable top-down orthographic albedo texture of aged 1980s Chinese classroom sunlit wooden floorboards: parallel narrow warm golden-brown timber planks with dark recessed seams, soft foot-traffic polish wear, flat even diffuse lighting, zero cast shadows, stylized semi-realistic hand-painted PBR texture."
+    },
+    {
+      "id": "wall_plaster_aged_albedo",
+      "mode": "edit",
+      "refs": ["08_material_weathering_board.png"],
+      "out": "textures/wall_plaster_aged_albedo.png",
+      "prompt": "Seamless tileable front-facing orthographic albedo texture of aged 1980s Chinese classroom cream lime plaster wall: warm off-white plaster with subtle trowel texture, faint water-stain mottling and hairline age patina, flat even diffuse lighting, zero cast shadows, stylized semi-realistic hand-painted PBR texture."
+    },
+    {
+      "id": "wall_dado_green_albedo",
+      "mode": "edit",
+      "refs": ["08_material_weathering_board.png"],
+      "out": "textures/wall_dado_green_albedo.png",
+      "prompt": "Seamless tileable front-facing orthographic albedo texture of 1980s Chinese school muted sage-green painted dado wall skirt from the material board: dusty retro oil-paint green with subtle chipped paint flecks, chalky scuffs and plaster undertone wear, flat even diffuse lighting, zero cast shadows, stylized semi-realistic hand-painted PBR texture."
+    },
+    {
+      "id": "chalkboard_slate_albedo",
+      "mode": "edit",
+      "refs": ["08_material_weathering_board.png"],
+      "out": "textures/chalkboard_slate_albedo.png",
+      "prompt": "Front-facing flat orthographic albedo texture of an aged 1980s Chinese classroom dark green-slate chalkboard from the material board: matte deep forest-charcoal slate covered with realistic wispy horizontal chalk-eraser dust clouds and faint wiped chalk smudges, flat even diffuse lighting, zero glare or cast shadows."
+    },
+    {
+      "id": "terrazzo_corridor_albedo",
+      "mode": "edit",
+      "refs": ["08_material_weathering_board.png"],
+      "out": "textures/terrazzo_corridor_albedo.png",
+      "prompt": "Seamless tileable top-down orthographic albedo texture of 1980s Chinese school corridor polished terrazzo floor from the material board: warm light gray-cream cement matrix speckled with dense white, ochre, and dark-gray marble aggregate chips divided by crisp thin brass grid lines, flat even diffuse lighting, zero cast shadows."
+    },
+    {
+      "id": "brick_red_weathered_albedo",
+      "mode": "edit",
+      "refs": ["08_material_weathering_board.png"],
+      "out": "textures/brick_red_weathered_albedo.png",
+      "prompt": "Seamless tileable front-facing orthographic albedo texture of weathered 1980s Chinese school red clay brick masonry wall from the material board: warm terracotta and muted brick-red bricks with recessed sandy-gray lime mortar joints, subtle weathering and faint moss patina, flat even diffuse lighting, zero cast shadows."
+    },
+    {
+      "id": "concrete_aged_albedo",
+      "mode": "edit",
+      "refs": ["08_material_weathering_board.png"],
+      "out": "textures/concrete_aged_albedo.png",
+      "prompt": "Seamless tileable top-down orthographic albedo texture of weathered 1980s Chinese schoolyard poured concrete paving: warm dusty gray-beige cement with subtle aggregate grain, faint hairline cracks and rain-wash patina, flat even diffuse lighting, zero cast shadows, stylized semi-realistic hand-painted PBR texture."
+    },
+    {
+      "id": "metal_iron_aged_albedo",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "textures/metal_iron_aged_albedo.png",
+      "prompt": "Seamless tileable flat orthographic albedo texture of vintage 1980s Chinese school dark forest-green & charcoal painted cast-iron and enamel metal (radiators, lamp shades, iron gates): satin painted metal with subtle brushed wear and tiny warm rust-brown edge patina, flat even diffuse lighting, zero cast shadows."
+    },
+    {
+      "id": "curtain_linen_sheer_albedo",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "textures/curtain_linen_sheer_albedo.png",
+      "prompt": "Seamless tileable flat orthographic albedo texture of vintage 1980s classroom warm ivory off-white woven cotton-linen sheer curtain fabric: delicate fine cross-hatch textile weave with subtle natural cotton slub threads, flat even diffuse lighting, zero cast shadows."
+    },
+    {
+      "id": "bark_sycamore_albedo",
+      "mode": "edit",
+      "refs": ["05_courtyard_main_gate.png"],
+      "out": "textures/bark_sycamore_albedo.png",
+      "prompt": "Seamless tileable flat orthographic albedo texture of mature Chinese campus sycamore (Platanus) tree bark: mottled exfoliating patches of warm olive-gray, cream-tan, and dark umber-brown bark plates, flat even diffuse lighting, zero cast shadows, Ghibli stylized semi-realistic hand-painted PBR finish."
+    },
+    {
+      "id": "foliage_sycamore_leaf_albedo",
+      "mode": "edit",
+      "refs": ["05_courtyard_main_gate.png"],
+      "out": "textures/foliage_sycamore_leaf_albedo.png",
+      "prompt": "Seamless tileable flat orthographic albedo texture of sunlit late-afternoon autumn-summer Chinese sycamore tree foliage canopy: rich overlapping hand-painted golden-olive, warm lime-green, and deep emerald maple-like sycamore leaves with crisp botanical veins, flat even diffuse lighting, Ghibli/Makoto Shinkai animated film foliage texture."
+    },
+    {
+      "id": "slogan_banner_decal",
+      "mode": "edit",
+      "size": "1536x1024",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "textures/slogan_banner_decal.png",
+      "prompt": "Flat front-facing orthographic vintage 1980s Chinese classroom wall slogan plaque filling the entire rectangular frame: aged warm cream paper/painted board with a neat double crimson-red border and bold, crisp, authentic vintage red Chinese SimHei/block calligraphy characters reading exactly '团结紧张 严肃活泼' centered horizontally with balanced spacing, subtle age patina, flat even diffuse lighting, zero perspective distortion."
+    },
+    {
+      "id": "china_map_decal",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "textures/china_map_decal.png",
+      "prompt": "Flat front-facing orthographic vintage 1980s Chinese school classroom educational wall map of China filling the entire frame: aged slightly yellowed warm parchment paper, muted pastel provincial colors (soft peach, sage, cream, pale ochre), blue ocean coast, subtle grid lines and neat classic map legend border, flat even diffuse lighting, zero perspective distortion."
+    },
+    {
+      "id": "clock_dial_decal",
+      "mode": "edit",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "textures/clock_dial_decal.png",
+      "prompt": "Flat front-facing orthographic circular vintage 1980s Chinese classroom wall clock dial face centered on a square canvas: aged warm ivory cream face, crisp black outer minute track, clear classic black Arabic numerals 1 through 12 evenly arranged around the circle, NO clock hands (clean dial only for 3D hands), flat even diffuse lighting."
+    },
+    {
+      "id": "school_plaque_decal",
+      "mode": "edit",
+      "refs": ["04_exterior_facade_wide.png"],
+      "out": "textures/school_plaque_decal.png",
+      "prompt": "Flat front-facing orthographic vintage 1980s Chinese wooden vertical school entrance signboard plaque filling the frame: weathered warm natural cedar wood plank background with bold vertical black traditional calligraphy characters reading '东风小学' centered cleanly from top to bottom, subtle weather patina, flat even diffuse lighting, zero perspective distortion."
+    }
+  ]
+}

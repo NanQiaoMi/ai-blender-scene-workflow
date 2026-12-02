@@ -26,11 +26,14 @@ def build() -> bpy.types.Object:
     bm = bmesh.new()
     wx, dy = 2.40, 12.00
 
-    # Upper ceiling slab (0.12 .. 0.24)
-    add_box_bottom(bm, 0.0, 0.0, 0.12, wx, dy, 0.12, mat_idx=0)
+    # Upper ceiling slab (0.12 .. 0.24) — stops at y = +3.40 (world Y = 4.60)
+    # to leave an open stairwell shaft at the north end instead of blocking the upper flight.
+    slab_dy = 9.40
+    slab_cy = -dy * 0.5 + slab_dy * 0.5  # covers local y = -6.0 .. +3.4
+    add_box_bottom(bm, 0.0, slab_cy, 0.12, wx, slab_dy, 0.12, mat_idx=0)
 
-    # Transverse corridor concrete ribs every 2.40 m
-    for iy in range(6):
+    # Transverse corridor concrete ribs every 2.40 m along the corridor span (5 ribs: -6.0 .. +3.6)
+    for iy in range(5):
         by = -dy * 0.5 + iy * 2.40
         add_box_bottom(bm, 0.0, by, 0.0, wx, 0.20, 0.12, bevel=0.006, mat_idx=0)
 

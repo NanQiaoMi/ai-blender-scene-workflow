@@ -47,6 +47,10 @@ def setup_nishita_sky(sky_cfg: dict[str, Any], scene: Any | None = None) -> Any:
                 continue
     if hasattr(sky_tex, "sun_disc"):
         sky_tex.sun_disc = bool(sky_cfg.get("sun_disc", True))
+    if "sun_intensity" in sky_cfg and hasattr(sky_tex, "sun_intensity"):
+        sky_tex.sun_intensity = float(sky_cfg["sun_intensity"])
+    if "sun_size_deg" in sky_cfg and hasattr(sky_tex, "sun_size"):
+        sky_tex.sun_size = math.radians(float(sky_cfg["sun_size_deg"]))
     if hasattr(sky_tex, "sun_elevation"):
         sky_tex.sun_elevation = math.radians(float(sky_cfg.get("sun_elevation_deg", 22.0)))
     if hasattr(sky_tex, "sun_rotation"):
@@ -390,6 +394,42 @@ def enable_cycles_gpu(
     return {"device": "CPU", "backend": None, "gpu_names": []}
 
 
+def _configure_color_balance_node(
+    cb: Any,
+    color_balance: tuple[
+        tuple[float, float, float],
+        tuple[float, float, float],
+        tuple[float, float, float],
+    ],
+) -> None:
+    """Safely configure Lift / Gamma / Gain on CompositorNodeColorBalance (Blender 4 & 5)."""
+    with contextlib.suppress(AttributeError, TypeError):
+        cb.correction_method = "LIFT_GAMMA_GAIN"
+    lift, gamma, gain = color_balance
+    for attr_name, sock_name, rgb in (
+        ("lift", "Lift", lift),
+        ("gamma", "Gamma", gamma),
+        ("gain", "Gain", gain),
+    ):
+        rgba = (float(rgb[0]), float(rgb[1]), float(rgb[2]), 1.0)
+        rgb3 = (float(rgb[0]), float(rgb[1]), float(rgb[2]))
+        if hasattr(cb, attr_name):
+            for val in (rgb3, rgba):
+                try:
+                    setattr(cb, attr_name, val)
+                    break
+                except TypeError:
+                    continue
+        sock = get_socket(getattr(cb, "inputs", ()), sock_name)
+        if sock is not None and hasattr(sock, "default_value"):
+            for val in (rgba, rgb3):
+                try:
+                    sock.default_value = val
+                    break
+                except TypeError:
+                    continue
+
+
 def configure_cycles_and_compositor(
     scene: Any | None = None,
     *,
@@ -404,6 +444,13 @@ def configure_cycles_and_compositor(
     enable_mist_pass: bool = False,
     mist_start_m: float = 5.0,
     mist_depth_m: float = 60.0,
+    look: str | None = None,
+    color_balance: tuple[
+        tuple[float, float, float],
+        tuple[float, float, float],
+        tuple[float, float, float],
+    ]
+    | None = None,
 ) -> dict[str, Any]:
     """Configure Cycles (GPU, denoising, AgX, Mist Pass) and Glare/ColorBalance compositor."""
     import bpy
@@ -411,6 +458,13 @@ def configure_cycles_and_compositor(
     target_scene = scene if scene is not None else bpy.context.scene
     engine = set_render_engine(target_scene, "cycles")
     view_transform = set_view_transform_safe(target_scene, ("AgX", "Filmic", "Standard"))
+    if look is not None and hasattr(target_scene, "view_settings"):
+        for cand in (look, "AgX - Medium High Contrast", "AgX - Punchy"):
+            try:
+                target_scene.view_settings.look = cand
+                break
+            except TypeError:
+                continue
 
     gpu_info = (
         enable_cycles_gpu(target_scene)
@@ -473,6 +527,8 @@ def configure_cycles_and_compositor(
         glare = ng.nodes.new("CompositorNodeGlare")
         _configure_glare_node(glare, threshold=glare_threshold, strength=glare_strength)
         cb = ng.nodes.new("CompositorNodeColorBalance")
+        if color_balance is not None:
+            _configure_color_balance_node(cb, color_balance)
         out = ng.nodes.new("NodeGroupOutput")
 
         rl_img = get_socket(rl.outputs, "Image")
@@ -495,6 +551,8 @@ def configure_cycles_and_compositor(
         glare = nt.nodes.new("CompositorNodeGlare")
         _configure_glare_node(glare, threshold=glare_threshold, strength=glare_strength)
         cb = nt.nodes.new("CompositorNodeColorBalance")
+        if color_balance is not None:
+            _configure_color_balance_node(cb, color_balance)
         comp = nt.nodes.new("CompositorNodeComposite")
 
         rl_img = get_socket(rl.outputs, "Image")

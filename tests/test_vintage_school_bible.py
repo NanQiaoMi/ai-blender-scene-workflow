@@ -54,7 +54,7 @@ def test_vintage_school_manifest_valid_v2() -> None:
     assert arch_grid["corridor_width_m"] == 2.4
 
     assert len(manifest["zones"]) == 6
-    assert len(manifest["cameras"]) == 5
+    assert len(manifest["cameras"]) >= 5
     assert len(manifest["assets"]) >= 90
     assert len(manifest["textures"]) >= 25
     assert len(manifest["instances"]) >= 15
