@@ -165,13 +165,10 @@ def build_asset() -> list[Any]:
 
 def main() -> None:
     """Build standalone asset, run Gate 3 QA, and export `asset.blend`."""
-    import bpy
-
     from blender_lib import asset_qa
-    from blender_lib.geo_primitives import save_asset_blend
+    from blender_lib.geo_primitives import begin_clean_asset_scene, save_asset_blend
 
-    for obj in list(bpy.data.objects):
-        bpy.data.objects.remove(obj, do_unlink=True)
+    begin_clean_asset_scene()
     objs = build_asset()
     qa = asset_qa.audit_standalone_asset(
         objs,

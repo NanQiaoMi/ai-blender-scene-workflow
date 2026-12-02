@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -183,6 +184,84 @@ def run_gate25_audit(
     }
 
 
+VISUAL_REVIEW_DIMENSIONS: tuple[dict[str, str], ...] = (
+    {
+        "id": "composition_silhouette",
+        "title": "构图引导与层次剪影",
+        "prompt": "Check L0/L1/L2 silhouette separation and Squint value hierarchy.",
+    },
+    {
+        "id": "scale_grounding",
+        "title": "人机尺度与贴地接触",
+        "prompt": "Verify zero floating props, contact shadows, and plausible scale.",
+    },
+    {
+        "id": "lighting_contrast",
+        "title": "主辅光对比与曝光动态",
+        "prompt": "Check key/fill ratio, Kelvin separation, and zero blown/crushed clipping.",
+    },
+    {
+        "id": "materials_pbr",
+        "title": "PBR 材质区分度与风化",
+        "prompt": "Inspect stone/wood/cloth/ceramic roughness contrast and raycast weathering.",
+    },
+    {
+        "id": "hero_craft_projection",
+        "title": "主角工艺与多视角投影烘焙",
+        "prompt": "Inspect roof tiles, typography legibility, and AI-3D BakeUV projection seams.",
+    },
+    {
+        "id": "atmosphere_sky",
+        "title": "天光渐变与体积空间感",
+        "prompt": "Check dusk sky vertical gradient, subtle fog depth, and clean glass.",
+    },
+    {
+        "id": "artifacts_defects",
+        "title": "穿模瑕疵与噪点伪影",
+        "prompt": "Scan ROI 2x zoom crops for fireflies, UV stretch, edge halos, or overlaps.",
+    },
+)
+
+
+def build_visual_review_checklist(
+    scene_id: str,
+    render_path: Path,
+    *,
+    exposure_qa: dict[str, Any] | None = None,
+    sharpness_qa: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build a 7-dimension structured visual review report template for `render_path`."""
+    resolved = Path(render_path)
+    exp = exposure_qa
+    sharp = sharpness_qa
+    if exp is None and resolved.is_file():
+        exp = analyze_render_exposure(resolved)
+    if sharp is None and resolved.is_file():
+        sharp = analyze_roi_sharpness(resolved)
+
+    dimensions = [
+        {
+            "id": dim["id"],
+            "title": dim["title"],
+            "prompt": dim["prompt"],
+            "status": "pending_visual_inspection",
+            "findings": "",
+        }
+        for dim in VISUAL_REVIEW_DIMENSIONS
+    ]
+    return {
+        "scene_id": str(scene_id),
+        "render_path": str(render_path),
+        "dimensions": dimensions,
+        "automated_gates": {
+            "exposure_passed": None if exp is None else bool(exp.get("passed")),
+            "sharpness_passed": None if sharp is None else bool(sharp.get("passed")),
+            "exposure_metrics": None if exp is None else exp.get("metrics"),
+            "laplacian_var": None if sharp is None else sharp.get("laplacian_var"),
+        },
+    }
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m tools.scene_qa",
@@ -215,6 +294,14 @@ def _build_parser() -> argparse.ArgumentParser:
     p_g25 = sub.add_parser("gate25", help="Run Gate 2.5 reference coverage + PBR albedo audit.")
     p_g25.add_argument("manifest", type=Path, help="Path to scene_manifest.json.")
     p_g25.add_argument("--min-res", type=int, default=512)
+
+    p_rev = sub.add_parser(
+        "review-template",
+        help="Emit a 7-dimension structured visual review JSON template for a render.",
+    )
+    p_rev.add_argument("scene_id", type=str, help="Scene identifier (e.g. demo_cozy_corner_v4).")
+    p_rev.add_argument("image", type=Path, help="Rendered PNG/JPEG path.")
+    p_rev.add_argument("--out", type=Path, default=None, help="Optional JSON output path.")
     return parser
 
 
@@ -267,6 +354,15 @@ def main(argv: list[str] | None = None) -> int:
         for msg in cov["missing"] + cov["undersized"] + cov["corrupt"] + alb["violations"]:
             print(f"  [FAIL] {msg}", file=sys.stderr)
         return 0 if res["passed"] else 1
+
+    if args.command == "review-template":
+        payload = build_visual_review_checklist(args.scene_id, args.image)
+        rendered_json = json.dumps(payload, indent=2, ensure_ascii=False)
+        if args.out is not None:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(rendered_json + "\n", encoding="utf-8")
+        print(rendered_json)
+        return 0
 
     return 1
 

@@ -72,34 +72,80 @@ def _build_washi_lantern_mat() -> Any:
 
     from blender_lib._compat import ensure_node_tree, find_node_by_type, get_socket, hex_to_rgba
 
-    mat = bpy.data.materials.new("Mat_LanternWashi_V4")
+    mat = bpy.data.materials.new("Mat_LanternWashi_V5")
     nt = ensure_node_tree(mat)
     bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED") or nt.nodes.new("ShaderNodeBsdfPrincipled")
-    # Warm 2400K glowing translucent Japanese paper core with soft edge falloff
+
+    washi_alb, washi_nrm, washi_rgh = _tex_paths("washi_paper_v5")
+    if washi_alb.is_file():
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (1.6, 1.6, 1.6)
+        nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
+
+        alb_tex = nt.nodes.new("ShaderNodeTexImage")
+        alb_tex.image = bpy.data.images.load(str(washi_alb.resolve()), check_existing=True)
+        nt.links.new(mp.outputs["Vector"], alb_tex.inputs["Vector"])
+
+        tint_mix = nt.nodes.new("ShaderNodeMix")
+        tint_mix.data_type = "RGBA"
+        tint_mix.blend_type = "MULTIPLY"
+        tint_mix.inputs["Factor"].default_value = 1.0
+        tint_mix.inputs[7].default_value = hex_to_rgba("#FFB868")
+        nt.links.new(alb_tex.outputs["Color"], tint_mix.inputs[6])
+
+        b_in = get_socket(bsdf.inputs, "Base Color")
+        e_in = get_socket(bsdf.inputs, "Emission Color")
+        if b_in is not None:
+            nt.links.new(alb_tex.outputs["Color"], b_in)
+        if e_in is not None:
+            nt.links.new(tint_mix.outputs[2], e_in)
+
+        if washi_nrm.is_file():
+            nrm_tex = nt.nodes.new("ShaderNodeTexImage")
+            nrm_tex.image = bpy.data.images.load(str(washi_nrm.resolve()), check_existing=True)
+            nrm_tex.image.colorspace_settings.name = "Non-Color"
+            nt.links.new(mp.outputs["Vector"], nrm_tex.inputs["Vector"])
+            nrm_map = nt.nodes.new("ShaderNodeNormalMap")
+            nrm_map.inputs["Strength"].default_value = 0.45
+            nt.links.new(nrm_tex.outputs["Color"], nrm_map.inputs["Color"])
+            n_in = get_socket(bsdf.inputs, "Normal")
+            if n_in is not None:
+                nt.links.new(nrm_map.outputs["Normal"], n_in)
+
+        if washi_rgh.is_file():
+            rgh_tex = nt.nodes.new("ShaderNodeTexImage")
+            rgh_tex.image = bpy.data.images.load(str(washi_rgh.resolve()), check_existing=True)
+            rgh_tex.image.colorspace_settings.name = "Non-Color"
+            nt.links.new(mp.outputs["Vector"], rgh_tex.inputs["Vector"])
+            r_in = get_socket(bsdf.inputs, "Roughness")
+            if r_in is not None:
+                nt.links.new(rgh_tex.outputs["Color"], r_in)
+
     for name, val in (
-        ("Base Color", hex_to_rgba("#FFE4B8")),
-        ("Roughness", 0.62),
-        ("Subsurface Weight", 0.35),
-        ("Emission Color", hex_to_rgba("#FFA448")),
-        ("Emission Strength", 6.5),
+        ("Roughness", 0.68),
+        ("Subsurface Weight", 0.42),
+        ("Emission Strength", 5.8),
     ):
         sock = get_socket(bsdf.inputs, name)
-        if sock is not None:
+        if sock is not None and not sock.is_linked:
             sock.default_value = val
     return mat
 
 
 def _build_slot_materials() -> dict[str, Any]:
     from blender_lib import stylized_shader as ss
+    from blender_lib._compat import ensure_node_tree, find_node_by_type
 
     mats: dict[str, Any] = {}
 
-    # 1. Weathered timber, plaster, clay roof tile, brick garden wall with Raycast weathering
-    for slot, stem, preset, tile_m, coat_w, damp_h in (
-        ("SLOT_AGED_CEDAR", "aged_cedar_v4", "bare_wood", 1.1, 0.0, 0.55),
-        ("SLOT_WEATHERED_PLASTER", "weathered_plaster_v4", "aged_plaster", 1.5, 0.0, 0.65),
-        ("SLOT_ROOF_TILE", "clay_roof_tile_v4", "brick_masonry", 0.9, 0.12, 0.35),
-        ("SLOT_BRICK_WALL", "brick_garden_wall_v4", "brick_masonry", 1.4, 0.0, 0.70),
+    # 1. Timber, plaster, roof tile, brick garden wall & dressed granite plinth (single weathering)
+    for slot, stem, preset, tile_m, coat_w, damp_h, contact_moss in (
+        ("SLOT_AGED_CEDAR", "aged_cedar_v4", "bare_wood", 1.1, 0.0, 0.55, 0.24),
+        ("SLOT_WEATHERED_PLASTER", "weathered_plaster_v4", "aged_plaster", 1.5, 0.0, 0.65, 0.26),
+        ("SLOT_ROOF_TILE", "clay_roof_tile_v4", "brick_masonry", 0.9, 0.14, 0.35, 0.18),
+        ("SLOT_BRICK_WALL", "brick_garden_wall_v4", "brick_masonry", 1.4, 0.0, 0.70, 0.30),
+        ("SLOT_STONE_PLINTH", "stone_plinth_v5", "brick_masonry", 1.1, 0.0, 0.42, 0.36),
     ):
         alb, nrm, rgh = _tex_paths(stem)
         m = ss.build_physical_pbr_material(
@@ -112,33 +158,32 @@ def _build_slot_materials() -> dict[str, Any]:
             projection="UV",
             coat_weight=coat_w,
             bevel_radius_m=0.014,
+            weathering={
+                "top_dust_strength": 0.14,
+                "rising_damp_strength": 0.28,
+                "rising_damp_height_m": damp_h,
+                "rain_streaks_strength": 0.16,
+                "edge_wear_strength": 0.14,
+                "macro_grunge_strength": 0.18,
+                "ground_z_m": 0.15,
+                "use_raycast_occlusion": True,
+                "eave_ray_length_m": 3.5,
+                "contact_moss_strength": contact_moss,
+                "contact_ray_length_m": 0.18,
+            },
             ao_strength=0.35,
             normal_strength=0.88,
-        )
-        ss.add_directional_weathering_stack(
-            m,
-            top_dust_strength=0.14,
-            rising_damp_strength=0.28,
-            rising_damp_height_m=damp_h,
-            rain_streaks_strength=0.16,
-            edge_wear_strength=0.14,
-            macro_grunge_strength=0.18,
-            ground_z_m=0.15,
-            use_raycast_occlusion=True,
-            eave_ray_length_m=3.5,
-            contact_moss_strength=0.26,
-            contact_ray_length_m=0.18,
         )
         ss.add_detail_normal_and_object_variation(
             m, detail_scale=16.0, detail_bump_strength=0.09, hue_jitter=0.015, value_jitter=0.07
         )
         mats[slot] = m
 
-    # 2. HeightLerp Puddle Cobblestone for wet rain-slicked dusk street
+    # 2. HeightLerp Puddle Cobblestone with ShaderNodeDisplacement (`displacement_scale_m=0.018`)
     cob_alb, cob_nrm, cob_rgh = _tex_paths("mossy_cobble_v4")
     cob_bump = TEX_DIR / "mossy_cobble_v4_bump.png"
     mats["SLOT_MOSSY_COBBLE"] = ss.build_height_lerp_puddle_material(
-        "Mat_MossyCobblePuddle_V4",
+        "Mat_MossyCobblePuddle_V5",
         cob_alb,
         base_height_path=cob_bump if cob_bump.is_file() else None,
         base_normal_path=cob_nrm if cob_nrm.is_file() else None,
@@ -149,9 +194,11 @@ def _build_slot_materials() -> dict[str, Any]:
         puddle_ripple_strength=0.010,
         wetness_band_width=0.24,
         height_contrast=0.10,
+        displacement_scale_m=0.018,
+        enable_displacement=True,
     )
 
-    # 3. Signboard
+    # 3. Signboard & Handwritten A-frame Chalkboard Menu
     sig_alb, sig_nrm, sig_rgh = _tex_paths("tea_kiosk_signboard_v4")
     mats["SLOT_SIGNBOARD"] = ss.build_uv_handpainted_material(
         "Mat_Signboard_V4",
@@ -162,11 +209,21 @@ def _build_slot_materials() -> dict[str, Any]:
         normal_strength=0.75,
         roughness_default=0.52,
     )
+    chk_alb, chk_nrm, chk_rgh = _tex_paths("chalkboard_menu_v5")
+    mats["SLOT_CHALKBOARD_MENU"] = ss.build_uv_handpainted_material(
+        "Mat_ChalkboardMenu_V5",
+        chk_alb,
+        normal_path=chk_nrm if chk_nrm.is_file() else None,
+        roughness_path=chk_rgh if chk_rgh.is_file() else None,
+        uv_scale=(1.0, 1.0),
+        normal_strength=0.35,
+        roughness_default=0.78,
+    )
 
-    # 4. Interior Mapping Parallax Tea Room Window
+    # 4. Interior Mapping Parallax Tea Room Window (with v5 depth-box UV & EXTEND edge clamping)
     int_path = INTERIOR_DIR / "tea_shop_interior_lit.png"
     mats["SLOT_INTERIOR_WINDOW"] = ss.build_interior_mapping_window_material(
-        "Mat_InteriorParallax_V4",
+        "Mat_InteriorParallax_V5",
         int_path,
         room_depth=1.4,
         emission_strength=1.95,
@@ -185,19 +242,33 @@ def _build_slot_materials() -> dict[str, Any]:
         waviness_strength=0.014,
     )
 
-    # 6. Woven Linen Noren Curtain (`sheer_fabric`)
-    cedar_alb, cedar_nrm, cedar_rgh = _tex_paths("aged_cedar_v4")
-    mats["SLOT_NOREN_FABRIC"] = ss.build_sheer_fabric_material(
-        "Mat_NorenLinen_V4",
-        cedar_alb,
-        normal_path=cedar_nrm if cedar_nrm.is_file() else None,
-        roughness_path=cedar_rgh if cedar_rgh.is_file() else None,
-        uv_scale=(2.2, 2.2),
-        translucent_factor=0.38,
-        transparent_factor=0.04,
-        sheen_weight=0.55,
-        tint_hex="#C9A882",
+    # 6. Woven Indigo Linen Noren Curtains (Center calligraphy; Sides weave corner sample)
+    nor_alb, nor_nrm, nor_rgh = _tex_paths("noren_cloth_v5")
+    mats["SLOT_NOREN_CENTER"] = ss.build_sheer_fabric_material(
+        "Mat_NorenCenterCalligraphy_V5",
+        nor_alb,
+        normal_path=nor_nrm if nor_nrm.is_file() else None,
+        roughness_path=nor_rgh if nor_rgh.is_file() else None,
+        uv_scale=(1.0, 1.0),
+        translucent_factor=0.32,
+        transparent_factor=0.03,
+        sheen_weight=0.58,
+        tint_hex="#283546",
     )
+    mats["SLOT_NOREN_FABRIC"] = ss.build_sheer_fabric_material(
+        "Mat_NorenIndigoLinen_V5",
+        nor_alb,
+        normal_path=nor_nrm if nor_nrm.is_file() else None,
+        roughness_path=nor_rgh if nor_rgh.is_file() else None,
+        uv_scale=(0.18, 0.18),
+        translucent_factor=0.32,
+        transparent_factor=0.03,
+        sheen_weight=0.58,
+        tint_hex="#233142",
+    )
+    side_mapping = find_node_by_type(ensure_node_tree(mats["SLOT_NOREN_FABRIC"]), "MAPPING")
+    if side_mapping is not None:
+        side_mapping.inputs["Location"].default_value = (0.04, 0.04, 0.0)
 
     # 7. Botanical Foliage Alpha Cutout + Translucency
     leaf_alb = TEX_DIR / "sycamore_leaf_sprig_v4_albedo.png"
@@ -303,7 +374,7 @@ def build_and_render(
     slot_mats = _build_slot_materials()
     replaced = _bind_all_slot_materials(slot_mats)
 
-    # 3. Enable 8GB-safe adaptive micro-displacement ONLY on near cobble deck
+    # 3. Enable 8GB-safe SIMPLE adaptive micro-displacement ONLY on near cobble deck
     cobble_deck = bpy.data.objects.get("CobbleBase_Deck")
     if cobble_deck is not None:
         geonodes_craft.apply_safe_adaptive_displacement(
@@ -313,19 +384,20 @@ def build_and_render(
             dicing_rate=1.8,
             max_subdivisions=5,
             offscreen_dicing_scale=8.0,
+            subdivision_type="SIMPLE",
         )
 
-    # 4. Grow 3D creeping ivy vine onto tea kiosk right plaster side & front eave edge
+    # 4. Grow branched v5 creeping ivy vines onto tea kiosk wall & garden brick wall
     foliage_col = ensure_collection("04_Foliage")
     kiosk_shell = bpy.data.objects.get("TeaKiosk_Shell")
     if kiosk_shell is not None:
         vine_obj = geonodes_craft.build_surface_creeping_vine(
-            "KioskCreepingIvy_V4",
+            "KioskCreepingIvy_V5",
             kiosk_shell,
             start_point=(0.98, 0.92, 0.55),
-            num_stems=3,
-            max_length_m=1.9,
-            step_m=0.15,
+            num_stems=4,
+            max_length_m=1.85,
+            step_m=0.14,
             seed=77,
             stem_slot="SLOT_AGED_CEDAR",
             leaf_slot="SLOT_FOLIAGE_LEAF",
@@ -333,6 +405,23 @@ def build_and_render(
         )
         vine_obj.data.materials[0] = slot_mats["SLOT_AGED_CEDAR"]
         vine_obj.data.materials[1] = slot_mats["SLOT_FOLIAGE_LEAF"]
+
+    backdrop_obj = bpy.data.objects.get("TwilightBackdrop_V4")
+    if backdrop_obj is not None:
+        wall_vine = geonodes_craft.build_surface_creeping_vine(
+            "GardenWallIvy_V5",
+            backdrop_obj,
+            start_point=(-2.55, 1.15, 0.38),
+            num_stems=3,
+            max_length_m=1.65,
+            step_m=0.15,
+            seed=108,
+            stem_slot="SLOT_AGED_CEDAR",
+            leaf_slot="SLOT_FOLIAGE_LEAF",
+            collection=foliage_col,
+        )
+        wall_vine.data.materials[0] = slot_mats["SLOT_AGED_CEDAR"]
+        wall_vine.data.materials[1] = slot_mats["SLOT_FOLIAGE_LEAF"]
 
     # 5. Snap true RGBA surface decals onto `TeaKiosk_Shell` (`visible_shadow=False`)
     props_col = ensure_collection("03_Props")
@@ -395,9 +484,41 @@ def build_and_render(
         collection_name="04_Foliage",
     )
 
-    # 7. Cinema Lighting: 4-layer dusk twilight + practical glow + Negative Fill + Alpha Gobo
+    # 7. Cinema Lighting: 4-layer dusk twilight + sky gradient + soft glow + Negative Fill + Gobo
     lights = lighting_env.setup_four_layer_lighting(manifest, enable_rim_light=True)
+    # Upgrade World Background from flat solid indigo into a vertical blue-hour dusk gradient
+    world = bpy.context.scene.world
+    if world is not None:
+        from blender_lib._compat import ensure_node_tree, find_node_by_type, get_socket, hex_to_rgba
+
+        w_nt = ensure_node_tree(world)
+        w_bg = find_node_by_type(w_nt, "BACKGROUND")
+        if w_bg is not None:
+            w_tc = w_nt.nodes.new("ShaderNodeTexCoord")
+            w_sep = w_nt.nodes.new("ShaderNodeSeparateXYZ")
+            w_ramp = w_nt.nodes.new("ShaderNodeValToRGB")
+            elts = w_ramp.color_ramp.elements
+            elts[0].position = 0.48
+            elts[0].color = hex_to_rgba("#3B4D70")
+            elts[1].position = 0.85
+            elts[1].color = hex_to_rgba("#121D3A")
+            mid_e = w_ramp.color_ramp.elements.new(0.60)
+            mid_e.color = hex_to_rgba("#273D6E")
+            w_nt.links.new(w_tc.outputs["Generated"], w_sep.inputs["Vector"])
+            w_nt.links.new(w_sep.outputs["Z"], w_ramp.inputs["Fac"])
+            col_sock = get_socket(w_bg.inputs, "Color")
+            if col_sock is not None:
+                w_nt.links.new(w_ramp.outputs["Color"], col_sock)
+
     atmo = lighting_env.setup_atmosphere(manifest, bounds_m=(14.0, 14.0, 8.0))
+    lighting_env.add_radial_volume_fog(
+        "LanternAtmosphereGlow_V5",
+        location=(-0.72, -0.90, 1.55),
+        scale=(2.1, 2.1, 1.3),
+        density_peak=0.005,
+        anisotropy=0.72,
+        color_hex="#FFE2B8",
+    )
     # Prevent WindowWarmSpill area lamp from reflecting as a bright white box on glass!
     win_light = bpy.data.objects.get("WindowWarmSpill")
     if win_light is not None:
@@ -504,12 +625,14 @@ def build_and_render(
             "TwilightBackdrop",
             "CourtyardTree",
             "KioskCreepingIvy",
+            "GardenWallIvy",
             "Decal_",
             "GrassTuft",
             "TeaKiosk_InteriorParallax",
             "TeaKiosk_Noren",
             "Fog",
             "Volume",
+            "LanternAtmosphereGlow",
         ),
     )
     uv_audit = asset_qa.audit_metric_uv_density(
@@ -539,12 +662,18 @@ def build_and_render(
         max_float_m=0.008,
         max_sink_m=0.020,
     )
+    jar_ground_audit = asset_qa.audit_grounding_clearance(
+        [o for o in bpy.data.objects if o.name == "ceramic_tea_jar_hero"],
+        [o for o in bpy.data.objects if o.name == "StoryProp_TeaCrate"],
+        max_float_m=0.008,
+        max_sink_m=0.020,
+    )
 
     bpy.ops.wm.save_as_mainfile(filepath=str(master_blend))
 
-    # 10. Render main same-camera v4 Cycles frame + optional VFX Lookdev calibration frame
+    # 10. Render main same-camera v5 Cycles frame + optional VFX Lookdev calibration frame
     RENDERS_DIR.mkdir(parents=True, exist_ok=True)
-    main_render = RENDERS_DIR / "04_final_cycles_v4.png"
+    main_render = RENDERS_DIR / "04_final_cycles_v5.png"
     scene = bpy.context.scene
     scene.render.image_settings.file_format = "PNG"
     scene.render.filepath = str(main_render)
@@ -556,7 +685,7 @@ def build_and_render(
             location_m=(0.25, -1.02, 0.145), sphere_radius_m=0.10
         )
         scene.cycles.samples = max(48, samples // 2)
-        calib_render = RENDERS_DIR / "05_vfx_lookdev_calibration.png"
+        calib_render = RENDERS_DIR / "05_vfx_lookdev_calibration_v5.png"
         scene.render.filepath = str(calib_render)
         bpy.ops.render.render(write_still=True)
         for obj in list(rig.get("objects", [])):
@@ -572,6 +701,7 @@ def build_and_render(
         "qa_scene": qa_scene,
         "qa_metric_uv": uv_audit,
         "qa_grounding": ground_audit,
+        "qa_jar_grounding": jar_ground_audit,
         "main_render": str(main_render),
         "calibration_render": str(calib_render) if calib_render else None,
     }

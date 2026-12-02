@@ -18,7 +18,12 @@ def build_asset() -> list[Any]:
 
     from blender_lib import geo_primitives as gp
 
-    slots = ["SLOT_AGED_CEDAR", "SLOT_WEATHERED_PLASTER", "SLOT_WROUGHT_IRON"]
+    slots = [
+        "SLOT_AGED_CEDAR",
+        "SLOT_WEATHERED_PLASTER",
+        "SLOT_WROUGHT_IRON",
+        "SLOT_CHALKBOARD_MENU",
+    ]
     created: list[Any] = []
 
     # 1. Upright A-frame sidewalk chalkboard menu board (`(1.85, -1.15)`):
@@ -45,25 +50,40 @@ def build_asset() -> list[Any]:
         bevel=0.004,
         mat_idx=0,
     )
+    board_center = (ax - off_f[0] * 1.15, ay - off_f[1] * 1.15, 0.40)
     gp.add_box(
         bm_menu,
-        (ax - off_f[0] * 1.15, ay - off_f[1] * 1.15, 0.40),
+        board_center,
         (0.34, 0.014, 0.48),
         rot_deg=(-12.0, 0.0, ang),
         bevel=0.002,
-        mat_idx=2,
+        mat_idx=3,
     )
     gp.add_box(bm_menu, (ax, ay, 0.69), (0.40, 0.036, 0.03), rot_deg=(0.0, 0.0, ang), mat_idx=2)
-    created.append(
-        gp.build_mesh_object(
-            "StoryProp_MenuBoard",
-            bm_menu,
-            slots,
-            uv_scale=1.0,
-            smooth_shading=True,
-            add_weighted_normals=True,
-        )
+    menu_obj = gp.build_mesh_object(
+        "StoryProp_MenuBoard",
+        bm_menu,
+        slots,
+        uv_scale=1.0,
+        smooth_shading=True,
+        add_weighted_normals=True,
     )
+    # Planar [0,1] UV projection on front chalkboard faces (`mat_idx == 3`) so menu text is upright
+    from mathutils import Euler, Vector
+
+    inv_rot = Euler((math.radians(-12.0), 0.0, math.radians(ang)), "XYZ").to_matrix().inverted()
+    origin_v = Vector(board_center)
+    uv_layer = menu_obj.data.uv_layers.get("UVMap")
+    if uv_layer is not None:
+        for poly in menu_obj.data.polygons:
+            if poly.material_index == 3:
+                for loop_idx in poly.loop_indices:
+                    v_co = menu_obj.data.vertices[menu_obj.data.loops[loop_idx].vertex_index].co
+                    local = inv_rot @ (v_co - origin_v)
+                    u = max(0.0, min(1.0, (float(local.x) + 0.17) / 0.34))
+                    v = max(0.0, min(1.0, (float(local.z) + 0.24) / 0.48))
+                    uv_layer.data[loop_idx].uv = (u, v)
+    created.append(menu_obj)
 
     # 2. Right kiosk-corner glazed ceramic umbrella stand + folded umbrella (`x = 1.24, y = 0.32`)
     bm_umb = bmesh.new()
@@ -116,26 +136,17 @@ def build_asset() -> list[Any]:
         )
     )
 
-    # 3. Slatted wooden tea crate + ceramic planter jug (`x = -1.65, y = -1.28`) clear of doorway
+    # 3. Slatted wooden tea crate (`x = -1.62, y = -1.28`) supporting `ceramic_tea_jar_hero`
     bm_crate = bmesh.new()
-    kx, ky = -1.65, -1.28
+    kx, ky = -1.62, -1.28
     gp.add_box_bottom(
-        bm_crate, kx, ky, 0.0, 0.42, 0.30, 0.24, bevel=0.005, rot_deg=(0.0, 0.0, 14.0), mat_idx=0
+        bm_crate, kx, ky, 0.0, 0.44, 0.34, 0.24, bevel=0.005, rot_deg=(0.0, 0.0, 14.0), mat_idx=0
     )
     gp.add_box_bottom(
-        bm_crate, kx, ky, 0.03, 0.43, 0.31, 0.025, rot_deg=(0.0, 0.0, 14.0), mat_idx=2
+        bm_crate, kx, ky, 0.03, 0.45, 0.35, 0.025, rot_deg=(0.0, 0.0, 14.0), mat_idx=2
     )
     gp.add_box_bottom(
-        bm_crate, kx, ky, 0.19, 0.43, 0.31, 0.025, rot_deg=(0.0, 0.0, 14.0), mat_idx=2
-    )
-    gp.add_lathe(
-        bm_crate,
-        [(0.05, 0.24), (0.075, 0.31), (0.068, 0.38), (0.045, 0.40)],
-        segments=16,
-        center=(kx + 0.06, ky - 0.02, 0.0),
-        close_bottom=True,
-        close_top=True,
-        mat_idx=1,
+        bm_crate, kx, ky, 0.19, 0.45, 0.35, 0.025, rot_deg=(0.0, 0.0, 14.0), mat_idx=2
     )
     created.append(
         gp.build_mesh_object(
@@ -152,13 +163,10 @@ def build_asset() -> list[Any]:
 
 def main() -> None:
     """Build standalone asset, run Gate 3 QA, and export `asset.blend`."""
-    import bpy
-
     from blender_lib import asset_qa
-    from blender_lib.geo_primitives import save_asset_blend
+    from blender_lib.geo_primitives import begin_clean_asset_scene, save_asset_blend
 
-    for obj in list(bpy.data.objects):
-        bpy.data.objects.remove(obj, do_unlink=True)
+    begin_clean_asset_scene()
     objs = build_asset()
     qa = asset_qa.audit_standalone_asset(
         objs,

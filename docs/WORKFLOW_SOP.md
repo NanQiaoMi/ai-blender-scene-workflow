@@ -62,9 +62,10 @@ uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --min-
 3. 自动运行两项单资产校验：
    - **3D 几何体检**：`blender_lib.asset_qa.audit_standalone_asset()` 必须通过（底面原点、尺寸吻合、零 `None` 空槽、UV 存在、多边形复杂度达标、`PIVOT_*` 齐全、屋顶法线向上）；
    - **视觉闭环对比**：`clay_turntable.render_asset_clay_views()` + `compare_sheet side-by-side` 拼出目标白模与渲染四视图对比卡，迭代至轮廓厚度与构造完全一致。
-4. **【闸门 3 检查表】**：
-   - [ ] 全资产 `audit_standalone_asset()` 100% 通过，无简陋裸方块与 V 型反顶；
-   - [ ] 四视图白模对比卡经视觉核验过关。
+   - **【闸门 3 检查表】**：
+     - [ ] 全资产 `audit_standalone_asset()` 100% 通过（含 `check_factory_leaks=True` 零默认 Cube 泄漏），无简陋裸方块与 V 型反顶；
+     - [ ] 复杂 `ai_3d_mesh` 资产经 `mesh_normalize` 规整双 UV 通道（`UVMap` 1m + `BakeUV`）并用 `hero_projection`（`dilate_foreground_rgba` + `ShaderNodeRaycast`）完成多视角烘焙；
+     - [ ] 四视图白模对比卡经视觉核验过关。
 
 ---
 
@@ -96,4 +97,8 @@ uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --min-
      uv run python -m tools.scene_qa check-render scenes/<scene>/renders/04_final_cycles_v4.png --squint-out scenes/<scene>/renders/08_squint_v4.png --check-sharpness
      ```
      确认无大面积过曝死白（`< 3.5%`，逆光 `--backlit < 8%`）、无死黑吞没（`< 6%`）、焦平面 ROI 拉普拉斯方差 `>= 18.0`，且 Squint 三联灰阶图前/中/远景明度层次清晰。
-4. 生成并排对比卡、6 宫格 2× ROI 细节放大对比卡（`tools/compare_sheet.py roi-zoom`）与 VFX Lookdev 校色图呈交用户终审。
+4. 生成并排对比卡、6 宫格 2× ROI 细节放大对比卡（`tools/compare_sheet.py roi-zoom`）、VFX Lookdev 校色图及 **7 维结构化视觉自检清单**：
+   ```powershell
+   uv run python -m tools.scene_qa review-template <scene_id> scenes/<scene>/renders/04_final_cycles_v5.png
+   ```
+5. **仓库体积瘦身纪律**：`.glb` 原始三维网格与重型中间大图 `*_v5.png` 均由 `.gitignore` 屏蔽，仅将 88% 质量压缩后的 JPG 展示图（`< 1.5MB`/张）沉淀至 `docs/showcase/` 纳入 Git 追踪。
