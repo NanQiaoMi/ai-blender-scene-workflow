@@ -597,6 +597,61 @@ def derive_texture_set(
     )
 
 
+def ensure_transparent_decal(
+    image: Image.Image,
+    *,
+    mode: str = "stain",
+    bg_threshold: float = 242.0,
+    edge_fade_ratio: float = 0.06,
+) -> Image.Image:
+    """Convert white-background proxy-flattened decals into clean feathered RGBA PNGs."""
+    rgba = image.convert("RGBA")
+    arr = np.asarray(rgba, dtype=np.float32)
+    if float(np.min(arr[..., 3])) < 120.0:
+        return rgba
+
+    style = mode.strip().lower()
+    if style == "cutout":
+        a_img = extract_alpha_cutout(rgba.convert("RGB"), bg_threshold=bg_threshold, feather=10.0)
+        alpha = np.asarray(a_img, dtype=np.float32)
+    elif style == "stain":
+        luma = 0.299 * arr[..., 0] + 0.587 * arr[..., 1] + 0.114 * arr[..., 2]
+        alpha = np.clip((bg_threshold - luma) / 115.0, 0.0, 1.0) * 255.0
+    else:
+        raise ValueError("`mode` must be `'stain'` or `'cutout'`.")
+
+    if edge_fade_ratio > 0.0:
+        h, w = alpha.shape
+        yy, xx = np.mgrid[0:h, 0:w]
+        fade_w = max(1.0, float(edge_fade_ratio) * w)
+        fade_h = max(1.0, float(edge_fade_ratio) * h)
+        ex = np.minimum(xx, w - 1 - xx) / fade_w
+        ey = np.minimum(yy, h - 1 - yy) / fade_h
+        alpha = alpha * np.clip(np.minimum(ex, ey), 0.0, 1.0)
+
+    out = arr.copy()
+    out[..., 3] = np.clip(alpha, 0.0, 255.0)
+    return Image.fromarray(out.astype(np.uint8), mode="RGBA")
+
+
+def ensure_alpha_gobo(
+    image: Image.Image,
+    *,
+    white_threshold: float = 235.0,
+) -> Image.Image:
+    """Convert a black-leaves-on-white silhouette into opaque-shadow RGBA gobo (`Alpha=255`)."""
+    rgba = image.convert("RGBA")
+    arr = np.asarray(rgba, dtype=np.float32)
+    if float(np.min(arr[..., 3])) < 120.0:
+        return rgba
+    luma = 0.299 * arr[..., 0] + 0.587 * arr[..., 1] + 0.114 * arr[..., 2]
+    alpha = np.clip((white_threshold - luma) / 170.0, 0.0, 1.0) * 255.0
+    out = arr.copy()
+    out[..., :3] = 15.0
+    out[..., 3] = alpha
+    return Image.fromarray(out.astype(np.uint8), mode="RGBA")
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m tools.texture_maps",
@@ -645,6 +700,21 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_derive.add_argument("--albedo-min-srgb", type=int, default=30)
     p_derive.add_argument("--albedo-max-srgb", type=int, default=240)
+
+    p_decal = sub.add_parser(
+        "prep-decal", help="Convert white-background opaque decal into feathered RGBA PNG."
+    )
+    p_decal.add_argument("input", type=Path)
+    p_decal.add_argument("output", type=Path)
+    p_decal.add_argument("--mode", choices=("stain", "cutout"), default="stain")
+    p_decal.add_argument("--bg-threshold", type=float, default=242.0)
+
+    p_gobo = sub.add_parser(
+        "prep-gobo", help="Convert black-on-white gobo silhouette into alpha shadow card PNG."
+    )
+    p_gobo.add_argument("input", type=Path)
+    p_gobo.add_argument("output", type=Path)
+    p_gobo.add_argument("--white-threshold", type=float, default=235.0)
     return parser
 
 
@@ -653,6 +723,22 @@ def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
     try:
+        if args.command == "prep-decal":
+            with Image.open(args.input) as im:
+                out_im = ensure_transparent_decal(
+                    im, mode=args.mode, bg_threshold=args.bg_threshold
+                )
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            out_im.save(args.output, format="PNG")
+            print(f"[OK] Decal RGBA saved -> {args.output}")
+            return 0
+        if args.command == "prep-gobo":
+            with Image.open(args.input) as im:
+                out_im = ensure_alpha_gobo(im, white_threshold=args.white_threshold)
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            out_im.save(args.output, format="PNG")
+            print(f"[OK] Gobo RGBA saved -> {args.output}")
+            return 0
         paths = derive_texture_set(
             args.albedo,
             args.out_dir,

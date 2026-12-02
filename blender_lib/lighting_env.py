@@ -365,6 +365,12 @@ def setup_four_layer_lighting(
         pobj = bpy.data.objects.new(item["name"], pdata)
         loc_m = tuple(float(v) for v in item["location_m"])
         pobj.location = loc_m
+        if (
+            str(item["type"]).upper() == "AREA"
+            and not bool(item.get("allow_glossy_reflection", False))
+            and hasattr(pobj, "visible_glossy")
+        ):
+            pobj.visible_glossy = False
         if "rotation_deg" in item and item["rotation_deg"] is not None:
             pobj.rotation_euler = tuple(math.radians(float(a)) for a in item["rotation_deg"])
         elif "target_m" in item and item["target_m"] is not None:
@@ -1113,6 +1119,8 @@ def add_shadow_pocket_practicals(
         lobj = bpy.data.objects.new(str(spec["name"]), ldata)
         loc_m = tuple(float(v) for v in spec["location_m"])
         lobj.location = loc_m
+        if not bool(spec.get("allow_glossy_reflection", False)) and hasattr(lobj, "visible_glossy"):
+            lobj.visible_glossy = False
         if "rotation_deg" in spec and spec["rotation_deg"] is not None:
             lobj.rotation_euler = tuple(math.radians(float(a)) for a in spec["rotation_deg"])
         elif "target_m" in spec and spec["target_m"] is not None:

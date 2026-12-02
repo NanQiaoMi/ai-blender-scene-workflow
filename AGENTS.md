@@ -96,8 +96,8 @@ uv run python -m tools.scene_qa check-render render.png --squint-out out_squint.
 
 1. **单一真相源**：每个场景必须维护合法的 `scene_manifest.json`（需通过 `schemas/scene_manifest.schema.json` 校验，新场景优先用 `schema_version: "3.0"`）；禁止在总装脚本中随意硬编码与清单冲突的坐标和尺寸。
 2. **独立资产原则（一物一脚本一 `.blend`）**：
-   - 每个自建模型脚本 `scenes/<scene>/assets/<id>/build.py` 必须以 **真实米制（meters）** 建在世界原点，**几何原点归于底部中心（Bottom-Center at `(0, 0, 0)`）**，朝向默认面向 `-Y`（Blender 标准正视图方向）。
-   - 严禁把所有几十个物体的构建代码堆进同一个大文件里；多利用 `blender_lib.geo_primitives` 与 `blender_lib.env_details`。
+   - 每个自建模型脚本 `scenes/<scene>/assets/<id>/build.py` 开头须调用 `geo_primitives.begin_clean_asset_scene()` 清空工厂默认 `Cube`/`Camera`/`Light`，以 **真实米制（meters）** 建在世界原点，**几何原点归于底部中心（Bottom-Center at `(0, 0, 0)`）**，朝向默认面向 `-Y`（Blender 标准正视图方向）。
+   - 严禁把所有几十个物体的构建代码堆进同一个大文件里；多利用 `blender_lib.geo_primitives`、`geonodes_craft`（`barrel` 筒瓦 / `SIMPLE` 安全微置换）与 `blender_lib.env_details`。
 3. **强制视觉闭环与专业工艺标准**：所有建模、材质与布光必须遵守 [docs/MODELING_CRAFT_GUIDE.md](docs/MODELING_CRAFT_GUIDE.md)（严禁无进深齐平窗、V 型反屋顶、土豆球树、哑光假玻璃、纯黑/纯白 Albedo 及合成器 `GHOSTS` 白点节点）。
 4. **五大把关闸门与自动化硬门禁（不可跳过）**：
    - Gate 1：四圈层主概念图 + `scene_manifest.json` 细拆清单

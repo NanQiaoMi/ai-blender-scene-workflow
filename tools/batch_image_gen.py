@@ -78,7 +78,15 @@ class BatchRunSummary:
 
 def _resolve_path(raw: str, base_dir: Path) -> Path:
     p = Path(raw)
-    return p if p.is_absolute() else (base_dir / p)
+    if p.is_absolute():
+        return p
+    parts = p.parts
+    if parts and parts[0].lower() == "scenes":
+        cur = base_dir.resolve()
+        for parent in (cur, *cur.parents):
+            if parent.name.lower() == "scenes":
+                return parent.parent / p
+    return base_dir / p
 
 
 def load_batch_jobs(

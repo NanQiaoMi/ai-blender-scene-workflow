@@ -225,6 +225,14 @@ def classify_grounding_clearance(
     return "GROUNDED"
 
 
+_FACTORY_DEFAULT_NAMES = frozenset({"Cube", "Camera", "Light"})
+
+
+def find_factory_default_leaks(object_names: Sequence[str]) -> list[str]:
+    """Return any factory-startup default names (`Cube`, `Camera`, `Light`) left in an asset."""
+    return [str(name) for name in object_names if str(name) in _FACTORY_DEFAULT_NAMES]
+
+
 # ---------------------------------------------------------------------------
 # Blender runtime QA checks (Gate 3 & Gate 4)
 # ---------------------------------------------------------------------------
@@ -293,10 +301,24 @@ def audit_standalone_asset(
     required_pivots: Sequence[str] = (),
     min_poly_count: int = 12,
     check_roof_ridge_x: float | None = None,
+    check_factory_leaks: bool = True,
 ) -> dict[str, Any]:
     """Run Gate 3 standalone asset checks on newly built Blender objects."""
     errors: list[str] = []
     warnings: list[str] = []
+
+    if check_factory_leaks:
+        try:
+            import bpy
+
+            scene_names = [getattr(o, "name", "") for o in bpy.data.objects]
+        except ImportError:
+            scene_names = [getattr(o, "name", "") for o in objects]
+        for leak in find_factory_default_leaks(scene_names):
+            errors.append(
+                f"FACTORY_DEFAULT_LEAK: leftover factory object `{leak}` found in scene; "
+                "call `begin_clean_asset_scene()` before building assets"
+            )
 
     mesh_objs = [o for o in objects if getattr(o, "type", None) == "MESH"]
     if not mesh_objs:
