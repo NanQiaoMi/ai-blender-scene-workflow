@@ -160,7 +160,7 @@ def add_sculpted_shirt(
 
     _add_thick_cloth_grid(bm, grid, dirs, 0.014 * scale, mat_cloth)
 
-    # Left & right angled hanging sleeves with open cuff rims
+    # Left & right angled hanging sleeves with open cuff rims + soft taper
     sleeve_len = 0.34 * scale
     for sx in (-1.0, 1.0):
         ang_rad = math.radians(sx * 24.0)
@@ -173,13 +173,16 @@ def add_sculpted_shirt(
                 py + sway * 0.018 * scale,
                 sz_base - math.cos(abs(ang_rad)) * sleeve_len * 0.5,
             ),
-            0.056 * scale,
-            0.044 * scale,
+            0.038 * scale,
+            0.054 * scale,
             sleeve_len,
-            segments=10,
+            segments=12,
             rot_deg=(sway * 5.0, -sx * 24.0, 0.0),
             mat_idx=mat_cloth,
         )
+    # Twin tiny wooden clothespins clamping shoulder straps to hanger/pole
+    for pin_x in (-shoulder_w * 0.30, shoulder_w * 0.30):
+        add_box(bm, (px + pin_x, py, shoulder_z + 0.025), (0.012, 0.022, 0.045), mat_idx=mat_hanger)
 
 
 def add_sculpted_trousers(
@@ -322,9 +325,13 @@ def add_sculpted_draped_quilt(
 
     _add_thick_cloth_grid(bm, grid, dirs, 0.018, mat_cloth)
 
-    # Optional contrasting stitched hem border along front bottom edge
+    # Optional contrasting stitched hem border along front bottom edge + wooden clothespins
     if mat_trim is not None and len(grid) >= 2:
         _add_thick_cloth_grid(bm, grid[:2], dirs[:2], 0.021, mat_trim)
+        for clip_u in (-0.36, 0.36):
+            add_box(
+                bm, (px + clip_u * width, py, pz + 0.036), (0.016, 0.030, 0.052), mat_idx=mat_trim
+            )
 
 
 def add_botanical_flowerpot(

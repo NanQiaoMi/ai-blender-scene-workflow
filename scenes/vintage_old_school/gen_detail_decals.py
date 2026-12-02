@@ -226,6 +226,230 @@ def generate_gate_arch_sign_decal(out_path: Path) -> None:
     img.save(out_path)
 
 
+def generate_gate_arch_sign_back_decal(out_path: Path) -> None:
+    """Generate a 1280x280 courtyard-facing crimson-and-gold school motto plaque."""
+    w, h = 1280, 280
+    img = Image.new("RGB", (w, h), (148, 24, 20))
+    px = img.load()
+    rng = random.Random(1982)
+
+    for y in range(h):
+        for x in range(w):
+            grain = rng.randint(-4, 4) + int(3.0 * math.sin(y * 0.05))
+            px[x, y] = (
+                max(108, min(188, 148 + grain)),
+                max(12, min(40, 24 + int(grain * 0.4))),
+                max(10, min(34, 20 + int(grain * 0.4))),
+            )
+
+    draw = ImageDraw.Draw(img)
+    gold = (244, 206, 78)
+    cream = (250, 234, 180)
+    draw.rectangle((14, 14, w - 14, h - 14), outline=gold, width=6)
+    draw.rectangle((26, 26, w - 26, h - 26), outline=cream, width=2)
+    _draw_five_point_star(draw, 68, h * 0.43, 24, 0.0, gold)
+    _draw_five_point_star(draw, w - 68, h * 0.43, 24, 0.0, gold)
+
+    title_font = _load_cjk_font(68)
+    sub_font = _load_cjk_font(28)
+    title_text = "好好学习 · 天天向上"
+    tb = draw.textbbox((0, 0), title_text, font=title_font)
+    tw, th = tb[2] - tb[0], tb[3] - tb[1]
+    draw.text(((w - tw) * 0.5, (h - th) * 0.34 - tb[1]), title_text, font=title_font, fill=gold)
+
+    sub_text = "团 结  ·  紧 张  ·  严 肃  ·  活 泼"
+    sb = draw.textbbox((0, 0), sub_text, font=sub_font)
+    sw = sb[2] - sb[0]
+    draw.text(((w - sw) * 0.5, h - 58), sub_text, font=sub_font, fill=cream)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
+def generate_globe_world_map_decal(out_path: Path) -> None:
+    """Generate a 1024x512 equirectangular 1980s vintage classroom world-map globe texture."""
+    w, h = 1024, 512
+    img = Image.new("RGB", (w, h), (95, 141, 154))
+    px = img.load()
+    rng = random.Random(1984)
+
+    for y in range(h):
+        lat_shade = int(12.0 * math.cos((y / h - 0.5) * math.pi))
+        for x in range(w):
+            grain = rng.randint(-5, 5)
+            px[x, y] = (
+                max(65, min(145, 90 + lat_shade + grain)),
+                max(105, min(180, 138 + lat_shade + grain)),
+                max(115, min(195, 152 + lat_shade + grain)),
+            )
+
+    draw = ImageDraw.Draw(img)
+
+    def _to_px(lon_deg: float, lat_deg: float) -> tuple[float, float]:
+        # Standard equirectangular mapping: lon -180..+180 -> 0..w, lat +90..-90 -> 0..h
+        return ((lon_deg + 180.0) / 360.0) * w, ((90.0 - lat_deg) / 180.0) * h
+
+    # Polar ice caps & Antarctica
+    draw.polygon(
+        [_to_px(lon, -68.0) for lon in (-180, -60, 0, 60, 180)] + [(w, h), (0, h)],
+        fill=(230, 224, 206),
+    )
+    draw.polygon([(0, 0), (w, 0), (w, 26), (0, 26)], fill=(224, 222, 208))
+
+    # Continents (ochre, sage, warm parchment, coral-gold China)
+    continents: list[tuple[list[tuple[float, float]], tuple[int, int, int]]] = [
+        # North America
+        (
+            [
+                (-166, 65),
+                (-140, 70),
+                (-105, 72),
+                (-82, 62),
+                (-62, 52),
+                (-74, 42),
+                (-81, 26),
+                (-92, 18),
+                (-105, 20),
+                (-118, 32),
+                (-125, 48),
+                (-150, 60),
+            ],
+            (196, 174, 118),
+        ),
+        # Greenland
+        ([(-56, 78), (-22, 81), (-18, 69), (-44, 60), (-54, 68)], (222, 214, 188)),
+        # South America
+        (
+            [
+                (-78, 10),
+                (-62, 10),
+                (-48, 0),
+                (-36, -8),
+                (-42, -22),
+                (-56, -36),
+                (-68, -53),
+                (-75, -42),
+                (-74, -18),
+                (-81, -4),
+            ],
+            (152, 174, 114),
+        ),
+        # Europe
+        (
+            [
+                (-10, 37),
+                (-8, 44),
+                (2, 51),
+                (12, 58),
+                (28, 70),
+                (54, 68),
+                (58, 52),
+                (40, 44),
+                (24, 38),
+                (12, 42),
+                (0, 38),
+            ],
+            (206, 182, 126),
+        ),
+        # Africa
+        (
+            [
+                (-16, 16),
+                (-6, 35),
+                (12, 36),
+                (32, 31),
+                (42, 12),
+                (50, 10),
+                (42, -6),
+                (36, -24),
+                (22, -34),
+                (14, -22),
+                (10, 4),
+                (-6, 6),
+            ],
+            (214, 184, 120),
+        ),
+        # Asia + East/South Asia
+        (
+            [
+                (42, 44),
+                (58, 54),
+                (72, 72),
+                (118, 74),
+                (168, 66),
+                (142, 52),
+                (132, 40),
+                (122, 30),
+                (106, 14),
+                (96, 20),
+                (80, 10),
+                (66, 24),
+                (52, 26),
+                (36, 34),
+            ],
+            (178, 176, 122),
+        ),
+        # China highlighted softly in warm coral-gold
+        (
+            [
+                (75, 40),
+                (88, 48),
+                (108, 44),
+                (124, 52),
+                (132, 44),
+                (122, 36),
+                (120, 24),
+                (108, 20),
+                (98, 24),
+                (86, 30),
+            ],
+            (216, 134, 96),
+        ),
+        # Australia
+        (
+            [(114, -22), (132, -12), (144, -14), (153, -28), (146, -38), (132, -34), (115, -34)],
+            (210, 158, 104),
+        ),
+    ]
+    for poly, col in continents:
+        pts = [_to_px(lon, lat) for lon, lat in poly]
+        draw.polygon(pts, fill=col, outline=(88, 92, 72))
+
+    # Graticule lines every 30 deg lon / 15 deg lat
+    grid_col = (68, 108, 118)
+    for lon in range(-180, 181, 30):
+        x0, y0 = _to_px(lon, 90)
+        x1, y1 = _to_px(lon, -90)
+        draw.line((x0, y0, x1, y1), fill=grid_col, width=1)
+    for lat in range(-75, 76, 15):
+        x0, y0 = _to_px(-180, lat)
+        x1, y1 = _to_px(180, lat)
+        draw.line(
+            (x0, y0, x1, y1),
+            fill=(176, 56, 48) if lat == 0 else grid_col,
+            width=3 if lat == 0 else 1,
+        )
+
+    # Dashed Tropic lines
+    for trop in (-23.5, 23.5):
+        _, ty = _to_px(0, trop)
+        for dx in range(0, w, 18):
+            draw.line((dx, ty, dx + 9, ty), fill=(150, 72, 64), width=1)
+
+    ocean_font = _load_cjk_font(22)
+    for lbl, lon, lat in (
+        ("太  平  洋", -155.0, 10.0),
+        ("大  西  洋", -32.0, 18.0),
+        ("印  度  洋", 78.0, -16.0),
+        ("中 国", 104.0, 35.0),
+    ):
+        ox, oy = _to_px(lon, lat)
+        draw.text((ox - 32, oy - 10), lbl, font=ocean_font, fill=(44, 62, 72))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
 def generate_fire_hydrant_decal(out_path: Path) -> None:
     """Generate a 768x320 1980s crimson-enamel fire hydrant box placard."""
     w, h = 768, 320
@@ -577,6 +801,8 @@ def main() -> None:
     generate_red_flag_fabric(TEX_DIR / "red_flag_fabric.png")
     generate_notice_kiosk_decal(TEX_DIR / "notice_kiosk_decal.png")
     generate_gate_arch_sign_decal(TEX_DIR / "gate_arch_sign_decal.png")
+    generate_gate_arch_sign_back_decal(TEX_DIR / "gate_arch_sign_back_decal.png")
+    generate_globe_world_map_decal(TEX_DIR / "globe_world_map_decal.png")
     generate_fire_hydrant_decal(TEX_DIR / "fire_hydrant_decal.png")
     generate_school_plaque_decal(TEX_DIR / "school_plaque_decal.png")
     generate_newspaper_kiosk_decal(TEX_DIR / "newspaper_kiosk_decal.png")

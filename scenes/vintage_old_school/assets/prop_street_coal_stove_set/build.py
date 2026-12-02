@@ -9,6 +9,7 @@ aluminum bucket, and a leaning bamboo courtyard broom.
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -45,20 +46,84 @@ def build() -> bpy.types.Object:
     sx, sy = -0.52, -0.05
     # 3 brick base pads under stove
     add_box_bottom(bm, sx, sy, 0.0, 0.36, 0.36, 0.055, bevel=0.004, mat_idx=4)
-    # Stove drum + top collar rim + bottom ash-draft door
+    # Stove drum + top collar rim + bottom ash-draft door + glowing embers (mat_idx=5)
     add_cylinder(bm, (sx, sy, 0.34), 0.17, 0.165, 0.56, segments=18, mat_idx=0)
     add_cylinder(bm, (sx, sy, 0.625), 0.18, 0.18, 0.032, segments=18, mat_idx=0)
     add_box_bottom(bm, sx, sy - 0.165, 0.10, 0.13, 0.03, 0.12, bevel=0.003, mat_idx=1)
-    # Aluminum water kettle resting on stove burner
+    add_cylinder(
+        bm,
+        (sx, sy - 0.155, 0.155),
+        0.042,
+        0.042,
+        0.022,
+        segments=12,
+        rot_deg=(90.0, 0.0, 0.0),
+        mat_idx=5,
+    )
+    add_cylinder(bm, (sx, sy, 0.632), 0.105, 0.105, 0.018, segments=16, mat_idx=5)
+    # Aluminum water kettle resting on stove burner + arched overhead bail handle & lid knob
     add_lathe(
         bm,
         [(0.095, 0.64), (0.115, 0.70), (0.105, 0.78), (0.068, 0.81), (0.020, 0.84)],
-        segments=16,
+        segments=18,
         center=(sx, sy, 0.0),
         close_bottom=True,
         close_top=True,
         mat_idx=0,
     )
+    add_cylinder(bm, (sx, sy, 0.855), 0.014, 0.010, 0.025, segments=10, mat_idx=1)
+    from mathutils import Vector
+
+    bail_pts = [
+        Vector(
+            (
+                sx + 0.118 * math.cos(math.radians(15.0 + i * (150.0 / 12.0))),
+                sy,
+                0.78 + 0.118 * math.sin(math.radians(15.0 + i * (150.0 / 12.0))),
+            )
+        )
+        for i in range(13)
+    ]
+    bail_rings = []
+    for idx_b, pt in enumerate(bail_pts):
+        prv = bail_pts[max(0, idx_b - 1)]
+        nxt = bail_pts[min(12, idx_b + 1)]
+        t_v = nxt - prv
+        t_v.y = 0.0
+        t_v = Vector((1.0, 0.0, 0.0)) if t_v.length < 1e-6 else t_v.normalized()
+        out_v = Vector((t_v.z, 0.0, -t_v.x)).normalized() * 0.005
+        up_v = Vector((0.0, 0.005, 0.0))
+        bail_rings.append(
+            [
+                bm.verts.new(pt - up_v - out_v),
+                bm.verts.new(pt + up_v - out_v),
+                bm.verts.new(pt + up_v + out_v),
+                bm.verts.new(pt - up_v + out_v),
+            ]
+        )
+    for r_i in range(len(bail_rings) - 1):
+        ra, rb = bail_rings[r_i], bail_rings[r_i + 1]
+        for k_i in range(4):
+            kn_i = (k_i + 1) % 4
+            bm.faces.new((ra[k_i], ra[kn_i], rb[kn_i], rb[k_i])).material_index = 0
+    bm.faces.new(
+        (bail_rings[0][3], bail_rings[0][2], bail_rings[0][1], bail_rings[0][0])
+    ).material_index = 0
+    bm.faces.new(
+        (bail_rings[-1][0], bail_rings[-1][1], bail_rings[-1][2], bail_rings[-1][3])
+    ).material_index = 0
+    # Leaning iron coal-briquette tongs (`火钳`) against stove side
+    for tong_off in (-0.015, 0.015):
+        add_cylinder(
+            bm,
+            (sx + 0.22 + tong_off, sy - 0.08, 0.28),
+            0.005,
+            0.005,
+            0.58,
+            segments=6,
+            rot_deg=(6.0, -18.0 + tong_off * 180.0, 0.0),
+            mat_idx=0,
+        )
     add_cylinder(
         bm,
         (sx + 0.11, sy, 0.75),
@@ -159,6 +224,7 @@ def build() -> bpy.types.Object:
             "SLOT_WOOD_DESK",
             "SLOT_WALL_PLASTER",
             "SLOT_BRICK_RED",
+            "SLOT_FABRIC_CURTAIN",
         ],
         uv_scale=1.4,
     )

@@ -113,26 +113,57 @@ def build() -> bpy.types.Object:
                         bevel=0.003,
                         mat_idx=5,
                     )
-        # Twin wooden doors with stepped brick jambs, brass knockers & glazed transom
+        # Twin recessed-panel wooden doors with stepped brick jambs, Spring Festival couplets,
+        # iron center slide-latch, brass ring knockers & glazed transom
         if side_y > 0.0:
             for d_sx in (-0.64, 0.64):
                 add_box_bottom(
                     bm, 0.15 + d_sx, fy + 0.06, 0.18, 0.16, 0.14, 2.16, bevel=0.004, mat_idx=0
                 )
+                # Vivid crimson Spring Festival paper couplet strip (`春联`) along jamb face
+                add_box_bottom(
+                    bm, 0.15 + d_sx, fy + 0.132, 0.48, 0.105, 0.008, 1.48, bevel=0.002, mat_idx=18
+                )
             add_box_bottom(bm, 0.15, fy + 0.07, 2.34, 1.48, 0.16, 0.12, bevel=0.005, mat_idx=1)
+            # Horizontal New Year lintel scroll (`横批`)
+            add_box_bottom(bm, 0.15, fy + 0.152, 2.36, 0.68, 0.008, 0.10, bevel=0.002, mat_idx=18)
             add_box_bottom(bm, 0.15, fy + 0.34, 0.0, 1.42, 0.62, 0.18, bevel=0.006, mat_idx=1)
             for leaf_x in (-0.13, 0.43):
                 add_box_bottom(
-                    bm, leaf_x, fy + 0.03, 0.18, 0.54, 0.055, 1.80, bevel=0.004, mat_idx=5
+                    bm, leaf_x, fy + 0.03, 0.18, 0.54, 0.050, 1.80, bevel=0.004, mat_idx=5
+                )
+                # Perimeter timber panel rails & stiles creating recessed carved-door relief
+                for rz in (0.20, 0.88, 1.86):
+                    add_box_bottom(bm, leaf_x, fy + 0.056, rz, 0.52, 0.016, 0.10, mat_idx=5)
+                for sx_off in (-0.22, 0.22):
+                    add_box_bottom(
+                        bm, leaf_x + sx_off, fy + 0.056, 0.20, 0.075, 0.016, 1.76, mat_idx=5
+                    )
+                # Rotated crimson diamond "福" square plaque on upper door panel
+                add_box(
+                    bm,
+                    (leaf_x, fy + 0.062, 1.54),
+                    (0.15, 0.006, 0.15),
+                    rot_deg=(0.0, 45.0, 0.0),
+                    mat_idx=18,
+                )
+                # Brass backplate & ring knocker
+                kx = leaf_x + (0.14 if leaf_x < 0.15 else -0.14)
+                add_cylinder(
+                    bm,
+                    (kx, fy + 0.064, 1.08),
+                    0.028,
+                    0.028,
+                    0.014,
+                    segments=10,
+                    rot_deg=(90.0, 0.0, 0.0),
+                    mat_idx=17,
                 )
                 add_sphere(
-                    bm,
-                    (leaf_x + (0.14 if leaf_x < 0.15 else -0.14), fy + 0.075, 1.08),
-                    0.026,
-                    u_segments=8,
-                    v_segments=6,
-                    mat_idx=7,
+                    bm, (kx, fy + 0.082, 1.05), 0.022, u_segments=8, v_segments=6, mat_idx=17
                 )
+            # Center wrought-iron vertical slide-latch & padlock staple between door leaves
+            add_box_bottom(bm, 0.15, fy + 0.066, 0.96, 0.08, 0.024, 0.036, mat_idx=7)
             add_box_bottom(bm, 0.15, fy + 0.04, 1.98, 1.12, 0.06, 0.045, mat_idx=5)
             add_box_bottom(bm, 0.15, fy + 0.008, 2.025, 1.10, 0.008, 0.30, mat_idx=15)
             add_box_bottom(bm, 0.15, fy + 0.028, 2.025, 1.10, 0.006, 0.30, mat_idx=3)
@@ -421,6 +452,8 @@ def build() -> bpy.types.Object:
             "SLOT_CHALKBOARD",
             "SLOT_WALL_PLASTER",
             "SLOT_WALL_PLASTER",
+            "SLOT_METAL_IRON",
+            "SLOT_BRICK_RED",
         ],
         uv_scale=0.5,
     )

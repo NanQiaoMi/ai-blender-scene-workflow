@@ -13,6 +13,7 @@ Usage (headless Blender 5.1+):
 
 from __future__ import annotations
 
+import contextlib
 import importlib
 import json
 import math
@@ -109,6 +110,7 @@ REBUILD_ASSETS = (
     "prop_tin_pencil_case",
     "prop_open_textbook",
     "prop_enamel_thermos_mug",
+    "prop_vintage_globe",
     "prop_fire_extinguisher_box",
     "prop_corridor_coat_hooks",
     "prop_book_stack_set",
@@ -185,6 +187,7 @@ def _build_decal_material(
     roughness: float = 0.72,
     axis: str = "XZ",
     flip_x: bool = False,
+    emission_strength: float = 0.0,
 ) -> bpy.types.Material:
     """Build a crisp flat-projected hero decal material (for slogan, map, clock, school plaque)."""
     mat = bpy.data.materials.new(name)
@@ -222,6 +225,51 @@ def _build_decal_material(
         nt.links.new(tex.outputs["Color"], base_in)
     if rough_in is not None:
         rough_in.default_value = roughness
+    if emission_strength > 0.0:
+        em_col = get_socket(bsdf.inputs, "Emission Color")
+        em_str = get_socket(bsdf.inputs, "Emission Strength")
+        if em_col is not None:
+            nt.links.new(tex.outputs["Color"], em_col)
+        if em_str is not None:
+            em_str.default_value = emission_strength
+    nt.links.new(bsdf.outputs[0], get_socket(out.inputs, "Surface"))
+    return mat
+
+
+def _build_spherical_globe_material(
+    name: str,
+    image_path: Path,
+    *,
+    roughness: float = 0.28,
+    coat: float = 0.45,
+) -> bpy.types.Material:
+    """Bind an equirectangular world map via spherical object/generated projection."""
+    mat = bpy.data.materials.new(name)
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    out = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
+    if bsdf is None:
+        return mat
+
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(str(image_path), check_existing=True)
+    if hasattr(tex, "projection"):
+        tex.projection = "SPHERE"
+    if hasattr(tex.image, "colorspace_settings"):
+        with contextlib.suppress(TypeError):
+            tex.image.colorspace_settings.name = "sRGB"
+
+    nt.links.new(tex_coord.outputs["Generated"], tex.inputs["Vector"])
+    base_in = get_socket(bsdf.inputs, "Base Color")
+    rough_in = get_socket(bsdf.inputs, "Roughness")
+    coat_in = get_socket(bsdf.inputs, "Coat Weight")
+    if base_in is not None:
+        nt.links.new(tex.outputs["Color"], base_in)
+    if rough_in is not None:
+        rough_in.default_value = roughness
+    if coat_in is not None:
+        coat_in.default_value = coat
     nt.links.new(bsdf.outputs[0], get_socket(out.inputs, "Surface"))
     return mat
 
@@ -434,7 +482,7 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
         ("SLOT_DADO_GREEN", "wall_dado_green", 0.55, 0.0, 0.12, 0.65, 0.32),
         ("SLOT_CHALKBOARD", "chalkboard_slate", 0.35, 0.0, 0.08, 0.45, 0.20),
         ("SLOT_TERRAZZO_FLOOR", "terrazzo_corridor", 0.60, 0.0, 0.08, 0.50, 0.22),
-        ("SLOT_BRICK_RED", "brick_red_weathered", 0.55, 0.0, 0.24, 1.15, 0.38),
+        ("SLOT_BRICK_RED", "brick_red_weathered", 0.95, 0.0, 0.24, 1.18, 0.38),
         ("SLOT_STUCCO_EXTERIOR", "wall_plaster_aged", 0.40, 0.0, 0.18, 0.80, 0.35),
         ("SLOT_CONCRETE_AGED", "concrete_aged", 0.35, 0.0, 0.20, 0.95, 0.36),
         ("SLOT_METAL_IRON", "metal_iron_aged", 1.2, 0.55, 0.14, 0.65, 0.30),
@@ -468,9 +516,9 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
         ):
             _add_physical_edge_bevel_and_weathering(
                 mat,
-                bevel_radius_m=0.028 if "BRICK" in slot or "CONCRETE" in slot else 0.016,
-                grunge_scale=0.28 if "BRICK" in slot or "CONCRETE" in slot else 0.55,
-                grunge_strength=0.28 if "BRICK" in slot or "CONCRETE" in slot else 0.16,
+                bevel_radius_m=0.018 if "BRICK" in slot or "CONCRETE" in slot else 0.015,
+                grunge_scale=0.35 if "BRICK" in slot or "CONCRETE" in slot else 0.55,
+                grunge_strength=0.26 if "BRICK" in slot or "CONCRETE" in slot else 0.16,
             )
         lib[slot] = mat
 
@@ -722,7 +770,9 @@ def _apply_hero_storytelling_overrides() -> None:
         ("prop_street_vendor_pushcart_Sign", "pushcart_sign_decal.png", "XZ", 0.64),
         ("yard_flagpole_and_flag_Flag", "red_flag_fabric.png", "XZ", 0.78),
         ("yard_notice_kiosk_Board", "notice_kiosk_decal.png", "XZ", 0.84),
+        ("yard_notice_kiosk_BoardBack", "notice_kiosk_decal.png", "XZ", 0.84),
         ("site_main_iron_gate_Sign", "gate_arch_sign_decal.png", "XZ", 0.55),
+        ("site_main_iron_gate_SignBack", "gate_arch_sign_back_decal.png", "XZ", 0.55),
     ]
     flip_x_prefixes = {
         "env_corner_tuck_shop_Sign",
@@ -731,17 +781,21 @@ def _apply_hero_storytelling_overrides() -> None:
         "env_vintage_apartment_block_Sign",
         "ext_school_nameplate_sign_Face",
         "prop_fire_extinguisher_box_Sign",
+        "yard_notice_kiosk_BoardBack",
+        "site_main_iron_gate_SignBack",
     }
     decal_mats: dict[str, bpy.types.Material] = {}
     for prefix, fname, axis, rough in decal_map:
         img_p = TEX_DIR / fname
         if img_p.is_file():
+            em_str = 0.30 if prefix.startswith("yard_notice_kiosk_Board") else 0.0
             dmat = _build_decal_material(
                 f"HeroDecal_{prefix}",
                 img_p,
                 roughness=rough,
                 axis=axis,
                 flip_x=(prefix in flip_x_prefixes),
+                emission_strength=em_str,
             )
             if prefix == "yard_flagpole_and_flag_Flag":
                 _add_translucency_to_material(
@@ -826,6 +880,30 @@ def _apply_hero_storytelling_overrides() -> None:
     globe_mat = _build_simple_pbr(
         "Accent_VintageGlobe", (0.28, 0.48, 0.56, 1.0), roughness=0.35, coat=0.35
     )
+    globe_map_p = TEX_DIR / "globe_world_map_decal.png"
+    globe_map_mat = (
+        _build_spherical_globe_material("HeroDecal_VintageGlobeMap", globe_map_p)
+        if globe_map_p.is_file()
+        else globe_mat
+    )
+    dark_leather_mat = _build_simple_pbr(
+        "Accent_DarkLeather", (0.14, 0.06, 0.03, 1.0), roughness=0.42, coat=0.25
+    )
+    chrome_bright_mat = _build_simple_pbr(
+        "Accent_ChromeBright", (0.84, 0.86, 0.88, 1.0), roughness=0.14, metallic=0.95
+    )
+    couplet_red_mat = _build_simple_pbr(
+        "Accent_CoupletRed", (0.64, 0.04, 0.03, 1.0), roughness=0.68
+    )
+    ember_glow_mat = _build_simple_pbr("Accent_EmberGlow", (0.95, 0.28, 0.04, 1.0), roughness=0.55)
+    em_bsdf = find_node_by_type(ensure_node_tree(ember_glow_mat), "BSDF_PRINCIPLED")
+    if em_bsdf is not None:
+        ec_s = get_socket(em_bsdf.inputs, "Emission Color")
+        es_s = get_socket(em_bsdf.inputs, "Emission Strength")
+        if ec_s is not None:
+            ec_s.default_value = (1.0, 0.36, 0.06, 1.0)
+        if es_s is not None:
+            es_s.default_value = 4.5
     flag_red_mat = _build_simple_pbr(
         "Accent_RedFlagCloth", (0.62, 0.03, 0.03, 1.0), roughness=0.80, translucent=0.18
     )
@@ -910,6 +988,14 @@ def _apply_hero_storytelling_overrides() -> None:
         roughness=0.032,
         waviness_strength=0.018,
     )
+    clear_display_glass_mat = _build_fresnel_glass_material(
+        "HeroMat_ClearDisplayGlass",
+        tint_rgba=(0.95, 0.97, 0.96, 1.0),
+        min_refl=0.05,
+        max_refl=0.42,
+        roughness=0.022,
+        waviness_strength=0.008,
+    )
     distant_glass_mat = _build_simple_pbr(
         "HeroMat_DistantReflectiveGlass",
         (0.04, 0.08, 0.11, 1.0),
@@ -945,9 +1031,10 @@ def _apply_hero_storytelling_overrides() -> None:
             continue
         name = obj.name
 
-        for prefix, dmat in decal_mats.items():
+        for prefix, dmat in sorted(decal_mats.items(), key=lambda kv: -len(kv[0])):
             if name.startswith(prefix) and len(obj.data.materials) > 0:
                 obj.data.materials[0] = dmat
+                break
         if (
             name.startswith("furn_chalkboard_framed")
             and chalkboard_mat is not None
@@ -1018,13 +1105,13 @@ def _apply_hero_storytelling_overrides() -> None:
                 obj.data.materials[8] = dark_room_mat
                 obj.data.materials[9] = warm_room_mat
         elif (
-            roof_tile_mat is not None
-            and name.startswith("yard_notice_kiosk")
-            and not name.startswith("yard_notice_kiosk_Board")
+            name.startswith("yard_notice_kiosk")
+            and not name.startswith(("yard_notice_kiosk_Board", "yard_notice_kiosk_BoardBack"))
             and len(obj.data.materials) > 4
         ):
-            obj.data.materials[1] = arch_glass_mat
-            obj.data.materials[3] = roof_tile_mat
+            obj.data.materials[1] = clear_display_glass_mat
+            if roof_tile_mat is not None:
+                obj.data.materials[3] = roof_tile_mat
             obj.data.materials[4] = brass_gold_mat
         elif (
             roof_tile_mat is not None
@@ -1044,6 +1131,9 @@ def _apply_hero_storytelling_overrides() -> None:
                 obj.data.materials[15] = warm_room_mat
             if name.startswith("env_alley_courtyard_house") and len(obj.data.materials) > 16:
                 obj.data.materials[16] = porch_bulb_glow_mat
+            if name.startswith("env_alley_courtyard_house") and len(obj.data.materials) > 18:
+                obj.data.materials[17] = brass_gold_mat
+                obj.data.materials[18] = couplet_red_mat
             elif name.startswith("ext_adjacent_school_wing") and len(obj.data.materials) > 8:
                 obj.data.materials[6] = dark_room_mat
                 obj.data.materials[7] = warm_room_mat
@@ -1132,7 +1222,15 @@ def _apply_hero_storytelling_overrides() -> None:
         elif name.startswith("yard_basketball_hoop") and len(obj.data.materials) > 3:
             obj.data.materials[3] = basketball_orange_mat
         elif name.startswith("prop_vintage_globe_Sphere"):
-            obj.data.materials[0] = globe_mat
+            obj.data.materials[0] = globe_map_mat
+            if len(obj.data.materials) > 1:
+                obj.data.materials[1] = brass_gold_mat
+        elif name.startswith("prop_vintage_globe") and len(obj.data.materials) > 1:
+            obj.data.materials[1] = brass_gold_mat
+        elif name.startswith("yard_vintage_bicycle") and len(obj.data.materials) > 3:
+            obj.data.materials[1] = dark_leather_mat
+            obj.data.materials[2] = chrome_bright_mat
+            obj.data.materials[3] = satchel_mat
         elif (
             name.startswith("yard_flagpole_and_flag")
             and not name.startswith("yard_flagpole_and_flag_Flag")
@@ -1197,6 +1295,8 @@ def _apply_hero_storytelling_overrides() -> None:
         elif name.startswith("prop_street_coal_stove_set") and len(obj.data.materials) > 3:
             obj.data.materials[1] = dark_rubber_mat
             obj.data.materials[3] = enamel_mug_mat
+            if len(obj.data.materials) > 5:
+                obj.data.materials[5] = ember_glow_mat
         elif (
             roof_tile_mat is not None
             and name.startswith("prop_street_bulletin_signpost")

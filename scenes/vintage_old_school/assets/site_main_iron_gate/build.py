@@ -3,8 +3,9 @@
 Upgraded 1980s Chinese school main entrance gate:
 - Twin red-brick gate piers topped with octagonal glass-and-iron pillar lanterns;
 - Twin hinged wrought-iron spear-picket gate leaves (`PIVOT_GATE_LEAF_L` / `_R`);
-- Overhead wrought-iron arched lattice truss spanning both piers + child `site_main_iron_gate_Sign`
-  crimson-and-gold school plaque ("红 星 小 学") facing the street (`-Y`).
+- Overhead wrought-iron arched lattice truss spanning both piers + dual back-to-back
+  school plaques: `site_main_iron_gate_Sign` ("红 星 小 学 · 1978" street-facing) &
+  `site_main_iron_gate_SignBack` ("好 好 学 习 · 天 天 向 上" courtyard-facing).
 """
 
 from __future__ import annotations
@@ -64,7 +65,6 @@ def build() -> bpy.types.Object:
         add_box_bottom(bm, sx, 0.0, 0.0, 0.72, 0.72, 0.45, bevel=0.010, mat_idx=1)
         add_box_bottom(bm, sx, 0.0, 0.45, 0.62, 0.62, 2.25, bevel=0.008, mat_idx=1)
         add_box_bottom(bm, sx, 0.0, 2.70, 0.74, 0.74, 0.14, bevel=0.010, mat_idx=1)
-        # Pillar lantern base plinth, 4 corner iron mullions, glass lantern core & sloped iron cap
         add_box_bottom(bm, sx, 0.0, 2.84, 0.34, 0.34, 0.06, bevel=0.006, mat_idx=0)
         add_cylinder(bm, (sx, 0.0, 3.06), 0.125, 0.145, 0.32, segments=8, mat_idx=2)
         for lx in (-0.11, 0.11):
@@ -79,7 +79,6 @@ def build() -> bpy.types.Object:
         t0, t1 = i / segs, (i + 1) / segs
         x0, x1 = -2.42 + t0 * span_x, -2.42 + t1 * span_x
         xm = 0.5 * (x0 + x1)
-        # Lower horizontal tie beam + gently arched upper chord
         add_box_bottom(bm, xm, 0.0, 2.95, span_x / segs + 0.02, 0.055, 0.055, mat_idx=0)
         z_top0 = 3.55 + 0.48 * math.sin(t0 * math.pi)
         z_top1 = 3.55 + 0.48 * math.sin(t1 * math.pi)
@@ -87,23 +86,33 @@ def build() -> bpy.types.Object:
         pitch = math.degrees(math.atan2(z_top1 - z_top0, x1 - x0))
         seg_len = math.hypot(x1 - x0, z_top1 - z_top0) + 0.02
         add_box(bm, (xm, 0.0, zm), (seg_len, 0.055, 0.055), rot_deg=(0.0, -pitch, 0.0), mat_idx=0)
-        # Vertical truss bars
         if i > 0:
             zt = 3.55 + 0.48 * math.sin(t0 * math.pi)
             add_box_bottom(bm, x0, 0.0, 2.95, 0.024, 0.024, zt - 2.95, mat_idx=0)
 
-    # Decorative center spear finial crest at arch apex
+    # Decorative center spear finial + steel perimeter frame surrounding the dual sign plaques
     add_box_bottom(bm, 0.0, 0.0, 4.03, 0.05, 0.04, 0.24, bevel=0.008, mat_idx=0)
+    add_box_bottom(bm, 0.0, 0.0, 3.63, 3.46, 0.095, 0.036, mat_idx=0)
+    add_box_bottom(bm, 0.0, 0.0, 2.94, 3.46, 0.095, 0.036, mat_idx=0)
+    for sx in (-1.71, 1.71):
+        add_box_bottom(bm, sx, 0.0, 2.95, 0.04, 0.095, 0.70, mat_idx=0)
 
     root_obj = build_mesh_object(
         ASSET_ID, bm, ["SLOT_METAL_IRON", "SLOT_BRICK_RED", "SLOT_GLASS_CLEAR"], uv_scale=0.6
     )
 
-    # Dedicated crimson-and-gold arched school plaque ("红 星 小 学") facing -Y toward street
+    # Dual back-to-back school plaques: front (-Y) street sign & back (+Y) courtyard motto sign
     bm_sign = bmesh.new()
-    add_box_bottom(bm_sign, 0.0, 0.0, 2.96, 3.40, 0.08, 0.68, bevel=0.008, mat_idx=0)
+    add_box_bottom(bm_sign, 0.0, -0.022, 2.96, 3.38, 0.034, 0.67, bevel=0.004, mat_idx=0)
     sign_obj = build_mesh_object(f"{ASSET_ID}_Sign", bm_sign, ["SLOT_WOOD_DESK"], uv_scale=1.0)
     sign_obj.parent = root_obj
+
+    bm_sign_back = bmesh.new()
+    add_box_bottom(bm_sign_back, 0.0, 0.022, 2.96, 3.38, 0.034, 0.67, bevel=0.004, mat_idx=0)
+    sign_back_obj = build_mesh_object(
+        f"{ASSET_ID}_SignBack", bm_sign_back, ["SLOT_WOOD_DESK"], uv_scale=1.0
+    )
+    sign_back_obj.parent = root_obj
 
     # Left & right animated gate pivots + slightly ajar wrought-iron gate leaves
     piv_l = add_pivot_empty("PIVOT_GATE_LEAF_L", (-2.12, 0.0, 1.15), parent=root_obj)
