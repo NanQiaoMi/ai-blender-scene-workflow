@@ -121,3 +121,12 @@
   2. 在 `stylized_shader.py` 为 `build_multi_window_interior_material()` 增加 `atlas_grid=(cols, rows)` 按窗跨随机切格采样（配合窗帘明暗与天花板光衰减彻底消除“千窗一面”），并新增 `build_atlas_signbox_material()` 支持 2×2 店铺招牌图集按楼随机切格发光及金属槽边暗角晕染；
   3. 在 `asset_qa.py` 新增 `check_lod0_architectural_richness()`（`UNDERDETAILED_LOD0_BUILDING`）、`check_explicit_uv_range()`（`CLOBBERED_ATLAS_UV`）及 Blender 实机审计器 `audit_v9_arch_detail_fidelity()`。
 - **理由**：在不突破 8GB 显存安全线的前提下（保留共享网格实例化 + 图集着色器偏移），解决 v8 长焦审查下暴露的配角建筑“千窗一面、平滑屋顶、灯箱白板、缺少悬臂支架/铜管/山墙木构与日常附着微道具”等真实感落差。
+
+## ADR-019：v10 三层山林生态、山脚石阶收口、开放街景庭院、片场去穿帮与环境硬门禁（2026-12）
+- **状态**：已采纳（v10 PR-1）
+- **决策**：
+  1. **地形群落与 PBR 岩壁破除秃山死区**：在 `terrain_biome.py` 新增三层植被散布 `plan_layered_hillside_biome()`，补充镇边过渡带（`fringe`）无海拔死区限制的阔叶/灌木/石簇，并将中坡斜坡植被上限提升至 `68°` 同步深化陡坡 `z_embed` 嵌地；在 `stylized_shader.py` 的 `build_biome_terrain_material()` 新增水平岩层节理波（`BANDS`）与可选 Box 投影地面/岩壁 PBR 贴图及粗糙度噪声变化，消除灰泥塑料感；
+  2. **北向主街山脚自然收口**：新增 `plan_hillside_road_terminus()` 与 `build_hillside_road_terminus()`，在北路尽头构建石砌护坡挡土墙、18 级青石上山阶梯、木檐入口牌坊、4 盏木灯笼、弯道防护栏杆、橘顶道路凸面镜与坡脚护石；
+  3. **开放沿街店面与庭院生活微生态**：在 `modular_arch_kit.py` 将沿街围墙后退至 `wall_setback_m = 1.65m` 并支持商铺段自动留空（`open_shopfront_gaps = True`）及长围墙段自动挂载 `courtyard_wall_specs` 木门位，同时新增 `compute_vertical_face_uv_right()` 按竖直面外法线映射左右水平切向消除双面招牌背面汉字镜像；在 `street_dressing.py` 修正灯杆/贩卖机朝向马路、将行道树重做为 S 形弯曲主干 + 5 枝错层多级分叉树冠，并新增 `plan_courtyard_micro_dressing()` / `populate_courtyard_dressing()` 充实庭院花箱、踏脚石、木箱与庭院石灯；
+  4. **片场控光去穿帮 + 4 项环境硬门禁**：在 `lighting_env.py` 默认关闭黑旗 `CinemaNegativeFill_*` 的 `visible_shadow`/`visible_glossy` 及 `RimFillLight` 的 `visible_glossy` 杜绝湿路面黑影矩形与蓝方块反射，并为暮色流云天空增添双阶絮云细节；在 `asset_qa.py` 新增 `audit_v10_environment_craft()`（镇边/山坡植被覆盖率、家具与围墙防穿模、片场辅助光与黑旗防穿帮、双面招牌防镜像 UV 四重检查）。
+- **理由**：系统性根除 v9 大景别（街景走廊、高空俯瞰、建筑近景）暴露的山坡剃秃、镇边空环、街尾撞山、封闭墙笼、扫帚行道树、招牌背面镜像以及黑旗/面光路面穿帮七大环境短板。

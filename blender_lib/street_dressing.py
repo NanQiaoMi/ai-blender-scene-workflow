@@ -74,6 +74,9 @@ def plan_street_furniture_along_curbs(
             nx, ny = -uy, ux
 
         yaw = math.degrees(math.atan2(dy, dx))
+        # Orient lamp arm (+X) and kiosk front (-Y) outward toward road direction (-nx, -ny)
+        lamp_yaw = math.degrees(math.atan2(-ny, -nx))
+        front_yaw = math.degrees(math.atan2(-nx, ny))
         # Inward sidewalk position (0.55m onto sidewalk) & road-edge position (-0.42m onto road)
         lamp_step = max(4.0, float(lamp_spacing_m))
         d = 2.2
@@ -82,7 +85,7 @@ def plan_street_furniture_along_curbs(
             py = y0 + uy * d + ny * 0.48
             if _can_place(px, py):
                 plan["lamps"].append(
-                    {"x": round(px, 3), "y": round(py, 3), "yaw_deg": round(yaw, 2)}
+                    {"x": round(px, 3), "y": round(py, 3), "yaw_deg": round(lamp_yaw, 2)}
                 )
                 occupied_sidewalk.append((px, py))
             d += lamp_step
@@ -109,7 +112,7 @@ def plan_street_furniture_along_curbs(
                 kind_roll = prop_idx % 4
                 if kind_roll == 0:
                     plan["vending_kiosks"].append(
-                        {"x": round(px, 3), "y": round(py, 3), "yaw_deg": round(yaw, 2)}
+                        {"x": round(px, 3), "y": round(py, 3), "yaw_deg": round(front_yaw, 2)}
                     )
                 elif kind_roll == 1:
                     plan["bicycles"].append(
@@ -299,37 +302,64 @@ def _build_tree_grate_and_guard_mesh(
     for rz in (0.35, 0.60):
         gp.add_box(bm, (0.0, 0.42, rz), (0.86, 0.025, 0.025), mat_idx=0)
         gp.add_box(bm, (0.0, -0.42, rz), (0.86, 0.025, 0.025), mat_idx=0)
-    # Street sapling trunk & layered arched foliage sprigs
+    # Organic S-curved street-tree trunk + 5 staggered multi-height primary limbs + sub-branches
     gp.add_welded_tube(
         bm,
-        [(0.0, 0.0, 0.0), (0.04, -0.02, 1.25), (0.08, 0.04, 2.35), (0.02, 0.05, 3.25)],
-        (0.085, 0.068, 0.048, 0.028),
+        [
+            (0.0, 0.0, 0.0),
+            (0.05, -0.03, 0.90),
+            (0.09, 0.05, 1.75),
+            (-0.02, 0.08, 2.45),
+            (0.03, 0.02, 3.05),
+        ],
+        (0.092, 0.074, 0.056, 0.038, 0.020),
         segments=8,
         mat_idx=2,
     )
     rng = random.Random(19)
-    for bi in range(6):
-        az = (math.tau * bi) / 6.0 + 0.25
-        rad = 0.85 if bi % 2 == 0 else 0.68
-        tz = 2.90 + (bi % 2) * 0.45
-        tip = (math.cos(az) * rad, math.sin(az) * rad, tz)
-        gp.add_welded_tube(bm, [(0.05, 0.02, 2.15), tip], (0.042, 0.018), segments=6, mat_idx=2)
+    canopy_anchors: list[tuple[tuple[float, float, float], float]] = [((0.03, 0.02, 3.12), 1.0)]
+    for bi in range(5):
+        fork_z = 1.65 + bi * 0.16
+        fork_x = 0.05 if bi % 2 == 0 else -0.01
+        fork_y = 0.03 if bi < 3 else 0.06
+        az = (math.tau * bi) / 5.0 + rng.uniform(-0.22, 0.22)
+        reach = rng.uniform(0.95, 1.25)
+        mid = (
+            fork_x + math.cos(az) * reach * 0.52,
+            fork_y + math.sin(az) * reach * 0.52,
+            fork_z + rng.uniform(0.32, 0.52),
+        )
+        tip = (
+            fork_x + math.cos(az + 0.12) * reach,
+            fork_y + math.sin(az + 0.12) * reach,
+            fork_z + rng.uniform(0.75, 1.15),
+        )
+        gp.add_welded_tube(
+            bm, [(fork_x, fork_y, fork_z), mid, tip], (0.044, 0.028, 0.015), segments=6, mat_idx=2
+        )
+        canopy_anchors.append((mid, 0.78))
+        canopy_anchors.append((tip, 1.0))
+        for si in (-1.0, 1.0):
+            s_az = az + si * 0.52
+            sub_tip = (
+                mid[0] + math.cos(s_az) * 0.62,
+                mid[1] + math.sin(s_az) * 0.62,
+                mid[2] + rng.uniform(0.28, 0.58),
+            )
+            gp.add_welded_tube(bm, [mid, sub_tip], (0.024, 0.012), segments=5, mat_idx=2)
+            canopy_anchors.append((sub_tip, 0.88))
 
     gp.apply_box_uv(bm, uv_scale=1.0)
-    for bi in range(6):
-        az = (math.tau * bi) / 6.0 + 0.25
-        rad = 0.85 if bi % 2 == 0 else 0.68
-        tz = 2.90 + (bi % 2) * 0.45
-        tip = (math.cos(az) * rad, math.sin(az) * rad, tz)
-        for _ in range(7):
-            cx = tip[0] + rng.uniform(-0.36, 0.36)
-            cy = tip[1] + rng.uniform(-0.36, 0.36)
-            cz = tip[2] + rng.uniform(-0.22, 0.34)
+    for pt, rad_mul in canopy_anchors:
+        for _ in range(4):
+            cx = pt[0] + rng.uniform(-0.34, 0.34) * rad_mul
+            cy = pt[1] + rng.uniform(-0.34, 0.34) * rad_mul
+            cz = pt[2] + rng.uniform(-0.18, 0.28)
             env_details._add_curved_leaf_sprig(
                 bm,
                 (cx, cy, cz),
-                rng.uniform(0.40, 0.54),
-                (rng.uniform(-35, 35), rng.uniform(-30, 30), rng.uniform(0, 360)),
+                rng.uniform(0.38, 0.56) * rad_mul,
+                (rng.uniform(-38, 38), rng.uniform(-32, 32), rng.uniform(0, 360)),
                 mat_idx=3,
             )
     return _build_mesh_datablock(
@@ -349,8 +379,11 @@ def _build_vending_kiosk_mesh(name: str, paint_slot: str, glass_slot: str, iron_
     gp.add_box_bottom(
         bm, 0.0, -0.04, 1.84, 1.08, 0.80, 0.07, rot_deg=(6.0, 0.0, 0.0), bevel=0.008, mat_idx=2
     )
-    # Recessed lit drink display bay (`mat_idx=1`) + pickup flap (`mat_idx=2`)
+    # Recessed lit drink display bay (`mat_idx=1`), 3 illuminated shelf strips & top fascia
     gp.add_box(bm, (0.0, -0.355, 1.24), (0.84, 0.05, 0.72), mat_idx=1)
+    gp.add_box(bm, (0.0, -0.362, 1.70), (0.86, 0.04, 0.14), mat_idx=1)
+    for shelf_z in (1.05, 1.24, 1.43):
+        gp.add_box(bm, (0.0, -0.376, shelf_z), (0.80, 0.025, 0.022), mat_idx=2)
     gp.add_box(bm, (0.0, -0.36, 0.42), (0.76, 0.05, 0.24), bevel=0.005, mat_idx=2)
     gp.add_box(bm, (0.34, -0.365, 0.78), (0.14, 0.04, 0.28), mat_idx=2)
     return _build_mesh_datablock(name, bm, (paint_slot, glass_slot, iron_slot))
@@ -544,4 +577,199 @@ def populate_street_ecosystem(
         "unique_meshes": len(used_templates),
         "instance_count": len(created_objs),
         "lamp_positions_xyz": lamp_positions_xyz,
+    }
+
+
+def _point_to_segment_distance_xy(
+    px: float, py: float, x0: float, y0: float, x1: float, y1: float
+) -> float:
+    vx, vy = x1 - x0, y1 - y0
+    len_sq = vx * vx + vy * vy
+    if len_sq <= 1e-8:
+        return math.hypot(px - x0, py - y0)
+    t = max(0.0, min(1.0, ((px - x0) * vx + (py - y0) * vy) / len_sq))
+    return math.hypot(px - (x0 + t * vx), py - (y0 + t * vy))
+
+
+def plan_courtyard_micro_dressing(
+    bounds_xy: tuple[float, float, float, float],
+    *,
+    building_rects: Sequence[tuple[float, float, float, float]] = (),
+    road_corridors: Sequence[tuple[float, float, float, float]] = (),
+    wall_segments: Sequence[tuple[float, ...]] = (),
+    exclude_rects: Sequence[tuple[float, float, float, float]] = (),
+    count: int = 28,
+    min_spacing_m: float = 2.2,
+    seed: int = 314,
+) -> list[dict[str, Any]]:
+    """Plan planter shrubs, stepping stones, wooden crates & lanterns inside courtyard pockets."""
+    if count <= 0:
+        return []
+    bx0, bx1, by0, by1 = (float(v) for v in bounds_xy)
+    rng = random.Random(int(seed))
+    spacing_sq = max(0.5, float(min_spacing_m)) ** 2
+    kinds = ("planter_shrub", "stepping_stones", "wooden_crates", "garden_lantern")
+    items: list[dict[str, Any]] = []
+
+    def _in_padded_rects(
+        x: float, y: float, rects: Sequence[tuple[float, float, float, float]], pad: float
+    ) -> bool:
+        return any(
+            (r[0] - pad) <= x <= (r[1] + pad) and (r[2] - pad) <= y <= (r[3] + pad) for r in rects
+        )
+
+    for _ in range(max(200, int(count) * 28)):
+        if len(items) >= int(count):
+            break
+        px = rng.uniform(bx0, bx1)
+        py = rng.uniform(by0, by1)
+        if _in_padded_rects(px, py, building_rects, 0.80):
+            continue
+        if _in_padded_rects(px, py, road_corridors, 1.35):
+            continue
+        if _in_padded_rects(px, py, exclude_rects, 0.5):
+            continue
+        if any(
+            _point_to_segment_distance_xy(px, py, s[0], s[1], s[2], s[3]) < 0.95
+            for s in wall_segments
+            if len(s) >= 4
+        ):
+            continue
+        if any((px - p["x"]) ** 2 + (py - p["y"]) ** 2 < spacing_sq for p in items):
+            continue
+
+        kind = kinds[len(items) % len(kinds)]
+        items.append(
+            {
+                "x": round(px, 3),
+                "y": round(py, 3),
+                "kind": kind,
+                "yaw_deg": round(rng.uniform(0.0, 360.0), 2),
+                "scale": round(rng.uniform(0.88, 1.15), 3),
+            }
+        )
+    return items
+
+
+def _build_planter_shrub_mesh(name: str, wood_slot: str, iron_slot: str, leaf_slot: str) -> Any:
+    import bmesh
+
+    bm = bmesh.new()
+    gp.add_box_bottom(bm, 0.0, 0.0, 0.0, 0.78, 0.44, 0.36, bevel=0.008, mat_idx=0)
+    gp.add_box_bottom(bm, 0.0, 0.0, 0.36, 0.84, 0.50, 0.045, bevel=0.006, mat_idx=0)
+    for bz in (0.10, 0.28):
+        gp.add_box(bm, (0.0, 0.0, bz), (0.80, 0.46, 0.025), mat_idx=1)
+    rng = random.Random(314)
+    for si in range(4):
+        sx = -0.22 + si * 0.14
+        gp.add_welded_tube(
+            bm, [(sx, 0.0, 0.36), (sx * 1.15, rng.uniform(-0.08, 0.08), 0.74)], (0.02, 0.01), 5, 0
+        )
+    gp.apply_box_uv(bm, uv_scale=1.0)
+    for _ in range(16):
+        env_details._add_curved_leaf_sprig(
+            bm,
+            (rng.uniform(-0.32, 0.32), rng.uniform(-0.18, 0.18), rng.uniform(0.45, 0.84)),
+            rng.uniform(0.24, 0.36),
+            (rng.uniform(-35, 35), rng.uniform(-30, 30), rng.uniform(0, 360)),
+            mat_idx=2,
+        )
+    return _build_mesh_datablock(name, bm, (wood_slot, iron_slot, leaf_slot), apply_uv=False)
+
+
+def _build_stepping_stones_mesh(name: str, stone_slot: str) -> Any:
+    import bmesh
+
+    bm = bmesh.new()
+    offsets = ((-0.35, -0.18, 0.52, 0.38), (0.12, -0.05, 0.46, 0.34), (-0.10, 0.32, 0.48, 0.36))
+    for ox, oy, sw, sd in offsets:
+        gp.add_box_bottom(bm, ox, oy, 0.0, sw, sd, 0.045, bevel=0.015, mat_idx=0)
+    return _build_mesh_datablock(name, bm, (stone_slot,))
+
+
+def _build_wooden_crates_mesh(name: str, wood_slot: str, iron_slot: str) -> Any:
+    import bmesh
+
+    bm = bmesh.new()
+    gp.add_box_bottom(bm, -0.14, 0.0, 0.0, 0.52, 0.40, 0.34, bevel=0.006, mat_idx=0)
+    gp.add_box_bottom(
+        bm, 0.26, 0.06, 0.0, 0.40, 0.36, 0.30, bevel=0.006, rot_deg=(0, 0, 14.0), mat_idx=0
+    )
+    gp.add_box_bottom(
+        bm, -0.04, 0.02, 0.34, 0.38, 0.34, 0.28, bevel=0.006, rot_deg=(0, 0, -18.0), mat_idx=0
+    )
+    gp.add_box(bm, (-0.14, 0.0, 0.17), (0.54, 0.42, 0.03), mat_idx=1)
+    return _build_mesh_datablock(name, bm, (wood_slot, iron_slot))
+
+
+def _build_garden_lantern_mesh(name: str, stone_slot: str, wood_slot: str, glass_slot: str) -> Any:
+    import bmesh
+
+    bm = bmesh.new()
+    gp.add_box_bottom(bm, 0.0, 0.0, 0.0, 0.34, 0.34, 0.22, bevel=0.01, mat_idx=0)
+    gp.add_box_bottom(bm, 0.0, 0.0, 0.22, 0.16, 0.16, 0.48, bevel=0.006, mat_idx=1)
+    gp.add_box_bottom(bm, 0.0, 0.0, 0.70, 0.22, 0.22, 0.26, mat_idx=2)
+    gp.add_box_bottom(bm, 0.0, 0.0, 0.96, 0.38, 0.38, 0.08, bevel=0.01, mat_idx=0)
+    return _build_mesh_datablock(name, bm, (stone_slot, wood_slot, glass_slot))
+
+
+def populate_courtyard_dressing(
+    name: str,
+    items: Sequence[dict[str, Any]],
+    *,
+    z_ground: float = 0.145,
+    slots: dict[str, str] | None = None,
+    collection: Any | None = None,
+) -> dict[str, Any]:
+    """Instantiate planter shrubs, stepping stones, crates & lanterns via shared meshes."""
+    import bpy
+
+    s_map = {
+        "stone": "SLOT_STONE_PLINTH",
+        "wood": "SLOT_AGED_CEDAR",
+        "iron": "SLOT_WROUGHT_IRON",
+        "leaf": "SLOT_FOLIAGE_LEAF",
+        "glass": "SLOT_LANTERN_WASHI",
+    }
+    if slots:
+        s_map.update(slots)
+
+    target_col = collection or bpy.context.scene.collection
+    tpl_meshes = {
+        "planter_shrub": _build_planter_shrub_mesh(
+            f"{name}_PlanterTpl", s_map["wood"], s_map["iron"], s_map["leaf"]
+        ),
+        "stepping_stones": _build_stepping_stones_mesh(f"{name}_StonesTpl", s_map["stone"]),
+        "wooden_crates": _build_wooden_crates_mesh(
+            f"{name}_CratesTpl", s_map["wood"], s_map["iron"]
+        ),
+        "garden_lantern": _build_garden_lantern_mesh(
+            f"{name}_LanternTpl", s_map["stone"], s_map["wood"], s_map["glass"]
+        ),
+    }
+
+    created_objs: list[Any] = []
+    used: set[str] = set()
+    for idx, item in enumerate(items):
+        kind = str(item.get("kind", "planter_shrub"))
+        mesh = tpl_meshes.get(kind)
+        if mesh is None:
+            continue
+        used.add(kind)
+        inst = bpy.data.objects.new(f"{name}_{kind}_{idx:03d}", mesh)
+        inst.location = (float(item["x"]), float(item["y"]), float(z_ground))
+        inst.rotation_euler = (0.0, 0.0, math.radians(float(item.get("yaw_deg", 0.0))))
+        sc = float(item.get("scale", 1.0))
+        inst.scale = (sc, sc, sc)
+        target_col.objects.link(inst)
+        created_objs.append(inst)
+
+    for kind, mesh in tpl_meshes.items():
+        if kind not in used and mesh.users == 0:
+            bpy.data.meshes.remove(mesh)
+
+    return {
+        "objects": created_objs,
+        "unique_meshes": len(used),
+        "instance_count": len(created_objs),
     }

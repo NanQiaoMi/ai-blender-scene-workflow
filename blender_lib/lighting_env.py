@@ -398,6 +398,8 @@ def setup_four_layer_lighting(
         rim_obj = bpy.data.objects.new("RimFillLight", rim_data)
         rim_obj.location = rim_loc
         rim_obj.rotation_euler = compute_look_at_rotation_euler(rim_loc, cam_target)
+        if hasattr(rim_obj, "visible_glossy"):
+            rim_obj.visible_glossy = False
         col.objects.link(rim_obj)
         rim_name = rim_obj.name
 
@@ -1238,9 +1240,11 @@ def add_negative_fill_flag(
     side: str = "left",
     distance_m: float = 3.5,
     size_xy_m: tuple[float, float] = (3.2, 2.8),
+    visible_glossy: bool = False,
+    visible_shadow: bool = False,
     collection_name: str = "05_Lights_Cam",
 ) -> Any:
-    """Spawn a pure-black off-camera negative-fill grip flag to deepen shadow contrast."""
+    """Spawn off-camera black negative-fill grip flag without shadow/reflection leaks."""
     import bmesh
     import bpy
 
@@ -1277,6 +1281,10 @@ def add_negative_fill_flag(
     obj.location = xf["location_m"]
     obj.rotation_euler = xf["rotation_euler"]
     obj.visible_camera = False
+    if hasattr(obj, "visible_glossy"):
+        obj.visible_glossy = bool(visible_glossy)
+    if hasattr(obj, "visible_shadow"):
+        obj.visible_shadow = bool(visible_shadow)
     col.objects.link(obj)
     return obj
 
@@ -1481,6 +1489,7 @@ def create_vfx_lookdev_calibration_rig(
 def setup_twilight_cloud_sky(
     *,
     horizon_hex: str = "#63587A",
+    horizon_glow_hex: str = "#8C5E58",
     mid_sky_hex: str = "#223661",
     zenith_hex: str = "#0C142B",
     cloud_hex: str = "#2B3856",
@@ -1509,14 +1518,16 @@ def setup_twilight_cloud_sky(
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
 
-    # Sky dome vertical gradient using ray elevation dz in [0.0, 0.75]
+    # Sky dome vertical gradient: warm low dusk glow -> indigo mid-sky -> deep zenith
     sky_ramp = nt.nodes.new("ShaderNodeValToRGB")
     s_elts = sky_ramp.color_ramp.elements
     s_elts[0].position = 0.0
-    s_elts[0].color = hex_to_rgba(horizon_hex)
+    s_elts[0].color = hex_to_rgba(horizon_glow_hex)
     s_elts[1].position = 0.55
     s_elts[1].color = hex_to_rgba(zenith_hex)
-    mid_stop = sky_ramp.color_ramp.elements.new(0.18)
+    horiz_stop = sky_ramp.color_ramp.elements.new(0.07)
+    horiz_stop.color = hex_to_rgba(horizon_hex)
+    mid_stop = sky_ramp.color_ramp.elements.new(0.20)
     mid_stop.color = hex_to_rgba(mid_sky_hex)
     nt.links.new(sep.outputs["Z"], sky_ramp.inputs["Fac"])
 
@@ -1552,13 +1563,35 @@ def setup_twilight_cloud_sky(
     cloud_noise.inputs["Roughness"].default_value = 0.58
     nt.links.new(cloud_vec.outputs["Vector"], cloud_noise.inputs["Vector"])
 
+    # Dual-octave wispy secondary layer softens geometric edges of primary clouds
+    cloud_wisp = nt.nodes.new("ShaderNodeTexNoise")
+    cloud_wisp.inputs["Scale"].default_value = float(cloud_scale) * 2.3
+    cloud_wisp.inputs["Detail"].default_value = 6.0
+    cloud_wisp.inputs["Roughness"].default_value = 0.65
+    nt.links.new(cloud_vec.outputs["Vector"], cloud_wisp.inputs["Vector"])
+
+    cloud_blend = nt.nodes.new("ShaderNodeMath")
+    cloud_blend.operation = "MULTIPLY"
+    nt.links.new(cloud_noise.outputs["Fac"], cloud_blend.inputs[0])
+    nt.links.new(cloud_wisp.outputs["Fac"], cloud_blend.inputs[1])
+
+    cloud_shape = nt.nodes.new("ShaderNodeMath")
+    cloud_shape.operation = "ADD"
+    nt.links.new(cloud_noise.outputs["Fac"], cloud_shape.inputs[0])
+    nt.links.new(cloud_blend.outputs["Value"], cloud_shape.inputs[1])
+
+    cloud_norm = nt.nodes.new("ShaderNodeMath")
+    cloud_norm.operation = "MULTIPLY"
+    nt.links.new(cloud_shape.outputs["Value"], cloud_norm.inputs[0])
+    cloud_norm.inputs[1].default_value = 0.66
+
     # Coverage mask + horizon fade so clouds dissolve gracefully near misty horizon
     cov_lo = max(0.15, min(0.75, 0.88 - float(cloud_coverage) * 0.72))
     cov_range = nt.nodes.new("ShaderNodeMapRange")
     cov_range.clamp = True
     cov_range.inputs["From Min"].default_value = cov_lo
     cov_range.inputs["From Max"].default_value = min(0.95, cov_lo + 0.24)
-    nt.links.new(cloud_noise.outputs["Fac"], cov_range.inputs["Value"])
+    nt.links.new(cloud_norm.outputs["Value"], cov_range.inputs["Value"])
 
     horiz_fade = nt.nodes.new("ShaderNodeMapRange")
     horiz_fade.clamp = True

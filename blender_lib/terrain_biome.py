@@ -188,6 +188,248 @@ def generate_biome_scatter_points(
     return pts
 
 
+def plan_layered_hillside_biome(
+    bounds_xy: tuple[float, float, float, float],
+    *,
+    height_fn: Callable[[float, float], float] | None = None,
+    exclude_rects: Sequence[tuple[float, float, float, float]] = (),
+    town_radius_m: float = 35.0,
+    hill_start_radius_m: float = 47.0,
+    fringe_count: int = 150,
+    mid_slope_count: int = 320,
+    ridge_count: int = 220,
+    max_slope_deg: float = 68.0,
+    min_spacing_m: float = 2.0,
+    seed: int = 108,
+) -> list[dict[str, Any]]:
+    """Plan 3-band biome scatter covering flat town-fringe, steep mid-slopes, and upper ridges."""
+    bx0, bx1, by0, by1 = (float(v) for v in bounds_xy)
+    fn = height_fn if height_fn is not None else sample_terrain_height
+    rng = random.Random(int(seed))
+    r_town = max(4.0, float(town_radius_m))
+    r_hill = max(r_town + 1.0, float(hill_start_radius_m))
+    r_mid_outer = r_hill + 32.0
+    spacing_sq = max(0.3, float(min_spacing_m)) ** 2
+    pts: list[dict[str, Any]] = []
+
+    def _spacing_ok(px: float, py: float, band_min_sq: float) -> bool:
+        for prev in pts:
+            dx = px - float(prev["x"])
+            dy = py - float(prev["y"])
+            if dx * dx + dy * dy < band_min_sq:
+                return False
+        return True
+
+    def _pick_kind_and_scale(band: str, slope: float, pz: float) -> tuple[str, float]:
+        roll = rng.random()
+        if band == "fringe":
+            if roll < 0.30:
+                return "canopy_tree", rng.uniform(0.85, 1.25)
+            if roll < 0.70:
+                return "shrub", rng.uniform(0.80, 1.30)
+            if roll < 0.85:
+                return "boulder", rng.uniform(0.65, 1.25)
+            return "grass_tuft", rng.uniform(0.75, 1.20)
+        if band == "mid_slope":
+            if slope > 38.0:
+                if roll < 0.32:
+                    return "boulder", rng.uniform(1.10, 2.10)
+                if roll < 0.62:
+                    return "pine_tree", rng.uniform(0.95, 1.40)
+                if roll < 0.80:
+                    return "canopy_tree", rng.uniform(0.90, 1.30)
+                return "shrub", rng.uniform(0.90, 1.45)
+            if roll < 0.45:
+                return "pine_tree", rng.uniform(0.95, 1.42)
+            if roll < 0.73:
+                return "canopy_tree", rng.uniform(0.90, 1.32)
+            if roll < 0.90:
+                return "shrub", rng.uniform(0.85, 1.35)
+            return "boulder", rng.uniform(0.95, 1.65)
+        # Upper ridges: lush conifers & broadleaves
+        if pz > 5.0 and roll < 0.58:
+            return "pine_tree", rng.uniform(0.95, 1.45)
+        if roll < 0.82:
+            return "canopy_tree", rng.uniform(0.90, 1.35)
+        if roll < 0.94:
+            return "shrub", rng.uniform(0.80, 1.30)
+        return "boulder", rng.uniform(0.85, 1.60)
+
+    def _add_point(px: float, py: float, band: str, band_min_sq: float) -> bool:
+        if not (bx0 <= px <= bx1 and by0 <= py <= by1):
+            return False
+        if _point_in_any_rect(px, py, exclude_rects):
+            return False
+        slope = sample_terrain_slope_deg(px, py, height_fn=fn)
+        if slope > float(max_slope_deg):
+            return False
+        if not _spacing_ok(px, py, band_min_sq):
+            return False
+        pz = float(fn(px, py))
+        kind, sc = _pick_kind_and_scale(band, slope, pz)
+        pts.append(
+            {
+                "x": round(px, 3),
+                "y": round(py, 3),
+                "z": round(pz, 4),
+                "slope_deg": slope,
+                "kind": kind,
+                "band": band,
+                "scale": round(sc, 3),
+                "yaw_deg": round(rng.uniform(0.0, 360.0), 2),
+                "variant_idx": rng.randint(0, 7),
+            }
+        )
+        return True
+
+    # Band 1: Town-edge flat transition ring (`town_radius_m <= r < hill_start_radius_m`)
+    fringe_added = 0
+    for _ in range(max(120, int(fringe_count) * 16)):
+        if fringe_added >= int(fringe_count):
+            break
+        ang = rng.uniform(0.0, math.tau)
+        rad = math.sqrt(rng.uniform(r_town * r_town, r_hill * r_hill))
+        if _add_point(rad * math.cos(ang), rad * math.sin(ang), "fringe", spacing_sq):
+            fringe_added += 1
+
+    # Band 2: Mid-slope (handles steep 45..60 deg front hillside with trees, shrubs & boulders)
+    mid_added = 0
+    for _ in range(max(240, int(mid_slope_count) * 16)):
+        if mid_added >= int(mid_slope_count):
+            break
+        ang = rng.uniform(0.0, math.tau)
+        rad = math.sqrt(rng.uniform(r_hill * r_hill, r_mid_outer * r_mid_outer))
+        if _add_point(rad * math.cos(ang), rad * math.sin(ang), "mid_slope", spacing_sq * 0.90):
+            mid_added += 1
+
+    # Band 3: Upper hillside & outer ridge basin (`r >= hill_start_radius_m + 24.0`)
+    ridge_added = 0
+    r_ridge_min = r_hill + 24.0
+    for _ in range(max(240, int(ridge_count) * 16)):
+        if ridge_added >= int(ridge_count):
+            break
+        px = rng.uniform(bx0, bx1)
+        py = rng.uniform(by0, by1)
+        if math.hypot(px, py) < r_ridge_min:
+            continue
+        if _add_point(px, py, "ridge", spacing_sq):
+            ridge_added += 1
+
+    return pts
+
+
+def plan_hillside_road_terminus(
+    *,
+    road_center_x: float = -6.7,
+    terminus_y: float = 44.5,
+    road_width_m: float = 7.8,
+    wall_span_x: float = 32.0,
+    stair_width_m: float = 3.2,
+    stair_steps: int = 18,
+    stair_rise_m: float = 0.22,
+    stair_run_m: float = 0.42,
+) -> dict[str, Any]:
+    """Plan stone staircase, flanking retaining walls, wooden lanterns, and convex mirror."""
+    rcx = float(road_center_x)
+    ty = float(terminus_y)
+    rw = max(3.0, float(road_width_m))
+    wx = max(abs(rcx) + 8.0, float(wall_span_x))
+    sw = max(1.6, float(stair_width_m))
+    n_steps = max(4, int(stair_steps))
+    rise = max(0.12, float(stair_rise_m))
+    run = max(0.25, float(stair_run_m))
+    stair_half = sw * 0.5 + 0.35
+
+    left_retaining_wall = [(-wx, ty), (round(rcx - stair_half, 3), ty)]
+    right_retaining_wall = [(round(rcx + stair_half, 3), ty), (wx, ty)]
+
+    steps_spec: list[dict[str, float | int]] = []
+    for i in range(n_steps):
+        cy = ty + 0.4 + (i + 0.5) * run
+        z_bot = 0.05 + i * rise
+        z_top = 0.05 + (i + 1) * rise
+        steps_spec.append(
+            {
+                "index": i,
+                "cx": round(rcx, 3),
+                "cy": round(cy, 3),
+                "z_bot": round(z_bot, 4),
+                "z_top": round(z_top, 4),
+                "width_m": round(sw, 3),
+                "run_m": round(run, 3),
+            }
+        )
+
+    gate_arch = {
+        "cx": round(rcx, 3),
+        "cy": round(ty + 0.35, 3),
+        "z_base": 0.14,
+        "width_m": round(sw + 0.6, 3),
+        "height_m": 3.45,
+    }
+
+    mid_idx = n_steps // 2
+    mid_y = ty + 0.4 + (mid_idx + 0.5) * run
+    mid_z = 0.05 + mid_idx * rise + 2.15
+    lantern_positions_xyz = [
+        (round(rcx - stair_half - 0.18, 3), round(ty - 0.15, 3), 2.35),
+        (round(rcx + stair_half + 0.18, 3), round(ty - 0.15, 3), 2.35),
+        (round(rcx - stair_half, 3), round(mid_y, 3), round(mid_z, 3)),
+        (round(rcx + stair_half, 3), round(mid_y, 3), round(mid_z, 3)),
+    ]
+
+    guardrail_segments = [
+        (
+            round(rcx - rw * 0.5 - 1.2, 3),
+            round(ty - 0.65, 3),
+            round(rcx - stair_half - 0.3, 3),
+            round(ty - 0.45, 3),
+        ),
+        (
+            round(rcx + stair_half + 0.3, 3),
+            round(ty - 0.45, 3),
+            round(rcx + rw * 0.5 + 1.2, 3),
+            round(ty - 0.65, 3),
+        ),
+    ]
+
+    convex_mirror = {
+        "x": round(rcx + stair_half + 0.95, 3),
+        "y": round(ty - 0.55, 3),
+        "z_base": 0.145,
+        "pole_h": 2.95,
+        "yaw_deg": -145.0,
+    }
+
+    embankment_boulders: list[dict[str, float]] = []
+    for idx in range(10):
+        side = -1.0 if idx % 2 == 0 else 1.0
+        row = idx // 2
+        bx = rcx + side * (stair_half + 1.15 + (row % 2) * 0.85)
+        by = ty + 1.1 + row * (n_steps * run * 0.18)
+        embankment_boulders.append(
+            {
+                "x": round(bx, 3),
+                "y": round(by, 3),
+                "scale": round(1.05 + 0.25 * (row % 3), 2),
+                "yaw_deg": round((idx * 53.0) % 360.0, 1),
+            }
+        )
+
+    return {
+        "road_center_x": rcx,
+        "terminus_y": ty,
+        "left_retaining_wall": left_retaining_wall,
+        "right_retaining_wall": right_retaining_wall,
+        "stair_steps": steps_spec,
+        "gate_arch": gate_arch,
+        "lantern_positions_xyz": lantern_positions_xyz,
+        "guardrail_segments": guardrail_segments,
+        "convex_mirror": convex_mirror,
+        "embankment_boulders": embankment_boulders,
+    }
+
+
 # ---------------------------------------------------------------------------
 # Blender 3D terrain & biome builders (bpy/bmesh deferred inside helpers)
 # ---------------------------------------------------------------------------
@@ -593,6 +835,9 @@ def build_instanced_biome_vegetation(
         else:
             mesh = shrub_meshes[v_idx % len(shrub_meshes)]
             z_embed = -0.06
+        slope_deg = float(sp.get("slope_deg", 0.0))
+        if slope_deg > 28.0:
+            z_embed -= min(0.45, (slope_deg - 25.0) * 0.012)
 
         inst = bpy.data.objects.new(f"{name}_{kind}_{idx:03d}", mesh)
         sc = float(sp.get("scale", 1.0)) * (
@@ -614,4 +859,232 @@ def build_instanced_biome_vegetation(
         "objects": created_objs,
         "unique_meshes": unique_count,
         "instance_count": len(created_objs),
+    }
+
+
+def build_hillside_road_terminus(
+    name: str,
+    plan: dict[str, Any],
+    *,
+    height_fn: Callable[[float, float], float] | None = None,
+    slots: dict[str, str] | None = None,
+    collection: Any | None = None,
+) -> dict[str, Any]:
+    """Build articulated hillside road terminus: stone stairs, gate arch, lanterns & mirror."""
+    import bmesh
+    import bpy
+
+    target_col = collection or bpy.context.scene.collection
+    fn = height_fn if height_fn is not None else (lambda _x, _y: 0.0)
+    s_map = {
+        "stone": "SLOT_STONE_PLINTH",
+        "roof": "SLOT_ROOF_TILE",
+        "wood": "SLOT_AGED_CEDAR",
+        "iron": "SLOT_WROUGHT_IRON",
+        "glass": "SLOT_LANTERN_WASHI",
+        "accent": "SLOT_AWNING_STRIPE",
+    }
+    if slots:
+        s_map.update(slots)
+
+    created: list[Any] = []
+    # 1. Flanking stone retaining walls left & right of stone stairway
+    created.append(
+        build_terraced_retaining_wall(
+            f"{name}_LeftWall",
+            plan["left_retaining_wall"],
+            height_fn=fn,
+            wall_top_z=1.75,
+            stone_slot=s_map["stone"],
+            coping_slot=s_map["roof"],
+            collection=target_col,
+        )
+    )
+    created.append(
+        build_terraced_retaining_wall(
+            f"{name}_RightWall",
+            plan["right_retaining_wall"],
+            height_fn=fn,
+            wall_top_z=1.75,
+            stone_slot=s_map["stone"],
+            coping_slot=s_map["roof"],
+            collection=target_col,
+        )
+    )
+
+    # 2. Cut stone steps, stepped stone cheek walls, iron handrails, timber archway & lanterns
+    bm = bmesh.new()
+    steps = plan["stair_steps"]
+    rcx = float(plan["road_center_x"])
+    half_sw = float(steps[0]["width_m"]) * 0.5 if steps else 1.6
+
+    for st in steps:
+        scx, scy = float(st["cx"]), float(st["cy"])
+        z_top = float(st["z_top"])
+        z_base = min(float(st["z_bot"]), float(fn(scx, scy)) - 0.35)
+        gp.add_box_bottom(
+            bm,
+            scx,
+            scy,
+            z_base,
+            float(st["width_m"]),
+            float(st["run_m"]) + 0.04,
+            max(0.25, z_top - z_base),
+            bevel=0.008,
+            mat_idx=0,
+        )
+        # Flanking granite cheek curbs & wrought-iron handrail posts every 4 steps
+        for side in (-1.0, 1.0):
+            kx = scx + side * (half_sw + 0.18)
+            gp.add_box_bottom(
+                bm,
+                kx,
+                scy,
+                z_base,
+                0.34,
+                float(st["run_m"]) + 0.06,
+                max(0.45, z_top + 0.34 - z_base),
+                bevel=0.01,
+                mat_idx=0,
+            )
+            if int(st["index"]) % 4 == 0:
+                gp.add_cylinder(
+                    bm, (kx, scy, z_top + 0.72), 0.024, 0.024, 0.80, segments=8, mat_idx=3
+                )
+
+    if len(steps) >= 2:
+        y0, y1 = float(steps[0]["cy"]), float(steps[-1]["cy"])
+        z0, z1 = float(steps[0]["z_top"]) + 1.08, float(steps[-1]["z_top"]) + 1.08
+        for side in (-1.0, 1.0):
+            kx = rcx + side * (half_sw + 0.18)
+            gp.add_welded_tube(bm, [(kx, y0, z0), (kx, y1, z1)], 0.026, segments=8, mat_idx=3)
+
+    # Roofed timber entry archway at the staircase foot
+    ga = plan["gate_arch"]
+    gx, gy, gz, gw, gh = (
+        float(ga["cx"]),
+        float(ga["cy"]),
+        float(ga["z_base"]),
+        float(ga["width_m"]),
+        float(ga["height_m"]),
+    )
+    for side in (-1.0, 1.0):
+        px = gx + side * (gw * 0.5)
+        gp.add_box_bottom(bm, px, gy, gz - 0.15, 0.24, 0.24, 0.42, bevel=0.01, mat_idx=0)
+        gp.add_box_bottom(bm, px, gy, gz + 0.25, 0.18, 0.18, gh - 0.35, bevel=0.008, mat_idx=2)
+    # Double tie beams + gabled tiled rooflet over gateway
+    gp.add_box_bottom(bm, gx, gy, gz + gh - 0.45, gw + 0.55, 0.22, 0.18, bevel=0.008, mat_idx=2)
+    gp.add_box_bottom(bm, gx, gy, gz + gh - 0.15, gw + 0.75, 0.28, 0.16, bevel=0.008, mat_idx=2)
+    for slope_side in (-1.0, 1.0):
+        gp.add_box(
+            bm,
+            (gx, gy + slope_side * 0.36, gz + gh + 0.14),
+            (gw + 1.05, 0.78, 0.08),
+            rot_deg=(-18.0 * slope_side, 0.0, 0.0),
+            bevel=0.01,
+            mat_idx=1,
+        )
+    gp.add_box(bm, (gx, gy, gz + gh + 0.28), (gw + 1.12, 0.18, 0.11), bevel=0.01, mat_idx=1)
+
+    # Flanking warm wood/washi lanterns along the staircase
+    for lx, ly, lz in plan["lantern_positions_xyz"]:
+        ground_z = max(0.14, float(fn(lx, ly)))
+        post_h = max(1.4, float(lz) - ground_z - 0.15)
+        gp.add_box_bottom(bm, lx, ly, ground_z - 0.15, 0.22, 0.22, 0.35, bevel=0.008, mat_idx=0)
+        gp.add_box_bottom(bm, lx, ly, ground_z + 0.18, 0.11, 0.11, post_h, bevel=0.006, mat_idx=2)
+        gp.add_box(bm, (lx, ly, float(lz)), (0.19, 0.19, 0.26), mat_idx=4)
+        gp.add_box(bm, (lx, ly, float(lz) + 0.18), (0.32, 0.32, 0.07), bevel=0.008, mat_idx=1)
+
+    # Curved/angled roadside guardrails at the T-junction base
+    for gx0, gy0, gx1, gy1 in plan["guardrail_segments"]:
+        gdx, gdy = gx1 - gx0, gy1 - gy0
+        glen = max(0.3, math.hypot(gdx, gdy))
+        gyaw = math.degrees(math.atan2(gdy, gdx))
+        n_posts = max(2, int(round(glen / 1.4)) + 1)
+        for pi in range(n_posts):
+            t = pi / float(n_posts - 1)
+            px, py = gx0 + gdx * t, gy0 + gdy * t
+            gp.add_cylinder(bm, (px, py, 0.42), 0.032, 0.032, 0.86, segments=8, mat_idx=3)
+        for rz in (0.42, 0.76):
+            gp.add_box(
+                bm,
+                (0.5 * (gx0 + gx1), 0.5 * (gy0 + gy1), rz),
+                (glen + 0.08, 0.055, 0.09),
+                rot_deg=(0.0, 0.0, gyaw),
+                bevel=0.006,
+                mat_idx=3,
+            )
+
+    # Roadside orange-hooded convex traffic mirror at the north T-bend
+    cm = plan["convex_mirror"]
+    mx, my, mz, mph = float(cm["x"]), float(cm["y"]), float(cm["z_base"]), float(cm["pole_h"])
+    myaw = float(cm["yaw_deg"])
+    gp.add_cylinder(bm, (mx, my, mz + mph * 0.5), 0.045, 0.042, mph, segments=10, mat_idx=5)
+    m_head_z = mz + mph - 0.12
+    ang = math.radians(myaw)
+    fx, fy = -math.sin(ang), math.cos(ang)
+    gp.add_cylinder(
+        bm,
+        (mx + fx * 0.08, my + fy * 0.08, m_head_z),
+        0.34,
+        0.34,
+        0.07,
+        segments=20,
+        rot_deg=(90.0, 0.0, myaw),
+        mat_idx=5,
+    )
+    gp.add_cylinder(
+        bm,
+        (mx + fx * 0.12, my + fy * 0.12, m_head_z),
+        0.30,
+        0.28,
+        0.03,
+        segments=20,
+        rot_deg=(90.0, 0.0, myaw),
+        mat_idx=4,
+    )
+
+    gp.apply_box_uv(bm, uv_scale=1.0)
+    terminus_obj = gp.build_mesh_object(
+        f"{name}_StairAndGate",
+        bm,
+        [
+            s_map["stone"],
+            s_map["roof"],
+            s_map["wood"],
+            s_map["iron"],
+            s_map["glass"],
+            s_map["accent"],
+        ],
+        collection=target_col,
+        uv_scale=1.0,
+        smooth_shading=True,
+        add_weighted_normals=True,
+        auto_sharp_angle_deg=35.0,
+    )
+    created.append(terminus_obj)
+
+    # 3. Flank stairway cheek slopes with mossy granite boulders
+    rock_mesh = _build_rock_template_mesh(f"{name}_EmbankmentRock_Mesh", 905, s_map["stone"])
+    for idx, rb in enumerate(plan.get("embankment_boulders", [])):
+        rx, ry = float(rb["x"]), float(rb["y"])
+        r_obj = bpy.data.objects.new(f"{name}_EmbankmentRock_{idx:02d}", rock_mesh)
+        r_obj.location = (rx, ry, float(fn(rx, ry)) - 0.18)
+        r_obj.rotation_euler = (0.0, 0.0, math.radians(float(rb.get("yaw_deg", 0.0))))
+        sc = float(rb.get("scale", 1.1))
+        r_obj.scale = (sc, sc, sc * 0.9)
+        target_col.objects.link(r_obj)
+        created.append(r_obj)
+
+    top_step = (
+        steps[-1] if steps else {"cx": rcx, "cy": float(plan["terminus_y"]) + 6.0, "z_top": 3.5}
+    )
+    return {
+        "objects": created,
+        "lantern_positions_xyz": list(plan["lantern_positions_xyz"]),
+        "stair_top_xyz": (
+            float(top_step["cx"]),
+            float(top_step["cy"]),
+            float(top_step["z_top"]),
+        ),
     }

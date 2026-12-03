@@ -2572,8 +2572,14 @@ def build_biome_terrain_material(
     slope_rock_start: float = 0.58,
     slope_rock_end: float = 0.84,
     altitude_forest_m: float = 1.2,
+    ground_albedo_path: Path | None = None,
+    ground_normal_path: Path | None = None,
+    rock_albedo_path: Path | None = None,
+    rock_normal_path: Path | None = None,
+    tile_size_m: float = 6.0,
+    strata_strength: float = 0.55,
 ) -> Any:
-    """Build altitude + slope-blended natural hill soil/grass/cliff shader (sRGB 30..240)."""
+    """Build altitude + slope + strata rock/PBR-blended hill terrain shader (sRGB 30..240)."""
     mat = _get_or_reset_material(name)
     nt = ensure_node_tree(mat)
     bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
@@ -2602,11 +2608,26 @@ def build_biome_terrain_material(
     noise_micro.inputs["Detail"].default_value = 7.0
     nt.links.new(geom.outputs["Position"], noise_micro.inputs["Vector"])
 
+    # Horizontal geological strata break up steep rock slopes organically
+    wave_strata = nt.nodes.new("ShaderNodeTexWave")
+    wave_strata.wave_type = "BANDS"
+    wave_strata.bands_direction = "Z"
+    wave_strata.inputs["Scale"].default_value = 1.8
+    wave_strata.inputs["Distortion"].default_value = 3.5
+    wave_strata.inputs["Detail"].default_value = 4.0
+    nt.links.new(geom.outputs["Position"], wave_strata.inputs["Vector"])
+
     alt_blend = nt.nodes.new("ShaderNodeMapRange")
     alt_blend.clamp = True
     alt_blend.inputs["From Min"].default_value = 0.0
     alt_blend.inputs["From Max"].default_value = max(0.3, float(altitude_forest_m))
     nt.links.new(sep_pos.outputs["Z"], alt_blend.inputs["Value"])
+
+    # World-scaled coordinates for optional box-projected PBR soil & rock maps
+    tex_scale = nt.nodes.new("ShaderNodeVectorMath")
+    tex_scale.operation = "SCALE"
+    tex_scale.inputs["Scale"].default_value = 1.0 / max(0.5, float(tile_size_m))
+    nt.links.new(geom.outputs["Position"], tex_scale.inputs[0])
 
     # Rich 3-scale soil, forest moss, and exposed slope rock mottling
     grass_mix = _mix_rgba(
@@ -2630,6 +2651,42 @@ def build_biome_terrain_material(
         forest_mottle if forest_mottle is not None else hex_to_rgba(grass_hex),
         hex_to_rgba(soil_hex),
     )
+    if ground_albedo_path is not None and Path(ground_albedo_path).is_file():
+        g_tex = nt.nodes.new("ShaderNodeTexImage")
+        g_tex.image = _load_image_datablock(Path(ground_albedo_path), non_color=False)
+        g_tex.projection = "BOX"
+        g_tex.projection_blend = 0.25
+        g_tex.extension = "REPEAT"
+        nt.links.new(tex_scale.outputs["Vector"], g_tex.inputs["Vector"])
+        grass_patch = _mix_rgba(
+            nt,
+            "MIX",
+            0.52,
+            grass_patch if grass_patch is not None else hex_to_rgba(grass_hex),
+            g_tex.outputs["Color"],
+        )
+
+    rock_base: Any = _mix_rgba(
+        nt,
+        "MIX",
+        wave_strata.outputs["Fac"],
+        hex_to_rgba(rock_hex),
+        (0.11, 0.13, 0.09, 1.0),
+    )
+    if rock_albedo_path is not None and Path(rock_albedo_path).is_file():
+        r_tex = nt.nodes.new("ShaderNodeTexImage")
+        r_tex.image = _load_image_datablock(Path(rock_albedo_path), non_color=False)
+        r_tex.projection = "BOX"
+        r_tex.projection_blend = 0.25
+        r_tex.extension = "REPEAT"
+        nt.links.new(tex_scale.outputs["Vector"], r_tex.inputs["Vector"])
+        rock_base = _mix_rgba(
+            nt,
+            "MIX",
+            0.58,
+            rock_base if rock_base is not None else hex_to_rgba(rock_hex),
+            r_tex.outputs["Color"],
+        )
 
     slope_mask = nt.nodes.new("ShaderNodeMapRange")
     slope_mask.clamp = True
@@ -2646,16 +2703,47 @@ def build_biome_terrain_material(
         "MIX",
         slope_mask.outputs["Result"],
         grass_patch if grass_patch is not None else hex_to_rgba(grass_hex),
-        hex_to_rgba(rock_hex),
+        rock_base if rock_base is not None else hex_to_rgba(rock_hex),
     )
     base_in = get_socket(bsdf.inputs, "Base Color")
     if base_in is not None and final_col is not None:
         nt.links.new(final_col, base_in)
 
+    # Normal chain: optional PBR Box normal -> strata ledge bump -> macro bump -> micro bump
+    prev_normal: Any | None = None
+    norm_path_use = (
+        rock_normal_path
+        if rock_normal_path is not None and Path(rock_normal_path).is_file()
+        else (
+            ground_normal_path
+            if ground_normal_path is not None and Path(ground_normal_path).is_file()
+            else None
+        )
+    )
+    if norm_path_use is not None:
+        n_tex = nt.nodes.new("ShaderNodeTexImage")
+        n_tex.image = _load_image_datablock(Path(norm_path_use), non_color=True)
+        n_tex.projection = "BOX"
+        n_tex.projection_blend = 0.25
+        n_tex.extension = "REPEAT"
+        nt.links.new(tex_scale.outputs["Vector"], n_tex.inputs["Vector"])
+        n_map = nt.nodes.new("ShaderNodeNormalMap")
+        n_map.inputs["Strength"].default_value = 0.65
+        nt.links.new(n_tex.outputs["Color"], n_map.inputs["Color"])
+        prev_normal = n_map.outputs["Normal"]
+
+    strata_bump = nt.nodes.new("ShaderNodeBump")
+    strata_bump.inputs["Strength"].default_value = max(0.0, min(1.0, float(strata_strength)))
+    strata_bump.inputs["Distance"].default_value = 0.85
+    nt.links.new(wave_strata.outputs["Fac"], strata_bump.inputs["Height"])
+    if prev_normal is not None:
+        nt.links.new(prev_normal, strata_bump.inputs["Normal"])
+
     bump_macro = nt.nodes.new("ShaderNodeBump")
-    bump_macro.inputs["Strength"].default_value = 0.34
+    bump_macro.inputs["Strength"].default_value = 0.36
     bump_macro.inputs["Distance"].default_value = 0.65
     nt.links.new(noise_macro.outputs["Fac"], bump_macro.inputs["Height"])
+    nt.links.new(strata_bump.outputs["Normal"], bump_macro.inputs["Normal"])
 
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.58
@@ -2666,9 +2754,17 @@ def build_biome_terrain_material(
     norm_in = get_socket(bsdf.inputs, "Normal")
     if norm_in is not None:
         nt.links.new(bump.outputs["Normal"], norm_in)
+
+    rough_map = nt.nodes.new("ShaderNodeMapRange")
+    rough_map.clamp = True
+    rough_map.inputs["From Min"].default_value = 0.25
+    rough_map.inputs["From Max"].default_value = 0.75
+    rough_map.inputs["To Min"].default_value = 0.72
+    rough_map.inputs["To Max"].default_value = 0.92
+    nt.links.new(noise_macro.outputs["Fac"], rough_map.inputs["Value"])
     rough_in = get_socket(bsdf.inputs, "Roughness")
     if rough_in is not None:
-        rough_in.default_value = 0.88
+        nt.links.new(rough_map.outputs["Result"], rough_in)
     return mat
 
 
