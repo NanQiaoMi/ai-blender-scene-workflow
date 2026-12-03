@@ -364,18 +364,18 @@ def plan_hillside_road_terminus(
         "cx": round(rcx, 3),
         "cy": round(ty + 0.35, 3),
         "z_base": 0.14,
-        "width_m": round(sw + 0.6, 3),
-        "height_m": 3.45,
+        "width_m": round(sw + 0.8, 3),
+        "height_m": 3.95,
     }
 
     mid_idx = n_steps // 2
     mid_y = ty + 0.4 + (mid_idx + 0.5) * run
-    mid_z = 0.05 + mid_idx * rise + 2.15
+    mid_z = 0.05 + mid_idx * rise + 1.45
     lantern_positions_xyz = [
         (round(rcx - stair_half - 0.18, 3), round(ty - 0.15, 3), 2.35),
         (round(rcx + stair_half + 0.18, 3), round(ty - 0.15, 3), 2.35),
-        (round(rcx - stair_half, 3), round(mid_y, 3), round(mid_z, 3)),
-        (round(rcx + stair_half, 3), round(mid_y, 3), round(mid_z, 3)),
+        (round(rcx - stair_half - 0.25, 3), round(mid_y, 3), round(mid_z, 3)),
+        (round(rcx + stair_half + 0.25, 3), round(mid_y, 3), round(mid_z, 3)),
     ]
 
     guardrail_segments = [
@@ -918,9 +918,13 @@ def build_hillside_road_terminus(
     rcx = float(plan["road_center_x"])
     half_sw = float(steps[0]["width_m"]) * 0.5 if steps else 1.6
 
+    prev_top = 0.05
+    step_tops: list[float] = []
     for st in steps:
         scx, scy = float(st["cx"]), float(st["cy"])
-        z_top = float(st["z_top"])
+        z_top = max(float(st["z_top"]), float(fn(scx, scy)) + 0.20, prev_top + 0.18)
+        prev_top = z_top
+        step_tops.append(z_top)
         z_base = min(float(st["z_bot"]), float(fn(scx, scy)) - 0.35)
         gp.add_box_bottom(
             bm,
@@ -954,7 +958,7 @@ def build_hillside_road_terminus(
 
     if len(steps) >= 2:
         y0, y1 = float(steps[0]["cy"]), float(steps[-1]["cy"])
-        z0, z1 = float(steps[0]["z_top"]) + 1.08, float(steps[-1]["z_top"]) + 1.08
+        z0, z1 = step_tops[0] + 1.08, step_tops[-1] + 1.08
         for side in (-1.0, 1.0):
             kx = rcx + side * (half_sw + 0.18)
             gp.add_welded_tube(bm, [(kx, y0, z0), (kx, y1, z1)], 0.026, segments=8, mat_idx=3)
@@ -987,13 +991,17 @@ def build_hillside_road_terminus(
     gp.add_box(bm, (gx, gy, gz + gh + 0.28), (gw + 1.12, 0.18, 0.11), bevel=0.01, mat_idx=1)
 
     # Flanking warm wood/washi lanterns along the staircase
-    for lx, ly, lz in plan["lantern_positions_xyz"]:
+    for idx, (lx, ly, lz) in enumerate(plan["lantern_positions_xyz"]):
         ground_z = max(0.14, float(fn(lx, ly)))
-        post_h = max(1.4, float(lz) - ground_z - 0.15)
+        eff_lz = float(lz)
+        if idx >= 2 and step_tops:
+            mid_s = step_tops[len(step_tops) // 2]
+            eff_lz = max(eff_lz, mid_s + 1.35)
+        post_h = max(1.0, eff_lz - ground_z - 0.15)
         gp.add_box_bottom(bm, lx, ly, ground_z - 0.15, 0.22, 0.22, 0.35, bevel=0.008, mat_idx=0)
         gp.add_box_bottom(bm, lx, ly, ground_z + 0.18, 0.11, 0.11, post_h, bevel=0.006, mat_idx=2)
-        gp.add_box(bm, (lx, ly, float(lz)), (0.19, 0.19, 0.26), mat_idx=4)
-        gp.add_box(bm, (lx, ly, float(lz) + 0.18), (0.32, 0.32, 0.07), bevel=0.008, mat_idx=1)
+        gp.add_box(bm, (lx, ly, eff_lz), (0.19, 0.19, 0.26), mat_idx=4)
+        gp.add_box(bm, (lx, ly, eff_lz + 0.18), (0.32, 0.32, 0.07), bevel=0.008, mat_idx=1)
 
     # Curved/angled roadside guardrails at the T-junction base
     for gx0, gy0, gx1, gy1 in plan["guardrail_segments"]:
@@ -1015,7 +1023,7 @@ def build_hillside_road_terminus(
                 mat_idx=3,
             )
 
-    # Roadside orange-hooded convex traffic mirror at the north T-bend
+    # Roadside orange-hooded convex traffic mirror at the north T-bend (metallic mirror disc)
     cm = plan["convex_mirror"]
     mx, my, mz, mph = float(cm["x"]), float(cm["y"]), float(cm["z_base"]), float(cm["pole_h"])
     myaw = float(cm["yaw_deg"])
@@ -1036,12 +1044,12 @@ def build_hillside_road_terminus(
     gp.add_cylinder(
         bm,
         (mx + fx * 0.12, my + fy * 0.12, m_head_z),
-        0.30,
-        0.28,
+        0.29,
+        0.27,
         0.03,
         segments=20,
         rot_deg=(90.0, 0.0, myaw),
-        mat_idx=4,
+        mat_idx=3,
     )
 
     gp.apply_box_uv(bm, uv_scale=1.0)

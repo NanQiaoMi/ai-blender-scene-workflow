@@ -408,7 +408,7 @@
       "views_required": ["isolated_color", "clay_ortho"],
       "material_slots": ["SLOT_AGED_CEDAR", "SLOT_FOLIAGE_LEAF"],
       "dimensions_m": { "width_x": 3.4, "depth_y": 3.2, "height_z": 4.4 },
-      "transform": { "location_m": [2.25, 1.15, 0.0], "rotation_deg": [0.0, 0.0, -35.0], "scale": [1.0, 1.0, 1.0] },
+      "transform": { "location_m": [2.55, 1.05, 0.145], "rotation_deg": [0.0, 0.0, 55.0], "scale": [1.0, 1.0, 1.0] },
       "materials": ["aged_cedar_v4", "sycamore_leaf_sprig_v4"]
     },
     {

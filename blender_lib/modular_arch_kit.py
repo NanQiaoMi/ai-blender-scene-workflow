@@ -708,13 +708,12 @@ def _append_facade_opening_bay(
         hood_pos, _ = _facade_transform(
             side, width_x, depth_y, along, 0.14, cz + bay_h * 0.5 + 0.13
         )
-        tilt_x = 18.0 if side in ("front", "back") else 0.0
-        tilt_y = (-18.0 if side == "right" else 18.0) if side in ("left", "right") else 0.0
+        # Local -Y always points outward, so Rx(+18) slopes the hood downward on all 4 facades
         gp.add_box(
             bm,
             hood_pos,
             (bay_w + 0.24, 0.26, 0.045),
-            rot_deg=(tilt_x, tilt_y, yaw),
+            rot_deg=(18.0, 0.0, yaw),
             bevel=bev,
             mat_idx=3,
         )
@@ -747,10 +746,22 @@ def _append_facade_opening_bay(
                 bevel=bev,
                 mat_idx=1,
             )
-            fol_pos, _ = _facade_transform(
-                side, width_x, depth_y, along, 0.135, cz - bay_h * 0.5 + 0.18
+            lip_pos, _ = _facade_transform(
+                side, width_x, depth_y, along, 0.135, cz - bay_h * 0.5 + 0.145
             )
-            gp.add_box(bm, fol_pos, (bay_w * 0.64, 0.14, 0.11), rot_deg=(0.0, 0.0, yaw), mat_idx=6)
+            gp.add_box(
+                bm,
+                lip_pos,
+                (bay_w * 0.76, 0.18, 0.025),
+                rot_deg=(0.0, 0.0, yaw),
+                bevel=bev * 0.5,
+                mat_idx=1,
+            )
+            for px_off in (-bay_w * 0.17, bay_w * 0.17):
+                pot_pos, _ = _facade_transform(
+                    side, width_x, depth_y, along + px_off, 0.135, cz - bay_h * 0.5 + 0.19
+                )
+                gp.add_cylinder(bm, pot_pos, 0.042, 0.056, 0.085, segments=10, mat_idx=2)
 
     if kind == "alley_door":
         door_pos, _ = _facade_transform(side, width_x, depth_y, along, 0.008, cz - 0.02)
@@ -837,35 +848,25 @@ def _append_facade_attachments(
     wall_len = float(spec["wall_len_m"])
     bev = 0.004 if is_lod0 else 0.0
 
-    # Ground-floor projecting rain eave or striped shop awning with iron stay rods
-    if floors >= 2 and spec.get("has_eave"):
+    has_balcony = floors >= 2 and bool(spec.get("has_balcony"))
+
+    # Ground-floor rain eave/awning (omitted under balconies so decks never crush awnings)
+    if floors >= 2 and spec.get("has_eave") and not has_balcony:
         ez = floor_h - 0.06
         eave_d = 0.68 if side == "front" else 0.50
         eave_pos, yaw = _facade_transform(side, width_x, depth_y, 0.0, eave_d * 0.45, ez)
-        if side in ("front", "back"):
+        gp.add_box(
+            bm,
+            eave_pos,
+            (wall_len + 0.14, eave_d, 0.08),
+            rot_deg=(16.0, 0.0, yaw),
+            bevel=bev,
+            mat_idx=6 if (side == "front" and spec.get("has_awning")) else 3,
+        )
+        if is_lod0 and side == "front" and spec.get("has_awning"):
+            val_pos, _ = _facade_transform(side, width_x, depth_y, 0.0, eave_d * 0.90, ez - 0.12)
             gp.add_box(
-                bm,
-                eave_pos,
-                (wall_len + 0.14, eave_d, 0.08),
-                rot_deg=(16.0 if side == "front" else -16.0, 0.0, yaw),
-                bevel=bev,
-                mat_idx=6 if spec.get("has_awning") else 3,
-            )
-            if is_lod0 and spec.get("has_awning"):
-                val_pos, _ = _facade_transform(
-                    side, width_x, depth_y, 0.0, eave_d * 0.90, ez - 0.12
-                )
-                gp.add_box(
-                    bm, val_pos, (wall_len + 0.12, 0.03, 0.12), rot_deg=(0.0, 0.0, yaw), mat_idx=6
-                )
-        else:
-            gp.add_box(
-                bm,
-                eave_pos,
-                (wall_len + 0.14, eave_d, 0.08),
-                rot_deg=(0.0, 0.0, yaw),
-                bevel=bev,
-                mat_idx=3,
+                bm, val_pos, (wall_len + 0.12, 0.03, 0.12), rot_deg=(0.0, 0.0, yaw), mat_idx=6
             )
         if is_lod0:
             for bx in (-wall_len * 0.36, 0.0, wall_len * 0.36):
@@ -876,42 +877,58 @@ def _append_facade_attachments(
                     (0.08, 0.38, 0.14),
                     rot_deg=(0.0, 0.0, yaw),
                     bevel=bev,
-                    mat_idx=5 if spec.get("has_awning") else 1,
+                    mat_idx=5 if (side == "front" and spec.get("has_awning")) else 1,
                 )
 
-    # Upper-floor slatted balcony railing WITH 45-deg structural knee braces & deck planter
-    if floors >= 2 and spec.get("has_balcony"):
-        bz = floor_h + 0.12
-        bal_w = min(wall_len * 0.64, 2.8)
-        deck_pos, yaw = _facade_transform(side, width_x, depth_y, 0.0, 0.34, bz)
+    # Upper-floor slatted balcony aligned over actual `balcony_door` bay with 45-deg braces
+    if has_balcony:
+        bz = floor_h + 0.02
+        bal_w = min(2.05, max(1.65, wall_len * 0.42))
+        n_bays = max(1, int(spec.get("bays", 1)))
+        usable = max(0.8, wall_len - 2.80)
+        fl2_bays = spec.get("floors", [[], []])[1] if len(spec.get("floors", [])) >= 2 else []
+        door_idx = fl2_bays.index("balcony_door") if "balcony_door" in fl2_bays else n_bays // 2
+        bal_center = 0.0 if n_bays == 1 else -usable * 0.5 + (usable * door_idx) / float(n_bays - 1)
+        half_lim = max(0.2, wall_len * 0.5 - bal_w * 0.5 - 0.35)
+        bal_center = max(-half_lim, min(half_lim, bal_center))
+
+        deck_pos, yaw = _facade_transform(side, width_x, depth_y, bal_center, 0.34, bz)
         gp.add_box(bm, deck_pos, (bal_w, 0.68, 0.09), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=1)
-        rail_pos, _ = _facade_transform(side, width_x, depth_y, 0.0, 0.64, bz + 0.44)
+        rail_pos, _ = _facade_transform(side, width_x, depth_y, bal_center, 0.64, bz + 0.44)
         gp.add_box(bm, rail_pos, (bal_w, 0.06, 0.07), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=1)
-        for sx in (-bal_w * 0.46, 0.0, bal_w * 0.46):
-            brace_pos, _ = _facade_transform(side, width_x, depth_y, sx, 0.24, bz - 0.18)
-            tilt_x = -42.0 if side == "front" else (42.0 if side == "back" else 0.0)
-            tilt_y = (42.0 if side == "right" else -42.0) if side in ("left", "right") else 0.0
+        for sx in (-bal_w * 0.42, 0.0, bal_w * 0.42):
+            brace_pos, _ = _facade_transform(
+                side, width_x, depth_y, bal_center + sx, 0.24, bz - 0.18
+            )
             gp.add_box(
                 bm,
                 brace_pos,
                 (0.065, 0.48, 0.065),
-                rot_deg=(tilt_x, tilt_y, yaw),
+                rot_deg=(-42.0, 0.0, yaw),
                 bevel=bev,
                 mat_idx=1,
             )
         for sx in (-bal_w * 0.46, bal_w * 0.46):
-            post_pos, _ = _facade_transform(side, width_x, depth_y, sx, 0.64, bz + 0.22)
+            post_pos, _ = _facade_transform(
+                side, width_x, depth_y, bal_center + sx, 0.64, bz + 0.22
+            )
             gp.add_box(bm, post_pos, (0.06, 0.06, 0.44), rot_deg=(0.0, 0.0, yaw), mat_idx=1)
         if is_lod0:
             n_bars = max(4, int(bal_w / 0.24))
             for bi in range(n_bars):
                 off = -bal_w * 0.40 + (bal_w * 0.80 * bi) / max(1, n_bars - 1)
-                picket_pos, _ = _facade_transform(side, width_x, depth_y, off, 0.64, bz + 0.22)
+                picket_pos, _ = _facade_transform(
+                    side, width_x, depth_y, bal_center + off, 0.64, bz + 0.22
+                )
                 gp.add_box(bm, picket_pos, (0.032, 0.032, 0.40), rot_deg=(0.0, 0.0, yaw), mat_idx=1)
-            pot_pos, _ = _facade_transform(side, width_x, depth_y, -bal_w * 0.30, 0.42, bz + 0.16)
-            gp.add_cylinder(bm, pot_pos, 0.11, 0.14, 0.18, segments=10, mat_idx=2)
-            shrub_pos, _ = _facade_transform(side, width_x, depth_y, -bal_w * 0.30, 0.42, bz + 0.30)
-            gp.add_box(bm, shrub_pos, (0.24, 0.22, 0.16), rot_deg=(0.0, 0.0, yaw), mat_idx=6)
+            pot_pos, _ = _facade_transform(
+                side, width_x, depth_y, bal_center - bal_w * 0.30, 0.42, bz + 0.14
+            )
+            gp.add_cylinder(bm, pot_pos, 0.10, 0.13, 0.16, segments=10, mat_idx=2)
+            soil_pos, _ = _facade_transform(
+                side, width_x, depth_y, bal_center - bal_w * 0.30, 0.42, bz + 0.225
+            )
+            gp.add_cylinder(bm, soil_pos, 0.115, 0.115, 0.02, segments=10, mat_idx=1)
 
     # Exterior AC condenser on steel L-brackets, louvered fan grille & copper conduit pipe
     if spec.get("has_ac"):

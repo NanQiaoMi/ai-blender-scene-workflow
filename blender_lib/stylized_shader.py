@@ -2577,7 +2577,7 @@ def build_biome_terrain_material(
     rock_albedo_path: Path | None = None,
     rock_normal_path: Path | None = None,
     tile_size_m: float = 6.0,
-    strata_strength: float = 0.55,
+    strata_strength: float = 0.18,
 ) -> Any:
     """Build altitude + slope + strata rock/PBR-blended hill terrain shader (sRGB 30..240)."""
     mat = _get_or_reset_material(name)
@@ -2608,13 +2608,13 @@ def build_biome_terrain_material(
     noise_micro.inputs["Detail"].default_value = 7.0
     nt.links.new(geom.outputs["Position"], noise_micro.inputs["Vector"])
 
-    # Horizontal geological strata break up steep rock slopes organically
+    # Low-frequency organically warped strata add subtle rock ledges without striped artifacts
     wave_strata = nt.nodes.new("ShaderNodeTexWave")
     wave_strata.wave_type = "BANDS"
     wave_strata.bands_direction = "Z"
-    wave_strata.inputs["Scale"].default_value = 1.8
-    wave_strata.inputs["Distortion"].default_value = 3.5
-    wave_strata.inputs["Detail"].default_value = 4.0
+    wave_strata.inputs["Scale"].default_value = 0.42
+    wave_strata.inputs["Distortion"].default_value = 9.5
+    wave_strata.inputs["Detail"].default_value = 6.0
     nt.links.new(geom.outputs["Position"], wave_strata.inputs["Vector"])
 
     alt_blend = nt.nodes.new("ShaderNodeMapRange")

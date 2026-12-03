@@ -404,7 +404,7 @@ def _build_slot_materials() -> dict[str, Any]:
         rock_albedo_path=rock_alb if rock_alb.is_file() else None,
         rock_normal_path=rock_nrm if rock_nrm.is_file() else None,
         tile_size_m=5.5,
-        strata_strength=0.62,
+        strata_strength=0.18,
     )
     v9_rooms_atlas = INTERIOR_DIR / "district_rooms_atlas_v9.png"
     mats["SLOT_DISTRICT_WINDOW"] = ss.build_multi_window_interior_material(
@@ -877,9 +877,19 @@ def build_and_render(
         max_slope_deg=15.0,
         seed=309,
     )
+    stair_flank_veil_pts = terrain_biome.generate_biome_scatter_points(
+        (-24.0, 12.0, 47.0, 72.0),
+        height_fn=v7_height_fn,
+        exclude_rects=[(-10.8, -2.6, 43.0, 54.5)],
+        count=55,
+        min_spacing_m=2.0,
+        min_altitude_m=0.0,
+        max_slope_deg=68.0,
+        seed=512,
+    )
     biome_veg_res = terrain_biome.build_instanced_biome_vegetation(
         "V8_HillsForest",
-        layered_hill_pts + list(urban_courtyard_pts),
+        layered_hill_pts + list(urban_courtyard_pts) + list(stair_flank_veil_pts),
         tree_variants=3,
         shrub_variants=2,
         rock_variants=2,
@@ -982,12 +992,22 @@ def build_and_render(
         bulb_radius_m=0.12,
     )
     if terminus_res.get("lantern_positions_xyz"):
-        lighting_env.add_distant_bokeh_practicals(
-            terminus_res["lantern_positions_xyz"],
-            color_hex="#FF9D45",
-            energy=180.0,
-            bulb_radius_m=0.09,
-        )
+        foot_lights = [
+            {
+                "name": f"TerminusStairLight_{li}",
+                "type": "POINT",
+                "location_m": (lx, ly - 0.15, lz + 0.15),
+                "color_hex": "#FF9D45",
+                "energy": 95.0,
+                "radius_m": 0.25,
+            }
+            for li, (lx, ly, lz) in enumerate(terminus_res["lantern_positions_xyz"][:2])
+        ]
+        lighting_env.add_shadow_pocket_practicals(foot_lights)
+        for li in range(len(foot_lights)):
+            fl_obj = bpy.data.objects.get(f"TerminusStairLight_{li}")
+            if fl_obj is not None:
+                fl_obj.visible_glossy = False
 
     atmo = lighting_env.setup_atmosphere(manifest, bounds_m=(14.0, 14.0, 8.0))
     lighting_env.setup_aerial_perspective_haze(
