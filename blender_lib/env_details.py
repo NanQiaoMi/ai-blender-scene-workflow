@@ -57,21 +57,24 @@ def generate_tree_skeleton(
     rng = random.Random(int(seed))
     branches: list[dict[str, Any]] = []
 
-    # Trunk with flared root buttress + organic wind/phototropism bend
-    fork_z = trunk_height * 0.44
-    lean_x = rng.uniform(-0.18, 0.18)
-    lean_y = rng.uniform(-0.18, 0.18)
+    # Continuous curved central-leader trunk tapering organically into upper crown (zero stump cut)
+    fork_z = trunk_height * 0.48
+    lean_x = rng.uniform(-0.14, 0.14)
+    lean_y = rng.uniform(-0.14, 0.14)
+    leader_top_z = trunk_height * 0.82
     trunk_pts = [
         (0.0, 0.0, 0.0),
-        (lean_x * 0.25, lean_y * 0.25, fork_z * 0.22),
-        (lean_x * 0.65, lean_y * 0.65, fork_z * 0.62),
-        (lean_x, lean_y, fork_z),
+        (lean_x * 0.25, lean_y * 0.25, trunk_height * 0.24),
+        (lean_x * 0.70, lean_y * 0.70, fork_z),
+        (lean_x * 0.95, lean_y * 0.95, trunk_height * 0.65),
+        (lean_x * 0.65, lean_y * 0.65, leader_top_z),
     ]
     trunk_radii = [
-        trunk_radius * 1.38,  # flared root collar
-        trunk_radius * 0.96,
-        trunk_radius * 0.84,
-        trunk_radius * 0.72,
+        trunk_radius * 1.25,  # flared root collar
+        trunk_radius * 0.86,
+        trunk_radius * 0.62,
+        trunk_radius * 0.36,
+        trunk_radius * 0.11,
     ]
     branches.append({"level": 0, "points": trunk_pts, "radii": trunk_radii})
 
@@ -99,11 +102,12 @@ def generate_tree_skeleton(
             start[2] + (dz + 0.14) * length,
         )
         tip_rad = base_rad * (0.58 if level < levels else 0.35)
+        start_rad = base_rad * 1.12 if level == 1 else base_rad
         branches.append(
             {
                 "level": level,
                 "points": [start, mid, end],
-                "radii": [base_rad, 0.5 * (base_rad + tip_rad), tip_rad],
+                "radii": [start_rad, 0.5 * (start_rad + tip_rad), tip_rad],
             }
         )
         if level >= levels:
@@ -118,19 +122,24 @@ def generate_tree_skeleton(
             c_elev = max(14.0, elev_deg + rng.uniform(-10.0, 16.0))
             _grow_limb(end, crad, c_az, c_elev, length * rng.uniform(0.62, 0.78), level + 1)
 
-    crown_origin = trunk_pts[-1]
     n_primary = 4
     primary_weights = [rng.uniform(0.85, 1.15) for _ in range(n_primary)]
-    primary_rads = leonardo_child_radii(trunk_radii[-1], primary_weights)
+    primary_rads = leonardo_child_radii(trunk_radii[2] * 0.92, primary_weights)
     base_az = rng.uniform(0.0, math.tau)
     for idx, p_rad in enumerate(primary_rads):
+        t_stagger = idx / float(max(1, n_primary - 1))
+        limb_start = (
+            trunk_pts[2][0] + (trunk_pts[3][0] - trunk_pts[2][0]) * t_stagger,
+            trunk_pts[2][1] + (trunk_pts[3][1] - trunk_pts[2][1]) * t_stagger,
+            trunk_pts[2][2] + (trunk_pts[3][2] - trunk_pts[2][2]) * t_stagger,
+        )
         az = base_az + (math.tau * idx) / n_primary + rng.uniform(-0.25, 0.25)
         _grow_limb(
-            crown_origin,
+            limb_start,
             p_rad,
             az,
-            elev_deg=44.0 + rng.uniform(-8.0, 14.0),
-            length=trunk_height * rng.uniform(0.36, 0.48),
+            elev_deg=50.0 + rng.uniform(-6.0, 14.0),
+            length=trunk_height * rng.uniform(0.32, 0.42),
             level=1,
         )
 

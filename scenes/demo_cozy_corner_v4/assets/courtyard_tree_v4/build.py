@@ -20,8 +20,8 @@ def build_asset() -> list[Any]:
     tree_obj = ed.build_botanical_tree(
         "CourtyardTree_V4",
         seed=1988,
-        trunk_height=2.25,
-        trunk_radius=0.14,
+        trunk_height=2.35,
+        trunk_radius=0.11,
         levels=4,
         leaf_clusters_per_tip=11,
         leaf_card_size=0.45,

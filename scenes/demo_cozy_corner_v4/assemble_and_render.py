@@ -387,14 +387,24 @@ def _build_slot_materials() -> dict[str, Any]:
         roughness=0.28,
     )
 
+    soil_alb = TEX_DIR / "mossy_cobble_v4_albedo_seamless.png"
+    soil_nrm = TEX_DIR / "mossy_cobble_v4_normal.png"
+    rock_alb = TEX_DIR / "stone_plinth_v5_albedo_seamless.png"
+    rock_nrm = TEX_DIR / "stone_plinth_v5_normal.png"
     mats["SLOT_BIOME_TERRAIN"] = ss.build_biome_terrain_material(
-        "Mat_BiomeTerrain_V8",
+        "Mat_BiomeTerrain_V10",
         grass_hex="#233A1E",
         soil_hex="#332B21",
         rock_hex="#47443E",
-        slope_rock_start=0.45,
-        slope_rock_end=0.75,
+        slope_rock_start=0.52,
+        slope_rock_end=0.82,
         altitude_forest_m=0.8,
+        ground_albedo_path=soil_alb if soil_alb.is_file() else None,
+        ground_normal_path=soil_nrm if soil_nrm.is_file() else None,
+        rock_albedo_path=rock_alb if rock_alb.is_file() else None,
+        rock_normal_path=rock_nrm if rock_nrm.is_file() else None,
+        tile_size_m=5.5,
+        strata_strength=0.18,
     )
     v9_rooms_atlas = INTERIOR_DIR / "district_rooms_atlas_v9.png"
     mats["SLOT_DISTRICT_WINDOW"] = ss.build_multi_window_interior_material(
@@ -690,14 +700,14 @@ def build_and_render(
         collection_name="04_Foliage",
     )
 
-    # 6.5 v8 Street-Aligned 4-Style District, Brick Courtyard Walls, Layered Forest & Street Eco
+    # 6.5 v10 Open Streetscape, Road Terminus, Layered Hillside Forest & Courtyard Eco
     def v7_height_fn(x: float, y: float) -> float:
         return terrain_biome.sample_terrain_height(
             x,
             y,
             flat_radius_m=47.0,
-            transition_m=22.0,
-            hill_amp_m=21.0,
+            transition_m=24.0,
+            hill_amp_m=20.0,
             ridge_freq=0.024,
             seed=42,
         )
@@ -706,7 +716,7 @@ def build_and_render(
 
     from blender_lib import geo_primitives as gp
 
-    # Extend north avenue asphalt cleanly out to hill base without obstructing road corridors
+    # Extend north avenue asphalt cleanly out to hill terminus without obstructing road corridors
     v7_street_col = ensure_collection("07_V7_StreetEco")
     bm_ext_road = bmesh.new()
     gp.add_box_bottom(bm_ext_road, -6.7, 39.8, -0.06, 7.8, 12.0, 0.06, mat_idx=0)
@@ -744,6 +754,8 @@ def build_and_render(
         west_road_x=(-10.6, -2.8),
         district_extent_m=34.0,
         alley_gap_m=1.1,
+        wall_setback_m=1.65,
+        open_shopfront_gaps=True,
         seed=42,
     )
     west_opp_pad = (-17.8, -11.5, -1.8, 4.8)
@@ -770,16 +782,17 @@ def build_and_render(
     )
 
     bm_courtyard = bmesh.new()
-    for sx0, sy0, sx1, sy1 in grid["courtyard_wall_segments"]:
+    for wall_spec in grid["courtyard_wall_specs"]:
         env_worldbuilding.build_layered_garden_wall_segment(
             bm_courtyard,
-            (sx0, sy0),
-            (sx1, sy1),
+            wall_spec["start_xy"],
+            wall_spec["end_xy"],
             z_bottom=0.145,
             wall_h=1.75,
             thickness=0.30,
             plinth_h=0.34,
             pier_spacing_m=3.2,
+            include_timber_gate_at=wall_spec["gate_t"],
             add_tile_coping=True,
             add_weep_holes=False,
             mat_wall=0,
@@ -814,22 +827,18 @@ def build_and_render(
         material_slot="SLOT_BIOME_TERRAIN",
         collection=terrain_col,
     )
-    terrain_biome.build_terraced_retaining_wall(
-        "V7_NorthTerraceWall_West",
-        [(-32.0, 44.5), (-12.2, 44.5)],
-        height_fn=v7_height_fn,
-        wall_top_z=1.75,
-        stone_slot="SLOT_STONE_PLINTH",
-        coping_slot="SLOT_ROOF_TILE",
-        collection=terrain_col,
+    terminus_plan = terrain_biome.plan_hillside_road_terminus(
+        road_center_x=-6.7,
+        terminus_y=44.5,
+        road_width_m=7.8,
+        wall_span_x=32.0,
+        stair_width_m=3.2,
+        stair_steps=18,
     )
-    terrain_biome.build_terraced_retaining_wall(
-        "V7_NorthTerraceWall_East",
-        [(-1.4, 44.5), (32.0, 44.5)],
+    terminus_res = terrain_biome.build_hillside_road_terminus(
+        "V10_NorthHillTerminus",
+        terminus_plan,
         height_fn=v7_height_fn,
-        wall_top_z=1.75,
-        stone_slot="SLOT_STONE_PLINTH",
-        coping_slot="SLOT_ROOF_TILE",
         collection=terrain_col,
     )
 
@@ -842,41 +851,22 @@ def build_and_render(
         (-19.5, -10.0, -4.0, 7.0),
         (-48.0, 48.0, -12.6, 0.0),
         (-13.0, -0.4, -48.0, 46.0),
+        (-10.8, -2.6, 43.0, 54.5),
     ]
 
-    scatter_pts = terrain_biome.generate_biome_scatter_points(
+    layered_hill_pts = terrain_biome.plan_layered_hillside_biome(
         (-105.0, 105.0, -60.0, 115.0),
         height_fn=v7_height_fn,
         exclude_rects=[(-35.5, 35.5, -35.5, 35.5), *all_bld_exclude_rects],
-        count=420,
-        min_spacing_m=2.6,
-        min_altitude_m=0.06,
-        max_slope_deg=42.0,
+        town_radius_m=35.5,
+        hill_start_radius_m=47.0,
+        fringe_count=160,
+        mid_slope_count=360,
+        ridge_count=260,
+        max_slope_deg=68.0,
+        min_spacing_m=2.0,
         seed=108,
     )
-    north_hill_pts = terrain_biome.generate_biome_scatter_points(
-        (-68.0, 68.0, 46.5, 102.0),
-        height_fn=v7_height_fn,
-        exclude_rects=[(-35.5, 35.5, -35.5, 35.5), *all_bld_exclude_rects],
-        count=340,
-        min_spacing_m=2.1,
-        min_altitude_m=0.04,
-        max_slope_deg=42.0,
-        seed=404,
-    )
-    # Turn most hillside points (above r=47m) into lush conifers & broadleaves on steeper slopes
-    merged_hill_pts = list(scatter_pts)
-    for pt in north_hill_pts:
-        px, py = float(pt["x"]), float(pt["y"])
-        if any(
-            (px - float(q["x"])) ** 2 + (py - float(q["y"])) ** 2 < 1.9**2 for q in merged_hill_pts
-        ):
-            continue
-        merged_hill_pts.append(pt)
-    for idx, pt in enumerate(merged_hill_pts):
-        if float(pt["z"]) > 0.25 and pt["kind"] in ("boulder", "grass_tuft") and idx % 4 != 0:
-            pt["kind"] = "pine_tree" if idx % 3 != 0 else "canopy_tree"
-            pt["scale"] = round(max(1.05, float(pt.get("scale", 1.0)) * 1.15), 3)
     urban_courtyard_pts = terrain_biome.generate_biome_scatter_points(
         (-32.0, 32.0, -30.0, 32.0),
         height_fn=lambda _x, _y: 0.145,
@@ -887,9 +877,19 @@ def build_and_render(
         max_slope_deg=15.0,
         seed=309,
     )
+    stair_flank_veil_pts = terrain_biome.generate_biome_scatter_points(
+        (-24.0, 12.0, 47.0, 72.0),
+        height_fn=v7_height_fn,
+        exclude_rects=[(-10.8, -2.6, 43.0, 54.5)],
+        count=55,
+        min_spacing_m=2.0,
+        min_altitude_m=0.0,
+        max_slope_deg=68.0,
+        seed=512,
+    )
     biome_veg_res = terrain_biome.build_instanced_biome_vegetation(
         "V8_HillsForest",
-        merged_hill_pts + list(urban_courtyard_pts),
+        layered_hill_pts + list(urban_courtyard_pts) + list(stair_flank_veil_pts),
         tree_variants=3,
         shrub_variants=2,
         rock_variants=2,
@@ -940,10 +940,26 @@ def build_and_render(
         },
         collection=v7_street_col,
     )
-    # Bind all new v8 SLOT_* materials onto shared meshes & props
+    cy_items = street_dressing.plan_courtyard_micro_dressing(
+        (-31.0, 31.0, -31.0, 31.0),
+        building_rects=filtered_parcel_rects,
+        road_corridors=road_corridors,
+        wall_segments=grid["courtyard_wall_segments"],
+        exclude_rects=[(-5.2, 4.5, -4.5, 4.5), (-18.5, -11.0, -2.5, 5.5)],
+        count=34,
+        min_spacing_m=2.4,
+        seed=314,
+    )
+    courtyard_res = street_dressing.populate_courtyard_dressing(
+        "V10_CourtyardEco",
+        cy_items,
+        z_ground=0.145,
+        collection=v7_street_col,
+    )
+    # Bind all SLOT_* materials onto shared meshes, terminus, street props & courtyard props
     _bind_all_slot_materials(slot_mats)
 
-    # 7. True Blue-Hour Twilight Lighting + Cool Sky + Warm Streetlamp/Shopfront Pools
+    # 7. True Blue-Hour Twilight Lighting + Cool Sky + Warm Streetlamp/Stair Lantern Pools
     lights = lighting_env.setup_four_layer_lighting(manifest, enable_rim_light=True)
     key_obj = bpy.data.objects.get("KeyLight")
     if key_obj is not None and key_obj.data is not None:
@@ -954,13 +970,14 @@ def build_and_render(
 
     lighting_env.setup_twilight_cloud_sky(
         horizon_hex="#5A4B6E",
+        horizon_glow_hex="#7A515E",
         mid_sky_hex="#182A52",
         zenith_hex="#080F22",
         cloud_hex="#233354",
         cloud_highlight_hex="#B8765C",
         cloud_coverage=0.50,
         cloud_scale=2.8,
-        strength=1.05,
+        strength=1.15,
     )
     lamp_pts = sorted(
         street_res["lamp_positions_xyz"],
@@ -974,13 +991,30 @@ def build_and_render(
         energy=280.0,
         bulb_radius_m=0.12,
     )
+    if terminus_res.get("lantern_positions_xyz"):
+        foot_lights = [
+            {
+                "name": f"TerminusStairLight_{li}",
+                "type": "POINT",
+                "location_m": (lx, ly - 0.15, lz + 0.15),
+                "color_hex": "#FF9D45",
+                "energy": 95.0,
+                "radius_m": 0.25,
+            }
+            for li, (lx, ly, lz) in enumerate(terminus_res["lantern_positions_xyz"][:2])
+        ]
+        lighting_env.add_shadow_pocket_practicals(foot_lights)
+        for li in range(len(foot_lights)):
+            fl_obj = bpy.data.objects.get(f"TerminusStairLight_{li}")
+            if fl_obj is not None:
+                fl_obj.visible_glossy = False
 
     atmo = lighting_env.setup_atmosphere(manifest, bounds_m=(14.0, 14.0, 8.0))
     lighting_env.setup_aerial_perspective_haze(
         clear_radius_m=15.0,
         max_radius_m=155.0,
         max_height_m=48.0,
-        base_density=0.0013,
+        base_density=0.00095,
         height_falloff_m=18.0,
         haze_color_hex="#2E4470",
         anisotropy=0.50,
@@ -1051,6 +1085,8 @@ def build_and_render(
         side="left",
         distance_m=4.6,
         size_xy_m=(3.0, 2.5),
+        visible_glossy=False,
+        visible_shadow=False,
     )
     gobo_img = DECAL_DIR / "tree_canopy_gobo.png"
     if gobo_img.is_file():
@@ -1084,7 +1120,7 @@ def build_and_render(
         mist_start_m=8.0,
         mist_depth_m=75.0,
         mist_tint_hex="#233866",
-        mist_strength=0.14,
+        mist_strength=0.09,
         enable_halation=True,
         halation_strength=0.12,
         halation_size_px=16.0,
@@ -1132,6 +1168,7 @@ def build_and_render(
             "AerialPerspectiveHaze",
             "V7_",
             "V8_",
+            "V10_",
         ),
     )
     uv_audit = asset_qa.audit_metric_uv_density(
@@ -1173,7 +1210,7 @@ def build_and_render(
     # 6 Devil's-Advocate Cameras: Main, Corridor, 68mm Telephoto, Aerial, Macro & Arch-Craft Closeup
     extra_angles = (
         {
-            "filename": "09_v9_cam2_street_corridor.png",
+            "filename": "09_v10_cam2_street_corridor.png",
             "location": (-6.7, -23.5, 2.25),
             "target": (-6.7, 22.0, 3.6),
             "lens": 30.0,
@@ -1181,7 +1218,7 @@ def build_and_render(
             "focus": (-6.7, 8.0, 3.0),
         },
         {
-            "filename": "10_v9_cam3_midfar_telephoto.png",
+            "filename": "10_v10_cam3_midfar_telephoto.png",
             "location": (-5.0, -4.0, 4.9),
             "target": (-16.2, 16.5, 4.6),
             "lens": 68.0,
@@ -1189,7 +1226,7 @@ def build_and_render(
             "focus": (-15.5, 13.5, 4.5),
         },
         {
-            "filename": "11_v9_cam4_aerial_overview.png",
+            "filename": "11_v10_cam4_aerial_overview.png",
             "location": (26.0, -34.0, 25.0),
             "target": (-3.5, 2.5, 2.5),
             "lens": 28.0,
@@ -1197,7 +1234,7 @@ def build_and_render(
             "focus": (-3.0, 2.0, 3.0),
         },
         {
-            "filename": "12_v9_cam5_micro_detail.png",
+            "filename": "12_v10_cam5_micro_detail.png",
             "location": (-1.05, -2.35, 1.12),
             "target": (-1.58, -1.18, 0.56),
             "lens": 42.0,
@@ -1205,7 +1242,7 @@ def build_and_render(
             "focus": (-1.62, -1.28, 0.54),
         },
         {
-            "filename": "13_v9_cam6_arch_craft_closeup.png",
+            "filename": "13_v10_cam6_arch_craft_closeup.png",
             "location": (-6.0, -5.2, 3.8),
             "target": (-14.6, 2.6, 4.0),
             "lens": 42.0,
@@ -1261,7 +1298,10 @@ def build_and_render(
         if o is not None
     ]
     v8_instanced_pool = (
-        list(district_res["objects"]) + list(biome_veg_res["objects"]) + list(street_res["objects"])
+        list(district_res["objects"])
+        + list(biome_veg_res["objects"])
+        + list(street_res["objects"])
+        + list(courtyard_res["objects"])
     )
     v7_fidelity_audit = asset_qa.audit_large_scene_fidelity(
         v8_buildings,
@@ -1309,11 +1349,24 @@ def build_and_render(
     if not v9_detail_audit["passed"]:
         raise RuntimeError(f"v9 arch detail QA failed: {v9_detail_audit['errors']}")
 
+    # Run v10 Hillside Coverage, Wall Clearance, Rig Hygiene & Signboard Anti-Mirror QA Gate
+    v10_env_audit = asset_qa.audit_v10_environment_craft(
+        biome_veg_res["objects"],
+        street_res["objects"],
+        grid["courtyard_wall_segments"],
+        v9_lod0_buildings,
+        min_fringe_count=20,
+        min_north_slope_count=35,
+        min_wall_clearance_m=0.35,
+    )
+    if not v10_env_audit["passed"]:
+        raise RuntimeError(f"v10 environment craft QA failed: {v10_env_audit['errors']}")
+
     bpy.ops.wm.save_as_mainfile(filepath=str(master_blend))
 
-    # 10. Render main same-camera v9 Cycles frame, VFX Lookdev calibration & 5 extra angles
+    # 10. Render main same-camera v10 Cycles frame, VFX Lookdev calibration & 5 extra angles
     RENDERS_DIR.mkdir(parents=True, exist_ok=True)
-    main_render = RENDERS_DIR / "04_final_cycles_v9.png"
+    main_render = RENDERS_DIR / "04_final_cycles_v10.png"
     scene = bpy.context.scene
     scene.render.image_settings.file_format = "PNG"
     scene.render.filepath = str(main_render)
@@ -1325,7 +1378,7 @@ def build_and_render(
             location_m=(0.25, -1.02, 0.145), sphere_radius_m=0.10
         )
         scene.cycles.samples = max(48, samples // 2)
-        calib_render = RENDERS_DIR / "05_vfx_lookdev_calibration_v9.png"
+        calib_render = RENDERS_DIR / "05_vfx_lookdev_calibration_v10.png"
         scene.render.filepath = str(calib_render)
         bpy.ops.render.render(write_still=True)
         for rig_name in (rig.get("chrome_ball"), rig.get("gray_ball"), rig.get("macbeth_board")):
@@ -1384,6 +1437,7 @@ def build_and_render(
         "qa_v7_fidelity": v7_fidelity_audit,
         "qa_v8_urban": v8_urban_audit,
         "qa_v9_arch_detail": v9_detail_audit,
+        "qa_v10_env": v10_env_audit,
         "v8_district": {
             "instances": district_res["instance_count"],
             "unique_meshes": district_res["unique_meshes"],
@@ -1397,6 +1451,10 @@ def build_and_render(
         "v8_street": {
             "instances": street_res["instance_count"],
             "unique_meshes": street_res["unique_meshes"],
+        },
+        "v10_courtyard": {
+            "instances": courtyard_res["instance_count"],
+            "unique_meshes": courtyard_res["unique_meshes"],
         },
         "main_render": str(main_render),
         "calibration_render": str(calib_render) if calib_render else None,

@@ -267,20 +267,41 @@ def _build_street_lamp_mesh(name: str, iron_slot: str, glass_slot: str) -> Any:
     import bmesh
 
     bm = bmesh.new()
-    # Stepped cast-iron plinth + tapered post + curved bracket arm + hexagonal lantern
+    # Stepped cast-iron plinth + tapered post + smooth 9-pt gooseneck arm + 8-sided lantern
     gp.add_cylinder(bm, (0.0, 0.0, 0.25), 0.14, 0.11, 0.50, segments=12, mat_idx=0)
-    gp.add_cylinder(bm, (0.0, 0.0, 2.05), 0.075, 0.052, 3.10, segments=12, mat_idx=0)
+    gp.add_cylinder(bm, (0.0, 0.0, 1.95), 0.075, 0.052, 2.90, segments=12, mat_idx=0)
     gp.add_welded_tube(
         bm,
-        [(0.0, 0.0, 3.50), (0.18, 0.0, 3.74), (0.48, 0.0, 3.78), (0.64, 0.0, 3.64)],
-        (0.032, 0.026, 0.024, 0.022),
-        segments=8,
+        [
+            (0.0, 0.0, 3.30),
+            (0.03, 0.0, 3.52),
+            (0.11, 0.0, 3.70),
+            (0.24, 0.0, 3.81),
+            (0.38, 0.0, 3.85),
+            (0.50, 0.0, 3.81),
+            (0.59, 0.0, 3.72),
+            (0.64, 0.0, 3.60),
+        ],
+        (0.034, 0.030, 0.027, 0.025, 0.024, 0.023, 0.022, 0.020),
+        segments=10,
         mat_idx=0,
     )
-    # Lantern hood, base, vertical ribs, and emissive core
-    gp.add_cylinder(bm, (0.64, 0.0, 3.58), 0.16, 0.04, 0.14, segments=6, mat_idx=0)
-    gp.add_cylinder(bm, (0.64, 0.0, 3.38), 0.11, 0.15, 0.26, segments=6, mat_idx=1)
-    gp.add_cylinder(bm, (0.64, 0.0, 3.22), 0.04, 0.11, 0.08, segments=6, mat_idx=0)
+    gp.add_welded_tube(
+        bm,
+        [(0.03, 0.0, 3.05), (0.14, 0.0, 3.24), (0.28, 0.0, 3.54), (0.38, 0.0, 3.82)],
+        (0.016, 0.014, 0.013, 0.012),
+        segments=6,
+        mat_idx=0,
+    )
+    # 8-sided carriage lantern hood, finial, corner ribs, base cup & warm emissive diffuser
+    gp.add_cylinder(bm, (0.64, 0.0, 3.55), 0.17, 0.04, 0.13, segments=8, mat_idx=0)
+    gp.add_cylinder(bm, (0.64, 0.0, 3.63), 0.04, 0.015, 0.06, segments=8, mat_idx=0)
+    gp.add_cylinder(bm, (0.64, 0.0, 3.36), 0.11, 0.15, 0.25, segments=8, mat_idx=1)
+    for ri in range(4):
+        ang = (math.tau * ri) / 4.0 + 0.35
+        rx, ry = 0.64 + 0.135 * math.cos(ang), 0.135 * math.sin(ang)
+        gp.add_cylinder(bm, (rx, ry, 3.36), 0.008, 0.008, 0.25, segments=6, mat_idx=0)
+    gp.add_cylinder(bm, (0.64, 0.0, 3.21), 0.04, 0.11, 0.07, segments=8, mat_idx=0)
     return _build_mesh_datablock(name, bm, (iron_slot, glass_slot))
 
 
@@ -663,7 +684,11 @@ def _build_planter_shrub_mesh(name: str, wood_slot: str, iron_slot: str, leaf_sl
     for si in range(4):
         sx = -0.22 + si * 0.14
         gp.add_welded_tube(
-            bm, [(sx, 0.0, 0.36), (sx * 1.15, rng.uniform(-0.08, 0.08), 0.74)], (0.02, 0.01), 5, 0
+            bm,
+            [(sx, 0.0, 0.36), (sx * 1.15, rng.uniform(-0.08, 0.08), 0.74)],
+            (0.02, 0.01),
+            segments=5,
+            mat_idx=0,
         )
     gp.apply_box_uv(bm, uv_scale=1.0)
     for _ in range(16):

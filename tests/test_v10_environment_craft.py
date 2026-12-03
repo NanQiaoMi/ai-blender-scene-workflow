@@ -7,6 +7,7 @@ from pathlib import Path
 
 from blender_lib import (
     asset_qa,
+    env_details,
     lighting_env,
     modular_arch_kit,
     street_dressing,
@@ -193,3 +194,12 @@ def test_v10_qa_guards_positive_and_negative_and_api_sync() -> None:
 
     decisions_text = (ROOT / "docs" / "DECISIONS.md").read_text(encoding="utf-8")
     assert "ADR-019" in decisions_text
+
+    # 5. Hero tree trunk tapers cleanly above fork_z (no flat stump cap) & side window hoods use Rx
+    skel = env_details.generate_tree_skeleton(seed=1988, trunk_height=2.25, trunk_radius=0.14)
+    trunk = skel[0]
+    assert trunk["radii"][-1] < trunk["radii"][-2] * 0.45
+    assert trunk["points"][-1][2] > trunk["points"][-2][2]
+    mak_src = (ROOT / "blender_lib" / "modular_arch_kit.py").read_text(encoding="utf-8")
+    assert "rot_deg=(18.0, 0.0, yaw)" in mak_src
+    assert "tilt_y" not in mak_src
