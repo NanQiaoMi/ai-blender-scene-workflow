@@ -48,13 +48,16 @@ def sample_terrain_height(
     ph = (int(seed) % 97) * 0.37
     wf = max(0.002, float(ridge_freq))
 
-    # Multi-octave rolling ridge profile with mild directional hill rise behind urban core (+Y)
+    # Multi-octave rocky ridge profile breaking up smooth hills with organic crags
     ridge_a = 0.5 + 0.5 * math.sin(fx * wf + ph) * math.cos(fy * wf * 0.85 - ph * 0.5)
     ridge_b = 0.5 + 0.5 * math.sin((fx * 0.65 - fy * 0.76) * wf * 2.1 + ph * 1.3)
+    ridge_c = 0.5 + 0.5 * math.sin((fx * 1.18 + fy * 0.92) * wf * 4.4 + ph * 2.1)
     north_bias = _smoothstep01((fy - f_rad * 0.35) / max(12.0, trans * 1.4)) * 0.55
     radial_lift = _smoothstep01((r - f_rad) / max(18.0, trans * 2.2)) * 0.45
 
-    raw_h = float(hill_amp_m) * (0.42 * ridge_a + 0.24 * ridge_b + north_bias + radial_lift)
+    raw_h = float(hill_amp_m) * (
+        0.38 * ridge_a + 0.24 * ridge_b + 0.14 * ridge_c + north_bias + radial_lift
+    )
     return round(blend * max(0.0, raw_h), 5)
 
 
@@ -329,45 +332,9 @@ def build_terraced_retaining_wall(
     )
 
 
-def _build_shrub_template_mesh(
-    name: str,
-    seed: int,
-    bark_slot: str,
-    leaf_slot: str,
-    target_col: Any,
-) -> Any:
-    """Build a multi-stem woody shrub template mesh with arched UV leaf sprigs."""
+def _finalize_vegetation_mesh(name: str, bm: Any, bark_slot: str, leaf_slot: str) -> Any:
     import bmesh
     import bpy
-
-    rng = random.Random(int(seed))
-    bm = bmesh.new()
-    tips: list[tuple[float, float, float]] = []
-
-    for si in range(5):
-        az = (math.tau * si) / 5.0 + rng.uniform(-0.3, 0.3)
-        h = rng.uniform(0.75, 1.25)
-        r_out = rng.uniform(0.32, 0.58)
-        pts = [
-            (0.0, 0.0, 0.0),
-            (math.cos(az) * r_out * 0.45, math.sin(az) * r_out * 0.45, h * 0.55),
-            (math.cos(az) * r_out, math.sin(az) * r_out, h),
-        ]
-        gp.add_welded_tube(bm, pts, (0.038, 0.025, 0.014), segments=6, mat_idx=0)
-        tips.append(pts[-1])
-
-    for tip in tips:
-        for _ in range(5):
-            lx = tip[0] + rng.uniform(-0.22, 0.22)
-            ly = tip[1] + rng.uniform(-0.22, 0.22)
-            lz = tip[2] + rng.uniform(-0.15, 0.18)
-            env_details._add_curved_leaf_sprig(
-                bm,
-                (lx, ly, lz),
-                rng.uniform(0.24, 0.36),
-                (rng.uniform(-35, 35), rng.uniform(-30, 30), rng.uniform(0, 360)),
-                mat_idx=1,
-            )
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(f"{name}_Mesh")
@@ -377,8 +344,172 @@ def _build_shrub_template_mesh(
     mesh.materials.append(gp.ensure_slot_material(leaf_slot))
     if len(mesh.polygons) > 0:
         mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
-    del target_col
     return mesh
+
+
+def _build_layered_conifer_mesh(name: str, seed: int, bark_slot: str, leaf_slot: str) -> Any:
+    """Build a conical Japanese cedar/pine (`sugi`) with 7 overlapping tiers from 20% height up."""
+    import bmesh
+
+    rng = random.Random(int(seed))
+    bm = bmesh.new()
+    h = rng.uniform(6.2, 8.2)
+    r_base = rng.uniform(0.24, 0.30)
+
+    # Tapered trunk with slight wind sway + bark UV
+    lean_x = rng.uniform(-0.18, 0.18)
+    lean_y = rng.uniform(-0.18, 0.18)
+    trunk_pts = [
+        (0.0, 0.0, 0.0),
+        (lean_x * 0.35, lean_y * 0.35, h * 0.35),
+        (lean_x * 0.75, lean_y * 0.75, h * 0.70),
+        (lean_x, lean_y, h),
+    ]
+    gp.add_welded_tube(
+        bm, trunk_pts, (r_base * 1.2, r_base * 0.75, r_base * 0.42, 0.03), segments=8, mat_idx=0
+    )
+
+    tiers = 7
+    tier_anchors: list[tuple[tuple[float, float, float], float]] = []
+    for ti in range(tiers):
+        frac = ti / float(tiers - 1)
+        z_t = h * (0.20 + 0.74 * frac)
+        cx_t = lean_x * (z_t / h)
+        cy_t = lean_y * (z_t / h)
+        bough_len = (2.35 - 1.75 * (frac**1.15)) * rng.uniform(0.92, 1.08)
+        n_boughs = max(4, int(round(7 - 3 * frac)))
+        az_off = rng.uniform(0.0, math.tau)
+        for bi in range(n_boughs):
+            az = az_off + (math.tau * bi) / float(n_boughs) + rng.uniform(-0.18, 0.18)
+            dx, dy = math.cos(az), math.sin(az)
+            mid = (cx_t + dx * bough_len * 0.52, cy_t + dy * bough_len * 0.52, z_t - 0.18)
+            tip = (cx_t + dx * bough_len, cy_t + dy * bough_len, z_t - 0.34 + 0.10 * frac)
+            gp.add_welded_tube(
+                bm, [(cx_t, cy_t, z_t), mid, tip], (0.065, 0.042, 0.018), segments=5, mat_idx=0
+            )
+            tier_anchors.append((mid, 0.72))
+            tier_anchors.append((tip, 0.85))
+    tier_anchors.append(((lean_x, lean_y, h + 0.15), 0.65))
+
+    # Apply bark box UV before spawning arched [0, 1] leaf sprig cards
+    gp.apply_box_uv(bm, uv_scale=1.0)
+    for pos, sz_mul in tier_anchors:
+        for _ in range(5):
+            lx = pos[0] + rng.uniform(-0.46, 0.46) * sz_mul
+            ly = pos[1] + rng.uniform(-0.46, 0.46) * sz_mul
+            lz = pos[2] + rng.uniform(-0.26, 0.28)
+            env_details._add_curved_leaf_sprig(
+                bm,
+                (lx, ly, lz),
+                rng.uniform(0.62, 0.88) * sz_mul,
+                (rng.uniform(-28, 32), rng.uniform(-24, 24), rng.uniform(0, 360)),
+                mat_idx=1,
+            )
+    return _finalize_vegetation_mesh(name, bm, bark_slot, leaf_slot)
+
+
+def _build_lush_broadleaf_mesh(name: str, seed: int, bark_slot: str, leaf_slot: str) -> Any:
+    """Build a low-forking broadleaf tree with full layered mid-canopy & outer crown foliage."""
+    import bmesh
+
+    rng = random.Random(int(seed))
+    bm = bmesh.new()
+    h = rng.uniform(5.2, 6.8)
+    fork_z = h * 0.28
+    lean_x, lean_y = rng.uniform(-0.16, 0.16), rng.uniform(-0.16, 0.16)
+    gp.add_welded_tube(
+        bm,
+        [(0.0, 0.0, 0.0), (lean_x * 0.4, lean_y * 0.4, fork_z * 0.5), (lean_x, lean_y, fork_z)],
+        (0.32, 0.24, 0.19),
+        segments=9,
+        mat_idx=0,
+    )
+
+    leaf_anchors: list[tuple[float, float, float]] = []
+    n_limbs = 6
+    for li in range(n_limbs):
+        az = (math.tau * li) / float(n_limbs) + rng.uniform(-0.22, 0.22)
+        reach = rng.uniform(1.5, 2.4)
+        top_z = fork_z + rng.uniform(h * 0.46, h * 0.76)
+        mid = (
+            lean_x + math.cos(az) * reach * 0.55,
+            lean_y + math.sin(az) * reach * 0.55,
+            0.5 * (fork_z + top_z),
+        )
+        tip = (lean_x + math.cos(az) * reach, lean_y + math.sin(az) * reach, top_z)
+        gp.add_welded_tube(
+            bm, [(lean_x, lean_y, fork_z), mid, tip], (0.14, 0.085, 0.042), segments=6, mat_idx=0
+        )
+        leaf_anchors.extend((mid, tip))
+        for si in (-1.0, 1.0):
+            s_az = az + si * 0.52
+            sub_tip = (
+                mid[0] + math.cos(s_az) * 1.15,
+                mid[1] + math.sin(s_az) * 1.15,
+                mid[2] + rng.uniform(0.45, 1.05),
+            )
+            gp.add_welded_tube(bm, [mid, sub_tip], (0.065, 0.025), segments=5, mat_idx=0)
+            leaf_anchors.append(sub_tip)
+
+    gp.apply_box_uv(bm, uv_scale=1.0)
+    for pt in leaf_anchors:
+        for _ in range(7):
+            cx = pt[0] + rng.uniform(-0.62, 0.62)
+            cy = pt[1] + rng.uniform(-0.62, 0.62)
+            cz = pt[2] + rng.uniform(-0.36, 0.48)
+            env_details._add_curved_leaf_sprig(
+                bm,
+                (cx, cy, cz),
+                rng.uniform(0.66, 0.96),
+                (rng.uniform(-40, 40), rng.uniform(-34, 34), rng.uniform(0, 360)),
+                mat_idx=1,
+            )
+    return _finalize_vegetation_mesh(name, bm, bark_slot, leaf_slot)
+
+
+def _build_shrub_template_mesh(
+    name: str,
+    seed: int,
+    bark_slot: str,
+    leaf_slot: str,
+    target_col: Any,
+) -> Any:
+    """Build a dense `1.4-2.0m` understory shrub cluster with curved UV leaf sprigs."""
+    import bmesh
+
+    rng = random.Random(int(seed))
+    bm = bmesh.new()
+    tips: list[tuple[float, float, float]] = []
+
+    for si in range(7):
+        az = (math.tau * si) / 7.0 + rng.uniform(-0.28, 0.28)
+        h = rng.uniform(0.95, 1.55)
+        r_out = rng.uniform(0.55, 0.92)
+        pts = [
+            (0.0, 0.0, 0.0),
+            (math.cos(az) * r_out * 0.45, math.sin(az) * r_out * 0.45, h * 0.55),
+            (math.cos(az) * r_out, math.sin(az) * r_out, h),
+        ]
+        gp.add_welded_tube(bm, pts, (0.045, 0.028, 0.016), segments=6, mat_idx=0)
+        tips.append(pts[1])
+        tips.append(pts[-1])
+
+    gp.apply_box_uv(bm, uv_scale=1.0)
+    for tip in tips:
+        for _ in range(5):
+            lx = tip[0] + rng.uniform(-0.32, 0.32)
+            ly = tip[1] + rng.uniform(-0.32, 0.32)
+            lz = tip[2] + rng.uniform(-0.18, 0.24)
+            env_details._add_curved_leaf_sprig(
+                bm,
+                (lx, ly, lz),
+                rng.uniform(0.36, 0.54),
+                (rng.uniform(-38, 38), rng.uniform(-32, 32), rng.uniform(0, 360)),
+                mat_idx=1,
+            )
+
+    del target_col
+    return _finalize_vegetation_mesh(name, bm, bark_slot, leaf_slot)
 
 
 def _build_rock_template_mesh(name: str, seed: int, rock_slot: str) -> Any:
@@ -427,26 +558,14 @@ def build_instanced_biome_vegetation(
     n_shrubs = max(1, int(shrub_variants))
     n_rocks = max(1, int(rock_variants))
 
-    tree_meshes: list[Any] = []
-    for ti in range(n_trees):
-        t_obj = env_details.build_botanical_tree(
-            f"_TmpBiomeTree_{ti}",
-            seed=200 + ti * 31,
-            trunk_height=5.2 + (ti % 2) * 1.4,
-            trunk_radius=0.30,
-            levels=3,
-            leaf_clusters_per_tip=7,
-            leaf_card_size=0.68,
-            sky_hole_ratio=0.18,
-            bark_slot=bark_slot,
-            leaf_slot=leaf_slot,
-            collection=target_col,
-        )
-        t_mesh = t_obj.data
-        t_mesh.name = f"{name}_TreeTpl_{ti}"
-        bpy.data.objects.remove(t_obj, do_unlink=True)
-        tree_meshes.append(t_mesh)
-
+    conifer_meshes = [
+        _build_layered_conifer_mesh(f"{name}_ConiferTpl_{ti}", 210 + ti * 37, bark_slot, leaf_slot)
+        for ti in range(n_trees)
+    ]
+    broadleaf_meshes = [
+        _build_lush_broadleaf_mesh(f"{name}_BroadleafTpl_{ti}", 310 + ti * 41, bark_slot, leaf_slot)
+        for ti in range(n_trees)
+    ]
     shrub_meshes = [
         _build_shrub_template_mesh(
             f"{name}_ShrubTpl_{si}", 500 + si * 19, bark_slot, leaf_slot, target_col
@@ -462,30 +581,35 @@ def build_instanced_biome_vegetation(
     for idx, sp in enumerate(scatter_points):
         kind = str(sp.get("kind", "shrub"))
         v_idx = int(sp.get("variant_idx", idx))
-        if kind in ("canopy_tree", "pine_tree"):
-            mesh = tree_meshes[v_idx % len(tree_meshes)]
-            z_embed = -0.10
+        if kind == "pine_tree":
+            mesh = conifer_meshes[v_idx % len(conifer_meshes)]
+            z_embed = -0.14
+        elif kind == "canopy_tree":
+            mesh = broadleaf_meshes[v_idx % len(broadleaf_meshes)]
+            z_embed = -0.12
         elif kind == "boulder":
             mesh = rock_meshes[v_idx % len(rock_meshes)]
-            z_embed = -0.12
+            z_embed = -0.14
         else:
             mesh = shrub_meshes[v_idx % len(shrub_meshes)]
-            z_embed = -0.05
+            z_embed = -0.06
 
         inst = bpy.data.objects.new(f"{name}_{kind}_{idx:03d}", mesh)
         sc = float(sp.get("scale", 1.0)) * (
-            1.25
+            1.18
             if kind in ("canopy_tree", "pine_tree")
-            else (0.55 if kind == "grass_tuft" else 1.0)
+            else (0.65 if kind == "grass_tuft" else 1.0)
         )
-        z_scale = sc * (1.28 if kind == "pine_tree" else 1.0)
+        z_scale = sc * (1.20 if kind == "pine_tree" else 1.0)
         inst.location = (float(sp["x"]), float(sp["y"]), float(sp["z"]) + z_embed)
         inst.rotation_euler = (0.0, 0.0, math.radians(float(sp.get("yaw_deg", 0.0))))
         inst.scale = (sc, sc, z_scale)
         target_col.objects.link(inst)
         created_objs.append(inst)
 
-    unique_count = len(tree_meshes) + len(shrub_meshes) + len(rock_meshes)
+    unique_count = (
+        len(conifer_meshes) + len(broadleaf_meshes) + len(shrub_meshes) + len(rock_meshes)
+    )
     return {
         "objects": created_objs,
         "unique_meshes": unique_count,

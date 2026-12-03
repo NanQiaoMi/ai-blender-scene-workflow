@@ -1113,3 +1113,153 @@ def audit_large_scene_fidelity(
             "total_instances": len(instance_mesh_names),
         },
     }
+
+
+# ---------------------------------------------------------------------------
+# v8 Crossroad Continuity, Tree/Building Clearance & Material Diversity Guards
+# ---------------------------------------------------------------------------
+
+
+def check_road_corridor_unobstructed(
+    road_corridors: Sequence[tuple[float, float, float, float]],
+    blocker_rects: Sequence[tuple[str, tuple[float, float, float, float]]],
+    *,
+    margin_m: float = 0.05,
+) -> list[str]:
+    """Flag any sidewalk slab or building footprint encroaching onto main road corridors."""
+    errors: list[str] = []
+    m = float(margin_m)
+    for b_name, rect in blocker_rects:
+        bx0, bx1, by0, by1 = (float(v) for v in rect)
+        for rx0, rx1, ry0, ry1 in road_corridors:
+            if (
+                bx1 - m > float(rx0)
+                and bx0 + m < float(rx1)
+                and by1 - m > float(ry0)
+                and by0 + m < float(ry1)
+            ):
+                errors.append(
+                    f"ROAD_CORRIDOR_BLOCKED: {b_name} [{bx0:.2f}..{bx1:.2f}, {by0:.2f}..{by1:.2f}] "
+                    f"intrudes into road [{float(rx0):.1f}..{float(rx1):.1f}, "
+                    f"{float(ry0):.1f}..{float(ry1):.1f}]"
+                )
+                break
+    return errors
+
+
+def check_vegetation_building_clearance(
+    veg_footprints: Sequence[tuple[str, float, float, float]],
+    building_rects: Sequence[tuple[str, tuple[float, float, float, float]]],
+    *,
+    min_clearance_m: float = 0.25,
+) -> list[str]:
+    """Flag any tree/shrub trunk or canopy intersecting a building XY footprint."""
+    errors: list[str] = []
+    pad_extra = max(0.0, float(min_clearance_m))
+    for v_name, vx, vy, v_rad in veg_footprints:
+        pad = max(0.1, float(v_rad)) + pad_extra
+        fx, fy = float(vx), float(vy)
+        for b_name, rect in building_rects:
+            bx0, bx1, by0, by1 = (float(v) for v in rect)
+            if (bx0 - pad) < fx < (bx1 + pad) and (by0 - pad) < fy < (by1 + pad):
+                errors.append(
+                    f"VEGETATION_PIERCING_BUILDING: {v_name} at "
+                    f"({fx:.2f}, {fy:.2f}, r={v_rad:.2f}m) intrudes on "
+                    f"building {b_name} [{bx0:.1f}..{bx1:.1f}, {by0:.1f}..{by1:.1f}]"
+                )
+                break
+    return errors
+
+
+def check_district_material_diversity(
+    building_primary_materials: Sequence[str],
+    *,
+    min_unique_materials: int = 3,
+    min_buildings: int = 8,
+) -> list[str]:
+    """Block homogeneous toy-set districts sharing fewer than `min_unique_materials` wall mats."""
+    if len(building_primary_materials) < int(min_buildings):
+        return []
+    distinct = sorted({str(m).strip() for m in building_primary_materials if str(m).strip()})
+    if len(distinct) < int(min_unique_materials):
+        return [
+            f"MONOTONE_DISTRICT_MATERIALS: {len(building_primary_materials)} buildings share only "
+            f"{len(distinct)} primary wall materials ({distinct} < min {min_unique_materials})"
+        ]
+    return []
+
+
+def audit_v8_urban_integrity(
+    building_objects: Sequence[Any],
+    vegetation_objects: Sequence[Any],
+    sidewalk_objects: Sequence[Any],
+    road_corridors: Sequence[tuple[float, float, float, float]],
+    *,
+    tree_clearance_radius_m: float = 1.1,
+    min_unique_wall_materials: int = 3,
+) -> dict[str, Any]:
+    """Run v8 road-continuity, tree-building anti-clipping & material diversity QA gates."""
+    import bpy
+
+    if getattr(bpy.context, "view_layer", None) is not None:
+        bpy.context.view_layer.update()
+
+    building_rects: list[tuple[str, tuple[float, float, float, float]]] = []
+    wall_mats: list[str] = []
+    for obj in building_objects:
+        if getattr(obj, "type", None) != "MESH" or getattr(obj, "hide_render", False):
+            continue
+        bmin, bmax = _world_bbox(obj)
+        building_rects.append((obj.name, (bmin[0], bmax[0], bmin[1], bmax[1])))
+        if obj.data.materials and obj.data.materials[0] is not None:
+            wall_mats.append(obj.data.materials[0].name)
+
+    sidewalk_rects: list[tuple[str, tuple[float, float, float, float]]] = []
+    for sw in sidewalk_objects:
+        if getattr(sw, "type", None) != "MESH" or getattr(sw, "hide_render", False):
+            continue
+        # Inspect actual world XY bbox of each top-facing sidewalk polygon
+        mw = sw.matrix_world
+        nmat = mw.to_3x3().inverted_safe().transposed()
+        for idx, poly in enumerate(sw.data.polygons):
+            wn = (nmat @ poly.normal).normalized()
+            if wn.z < 0.75:
+                continue
+            pts = [mw @ sw.data.vertices[vi].co for vi in poly.vertices]
+            if not pts:
+                continue
+            xs = [float(p.x) for p in pts]
+            ys = [float(p.y) for p in pts]
+            sidewalk_rects.append((f"{sw.name}[face_{idx}]", (min(xs), max(xs), min(ys), max(ys))))
+
+    veg_footprints: list[tuple[str, float, float, float]] = []
+    for veg in vegetation_objects:
+        if getattr(veg, "type", None) != "MESH" or getattr(veg, "hide_render", False):
+            continue
+        bmin, bmax = _world_bbox(veg)
+        cx, cy = 0.5 * (bmin[0] + bmax[0]), 0.5 * (bmin[1] + bmax[1])
+        height_z = bmax[2] - bmin[2]
+        rad = float(tree_clearance_radius_m) if height_z >= 2.2 else 0.45
+        veg_footprints.append((veg.name, cx, cy, rad))
+
+    errors: list[str] = []
+    errors.extend(check_road_corridor_unobstructed(road_corridors, sidewalk_rects, margin_m=0.15))
+    errors.extend(check_road_corridor_unobstructed(road_corridors, building_rects, margin_m=0.45))
+    errors.extend(
+        check_vegetation_building_clearance(veg_footprints, building_rects, min_clearance_m=0.25)
+    )
+    errors.extend(
+        check_district_material_diversity(
+            wall_mats, min_unique_materials=min_unique_wall_materials, min_buildings=8
+        )
+    )
+
+    return {
+        "passed": len(errors) == 0,
+        "errors": errors,
+        "metrics": {
+            "buildings_checked": len(building_rects),
+            "vegetation_checked": len(veg_footprints),
+            "unique_wall_materials": sorted(set(wall_mats)),
+        },
+    }

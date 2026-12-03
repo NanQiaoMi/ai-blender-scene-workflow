@@ -16,85 +16,97 @@ from typing import Any
 from blender_lib import geo_primitives as gp
 
 # Material slot indices shared across modular buildings:
-# 0: wall plaster/brick, 1: timber trim, 2: stone plinth, 3: roof tile,
-# 4: interior window, 5: wrought iron / metal, 6: accent awning / signboard
+# 0: wall plaster/brick/charred timber, 1: timber trim, 2: stone plinth, 3: roof tile,
+# 4: interior window, 5: wrought iron / metal, 6: awning stripe, 7: lit signboard
 DEFAULT_MODULAR_ARCH_SLOTS: tuple[str, ...] = (
-    "SLOT_WEATHERED_PLASTER",
+    "SLOT_DISTRICT_PLASTER",
     "SLOT_AGED_CEDAR",
     "SLOT_STONE_PLINTH",
     "SLOT_ROOF_TILE",
-    "SLOT_INTERIOR_WINDOW",
+    "SLOT_DISTRICT_WINDOW",
     "SLOT_WROUGHT_IRON",
     "SLOT_AWNING_STRIPE",
+    "SLOT_LIT_SIGNBOX",
 )
 
 BUILDING_STYLE_PRESETS: dict[str, dict[str, Any]] = {
     "machiya_townhouse": {
-        "width_range": (4.2, 5.8),
-        "depth_range": (3.4, 4.6),
+        "width_range": (4.4, 5.8),
+        "depth_range": (3.4, 4.4),
         "floors_range": (2, 2),
         "floor_h": 2.55,
         "roof_style": "gable",
         "pitch_deg": 24.0,
         "has_balcony_prob": 0.45,
-        "has_awning_prob": 0.35,
-        "has_ac_prob": 0.65,
-        "has_signboard_prob": 0.40,
-        "slots": DEFAULT_MODULAR_ARCH_SLOTS,
-    },
-    "corner_shopfront": {
-        "width_range": (4.8, 6.6),
-        "depth_range": (4.0, 5.4),
-        "floors_range": (2, 3),
-        "floor_h": 2.65,
-        "roof_style": "parapet_pitched",
-        "pitch_deg": 21.0,
-        "has_balcony_prob": 0.60,
-        "has_awning_prob": 0.85,
-        "has_ac_prob": 0.75,
-        "has_signboard_prob": 0.80,
+        "has_awning_prob": 0.30,
+        "has_ac_prob": 0.60,
+        "has_signboard_prob": 0.45,
         "slots": (
-            "SLOT_BRICK_WALL",
+            "SLOT_YAKISUGI_CHARRED",
             "SLOT_AGED_CEDAR",
             "SLOT_STONE_PLINTH",
             "SLOT_ROOF_TILE",
-            "SLOT_INTERIOR_WINDOW",
+            "SLOT_DISTRICT_WINDOW",
             "SLOT_WROUGHT_IRON",
             "SLOT_AWNING_STRIPE",
+            "SLOT_LIT_SIGNBOX",
+        ),
+    },
+    "corner_shopfront": {
+        "width_range": (5.0, 6.6),
+        "depth_range": (4.0, 5.2),
+        "floors_range": (2, 3),
+        "floor_h": 2.65,
+        "roof_style": "flat_parapet",
+        "pitch_deg": 20.0,
+        "has_balcony_prob": 0.55,
+        "has_awning_prob": 0.90,
+        "has_ac_prob": 0.70,
+        "has_signboard_prob": 0.90,
+        "slots": (
+            "SLOT_DISTRICT_BRICK",
+            "SLOT_DARK_OAK",
+            "SLOT_STONE_PLINTH",
+            "SLOT_ROOF_TILE",
+            "SLOT_DISTRICT_WINDOW",
+            "SLOT_WROUGHT_IRON",
+            "SLOT_AWNING_STRIPE",
+            "SLOT_LIT_SIGNBOX",
         ),
     },
     "brick_courtyard_house": {
-        "width_range": (5.0, 7.0),
-        "depth_range": (3.8, 5.0),
+        "width_range": (5.0, 6.8),
+        "depth_range": (3.8, 4.8),
         "floors_range": (2, 3),
         "floor_h": 2.60,
         "roof_style": "hipped",
         "pitch_deg": 23.0,
-        "has_balcony_prob": 0.40,
-        "has_awning_prob": 0.20,
+        "has_balcony_prob": 0.45,
+        "has_awning_prob": 0.15,
         "has_ac_prob": 0.60,
         "has_signboard_prob": 0.25,
         "slots": (
-            "SLOT_BRICK_WALL",
-            "SLOT_DARK_OAK",
+            "SLOT_DISTRICT_BRICK",
+            "SLOT_AGED_CEDAR",
             "SLOT_STONE_PLINTH",
             "SLOT_ROOF_TILE",
-            "SLOT_INTERIOR_WINDOW",
+            "SLOT_DISTRICT_WINDOW",
             "SLOT_WROUGHT_IRON",
             "SLOT_AWNING_STRIPE",
+            "SLOT_LIT_SIGNBOX",
         ),
     },
     "timber_inn": {
-        "width_range": (5.4, 7.6),
-        "depth_range": (4.2, 5.6),
+        "width_range": (5.2, 7.2),
+        "depth_range": (4.0, 5.2),
         "floors_range": (2, 3),
-        "floor_h": 2.70,
+        "floor_h": 2.68,
         "roof_style": "gable",
         "pitch_deg": 25.0,
-        "has_balcony_prob": 0.80,
-        "has_awning_prob": 0.55,
+        "has_balcony_prob": 0.85,
+        "has_awning_prob": 0.45,
         "has_ac_prob": 0.50,
-        "has_signboard_prob": 0.75,
+        "has_signboard_prob": 0.80,
         "slots": DEFAULT_MODULAR_ARCH_SLOTS,
     },
 }
@@ -147,7 +159,14 @@ def generate_building_blueprint(
     facades: dict[str, dict[str, Any]] = {}
     for side in _FACADE_NAMES:
         wall_len = wx if side in ("front", "back") else dy
-        n_bays = max(1, int(round(wall_len / 2.2)))
+        # Corner-safe bay count keeps >= 0.80m margin at corners so adjacent wall windows clear
+        n_bays = 1 if wall_len < 4.55 else (2 if wall_len < 6.30 else 3)
+        has_balcony = (
+            n_floors >= 2
+            and side in ("front", "left", "right")
+            and rng.random()
+            < float(preset["has_balcony_prob"]) * (1.0 if side == "front" else 0.40)
+        )
         floors_spec: list[list[str]] = []
         for fl_idx in range(n_floors):
             bay_kinds: list[str] = []
@@ -163,6 +182,9 @@ def generate_building_blueprint(
                         kind = "alley_door"
                     else:
                         kind = "lattice_window" if rng.random() < 0.72 else "recessed_window"
+                elif fl_idx == 1 and has_balcony and bay_idx == n_bays // 2:
+                    # Every balcony floor MUST open via a full-height sliding balcony door
+                    kind = "balcony_door"
                 else:
                     if side in ("front", "left", "right") and rng.random() < 0.65:
                         kind = "lattice_window"
@@ -173,17 +195,16 @@ def generate_building_blueprint(
                 bay_kinds.append(kind)
             floors_spec.append(bay_kinds)
 
-        has_balcony = (
-            n_floors >= 2
-            and side in ("front", "left", "right")
-            and rng.random()
-            < float(preset["has_balcony_prob"]) * (1.0 if side == "front" else 0.45)
-        )
         has_eave = side == "front" or (n_floors >= 2 and rng.random() < 0.55)
         has_awning = (
             side == "front" and rng.random() < float(preset["has_awning_prob"]) and lod == "LOD0"
         )
-        has_ac = side in ("back", "left", "right") and rng.random() < float(preset["has_ac_prob"])
+        # Mount AC units cleanly on ground-level blank corner piers (never overlapping windows)
+        has_ac = (
+            side in ("back", "left", "right")
+            and wall_len >= 3.2
+            and rng.random() < float(preset["has_ac_prob"])
+        )
         has_signboard = side == "front" and rng.random() < float(preset["has_signboard_prob"])
         facades[side] = {
             "wall_len_m": round(wall_len, 3),
@@ -319,6 +340,147 @@ def plan_district_block_layout(
     return accepted
 
 
+def plan_parcel_street_grid(
+    *,
+    hero_clear_rect: tuple[float, float, float, float] = (-10.8, 10.8, -3.5, 9.2),
+    south_road_y: tuple[float, float] = (-10.2, -2.4),
+    west_road_x: tuple[float, float] = (-10.6, -2.8),
+    district_extent_m: float = 34.0,
+    alley_gap_m: float = 1.1,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Plan street-front parcel rows lining a 4-way crossroad + back-alley yards & walls."""
+    rng = random.Random(int(seed))
+    ext = max(24.0, float(district_extent_m))
+    gap = max(0.6, float(alley_gap_m))
+    sy0, sy1 = float(south_road_y[0]), float(south_road_y[1])
+    wx0, wx1 = float(west_road_x[0]), float(west_road_x[1])
+    corridors = [
+        (-ext - 12.0, ext + 12.0, sy0, sy1),
+        (wx0, wx1, -ext - 12.0, ext + 12.0),
+    ]
+    style_cycle = (
+        "corner_shopfront",
+        "machiya_townhouse",
+        "timber_inn",
+        "brick_courtyard_house",
+    )
+
+    plots: list[dict[str, Any]] = []
+    parcel_rects: list[tuple[float, float, float, float]] = []
+    idx = 0
+
+    def _try_add(cx: float, cy: float, yaw: float, preferred_style: str | None = None) -> bool:
+        nonlocal idx
+        style = preferred_style or style_cycle[idx % len(style_cycle)]
+        preset = BUILDING_STYLE_PRESETS[style]
+        wx = round(rng.uniform(*preset["width_range"]), 3)
+        dy = round(rng.uniform(*preset["depth_range"]), 3)
+        f_lo, f_hi = preset["floors_range"]
+        floors = rng.randint(int(f_lo), int(f_hi))
+
+        # Exact axis-aligned footprint under 0/90/180/270 deg snap
+        rot_90 = int(round(yaw / 90.0)) % 2 != 0
+        fx, fy = (dy, wx) if rot_90 else (wx, dy)
+        rect = (cx - fx * 0.5, cx + fx * 0.5, cy - fy * 0.5, cy + fy * 0.5)
+
+        if not (-ext <= rect[0] and rect[1] <= ext and -ext <= rect[2] and rect[3] <= ext):
+            return False
+        if _rects_overlap(rect, hero_clear_rect, pad=gap):
+            return False
+        if any(_rects_overlap(rect, cor, pad=1.35) for cor in corridors):
+            return False
+        if any(_rects_overlap(rect, prev, pad=gap) for prev in parcel_rects):
+            return False
+
+        dist_m = math.hypot(cx, cy)
+        plots.append(
+            {
+                "id": f"ParcelBlock_{idx:03d}",
+                "cx": round(cx, 3),
+                "cy": round(cy, 3),
+                "width_x": wx,
+                "depth_y": dy,
+                "floors": floors,
+                "yaw_deg": float(round(yaw, 2)),
+                "style": style,
+                "lod": "LOD0" if dist_m <= 28.0 else "LOD1",
+                "dist_m": round(dist_m, 2),
+                "seed": int(seed) + idx * 19 + 5,
+            }
+        )
+        parcel_rects.append(rect)
+        idx += 1
+        return True
+
+    y_n0 = sy1 + 4.55
+    y_n1 = y_n0 + 8.4
+    y_n2 = y_n0 + 16.6
+    y_n3 = y_n0 + 24.8
+    y_s0 = sy0 - 4.55
+    y_s1 = y_s0 - 8.4
+    y_s2 = y_s0 - 16.6
+    x_w0 = wx0 - 4.55
+    x_w1 = x_w0 - 8.4
+    x_w2 = x_w0 - 16.4
+    x_e0 = wx1 + 4.55
+
+    # 1. North-East Block (East of hero courtyard along South Ave + back rows north of hero)
+    for x in (13.6, 20.6, 27.6):
+        _try_add(x, y_n0, 0.0, "corner_shopfront" if x < 16.0 else None)
+    for y in (y_n1 + 1.0, y_n2 + 0.8, y_n3):
+        for x in (x_e0, x_e0 + 7.6, x_e0 + 15.4, x_e0 + 23.0):
+            if y < y_n1 + 4.0 and x <= x_e0 + 1.0:
+                _try_add(x, y, 90.0)
+            else:
+                _try_add(x, y, 0.0)
+
+    # 2. North-West Block (Facing East onto West Ave + facing South onto South Ave + inner rows)
+    for y in (y_n0, y_n1, y_n2, y_n3):
+        _try_add(x_w0, y, 90.0, "corner_shopfront" if y <= y_n0 + 1.5 else None)
+    for x in (x_w1, x_w2):
+        _try_add(x, y_n0, 0.0)
+    for y in (y_n1, y_n2, y_n3):
+        for x in (x_w1, x_w2):
+            _try_add(x, y, 0.0)
+
+    # 3. South-East Block (Facing North onto South Ave + facing West onto West Ave + inner rows)
+    for x in (x_e0, x_e0 + 7.6, x_e0 + 15.4, x_e0 + 23.2):
+        _try_add(x, y_s0, 180.0, "corner_shopfront" if x <= x_e0 + 8.0 else None)
+    for y in (y_s1, y_s2):
+        _try_add(x_e0, y, -90.0)
+        for x in (x_e0 + 8.6, x_e0 + 16.6, x_e0 + 24.4):
+            _try_add(x, y, 180.0)
+
+    # 4. South-West Block (Facing corner avenues + inner courtyard rows)
+    for y in (y_s0, y_s1, y_s2):
+        _try_add(x_w0, y, 90.0, "corner_shopfront" if y >= y_s0 - 1.5 else None)
+    for x in (x_w1, x_w2):
+        _try_add(x, y_s0, 180.0)
+        for y in (y_s1, y_s2):
+            _try_add(x, y, 180.0)
+
+    # Perimeter garden/alley brick walls closing sideyard gaps without crossing road corridors
+    ne_wall_x0 = max(float(hero_clear_rect[1]) + 0.2, wx1 + 1.0)
+    ne_west_y0 = float(hero_clear_rect[3]) + 0.3
+    courtyard_wall_segments = [
+        (ne_wall_x0, sy1 + 0.9, ext - 2.5, sy1 + 0.9),
+        (-ext + 2.5, sy1 + 0.9, wx0 - 0.9, sy1 + 0.9),
+        (wx1 + 0.9, sy0 - 0.9, ext - 2.5, sy0 - 0.9),
+        (-ext + 2.5, sy0 - 0.9, wx0 - 0.9, sy0 - 0.9),
+        (wx0 - 0.9, sy1 + 0.9, wx0 - 0.9, ext - 2.5),
+        (wx0 - 0.9, -ext + 2.5, wx0 - 0.9, sy0 - 0.9),
+        (wx1 + 0.9, ne_west_y0, wx1 + 0.9, ext - 2.5),
+        (wx1 + 0.9, -ext + 2.5, wx1 + 0.9, sy0 - 0.9),
+    ]
+    return {
+        "plots": plots,
+        "parcel_rects": parcel_rects,
+        "courtyard_wall_segments": courtyard_wall_segments,
+        "road_corridors": corridors,
+    }
+
+
 # ---------------------------------------------------------------------------
 # Blender 3D articulated geometry builders (bpy/bmesh deferred inside helpers)
 # ---------------------------------------------------------------------------
@@ -345,6 +507,32 @@ def _facade_transform(
     raise ValueError(f"Invalid facade side: {side!r}")
 
 
+def _assign_uv_quad_box(
+    bm: Any,
+    faces: Sequence[Any],
+    center: tuple[float, float, float],
+    width: float,
+    height: float,
+    yaw_deg: float,
+) -> None:
+    """Assign upright `[0, 1] x [0, 1]` local UVs to a window glass pane aligned by `yaw_deg`."""
+    uv_layer = bm.loops.layers.uv.verify()
+    ang = math.radians(float(yaw_deg))
+    ux, uy = math.cos(ang), math.sin(ang)
+    hw = max(0.05, float(width) * 0.5)
+    hh = max(0.05, float(height) * 0.5)
+    cx, cy, cz = float(center[0]), float(center[1]), float(center[2])
+
+    for face in faces:
+        for loop in face.loops:
+            dx = loop.vert.co.x - cx
+            dy = loop.vert.co.y - cy
+            dz = loop.vert.co.z - cz
+            u = max(0.0, min(1.0, (dx * ux + dy * uy + hw) / (2.0 * hw)))
+            v = max(0.0, min(1.0, (dz + hh) / (2.0 * hh)))
+            loop[uv_layer].uv = (u, v)
+
+
 def _append_facade_opening_bay(
     bm: Any,
     side: str,
@@ -356,10 +544,12 @@ def _append_facade_opening_bay(
     *,
     is_lod0: bool,
 ) -> None:
-    """Append a true 3D recessed window, lattice bay, shopfront, or alley door onto `side`."""
+    """Append a true 3D recessed window, balcony door, shopfront, or alley door onto `side`."""
     bev = 0.004 if is_lod0 else 0.0
     if kind == "shopfront":
         bay_w, bay_h = 1.48, 1.85
+    elif kind == "balcony_door":
+        bay_w, bay_h = 1.32, 1.94
     elif kind == "alley_door":
         bay_w, bay_h = 0.92, 1.98
     elif kind == "clerestory_window":
@@ -387,16 +577,19 @@ def _append_facade_opening_bay(
             bm, h_pos, (inner_w, 0.11, frame_t), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=1
         )
 
-    # Projecting sill & header lintel
-    sill_pos, _ = _facade_transform(side, width_x, depth_y, along, 0.065, cz - bay_h * 0.5 - 0.03)
-    gp.add_box(
-        bm,
-        sill_pos,
-        (bay_w + 0.14, 0.16, 0.065),
-        rot_deg=(0.0, 0.0, yaw),
-        bevel=bev,
-        mat_idx=2,
-    )
+    # Projecting sill (windows only) & header lintel
+    if kind not in ("alley_door", "balcony_door"):
+        sill_pos, _ = _facade_transform(
+            side, width_x, depth_y, along, 0.065, cz - bay_h * 0.5 - 0.03
+        )
+        gp.add_box(
+            bm,
+            sill_pos,
+            (bay_w + 0.14, 0.16, 0.065),
+            rot_deg=(0.0, 0.0, yaw),
+            bevel=bev,
+            mat_idx=2,
+        )
     lintel_pos, _ = _facade_transform(
         side, width_x, depth_y, along, 0.055, cz + bay_h * 0.5 + 0.045
     )
@@ -418,20 +611,49 @@ def _append_facade_opening_bay(
             pane_pos, _ = _facade_transform(
                 side, width_x, depth_y, along, 0.02, cz + inner_h * 0.22
             )
-            gp.add_box(
+            p_verts = gp.add_box(
                 bm,
                 pane_pos,
                 (inner_w * 0.52, 0.03, inner_h * 0.26),
                 rot_deg=(0.0, 0.0, yaw),
                 mat_idx=4,
             )
+            p_set = set(p_verts)
+            _assign_uv_quad_box(
+                bm,
+                [f for f in bm.faces if all(v in p_set for v in f.verts)],
+                pane_pos,
+                inner_w * 0.52,
+                inner_h * 0.26,
+                yaw,
+            )
     else:
-        # Recessed glowing/reflective window glass (`mat_idx=4`)
+        # Recessed glowing/reflective window glass (`mat_idx=4`) with explicit [0, 1] UVs
         glass_pos, _ = _facade_transform(side, width_x, depth_y, along, 0.004, cz)
-        gp.add_box(bm, glass_pos, (inner_w, 0.04, inner_h), rot_deg=(0.0, 0.0, yaw), mat_idx=4)
-        # Center mullion shared across LOD0/LOD1 for crisp window division
-        gp.add_box(bm, frame_pos, (0.04, 0.06, inner_h), rot_deg=(0.0, 0.0, yaw), mat_idx=1)
-        if is_lod0 and kind in ("lattice_window", "shopfront"):
+        g_verts = gp.add_box(
+            bm, glass_pos, (inner_w, 0.04, inner_h), rot_deg=(0.0, 0.0, yaw), mat_idx=4
+        )
+        g_set = set(g_verts)
+        _assign_uv_quad_box(
+            bm,
+            [f for f in bm.faces if all(v in g_set for v in f.verts)],
+            glass_pos,
+            inner_w,
+            inner_h,
+            yaw,
+        )
+        # Center mullion / sliding-door stile shared across LOD0/LOD1
+        gp.add_box(bm, frame_pos, (0.045, 0.06, inner_h), rot_deg=(0.0, 0.0, yaw), mat_idx=1)
+        if kind == "balcony_door":
+            # Mid horizontal timber transom on balcony sliding door
+            gp.add_box(
+                bm,
+                (frame_pos[0], frame_pos[1], cz - 0.16),
+                (inner_w, 0.055, 0.05),
+                rot_deg=(0.0, 0.0, yaw),
+                mat_idx=1,
+            )
+        elif is_lod0 and kind in ("lattice_window", "shopfront"):
             # Fine wooden koshi lattice slats in close/mid LOD0
             for m_off in (-inner_w * 0.28, inner_w * 0.28):
                 bar_pos, _ = _facade_transform(side, width_x, depth_y, along + m_off, 0.05, cz)
@@ -504,30 +726,30 @@ def _append_facade_attachments(
                 picket_pos, _ = _facade_transform(side, width_x, depth_y, off, 0.64, bz + 0.22)
                 gp.add_box(bm, picket_pos, (0.032, 0.032, 0.40), rot_deg=(0.0, 0.0, yaw), mat_idx=1)
 
-    # Exterior AC condenser box + steel wall brackets
+    # Exterior AC condenser box placed cleanly on blank corner plinth/pier (zero window clip)
     if spec.get("has_ac"):
-        ac_z = floor_h * (1.28 if floors >= 2 else 0.72)
-        ac_along = wall_len * 0.32
+        ac_z = 0.72
+        ac_along = -wall_len * 0.5 + 0.48
         ac_pos, yaw = _facade_transform(side, width_x, depth_y, ac_along, 0.18, ac_z)
-        gp.add_box(bm, ac_pos, (0.68, 0.28, 0.48), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=5)
+        gp.add_box(bm, ac_pos, (0.62, 0.26, 0.44), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=5)
         if is_lod0:
-            grille_pos, _ = _facade_transform(side, width_x, depth_y, ac_along - 0.10, 0.325, ac_z)
+            grille_pos, _ = _facade_transform(side, width_x, depth_y, ac_along - 0.08, 0.315, ac_z)
             gp.add_cylinder(
                 bm,
                 grille_pos,
-                0.17,
-                0.17,
+                0.15,
+                0.15,
                 0.02,
                 segments=12,
                 rot_deg=(90.0, 0.0, yaw),
                 mat_idx=1,
             )
 
-    # Vertical hanging signboard on front facade
+    # Vertical glowing lightbox signboard on front facade (`mat_idx=7`)
     if spec.get("has_signboard"):
-        sz = min(floors * floor_h - 0.6, floor_h * 1.15)
-        sign_pos, yaw = _facade_transform(side, width_x, depth_y, wall_len * 0.40, 0.26, sz)
-        gp.add_box(bm, sign_pos, (0.14, 0.42, 1.12), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=6)
+        sz = min(floors * floor_h - 0.65, floor_h * 1.15)
+        sign_pos, yaw = _facade_transform(side, width_x, depth_y, wall_len * 0.5 - 0.34, 0.28, sz)
+        gp.add_box(bm, sign_pos, (0.14, 0.44, 1.12), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=7)
 
     # Exterior vertical rainwater downspout
     if spec.get("has_downspout"):
@@ -630,57 +852,120 @@ def append_modular_building_to_bmesh(
             local_bm, 0.0, 0.0, bz, wx + 0.14, dy + 0.14, 0.11, bevel=bev * 0.5, mat_idx=1
         )
 
-    # 2. All 4 facades: window/door/shopfront bays + balconies/eaves/AC/downspouts
+    # 2. All 4 facades: corner-safe window/door/shopfront bays + balconies/eaves/AC/downspouts
     for side in _FACADE_NAMES:
         f_spec = blueprint["facades"][side]
         wall_len = float(f_spec["wall_len_m"])
         n_bays = max(1, int(f_spec["bays"]))
-        usable = max(0.8, wall_len - 1.1)
+        usable = max(0.8, wall_len - 2.80)
         for fl_idx, bay_kinds in enumerate(f_spec["floors"]):
             z_base = fl_idx * fh
             for bay_i, kind in enumerate(bay_kinds):
                 along = 0.0 if n_bays == 1 else -usable * 0.5 + (usable * bay_i) / float(n_bays - 1)
-                cz = z_base + (0.98 if kind in ("alley_door", "shopfront") else fh * 0.56)
+                cz = z_base + (
+                    0.99 if kind in ("alley_door", "shopfront", "balcony_door") else fh * 0.56
+                )
                 _append_facade_opening_bay(local_bm, side, wx, dy, along, cz, kind, is_lod0=is_lod0)
         _append_facade_attachments(local_bm, side, f_spec, wx, dy, floors, fh, is_lod0=is_lod0)
 
-    # 3. Articulated pitched/hipped roof (guaranteed outward-sloped via add_safe_pitched_roof)
+    # 3. Articulated pitched, hipped, or commercial flat-parapet roof
     roof_cfg = blueprint["roof"]
-    if roof_cfg["style"] == "parapet_pitched":
-        gp.add_box_bottom(local_bm, 0.0, 0.0, total_h, wx + 0.12, 0.16, 0.36, bevel=bev, mat_idx=0)
-        # Parapet front & back coping strips around pitched interior roof
+    if roof_cfg["style"] == "flat_parapet":
+        gp.add_box_bottom(
+            local_bm, 0.0, 0.0, total_h, wx + 0.14, dy + 0.14, 0.14, bevel=bev, mat_idx=3
+        )
+        # Four articulated parapet walls + stone coping cap around perimeter
+        parapet_h = 0.56
         for sy in (-dy * 0.5, dy * 0.5):
             gp.add_box_bottom(
-                local_bm, 0.0, sy, total_h, wx + 0.14, 0.16, 0.34, bevel=bev, mat_idx=2
+                local_bm, 0.0, sy, total_h + 0.12, wx + 0.14, 0.24, parapet_h, bevel=bev, mat_idx=0
             )
-    ridge_top_z = gp.add_safe_pitched_roof(
-        local_bm,
-        (0.0, 0.0),
-        span_x=wx + 0.10,
-        length_y=dy + 0.10,
-        z_eave=total_h,
-        pitch_deg=float(roof_cfg["pitch_deg"]),
-        eave_overhang=float(roof_cfg["eave_overhang"]),
-        thickness=0.13,
-        ridge_cap_h=float(roof_cfg["ridge_cap_h"]),
-        add_fascia=True,
-        add_rafters=is_lod0,
-        seal_gables=True,
-        mat_roof=3,
-        mat_trim=1,
-        mat_gable=0,
-    )
-    if roof_cfg["style"] == "hipped":
-        # Hipped front/back sloped apron skirt for architectural silhouette variety
-        for sy in (-1.0, 1.0):
-            gp.add_box(
+            gp.add_box_bottom(
                 local_bm,
-                (0.0, sy * (dy * 0.44), total_h + 0.24),
-                (wx * 0.88, 0.85, 0.12),
-                rot_deg=(-sy * 22.0, 0.0, 0.0),
+                0.0,
+                sy,
+                total_h + 0.12 + parapet_h,
+                wx + 0.22,
+                0.32,
+                0.08,
                 bevel=bev,
-                mat_idx=3,
+                mat_idx=2,
             )
+        for sx in (-wx * 0.5, wx * 0.5):
+            gp.add_box_bottom(
+                local_bm, sx, 0.0, total_h + 0.12, 0.24, dy + 0.14, parapet_h, bevel=bev, mat_idx=0
+            )
+            gp.add_box_bottom(
+                local_bm,
+                sx,
+                0.0,
+                total_h + 0.12 + parapet_h,
+                0.32,
+                dy + 0.22,
+                0.08,
+                bevel=bev,
+                mat_idx=2,
+            )
+        # Rooftop stair access penthouse
+        gp.add_box_bottom(
+            local_bm,
+            -wx * 0.22,
+            dy * 0.22,
+            total_h + 0.12,
+            1.65,
+            1.45,
+            1.28,
+            bevel=bev,
+            mat_idx=0,
+        )
+        gp.add_box_bottom(
+            local_bm,
+            -wx * 0.22,
+            dy * 0.22,
+            total_h + 1.40,
+            1.85,
+            1.65,
+            0.10,
+            bevel=bev,
+            mat_idx=3,
+        )
+        ridge_top_z = total_h + 1.40
+    else:
+        if roof_cfg["style"] == "parapet_pitched":
+            gp.add_box_bottom(
+                local_bm, 0.0, 0.0, total_h, wx + 0.12, 0.16, 0.36, bevel=bev, mat_idx=0
+            )
+            for sy in (-dy * 0.5, dy * 0.5):
+                gp.add_box_bottom(
+                    local_bm, 0.0, sy, total_h, wx + 0.14, 0.16, 0.34, bevel=bev, mat_idx=2
+                )
+        ridge_top_z = gp.add_safe_pitched_roof(
+            local_bm,
+            (0.0, 0.0),
+            span_x=wx + 0.10,
+            length_y=dy + 0.10,
+            z_eave=total_h,
+            pitch_deg=float(roof_cfg["pitch_deg"]),
+            eave_overhang=float(roof_cfg["eave_overhang"]),
+            thickness=0.13,
+            ridge_cap_h=float(roof_cfg["ridge_cap_h"]),
+            add_fascia=True,
+            add_rafters=is_lod0,
+            seal_gables=True,
+            mat_roof=3,
+            mat_trim=1,
+            mat_gable=0,
+        )
+        if roof_cfg["style"] == "hipped":
+            for sy in (-1.0, 1.0):
+                gp.add_box(
+                    local_bm,
+                    (0.0, sy * (dy * 0.44), total_h + 0.24),
+                    (wx * 0.88, 0.85, 0.12),
+                    rot_deg=(-sy * 22.0, 0.0, 0.0),
+                    bevel=bev,
+                    mat_idx=3,
+                )
 
     _append_rooftop_silhouette_props(
         local_bm,
@@ -692,8 +977,16 @@ def append_modular_building_to_bmesh(
         is_lod0=is_lod0,
     )
 
-    # Apply UV + transform local_bm into target bm
+    # Apply 1m Box UV to architectural shell while preserving explicit [0, 1] window pane UVs
+    uv_src = local_bm.loops.layers.uv.verify()
+    saved_glass_uvs = {
+        f: [tuple(lp[uv_src].uv) for lp in f.loops] for f in local_bm.faces if f.material_index == 4
+    }
     gp.apply_box_uv(local_bm, uv_scale=1.0)
+    uv_src = local_bm.loops.layers.uv.verify()
+    for f, uvs in saved_glass_uvs.items():
+        for l_dst, uv in zip(f.loops, uvs, strict=True):
+            l_dst[uv_src].uv = uv
     bmesh.ops.recalc_face_normals(local_bm, faces=local_bm.faces)
     xf = (
         Matrix.Translation(Vector(tuple(float(v) for v in offset_xyz)))
@@ -702,7 +995,6 @@ def append_modular_building_to_bmesh(
     bmesh.ops.transform(local_bm, matrix=xf, verts=local_bm.verts)
 
     uv_dst = bm.loops.layers.uv.verify()
-    uv_src = local_bm.loops.layers.uv.verify()
     v_map: dict[Any, Any] = {}
     for v in local_bm.verts:
         v_map[v] = bm.verts.new(v.co)
@@ -738,7 +1030,13 @@ def build_modular_building_mesh(
         else list(blueprint.get("slots", DEFAULT_MODULAR_ARCH_SLOTS))
     )
     is_lod0 = blueprint.get("lod", "LOD0") == "LOD0"
-    return gp.build_mesh_object(
+    uv_layer = bm.loops.layers.uv.verify()
+    saved_glass_uvs = [
+        (fi, [tuple(lp[uv_layer].uv) for lp in face.loops])
+        for fi, face in enumerate(bm.faces)
+        if face.material_index == 4
+    ]
+    obj = gp.build_mesh_object(
         name,
         bm,
         slot_list,
@@ -748,6 +1046,14 @@ def build_modular_building_mesh(
         add_weighted_normals=is_lod0,
         auto_sharp_angle_deg=35.0,
     )
+    if saved_glass_uvs and obj.data.uv_layers:
+        dst_uv = obj.data.uv_layers.active.data
+        for fi, uvs in saved_glass_uvs:
+            poly = obj.data.polygons[fi]
+            if len(poly.loop_indices) == len(uvs):
+                for li, uv in zip(poly.loop_indices, uvs, strict=True):
+                    dst_uv[li].uv = uv
+    return obj
 
 
 def build_instanced_building_district(
@@ -801,7 +1107,10 @@ def build_instanced_building_district(
                 foundation_skirt_h=terrain_skirt,
             )
             tpl_name = f"{name}_Tpl_{lod}_{style}_{variant_idx}"
-            tpl_obj = build_modular_building_mesh(tpl_name, bp, slots=slots, collection=target_col)
+            use_slots = slots if slots is not None else bp["slots"]
+            tpl_obj = build_modular_building_mesh(
+                tpl_name, bp, slots=use_slots, collection=target_col
+            )
             shared_mesh = tpl_obj.data
             bpy.data.objects.remove(tpl_obj, do_unlink=True)
             mesh_pool[pool_key] = shared_mesh
