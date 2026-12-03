@@ -109,3 +109,15 @@
   3. 升级 `terrain_biome.py` 与 `stylized_shader.py`：地形增加第 3 阶高频山脊噪波并配置三尺度世界坐标杂色叠层与双级高低频凹凸（消除光滑灰泥感）；森林群落升级为 7 层下垂针叶树冠、28% 低分叉阔叶树与 7 枝密叶灌木；`build_multi_window_interior_material()` 基于逐窗 `[0, 1]` UV 实现真实双侧窗帘阴影、天花板到地面暖光渐隐与随机亮灯；
   4. 在 `asset_qa.py` 新增 `check_road_corridor_unobstructed()`（`ROAD_CORRIDOR_BLOCKED`）、`check_vegetation_building_clearance()`（`VEGETATION_PIERCING_BUILDING`）、`check_district_material_diversity()`（`MONOTONE_DISTRICT_MATERIALS`）及 Blender 实机总门禁 `audit_v8_urban_integrity()`。
 - **理由**：彻底根治 v7 实拍中暴露的“人行道横切主路、散点方块空地、全区单调米白墙塑料窗、光溜秃山配扫帚树、树木穿墙咬屋檐”五大硬伤，为 PR-2 真实电影感蓝调暮色街区与茂密森林重制奠定基础设施底座。
+
+## ADR-018：v9 非主角建筑群电影级精雕文法、多室/多店招图集着色器与细节门禁（2026-12）
+- **状态**：已采纳（v9 PR-1）
+- **决策**：
+  1. 在 `modular_arch_kit.py` 将材质槽由 8 槽扩展至向后兼容的 9 槽（新增 `SLOT_LANTERN_WASHI` 门廊灯笼槽位），并大幅提升建筑次级工艺精度：
+     - 主体形体新增一层护墙板及压顶线脚、`LOD0` 背街单层偏厦退台附屋、山墙露明木构梁架（横梁/束柱/斜撑/破风板）；
+     - 限制阳台仅生于前立面及宽敞后立面（彻底根除窄巷侧墙阳台外探），并为每座阳台强制加装三根 45° 承重斜撑与阳台角盆栽；
+     - `LOD0` 坡顶新增 3D 纵向瓦垄、檐口瓦当、屋脊鬼瓦与金属雨樋天沟；平顶女儿墙商铺天台增设内圈护栏、楼梯间门、双空调主机+镀锌排风管与鱼骨电视天线；
+     - 窗口加装独立倾斜小雨檐、雨户箱、窗台花箱；空调外机补齐 L 型钢支架、百叶格栅与顺墙铜管；垂直店招升级为锻铁悬臂支架+金属外框灯箱，附着前门暖光壁灯与巷道电表箱；同时在 Box UV 流程中保护窗口（`mat_idx=4`）与灯箱（`mat_idx=7`）的显式 `[0, 1]` 图集 UV；
+  2. 在 `stylized_shader.py` 为 `build_multi_window_interior_material()` 增加 `atlas_grid=(cols, rows)` 按窗跨随机切格采样（配合窗帘明暗与天花板光衰减彻底消除“千窗一面”），并新增 `build_atlas_signbox_material()` 支持 2×2 店铺招牌图集按楼随机切格发光及金属槽边暗角晕染；
+  3. 在 `asset_qa.py` 新增 `check_lod0_architectural_richness()`（`UNDERDETAILED_LOD0_BUILDING`）、`check_explicit_uv_range()`（`CLOBBERED_ATLAS_UV`）及 Blender 实机审计器 `audit_v9_arch_detail_fidelity()`。
+- **理由**：在不突破 8GB 显存安全线的前提下（保留共享网格实例化 + 图集着色器偏移），解决 v8 长焦审查下暴露的配角建筑“千窗一面、平滑屋顶、灯箱白板、缺少悬臂支架/铜管/山墙木构与日常附着微道具”等真实感落差。

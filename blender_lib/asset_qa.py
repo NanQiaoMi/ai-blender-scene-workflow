@@ -1263,3 +1263,109 @@ def audit_v8_urban_integrity(
             "unique_wall_materials": sorted(set(wall_mats)),
         },
     }
+
+
+# ---------------------------------------------------------------------------
+# v9 Non-Hero Architectural Richness & Window/Signbox Atlas UV QA Gate
+# ---------------------------------------------------------------------------
+
+
+def check_lod0_architectural_richness(
+    name: str,
+    poly_count: int,
+    material_slot_count: int,
+    *,
+    min_lod0_polys: int = 450,
+    min_material_slots: int = 6,
+) -> list[str]:
+    """Enforce rich LOD0 multi-material secondary detailing (wainscot, tile ribs, props)."""
+    errors: list[str] = []
+    if int(poly_count) < int(min_lod0_polys) or int(material_slot_count) < int(min_material_slots):
+        errors.append(
+            f"UNDERDETAILED_LOD0_BUILDING: {name} has {int(poly_count)} polys across "
+            f"{int(material_slot_count)} slots (required >= {int(min_lod0_polys)} polys and "
+            f">= {int(min_material_slots)} material slots)"
+        )
+    return errors
+
+
+def check_explicit_uv_range(
+    name: str,
+    uv_coords: Sequence[tuple[float, float]],
+    *,
+    tol: float = 0.02,
+) -> list[str]:
+    """Verify explicit [0, 1] atlas UVs were not clobbered by world-scale Box UV."""
+    if not uv_coords:
+        return []
+    t = max(0.0, float(tol))
+    us = [float(uv[0]) for uv in uv_coords]
+    vs = [float(uv[1]) for uv in uv_coords]
+    min_u, max_u = min(us), max(us)
+    min_v, max_v = min(vs), max(vs)
+    if min_u < -t or max_u > 1.0 + t or min_v < -t or max_v > 1.0 + t:
+        return [
+            f"CLOBBERED_ATLAS_UV: {name} atlas UVs escaped [0, 1] "
+            f"(u=[{min_u:.3f}..{max_u:.3f}], v=[{min_v:.3f}..{max_v:.3f}])"
+        ]
+    return []
+
+
+def audit_v9_arch_detail_fidelity(
+    lod0_building_objects: Sequence[Any],
+    *,
+    min_lod0_polys: int = 450,
+    min_material_slots: int = 6,
+    check_window_sign_uvs: bool = True,
+) -> dict[str, Any]:
+    """Run v9 architectural detail density, multi-slot & window/signbox [0, 1] UV QA gate."""
+    import bpy
+
+    if getattr(bpy.context, "view_layer", None) is not None:
+        bpy.context.view_layer.update()
+
+    errors: list[str] = []
+    checked = 0
+    uv_faces_checked = 0
+    poly_counts: list[int] = []
+
+    for obj in lod0_building_objects:
+        if getattr(obj, "type", None) != "MESH" or getattr(obj, "hide_render", False):
+            continue
+        mesh = obj.data
+        if mesh is None:
+            continue
+        checked += 1
+        p_cnt = len(mesh.polygons)
+        s_cnt = len(mesh.materials)
+        poly_counts.append(p_cnt)
+        errors.extend(
+            check_lod0_architectural_richness(
+                obj.name,
+                p_cnt,
+                s_cnt,
+                min_lod0_polys=min_lod0_polys,
+                min_material_slots=min_material_slots,
+            )
+        )
+        if check_window_sign_uvs and getattr(mesh, "uv_layers", None) and mesh.uv_layers.active:
+            uv_data = mesh.uv_layers.active.data
+            atlas_uvs: list[tuple[float, float]] = []
+            for poly in mesh.polygons:
+                if poly.material_index in (4, 7):
+                    uv_faces_checked += 1
+                    for li in poly.loop_indices:
+                        uv = uv_data[li].uv
+                        atlas_uvs.append((float(uv.x), float(uv.y)))
+            errors.extend(check_explicit_uv_range(obj.name, atlas_uvs))
+
+    return {
+        "passed": len(errors) == 0,
+        "errors": errors,
+        "metrics": {
+            "lod0_buildings_checked": checked,
+            "min_poly_count": min(poly_counts) if poly_counts else 0,
+            "avg_poly_count": round(sum(poly_counts) / max(1, len(poly_counts)), 1),
+            "atlas_uv_faces_checked": uv_faces_checked,
+        },
+    }
