@@ -903,9 +903,11 @@ def build_distant_skyline_ring(
     seed: int = 101,
     collection: Any | None = None,
 ) -> Any:
-    """Build 360-deg L3 background silhouette blocks with recessed warm window slits."""
+    """Build 360-deg L3 background skyline from articulated `LOD1` modular buildings."""
     import bmesh
     import bpy
+
+    from blender_lib import modular_arch_kit as mak
 
     target_col = collection or bpy.context.scene.collection
     specs = compute_skyline_silhouette_ring(
@@ -916,54 +918,42 @@ def build_distant_skyline_ring(
         seed=seed,
     )
     bm = bmesh.new()
-    for sp in specs:
-        cx, cy = sp["cx"], sp["cy"]
-        wx, dy, hz = sp["width_x"], sp["depth_y"], sp["height_z"]
-        yaw = sp["yaw_deg"]
-        gp.add_box_bottom(
-            bm, cx, cy, float(z_bottom), wx, dy, hz, bevel=0.02, rot_deg=(0.0, 0.0, yaw), mat_idx=0
+    styles = tuple(mak.BUILDING_STYLE_PRESETS.keys())
+    for idx, sp in enumerate(specs):
+        cx, cy = float(sp["cx"]), float(sp["cy"])
+        wx, dy, hz = float(sp["width_x"]), float(sp["depth_y"]), float(sp["height_z"])
+        yaw = float(sp["yaw_deg"])
+        floors = max(2, int(round(hz / 2.6)))
+        style = styles[idx % len(styles)]
+        bp = mak.generate_building_blueprint(
+            int(seed) + idx * 13,
+            style=style,
+            lod="LOD1",
+            width_x=wx,
+            depth_y=dy,
+            floors=floors,
+            floor_h=max(2.3, hz / float(floors)),
         )
-        # Pitched cap silhouette or flat parapet cap (`mat_idx=1`)
-        if sp["has_pitched_roof"]:
-            gp.add_box_bottom(
-                bm,
-                cx,
-                cy,
-                float(z_bottom) + hz,
-                wx + 0.35,
-                dy + 0.35,
-                0.55,
-                bevel=0.04,
-                rot_deg=(0.0, 0.0, yaw),
-                mat_idx=1,
-            )
-        else:
-            gp.add_box_bottom(
-                bm,
-                cx,
-                cy,
-                float(z_bottom) + hz,
-                wx + 0.14,
-                dy + 0.14,
-                0.22,
-                rot_deg=(0.0, 0.0, yaw),
-                mat_idx=1,
-            )
-        # Tiny recessed warm upper-floor evening window patch facing inward
-        ang_rad = math.radians(yaw)
-        in_x, in_y = -math.sin(ang_rad) * (dy * 0.5 + 0.02), math.cos(ang_rad) * (dy * 0.5 + 0.02)
-        gp.add_box(
+        mak.append_modular_building_to_bmesh(
             bm,
-            (cx - in_x, cy - in_y, float(z_bottom) + hz * 0.66),
-            (0.95, 0.04, 0.65),
-            rot_deg=(0.0, 0.0, yaw),
-            mat_idx=2,
+            bp,
+            offset_xyz=(cx, cy, float(z_bottom)),
+            yaw_deg=yaw,
         )
 
+    slots = [
+        wall_slot,
+        "SLOT_AGED_CEDAR",
+        "SLOT_STONE_PLINTH",
+        roof_slot,
+        win_slot,
+        "SLOT_WROUGHT_IRON",
+        "SLOT_AWNING_STRIPE",
+    ]
     return gp.build_mesh_object(
         name,
         bm,
-        [wall_slot, roof_slot, win_slot],
+        slots,
         collection=target_col,
         uv_scale=1.0,
         smooth_shading=True,

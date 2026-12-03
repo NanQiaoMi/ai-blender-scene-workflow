@@ -2250,3 +2250,274 @@ def add_detail_normal_and_object_variation(
         nt.links.new(r_add.outputs["Value"], rough_in)
 
     return mat
+
+
+def add_instance_palette_variation(
+    mat: Any,
+    *,
+    palette_hexes: Sequence[str] = ("#C7B8A1", "#B5A58E", "#9C8F7E", "#C4A88B", "#8F8578"),
+    tint_strength: float = 0.24,
+    hue_jitter: float = 0.02,
+    value_jitter: float = 0.10,
+    roughness_jitter: float = 0.06,
+) -> Any:
+    """Apply zero-VRAM per-instance color palette & roughness jitter via `Object Info -> Random`."""
+    nt = ensure_node_tree(mat)
+    if nt.nodes.get("_V7_InstPaletteVar") is not None:
+        return mat
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if bsdf is None:
+        return mat
+
+    anchor = nt.nodes.new("ShaderNodeValue")
+    anchor.name = "_V7_InstPaletteVar"
+    anchor.outputs["Value"].default_value = 1.0
+
+    obj_info = nt.nodes.new("ShaderNodeObjectInfo")
+    base_in = get_socket(bsdf.inputs, "Base Color")
+    if base_in is not None and palette_hexes:
+        ramp = nt.nodes.new("ShaderNodeValToRGB")
+        cr = ramp.color_ramp
+        # Configure palette stops evenly across [0, 1]
+        n_pal = len(palette_hexes)
+        if n_pal == 1:
+            cr.elements[0].position = 0.0
+            cr.elements[0].color = hex_to_rgba(palette_hexes[0])
+            cr.elements[1].position = 1.0
+            cr.elements[1].color = hex_to_rgba(palette_hexes[0])
+        else:
+            cr.elements[0].position = 0.0
+            cr.elements[0].color = hex_to_rgba(palette_hexes[0])
+            cr.elements[1].position = 1.0
+            cr.elements[1].color = hex_to_rgba(palette_hexes[-1])
+            for idx in range(1, n_pal - 1):
+                elem = cr.elements.new(idx / float(n_pal - 1))
+                elem.color = hex_to_rgba(palette_hexes[idx])
+        nt.links.new(obj_info.outputs["Random"], ramp.inputs["Fac"])
+
+        src_socket = base_in.links[0].from_socket if base_in.is_linked else None
+        src_val = tuple(base_in.default_value) if src_socket is None else src_socket
+        mixed = _mix_rgba(
+            nt,
+            "MIX",
+            max(0.0, min(1.0, float(tint_strength))),
+            src_val,
+            ramp.outputs["Color"],
+        )
+        hsv = nt.nodes.new("ShaderNodeHueSaturation")
+        if mixed is not None:
+            nt.links.new(mixed, hsv.inputs["Color"])
+
+        hue_map = nt.nodes.new("ShaderNodeMapRange")
+        hue_map.inputs["From Min"].default_value = 0.0
+        hue_map.inputs["From Max"].default_value = 1.0
+        hue_map.inputs["To Min"].default_value = 0.5 - float(hue_jitter)
+        hue_map.inputs["To Max"].default_value = 0.5 + float(hue_jitter)
+        nt.links.new(obj_info.outputs["Random"], hue_map.inputs["Value"])
+        nt.links.new(hue_map.outputs["Result"], hsv.inputs["Hue"])
+
+        val_map = nt.nodes.new("ShaderNodeMapRange")
+        val_map.inputs["From Min"].default_value = 0.0
+        val_map.inputs["From Max"].default_value = 1.0
+        val_map.inputs["To Min"].default_value = max(0.70, 1.0 - float(value_jitter))
+        val_map.inputs["To Max"].default_value = min(1.30, 1.0 + float(value_jitter))
+        nt.links.new(obj_info.outputs["Random"], val_map.inputs["Value"])
+        nt.links.new(val_map.outputs["Result"], hsv.inputs["Value"])
+        nt.links.new(hsv.outputs["Color"], base_in)
+
+    rough_in = get_socket(bsdf.inputs, "Roughness")
+    if rough_in is not None and roughness_jitter > 0.0:
+        r_map = nt.nodes.new("ShaderNodeMapRange")
+        r_map.inputs["From Min"].default_value = 0.0
+        r_map.inputs["From Max"].default_value = 1.0
+        r_map.inputs["To Min"].default_value = -float(roughness_jitter)
+        r_map.inputs["To Max"].default_value = float(roughness_jitter)
+        nt.links.new(obj_info.outputs["Random"], r_map.inputs["Value"])
+
+        r_add = nt.nodes.new("ShaderNodeMath")
+        r_add.operation = "ADD"
+        r_add.use_clamp = True
+        if rough_in.is_linked:
+            nt.links.new(rough_in.links[0].from_socket, r_add.inputs[0])
+        else:
+            r_add.inputs[0].default_value = float(rough_in.default_value)
+        nt.links.new(r_map.outputs["Result"], r_add.inputs[1])
+        nt.links.new(r_add.outputs["Value"], rough_in)
+    return mat
+
+
+def build_multi_window_interior_material(
+    name: str,
+    *,
+    room_atlas_path: Path | None = None,
+    lit_ratio: float = 0.58,
+    warm_hex: str = "#FFD08A",
+    cool_dim_hex: str = "#21314A",
+    emission_strength: float = 2.8,
+    glass_ior: float = 1.50,
+    glass_roughness: float = 0.06,
+) -> Any:
+    """Build per-bay & per-instance randomized warm/unlit twilight glass window shader."""
+    mat = _get_or_reset_material(name)
+    nt = ensure_node_tree(mat)
+    for node in list(nt.nodes):
+        if getattr(node, "type", None) != "OUTPUT_MATERIAL":
+            nt.nodes.remove(node)
+    out = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
+
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
+    obj_info = nt.nodes.new("ShaderNodeObjectInfo")
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+
+    # Quantize world coordinates per window bay (~1.5m x 2.5m) + object random hash
+    v_div = nt.nodes.new("ShaderNodeVectorMath")
+    v_div.operation = "DIVIDE"
+    nt.links.new(geom.outputs["Position"], v_div.inputs[0])
+    v_div.inputs[1].default_value = (1.5, 1.5, 2.5)
+
+    v_snap = nt.nodes.new("ShaderNodeVectorMath")
+    v_snap.operation = "FLOOR"
+    nt.links.new(v_div.outputs["Vector"], v_snap.inputs[0])
+
+    wn = nt.nodes.new("ShaderNodeTexWhiteNoise")
+    wn.noise_dimensions = "4D"
+    nt.links.new(v_snap.outputs["Vector"], wn.inputs["Vector"])
+    nt.links.new(obj_info.outputs["Random"], wn.inputs["W"])
+
+    lit_thresh = nt.nodes.new("ShaderNodeMapRange")
+    lit_thresh.clamp = True
+    cutoff = max(0.05, min(0.95, 1.0 - float(lit_ratio)))
+    lit_thresh.inputs["From Min"].default_value = max(0.0, cutoff - 0.04)
+    lit_thresh.inputs["From Max"].default_value = min(1.0, cutoff + 0.04)
+    lit_thresh.inputs["To Min"].default_value = 0.0
+    lit_thresh.inputs["To Max"].default_value = 1.0
+    nt.links.new(wn.outputs["Value"], lit_thresh.inputs["Value"])
+
+    # Warm lit room color (optional atlas or procedural curtain gradient) vs dark cool glass
+    if room_atlas_path is not None and Path(room_atlas_path).is_file():
+        room_tex = nt.nodes.new("ShaderNodeTexImage")
+        room_tex.image = _load_image_datablock(Path(room_atlas_path), non_color=False)
+        room_tex.extension = "EXTEND"
+        nt.links.new(tex_coord.outputs["UV"], room_tex.inputs["Vector"])
+        warm_src: Any = room_tex.outputs["Color"]
+    else:
+        warm_src = hex_to_rgba(warm_hex)
+
+    col_mix = _mix_rgba(
+        nt, "MIX", lit_thresh.outputs["Result"], hex_to_rgba(cool_dim_hex), warm_src
+    )
+    str_map = nt.nodes.new("ShaderNodeMapRange")
+    str_map.clamp = True
+    str_map.inputs["From Min"].default_value = 0.0
+    str_map.inputs["From Max"].default_value = 1.0
+    str_map.inputs["To Min"].default_value = 0.08
+    str_map.inputs["To Max"].default_value = float(emission_strength)
+    nt.links.new(lit_thresh.outputs["Result"], str_map.inputs["Value"])
+
+    em_node = nt.nodes.new("ShaderNodeEmission")
+    if col_mix is not None:
+        nt.links.new(col_mix, em_node.inputs["Color"])
+    nt.links.new(str_map.outputs["Result"], em_node.inputs["Strength"])
+
+    glossy = nt.nodes.new("ShaderNodeBsdfGlossy")
+    glossy.inputs["Color"].default_value = (0.94, 0.98, 1.0, 1.0)
+    glossy.inputs["Roughness"].default_value = max(0.0, min(1.0, float(glass_roughness)))
+
+    fresnel = nt.nodes.new("ShaderNodeFresnel")
+    fresnel.inputs["IOR"].default_value = max(1.01, float(glass_ior))
+
+    glass_mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(fresnel.outputs["Fac"], glass_mix.inputs["Fac"])
+    nt.links.new(em_node.outputs["Emission"], glass_mix.inputs[1])
+    nt.links.new(glossy.outputs["BSDF"], glass_mix.inputs[2])
+    nt.links.new(glass_mix.outputs["Shader"], out.inputs["Surface"])
+    return mat
+
+
+def build_biome_terrain_material(
+    name: str,
+    *,
+    grass_hex: str = "#3E5233",
+    soil_hex: str = "#4A3E32",
+    rock_hex: str = "#55524E",
+    slope_rock_start: float = 0.58,
+    slope_rock_end: float = 0.84,
+    altitude_forest_m: float = 1.2,
+) -> Any:
+    """Build altitude + slope-blended natural hill soil/grass/cliff shader (sRGB 30..240)."""
+    mat = _get_or_reset_material(name)
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED")
+    if bsdf is None:
+        return mat
+
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
+    sep_pos = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geom.outputs["Position"], sep_pos.inputs["Vector"])
+    sep_nrm = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geom.outputs["Normal"], sep_nrm.inputs["Vector"])
+
+    noise_macro = nt.nodes.new("ShaderNodeTexNoise")
+    noise_macro.inputs["Scale"].default_value = 0.14
+    noise_macro.inputs["Detail"].default_value = 7.0
+    nt.links.new(geom.outputs["Position"], noise_macro.inputs["Vector"])
+
+    noise_micro = nt.nodes.new("ShaderNodeTexNoise")
+    noise_micro.inputs["Scale"].default_value = 2.6
+    noise_micro.inputs["Detail"].default_value = 6.0
+    nt.links.new(geom.outputs["Position"], noise_micro.inputs["Vector"])
+
+    alt_blend = nt.nodes.new("ShaderNodeMapRange")
+    alt_blend.clamp = True
+    alt_blend.inputs["From Min"].default_value = 0.0
+    alt_blend.inputs["From Max"].default_value = max(0.3, float(altitude_forest_m))
+    nt.links.new(sep_pos.outputs["Z"], alt_blend.inputs["Value"])
+
+    # Soil-to-mossy-grass blend weighted by altitude + organic noise
+    grass_mix = _mix_rgba(
+        nt,
+        "MIX",
+        alt_blend.outputs["Result"],
+        hex_to_rgba(soil_hex),
+        hex_to_rgba(grass_hex),
+    )
+    grass_patch = _mix_rgba(
+        nt,
+        "MIX",
+        noise_macro.outputs["Fac"],
+        grass_mix if grass_mix is not None else hex_to_rgba(grass_hex),
+        hex_to_rgba(soil_hex),
+    )
+
+    slope_mask = nt.nodes.new("ShaderNodeMapRange")
+    slope_mask.clamp = True
+    slope_mask.inputs["From Min"].default_value = float(slope_rock_start)
+    slope_mask.inputs["From Max"].default_value = max(
+        float(slope_rock_start) + 0.05, float(slope_rock_end)
+    )
+    slope_mask.inputs["To Min"].default_value = 1.0
+    slope_mask.inputs["To Max"].default_value = 0.0
+    nt.links.new(sep_nrm.outputs["Z"], slope_mask.inputs["Value"])
+
+    final_col = _mix_rgba(
+        nt,
+        "MIX",
+        slope_mask.outputs["Result"],
+        grass_patch if grass_patch is not None else hex_to_rgba(grass_hex),
+        hex_to_rgba(rock_hex),
+    )
+    base_in = get_socket(bsdf.inputs, "Base Color")
+    if base_in is not None and final_col is not None:
+        nt.links.new(final_col, base_in)
+
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.42
+    bump.inputs["Distance"].default_value = 0.28
+    nt.links.new(noise_micro.outputs["Fac"], bump.inputs["Height"])
+    norm_in = get_socket(bsdf.inputs, "Normal")
+    if norm_in is not None:
+        nt.links.new(bump.outputs["Normal"], norm_in)
+    rough_in = get_socket(bsdf.inputs, "Roughness")
+    if rough_in is not None:
+        rough_in.default_value = 0.88
+    return mat
