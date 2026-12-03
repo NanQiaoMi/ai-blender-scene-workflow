@@ -2393,26 +2393,80 @@ def build_multi_window_interior_material(
     lit_thresh.inputs["To Max"].default_value = 1.0
     nt.links.new(wn.outputs["Value"], lit_thresh.inputs["Value"])
 
-    # Warm lit room color (optional atlas or procedural curtain gradient) vs dark cool glass
+    # Warm lit room color modulated by realistic UV curtains & ceiling-to-floor light falloff
+    sep_uv = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tex_coord.outputs["UV"], sep_uv.inputs["Vector"])
+
+    # Horizontal distance from window center (`|U - 0.5| * 2`) frames left/right curtains
+    u_off = nt.nodes.new("ShaderNodeMath")
+    u_off.operation = "SUBTRACT"
+    nt.links.new(sep_uv.outputs["X"], u_off.inputs[0])
+    u_off.inputs[1].default_value = 0.5
+
+    u_abs = nt.nodes.new("ShaderNodeMath")
+    u_abs.operation = "ABSOLUTE"
+    nt.links.new(u_off.outputs["Value"], u_abs.inputs[0])
+
+    curtain_mask = nt.nodes.new("ShaderNodeMapRange")
+    curtain_mask.clamp = True
+    curtain_mask.inputs["From Min"].default_value = 0.24
+    curtain_mask.inputs["From Max"].default_value = 0.44
+    curtain_mask.inputs["To Min"].default_value = 1.0
+    curtain_mask.inputs["To Max"].default_value = 0.22
+    nt.links.new(u_abs.outputs["Value"], curtain_mask.inputs["Value"])
+
+    # Soft ceiling-lit vertical gradient (`V` from sill 0 to lintel 1)
+    v_grad = nt.nodes.new("ShaderNodeMapRange")
+    v_grad.clamp = True
+    v_grad.inputs["From Min"].default_value = 0.08
+    v_grad.inputs["From Max"].default_value = 0.92
+    v_grad.inputs["To Min"].default_value = 0.58
+    v_grad.inputs["To Max"].default_value = 1.12
+    nt.links.new(sep_uv.outputs["Y"], v_grad.inputs["Value"])
+
+    room_shade = nt.nodes.new("ShaderNodeMath")
+    room_shade.operation = "MULTIPLY"
+    nt.links.new(curtain_mask.outputs["Result"], room_shade.inputs[0])
+    nt.links.new(v_grad.outputs["Result"], room_shade.inputs[1])
+
     if room_atlas_path is not None and Path(room_atlas_path).is_file():
         room_tex = nt.nodes.new("ShaderNodeTexImage")
         room_tex.image = _load_image_datablock(Path(room_atlas_path), non_color=False)
         room_tex.extension = "EXTEND"
         nt.links.new(tex_coord.outputs["UV"], room_tex.inputs["Vector"])
-        warm_src: Any = room_tex.outputs["Color"]
+        lit_base: Any = room_tex.outputs["Color"]
     else:
-        warm_src = hex_to_rgba(warm_hex)
+        lit_base = hex_to_rgba(warm_hex)
+
+    # Blend shaded curtains (#1B1F2E) over glowing interior room center
+    curtain_tint = _mix_rgba(
+        nt,
+        "MIX",
+        curtain_mask.outputs["Result"],
+        (0.05, 0.05, 0.08, 1.0),
+        lit_base,
+    )
+    warm_src = _mix_rgba(nt, "MULTIPLY", 1.0, curtain_tint, hex_to_rgba(warm_hex))
 
     col_mix = _mix_rgba(
-        nt, "MIX", lit_thresh.outputs["Result"], hex_to_rgba(cool_dim_hex), warm_src
+        nt,
+        "MIX",
+        lit_thresh.outputs["Result"],
+        hex_to_rgba(cool_dim_hex),
+        warm_src if warm_src is not None else lit_base,
     )
+    eff_lit = nt.nodes.new("ShaderNodeMath")
+    eff_lit.operation = "MULTIPLY"
+    nt.links.new(lit_thresh.outputs["Result"], eff_lit.inputs[0])
+    nt.links.new(room_shade.outputs["Value"], eff_lit.inputs[1])
+
     str_map = nt.nodes.new("ShaderNodeMapRange")
     str_map.clamp = True
     str_map.inputs["From Min"].default_value = 0.0
     str_map.inputs["From Max"].default_value = 1.0
-    str_map.inputs["To Min"].default_value = 0.08
+    str_map.inputs["To Min"].default_value = 0.06
     str_map.inputs["To Max"].default_value = float(emission_strength)
-    nt.links.new(lit_thresh.outputs["Result"], str_map.inputs["Value"])
+    nt.links.new(eff_lit.outputs["Value"], str_map.inputs["Value"])
 
     em_node = nt.nodes.new("ShaderNodeEmission")
     if col_mix is not None:
@@ -2457,14 +2511,20 @@ def build_biome_terrain_material(
     sep_nrm = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(geom.outputs["Normal"], sep_nrm.inputs["Vector"])
 
+    noise_forest = nt.nodes.new("ShaderNodeTexNoise")
+    noise_forest.inputs["Scale"].default_value = 0.06
+    noise_forest.inputs["Detail"].default_value = 8.0
+    noise_forest.inputs["Roughness"].default_value = 0.62
+    nt.links.new(geom.outputs["Position"], noise_forest.inputs["Vector"])
+
     noise_macro = nt.nodes.new("ShaderNodeTexNoise")
-    noise_macro.inputs["Scale"].default_value = 0.14
-    noise_macro.inputs["Detail"].default_value = 7.0
+    noise_macro.inputs["Scale"].default_value = 0.32
+    noise_macro.inputs["Detail"].default_value = 8.0
     nt.links.new(geom.outputs["Position"], noise_macro.inputs["Vector"])
 
     noise_micro = nt.nodes.new("ShaderNodeTexNoise")
-    noise_micro.inputs["Scale"].default_value = 2.6
-    noise_micro.inputs["Detail"].default_value = 6.0
+    noise_micro.inputs["Scale"].default_value = 3.2
+    noise_micro.inputs["Detail"].default_value = 7.0
     nt.links.new(geom.outputs["Position"], noise_micro.inputs["Vector"])
 
     alt_blend = nt.nodes.new("ShaderNodeMapRange")
@@ -2473,7 +2533,7 @@ def build_biome_terrain_material(
     alt_blend.inputs["From Max"].default_value = max(0.3, float(altitude_forest_m))
     nt.links.new(sep_pos.outputs["Z"], alt_blend.inputs["Value"])
 
-    # Soil-to-mossy-grass blend weighted by altitude + organic noise
+    # Rich 3-scale soil, forest moss, and exposed slope rock mottling
     grass_mix = _mix_rgba(
         nt,
         "MIX",
@@ -2481,11 +2541,18 @@ def build_biome_terrain_material(
         hex_to_rgba(soil_hex),
         hex_to_rgba(grass_hex),
     )
+    forest_mottle = _mix_rgba(
+        nt,
+        "MIX",
+        noise_forest.outputs["Fac"],
+        grass_mix if grass_mix is not None else hex_to_rgba(grass_hex),
+        (0.03, 0.06, 0.025, 1.0),
+    )
     grass_patch = _mix_rgba(
         nt,
         "MIX",
         noise_macro.outputs["Fac"],
-        grass_mix if grass_mix is not None else hex_to_rgba(grass_hex),
+        forest_mottle if forest_mottle is not None else hex_to_rgba(grass_hex),
         hex_to_rgba(soil_hex),
     )
 
@@ -2510,10 +2577,17 @@ def build_biome_terrain_material(
     if base_in is not None and final_col is not None:
         nt.links.new(final_col, base_in)
 
+    bump_macro = nt.nodes.new("ShaderNodeBump")
+    bump_macro.inputs["Strength"].default_value = 0.34
+    bump_macro.inputs["Distance"].default_value = 0.65
+    nt.links.new(noise_macro.outputs["Fac"], bump_macro.inputs["Height"])
+
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.42
-    bump.inputs["Distance"].default_value = 0.28
+    bump.inputs["Strength"].default_value = 0.58
+    bump.inputs["Distance"].default_value = 0.25
     nt.links.new(noise_micro.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump_macro.outputs["Normal"], bump.inputs["Normal"])
+
     norm_in = get_socket(bsdf.inputs, "Normal")
     if norm_in is not None:
         nt.links.new(bump.outputs["Normal"], norm_in)

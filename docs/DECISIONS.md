@@ -100,3 +100,12 @@
   3. 新增 `blender_lib/street_dressing.py`，提供基于碰撞净空规划的路灯、行道树池护栏、自动贩卖机、停放单车、路缘防撞柱、排水篦子及车道虚线实例套件；
   4. 在 `stylized_shader.py` 与 `lighting_env.py` 中分别新增零贴图开销的 `Object Info -> Random` 实例换色与逐窗随机亮灯矩阵、地形坡度海拔着色器，以及保持近景清晰、随距离与海拔递变的 Cycles 空气透视薄雾。
 - **理由**：解决 v6 在更大街区或开放大世界镜头下露出的“远景大盒子、中景背面光板、大地面光秃死板、8GB 显存压力”四大根本瓶颈，实现从微距到 150m 天际线的一致精度与工业化可扩展性。
+
+## ADR-017：v8 贯通十字地块街区、四类迥异建筑、分层松柏林冠与防穿模门禁（2026-12）
+- **状态**：已采纳（v8 PR-1）
+- **决策**：
+  1. 修正 `env_worldbuilding.compute_street_corner_layout()` 跨路穿帮：`SouthOpp_Sidewalk` 与 `WestOpp_Sidewalk` 分别严格对齐 `hx0` 与 `hy0` 并支持复合路缘标记（如 `"north_west"` / `"east_south"` / `"north_east"`），配合 `build_seamless_street_intersection()` 让南北向与东西向两条主干道 100% 贯通至地平线；
+  2. 在 `modular_arch_kit.py` 新增沿街排布的 `plan_parcel_street_grid()`（按四象限临街面、背街巷道及砖墙围栏分段排布地块，严守 `1.35m` 人行道退线），并将四类建筑预设（`machiya_townhouse` 烧杉黑木 / `corner_shopfront` 现代平顶女儿墙商铺 / `brick_courtyard_house` 红棕砖院宅 / `timber_inn` 米白灰泥木构旅馆）彻底拉开外墙材质与屋顶轮廓差异；同步实现角柱安全开窗数（`1/2/3` 跨）、二楼阳台强制落地门（`"balcony_door"`）、接地侧墙角落空调外机（零咬窗框）、发光垂直店招（`SLOT_LIT_SIGNBOX`）以及显式保护 `[0, 1]` 窗玻璃 UV；
+  3. 升级 `terrain_biome.py` 与 `stylized_shader.py`：地形增加第 3 阶高频山脊噪波并配置三尺度世界坐标杂色叠层与双级高低频凹凸（消除光滑灰泥感）；森林群落升级为 7 层下垂针叶树冠、28% 低分叉阔叶树与 7 枝密叶灌木；`build_multi_window_interior_material()` 基于逐窗 `[0, 1]` UV 实现真实双侧窗帘阴影、天花板到地面暖光渐隐与随机亮灯；
+  4. 在 `asset_qa.py` 新增 `check_road_corridor_unobstructed()`（`ROAD_CORRIDOR_BLOCKED`）、`check_vegetation_building_clearance()`（`VEGETATION_PIERCING_BUILDING`）、`check_district_material_diversity()`（`MONOTONE_DISTRICT_MATERIALS`）及 Blender 实机总门禁 `audit_v8_urban_integrity()`。
+- **理由**：彻底根治 v7 实拍中暴露的“人行道横切主路、散点方块空地、全区单调米白墙塑料窗、光溜秃山配扫帚树、树木穿墙咬屋檐”五大硬伤，为 PR-2 真实电影感蓝调暮色街区与茂密森林重制奠定基础设施底座。

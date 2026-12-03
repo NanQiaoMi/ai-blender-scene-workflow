@@ -25,7 +25,7 @@ def compute_street_corner_layout(
     hx0, hx1, hy0, hy1 = (float(v) for v in hero_sidewalk_xy)
     rw = max(2.0, float(road_width_m))
     ext = max(max(abs(hx0), abs(hx1), abs(hy0), abs(hy1)) + rw + 4.0, float(extent_m))
-    sw = max(1.0, float(outer_sidewalk_w))
+    del outer_sidewalk_w
 
     # Streets meet outside the hero corner's front (hy0) and left (hx0) curblines
     south_road_y1 = hy0
@@ -33,34 +33,34 @@ def compute_street_corner_layout(
     west_road_x1 = hx0
     west_road_x0 = hx0 - rw
 
-    # Opposite / surrounding raised sidewalk slabs & continuous ground aprons (no horizon void)
+    # Opposite / surrounding raised sidewalk slabs leaving BOTH avenues unobstructed (-ext..+ext)
     outer_blocks = [
-        # Opposite sidewalk south of south avenue (extending out to -extent)
+        # Southeast block south of south avenue and east of west avenue
         {
             "id": "SouthOpp_Sidewalk",
-            "x_min": hx0 - rw - sw,
+            "x_min": hx0,
             "x_max": ext,
             "y_min": -ext,
             "y_max": south_road_y0,
-            "has_front_curb": "north",
+            "has_front_curb": "north_west",
         },
-        # Opposite sidewalk west of west avenue
+        # Northwest block north of south avenue and west of west avenue
         {
             "id": "WestOpp_Sidewalk",
             "x_min": -ext,
             "x_max": west_road_x0,
-            "y_min": south_road_y0,
+            "y_min": hy0,
             "y_max": ext,
-            "has_front_curb": "east",
+            "has_front_curb": "east_south",
         },
-        # Southwest far-corner sidewalk across the intersection
+        # Southwest far-corner block across the 4-way intersection
         {
             "id": "SouthWest_CornerBlock",
             "x_min": -ext,
             "x_max": west_road_x0,
             "y_min": -ext,
             "y_max": south_road_y0,
-            "has_front_curb": "none",
+            "has_front_curb": "north_east",
         },
         # Eastward continuous courtyard / neighbor apron flush with hero corner sidewalk
         {
@@ -291,9 +291,9 @@ def build_seamless_street_intersection(
             bevel_segments=2,
             mat_idx=0,
         )
-        # Granite curb edge facing the avenue
-        curb_side = blk.get("has_front_curb", "none")
-        if curb_side == "north":
+        # Granite curb edge facing every bordering avenue
+        curb_side = str(blk.get("has_front_curb", "none"))
+        if "north" in curb_side:
             gp.add_box_bottom(
                 bm_sw,
                 cx,
@@ -305,7 +305,7 @@ def build_seamless_street_intersection(
                 bevel=0.01,
                 mat_idx=0,
             )
-        elif curb_side == "east":
+        if "east" in curb_side:
             gp.add_box_bottom(
                 bm_sw,
                 bx1 - 0.11,
@@ -317,7 +317,7 @@ def build_seamless_street_intersection(
                 bevel=0.01,
                 mat_idx=0,
             )
-        elif curb_side == "south":
+        if "south" in curb_side:
             gp.add_box_bottom(
                 bm_sw,
                 cx,
@@ -325,6 +325,18 @@ def build_seamless_street_intersection(
                 float(road_z),
                 bw,
                 0.22,
+                slab_h + 0.014,
+                bevel=0.01,
+                mat_idx=0,
+            )
+        if "west" in curb_side:
+            gp.add_box_bottom(
+                bm_sw,
+                bx0 + 0.11,
+                cy,
+                float(road_z),
+                0.22,
+                bd,
                 slab_h + 0.014,
                 bevel=0.01,
                 mat_idx=0,
