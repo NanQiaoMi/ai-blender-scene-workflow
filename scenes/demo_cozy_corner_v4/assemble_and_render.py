@@ -378,62 +378,14 @@ def _build_slot_materials() -> dict[str, Any]:
     )
     mats["SLOT_YAKISUGI_CHARRED"] = yakisugi_mat
 
-    import bpy
-
-    from blender_lib._compat import get_socket, hex_to_rgba
-
-    signbox_mat = bpy.data.materials.new("Mat_LitSignbox_V8")
-    sb_nt = ensure_node_tree(signbox_mat)
-    sb_bsdf = find_node_by_type(sb_nt, "BSDF_PRINCIPLED") or sb_nt.nodes.new(
-        "ShaderNodeBsdfPrincipled"
+    v9_signs_atlas = TEX_DIR / "district_signboards_v9.png"
+    mats["SLOT_LIT_SIGNBOX"] = ss.build_atlas_signbox_material(
+        "Mat_LitSignbox_V9",
+        atlas_path=v9_signs_atlas if v9_signs_atlas.is_file() else None,
+        atlas_grid=(2, 2),
+        emission_strength=1.25,
+        roughness=0.28,
     )
-    sb_base = get_socket(sb_bsdf.inputs, "Base Color")
-    if sb_base is not None:
-        sb_base.default_value = hex_to_rgba("#E8D3AE")
-    sb_rough = get_socket(sb_bsdf.inputs, "Roughness")
-    if sb_rough is not None:
-        sb_rough.default_value = 0.34
-    sb_tc = sb_nt.nodes.new("ShaderNodeTexCoord")
-    sb_wave = sb_nt.nodes.new("ShaderNodeTexWave")
-    sb_wave.wave_type = "BANDS"
-    sb_wave.bands_direction = "Z"
-    sb_wave.inputs["Scale"].default_value = 6.5
-    sb_wave.inputs["Distortion"].default_value = 4.2
-    sb_wave.inputs["Detail"].default_value = 3.0
-    sb_nt.links.new(sb_tc.outputs["Object"], sb_wave.inputs["Vector"])
-
-    sb_mask = sb_nt.nodes.new("ShaderNodeValToRGB")
-    sb_mask.color_ramp.elements[0].position = 0.25
-    sb_mask.color_ramp.elements[0].color = hex_to_rgba("#382315")
-    sb_mask.color_ramp.elements[1].position = 0.58
-    sb_mask.color_ramp.elements[1].color = hex_to_rgba("#FFFFFF")
-    sb_nt.links.new(sb_wave.outputs["Fac"], sb_mask.inputs["Fac"])
-
-    sb_info = sb_nt.nodes.new("ShaderNodeObjectInfo")
-    sb_ramp = sb_nt.nodes.new("ShaderNodeValToRGB")
-    cr = sb_ramp.color_ramp
-    cr.elements[0].position = 0.0
-    cr.elements[0].color = hex_to_rgba("#F2B866")
-    cr.elements[1].position = 1.0
-    cr.elements[1].color = hex_to_rgba("#E08B55")
-    mid_stop = cr.elements.new(0.5)
-    mid_stop.color = hex_to_rgba("#F7DB9C")
-    sb_nt.links.new(sb_info.outputs["Random"], sb_ramp.inputs["Fac"])
-
-    sb_pat_mix = sb_nt.nodes.new("ShaderNodeMix")
-    sb_pat_mix.data_type = "RGBA"
-    sb_pat_mix.blend_type = "MULTIPLY"
-    sb_pat_mix.inputs["Factor"].default_value = 0.85
-    sb_nt.links.new(sb_ramp.outputs["Color"], sb_pat_mix.inputs[6])
-    sb_nt.links.new(sb_mask.outputs["Color"], sb_pat_mix.inputs[7])
-
-    sb_emit = get_socket(sb_bsdf.inputs, "Emission Color")
-    if sb_emit is not None:
-        sb_nt.links.new(sb_pat_mix.outputs[2], sb_emit)
-    sb_emit_str = get_socket(sb_bsdf.inputs, "Emission Strength")
-    if sb_emit_str is not None:
-        sb_emit_str.default_value = 0.85
-    mats["SLOT_LIT_SIGNBOX"] = signbox_mat
 
     mats["SLOT_BIOME_TERRAIN"] = ss.build_biome_terrain_material(
         "Mat_BiomeTerrain_V8",
@@ -444,13 +396,17 @@ def _build_slot_materials() -> dict[str, Any]:
         slope_rock_end=0.75,
         altitude_forest_m=0.8,
     )
+    v9_rooms_atlas = INTERIOR_DIR / "district_rooms_atlas_v9.png"
     mats["SLOT_DISTRICT_WINDOW"] = ss.build_multi_window_interior_material(
-        "Mat_DistrictWindow_V8",
-        room_atlas_path=int_path if int_path.is_file() else None,
-        lit_ratio=0.58,
-        warm_hex="#FFD086",
+        "Mat_DistrictWindow_V9",
+        room_atlas_path=v9_rooms_atlas
+        if v9_rooms_atlas.is_file()
+        else (int_path if int_path.is_file() else None),
+        atlas_grid=(3, 2) if v9_rooms_atlas.is_file() else (1, 1),
+        lit_ratio=0.60,
+        warm_hex="#FFD28E",
         cool_dim_hex="#18243A",
-        emission_strength=2.8,
+        emission_strength=2.6,
         glass_ior=1.50,
         glass_roughness=0.05,
     )
@@ -1214,10 +1170,10 @@ def build_and_render(
 
     from mathutils import Vector
 
-    # 5 Devil's-Advocate Cameras: Main, Street Corridor, 68mm Telephoto, 45° Aerial & Macro
+    # 6 Devil's-Advocate Cameras: Main, Corridor, 68mm Telephoto, Aerial, Macro & Arch-Craft Closeup
     extra_angles = (
         {
-            "filename": "09_v8_cam2_street_corridor.png",
+            "filename": "09_v9_cam2_street_corridor.png",
             "location": (-6.7, -23.5, 2.25),
             "target": (-6.7, 22.0, 3.6),
             "lens": 30.0,
@@ -1225,7 +1181,7 @@ def build_and_render(
             "focus": (-6.7, 8.0, 3.0),
         },
         {
-            "filename": "10_v8_cam3_midfar_telephoto.png",
+            "filename": "10_v9_cam3_midfar_telephoto.png",
             "location": (-5.0, -4.0, 4.9),
             "target": (-16.2, 16.5, 4.6),
             "lens": 68.0,
@@ -1233,7 +1189,7 @@ def build_and_render(
             "focus": (-15.5, 13.5, 4.5),
         },
         {
-            "filename": "11_v8_cam4_aerial_overview.png",
+            "filename": "11_v9_cam4_aerial_overview.png",
             "location": (26.0, -34.0, 25.0),
             "target": (-3.5, 2.5, 2.5),
             "lens": 28.0,
@@ -1241,12 +1197,20 @@ def build_and_render(
             "focus": (-3.0, 2.0, 3.0),
         },
         {
-            "filename": "12_v8_cam5_micro_detail.png",
+            "filename": "12_v9_cam5_micro_detail.png",
             "location": (-1.05, -2.35, 1.12),
             "target": (-1.58, -1.18, 0.56),
             "lens": 42.0,
             "fstop": 5.0,
             "focus": (-1.62, -1.28, 0.54),
+        },
+        {
+            "filename": "13_v9_cam6_arch_craft_closeup.png",
+            "location": (-6.0, -5.2, 3.8),
+            "target": (-14.6, 2.6, 4.0),
+            "lens": 42.0,
+            "fstop": 8.0,
+            "focus": (-13.5, 1.8, 3.8),
         },
     )
 
@@ -1324,11 +1288,32 @@ def build_and_render(
     if not v8_urban_audit["passed"]:
         raise RuntimeError(f"v8 urban integrity QA failed: {v8_urban_audit['errors']}")
 
+    # Run v9 Architectural Richness & Multi-Room/Signbox Atlas [0, 1] UV QA Gate
+    v9_lod0_buildings = [
+        o for o, p in zip(district_res["objects"], plots, strict=True) if p.get("lod") == "LOD0"
+    ] + [
+        o
+        for o in (
+            bpy.data.objects.get("MachiyaHouse_LeftRear_V7"),
+            bpy.data.objects.get("MachiyaHouse_RightRear_V7"),
+            bpy.data.objects.get("MachiyaHouse_WestOpposite_V7"),
+        )
+        if o is not None
+    ]
+    v9_detail_audit = asset_qa.audit_v9_arch_detail_fidelity(
+        v9_lod0_buildings,
+        min_lod0_polys=450,
+        min_material_slots=9,
+        check_window_sign_uvs=True,
+    )
+    if not v9_detail_audit["passed"]:
+        raise RuntimeError(f"v9 arch detail QA failed: {v9_detail_audit['errors']}")
+
     bpy.ops.wm.save_as_mainfile(filepath=str(master_blend))
 
-    # 10. Render main same-camera v8 Cycles frame, VFX Lookdev calibration & 4 extra angles
+    # 10. Render main same-camera v9 Cycles frame, VFX Lookdev calibration & 5 extra angles
     RENDERS_DIR.mkdir(parents=True, exist_ok=True)
-    main_render = RENDERS_DIR / "04_final_cycles_v8.png"
+    main_render = RENDERS_DIR / "04_final_cycles_v9.png"
     scene = bpy.context.scene
     scene.render.image_settings.file_format = "PNG"
     scene.render.filepath = str(main_render)
@@ -1340,7 +1325,7 @@ def build_and_render(
             location_m=(0.25, -1.02, 0.145), sphere_radius_m=0.10
         )
         scene.cycles.samples = max(48, samples // 2)
-        calib_render = RENDERS_DIR / "05_vfx_lookdev_calibration_v8.png"
+        calib_render = RENDERS_DIR / "05_vfx_lookdev_calibration_v9.png"
         scene.render.filepath = str(calib_render)
         bpy.ops.render.render(write_still=True)
         for rig_name in (rig.get("chrome_ball"), rig.get("gray_ball"), rig.get("macbeth_board")):
@@ -1398,6 +1383,7 @@ def build_and_render(
         "qa_enclosure": enclosure_audit,
         "qa_v7_fidelity": v7_fidelity_audit,
         "qa_v8_urban": v8_urban_audit,
+        "qa_v9_arch_detail": v9_detail_audit,
         "v8_district": {
             "instances": district_res["instance_count"],
             "unique_meshes": district_res["unique_meshes"],

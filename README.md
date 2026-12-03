@@ -387,6 +387,41 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
   </tr>
 </table>
 
+### v9 非主角建筑群电影级精雕 + 6 室/4 款日式店招图集（`v7 → v8 → v9`）
+
+针对长焦镜头下配角建筑暴露的“千窗一面、平滑坡屋面、灯箱白板、缺少悬臂支架/铜管/山墙木构与生活微道具”短板，v9 在坚守 8GB 显存安全线（全区 **814 个场景实例、43 份共享网格、105,394 唯一面数**）的同时完成工艺跃升：
+- **建筑几何精雕（`modular_arch_kit`）**：新增一层护墙板线脚、宽屋背街单层偏厦退台、山墙露明木构梁架（横梁/束柱/斜撑/破风板）；限制阳台仅生于前/宽后立面并全量补齐 45° 承重斜撑；`LOD0` 坡顶升级为 **3D 纵向瓦垄、瓦当、鬼瓦与金属雨樋天沟**；平顶女儿墙商铺增加内圈护栏、楼梯间门、双空调主机+镀锌排风管与鱼骨电视天线；窗口增设独立小雨檐、雨户箱与窗台花箱；空调配 L 型钢架、百叶格栅与顺墙铜管；附着暖光门廊壁灯与巷道电表箱；
+- **多室窗景 & 真实日式店招图集**：配置 3×2 **6 室暮色内景图集**（`district_rooms_atlas_v9.png`）与 2×2 **4 款日式灯箱图集**（`district_signboards_v9.png`：`珈琲` / `拉麺` / `古書` / `和菓子`），配合锻铁悬臂外框与 `audit_v9_arch_detail_fidelity()` 精细度门禁，6 机位全绿通过！
+
+<table>
+  <tr>
+    <td align="center" width="100%" colspan="2">
+      <img src="docs/showcase/v9/02_telephoto_compare_v8_vs_v9.jpg" alt="v8 vs v9 68mm 长焦建筑细节对比" width="100%" />
+      <br /><sub><b>同机位 68mm 长焦对比（v8 vs v9）</b>：左侧平滑屋面、重复茶坊窗与波浪灯箱白板，右侧跃升为 3D 瓦垄天沟、山墙木架、6 室异景窗与带字日式灯箱</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/06_arch_craft_closeup_v9.jpg" alt="v9 42mm 配角建筑群近景精雕特写" width="100%" />
+      <br /><sub><b>42mm 配角建筑近景特写</b>：清晰可见《古書》铁艺框架灯箱、门廊壁灯、雨户箱、窗台花箱、倾斜小雨檐与屋顶天线</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/07_multi_angle_grid_v9.jpg" alt="v9 四扩展机位综合验收拼图" width="100%" />
+      <br /><sub><b>v9 四视角实拍网格</b>：贯通长街雨夜、68mm 四风格细节、45° 鸟瞰及 42mm 街角商铺近景全部通过曝光与锐度质检</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/03_final_hero_v9.jpg" alt="v9 Cycles 主镜头成片" width="100%" />
+      <br /><sub><b>v9 Cycles + AgX 主成片</b>：左上邻铺可见真实《古書》灯箱与窗景，与主角茶亭共同构建电影级夜色层次</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/04_street_corridor_v9.jpg" alt="v9 贯通十字长街走廊实拍" width="100%" />
+      <br /><sub><b>v9 贯通十字长街</b>：两侧《拉麺》《珈琲》店招、门廊壁灯与雨后地面倒影、远处松柏山林自然融为一体</sub>
+    </td>
+  </tr>
+</table>
+
 1. **Stage 0 — 四圈层环境分析与主控清单**：一句话生主概念图（或导入参考图）→ 输出结构化 v3 `scene_manifest.json` → `manifest_tool gen-jobs` 自动编译全部生图任务单 → **【闸门 1 确认】**
 2. **Stage 1 — 空间白模占位与相机对齐**：在 Blender 里摆出极简灰盒与多机位相机，EEVEE 叠图对齐透视和比例 → **【闸门 2 确认】**
 3. **Stage 2 — 「1+3」全覆盖视觉拆解**：先出 10–14 张视觉圣经，再批量拆出 100% Hero/Mid/近景 Small 独立彩图与粘土四视图、局部特写及贴图标牌 → **`scene_qa gate25`【闸门 2.5 硬门禁】**
