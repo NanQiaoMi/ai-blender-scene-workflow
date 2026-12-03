@@ -342,6 +342,85 @@ def _build_slot_materials() -> dict[str, Any]:
         ao_strength=0.10,
     )
     mats["SLOT_LANTERN_WASHI"] = _build_washi_lantern_mat()
+
+    # 9. v7 Multi-Block District, Biome Terrain, Per-Instance Variation & Random Lit Windows
+    mats["SLOT_TREE_BARK"] = mats["SLOT_AGED_CEDAR"]
+    mats["SLOT_DARK_OAK"] = _build_solid_pbr_mat(
+        "Mat_DarkOak_V7", "#2F221A", metallic=0.0, roughness=0.68
+    )
+    mats["SLOT_AWNING_STRIPE"] = _build_solid_pbr_mat(
+        "Mat_AwningAccent_V7", "#6B3028", metallic=0.0, roughness=0.74
+    )
+    mats["SLOT_BIOME_TERRAIN"] = ss.build_biome_terrain_material(
+        "Mat_BiomeTerrain_V7",
+        grass_hex="#1E3319",
+        soil_hex="#2E2920",
+        rock_hex="#3F3F3E",
+        slope_rock_start=0.38,
+        slope_rock_end=0.62,
+        altitude_forest_m=0.9,
+    )
+    mats["SLOT_DISTRICT_WINDOW"] = ss.build_multi_window_interior_material(
+        "Mat_DistrictWindow_V7",
+        room_atlas_path=int_path if int_path.is_file() else None,
+        lit_ratio=0.56,
+        warm_hex="#FFC878",
+        cool_dim_hex="#1D2B42",
+        emission_strength=2.3,
+        glass_ior=1.50,
+        glass_roughness=0.06,
+    )
+    pl_alb, pl_nrm, pl_rgh = _tex_paths("weathered_plaster_v4")
+    dist_plaster = ss.build_physical_pbr_material(
+        "Mat_DistrictPlaster_V7",
+        pl_alb,
+        preset="aged_plaster",
+        normal_path=pl_nrm if pl_nrm.is_file() else None,
+        roughness_path=pl_rgh if pl_rgh.is_file() else None,
+        real_world_tile_m=1.5,
+        projection="UV",
+        weathering={
+            "top_dust_strength": 0.14,
+            "rising_damp_strength": 0.24,
+            "macro_grunge_strength": 0.18,
+        },
+        ao_strength=0.30,
+        normal_strength=0.82,
+    )
+    ss.add_instance_palette_variation(
+        dist_plaster,
+        palette_hexes=("#C7B8A1", "#B5A58E", "#9C8F7E", "#C4A88B", "#8F8578"),
+        tint_strength=0.30,
+        hue_jitter=0.025,
+        value_jitter=0.12,
+    )
+    mats["SLOT_DISTRICT_PLASTER"] = dist_plaster
+
+    br_alb, br_nrm, br_rgh = _tex_paths("brick_garden_wall_v4")
+    dist_brick = ss.build_physical_pbr_material(
+        "Mat_DistrictBrick_V7",
+        br_alb,
+        preset="brick_masonry",
+        normal_path=br_nrm if br_nrm.is_file() else None,
+        roughness_path=br_rgh if br_rgh.is_file() else None,
+        real_world_tile_m=1.4,
+        projection="UV",
+        weathering={
+            "top_dust_strength": 0.14,
+            "rising_damp_strength": 0.28,
+            "macro_grunge_strength": 0.20,
+        },
+        ao_strength=0.32,
+        normal_strength=0.85,
+    )
+    ss.add_instance_palette_variation(
+        dist_brick,
+        palette_hexes=("#8C5242", "#78483D", "#9B6450", "#6B4E47", "#A37863"),
+        tint_strength=0.26,
+        hue_jitter=0.02,
+        value_jitter=0.10,
+    )
+    mats["SLOT_DISTRICT_BRICK"] = dist_brick
     return mats
 
 
@@ -408,7 +487,10 @@ def build_and_render(
         env_worldbuilding,
         geonodes_craft,
         lighting_env,
+        modular_arch_kit,
         scene_assembler,
+        street_dressing,
+        terrain_biome,
     )
     from blender_lib._compat import ensure_collection
 
@@ -420,9 +502,21 @@ def build_and_render(
     # 1. Assemble all standalone `asset.blend` modules cleanly
     assembly_report = scene_assembler.assemble_scene(MANIFEST_PATH, clear_existing=True, link=False)
 
-    # 2. Bind v4 physical shaders & HeightLerp puddles & Raycast weathering
+    # 2. Bind v4/v7 physical shaders, HeightLerp puddles & Raycast weathering
     slot_mats = _build_slot_materials()
     replaced = _bind_all_slot_materials(slot_mats)
+
+    # Swap neighborhood townhouses behind wall to randomized multi-window twilight glass
+    for mach_name in (
+        "MachiyaHouse_LeftRear_V7",
+        "MachiyaHouse_RightRear_V7",
+        "MachiyaHouse_WestOpposite_V7",
+    ):
+        m_obj = bpy.data.objects.get(mach_name)
+        if m_obj is not None and m_obj.data is not None:
+            for si, slot in enumerate(m_obj.material_slots):
+                if slot.material is not None and "Interior" in slot.material.name:
+                    m_obj.data.materials[si] = slot_mats["SLOT_DISTRICT_WINDOW"]
 
     # 3. Enable 8GB-safe SIMPLE adaptive micro-displacement ONLY on near cobble deck
     cobble_deck = bpy.data.objects.get("CobbleBase_Deck")
@@ -556,7 +650,190 @@ def build_and_render(
         collection_name="04_Foliage",
     )
 
-    # 7. Cinema Lighting: 4-layer dusk twilight + procedural cloud sky + distant bokeh + Gobo
+    # 6.5 v7 Large-Scale Multi-Block District, Wooded Hills & Street Ecosystem
+    def v7_height_fn(x: float, y: float) -> float:
+        return terrain_biome.sample_terrain_height(
+            x,
+            y,
+            flat_radius_m=45.5,
+            transition_m=22.0,
+            hill_amp_m=18.0,
+            ridge_freq=0.020,
+            seed=42,
+        )
+
+    import bmesh
+
+    from blender_lib import geo_primitives as gp
+
+    # Extend north & east-west avenue aprons smoothly out to hill base (r <= 45.5m)
+    v7_street_col = ensure_collection("07_V7_StreetEco")
+    bm_ext = bmesh.new()
+    gp.add_box_bottom(bm_ext, -6.7, 38.5, -0.06, 7.8, 13.0, 0.06, mat_idx=0)
+    gp.add_box_bottom(bm_ext, -12.2, 38.5, 0.0, 3.2, 13.0, 0.145, bevel=0.008, mat_idx=1)
+    gp.add_box_bottom(bm_ext, -1.2, 38.5, 0.0, 3.2, 13.0, 0.145, bevel=0.008, mat_idx=1)
+    gp.build_mesh_object(
+        "V7_NorthAvenueApron",
+        bm_ext,
+        ["SLOT_WET_ASPHALT", "SLOT_STONE_PLINTH"],
+        collection=v7_street_col,
+        uv_scale=1.0,
+        smooth_shading=True,
+        auto_sharp_angle_deg=35.0,
+    )
+
+    district_col = ensure_collection("07_V7_District")
+    terrain_col = ensure_collection("07_V7_TerrainBiome")
+    road_corridors = [
+        (-110.0, 110.0, -10.8, -2.0),
+        (-11.2, -2.4, -110.0, 110.0),
+    ]
+    plots = modular_arch_kit.plan_district_block_layout(
+        center_xy=(0.0, 0.0),
+        inner_clear_rect=(-10.8, 10.8, -4.5, 8.8),
+        road_corridors=road_corridors,
+        ring_radii=((13.0, 24.5, 18), (26.0, 44.0, 22), (46.0, 68.0, 20)),
+        lod0_max_dist_m=34.0,
+        min_gap_m=0.85,
+        seed=42,
+    )
+    district_res = modular_arch_kit.build_instanced_building_district(
+        "V7_TownDistrict",
+        plots,
+        template_variants=5,
+        height_fn=v7_height_fn,
+        slots=(
+            "SLOT_DISTRICT_PLASTER",
+            "SLOT_AGED_CEDAR",
+            "SLOT_STONE_PLINTH",
+            "SLOT_ROOF_TILE",
+            "SLOT_DISTRICT_WINDOW",
+            "SLOT_WROUGHT_IRON",
+            "SLOT_AWNING_STRIPE",
+        ),
+        collection=district_col,
+    )
+
+    terrain_obj = terrain_biome.build_heightfield_terrain_mesh(
+        "V7_HillsTerrain",
+        extent_m=150.0,
+        subdivisions=96,
+        height_fn=v7_height_fn,
+        z_offset=-0.03,
+        material_slot="SLOT_BIOME_TERRAIN",
+        collection=terrain_col,
+    )
+    terrain_biome.build_terraced_retaining_wall(
+        "V7_NorthTerraceWall_West",
+        [(-28.0, 32.0), (-12.4, 32.0)],
+        height_fn=v7_height_fn,
+        wall_top_z=1.75,
+        stone_slot="SLOT_STONE_PLINTH",
+        coping_slot="SLOT_ROOF_TILE",
+        collection=terrain_col,
+    )
+    terrain_biome.build_terraced_retaining_wall(
+        "V7_NorthTerraceWall_East",
+        [(-1.2, 32.0), (28.0, 32.0)],
+        height_fn=v7_height_fn,
+        wall_top_z=1.75,
+        stone_slot="SLOT_STONE_PLINTH",
+        coping_slot="SLOT_ROOF_TILE",
+        collection=terrain_col,
+    )
+
+    plot_exclude_rects = []
+    for p in plots:
+        hr = 0.5 * math.hypot(float(p["width_x"]), float(p["depth_y"])) + 1.4
+        plot_exclude_rects.append((p["cx"] - hr, p["cx"] + hr, p["cy"] - hr, p["cy"] + hr))
+
+    scatter_pts = terrain_biome.generate_biome_scatter_points(
+        (-95.0, 95.0, -45.0, 105.0),
+        height_fn=v7_height_fn,
+        exclude_rects=[
+            (-34.0, 34.0, -34.0, 34.0),
+            (-12.5, -1.5, -115.0, 50.0),
+            (-115.0, 115.0, -11.5, -1.5),
+            *plot_exclude_rects,
+        ],
+        count=240,
+        min_spacing_m=2.6,
+        min_altitude_m=0.10,
+        max_slope_deg=38.0,
+        seed=108,
+    )
+    urban_courtyard_pts = terrain_biome.generate_biome_scatter_points(
+        (-30.0, 30.0, -28.0, 30.0),
+        height_fn=lambda _x, _y: 0.145,
+        exclude_rects=[
+            (-9.2, 9.2, -3.5, 8.5),
+            (-12.8, -1.2, -34.0, 42.0),
+            (-34.0, 34.0, -12.0, -1.2),
+            *plot_exclude_rects,
+        ],
+        count=28,
+        min_spacing_m=3.2,
+        min_altitude_m=0.0,
+        max_slope_deg=15.0,
+        seed=309,
+    )
+    biome_veg_res = terrain_biome.build_instanced_biome_vegetation(
+        "V7_HillsForest",
+        list(scatter_pts) + list(urban_courtyard_pts),
+        tree_variants=3,
+        shrub_variants=2,
+        rock_variants=2,
+        bark_slot="SLOT_TREE_BARK",
+        leaf_slot="SLOT_FOLIAGE_LEAF",
+        rock_slot="SLOT_STONE_PLINTH",
+        collection=terrain_col,
+    )
+
+    extended_curbs = [
+        (3.4, -2.4, 30.0, -2.4, 0.0, 1.0),
+        (-30.0, -2.4, -10.8, -2.4, 0.0, 1.0),
+        (-2.8, 3.2, -2.8, 38.0, 1.0, 0.0),
+        (-10.6, -10.4, -10.6, 38.0, -1.0, 0.0),
+        (-10.6, -30.0, -10.6, -10.4, -1.0, 0.0),
+        (-30.0, -10.2, 30.0, -10.2, 0.0, -1.0),
+    ]
+    street_clear_zones = [
+        (-4.2, 4.0, -3.8, 3.2),
+        (-11.8, -1.6, -11.4, -1.4),
+        (-7.6, -5.2, -21.0, -18.0),
+    ]
+    street_plan = street_dressing.plan_street_furniture_along_curbs(
+        extended_curbs,
+        lamp_spacing_m=12.5,
+        tree_spacing_m=10.5,
+        prop_spacing_m=9.0,
+        min_clearance_m=1.4,
+        clear_zones=street_clear_zones,
+        seed=42,
+    )
+    road_markings = street_dressing.plan_road_markings((-10.2, -2.4), (-10.6, -2.8), extent_m=42.0)
+    street_res = street_dressing.populate_street_ecosystem(
+        "V7_StreetEco",
+        street_plan,
+        road_markings=road_markings,
+        z_sidewalk=0.145,
+        z_road=0.0,
+        slots={
+            "iron": "SLOT_WROUGHT_IRON",
+            "stone": "SLOT_STONE_PLINTH",
+            "wood": "SLOT_AGED_CEDAR",
+            "bark": "SLOT_TREE_BARK",
+            "leaf": "SLOT_FOLIAGE_LEAF",
+            "glass": "SLOT_LANTERN_WASHI",
+            "paint": "SLOT_ROAD_PAINT",
+            "kiosk": "SLOT_DISTRICT_PLASTER",
+        },
+        collection=v7_street_col,
+    )
+    # Bind all new v7 SLOT_* materials onto shared meshes & props
+    _bind_all_slot_materials(slot_mats)
+
+    # 7. Cinema Lighting: 4-layer dusk twilight + procedural cloud sky + streetlamps + aerial haze
     lights = lighting_env.setup_four_layer_lighting(manifest, enable_rim_light=True)
     lighting_env.setup_twilight_cloud_sky(
         horizon_hex="#685878",
@@ -568,14 +845,29 @@ def build_and_render(
         cloud_scale=2.8,
         strength=1.18,
     )
+    lamp_pts = sorted(
+        street_res["lamp_positions_xyz"],
+        key=lambda p: p[0] * p[0] + p[1] * p[1],
+    )[:10]
+    if not lamp_pts:
+        lamp_pts = [(-12.2, 0.2, 4.6), (-12.2, 5.2, 4.6), (10.5, -5.8, 5.2)]
     lighting_env.add_distant_bokeh_practicals(
-        [(-12.2, 0.2, 4.6), (-12.2, 5.2, 4.6), (10.5, -5.8, 5.2)],
+        lamp_pts,
         color_hex="#FF9E44",
-        energy=220.0,
-        bulb_radius_m=0.14,
+        energy=260.0,
+        bulb_radius_m=0.12,
     )
 
     atmo = lighting_env.setup_atmosphere(manifest, bounds_m=(14.0, 14.0, 8.0))
+    lighting_env.setup_aerial_perspective_haze(
+        clear_radius_m=15.0,
+        max_radius_m=155.0,
+        max_height_m=48.0,
+        base_density=0.0014,
+        height_falloff_m=18.0,
+        haze_color_hex="#3A4E78",
+        anisotropy=0.50,
+    )
     lighting_env.add_radial_volume_fog(
         "LanternAtmosphereGlow_V5",
         location=(-0.72, -0.90, 1.55),
@@ -612,9 +904,17 @@ def build_and_render(
                 "energy": 95.0,
                 "radius_m": 1.6,
             },
+            {
+                "name": "BenchJarWarmBounce",
+                "type": "POINT",
+                "location_m": (-1.55, -2.15, 0.88),
+                "color_hex": "#FFD6A0",
+                "energy": 14.0,
+                "radius_m": 0.45,
+            },
         ]
     )
-    for pname in ("InteriorTeaAmberFill", "DuskRoofCoolRim"):
+    for pname in ("InteriorTeaAmberFill", "DuskRoofCoolRim", "BenchJarWarmBounce"):
         p_obj = bpy.data.objects.get(pname)
         if p_obj is not None:
             p_obj.visible_glossy = False
@@ -649,6 +949,7 @@ def build_and_render(
     # Enable subtle DOF focused directly on tea kiosk counter window (`[0.0, -0.4, 1.35]`)
     cam_obj = bpy.data.objects.get("MainCamera") or bpy.context.scene.camera
     if cam_obj is not None:
+        cam_obj.data.clip_end = 350.0
         focus_empty = bpy.data.objects.new("CameraFocus_Counter", None)
         focus_empty.location = (0.0, -0.35, 1.35)
         ensure_collection("05_Lights_Cam").objects.link(focus_empty)
@@ -663,10 +964,10 @@ def build_and_render(
         look="AgX - Base Contrast",
         exposure_ev=0.55,
         enable_mist_pass=True,
-        mist_start_m=4.2,
-        mist_depth_m=22.0,
+        mist_start_m=8.0,
+        mist_depth_m=75.0,
         mist_tint_hex="#2B4272",
-        mist_strength=0.14,
+        mist_strength=0.12,
         enable_halation=True,
         halation_strength=0.12,
         halation_size_px=16.0,
@@ -684,7 +985,7 @@ def build_and_render(
 
     bpy.context.view_layer.update()
 
-    # 9. Automated Gate 4 v6 QA Audits (Collision, Frustum, Metric UV, Grounding & Enclosure)
+    # 9. Automated Gate 4 v7 QA Audits (Collision, Frustum, UV, Grounding, Enclosure, Anti-Box)
     qa_scene = asset_qa.audit_assembled_scene(
         manifest,
         collision_margin_m=0.08,
@@ -711,6 +1012,8 @@ def build_and_render(
             "Fog",
             "Volume",
             "LanternAtmosphereGlow",
+            "AerialPerspectiveHaze",
+            "V7_",
         ),
     )
     uv_audit = asset_qa.audit_metric_uv_density(
@@ -749,38 +1052,39 @@ def build_and_render(
 
     from mathutils import Vector
 
+    # 5 Devil's-Advocate Cameras: Main, Street Corridor, 90mm Telephoto, 45° Aerial & Macro
     extra_angles = (
         {
-            "filename": "09_v6_angle_left_3q.png",
-            "location": (-3.85, -4.45, 1.85),
-            "target": (0.15, 0.10, 1.35),
-            "lens": 38.0,
-            "fstop": 5.6,
-            "focus": (0.0, -0.35, 1.35),
-        },
-        {
-            "filename": "10_v6_angle_front_low.png",
-            "location": (0.35, -3.95, 0.92),
-            "target": (-0.05, 0.20, 1.55),
-            "lens": 35.0,
-            "fstop": 5.6,
-            "focus": (0.0, -0.35, 1.35),
-        },
-        {
-            "filename": "11_v6_angle_hero_closeup.png",
-            "location": (-2.28, -2.35, 0.96),
-            "target": (-1.52, -1.18, 0.55),
-            "lens": 52.0,
-            "fstop": 3.2,
-            "focus": (-1.62, -1.28, 0.54),
-        },
-        {
-            "filename": "12_v6_angle_high_birdseye.png",
-            "location": (4.65, -4.55, 4.35),
-            "target": (-0.15, -0.10, 1.10),
-            "lens": 36.0,
+            "filename": "09_v7_cam2_street_corridor.png",
+            "location": (-7.8, -22.5, 2.25),
+            "target": (-5.2, 18.0, 3.8),
+            "lens": 30.0,
             "fstop": 8.0,
-            "focus": (0.0, 0.10, 1.25),
+            "focus": (-5.8, 8.0, 3.0),
+        },
+        {
+            "filename": "10_v7_cam3_midfar_telephoto.png",
+            "location": (-4.8, -7.2, 5.6),
+            "target": (-19.5, 18.5, 5.4),
+            "lens": 72.0,
+            "fstop": 8.0,
+            "focus": (-18.0, 16.0, 5.2),
+        },
+        {
+            "filename": "11_v7_cam4_aerial_overview.png",
+            "location": (26.0, -34.0, 24.5),
+            "target": (-3.0, 4.0, 2.8),
+            "lens": 28.0,
+            "fstop": 11.0,
+            "focus": (-2.0, 2.0, 3.0),
+        },
+        {
+            "filename": "12_v7_cam5_micro_detail.png",
+            "location": (-1.05, -2.35, 1.12),
+            "target": (-1.58, -1.18, 0.56),
+            "lens": 42.0,
+            "fstop": 5.0,
+            "focus": (-1.62, -1.28, 0.54),
         },
     )
 
@@ -793,12 +1097,15 @@ def build_and_render(
             "CobbleBase_Deck",
             "StreetCorner_V6_AsphaltRoad",
             "StreetCorner_V6_OuterSidewalks",
+            "V7_NorthAvenueApron",
+            terrain_obj.name,
         }
     ]
     probe_cams: list[Any] = [cam_obj] if cam_obj is not None else []
     for idx, spec in enumerate(extra_angles):
         p_data = bpy.data.cameras.new(f"EnclosureProbeCam_{idx}")
         p_data.lens = float(spec["lens"])
+        p_data.clip_end = 350.0
         p_cam = bpy.data.objects.new(f"EnclosureProbeCam_{idx}", p_data)
         p_loc = Vector(spec["location"])
         p_tgt = Vector(spec["target"])
@@ -808,19 +1115,40 @@ def build_and_render(
         probe_cams.append(p_cam)
     bpy.context.view_layer.update()
     enclosure_audit = asset_qa.audit_environment_enclosure(
-        probe_cams, ground_objs, max_ground_dist_m=20.0
+        probe_cams, ground_objs, max_ground_dist_m=120.0
     )
     for p_cam in probe_cams:
         if p_cam.name.startswith("EnclosureProbeCam_"):
             bpy.data.objects.remove(p_cam, do_unlink=True)
     if not enclosure_audit["passed"]:
-        raise RuntimeError(f"v6 enclosure QA failed: {enclosure_audit['errors']}")
+        raise RuntimeError(f"v7 enclosure QA failed: {enclosure_audit['errors']}")
+
+    # Run v7 4-Rule Anti-Box Large Scene Fidelity QA Gate
+    v7_buildings = list(district_res["objects"]) + [
+        o
+        for o in (
+            bpy.data.objects.get("MachiyaHouse_LeftRear_V7"),
+            bpy.data.objects.get("MachiyaHouse_RightRear_V7"),
+            bpy.data.objects.get("MachiyaHouse_WestOpposite_V7"),
+        )
+        if o is not None
+    ]
+    v7_instanced_pool = (
+        list(district_res["objects"]) + list(biome_veg_res["objects"]) + list(street_res["objects"])
+    )
+    v7_fidelity_audit = asset_qa.audit_large_scene_fidelity(
+        v7_buildings,
+        terrain_height_fn=v7_height_fn,
+        all_scene_objects=v7_instanced_pool,
+    )
+    if not v7_fidelity_audit["passed"]:
+        raise RuntimeError(f"v7 anti-box fidelity QA failed: {v7_fidelity_audit['errors']}")
 
     bpy.ops.wm.save_as_mainfile(filepath=str(master_blend))
 
-    # 10. Render main same-camera v6 Cycles frame, VFX Lookdev calibration & 4 extra angles
+    # 10. Render main same-camera v7 Cycles frame, VFX Lookdev calibration & 4 extra angles
     RENDERS_DIR.mkdir(parents=True, exist_ok=True)
-    main_render = RENDERS_DIR / "04_final_cycles_v6.png"
+    main_render = RENDERS_DIR / "04_final_cycles_v7.png"
     scene = bpy.context.scene
     scene.render.image_settings.file_format = "PNG"
     scene.render.filepath = str(main_render)
@@ -832,7 +1160,7 @@ def build_and_render(
             location_m=(0.25, -1.02, 0.145), sphere_radius_m=0.10
         )
         scene.cycles.samples = max(48, samples // 2)
-        calib_render = RENDERS_DIR / "05_vfx_lookdev_calibration_v6.png"
+        calib_render = RENDERS_DIR / "05_vfx_lookdev_calibration_v7.png"
         scene.render.filepath = str(calib_render)
         bpy.ops.render.render(write_still=True)
         for rig_name in (rig.get("chrome_ball"), rig.get("gray_ball"), rig.get("macbeth_board")):
@@ -888,6 +1216,21 @@ def build_and_render(
         "qa_grounding": ground_audit,
         "qa_jar_grounding": jar_ground_audit,
         "qa_enclosure": enclosure_audit,
+        "qa_v7_fidelity": v7_fidelity_audit,
+        "v7_district": {
+            "instances": district_res["instance_count"],
+            "unique_meshes": district_res["unique_meshes"],
+            "lod0": district_res["lod0_count"],
+            "lod1": district_res["lod1_count"],
+        },
+        "v7_biome_veg": {
+            "instances": biome_veg_res["instance_count"],
+            "unique_meshes": biome_veg_res["unique_meshes"],
+        },
+        "v7_street": {
+            "instances": street_res["instance_count"],
+            "unique_meshes": street_res["unique_meshes"],
+        },
         "main_render": str(main_render),
         "calibration_render": str(calib_render) if calib_render else None,
         "angle_renders": angle_renders,

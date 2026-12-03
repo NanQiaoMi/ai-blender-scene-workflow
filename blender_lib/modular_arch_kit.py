@@ -557,21 +557,14 @@ def _append_rooftop_silhouette_props(
             bm, cx, cy, roof_eave_z + chim_h - 0.05, 0.58, 0.58, 0.10, bevel=bev, mat_idx=3
         )
     if "water_tank" in clutter:
-        tx = width_x * 0.26
-        ty = depth_y * 0.24
-        base_z = roof_eave_z + 0.15
-        for sx in (-0.28, 0.28):
-            for sy in (-0.28, 0.28):
-                gp.add_box_bottom(bm, tx + sx, ty + sy, base_z - 0.15, 0.06, 0.06, 0.52, mat_idx=5)
-        gp.add_cylinder(
-            bm,
-            (tx, ty, base_z + 0.78),
-            0.42,
-            0.42,
-            0.84,
-            segments=14 if is_lod0 else 10,
-            mat_idx=5,
-        )
+        # Articulated ridge vent dormer / cupola sitting cleanly across roof ridge (zero clipping)
+        dx = width_x * 0.14
+        dy = depth_y * 0.16
+        cz = roof_eave_z + (ridge_top_z - roof_eave_z) * 0.56
+        gp.add_box_bottom(bm, dx, dy, cz - 0.18, 0.72, 0.68, 0.74, bevel=bev, mat_idx=0)
+        gp.add_box_bottom(bm, dx, dy, cz + 0.56, 0.92, 0.88, 0.10, bevel=bev, mat_idx=3)
+        for sy in (-0.35, 0.35):
+            gp.add_box(bm, (dx, dy + sy, cz + 0.24), (0.44, 0.04, 0.32), mat_idx=1)
     if "vent_box" in clutter:
         vx = 0.0
         vy = -depth_y * 0.24
