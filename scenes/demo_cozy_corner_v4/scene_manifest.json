@@ -246,6 +246,37 @@
       "slot_name": "SLOT_CERAMIC_JAR_HERO",
       "mapping": "ortho_project",
       "description": "Multi-view ShaderNodeRaycast baked stoneware ceramic tea caddy jar albedo on BakeUV (refs/assets/ceramic_tea_jar_hero/projected_albedo.png)"
+    },
+    {
+      "id": "wet_asphalt_v6",
+      "slot_name": "SLOT_WET_ASPHALT",
+      "mapping": "uv_pbr",
+      "material_preset": "wet_asphalt",
+      "real_world_tile_m": 2.6,
+      "description": "Dark damp urban street asphalt with fine crushed stone aggregate and puddles",
+      "albedo_path": "refs/textures/wet_asphalt_v6_albedo.png",
+      "normal_path": "refs/textures/wet_asphalt_v6_normal.png",
+      "bump_path": "refs/textures/wet_asphalt_v6_bump.png",
+      "roughness_path": "refs/textures/wet_asphalt_v6_roughness.png",
+      "albedo_calibrated": true
+    },
+    {
+      "id": "fallen_leaves_v6",
+      "slot_name": "SLOT_FALLEN_LEAF",
+      "mapping": "alpha_foliage",
+      "description": "Wet autumn sycamore fallen leaf alpha-cutout sheet for curb and wall-base scatter",
+      "albedo_path": "refs/textures/fallen_leaves_v6_albedo.png",
+      "normal_path": "refs/textures/fallen_leaves_v6_normal.png",
+      "roughness_path": "refs/textures/fallen_leaves_v6_roughness.png",
+      "alpha_path": "refs/textures/fallen_leaves_v6_alpha.png"
+    },
+    {
+      "id": "road_paint_v6",
+      "slot_name": "SLOT_ROAD_PAINT",
+      "mapping": "solid_pbr",
+      "base_color_hex": "#B8B3A6",
+      "roughness": 0.68,
+      "description": "Weathered off-white crosswalk zebra stripe paint"
     }
   ],
   "assets": [
@@ -417,18 +448,38 @@
     },
     {
       "id": "twilight_backdrop_v4",
-      "name": "街角后景古砖院墙与远邻暖窗",
-      "description": "L2 context depth enclosure: mossy brick garden wall with tile coping, timber fence, low hedge, and distant warm-lit neighbor window facade",
+      "name": "360° 街角十字马路、退台院门砖墙、町屋邻楼与远景天际线",
+      "description": "Full 360-deg L1/L2/L3 street world built via v6 env_worldbuilding: wet asphalt intersection, raised sidewalks, stone-plinth brick wall with timber courtyard gate, 3 machiya townhouses, utility poles & wires, and distant skyline ring",
       "tier": "mid",
       "collection": "07_Horizon",
       "source": "bpy_script",
       "layer_ring": "L2_context_street",
       "shape_scale": "primary",
       "views_required": ["isolated_color", "clay_ortho"],
-      "material_slots": ["SLOT_BRICK_WALL", "SLOT_ROOF_TILE", "SLOT_AGED_CEDAR", "SLOT_WEATHERED_PLASTER", "SLOT_INTERIOR_WINDOW"],
-      "dimensions_m": { "width_x": 17.5, "depth_y": 9.5, "height_z": 4.2 },
-      "transform": { "location_m": [-1.2, 2.8, 0.0], "rotation_deg": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0] },
-      "materials": ["brick_garden_wall_v4", "clay_roof_tile_v4", "aged_cedar_v4", "weathered_plaster_v4", "tea_shop_interior_lit"]
+      "material_slots": [
+        "SLOT_WET_ASPHALT",
+        "SLOT_STONE_PLINTH",
+        "SLOT_ROAD_PAINT",
+        "SLOT_BRICK_WALL",
+        "SLOT_ROOF_TILE",
+        "SLOT_AGED_CEDAR",
+        "SLOT_WEATHERED_PLASTER",
+        "SLOT_INTERIOR_WINDOW",
+        "SLOT_WROUGHT_IRON"
+      ],
+      "dimensions_m": { "width_x": 64.0, "depth_y": 64.0, "height_z": 12.0 },
+      "transform": { "location_m": [0.0, 0.0, 0.0], "rotation_deg": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0] },
+      "materials": [
+        "wet_asphalt_v6",
+        "stone_plinth_v5",
+        "road_paint_v6",
+        "brick_garden_wall_v4",
+        "clay_roof_tile_v4",
+        "aged_cedar_v4",
+        "weathered_plaster_v4",
+        "tea_shop_interior_lit",
+        "wrought_iron_v4"
+      ]
     }
   ]
 }

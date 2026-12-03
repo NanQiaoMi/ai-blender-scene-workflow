@@ -288,6 +288,39 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
   </tr>
 </table>
 
+### v6 360° 电影级街角世界与五视角零穿帮演进（`v4 → v5 → v6`）
+
+针对实拍多视角暴露的“悬空积木底座露蓝边、背景红砖平直抢戏、邻楼为光秃假盒子与平面白墙斜折痕”等环境短板，v6 新增通用世界搭建引擎 `blender_lib/env_worldbuilding.py`、透视暮色流云天空 `setup_twilight_cloud_sky()`、平直墙面 `35°` 锐边自动硬化及 `audit_environment_enclosure()` 全机位地平线门禁，并对 `demo_cozy_corner_v4` 完成 360° 街角世界重构：
+
+<table>
+  <tr>
+    <td align="center" width="100%" colspan="2">
+      <img src="docs/showcase/v6/01_evolution_v4_v5_v6.jpg" alt="v4 到 v5 到 v6 三代演进" width="100%" />
+      <br /><sub><b>三代环境与工艺演进（v4 → v5 → v6）</b>：外接 64m 湿润沥青十字马路与斑马线、石基木院门退台砖墙、完整呈现 `TEA CORNER` A 字黑板茶单与密生多枝矮灌木</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v6/02_final_v6.jpg" alt="v6 主镜头 Cycles 成片" width="100%" />
+      <br /><sub><b>v6 Cycles + AgX 主成片</b>：压暗退让的院墙衬托 2700K 茶亭暖光、深窗洞町屋、墙面攀缘藤、路缘湿润落叶与暮色流云天穹</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v6/03_multi_angle_zero_void_v6.jpg" alt="v6 四扩展机位零穿帮实拍拼图" width="100%" />
+      <br /><sub><b>四扩展机位零穿帮实拍（左前3/4 · 正面特写 · 陶罐微距 · 高空鸟瞰）</b>：`audit_environment_enclosure` 全过，任意视角均零悬空蓝边</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v6/04_roi_2x_v5_vs_v6.jpg" alt="v5 vs v6 6宫格2x局部对比" width="100%" />
+      <br /><sub><b>6 宫格 2× ROI 局部对比（v5 vs v6）</b>：消除招牌悬空吊杆、白墙斜折痕、菜单裁切、裸管灌木与背景抢戏砖墙</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v6/06_squint_v6.jpg" alt="v6 Squint 眯眼明度体检图" width="100%" />
+      <br /><sub><b>v6 Squint 三联明度与曝光体检</b>：过曝 `0.014%`，焦平面 `lap_var=187.59`，前暖后冷层次清晰</sub>
+    </td>
+  </tr>
+</table>
+
 1. **Stage 0 — 四圈层环境分析与主控清单**：一句话生主概念图（或导入参考图）→ 输出结构化 v3 `scene_manifest.json` → `manifest_tool gen-jobs` 自动编译全部生图任务单 → **【闸门 1 确认】**
 2. **Stage 1 — 空间白模占位与相机对齐**：在 Blender 里摆出极简灰盒与多机位相机，EEVEE 叠图对齐透视和比例 → **【闸门 2 确认】**
 3. **Stage 2 — 「1+3」全覆盖视觉拆解**：先出 10–14 张视觉圣经，再批量拆出 100% Hero/Mid/近景 Small 独立彩图与粘土四视图、局部特写及贴图标牌 → **`scene_qa gate25`【闸门 2.5 硬门禁】**

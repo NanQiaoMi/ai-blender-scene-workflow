@@ -303,6 +303,10 @@ def build_asset() -> list[Any]:
         bevel_segments=2,
         add_weighted_normals=True,
     )
+    # Keep large planar stucco walls strictly flat-shaded to prevent diagonal quad creases
+    for poly in shell_obj.data.polygons:
+        if poly.material_index == 1:
+            poly.use_smooth = False
     # Demonstrate architectural trim UV banding on outer stone plinth lower face indices
     tu.apply_trim_band_uv(shell_obj, "plinth_stone", face_indices=[], tile_u_m=1.0)
     created.append(shell_obj)
@@ -343,13 +347,13 @@ def build_asset() -> list[Any]:
     int_obj.data.materials.append(gp.ensure_slot_material("SLOT_INTERIOR_WINDOW"))
     created.append(int_obj)
 
-    # 4. Hanging double-sided wooden signboard + short iron suspension chains below front eave
+    # 4. Hanging double-sided wooden signboard + L-bracket iron hangers flush with fascia beam
     bm_sign = bmesh.new()
     gp.add_double_sided_signboard(
         bm_sign,
-        (0.0, -d_y * 0.5 - 0.14, 1.98),
+        (0.0, -d_y * 0.5 - 0.14, 1.92),
         width_x=0.88,
-        height_z=0.34,
+        height_z=0.32,
         thickness=0.036,
         frame_width=0.028,
         mat_frame=0,
@@ -357,9 +361,12 @@ def build_asset() -> list[Any]:
         mat_back=1,
     )
     for sx in (-0.30, 0.30):
+        # Vertical hanger from signboard top (2.08m) into eave fascia height (2.115m)
         gp.add_cylinder(
-            bm_sign, (sx, -d_y * 0.5 - 0.14, 2.20), 0.008, 0.008, 0.12, segments=8, mat_idx=2
+            bm_sign, (sx, -d_y * 0.5 - 0.14, 2.095), 0.008, 0.008, 0.045, segments=8, mat_idx=2
         )
+        # Horizontal forged iron bracket arm anchoring backward directly into timber lintel
+        gp.add_box(bm_sign, (sx, -d_y * 0.5 - 0.06, 2.115), (0.022, 0.18, 0.018), mat_idx=2)
     sign_obj = gp.build_mesh_object(
         "TeaKiosk_Signboard",
         bm_sign,

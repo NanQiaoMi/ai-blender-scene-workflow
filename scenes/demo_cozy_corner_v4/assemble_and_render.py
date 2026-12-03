@@ -288,9 +288,58 @@ def _build_slot_materials() -> dict[str, Any]:
         ao_strength=0.14,
     )
 
-    # 8. Wrought Iron & Washi Lantern Core
+    # Restrain L2 brick wall saturation & brightness so warm foreground kiosk leads visually
+    if "SLOT_BRICK_WALL" in mats:
+        brick_nt = ensure_node_tree(mats["SLOT_BRICK_WALL"])
+        brick_bsdf = find_node_by_type(brick_nt, "BSDF_PRINCIPLED")
+        if brick_bsdf is not None and brick_bsdf.inputs["Base Color"].is_linked:
+            src_sock = brick_bsdf.inputs["Base Color"].links[0].from_socket
+            brick_nt.links.remove(brick_bsdf.inputs["Base Color"].links[0])
+            hsv = brick_nt.nodes.new("ShaderNodeHueSaturation")
+            hsv.inputs["Hue"].default_value = 0.5
+            hsv.inputs["Saturation"].default_value = 0.68
+            hsv.inputs["Value"].default_value = 0.56
+            brick_nt.links.new(src_sock, hsv.inputs["Color"])
+            brick_nt.links.new(hsv.outputs["Color"], brick_bsdf.inputs["Base Color"])
+
+    # 8. Wrought Iron, Road Paint, Wet Asphalt & Wet Fallen Leaves
     mats["SLOT_WROUGHT_IRON"] = _build_solid_pbr_mat(
         "Mat_WroughtIron_V4", "#282A30", metallic=0.88, roughness=0.42
+    )
+    mats["SLOT_ROAD_PAINT"] = _build_solid_pbr_mat(
+        "Mat_RoadPaint_V6", "#62656A", metallic=0.0, roughness=0.76
+    )
+    asp_alb, asp_nrm, asp_rgh = _tex_paths("wet_asphalt_v6")
+    asp_bump = TEX_DIR / "wet_asphalt_v6_bump.png"
+    mats["SLOT_WET_ASPHALT"] = ss.build_height_lerp_puddle_material(
+        "Mat_WetAsphaltPuddle_V6",
+        asp_alb,
+        base_height_path=asp_bump if asp_bump.is_file() else None,
+        base_normal_path=asp_nrm if asp_nrm.is_file() else None,
+        base_roughness_path=asp_rgh if asp_rgh.is_file() else None,
+        tile_size_m=2.6,
+        puddle_level=0.45,
+        puddle_roughness=0.016,
+        puddle_ripple_strength=0.008,
+        wetness_band_width=0.22,
+        height_contrast=0.10,
+        enable_displacement=False,
+    )
+    fl_alb = TEX_DIR / "fallen_leaves_v6_albedo.png"
+    fl_alpha = TEX_DIR / "fallen_leaves_v6_alpha.png"
+    fl_nrm = TEX_DIR / "fallen_leaves_v6_normal.png"
+    fl_rgh = TEX_DIR / "fallen_leaves_v6_roughness.png"
+    mats["SLOT_FALLEN_LEAF"] = ss.build_alpha_foliage_material(
+        "Mat_FallenLeaf_V6",
+        fl_alb,
+        alpha_path=fl_alpha if fl_alpha.is_file() else None,
+        normal_path=fl_nrm if fl_nrm.is_file() else None,
+        roughness_path=fl_rgh if fl_rgh.is_file() else None,
+        translucent_factor=0.12,
+        translucent_tint_hex="#C4783A",
+        roughness_default=0.24,
+        normal_strength=0.40,
+        ao_strength=0.10,
     )
     mats["SLOT_LANTERN_WASHI"] = _build_washi_lantern_mat()
     return mats
@@ -356,6 +405,7 @@ def build_and_render(
         asset_qa,
         decal_system,
         env_details,
+        env_worldbuilding,
         geonodes_craft,
         lighting_env,
         scene_assembler,
@@ -387,12 +437,12 @@ def build_and_render(
             subdivision_type="SIMPLE",
         )
 
-    # 4. Grow branched v5 creeping ivy vines onto tea kiosk wall & garden brick wall
+    # 4. Grow branched v6 creeping ivy vines on kiosk & front brick wall + wet fallen leaves
     foliage_col = ensure_collection("04_Foliage")
     kiosk_shell = bpy.data.objects.get("TeaKiosk_Shell")
     if kiosk_shell is not None:
         vine_obj = geonodes_craft.build_surface_creeping_vine(
-            "KioskCreepingIvy_V5",
+            "KioskCreepingIvy_V6",
             kiosk_shell,
             start_point=(0.98, 0.92, 0.55),
             num_stems=4,
@@ -406,22 +456,44 @@ def build_and_render(
         vine_obj.data.materials[0] = slot_mats["SLOT_AGED_CEDAR"]
         vine_obj.data.materials[1] = slot_mats["SLOT_FOLIAGE_LEAF"]
 
-    backdrop_obj = bpy.data.objects.get("TwilightBackdrop_V4")
-    if backdrop_obj is not None:
-        wall_vine = geonodes_craft.build_surface_creeping_vine(
-            "GardenWallIvy_V5",
-            backdrop_obj,
-            start_point=(-2.55, 1.15, 0.38),
-            num_stems=3,
-            max_length_m=1.65,
-            step_m=0.15,
-            seed=108,
-            stem_slot="SLOT_AGED_CEDAR",
-            leaf_slot="SLOT_FOLIAGE_LEAF",
-            collection=foliage_col,
-        )
-        wall_vine.data.materials[0] = slot_mats["SLOT_AGED_CEDAR"]
-        wall_vine.data.materials[1] = slot_mats["SLOT_FOLIAGE_LEAF"]
+    garden_walls = bpy.data.objects.get("GardenPerimeterWalls_V6")
+    if garden_walls is not None:
+        for v_name, start_pt, v_seed in (
+            ("GardenWallIvy_V6_Right", (2.55, 1.38, 0.45), 108),
+            ("GardenWallIvy_V6_Left", (-3.25, 1.38, 0.45), 214),
+        ):
+            wall_vine = geonodes_craft.build_surface_creeping_vine(
+                v_name,
+                garden_walls,
+                start_point=start_pt,
+                num_stems=4,
+                max_length_m=1.65,
+                step_m=0.14,
+                seed=v_seed,
+                stem_slot="SLOT_AGED_CEDAR",
+                leaf_slot="SLOT_FOLIAGE_LEAF",
+                collection=foliage_col,
+            )
+            wall_vine.data.materials[0] = slot_mats["SLOT_AGED_CEDAR"]
+            wall_vine.data.materials[1] = slot_mats["SLOT_FOLIAGE_LEAF"]
+
+    leaves_obj = env_worldbuilding.build_wet_fallen_leaves_cluster(
+        "WetFallenLeaves_V6",
+        curb_segments=[
+            (-2.70, -2.32, 2.70, -2.32, 0.0, 1.0),
+            (-2.72, -2.20, -2.72, 1.40, 1.0, 0.0),
+            (-1.40, -0.45, 1.40, -0.45, 0.0, -1.0),
+            (-4.20, 1.35, 3.80, 1.35, 0.0, -1.0),
+        ],
+        z_ground=0.149,
+        count_per_segment=24,
+        band_width_m=0.45,
+        leaf_size_m=0.075,
+        seed=707,
+        leaf_slot="SLOT_FALLEN_LEAF",
+        collection=foliage_col,
+    )
+    leaves_obj.data.materials[0] = slot_mats["SLOT_FALLEN_LEAF"]
 
     # 5. Snap true RGBA surface decals onto `TeaKiosk_Shell` (`visible_shadow=False`)
     props_col = ensure_collection("03_Props")
@@ -484,31 +556,24 @@ def build_and_render(
         collection_name="04_Foliage",
     )
 
-    # 7. Cinema Lighting: 4-layer dusk twilight + sky gradient + soft glow + Negative Fill + Gobo
+    # 7. Cinema Lighting: 4-layer dusk twilight + procedural cloud sky + distant bokeh + Gobo
     lights = lighting_env.setup_four_layer_lighting(manifest, enable_rim_light=True)
-    # Upgrade World Background from flat solid indigo into a vertical blue-hour dusk gradient
-    world = bpy.context.scene.world
-    if world is not None:
-        from blender_lib._compat import ensure_node_tree, find_node_by_type, get_socket, hex_to_rgba
-
-        w_nt = ensure_node_tree(world)
-        w_bg = find_node_by_type(w_nt, "BACKGROUND")
-        if w_bg is not None:
-            w_tc = w_nt.nodes.new("ShaderNodeTexCoord")
-            w_sep = w_nt.nodes.new("ShaderNodeSeparateXYZ")
-            w_ramp = w_nt.nodes.new("ShaderNodeValToRGB")
-            elts = w_ramp.color_ramp.elements
-            elts[0].position = 0.48
-            elts[0].color = hex_to_rgba("#3B4D70")
-            elts[1].position = 0.85
-            elts[1].color = hex_to_rgba("#121D3A")
-            mid_e = w_ramp.color_ramp.elements.new(0.60)
-            mid_e.color = hex_to_rgba("#273D6E")
-            w_nt.links.new(w_tc.outputs["Generated"], w_sep.inputs["Vector"])
-            w_nt.links.new(w_sep.outputs["Z"], w_ramp.inputs["Fac"])
-            col_sock = get_socket(w_bg.inputs, "Color")
-            if col_sock is not None:
-                w_nt.links.new(w_ramp.outputs["Color"], col_sock)
+    lighting_env.setup_twilight_cloud_sky(
+        horizon_hex="#685878",
+        mid_sky_hex="#20335C",
+        zenith_hex="#0B1328",
+        cloud_hex="#2D3C5C",
+        cloud_highlight_hex="#C48366",
+        cloud_coverage=0.48,
+        cloud_scale=2.8,
+        strength=1.18,
+    )
+    lighting_env.add_distant_bokeh_practicals(
+        [(-12.2, 0.2, 4.6), (-12.2, 5.2, 4.6), (10.5, -5.8, 5.2)],
+        color_hex="#FF9E44",
+        energy=220.0,
+        bulb_radius_m=0.14,
+    )
 
     atmo = lighting_env.setup_atmosphere(manifest, bounds_m=(14.0, 14.0, 8.0))
     lighting_env.add_radial_volume_fog(
@@ -611,9 +676,15 @@ def build_and_render(
         enable_diagnostic_aovs=True,
     )
 
+    # Keep helper cards invisible across multi-angle cameras
+    for h_name in ("CinemaNegativeFill_Left", "TreeCanopyGobo_Sun", "GoboShadowCaster"):
+        helper_obj = bpy.data.objects.get(h_name)
+        if helper_obj is not None:
+            helper_obj.visible_camera = False
+
     bpy.context.view_layer.update()
 
-    # 9. Automated Gate 4 v4 QA Audits (Collision, Frustum Focus, Metric UV, Grounding Clearance)
+    # 9. Automated Gate 4 v6 QA Audits (Collision, Frustum, Metric UV, Grounding & Enclosure)
     qa_scene = asset_qa.audit_assembled_scene(
         manifest,
         collision_margin_m=0.08,
@@ -623,6 +694,13 @@ def build_and_render(
         ignore_collision_prefixes=(
             "CobbleBase",
             "TwilightBackdrop",
+            "StreetCorner_V6",
+            "GardenPerimeterWalls_V6",
+            "MachiyaHouse_",
+            "UtilityPoles_V6",
+            "HorizonSkyline_V6",
+            "WetFallenLeaves_V6",
+            "DistantStreetLamp_",
             "CourtyardTree",
             "KioskCreepingIvy",
             "GardenWallIvy",
@@ -641,7 +719,7 @@ def build_and_render(
             for o in bpy.data.objects
             if o.type == "MESH"
             and o.name
-            in {"CobbleBase_Deck", "TeaKiosk_Shell", "WoodenBench_V4", "TwilightBackdrop_V4"}
+            in {"CobbleBase_Deck", "TeaKiosk_Shell", "WoodenBench_V4", "GardenPerimeterWalls_V6"}
         ]
     )
     ground_audit = asset_qa.audit_grounding_clearance(
@@ -669,11 +747,80 @@ def build_and_render(
         max_sink_m=0.020,
     )
 
+    from mathutils import Vector
+
+    extra_angles = (
+        {
+            "filename": "09_v6_angle_left_3q.png",
+            "location": (-3.85, -4.45, 1.85),
+            "target": (0.15, 0.10, 1.35),
+            "lens": 38.0,
+            "fstop": 5.6,
+            "focus": (0.0, -0.35, 1.35),
+        },
+        {
+            "filename": "10_v6_angle_front_low.png",
+            "location": (0.35, -3.95, 0.92),
+            "target": (-0.05, 0.20, 1.55),
+            "lens": 35.0,
+            "fstop": 5.6,
+            "focus": (0.0, -0.35, 1.35),
+        },
+        {
+            "filename": "11_v6_angle_hero_closeup.png",
+            "location": (-2.28, -2.35, 0.96),
+            "target": (-1.52, -1.18, 0.55),
+            "lens": 52.0,
+            "fstop": 3.2,
+            "focus": (-1.62, -1.28, 0.54),
+        },
+        {
+            "filename": "12_v6_angle_high_birdseye.png",
+            "location": (4.65, -4.55, 4.35),
+            "target": (-0.15, -0.10, 1.10),
+            "lens": 36.0,
+            "fstop": 8.0,
+            "focus": (0.0, 0.10, 1.25),
+        },
+    )
+
+    # Audit 360-deg horizon enclosure across Main + 4 multi-angle views
+    ground_objs = [
+        o
+        for o in bpy.data.objects
+        if o.name
+        in {
+            "CobbleBase_Deck",
+            "StreetCorner_V6_AsphaltRoad",
+            "StreetCorner_V6_OuterSidewalks",
+        }
+    ]
+    probe_cams: list[Any] = [cam_obj] if cam_obj is not None else []
+    for idx, spec in enumerate(extra_angles):
+        p_data = bpy.data.cameras.new(f"EnclosureProbeCam_{idx}")
+        p_data.lens = float(spec["lens"])
+        p_cam = bpy.data.objects.new(f"EnclosureProbeCam_{idx}", p_data)
+        p_loc = Vector(spec["location"])
+        p_tgt = Vector(spec["target"])
+        p_cam.location = p_loc
+        p_cam.rotation_euler = (p_tgt - p_loc).to_track_quat("-Z", "Y").to_euler()
+        bpy.context.scene.collection.objects.link(p_cam)
+        probe_cams.append(p_cam)
+    bpy.context.view_layer.update()
+    enclosure_audit = asset_qa.audit_environment_enclosure(
+        probe_cams, ground_objs, max_ground_dist_m=20.0
+    )
+    for p_cam in probe_cams:
+        if p_cam.name.startswith("EnclosureProbeCam_"):
+            bpy.data.objects.remove(p_cam, do_unlink=True)
+    if not enclosure_audit["passed"]:
+        raise RuntimeError(f"v6 enclosure QA failed: {enclosure_audit['errors']}")
+
     bpy.ops.wm.save_as_mainfile(filepath=str(master_blend))
 
-    # 10. Render main same-camera v5 Cycles frame + optional VFX Lookdev calibration frame
+    # 10. Render main same-camera v6 Cycles frame, VFX Lookdev calibration & 4 extra angles
     RENDERS_DIR.mkdir(parents=True, exist_ok=True)
-    main_render = RENDERS_DIR / "04_final_cycles_v5.png"
+    main_render = RENDERS_DIR / "04_final_cycles_v6.png"
     scene = bpy.context.scene
     scene.render.image_settings.file_format = "PNG"
     scene.render.filepath = str(main_render)
@@ -685,11 +832,49 @@ def build_and_render(
             location_m=(0.25, -1.02, 0.145), sphere_radius_m=0.10
         )
         scene.cycles.samples = max(48, samples // 2)
-        calib_render = RENDERS_DIR / "05_vfx_lookdev_calibration_v5.png"
+        calib_render = RENDERS_DIR / "05_vfx_lookdev_calibration_v6.png"
         scene.render.filepath = str(calib_render)
         bpy.ops.render.render(write_still=True)
-        for obj in list(rig.get("objects", [])):
-            bpy.data.objects.remove(obj, do_unlink=True)
+        for rig_name in (rig.get("chrome_ball"), rig.get("gray_ball"), rig.get("macbeth_board")):
+            rig_obj = bpy.data.objects.get(str(rig_name)) if rig_name else None
+            if rig_obj is not None:
+                bpy.data.objects.remove(rig_obj, do_unlink=True)
+        scene.cycles.samples = samples
+
+    angle_renders: list[str] = []
+    if cam_obj is not None:
+        orig_loc = cam_obj.location.copy()
+        orig_rot = cam_obj.rotation_euler.copy()
+        orig_lens = float(cam_obj.data.lens)
+        orig_fstop = float(cam_obj.data.dof.aperture_fstop)
+        focus_obj = cam_obj.data.dof.focus_object
+        orig_focus = (
+            focus_obj.location.copy() if focus_obj is not None else Vector((0.0, -0.35, 1.35))
+        )
+
+        scene.cycles.samples = max(48, min(64, samples))
+        for spec in extra_angles:
+            loc_v = Vector(spec["location"])
+            tgt_v = Vector(spec["target"])
+            cam_obj.location = loc_v
+            cam_obj.rotation_euler = (tgt_v - loc_v).to_track_quat("-Z", "Y").to_euler()
+            cam_obj.data.lens = float(spec["lens"])
+            cam_obj.data.dof.aperture_fstop = float(spec["fstop"])
+            if focus_obj is not None:
+                focus_obj.location = Vector(spec["focus"])
+            bpy.context.view_layer.update()
+
+            out_png = RENDERS_DIR / str(spec["filename"])
+            scene.render.filepath = str(out_png)
+            bpy.ops.render.render(write_still=True)
+            angle_renders.append(str(out_png))
+
+        cam_obj.location = orig_loc
+        cam_obj.rotation_euler = orig_rot
+        cam_obj.data.lens = orig_lens
+        cam_obj.data.dof.aperture_fstop = orig_fstop
+        if focus_obj is not None:
+            focus_obj.location = orig_focus
         scene.cycles.samples = samples
 
     summary = {
@@ -702,8 +887,10 @@ def build_and_render(
         "qa_metric_uv": uv_audit,
         "qa_grounding": ground_audit,
         "qa_jar_grounding": jar_ground_audit,
+        "qa_enclosure": enclosure_audit,
         "main_render": str(main_render),
         "calibration_render": str(calib_render) if calib_render else None,
+        "angle_renders": angle_renders,
     }
     print(json.dumps(summary, indent=2, ensure_ascii=False, default=str))
     return summary

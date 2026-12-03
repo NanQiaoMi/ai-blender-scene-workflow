@@ -862,13 +862,16 @@ def build_wet_fallen_leaves_cluster(
 
         px, py = p["x"], p["y"]
         zg = float(z_ground)
-        v0 = bm.verts.new((px - l_half * cy_a, py - l_half * sy_a, zg + 0.001))
-        v1 = bm.verts.new((px + w_half * sy_a, py - w_half * cy_a, zg + arch_z))
-        v2 = bm.verts.new((px + l_half * cy_a, py + l_half * sy_a, zg + 0.0015))
-        v3 = bm.verts.new((px - w_half * sy_a, py + w_half * cy_a, zg + arch_z * 0.9))
+        cos_w, cos_h = w_half * cy_a, w_half * sy_a
+        sin_w, sin_h = l_half * cy_a, l_half * sy_a
+        # Rectangular curved leaf card matching [0, 1] x [0, 1] single-leaf sheet
+        v0 = bm.verts.new((px - cos_w + sin_h, py - cos_h - sin_w, zg + 0.001))
+        v1 = bm.verts.new((px + cos_w + sin_h, py + cos_h - sin_w, zg + arch_z))
+        v2 = bm.verts.new((px + cos_w - sin_h, py + cos_h + sin_w, zg + 0.0015))
+        v3 = bm.verts.new((px - cos_w - sin_h, py - cos_h + sin_w, zg + arch_z * 0.9))
         face = bm.faces.new((v0, v1, v2, v3))
         for loop, uv in zip(
-            face.loops, ((0.2, 0.15), (0.5, 0.5), (0.85, 0.85), (0.5, 0.8)), strict=True
+            face.loops, ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)), strict=True
         ):
             loop[uv_layer].uv = uv
 
