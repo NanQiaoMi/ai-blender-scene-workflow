@@ -48,6 +48,9 @@ def test_v9_compressed_showcase_jpgs_and_gitignore() -> None:
         "05_midfar_telephoto_v9.jpg",
         "06_arch_craft_closeup_v9.jpg",
         "07_multi_angle_grid_v9.jpg",
+        "08_aerial_overview_v9.jpg",
+        "09_micro_detail_v9.jpg",
+        "10_vfx_lookdev_calibration_v9.jpg",
     )
     for name in expected_jpgs:
         jpg_path = SHOWCASE_V9_DIR / name

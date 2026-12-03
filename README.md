@@ -10,6 +10,21 @@
 
 > **示范工程实绩 —《1980s 山城盆地 · 红星小学与青山镇》**：从一间复古教室起步，历经 10 轮精细迭代扩展至 **`180 × 180 m`** 山城盆地小镇，累计 **112 个独立 `.blend` 资产脚本**、**143 个零碰撞实例布局**、**20 张确定性年代看板贴花**、Cycles OPTIX + AgX 四层电影级布光（体积光丁达尔、室内外暖光补光、动态风吹旗帜与窗帘）。
 
+### 最新实机渲染成果（v9 暮色街区 · RTX 4060 Cycles 6 机位实拍）
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/03_final_hero_v9.jpg" alt="v9 Cycles 主镜头实拍" width="100%" />
+      <br /><sub><b>主镜头实拍（Cam 1）</b>：茶亭暖光主焦、手编竹盖釉陶罐、藤蔓与左上邻铺《古書》灯箱窗景（<a href="#v9-非主角建筑群电影级精雕--6-室4-款日式店招图集v7--v8--v9">查看全部 10 张 v9 全机位实拍</a>）</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/04_street_corridor_v9.jpg" alt="v9 贯通十字长街实拍" width="100%" />
+      <br /><sub><b>贯通十字长街实拍（Cam 2）</b>：四风格町屋/商铺、日式灯箱、门廊壁灯、雨夜水洼倒影与远景松柏山丘</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## 核心电影级成片演示（9 大主镜头 + 动态风吹连环帧）
@@ -396,28 +411,54 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
 <table>
   <tr>
     <td align="center" width="100%" colspan="2">
+      <img src="docs/showcase/v9/01_evolution_v7_v8_v9.jpg" alt="v7 到 v8 到 v9 三代同机位演进" width="100%" />
+      <br /><sub><b>三代同机位演进（v7 → v8 → v9）</b>：茶亭主景一脉相承，背后配角建筑群逐代升级为四风格街区、多室窗景与真实日式招牌</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="100%" colspan="2">
       <img src="docs/showcase/v9/02_telephoto_compare_v8_vs_v9.jpg" alt="v8 vs v9 68mm 长焦建筑细节对比" width="100%" />
       <br /><sub><b>同机位 68mm 长焦对比（v8 vs v9）</b>：左侧平滑屋面、重复茶坊窗与波浪灯箱白板，右侧跃升为 3D 瓦垄天沟、山墙木架、6 室异景窗与带字日式灯箱</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/showcase/v9/06_arch_craft_closeup_v9.jpg" alt="v9 42mm 配角建筑群近景精雕特写" width="100%" />
-      <br /><sub><b>42mm 配角建筑近景特写</b>：清晰可见《古書》铁艺框架灯箱、门廊壁灯、雨户箱、窗台花箱、倾斜小雨檐与屋顶天线</sub>
+      <img src="docs/showcase/v9/03_final_hero_v9.jpg" alt="v9 Cycles 主镜头成片" width="100%" />
+      <br /><sub><b>Cam 1 · v9 Cycles + AgX 主成片</b>：左上邻铺可见真实《古書》灯箱与窗景，与主角茶亭共同构建电影级夜色层次</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/showcase/v9/07_multi_angle_grid_v9.jpg" alt="v9 四扩展机位综合验收拼图" width="100%" />
-      <br /><sub><b>v9 四视角实拍网格</b>：贯通长街雨夜、68mm 四风格细节、45° 鸟瞰及 42mm 街角商铺近景全部通过曝光与锐度质检</sub>
+      <img src="docs/showcase/v9/04_street_corridor_v9.jpg" alt="v9 贯通十字长街走廊实拍" width="100%" />
+      <br /><sub><b>Cam 2 · v9 贯通十字长街</b>：两侧《拉麺》《珈琲》店招、门廊壁灯与雨后地面倒影、远处松柏山林自然融为一体</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/showcase/v9/03_final_hero_v9.jpg" alt="v9 Cycles 主镜头成片" width="100%" />
-      <br /><sub><b>v9 Cycles + AgX 主成片</b>：左上邻铺可见真实《古書》灯箱与窗景，与主角茶亭共同构建电影级夜色层次</sub>
+      <img src="docs/showcase/v9/05_midfar_telephoto_v9.jpg" alt="v9 68mm 长焦中远景细节实拍" width="100%" />
+      <br /><sub><b>Cam 3 · 68mm 长焦中远景</b>：山墙露明木构、3D 瓦垄、偏厦退台与 6 室差异化透光窗景一览无余</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/showcase/v9/04_street_corridor_v9.jpg" alt="v9 贯通十字长街走廊实拍" width="100%" />
-      <br /><sub><b>v9 贯通十字长街</b>：两侧《拉麺》《珈琲》店招、门廊壁灯与雨后地面倒影、远处松柏山林自然融为一体</sub>
+      <img src="docs/showcase/v9/06_arch_craft_closeup_v9.jpg" alt="v9 42mm 配角建筑群近景精雕特写" width="100%" />
+      <br /><sub><b>Cam 6 · 42mm 配角建筑近景特写</b>：清晰可见《古書》铁艺框架灯箱、门廊壁灯、雨户箱、窗台花箱、倾斜小雨檐与屋顶天线</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/08_aerial_overview_v9.jpg" alt="v9 45度高空十字街区全景实拍" width="100%" />
+      <br /><sub><b>Cam 4 · 45° 高空街区全景</b>：40 栋四面全细节建筑、平顶女儿墙护栏/双空调、砖砌院墙与外围杉林全景</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/09_micro_detail_v9.jpg" alt="v9 茶罐木椅地面苔藓微距实拍" width="100%" />
+      <br /><sub><b>Cam 5 · 茶罐与长椅地面微距</b>：窑变釉陶罐、人字纹编织竹盖、风化木长椅榫卯与湿润青石砖缝质感</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/07_multi_angle_grid_v9.jpg" alt="v9 四扩展机位综合验收拼图" width="100%" />
+      <br /><sub><b>v9 四视角实拍网格</b>：贯通长街雨夜、68mm 四风格细节、45° 鸟瞰及 42mm 街角商铺近景全部通过曝光与锐度质检</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/10_vfx_lookdev_calibration_v9.jpg" alt="v9 VFX Lookdev 灰球铬球与 Macbeth 色卡实拍校验" width="100%" />
+      <br /><sub><b>VFX Lookdev 校色校验帧</b>：铬球、18% 中灰球与 24 色 Macbeth 色卡同场实拍验证 AgX 曝光与色温准确度</sub>
     </td>
   </tr>
 </table>
