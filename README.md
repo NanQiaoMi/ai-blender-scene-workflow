@@ -354,6 +354,39 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
   </tr>
 </table>
 
+### v8 电影级贯通十字街区、四类迥异建筑、分层松柏山林与蓝调暮色演进（`v6 → v7 → v8`）
+
+针对 v7 大景别魔鬼排查暴露的“跨路人行道遮挡、散点空地、全区单调墙面与直白塑料窗、秃山帚树、树木穿墙及平直暖光压暗失衡”问题，v8 完成全链路重构：修复 `env_worldbuilding` 四向贯通主干道；在 `modular_arch_kit` 上线沿街地块排布 `plan_parcel_street_grid()` 与四类迥异风格（烧杉黑木町屋 / 红砖平顶女儿墙商铺 / 砖墙歇山院宅 / 米白灰泥木构旅馆），配齐角柱安全开窗、二楼落地阳台门、接地外挂空调与透光店招；以三阶山地噪波 + 三尺度凹凸 + 7 层针叶树与低分叉阔叶林打造 **723 株**零穿模植被群落；配合 `audit_v8_urban_integrity()` 新增三大城市/生态防穿模硬门禁（814 个场景实例、43 份共享网格、82,864 唯一面数，5 机位全绿通过）：
+
+<table>
+  <tr>
+    <td align="center" width="100%" colspan="2">
+      <img src="docs/showcase/v8/01_evolution_v6_v7_v8.jpg" alt="v6 到 v7 到 v8 三代同机位演进" width="100%" />
+      <br /><sub><b>三代同机位演进（v6 → v7 → v8）</b>：茶亭主舞台保持精致暖光焦点，背后跃升为贯通十字路口、真实夜景蓝调暮色与多材质街景</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v8/02_final_hero_v8.jpg" alt="v8 Cycles 主镜头成片" width="100%" />
+      <br /><sub><b>v8 Cycles + AgX 主成片</b>：冷冽暮色蓝调天光与暖调和纸灯笼/室内茶坊形成层次丰富的电影冷暖反差</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v8/06_multi_angle_devil_grid_v8.jpg" alt="v8 四扩展机位魔鬼照妖镜拼图" width="100%" />
+      <br /><sub><b>四扩展机位“魔鬼照妖镜”</b>：贯通长街雨后反光、68mm 长焦四风格近景细节、45° 十字街区鸟瞰与茶罐长椅微距</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v8/03_street_corridor_v8.jpg" alt="v8 贯通十字长街走廊与森林山坡" width="100%" />
+      <br /><sub><b>贯通十字长街与分层松柏后山</b>：南北/东西向主干道零阻断直通山脚，雨后水洼倒映路灯暖光，暮雾林冠连绵至山脊</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v8/04_midfar_telephoto_v8.jpg" alt="v8 68mm 长焦中远景建筑群细节" width="100%" />
+      <br /><sub><b>68mm 长焦中远景细节</b>：红砖女儿墙商铺、烧杉黑木町屋与灰泥旅馆并立，逐窗窗帘光影、阳台落地门与外挂空调清晰可辨</sub>
+    </td>
+  </tr>
+</table>
+
 1. **Stage 0 — 四圈层环境分析与主控清单**：一句话生主概念图（或导入参考图）→ 输出结构化 v3 `scene_manifest.json` → `manifest_tool gen-jobs` 自动编译全部生图任务单 → **【闸门 1 确认】**
 2. **Stage 1 — 空间白模占位与相机对齐**：在 Blender 里摆出极简灰盒与多机位相机，EEVEE 叠图对齐透视和比例 → **【闸门 2 确认】**
 3. **Stage 2 — 「1+3」全覆盖视觉拆解**：先出 10–14 张视觉圣经，再批量拆出 100% Hero/Mid/近景 Small 独立彩图与粘土四视图、局部特写及贴图标牌 → **`scene_qa gate25`【闸门 2.5 硬门禁】**
