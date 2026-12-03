@@ -24,14 +24,14 @@ def build_asset() -> list[Any]:
     col = bpy.context.scene.collection
     created: list[Any] = []
 
-    # 1. Seamless 64m x 64m wet asphalt street intersection + opposite raised sidewalks & crosswalks
+    # 1. Seamless 68m x 68m wet asphalt 4-way intersection + unobstructed outer sidewalks
     created.extend(
         ew.build_seamless_street_intersection(
             "StreetCorner_V6",
             hero_sidewalk_xy=(-2.8, 2.8, -2.4, 2.4),
             sidewalk_z=0.145,
             road_z=0.0,
-            extent_m=32.0,
+            extent_m=34.0,
             road_width_m=7.8,
             add_crosswalk=True,
             add_manhole=True,
@@ -43,7 +43,7 @@ def build_asset() -> list[Any]:
         )
     )
 
-    # 2. Articulated L2 garden brick walls with granite plinth, piers, tile coping & courtyard gate
+    # 2. Hero corner perimeter garden brick walls (strictly east of west avenue x = -2.8)
     bm_walls = bmesh.new()
     wall_slots = [
         "SLOT_BRICK_WALL",
@@ -54,14 +54,14 @@ def build_asset() -> list[Any]:
     ]
     ew.build_layered_garden_wall_segment(
         bm_walls,
-        (-10.5, 1.55),
+        (-2.65, 1.55),
         (10.5, 1.55),
         z_bottom=0.145,
         wall_h=2.05,
         thickness=0.34,
         plinth_h=0.38,
         pier_spacing_m=2.6,
-        include_timber_gate_at=0.27,
+        include_timber_gate_at=0.22,
         add_tile_coping=True,
         add_weep_holes=True,
         mat_wall=0,
@@ -72,8 +72,8 @@ def build_asset() -> list[Any]:
     )
     ew.build_layered_garden_wall_segment(
         bm_walls,
-        (-10.5, 1.55),
-        (-10.5, -1.9),
+        (-2.65, 1.55),
+        (-2.65, -2.05),
         z_bottom=0.145,
         wall_h=2.05,
         thickness=0.34,
@@ -113,24 +113,15 @@ def build_asset() -> list[Any]:
         )
     )
 
-    # 3. Three 4-facade articulated LOD0 modular townhouses around hero corner
-    machiya_slots = (
-        "SLOT_WEATHERED_PLASTER",
-        "SLOT_AGED_CEDAR",
-        "SLOT_STONE_PLINTH",
-        "SLOT_ROOF_TILE",
-        "SLOT_INTERIOR_WINDOW",
-        "SLOT_WROUGHT_IRON",
-        "SLOT_AWNING_STRIPE",
-    )
+    # 3. Three 4-facade articulated LOD0 buildings strictly clear of both avenues
     for m_name, m_loc, m_style, wx, dy, yaw, m_seed in (
-        ("MachiyaHouse_LeftRear_V7", (-5.2, 5.2, 0.145), "machiya_townhouse", 4.8, 3.6, 0.0, 211),
-        ("MachiyaHouse_RightRear_V7", (5.0, 5.5, 0.145), "timber_inn", 5.0, 3.8, 0.0, 217),
+        ("MachiyaHouse_LeftRear_V7", (0.2, 5.4, 0.145), "machiya_townhouse", 4.6, 3.6, 0.0, 211),
+        ("MachiyaHouse_RightRear_V7", (5.8, 5.6, 0.145), "timber_inn", 4.8, 3.8, 0.0, 217),
         (
             "MachiyaHouse_WestOpposite_V7",
-            (-14.6, -1.6, 0.145),
+            (-14.8, 1.6, 0.145),
             "corner_shopfront",
-            5.4,
+            5.2,
             3.8,
             90.0,
             223,
@@ -146,16 +137,16 @@ def build_asset() -> list[Any]:
             floor_h=2.55,
             foundation_skirt_h=0.25,
         )
-        m_obj = mak.build_modular_building_mesh(m_name, bp, slots=machiya_slots, collection=col)
+        m_obj = mak.build_modular_building_mesh(m_name, bp, slots=None, collection=col)
         m_obj.location = m_loc
         m_obj.rotation_euler = (0.0, 0.0, math.radians(yaw))
         created.append(m_obj)
 
-    # 4. Utility poles & catenary overhead street power wires (clear of kiosk/lantern silhouette)
+    # 4. Utility poles & catenary overhead wires placed strictly on raised sidewalk corners
     created.extend(
         ew.build_utility_pole_and_wires(
             "UtilityPoles_V6",
-            [(-5.8, -2.65), (5.2, -2.65), (-11.0, 4.2)],
+            [(-2.55, -2.25), (5.2, -2.25), (-11.0, 2.8)],
             z_bottom=0.145,
             pole_height_m=7.4,
             wire_sag_m=0.40,
