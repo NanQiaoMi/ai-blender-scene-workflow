@@ -10,6 +10,27 @@
 
 > **示范工程实绩 —《1980s 山城盆地 · 红星小学与青山镇》**：从一间复古教室起步，历经 10 轮精细迭代扩展至 **`180 × 180 m`** 山城盆地小镇，累计 **112 个独立 `.blend` 资产脚本**、**143 个零碰撞实例布局**、**20 张确定性年代看板贴花**、Cycles OPTIX + AgX 四层电影级布光（体积光丁达尔、室内外暖光补光、动态风吹旗帜与窗帘）。
 
+### 最新实机渲染成果（v9 暮色街区 · RTX 4060 Cycles 6 机位实拍）
+
+<table>
+  <tr>
+    <td align="center" width="100%" colspan="2">
+      <img src="docs/showcase/v9/00_full_evolution_v1_to_v9.jpg" alt="v1 到 v9 完整八格迭代演进总览" width="100%" />
+      <br /><sub><b>v1 → v4 → v5 → v6 → v7 → v8 → v9 完整八格迭代演进总览</b>：从单亭基线到 PBR 重构、Raycast 投影烘焙、360° 街角、模块化街区、贯通森林十字街与配角精雕图集全过程</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/03_final_hero_v9.jpg" alt="v9 Cycles 主镜头实拍" width="100%" />
+      <br /><sub><b>主镜头实拍（Cam 1）</b>：茶亭暖光主焦、手编竹盖釉陶罐、藤蔓与左上邻铺《古書》灯箱窗景（<a href="#v9-非主角建筑群电影级精雕--6-室4-款日式店招图集v7--v8--v9">查看全部 10 张 v9 全机位实拍</a>）</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/04_street_corridor_v9.jpg" alt="v9 贯通十字长街实拍" width="100%" />
+      <br /><sub><b>贯通十字长街实拍（Cam 2）</b>：四风格町屋/商铺、日式灯箱、门廊壁灯、雨夜水洼倒影与远景松柏山丘</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## 核心电影级成片演示（9 大主镜头 + 动态风吹连环帧）
@@ -255,6 +276,26 @@
   </tr>
 </table>
 
+<details>
+<summary><b>展开查看 v1 茶亭初版 Gate 1~4 全过程迭代实录（6 张）</b></summary>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/v1/01_gate1_ref_overview_v1.jpg" width="100%" /><br /><sub><b>Gate 1 · 主概念与三视图圣经总览</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/v1/02_gate2_blockout_v1.jpg" width="100%" /><br /><sub><b>Gate 2 · 茶亭空间白模占位</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/v1/03_gate2_overlay_v1.jpg" width="100%" /><br /><sub><b>Gate 2 · 白模相机透视叠图对齐</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/v1/04_gate3_clay_compare_v1.jpg" width="100%" /><br /><sub><b>Gate 3 · 粘土四视图工艺核验</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/v1/05_final_cycles_v1.jpg" width="100%" /><br /><sub><b>Gate 4 · v1 初版 Cycles 成片基线</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/v1/06_gate4_final_compare_v1.jpg" width="100%" /><br /><sub><b>Gate 4 · v1 概念与初版成片对照（暴露空背景/过曝白窗等问题）</b></sub></td>
+  </tr>
+</table>
+
+</details>
+
 ### v5 内核加固与 AI-3D 多视角投影闭环演进（`v1 → v4 → v5`）
 
 v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风化幂等去重、真实 `ShaderNodeDisplacement` + `SIMPLE` 微置换、视差窗三维盒采样与 `EXTEND` 钳位、弧面筒瓦/花瓦、多枝贴面攀缘藤、空场景工厂残留零泄漏门禁与透明/Gobo 一键预处理），并在 `demo_cozy_corner_v4` 中打通 **`ceramic_tea_jar_hero` AI-3D `.glb` 导入 → `mesh_normalize` 双通道 UV → `ShaderNodeRaycast` 多视角投影烘焙至 `BakeUV` → 实体成片落地** 完整闭环；成品对比图按 88% 优化 JPG 轻量化沉淀于 `docs/showcase/v5/`：
@@ -321,6 +362,22 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
   </tr>
 </table>
 
+<details>
+<summary><b>展开查看 v6 全部 4 张独立多视角实拍原图</b></summary>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/v6/07_angle_left_3q_v6.jpg" width="100%" /><br /><sub><b>v6 左前 3/4 街角透视</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/v6/08_angle_front_low_v6.jpg" width="100%" /><br /><sub><b>v6 正面低机位仰拍</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/v6/09_angle_hero_closeup_v6.jpg" width="100%" /><br /><sub><b>v6 陶罐/黑板/绿植前景特写</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/v6/10_angle_high_birdseye_v6.jpg" width="100%" /><br /><sub><b>v6 高空鸟瞰街区与退台院墙</b></sub></td>
+  </tr>
+</table>
+
+</details>
+
 ### v7 零精度断层大片街区 + 后山森林演进（`v5 → v6 → v7`）
 
 针对 v6 在拉大景别后暴露的“远景大盒子、侧面光板墙、大地面空白死板与缺少自然地形”痛点，v7 同步上线三大可复用大场景引擎——`modular_arch_kit.py`（四面全细节 + `LOD0`/`LOD1` 共享网格实例化街区）、`terrain_biome.py`（平地-丘陵高度场地形 + 坡地挡土墙/地基裙边 + 群落森林）与 `street_dressing.py`（路灯/行道树池/贩卖机/单车/标线街道生态），配齐 `audit_large_scene_fidelity()` **四项反方块硬门禁**，在 8 GB 显存内稳定完成 5 机位“魔鬼照妖镜”实拍验收（45 栋建筑 43 份网格共 365 个场景实例，`collision_pairs = 0`，全 5 机位曝光与清晰度全绿通过）：
@@ -353,6 +410,18 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
     </td>
   </tr>
 </table>
+
+<details>
+<summary><b>展开查看 v7 补充实拍（陶罐微距 & VFX Lookdev 校色帧）</b></summary>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/v7/07_micro_detail_v7.jpg" width="100%" /><br /><sub><b>v7 Cam 5 · 陶罐竹盖与苔藓砖缝微距</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/v7/08_vfx_calib_v7.jpg" width="100%" /><br /><sub><b>v7 VFX Lookdev 校色球与 24 色卡</b></sub></td>
+  </tr>
+</table>
+
+</details>
 
 ### v8 电影级贯通十字街区、四类迥异建筑、分层松柏山林与蓝调暮色演进（`v6 → v7 → v8`）
 
@@ -387,6 +456,18 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
   </tr>
 </table>
 
+<details>
+<summary><b>展开查看 v8 补充实拍（陶罐微距 & VFX Lookdev 校色帧）</b></summary>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/v8/07_micro_detail_v8.jpg" width="100%" /><br /><sub><b>v8 Cam 5 · 陶罐竹盖与湿润地面微距</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/v8/08_vfx_calib_v8.jpg" width="100%" /><br /><sub><b>v8 VFX Lookdev 校色球与 24 色卡</b></sub></td>
+  </tr>
+</table>
+
+</details>
+
 ### v9 非主角建筑群电影级精雕 + 6 室/4 款日式店招图集（`v7 → v8 → v9`）
 
 针对长焦镜头下配角建筑暴露的“千窗一面、平滑坡屋面、灯箱白板、缺少悬臂支架/铜管/山墙木构与生活微道具”短板，v9 在坚守 8GB 显存安全线（全区 **814 个场景实例、43 份共享网格、105,394 唯一面数**）的同时完成工艺跃升：
@@ -396,28 +477,54 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
 <table>
   <tr>
     <td align="center" width="100%" colspan="2">
+      <img src="docs/showcase/v9/01_evolution_v7_v8_v9.jpg" alt="v7 到 v8 到 v9 三代同机位演进" width="100%" />
+      <br /><sub><b>三代同机位演进（v7 → v8 → v9）</b>：茶亭主景一脉相承，背后配角建筑群逐代升级为四风格街区、多室窗景与真实日式招牌</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="100%" colspan="2">
       <img src="docs/showcase/v9/02_telephoto_compare_v8_vs_v9.jpg" alt="v8 vs v9 68mm 长焦建筑细节对比" width="100%" />
       <br /><sub><b>同机位 68mm 长焦对比（v8 vs v9）</b>：左侧平滑屋面、重复茶坊窗与波浪灯箱白板，右侧跃升为 3D 瓦垄天沟、山墙木架、6 室异景窗与带字日式灯箱</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/showcase/v9/06_arch_craft_closeup_v9.jpg" alt="v9 42mm 配角建筑群近景精雕特写" width="100%" />
-      <br /><sub><b>42mm 配角建筑近景特写</b>：清晰可见《古書》铁艺框架灯箱、门廊壁灯、雨户箱、窗台花箱、倾斜小雨檐与屋顶天线</sub>
+      <img src="docs/showcase/v9/03_final_hero_v9.jpg" alt="v9 Cycles 主镜头成片" width="100%" />
+      <br /><sub><b>Cam 1 · v9 Cycles + AgX 主成片</b>：左上邻铺可见真实《古書》灯箱与窗景，与主角茶亭共同构建电影级夜色层次</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/showcase/v9/07_multi_angle_grid_v9.jpg" alt="v9 四扩展机位综合验收拼图" width="100%" />
-      <br /><sub><b>v9 四视角实拍网格</b>：贯通长街雨夜、68mm 四风格细节、45° 鸟瞰及 42mm 街角商铺近景全部通过曝光与锐度质检</sub>
+      <img src="docs/showcase/v9/04_street_corridor_v9.jpg" alt="v9 贯通十字长街走廊实拍" width="100%" />
+      <br /><sub><b>Cam 2 · v9 贯通十字长街</b>：两侧《拉麺》《珈琲》店招、门廊壁灯与雨后地面倒影、远处松柏山林自然融为一体</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/showcase/v9/03_final_hero_v9.jpg" alt="v9 Cycles 主镜头成片" width="100%" />
-      <br /><sub><b>v9 Cycles + AgX 主成片</b>：左上邻铺可见真实《古書》灯箱与窗景，与主角茶亭共同构建电影级夜色层次</sub>
+      <img src="docs/showcase/v9/05_midfar_telephoto_v9.jpg" alt="v9 68mm 长焦中远景细节实拍" width="100%" />
+      <br /><sub><b>Cam 3 · 68mm 长焦中远景</b>：山墙露明木构、3D 瓦垄、偏厦退台与 6 室差异化透光窗景一览无余</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/showcase/v9/04_street_corridor_v9.jpg" alt="v9 贯通十字长街走廊实拍" width="100%" />
-      <br /><sub><b>v9 贯通十字长街</b>：两侧《拉麺》《珈琲》店招、门廊壁灯与雨后地面倒影、远处松柏山林自然融为一体</sub>
+      <img src="docs/showcase/v9/06_arch_craft_closeup_v9.jpg" alt="v9 42mm 配角建筑群近景精雕特写" width="100%" />
+      <br /><sub><b>Cam 6 · 42mm 配角建筑近景特写</b>：清晰可见《古書》铁艺框架灯箱、门廊壁灯、雨户箱、窗台花箱、倾斜小雨檐与屋顶天线</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/08_aerial_overview_v9.jpg" alt="v9 45度高空十字街区全景实拍" width="100%" />
+      <br /><sub><b>Cam 4 · 45° 高空街区全景</b>：40 栋四面全细节建筑、平顶女儿墙护栏/双空调、砖砌院墙与外围杉林全景</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/09_micro_detail_v9.jpg" alt="v9 茶罐木椅地面苔藓微距实拍" width="100%" />
+      <br /><sub><b>Cam 5 · 茶罐与长椅地面微距</b>：窑变釉陶罐、人字纹编织竹盖、风化木长椅榫卯与湿润青石砖缝质感</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/07_multi_angle_grid_v9.jpg" alt="v9 四扩展机位综合验收拼图" width="100%" />
+      <br /><sub><b>v9 四视角实拍网格</b>：贯通长街雨夜、68mm 四风格细节、45° 鸟瞰及 42mm 街角商铺近景全部通过曝光与锐度质检</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v9/10_vfx_lookdev_calibration_v9.jpg" alt="v9 VFX Lookdev 灰球铬球与 Macbeth 色卡实拍校验" width="100%" />
+      <br /><sub><b>VFX Lookdev 校色校验帧</b>：铬球、18% 中灰球与 24 色 Macbeth 色卡同场实拍验证 AgX 曝光与色温准确度</sub>
     </td>
   </tr>
 </table>
