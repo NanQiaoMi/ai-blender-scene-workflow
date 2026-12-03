@@ -663,7 +663,11 @@ def _build_planter_shrub_mesh(name: str, wood_slot: str, iron_slot: str, leaf_sl
     for si in range(4):
         sx = -0.22 + si * 0.14
         gp.add_welded_tube(
-            bm, [(sx, 0.0, 0.36), (sx * 1.15, rng.uniform(-0.08, 0.08), 0.74)], (0.02, 0.01), 5, 0
+            bm,
+            [(sx, 0.0, 0.36), (sx * 1.15, rng.uniform(-0.08, 0.08), 0.74)],
+            (0.02, 0.01),
+            segments=5,
+            mat_idx=0,
         )
     gp.apply_box_uv(bm, uv_scale=1.0)
     for _ in range(16):

@@ -10,23 +10,29 @@
 
 > **示范工程实绩 —《1980s 山城盆地 · 红星小学与青山镇》**：从一间复古教室起步，历经 10 轮精细迭代扩展至 **`180 × 180 m`** 山城盆地小镇，累计 **112 个独立 `.blend` 资产脚本**、**143 个零碰撞实例布局**、**20 张确定性年代看板贴花**、Cycles OPTIX + AgX 四层电影级布光（体积光丁达尔、室内外暖光补光、动态风吹旗帜与窗帘）。
 
-### 最新实机渲染成果（v9 暮色街区 · RTX 4060 Cycles 6 机位实拍）
+### 最新实机渲染成果（v10 环境与世界观升级 · RTX 4060 Cycles 6 机位实拍）
 
 <table>
   <tr>
     <td align="center" width="100%" colspan="2">
-      <img src="docs/showcase/v9/00_full_evolution_v1_to_v9.jpg" alt="v1 到 v9 完整八格迭代演进总览" width="100%" />
-      <br /><sub><b>v1 → v4 → v5 → v6 → v7 → v8 → v9 完整八格迭代演进总览</b>：从单亭基线到 PBR 重构、Raycast 投影烘焙、360° 街角、模块化街区、贯通森林十字街与配角精雕图集全过程</sub>
+      <img src="docs/showcase/v10/01_compare_corridor_v9_vs_v10.jpg" alt="v9 vs v10 长街走廊与环境系统对比" width="100%" />
+      <br /><sub><b>v9 → v10 环境与生态对比</b>：消灭秃坡灰泥墙、街尾撞山、控光黑影/蓝方块反射与封闭砖墙，升级青石上山阶梯牌坊、三层岩层山林、开放商铺断面与正向双面店招（<a href="#v10-三层山林地貌山脚石阶收口开放街景庭院与片场去穿帮演进v8--v9--v10">查看全部 10 张 v10 实拍</a>）</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/showcase/v9/03_final_hero_v9.jpg" alt="v9 Cycles 主镜头实拍" width="100%" />
-      <br /><sub><b>主镜头实拍（Cam 1）</b>：茶亭暖光主焦、手编竹盖釉陶罐、藤蔓与左上邻铺《古書》灯箱窗景（<a href="#v9-非主角建筑群电影级精雕--6-室4-款日式店招图集v7--v8--v9">查看全部 10 张 v9 全机位实拍</a>）</sub>
+      <img src="docs/showcase/v10/03_final_hero_v10.jpg" alt="v10 Cycles 主镜头实拍" width="100%" />
+      <br /><sub><b>主镜头实拍（Cam 1 · v10）</b>：茶亭暖光主焦、窑变竹盖陶罐与邻铺《古書》窗景零退化延续</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/showcase/v9/04_street_corridor_v9.jpg" alt="v9 贯通十字长街实拍" width="100%" />
-      <br /><sub><b>贯通十字长街实拍（Cam 2）</b>：四风格町屋/商铺、日式灯箱、门廊壁灯、雨夜水洼倒影与远景松柏山丘</sub>
+      <img src="docs/showcase/v10/04_street_corridor_v10.jpg" alt="v10 贯通长街与山脚石阶实拍" width="100%" />
+      <br /><sub><b>贯通长街实拍（Cam 2 · v10）</b>：街尾青石阶梯牌坊四盏暖灯迎宾、湿路面纯净倒影与层理杉林山坡</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="100%" colspan="2">
+      <img src="docs/showcase/v9/00_full_evolution_v1_to_v9.jpg" alt="v1 到 v9 完整八格迭代演进总览" width="100%" />
+      <br /><sub><b>v1 → v9 历代演进轨迹总览</b>：从单亭基线到 PBR 重构、Raycast 投影烘焙、360° 街角、模块化街区、贯通森林十字街与配角精雕图集</sub>
     </td>
   </tr>
 </table>
@@ -525,6 +531,67 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
     <td align="center" width="50%">
       <img src="docs/showcase/v9/10_vfx_lookdev_calibration_v9.jpg" alt="v9 VFX Lookdev 灰球铬球与 Macbeth 色卡实拍校验" width="100%" />
       <br /><sub><b>VFX Lookdev 校色校验帧</b>：铬球、18% 中灰球与 24 色 Macbeth 色卡同场实拍验证 AgX 曝光与色温准确度</sub>
+    </td>
+  </tr>
+</table>
+
+### v10 三层山林地貌、山脚石阶收口、开放街景庭院与片场去穿帮演进（`v8 → v9 → v10`）
+
+针对 v9 多角度审片暴露的山腰 ~58° 陡坡剃秃成光滑灰泥墙、34–47m 镇边空环、北向主街断头撞山、沿街封闭砖墙遮挡店面并吞掉路边家具、庭院空板、扫帚状行道树、黑旗/辅助面光在湿路面产生黑影矩形与蓝方块反射及双面招牌背面镜像问题，v10 完成系统级环境架构升级（**934 个场景实例、47 份共享网格、106,088 唯一面数，全 9 重 QA 门禁与 6 机位 Cycles 渲染 100% 全绿通过**）：
+- **三层山地生态与山脚青石阶梯收口**：`plan_layered_hillside_biome()` 打通「镇边过渡带 + 68° 陡坡岩林 + 山顶密林」并深化陡坡嵌地，`build_biome_terrain_material()` 叠加水平岩层节理（`BANDS`）与 Box 投影地面/岩壁 PBR 贴图；`build_hillside_road_terminus()` 在北街尽头建起石砌挡土墙、18 级青石上山阶梯、木檐入口牌坊、4 盏木灯笼、弯道护栏与橘顶道路凸面镜；
+- **开放沿街断面、庭院微生态与片场去穿帮**：沿街围墙后退至 `1.65m` 并敞开商铺正面、为住宅段开启木门洞；重做 S 形多级分叉有机行道树与三层亮灯贩卖机，并经 `populate_courtyard_dressing()` 为庭院补充花箱绿植、踏脚石、木箱与石灯；严格按面外法线右手法则映射双面招牌 UV（256 个灯箱面零镜像），并彻底消除黑旗阴影与辅助面光地面高光反射，接入 `audit_v10_environment_craft()` 四项环境硬门禁。
+
+<table>
+  <tr>
+    <td align="center" width="100%" colspan="2">
+      <img src="docs/showcase/v10/01_compare_corridor_v9_vs_v10.jpg" alt="v9 vs v10 长街走廊与环境系统对比" width="100%" />
+      <br /><sub><b>Cam 2 长街同机位对比（v9 vs v10）</b>：左图秃山灰墙、断头死路、右下黑影矩形与蓝方块反射，右图跃升为阶梯牌坊迎宾、层理密林护坡、纯净雨夜路面与开放街角商铺</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="100%" colspan="2">
+      <img src="docs/showcase/v10/02_compare_aerial_v9_vs_v10.jpg" alt="v9 vs v10 45度高空全景与镇边过渡对比" width="100%" />
+      <br /><sub><b>Cam 4 高空鸟瞰对比（v9 vs v10）</b>：彻底填平小镇外围 34–47m 空荡灰圈，院墙木门与庭院花箱踏脚石丰富街区层次</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v10/03_final_hero_v10.jpg" alt="v10 Cycles 主镜头成片" width="100%" />
+      <br /><sub><b>Cam 1 · v10 Cycles + AgX 主成片</b>：茶亭主景光影、材质与微距工艺完美继承</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v10/04_street_corridor_v10.jpg" alt="v10 贯通十字长街走廊实拍" width="100%" />
+      <br /><sub><b>Cam 2 · v10 贯通十字长街与上山阶梯</b>：路面反射纯净无穿帮，街尾暖灯石阶牌坊延伸纵深</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v10/05_midfar_telephoto_v10.jpg" alt="v10 68mm 长焦中远景细节" width="100%" />
+      <br /><sub><b>Cam 3 · 68mm 长焦中远景</b>：右侧《拉麺》立式招牌双向正向可读，路灯悬臂伸向路面，背后现层理岩林</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v10/06_arch_craft_closeup_v10.jpg" alt="v10 42mm 配角商铺与有机行道树近景" width="100%" />
+      <br /><sub><b>Cam 6 · 42mm 街角近景特写</b>：阳台玻璃门彻底消除白色灯光反射圆斑，右侧呈自然弯干多级分叉树冠</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v10/07_aerial_overview_v10.jpg" alt="v10 45度高空十字街区全景" width="100%" />
+      <br /><sub><b>Cam 4 · 45° 高空街区全景</b>：镇边绿带与山坡杉林自然包络 40 栋全细节街区与开放庭院</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v10/08_micro_detail_v10.jpg" alt="v10 茶罐长椅地面微距" width="100%" />
+      <br /><sub><b>Cam 5 · 茶罐与长椅微距</b>：窑变釉陶罐、编织竹盖与湿润青石砖细节零退化</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v10/10_multi_angle_grid_v10.jpg" alt="v10 四扩展机位综合验收网格" width="100%" />
+      <br /><sub><b>v10 四视角实拍综合拼图</b>：长街阶梯 · 68mm 长焦 · 45° 鸟瞰 · 42mm 近景曝光/锐度全过</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/v10/09_vfx_lookdev_calibration_v10.jpg" alt="v10 VFX Lookdev 灰球铬球与 Macbeth 色卡实拍校验" width="100%" />
+      <br /><sub><b>VFX Lookdev 校色校验帧</b>：铬球、18% 中灰球与 24 色卡同场验证场景曝光与冷暖平衡</sub>
     </td>
   </tr>
 </table>
