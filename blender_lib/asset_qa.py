@@ -1369,3 +1369,253 @@ def audit_v9_arch_detail_fidelity(
             "atlas_uv_faces_checked": uv_faces_checked,
         },
     }
+
+
+# ---------------------------------------------------------------------------
+# v10 Hillside Coverage, Wall Clearance, Rig Hygiene & Signboard Anti-Mirror QA
+# ---------------------------------------------------------------------------
+
+
+def _point_to_seg_dist_xy(
+    px: float, py: float, x0: float, y0: float, x1: float, y1: float
+) -> float:
+    vx, vy = x1 - x0, y1 - y0
+    len_sq = vx * vx + vy * vy
+    if len_sq <= 1e-8:
+        return math.hypot(px - x0, py - y0)
+    t = max(0.0, min(1.0, ((px - x0) * vx + (py - y0) * vy) / len_sq))
+    return math.hypot(px - (x0 + t * vx), py - (y0 + t * vy))
+
+
+def check_hillside_vegetation_coverage(
+    veg_points_xy: Sequence[tuple[float, float]],
+    *,
+    fringe_radii: tuple[float, float] = (35.0, 47.0),
+    north_slope_bounds: tuple[float, float, float, float] = (-55.0, 55.0, 47.0, 76.0),
+    min_fringe_count: int = 20,
+    min_north_slope_count: int = 35,
+) -> list[str]:
+    """Catch bald town-edge transition bands and bare mid-slope hillside walls."""
+    r0, r1 = float(fringe_radii[0]), float(fringe_radii[1])
+    nx0, nx1, ny0, ny1 = (float(v) for v in north_slope_bounds)
+    fringe_hits = 0
+    slope_hits = 0
+    for px, py in veg_points_xy:
+        fx, fy = float(px), float(py)
+        r = math.hypot(fx, fy)
+        if r0 <= r < r1:
+            fringe_hits += 1
+        if nx0 <= fx <= nx1 and ny0 <= fy <= ny1:
+            slope_hits += 1
+
+    errors: list[str] = []
+    if fringe_hits < int(min_fringe_count):
+        errors.append(
+            f"EMPTY_TOWN_FRINGE_RING: only {fringe_hits} vegetation items in "
+            f"r=[{r0:.1f}..{r1:.1f}]m (min {int(min_fringe_count)})"
+        )
+    if slope_hits < int(min_north_slope_count):
+        errors.append(
+            f"BALD_HILLSIDE_SLOPE: only {slope_hits} vegetation items in north slope "
+            f"[{nx0:.0f}..{nx1:.0f}, {ny0:.0f}..{ny1:.0f}] (min {int(min_north_slope_count)})"
+        )
+    return errors
+
+
+def check_street_furniture_wall_clearance(
+    furniture_items: Sequence[tuple[str, float, float]],
+    wall_segments: Sequence[tuple[float, ...]],
+    *,
+    min_clearance_m: float = 0.35,
+) -> list[str]:
+    """Flag street furniture placed inside or overlapping courtyard garden walls."""
+    min_d = max(0.05, float(min_clearance_m))
+    errors: list[str] = []
+    for name, fx, fy in furniture_items:
+        px, py = float(fx), float(fy)
+        for seg in wall_segments:
+            if len(seg) < 4:
+                continue
+            d = _point_to_seg_dist_xy(
+                px, py, float(seg[0]), float(seg[1]), float(seg[2]), float(seg[3])
+            )
+            if d < min_d:
+                errors.append(
+                    f"FURNITURE_CLIPPING_WALL: {name} at ({px:.2f}, {py:.2f}) is only "
+                    f"{d:.2f}m from courtyard wall (< min {min_d:.2f}m)"
+                )
+                break
+    return errors
+
+
+def check_helper_light_rig_cleanliness(
+    helper_specs: Sequence[dict[str, Any]],
+) -> list[str]:
+    """Block studio black flags or rim area lights leaking shadows/reflections onto streets."""
+    errors: list[str] = []
+    for spec in helper_specs:
+        name = str(spec.get("name", "HelperObj"))
+        kind = str(spec.get("kind", "")).lower()
+        vis_glossy = bool(spec.get("visible_glossy", False))
+        vis_shadow = bool(spec.get("visible_shadow", False))
+        is_neg = kind == "negative_fill" or "negativefill" in name.lower()
+        is_fill = kind in ("rim_light", "area_fill") or name in {
+            "RimFillLight",
+            "WindowWarmSpill",
+            "DuskRoofCoolRim",
+        }
+        if is_neg:
+            if vis_glossy:
+                errors.append(f"STUDIO_RIG_REFLECTION_LEAK: {name} has visible_glossy=True")
+            if vis_shadow:
+                errors.append(f"NEGATIVE_FILL_SHADOW_LEAK: {name} has visible_shadow=True")
+        elif is_fill and vis_glossy:
+            errors.append(f"STUDIO_RIG_REFLECTION_LEAK: {name} has visible_glossy=True")
+    return errors
+
+
+def check_signboard_uv_orientation(
+    face_samples: Sequence[dict[str, Any]],
+) -> list[str]:
+    """Verify vertical signboard faces map U left-to-right when viewed from outside."""
+    errors: list[str] = []
+    for sample in face_samples:
+        name = str(sample.get("name", "Signboard"))
+        nx, ny = (float(v) for v in sample["normal_xy"])
+        tx, ty = (float(v) for v in sample["u_tangent_xy"])
+        if math.hypot(nx, ny) < 1e-5 or math.hypot(tx, ty) < 1e-5:
+            continue
+        det = nx * ty - ny * tx
+        if det <= 0.0:
+            errors.append(
+                f"MIRRORED_SIGNBOARD_UV: {name} face normal=({nx:.2f}, {ny:.2f}) has "
+                f"flipped U-tangent=({tx:.2f}, {ty:.2f}) (det={det:.3f})"
+            )
+    return errors
+
+
+def audit_v10_environment_craft(
+    vegetation_objects: Sequence[Any],
+    furniture_objects: Sequence[Any],
+    wall_segments: Sequence[tuple[float, ...]],
+    signboard_building_objects: Sequence[Any],
+    *,
+    scene_objects: Sequence[Any] | None = None,
+    fringe_radii: tuple[float, float] = (35.0, 47.0),
+    north_slope_bounds: tuple[float, float, float, float] = (-55.0, 55.0, 47.0, 76.0),
+    min_fringe_count: int = 20,
+    min_north_slope_count: int = 35,
+    min_wall_clearance_m: float = 0.35,
+) -> dict[str, Any]:
+    """Run v10 hillside biome, wall clearance, studio rig hygiene & signboard UV QA gate."""
+    import bpy
+
+    if getattr(bpy.context, "view_layer", None) is not None:
+        bpy.context.view_layer.update()
+
+    veg_xy = [
+        (float(o.location.x), float(o.location.y))
+        for o in vegetation_objects
+        if getattr(o, "type", None) == "MESH" and not getattr(o, "hide_render", False)
+    ]
+    furn_xy = [
+        (o.name, float(o.location.x), float(o.location.y))
+        for o in furniture_objects
+        if getattr(o, "type", None) == "MESH"
+        and not getattr(o, "hide_render", False)
+        and "RoadMarkings" not in o.name
+        and "storm_drains" not in o.name
+    ]
+
+    pool = list(scene_objects) if scene_objects is not None else list(bpy.data.objects)
+    helper_specs: list[dict[str, Any]] = []
+    for obj in pool:
+        oname = str(getattr(obj, "name", ""))
+        if "NegativeFill" in oname:
+            helper_specs.append(
+                {
+                    "name": oname,
+                    "kind": "negative_fill",
+                    "visible_glossy": getattr(obj, "visible_glossy", False),
+                    "visible_shadow": getattr(obj, "visible_shadow", False),
+                }
+            )
+        elif oname in {"RimFillLight", "WindowWarmSpill", "DuskRoofCoolRim"}:
+            helper_specs.append(
+                {
+                    "name": oname,
+                    "kind": "area_fill",
+                    "visible_glossy": getattr(obj, "visible_glossy", False),
+                    "visible_shadow": getattr(obj, "visible_shadow", False),
+                }
+            )
+
+    face_samples: list[dict[str, Any]] = []
+    for obj in signboard_building_objects:
+        if getattr(obj, "type", None) != "MESH" or obj.data is None:
+            continue
+        mesh = obj.data
+        if not getattr(mesh, "uv_layers", None) or mesh.uv_layers.active is None:
+            continue
+        uv_data = mesh.uv_layers.active.data
+        mw = obj.matrix_world
+        nmat = mw.to_3x3().inverted_safe().transposed()
+        for poly in mesh.polygons:
+            if poly.material_index != 7 or len(poly.loop_indices) < 3:
+                continue
+            wn = (nmat @ poly.normal).normalized()
+            if abs(float(wn.z)) >= 0.7:
+                continue
+            l_idxs = list(poly.loop_indices)
+            best_edge: tuple[float, tuple[float, float]] | None = None
+            for idx in range(len(l_idxs)):
+                la = l_idxs[idx]
+                lb = l_idxs[(idx + 1) % len(l_idxs)]
+                uva = uv_data[la].uv
+                uvb = uv_data[lb].uv
+                du = float(uvb.x) - float(uva.x)
+                dv = float(uvb.y) - float(uva.y)
+                if abs(du) > 1e-4 and abs(dv) < 0.35 * abs(du):
+                    pa = mw @ mesh.vertices[mesh.loops[la].vertex_index].co
+                    pb = mw @ mesh.vertices[mesh.loops[lb].vertex_index].co
+                    sign = 1.0 if du > 0.0 else -1.0
+                    tx, ty = sign * float(pb.x - pa.x), sign * float(pb.y - pa.y)
+                    if best_edge is None or abs(du) > best_edge[0]:
+                        best_edge = (abs(du), (tx, ty))
+            if best_edge is not None:
+                face_samples.append(
+                    {
+                        "name": obj.name,
+                        "normal_xy": (float(wn.x), float(wn.y)),
+                        "u_tangent_xy": best_edge[1],
+                    }
+                )
+
+    errors: list[str] = []
+    errors.extend(
+        check_hillside_vegetation_coverage(
+            veg_xy,
+            fringe_radii=fringe_radii,
+            north_slope_bounds=north_slope_bounds,
+            min_fringe_count=min_fringe_count,
+            min_north_slope_count=min_north_slope_count,
+        )
+    )
+    errors.extend(
+        check_street_furniture_wall_clearance(
+            furn_xy, wall_segments, min_clearance_m=min_wall_clearance_m
+        )
+    )
+    errors.extend(check_helper_light_rig_cleanliness(helper_specs))
+    errors.extend(check_signboard_uv_orientation(face_samples))
+
+    return {
+        "passed": len(errors) == 0,
+        "errors": errors,
+        "metrics": {
+            "vegetation_checked": len(veg_xy),
+            "furniture_checked": len(furn_xy),
+            "helpers_checked": len(helper_specs),
+            "signboard_faces_checked": len(face_samples),
+        },
+    }

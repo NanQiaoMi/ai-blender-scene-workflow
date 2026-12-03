@@ -355,6 +355,25 @@ def plan_district_block_layout(
     return accepted
 
 
+def _subtract_intervals(
+    span: tuple[float, float], cuts: Sequence[tuple[float, float]], *, min_len: float = 1.4
+) -> list[tuple[float, float]]:
+    """Split a 1D `[a, b]` wall span around open shopfront intervals, dropping tiny stubs."""
+    spans = [(float(span[0]), float(span[1]))]
+    for c0, c1 in cuts:
+        next_spans: list[tuple[float, float]] = []
+        for s0, s1 in spans:
+            if c1 <= s0 or c0 >= s1:
+                next_spans.append((s0, s1))
+            else:
+                if c0 > s0:
+                    next_spans.append((s0, min(s1, c0)))
+                if c1 < s1:
+                    next_spans.append((max(s0, c1), s1))
+        spans = next_spans
+    return [(round(s0, 3), round(s1, 3)) for s0, s1 in spans if (s1 - s0) >= float(min_len)]
+
+
 def plan_parcel_street_grid(
     *,
     hero_clear_rect: tuple[float, float, float, float] = (-10.8, 10.8, -3.5, 9.2),
@@ -362,9 +381,11 @@ def plan_parcel_street_grid(
     west_road_x: tuple[float, float] = (-10.6, -2.8),
     district_extent_m: float = 34.0,
     alley_gap_m: float = 1.1,
+    wall_setback_m: float = 1.65,
+    open_shopfront_gaps: bool = True,
     seed: int = 42,
 ) -> dict[str, Any]:
-    """Plan street-front parcel rows lining a 4-way crossroad + back-alley yards & walls."""
+    """Plan street-front parcel rows lining a 4-way crossroad + set-back courtyard walls."""
     rng = random.Random(int(seed))
     ext = max(24.0, float(district_extent_m))
     gap = max(0.6, float(alley_gap_m))
@@ -475,23 +496,65 @@ def plan_parcel_street_grid(
         for y in (y_s1, y_s2):
             _try_add(x, y, 180.0)
 
-    # Perimeter garden/alley brick walls closing sideyard gaps without crossing road corridors
-    ne_wall_x0 = max(float(hero_clear_rect[1]) + 0.2, wx1 + 1.0)
+    # Perimeter garden/alley brick walls set back `>= 1.65m` from curbs + open shopfront portals
+    setback = max(0.9, float(wall_setback_m))
+    ne_wall_x0 = max(float(hero_clear_rect[1]) + 0.2, wx1 + setback)
     ne_west_y0 = float(hero_clear_rect[3]) + 0.3
-    courtyard_wall_segments = [
-        (ne_wall_x0, sy1 + 0.9, ext - 2.5, sy1 + 0.9),
-        (-ext + 2.5, sy1 + 0.9, wx0 - 0.9, sy1 + 0.9),
-        (wx1 + 0.9, sy0 - 0.9, ext - 2.5, sy0 - 0.9),
-        (-ext + 2.5, sy0 - 0.9, wx0 - 0.9, sy0 - 0.9),
-        (wx0 - 0.9, sy1 + 0.9, wx0 - 0.9, ext - 2.5),
-        (wx0 - 0.9, -ext + 2.5, wx0 - 0.9, sy0 - 0.9),
-        (wx1 + 0.9, ne_west_y0, wx1 + 0.9, ext - 2.5),
-        (wx1 + 0.9, -ext + 2.5, wx1 + 0.9, sy0 - 0.9),
+    shop_rects = [
+        r for p, r in zip(plots, parcel_rects, strict=True) if p.get("style") == "corner_shopfront"
     ]
+
+    def _carve_h_wall(
+        y_line: float, x0: float, x1: float
+    ) -> list[tuple[float, float, float, float]]:
+        if not open_shopfront_gaps:
+            return [(x0, y_line, x1, y_line)] if (x1 - x0) >= 0.5 else []
+        cuts = [
+            (r[0] - 0.55, r[1] + 0.55)
+            for r in shop_rects
+            if min(abs(r[2] - y_line), abs(r[3] - y_line)) < 6.5
+        ]
+        return [(a, y_line, b, y_line) for a, b in _subtract_intervals((x0, x1), cuts, min_len=1.5)]
+
+    def _carve_v_wall(
+        x_line: float, y0: float, y1: float
+    ) -> list[tuple[float, float, float, float]]:
+        if not open_shopfront_gaps:
+            return [(x_line, y0, x_line, y1)] if (y1 - y0) >= 0.5 else []
+        cuts = [
+            (r[2] - 0.55, r[3] + 0.55)
+            for r in shop_rects
+            if min(abs(r[0] - x_line), abs(r[1] - x_line)) < 6.5
+        ]
+        return [(x_line, a, x_line, b) for a, b in _subtract_intervals((y0, y1), cuts, min_len=1.5)]
+
+    courtyard_wall_segments: list[tuple[float, float, float, float]] = [
+        *_carve_h_wall(sy1 + setback, ne_wall_x0, ext - 2.5),
+        *_carve_h_wall(sy1 + setback, -ext + 2.5, wx0 - setback),
+        *_carve_h_wall(sy0 - setback, wx1 + setback, ext - 2.5),
+        *_carve_h_wall(sy0 - setback, -ext + 2.5, wx0 - setback),
+        *_carve_v_wall(wx0 - setback, sy1 + setback, ext - 2.5),
+        *_carve_v_wall(wx0 - setback, -ext + 2.5, sy0 - setback),
+        *_carve_v_wall(wx1 + setback, ne_west_y0, ext - 2.5),
+        *_carve_v_wall(wx1 + setback, -ext + 2.5, sy0 - setback),
+    ]
+    courtyard_wall_specs: list[dict[str, Any]] = []
+    for sx0, sy_0, sx1, sy_1 in courtyard_wall_segments:
+        seg_len = math.hypot(sx1 - sx0, sy_1 - sy_0)
+        courtyard_wall_specs.append(
+            {
+                "start_xy": (sx0, sy_0),
+                "end_xy": (sx1, sy_1),
+                "length_m": round(seg_len, 3),
+                "gate_t": 0.5 if seg_len >= 5.2 else None,
+            }
+        )
+
     return {
         "plots": plots,
         "parcel_rects": parcel_rects,
         "courtyard_wall_segments": courtyard_wall_segments,
+        "courtyard_wall_specs": courtyard_wall_specs,
         "road_corridors": corridors,
     }
 
@@ -522,6 +585,16 @@ def _facade_transform(
     raise ValueError(f"Invalid facade side: {side!r}")
 
 
+def compute_vertical_face_uv_right(normal_xy: tuple[float, float]) -> tuple[float, float]:
+    """Return horizontal right-hand tangent `(ux, uy)` when looking inward at a vertical face."""
+    nx, ny = float(normal_xy[0]), float(normal_xy[1])
+    nlen = math.hypot(nx, ny)
+    if nlen <= 1e-6:
+        return (1.0, 0.0)
+    # Viewing toward `-N` from outside: viewer right = (-ny, nx)
+    return (round(-ny / nlen, 6), round(nx / nlen, 6))
+
+
 def _assign_uv_quad_box(
     bm: Any,
     faces: Sequence[Any],
@@ -529,16 +602,25 @@ def _assign_uv_quad_box(
     width: float,
     height: float,
     yaw_deg: float,
+    *,
+    orient_by_face_normal: bool = False,
 ) -> None:
     """Assign upright `[0, 1] x [0, 1]` local UVs to a window glass pane aligned by `yaw_deg`."""
     uv_layer = bm.loops.layers.uv.verify()
     ang = math.radians(float(yaw_deg))
-    ux, uy = math.cos(ang), math.sin(ang)
+    default_ux, default_uy = math.cos(ang), math.sin(ang)
     hw = max(0.05, float(width) * 0.5)
     hh = max(0.05, float(height) * 0.5)
     cx, cy, cz = float(center[0]), float(center[1]), float(center[2])
 
     for face in faces:
+        ux, uy = default_ux, default_uy
+        if orient_by_face_normal:
+            face.normal_update()
+            if abs(float(face.normal.z)) < 0.7:
+                ux, uy = compute_vertical_face_uv_right(
+                    (float(face.normal.x), float(face.normal.y))
+                )
         for loop in face.loops:
             dx = loop.vert.co.x - cx
             dy = loop.vert.co.y - cy
@@ -894,6 +976,7 @@ def _append_facade_attachments(
             0.42,
             1.08,
             yaw + 90.0,
+            orient_by_face_normal=True,
         )
 
     # Warm front porch wall lantern (`mat_idx=8` diffuser, `mat_idx=5` iron arm, `mat_idx=1` cap)
