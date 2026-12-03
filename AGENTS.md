@@ -4,26 +4,26 @@
 
 ## 1. 项目定位
 
-本项目旨在构建一套 **「ChatGPT Image (`gpt-image` API) + AI Agent + Blender-MCP」** 协同的风格化/半写实电影级 3D 场景端到端建模工作流（当前已升级至 **v4 游戏级 CG 建模与无限生图引擎**）：
+本项目旨在构建一套 **「ChatGPT Image (`gpt-image` API) + AI Agent + Blender-MCP」** 协同的风格化/半写实电影级 3D 场景端到端建模工作流（当前已升级至 **v10 电影级 3D 场景、无限生图与大环境生态工作流**）：
 
-- **上游无限拆解与零版权 PBR**：通过 `gpt-image` API（`--unlimited-cg` 解禁生图上限，支持透明底/Mask 十字无缝/高保真）生成四圈层圣经、独立单视角多视图、透明贴花、Interior Mapping 视差窗、Trim Sheet 与 Per-Shot 精修目标，并经 `Gate 2.5` 验收；本机以零漂移 `MultiScaleGradient`（及可选轻量 DeepBump ONNX）生成无错位 Normal/Height/Roughness；
-- **中游混合工艺与物理烘焙**：遵循 [MODELING_CRAFT_GUIDE.md](docs/MODELING_CRAFT_GUIDE.md)，建筑采用程序化 + `geonodes_craft`（3D 交错瓦片、贴面藤蔓、8GB 安全微置换），复杂道具采用 AI 3D 导入 + `hero_projection`（Blender 5.1 `ShaderNodeRaycast` 多视角投影重烘），布料/杂物采用 `physics_bake` 无头静态烘焙，统一 `1 UV = 1m`；
-- **下游真实物理光影与四重硬门禁**：校准 Albedo（亮度保色 `sRGB 30–240`），启用 `ShaderNodeRaycast` 屋檐避雨/接触生苔、`HeightLerp` 雨后镜面水洼、Interior Mapping 视差窗、负补光黑旗、Gobo 树影、IES 与 Halation；渲染前后强制通过 `asset_qa`（含视锥对焦、米制 UV、BVH 贴地）与 `scene_qa check-render --check-sharpness` + `compare_sheet roi-zoom` 6 宫格 2× 放大及 VFX Lookdev 校色验收。
+- **上游无限拆解与零版权 PBR**：通过 `gpt-image` API（`--unlimited-cg` 解禁生图上限，支持透明底/Mask 十字无缝/高保真）生成四圈层圣经、独立单视角多视图、透明贴花、Interior Mapping 视差窗、多房间/多店招图集、Trim Sheet 与 Per-Shot 精修目标，并经 `Gate 2.5` 验收；本机以零漂移 `MultiScaleGradient`（及可选轻量 DeepBump ONNX）生成无错位 Normal/Height/Roughness；
+- **中游混合工艺与大环境引擎**：遵循 [MODELING_CRAFT_GUIDE.md](docs/MODELING_CRAFT_GUIDE.md)，主角架构采用程序化 + `geonodes_craft`（3D 交错瓦片、贴面藤蔓、8GB 安全微置换），配角街区采用 `modular_arch_kit` + `terrain_biome` + `street_dressing`（四风格全细节 `LOD0`/`LOD1`、三层山林与山脚石阶牌坊、开放街景庭院、鹅颈八边路灯），复杂道具采用 AI 3D 导入 + `hero_projection`，布料/杂物采用 `physics_bake` 静态烘焙，统一 `1 UV = 1m`；
+- **下游真实物理光影与 9 重硬门禁**：校准 Albedo（亮度保色 `sRGB 30–240`），启用 `ShaderNodeRaycast` 屋檐避雨/接触生苔、`HeightLerp` 雨后镜面水洼、多房间/招牌双图集、双阶暮色流云、去穿帮黑旗/辅助光、Gobo 树影、IES 与 Halation；渲染前后强制通过 `asset_qa`（含视锥对焦、米制 UV、BVH 贴地、360° 围合、反方块、v8 路网/树屋、v9 精雕/图集 UV、v10 全环境工艺）与 `scene_qa check-render --check-sharpness` + 2× 局部裁剪放大及 VFX Lookdev 校色验收。
 
 ## 2. 目录地图
 
 ```text
 ├── AGENTS.md                         # 本文件：项目定位、命令与禁忌
-├── README.md                         # 快速入门指南与老校园/小镇成片展示
+├── README.md                         # 快速入门指南与老校园/小镇及 v1~v10 演进成片展示
 ├── .env.example                      # 环境变量模板（严禁提交 .env）
 ├── pyproject.toml                    # Python 依赖、Ruff 与 Pytest 配置
 ├── docs/
 │   ├── PRD.md                        # 需求定位、目标场景、MVP 与二期清单
-│   ├── MODELING_CRAFT_GUIDE.md       # [v3 核心] 专业 3D 建模与物理光影工艺圣经
-│   ├── ARCHITECTURE.md               # 六阶段系统架构、模块边界与数据流
+│   ├── MODELING_CRAFT_GUIDE.md       # [v10 工艺圣经] 物理光影、v7-v10 大环境构造与 2x 查错规范
+│   ├── ARCHITECTURE.md               # 六阶段系统架构（v10）、模块边界与数据流
 │   ├── ARCH_GRID.md                  # 建筑模数网格、PIVOT_* 枢轴、SLOT_* 材质槽与仿真契约
-│   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-009）
-│   └── WORKFLOW_SOP.md               # 端到端实操手册与 Gate 1~4 + Gate 2.5 硬门禁检查表
+│   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-019）
+│   └── WORKFLOW_SOP.md               # 端到端实操手册（v10）与 5 阶段 / 9 重硬门禁检查表
 ├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板库
 ├── schemas/                          # JSON Schema 契约（兼容 v1.0 / v2.0 / v3.0）
 ├── tools/
@@ -43,19 +43,19 @@
 │   ├── trim_uv.py                    # 建筑线脚 Trim Sheet UV 带状映射
 │   ├── mesh_normalize.py             # AI 3D 资产底心米制规整与 UVMap(1m)+BakeUV 双通道
 │   ├── hero_projection.py            # Blender 5.1 Raycast 多视角渐进投影重烘（<= 2K）
-│   ├── env_details.py                # 4级曲线骨架 + 天空负空间 + V折弧面叶卡 + 凸包法线树冠
+│   ├── env_details.py                # 4级曲线/连续锥形树干 + 天空负空间 + V折弧面叶卡 + 凸包法线树冠
 │   ├── env_worldbuilding.py          # [v6] 360°无缝十字街道、退台院墙院门、町屋立面、电线杆、落叶微生态与LOD1天际线
-│   ├── modular_arch_kit.py           # [v7] 四面全细节模块化建筑文法 + LOD0/LOD1 共享网格实例街区引擎
-│   ├── terrain_biome.py              # [v7] 平地-丘陵高度场地形、斜坡挡土墙/地基裙边与群落森林实例化引擎
-│   ├── street_dressing.py            # [v7] 路灯、行道树池、贩卖机、单车、护栏与车道标线街道生态引擎
+│   ├── modular_arch_kit.py           # [v7-v10] 四风格全细节模块化建筑文法、正向双面灯箱与 LOD0/LOD1 共享网格实例街区引擎
+│   ├── terrain_biome.py              # [v7-v10] 三层山地高度场、山脚单调青石阶梯牌坊、斜坡挡土墙与群落森林引擎
+│   ├── street_dressing.py            # [v7-v10] 鹅颈八边路灯、S形分叉行道树、亮灯贩卖机与庭院微生态引擎
 │   ├── clay_turntable.py             # EEVEE 粘土四视图转台渲染
-│   ├── stylized_shader.py            # 5.1 Raycast遮挡风化、HeightLerp水洼、视差窗、实例换色随机化与坡度地形着色
-│   ├── lighting_env.py               # 5.1 多散射/暮色流云天空、黑旗、Gobo、IES、Halation、距离空气透视与VFX校色
+│   ├── stylized_shader.py            # 5.1 Raycast风化、水洼、多室/店招双图集、实例换色与扭曲岩层地形着色
+│   ├── lighting_env.py               # 5.1 多散射/双阶暮色流云、去穿帮黑旗与辅助光、Gobo、IES、Halation、距离雾与VFX校色
 │   ├── scene_assembler.py            # 自动重导过期资产、SLOT_* 绑定与分层总装
-│   └── asset_qa.py                   # 3D/材质/视锥对焦/米制UV/贴地BVH/360°围合/v7反方块/v8路网防穿模硬门禁
+│   └── asset_qa.py                   # 3D/材质/视锥对焦/米制UV/贴地BVH/360°围合/v7反方块/v8路网/v9精雕/v10环境 8 重硬门禁
 ├── scenes/                           # 具体场景实例目录（每个场景独立目录与资产库）
-├── tests/                            # 单元测试与冒烟测试
-└── .github/                          # CI 工作流与 PR 模板
+├── tests/                            # 单元测试、清单契约与文档断链守卫测试
+└── .github/                          # CI 工作流（Lint/Format/Manifest校验/Pytest）与 PR 模板
 ```
 
 ## 3. 常用开发与验证命令

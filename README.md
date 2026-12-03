@@ -31,8 +31,8 @@
   </tr>
   <tr>
     <td align="center" width="100%" colspan="2">
-      <img src="docs/showcase/v9/00_full_evolution_v1_to_v9.jpg" alt="v1 到 v9 完整八格迭代演进总览" width="100%" />
-      <br /><sub><b>v1 → v9 历代演进轨迹总览</b>：从单亭基线到 PBR 重构、Raycast 投影烘焙、360° 街角、模块化街区、贯通森林十字街与配角精雕图集</sub>
+      <img src="docs/showcase/v10/00_full_evolution_v1_to_v10.jpg" alt="v1 到 v10 完整八格迭代演进总览" width="100%" />
+      <br /><sub><b>v1 → v10 历代演进轨迹总览</b>：从单亭基线到 PBR 重构、Raycast 投影烘焙、360° 街角、模块化街区、贯通森林十字街、配角双图集精雕到 v10 三层山林与山脚石阶全环境生态</sub>
     </td>
   </tr>
 </table>
@@ -537,7 +537,7 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
 
 ### v10 三层山林地貌、山脚石阶收口、开放街景庭院与片场去穿帮演进（`v8 → v9 → v10`）
 
-针对 v9 多角度审片暴露的山腰 ~58° 陡坡剃秃成光滑灰泥墙、34–47m 镇边空环、北向主街断头撞山、沿街封闭砖墙遮挡店面并吞掉路边家具、庭院空板、扫帚状行道树、黑旗/辅助面光在湿路面产生黑影矩形与蓝方块反射及双面招牌背面镜像问题，v10 完成系统级环境架构升级（**934 个场景实例、47 份共享网格、106,088 唯一面数，全 9 重 QA 门禁与 6 机位 Cycles 渲染 100% 全绿通过**）：
+针对 v9 多角度审片暴露的山腰 ~58° 陡坡剃秃成光滑灰泥墙、34–47m 镇边空环、北向主街断头撞山、沿街封闭砖墙遮挡店面并吞掉路边家具、庭院空板、扫帚状行道树、黑旗/辅助面光在湿路面产生黑影矩形与蓝方块反射及双面招牌背面镜像问题，并经 2× 局部放大复核修正侧墙雨棚轴向、二层阳台对齐、锥形主干树、单调山脚石阶与鹅颈八边路灯，v10 完成系统级环境架构升级（**989 个场景实例、47 份共享网格、107,304 唯一面数、23 栋 LOD0 精雕建筑（最低 4,142 / 均 5,669.7 面），全 9 重 QA 门禁与 6 机位 Cycles 渲染 100% 全绿通过**）：
 - **三层山地生态与山脚青石阶梯收口**：`plan_layered_hillside_biome()` 打通「镇边过渡带 + 68° 陡坡岩林 + 山顶密林」并深化陡坡嵌地，`build_biome_terrain_material()` 叠加水平岩层节理（`BANDS`）与 Box 投影地面/岩壁 PBR 贴图；`build_hillside_road_terminus()` 在北街尽头建起石砌挡土墙、18 级青石上山阶梯、木檐入口牌坊、4 盏木灯笼、弯道护栏与橘顶道路凸面镜；
 - **开放沿街断面、庭院微生态与片场去穿帮**：沿街围墙后退至 `1.65m` 并敞开商铺正面、为住宅段开启木门洞；重做 S 形多级分叉有机行道树与三层亮灯贩卖机，并经 `populate_courtyard_dressing()` 为庭院补充花箱绿植、踏脚石、木箱与石灯；严格按面外法线右手法则映射双面招牌 UV（256 个灯箱面零镜像），并彻底消除黑旗阴影与辅助面光地面高光反射，接入 `audit_v10_environment_craft()` 四项环境硬门禁。
 
@@ -600,8 +600,8 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
 2. **Stage 1 — 空间白模占位与相机对齐**：在 Blender 里摆出极简灰盒与多机位相机，EEVEE 叠图对齐透视和比例 → **【闸门 2 确认】**
 3. **Stage 2 — 「1+3」全覆盖视觉拆解**：先出 10–14 张视觉圣经，再批量拆出 100% Hero/Mid/近景 Small 独立彩图与粘土四视图、局部特写及贴图标牌 → **`scene_qa gate25`【闸门 2.5 硬门禁】**
 4. **Stage 3 — 高工艺独立建模与 3D 体检闭环**：复用 `geo_primitives` / `env_details` 一物一脚本一 `.blend`，经 `asset_qa.audit_standalone_asset()` 与 EEVEE 粘土四视图比对迭代 → **【闸门 3 分批验收】**
-5. **Stage 4 — 反照率校准与五层物理风化着材**：`texture_maps --calibrate-albedo` 校准物理亮度（`sRGB 30–240`）并派生法线/粗糙度，应用 `stylized_shader` 五层风化、Fresnel 波纹玻璃与双面标牌
-6. **Stage 5 — 智能总装、Blender 5.1 物理光影与曝光/3D 终审**：自动重导过期资产 + Blender 5.1 多重散射天光/窗洞光门/Light Linking/安全双段辉光 → **`asset_qa.audit_assembled_scene()` + `scene_qa check-render --squint-out`【闸门 4 成片终审】**
+5. **Stage 4 — 反照率校准、五层物理风化与双图集着材**：`texture_maps --calibrate-albedo` 校准物理亮度（`sRGB 30–240`）并派生法线/粗糙度，应用 `stylized_shader` 五层风化、Fresnel 波纹玻璃、多室/店招双图集、有机扭曲岩层山地与正向双面标牌
+6. **Stage 5 — 智能总装、大环境联动与 9 重 QA 终审**：自动重导过期资产 + 四风格街区/三层山林/开放街景联动 + Blender 5.1 天光与双阶暮色流云/光门/Light Linking/去穿帮黑旗 → **`asset_qa` 8 重 3D/环境门禁 + `scene_qa check-render --squint-out --check-sharpness` + 6 机位 & 2× ROI 复核【闸门 4 成片终审】**
 
 <details>
 <summary><b>展开查看工作流 Gate 1~4 对比验收集 & Batch 2~8 细节演进记录（17 张）</b></summary>
@@ -672,9 +672,13 @@ uv run ruff format --check .
 uv run pytest -v
 ```
 
-### 4. 一键重建并渲染主场景（Blender Cycles）
+### 4. 一键重建并渲染示范场景（Blender Cycles）
 
 ```powershell
+# 暮色街角茶铺 + v10 十字街区与三层山林全环境（6 机位 + 9 重 QA 门禁）
+& "D:\Blender 5.1\blender.exe" --background --factory-startup --python-exit-code 1 --python scenes/demo_cozy_corner_v4/assemble_and_render.py
+
+# 青山镇 180×180 m 复古山城盆地
 & "D:\Blender 5.1\blender.exe" --background --factory-startup --python-exit-code 1 --python scenes/vintage_old_school/lookdev_and_render.py
 ```
 
@@ -682,9 +686,9 @@ uv run pytest -v
 
 - **专业 3D 建模与物理光影工艺圣经**：[docs/MODELING_CRAFT_GUIDE.md](docs/MODELING_CRAFT_GUIDE.md)
 - 需求与范围定义：[docs/PRD.md](docs/PRD.md)
-- 系统架构与模块边界（v4）：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- 系统架构与模块边界（v10）：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - 建筑模数与材质槽契约：[docs/ARCH_GRID.md](docs/ARCH_GRID.md)
-- 关键架构决策记录（ADR-001 ~ ADR-014）：[docs/DECISIONS.md](docs/DECISIONS.md)
-- 端到端实操 SOP 与闸门检查表（v4）：[docs/WORKFLOW_SOP.md](docs/WORKFLOW_SOP.md)
+- 关键架构决策记录（ADR-001 ~ ADR-019）：[docs/DECISIONS.md](docs/DECISIONS.md)
+- 端到端实操 SOP 与闸门检查表（v10）：[docs/WORKFLOW_SOP.md](docs/WORKFLOW_SOP.md)
 - `gpt-image` 7 套 v3 拆解提示词模板库：[prompts/](prompts/)
 - Agent 协作地图与禁忌：[AGENTS.md](AGENTS.md)
