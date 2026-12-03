@@ -1476,3 +1476,167 @@ def create_vfx_lookdev_calibration_rig(
         "macbeth_board": board_obj.name,
         "patch_count": len(MACBETH_COLORCHECKER_SRGB),
     }
+
+
+def setup_twilight_cloud_sky(
+    *,
+    horizon_hex: str = "#63587A",
+    mid_sky_hex: str = "#223661",
+    zenith_hex: str = "#0C142B",
+    cloud_hex: str = "#2B3856",
+    cloud_highlight_hex: str = "#B97D64",
+    cloud_coverage: float = 0.46,
+    cloud_scale: float = 2.8,
+    strength: float = 1.15,
+    scene: Any | None = None,
+) -> Any:
+    """Build procedural blue-hour twilight sky dome with perspective-receding layered clouds."""
+    import bpy
+
+    target_scene = scene if scene is not None else bpy.context.scene
+    world = target_scene.world
+    if world is None:
+        world = bpy.data.worlds.new("TwilightCloudWorld")
+        target_scene.world = world
+
+    nt = ensure_node_tree(world)
+    for node in list(nt.nodes):
+        if getattr(node, "type", None) != "OUTPUT_WORLD":
+            nt.nodes.remove(node)
+    out = find_node_by_type(nt, "OUTPUT_WORLD") or nt.nodes.new("ShaderNodeOutputWorld")
+
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
+
+    # Sky dome vertical gradient using ray elevation dz in [0.0, 0.75]
+    sky_ramp = nt.nodes.new("ShaderNodeValToRGB")
+    s_elts = sky_ramp.color_ramp.elements
+    s_elts[0].position = 0.0
+    s_elts[0].color = hex_to_rgba(horizon_hex)
+    s_elts[1].position = 0.55
+    s_elts[1].color = hex_to_rgba(zenith_hex)
+    mid_stop = sky_ramp.color_ramp.elements.new(0.18)
+    mid_stop.color = hex_to_rgba(mid_sky_hex)
+    nt.links.new(sep.outputs["Z"], sky_ramp.inputs["Fac"])
+
+    # Perspective cloud projection: (X, Y) / max(0.12, Z + 0.08)
+    z_lift = nt.nodes.new("ShaderNodeMath")
+    z_lift.operation = "ADD"
+    nt.links.new(sep.outputs["Z"], z_lift.inputs[0])
+    z_lift.inputs[1].default_value = 0.08
+
+    z_clamp = nt.nodes.new("ShaderNodeMath")
+    z_clamp.operation = "MAXIMUM"
+    nt.links.new(z_lift.outputs["Value"], z_clamp.inputs[0])
+    z_clamp.inputs[1].default_value = 0.12
+
+    div_x = nt.nodes.new("ShaderNodeMath")
+    div_x.operation = "DIVIDE"
+    nt.links.new(sep.outputs["X"], div_x.inputs[0])
+    nt.links.new(z_clamp.outputs["Value"], div_x.inputs[1])
+
+    div_y = nt.nodes.new("ShaderNodeMath")
+    div_y.operation = "DIVIDE"
+    nt.links.new(sep.outputs["Y"], div_y.inputs[0])
+    nt.links.new(z_clamp.outputs["Value"], div_y.inputs[1])
+
+    cloud_vec = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(div_x.outputs["Value"], cloud_vec.inputs["X"])
+    nt.links.new(div_y.outputs["Value"], cloud_vec.inputs["Y"])
+    cloud_vec.inputs["Z"].default_value = 0.35
+
+    cloud_noise = nt.nodes.new("ShaderNodeTexNoise")
+    cloud_noise.inputs["Scale"].default_value = float(cloud_scale)
+    cloud_noise.inputs["Detail"].default_value = 8.0
+    cloud_noise.inputs["Roughness"].default_value = 0.58
+    nt.links.new(cloud_vec.outputs["Vector"], cloud_noise.inputs["Vector"])
+
+    # Coverage mask + horizon fade so clouds dissolve gracefully near misty horizon
+    cov_lo = max(0.15, min(0.75, 0.88 - float(cloud_coverage) * 0.72))
+    cov_range = nt.nodes.new("ShaderNodeMapRange")
+    cov_range.clamp = True
+    cov_range.inputs["From Min"].default_value = cov_lo
+    cov_range.inputs["From Max"].default_value = min(0.95, cov_lo + 0.24)
+    nt.links.new(cloud_noise.outputs["Fac"], cov_range.inputs["Value"])
+
+    horiz_fade = nt.nodes.new("ShaderNodeMapRange")
+    horiz_fade.clamp = True
+    horiz_fade.inputs["From Min"].default_value = 0.02
+    horiz_fade.inputs["From Max"].default_value = 0.20
+    nt.links.new(sep.outputs["Z"], horiz_fade.inputs["Value"])
+
+    cloud_mask = nt.nodes.new("ShaderNodeMath")
+    cloud_mask.operation = "MULTIPLY"
+    nt.links.new(cov_range.outputs["Result"], cloud_mask.inputs[0])
+    nt.links.new(horiz_fade.outputs["Result"], cloud_mask.inputs[1])
+
+    # Blend subtle warm dusk under-lighting near low cloud horizon
+    cloud_tint = nt.nodes.new("ShaderNodeMix")
+    cloud_tint.data_type = "RGBA"
+    nt.links.new(horiz_fade.outputs["Result"], cloud_tint.inputs["Factor"])
+    cloud_tint.inputs[6].default_value = hex_to_rgba(cloud_highlight_hex)
+    cloud_tint.inputs[7].default_value = hex_to_rgba(cloud_hex)
+
+    sky_final = nt.nodes.new("ShaderNodeMix")
+    sky_final.data_type = "RGBA"
+    nt.links.new(cloud_mask.outputs["Value"], sky_final.inputs["Factor"])
+    nt.links.new(sky_ramp.outputs["Color"], sky_final.inputs[6])
+    nt.links.new(cloud_tint.outputs[2], sky_final.inputs[7])
+
+    bg = nt.nodes.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = float(strength)
+    nt.links.new(sky_final.outputs[2], bg.inputs["Color"])
+    nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+    return world
+
+
+def add_distant_bokeh_practicals(
+    positions_xyz: Sequence[tuple[float, float, float]],
+    *,
+    color_hex: str = "#FFAA52",
+    energy: float = 280.0,
+    bulb_radius_m: float = 0.18,
+    collection_name: str = "05_Lights_Cam",
+) -> list[Any]:
+    """Place distant warm streetlamp globes + point lights for out-of-focus bokeh pools."""
+    import bmesh
+    import bpy
+
+    col = ensure_collection(collection_name)
+    created: list[Any] = []
+    rgba = hex_to_rgba(color_hex)
+
+    mat = bpy.data.materials.get("Mat_DistantBokehBulb_V6")
+    if mat is None:
+        mat = bpy.data.materials.new("Mat_DistantBokehBulb_V6")
+        nt = ensure_node_tree(mat)
+        bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED") or nt.nodes.new("ShaderNodeBsdfPrincipled")
+        bsdf.inputs["Base Color"].default_value = rgba
+        if "Emission Color" in bsdf.inputs:
+            bsdf.inputs["Emission Color"].default_value = rgba
+        if "Emission Strength" in bsdf.inputs:
+            bsdf.inputs["Emission Strength"].default_value = 28.0
+
+    for idx, (lx, ly, lz) in enumerate(positions_xyz):
+        bm = bmesh.new()
+        bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=float(bulb_radius_m))
+        mesh = bpy.data.meshes.new(f"DistantStreetLamp_Bulb_{idx:02d}_Mesh")
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.materials.append(mat)
+        bulb = bpy.data.objects.new(f"DistantStreetLamp_Bulb_{idx:02d}", mesh)
+        bulb.location = (float(lx), float(ly), float(lz))
+        bulb.visible_shadow = False
+        col.objects.link(bulb)
+        created.append(bulb)
+
+        pt_data = bpy.data.lights.new(f"DistantStreetLamp_Pt_{idx:02d}", type="POINT")
+        pt_data.color = rgba[:3]
+        pt_data.energy = float(energy)
+        pt_data.shadow_soft_size = float(bulb_radius_m) * 1.5
+        pt_obj = bpy.data.objects.new(f"DistantStreetLamp_Pt_{idx:02d}", pt_data)
+        pt_obj.location = (float(lx), float(ly), float(lz) - 0.15)
+        col.objects.link(pt_obj)
+        created.append(pt_obj)
+    return created

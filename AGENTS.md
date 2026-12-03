@@ -44,11 +44,12 @@
 │   ├── mesh_normalize.py             # AI 3D 资产底心米制规整与 UVMap(1m)+BakeUV 双通道
 │   ├── hero_projection.py            # Blender 5.1 Raycast 多视角渐进投影重烘（<= 2K）
 │   ├── env_details.py                # 4级曲线骨架 + 天空负空间 + V折弧面叶卡 + 凸包法线树冠
+│   ├── env_worldbuilding.py          # [v6] 360°无缝十字街道、退台院墙院门、町屋立面、电线杆、落叶微生态与远景天际线
 │   ├── clay_turntable.py             # EEVEE 粘土四视图转台渲染
 │   ├── stylized_shader.py            # 5.1 Raycast遮挡风化、HeightLerp水洼、视差窗、Fresnel玻璃
-│   ├── lighting_env.py               # 5.1 多散射天空、黑旗、Gobo、IES、Halation、VFX 校色转台
+│   ├── lighting_env.py               # 5.1 多散射/暮色流云天空、黑旗、Gobo、IES、Halation、远景虚化灯与 VFX 校色
 │   ├── scene_assembler.py            # 自动重导过期资产、SLOT_* 绑定与分层总装
-│   └── asset_qa.py                   # 3D/材质/视锥对焦/米制UV/贴地BVH 全链路硬门禁
+│   └── asset_qa.py                   # 3D/材质/视锥对焦/米制UV/贴地BVH/360°地平线围合 全链路硬门禁
 ├── scenes/                           # 具体场景实例目录（每个场景独立目录与资产库）
 ├── tests/                            # 单元测试与冒烟测试
 └── .github/                          # CI 工作流与 PR 模板

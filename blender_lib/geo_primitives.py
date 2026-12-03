@@ -849,6 +849,20 @@ def apply_hard_surface_bevel_and_weighted_normals(
         wn.keep_sharp = True
 
 
+def mark_sharp_edges_by_angle(bm: Any, angle_deg: float = 35.0) -> int:
+    """Mark manifold edges sharper than `angle_deg` (`edge.smooth = False`) to stop wall creases."""
+    thresh = math.radians(float(angle_deg))
+    marked = 0
+    for edge in bm.edges:
+        if len(edge.link_faces) == 2:
+            if edge.calc_face_angle(0.0) >= thresh:
+                edge.smooth = False
+                marked += 1
+            else:
+                edge.smooth = True
+    return marked
+
+
 def build_mesh_object(
     name: str,
     bm: Any,
@@ -861,6 +875,7 @@ def build_mesh_object(
     bevel_width: float = 0.008,
     bevel_segments: int = 2,
     add_weighted_normals: bool = False,
+    auto_sharp_angle_deg: float | None = 35.0,
 ) -> Any:
     """Convert `bm` into a Blender mesh object with outward normals, UVs, and `SLOT_*` materials."""
     import bmesh
@@ -868,6 +883,8 @@ def build_mesh_object(
 
     apply_box_uv(bm, uv_scale=uv_scale)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if smooth_shading and auto_sharp_angle_deg is not None:
+        mark_sharp_edges_by_angle(bm, angle_deg=float(auto_sharp_angle_deg))
 
     mesh = bpy.data.meshes.new(f"{name}_Mesh")
     bm.to_mesh(mesh)
@@ -887,12 +904,21 @@ def build_mesh_object(
         apply_hard_surface_bevel_and_weighted_normals(
             obj, width=bevel_width, segments=bevel_segments
         )
+    elif add_weighted_normals:
+        wn = obj.modifiers.new(name="CraftWeightedNormal", type="WEIGHTED_NORMAL")
+        wn.mode = "FACE_AREA"
+        if hasattr(wn, "keep_sharp"):
+            wn.keep_sharp = True
     elif add_bevel:
         bev = obj.modifiers.new(name="CraftBevel", type="BEVEL")
         bev.width = float(bevel_width)
         bev.segments = int(bevel_segments)
         bev.limit_method = "ANGLE"
         bev.angle_limit = math.radians(30.0)
+    elif smooth_shading and auto_sharp_angle_deg is not None:
+        split = obj.modifiers.new(name="CraftEdgeSplit", type="EDGE_SPLIT")
+        split.use_edge_angle = False
+        split.use_edge_sharp = True
     return obj
 
 

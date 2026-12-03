@@ -23,13 +23,13 @@ flowchart LR
     end
 
     subgraph Blender["3. Blender 5.1 物理引擎库 (blender_lib/)"]
-        GP["geo_primitives + env_details + geonodes_craft<br/>(窗洞/阴影缝/3D瓦片/贴面藤蔓/微置换/曲线植物)"]
+        GP["geo_primitives + env_details + geonodes_craft + env_worldbuilding<br/>(窗洞/3D瓦片/微置换/植物/360°街角与建筑天际线)"]
         PB["physics_bake + decal_system + trim_uv + mesh_normalize<br/>(布料/刚体烘焙 / 无阴影贴花 / TrimUV / 双UV规整)"]
         HP["hero_projection + clay_turntable<br/>(多视角Raycast投影重烘 + 粘土四视图)"]
         SS["stylized_shader.py<br/>(Raycast遮挡风化/HeightLerp水洼/视差窗/Fresnel玻璃)"]
         SA["scene_assembler.py<br/>(自动重导stale资产 + 分层总装)"]
-        LE["lighting_env.py<br/>(5.1天光/Portals/黑旗/Gobo/IES/Halation/VFX校色)"]
-        AQ["asset_qa.py<br/>(碰撞/反顶/视锥对焦/米制UV密度/贴地BVH门禁)"]
+        LE["lighting_env.py<br/>(5.1天光与暮色流云/Portals/黑旗/Gobo/IES/Halation/VFX校色)"]
+        AQ["asset_qa.py<br/>(碰撞/反顶/视锥对焦/米制UV/贴地BVH/360°围合门禁)"]
     end
 
     subgraph Scene["4. 场景实例层 (scenes/<name>/)"]

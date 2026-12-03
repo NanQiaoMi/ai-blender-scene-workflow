@@ -751,3 +751,110 @@ def audit_assembled_scene(
             "uv_checked": len(uv_report["object_ratios"]) if uv_report is not None else 0,
         },
     }
+
+
+def check_ground_horizon_coverage(
+    camera_loc: Sequence[float],
+    camera_target: Sequence[float],
+    ground_bbox_min: Sequence[float],
+    ground_bbox_max: Sequence[float],
+    *,
+    lens_mm: float = 40.0,
+    sensor_width_mm: float = 36.0,
+    aspect: float = 16.0 / 9.0,
+    max_ground_dist_m: float = 20.0,
+) -> list[str]:
+    """Flag floating-slab ground edges visible inside the camera's lower frustum."""
+    cx, cy, cz = (float(camera_loc[0]), float(camera_loc[1]), float(camera_loc[2]))
+    tx, ty, tz = (float(camera_target[0]), float(camera_target[1]), float(camera_target[2]))
+    fx, fy, fz = tx - cx, ty - cy, tz - cz
+    flen = math.sqrt(fx * fx + fy * fy + fz * fz)
+    if flen < 1e-6:
+        return ["CAMERA_INVALID: camera_loc coincides with camera_target"]
+    fx, fy, fz = fx / flen, fy / flen, fz / flen
+
+    # Right vector = fwd x world_up (+Z)
+    rx, ry, rz = fy * 1.0 - fz * 0.0, fz * 0.0 - fx * 1.0, 0.0
+    rlen = math.hypot(rx, ry)
+    if rlen < 1e-6:
+        rx, ry = 1.0, 0.0
+    else:
+        rx, ry = rx / rlen, ry / rlen
+    # Up vector = right x fwd
+    ux = ry * fz - rz * fy
+    uy = rz * fx - rx * fz
+    uz = rx * fy - ry * fx
+
+    half_w = (0.5 * float(sensor_width_mm)) / max(1.0, float(lens_mm))
+    half_h = half_w / max(0.2, float(aspect))
+    gx0, gy0 = float(ground_bbox_min[0]), float(ground_bbox_min[1])
+    gx1, gy1 = float(ground_bbox_max[0]), float(ground_bbox_max[1])
+    gz = float(ground_bbox_max[2])
+
+    issues: list[str] = []
+    for ny in (-0.95, -0.65, -0.30):
+        for label, nx in (
+            ("far-left", -0.95),
+            ("left", -0.5),
+            ("center", 0.0),
+            ("right", 0.5),
+            ("far-right", 0.95),
+        ):
+            dx = fx + rx * (nx * half_w) + ux * (ny * half_h)
+            dy = fy + ry * (nx * half_w) + uy * (ny * half_h)
+            dz = fz + rz * (nx * half_w) + uz * (ny * half_h)
+            if dz >= -0.015:
+                continue
+            t_hit = (gz - cz) / dz
+            if 0.0 < t_hit <= float(max_ground_dist_m):
+                hx = cx + dx * t_hit
+                hy = cy + dy * t_hit
+                if not (gx0 <= hx <= gx1 and gy0 <= hy <= gy1):
+                    issues.append(
+                        f"GROUND_HORIZON_VOID_EXPOSED: {label}(y={ny:.2f}) ray hits void at "
+                        f"({hx:.2f}, {hy:.2f}, {gz:.2f}) beyond ground [{gx0:.1f}..{gx1:.1f}, "
+                        f"{gy0:.1f}..{gy1:.1f}]"
+                    )
+                    return issues
+    return issues
+
+
+def audit_environment_enclosure(
+    camera_objects: Sequence[Any],
+    ground_objects: Sequence[Any],
+    *,
+    max_ground_dist_m: float = 20.0,
+) -> dict[str, Any]:
+    """Audit that every camera's lower frustum stays enclosed by continuous ground geometry."""
+    import bpy
+    from mathutils import Vector
+
+    meshes = [o for o in ground_objects if getattr(o, "type", None) == "MESH"]
+    if not meshes:
+        return {"passed": False, "errors": ["GROUND_HORIZON_VOID_EXPOSED: no ground meshes"]}
+
+    g_min, g_max = _combined_world_bbox(meshes)
+    scene = bpy.context.scene
+    aspect = float(scene.render.resolution_x) / max(1.0, float(scene.render.resolution_y))
+    errors: list[str] = []
+    checked = 0
+    for cam in camera_objects:
+        if getattr(cam, "type", None) != "CAMERA":
+            continue
+        checked += 1
+        loc = cam.matrix_world.translation
+        fwd = cam.matrix_world.to_quaternion() @ Vector((0.0, 0.0, -1.0))
+        tgt = loc + fwd * 5.0
+        for err in check_ground_horizon_coverage(
+            tuple(loc),
+            tuple(tgt),
+            g_min,
+            g_max,
+            lens_mm=float(cam.data.lens),
+            sensor_width_mm=float(cam.data.sensor_width),
+            aspect=aspect,
+            max_ground_dist_m=max_ground_dist_m,
+        ):
+            errors.append(f"{err} [camera={cam.name}]")
+
+    return {"passed": len(errors) == 0, "errors": errors, "cameras_checked": checked}
