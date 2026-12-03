@@ -12,6 +12,7 @@ import random
 from collections.abc import Sequence
 from typing import Any
 
+from blender_lib import env_details
 from blender_lib import geo_primitives as gp
 
 # ---------------------------------------------------------------------------
@@ -239,11 +240,14 @@ def plan_road_markings(
 # ---------------------------------------------------------------------------
 
 
-def _build_mesh_datablock(name: str, bm: Any, slots: Sequence[str]) -> Any:
+def _build_mesh_datablock(
+    name: str, bm: Any, slots: Sequence[str], *, apply_uv: bool = True
+) -> Any:
     import bmesh
     import bpy
 
-    gp.apply_box_uv(bm, uv_scale=1.0)
+    if apply_uv:
+        gp.apply_box_uv(bm, uv_scale=1.0)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     gp.mark_sharp_edges_by_angle(bm, angle_deg=35.0)
     mesh = bpy.data.meshes.new(name)
@@ -304,22 +308,33 @@ def _build_tree_grate_and_guard_mesh(
         mat_idx=2,
     )
     rng = random.Random(19)
-    for bi in range(4):
-        az = (math.tau * bi) / 4.0 + 0.3
-        tip = (math.cos(az) * 0.72, math.sin(az) * 0.72, 2.85 + (bi % 2) * 0.42)
-        gp.add_welded_tube(bm, [(0.05, 0.02, 2.15), tip], (0.04, 0.018), segments=6, mat_idx=2)
-        for _ in range(4):
-            cx = tip[0] + rng.uniform(-0.28, 0.28)
-            cy = tip[1] + rng.uniform(-0.28, 0.28)
-            cz = tip[2] + rng.uniform(-0.18, 0.24)
-            gp.add_box(
+    for bi in range(6):
+        az = (math.tau * bi) / 6.0 + 0.25
+        rad = 0.85 if bi % 2 == 0 else 0.68
+        tz = 2.90 + (bi % 2) * 0.45
+        tip = (math.cos(az) * rad, math.sin(az) * rad, tz)
+        gp.add_welded_tube(bm, [(0.05, 0.02, 2.15), tip], (0.042, 0.018), segments=6, mat_idx=2)
+
+    gp.apply_box_uv(bm, uv_scale=1.0)
+    for bi in range(6):
+        az = (math.tau * bi) / 6.0 + 0.25
+        rad = 0.85 if bi % 2 == 0 else 0.68
+        tz = 2.90 + (bi % 2) * 0.45
+        tip = (math.cos(az) * rad, math.sin(az) * rad, tz)
+        for _ in range(7):
+            cx = tip[0] + rng.uniform(-0.36, 0.36)
+            cy = tip[1] + rng.uniform(-0.36, 0.36)
+            cz = tip[2] + rng.uniform(-0.22, 0.34)
+            env_details._add_curved_leaf_sprig(
                 bm,
                 (cx, cy, cz),
-                (0.28, 0.24, 0.04),
-                rot_deg=(rng.uniform(-30, 30), rng.uniform(-25, 25), rng.uniform(0, 360)),
+                rng.uniform(0.40, 0.54),
+                (rng.uniform(-35, 35), rng.uniform(-30, 30), rng.uniform(0, 360)),
                 mat_idx=3,
             )
-    return _build_mesh_datablock(name, bm, (iron_slot, stone_slot, bark_slot, leaf_slot))
+    return _build_mesh_datablock(
+        name, bm, (iron_slot, stone_slot, bark_slot, leaf_slot), apply_uv=False
+    )
 
 
 def _build_vending_kiosk_mesh(name: str, paint_slot: str, glass_slot: str, iron_slot: str) -> Any:

@@ -432,12 +432,12 @@ def build_instanced_biome_vegetation(
         t_obj = env_details.build_botanical_tree(
             f"_TmpBiomeTree_{ti}",
             seed=200 + ti * 31,
-            trunk_height=4.4 + (ti % 2) * 1.1,
-            trunk_radius=0.25,
+            trunk_height=5.2 + (ti % 2) * 1.4,
+            trunk_radius=0.30,
             levels=3,
-            leaf_clusters_per_tip=5,
-            leaf_card_size=0.44,
-            sky_hole_ratio=0.26,
+            leaf_clusters_per_tip=7,
+            leaf_card_size=0.68,
+            sky_hole_ratio=0.18,
             bark_slot=bark_slot,
             leaf_slot=leaf_slot,
             collection=target_col,
@@ -473,7 +473,11 @@ def build_instanced_biome_vegetation(
             z_embed = -0.05
 
         inst = bpy.data.objects.new(f"{name}_{kind}_{idx:03d}", mesh)
-        sc = float(sp.get("scale", 1.0)) * (0.55 if kind == "grass_tuft" else 1.0)
+        sc = float(sp.get("scale", 1.0)) * (
+            1.25
+            if kind in ("canopy_tree", "pine_tree")
+            else (0.55 if kind == "grass_tuft" else 1.0)
+        )
         z_scale = sc * (1.28 if kind == "pine_tree" else 1.0)
         inst.location = (float(sp["x"]), float(sp["y"]), float(sp["z"]) + z_embed)
         inst.rotation_euler = (0.0, 0.0, math.radians(float(sp.get("yaw_deg", 0.0))))

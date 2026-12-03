@@ -1,7 +1,8 @@
-"""Standalone v6 asset builder for `twilight_backdrop_v4` (360-deg street, walls, gate, houses)."""
+"""Standalone v7 asset builder for `twilight_backdrop_v4` (streets, walls, LOD0 houses)."""
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -12,12 +13,13 @@ if str(REPO_ROOT) not in sys.path:
 
 
 def build_asset() -> list[Any]:
-    """Build full L1/L2/L3 street-corner world centered cleanly at world `(0, 0, 0)`."""
+    """Build L1/L2 street-corner core centered at `(0, 0, 0)` with 4-sided LOD0 townhouses."""
     import bmesh
     import bpy
 
     from blender_lib import env_worldbuilding as ew
     from blender_lib import geo_primitives as gp
+    from blender_lib import modular_arch_kit as mak
 
     col = bpy.context.scene.collection
     created: list[Any] = []
@@ -111,49 +113,43 @@ def build_asset() -> list[Any]:
         )
     )
 
-    # 3. Three articulated 2-story machiya townhouses with deep windows, rain eaves & pitched roofs
-    created.append(
-        ew.build_detailed_machiya_facade(
-            "MachiyaHouse_LeftRear_V6",
-            (-4.9, 4.7),
-            width_x=4.8,
-            depth_y=3.4,
-            floors=2,
-            floor_h=2.45,
-            z_bottom=0.145,
-            yaw_deg=0.0,
-            warm_window_floors=(1, 2),
-            collection=col,
-        )
+    # 3. Three 4-facade articulated LOD0 modular townhouses around hero corner
+    machiya_slots = (
+        "SLOT_WEATHERED_PLASTER",
+        "SLOT_AGED_CEDAR",
+        "SLOT_STONE_PLINTH",
+        "SLOT_ROOF_TILE",
+        "SLOT_INTERIOR_WINDOW",
+        "SLOT_WROUGHT_IRON",
+        "SLOT_AWNING_STRIPE",
     )
-    created.append(
-        ew.build_detailed_machiya_facade(
-            "MachiyaHouse_RightRear_V6",
-            (4.7, 5.1),
-            width_x=4.6,
-            depth_y=3.4,
+    for m_name, m_loc, m_style, wx, dy, yaw, m_seed in (
+        ("MachiyaHouse_LeftRear_V7", (-5.2, 5.2, 0.145), "machiya_townhouse", 4.8, 3.6, 0.0, 211),
+        ("MachiyaHouse_RightRear_V7", (5.0, 5.5, 0.145), "timber_inn", 5.0, 3.8, 0.0, 217),
+        (
+            "MachiyaHouse_WestOpposite_V7",
+            (-14.6, -1.6, 0.145),
+            "corner_shopfront",
+            5.4,
+            3.8,
+            90.0,
+            223,
+        ),
+    ):
+        bp = mak.generate_building_blueprint(
+            m_seed,
+            style=m_style,
+            lod="LOD0",
+            width_x=wx,
+            depth_y=dy,
             floors=2,
             floor_h=2.55,
-            z_bottom=0.145,
-            yaw_deg=0.0,
-            warm_window_floors=(1, 2),
-            collection=col,
+            foundation_skirt_h=0.25,
         )
-    )
-    created.append(
-        ew.build_detailed_machiya_facade(
-            "MachiyaHouse_WestOpposite_V6",
-            (-14.6, -1.6),
-            width_x=5.2,
-            depth_y=3.4,
-            floors=2,
-            floor_h=2.50,
-            z_bottom=0.145,
-            yaw_deg=90.0,
-            warm_window_floors=(1, 2),
-            collection=col,
-        )
-    )
+        m_obj = mak.build_modular_building_mesh(m_name, bp, slots=machiya_slots, collection=col)
+        m_obj.location = m_loc
+        m_obj.rotation_euler = (0.0, 0.0, math.radians(yaw))
+        created.append(m_obj)
 
     # 4. Utility poles & catenary overhead street power wires (clear of kiosk/lantern silhouette)
     created.extend(
@@ -166,23 +162,6 @@ def build_asset() -> list[Any]:
             add_transformer_on_first=True,
             wood_slot="SLOT_AGED_CEDAR",
             iron_slot="SLOT_WROUGHT_IRON",
-            collection=col,
-        )
-    )
-
-    # 5. Distant 360-deg twilight neighborhood skyline silhouette ring
-    created.append(
-        ew.build_distant_skyline_ring(
-            "HorizonSkyline_V6",
-            center_xy=(0.0, 0.0),
-            inner_radius_m=19.0,
-            outer_radius_m=30.0,
-            count=20,
-            z_bottom=0.0,
-            wall_slot="SLOT_WEATHERED_PLASTER",
-            roof_slot="SLOT_ROOF_TILE",
-            win_slot="SLOT_INTERIOR_WINDOW",
-            seed=303,
             collection=col,
         )
     )
