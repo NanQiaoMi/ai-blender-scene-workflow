@@ -44,12 +44,15 @@
 │   ├── mesh_normalize.py             # AI 3D 资产底心米制规整与 UVMap(1m)+BakeUV 双通道
 │   ├── hero_projection.py            # Blender 5.1 Raycast 多视角渐进投影重烘（<= 2K）
 │   ├── env_details.py                # 4级曲线骨架 + 天空负空间 + V折弧面叶卡 + 凸包法线树冠
-│   ├── env_worldbuilding.py          # [v6] 360°无缝十字街道、退台院墙院门、町屋立面、电线杆、落叶微生态与远景天际线
+│   ├── env_worldbuilding.py          # [v6] 360°无缝十字街道、退台院墙院门、町屋立面、电线杆、落叶微生态与LOD1天际线
+│   ├── modular_arch_kit.py           # [v7] 四面全细节模块化建筑文法 + LOD0/LOD1 共享网格实例街区引擎
+│   ├── terrain_biome.py              # [v7] 平地-丘陵高度场地形、斜坡挡土墙/地基裙边与群落森林实例化引擎
+│   ├── street_dressing.py            # [v7] 路灯、行道树池、贩卖机、单车、护栏与车道标线街道生态引擎
 │   ├── clay_turntable.py             # EEVEE 粘土四视图转台渲染
-│   ├── stylized_shader.py            # 5.1 Raycast遮挡风化、HeightLerp水洼、视差窗、Fresnel玻璃
-│   ├── lighting_env.py               # 5.1 多散射/暮色流云天空、黑旗、Gobo、IES、Halation、远景虚化灯与 VFX 校色
+│   ├── stylized_shader.py            # 5.1 Raycast遮挡风化、HeightLerp水洼、视差窗、实例换色随机化与坡度地形着色
+│   ├── lighting_env.py               # 5.1 多散射/暮色流云天空、黑旗、Gobo、IES、Halation、距离空气透视与VFX校色
 │   ├── scene_assembler.py            # 自动重导过期资产、SLOT_* 绑定与分层总装
-│   └── asset_qa.py                   # 3D/材质/视锥对焦/米制UV/贴地BVH/360°地平线围合 全链路硬门禁
+│   └── asset_qa.py                   # 3D/材质/视锥对焦/米制UV/贴地BVH/360°围合/v7反方块四重硬门禁
 ├── scenes/                           # 具体场景实例目录（每个场景独立目录与资产库）
 ├── tests/                            # 单元测试与冒烟测试
 └── .github/                          # CI 工作流与 PR 模板
@@ -105,7 +108,7 @@ uv run python -m tools.scene_qa check-render render.png --squint-out out_squint.
    - Gate 2：空间白模占位（Blockout）+ 相机透视叠图对齐
    - Gate 2.5：`scene_qa gate25`（100% 参考图覆盖率 + PBR 反照率校准）
    - Gate 3：`asset_qa.audit_standalone_asset()` + 粘土四视图对比验收
-   - Gate 4：`asset_qa.audit_assembled_scene()` + `scene_qa check-render --squint-out` + Cycles 成片终审
+   - Gate 4：`asset_qa.audit_assembled_scene()` + `asset_qa.audit_large_scene_fidelity()`（大场景反火柴盒/反光板/防悬空/显存） + `scene_qa check-render --squint-out` + Cycles 成片终审
 5. **API 成本与缓存纪律**：`tools/image_gen.py` 默认开启基于提示词+参考图哈希的本地缓存，禁止无故覆盖重刷已确认的拆解图；严禁硬编码或提交任何 API Key。
 6. **Git 交付铁律**：禁止直推 `main` 分支，所有改动走标准命名分支 + 本地门禁全绿 + PR + 远端 CI 全绿，等待人工确认后合并。
 7. **防退化与跨版本铁律**：禁止把 `scenes/demo_cozy_corner/renders/*.png` 等本地临时渲染纳入提交；Blender 脚本必须兼容 Blender 4.x 与 5.1（如 `MULTIPLE_SCATTERING`、`aerosol_density`/`dust_density`、`compositing_node_group`、`copy=True` 存盘）。

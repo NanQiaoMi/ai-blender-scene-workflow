@@ -166,3 +166,22 @@
    - 邻街建筑必须使用 `build_detailed_machiya_facade()`（石勒脚、柱梁框架、16cm 深窗洞木格子、出挑雨檐与暖光内景）；
    - 配齐 `build_utility_pole_and_wires()`（电线杆、瓷瓶与悬链线电缆）及 `build_wet_fallen_leaves_cluster()`（沿路缘石/墙角平方聚集的弧面湿润落叶）。
 4. **暮色流云天空与前暖后冷背景退让**：启用 `lighting_env.setup_twilight_cloud_sky()` 透视多层流云与晚霞地平线，结合 `add_distant_bokeh_practicals()` 在街道远端布置暖光虚化路灯点，同时压暗降饱和中景砖墙，稳稳托起前景主角。
+
+---
+
+## 8. v7 大场景精度一致性与反火柴盒工艺规范
+
+当场景从微缩街角扩展至完整大街区、多街口与自然山地远景时，必须杜绝“近景精细、中远景突发降级成方块/光板墙/光秃大平板”的断层现象：
+
+1. **模块化四面全细节建筑与双级真实例（`blender_lib/modular_arch_kit.py`）**：
+   - 所有建筑均须通过文法拼装生成**前后左右 4 个立面全细节**（真凹陷窗框、挑檐窗台、屋顶向外斜坡瓦顶与烟囱/水箱屋顶轮廓），严禁任何“仅正面有窗、侧面背面光板”或平顶火柴盒；
+   - `0–35m` 使用 `LOD0`（含木格栅、雨棚斜撑、栏杆竖条与微倒角），`35–150m` 使用 `LOD1`（保留四面真凹窗、腰线与真坡屋顶结构，仅省略毫米级微倒角），同街区几十栋楼统一走 **Shared Mesh 实例复用**，守住 8 GB 显存红线；
+   - 着色器挂载 `add_instance_palette_variation()` 与 `build_multi_window_interior_material()`，零额外贴图显存实现跨楼栋换色与逐窗随机亮/暗灯。
+2. **平地到山地过渡与群落生态（`blender_lib/terrain_biome.py` + `street_dressing.py`）**：
+   - 使用 `sample_terrain_height()` / `build_heightfield_terrain_mesh()` 平滑衔接城市地面与周边丘陵山坡（支持 `flat_radius_m=0` 纯自然大世界）；坡地建筑强制附带 `compute_foundation_skirt_depth()` 向下延伸地基裙边及石砌挡土墙，森林/灌木/岩石按坡度海拔分布并微微扎入地表；
+   - 主景外街道必须通过 `street_dressing` 实例化路灯、行道树池、贩卖机、单车、护栏、排水篦子与车道标线，禁止大面积空白石板/沥青。
+3. **四项反方块硬门禁红线（`asset_qa.audit_large_scene_fidelity`）**：
+   - ① **反火柴盒**：任何大型结构（`max(W, D) >= 2m`, `H >= 1.5m`）不得低于面数与表面积密度下限（`LAZY_BOX_STRUCTURE`）；
+   - ② **反光板墙**：单栋建筑至少 3 个水平立面具备 `>= 4cm` 实体凹凸起伏（`BARE_FLAT_FACADE`）；
+   - ③ **坡地零悬空**：建筑最低点不得悬空于包络脚印最低地表之上 `> 6cm`（`FLOATING_ON_TERRAIN`）；
+   - ④ **显存与实例化预算**：全场景唯一网格总面数受控且多建筑/森林集群保持合理实例复用率（`VRAM_UNIQUE_POLY_BUDGET_EXCEEDED` / `LOW_INSTANCING_RATIO`）。

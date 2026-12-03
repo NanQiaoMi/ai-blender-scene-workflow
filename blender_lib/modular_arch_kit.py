@@ -776,6 +776,21 @@ def build_instanced_building_district(
     lod0_count = 0
     lod1_count = 0
 
+    terrain_skirt = 0.0
+    if height_fn is not None and plot_specs:
+        max_drop = 0.0
+        for plot in plot_specs:
+            pcx, pcy = float(plot["cx"]), float(plot["cy"])
+            zc = float(height_fn(pcx, pcy))
+            half_r = 0.5 * math.hypot(float(plot["width_x"]), float(plot["depth_y"])) + 0.65
+            min_corner = min(
+                float(height_fn(pcx + sx * half_r, pcy + sy * half_r))
+                for sx in (-1.0, 1.0)
+                for sy in (-1.0, 1.0)
+            )
+            max_drop = max(max_drop, zc - min_corner)
+        terrain_skirt = round(max(2.0, max_drop + 0.45), 3)
+
     for idx, plot in enumerate(plot_specs):
         lod = str(plot.get("lod", "LOD0"))
         style = str(plot.get("style", "machiya_townhouse"))
@@ -783,8 +798,6 @@ def build_instanced_building_district(
         pool_key = (f"{lod}_{style}", variant_idx)
 
         if pool_key not in mesh_pool:
-            # Generate template mesh with generous foundation skirt when terrain height varies
-            skirt = 1.6 if height_fn is not None else 0.0
             bp = generate_building_blueprint(
                 int(plot.get("seed", idx + 10)),
                 style=style,
@@ -792,7 +805,7 @@ def build_instanced_building_district(
                 width_x=float(plot["width_x"]),
                 depth_y=float(plot["depth_y"]),
                 floors=int(plot["floors"]),
-                foundation_skirt_h=skirt,
+                foundation_skirt_h=terrain_skirt,
             )
             tpl_name = f"{name}_Tpl_{lod}_{style}_{variant_idx}"
             tpl_obj = build_modular_building_mesh(tpl_name, bp, slots=slots, collection=target_col)
