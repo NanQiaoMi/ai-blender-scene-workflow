@@ -14,6 +14,12 @@
 
 <table>
   <tr>
+    <td align="center" width="100%" colspan="2">
+      <img src="docs/showcase/v9/00_full_evolution_v1_to_v9.jpg" alt="v1 到 v9 完整八格迭代演进总览" width="100%" />
+      <br /><sub><b>v1 → v4 → v5 → v6 → v7 → v8 → v9 完整八格迭代演进总览</b>：从单亭基线到 PBR 重构、Raycast 投影烘焙、360° 街角、模块化街区、贯通森林十字街与配角精雕图集全过程</sub>
+    </td>
+  </tr>
+  <tr>
     <td align="center" width="50%">
       <img src="docs/showcase/v9/03_final_hero_v9.jpg" alt="v9 Cycles 主镜头实拍" width="100%" />
       <br /><sub><b>主镜头实拍（Cam 1）</b>：茶亭暖光主焦、手编竹盖釉陶罐、藤蔓与左上邻铺《古書》灯箱窗景（<a href="#v9-非主角建筑群电影级精雕--6-室4-款日式店招图集v7--v8--v9">查看全部 10 张 v9 全机位实拍</a>）</sub>
@@ -270,6 +276,26 @@
   </tr>
 </table>
 
+<details>
+<summary><b>展开查看 v1 茶亭初版 Gate 1~4 全过程迭代实录（6 张）</b></summary>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/v1/01_gate1_ref_overview_v1.jpg" width="100%" /><br /><sub><b>Gate 1 · 主概念与三视图圣经总览</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/v1/02_gate2_blockout_v1.jpg" width="100%" /><br /><sub><b>Gate 2 · 茶亭空间白模占位</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/v1/03_gate2_overlay_v1.jpg" width="100%" /><br /><sub><b>Gate 2 · 白模相机透视叠图对齐</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/v1/04_gate3_clay_compare_v1.jpg" width="100%" /><br /><sub><b>Gate 3 · 粘土四视图工艺核验</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/v1/05_final_cycles_v1.jpg" width="100%" /><br /><sub><b>Gate 4 · v1 初版 Cycles 成片基线</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/v1/06_gate4_final_compare_v1.jpg" width="100%" /><br /><sub><b>Gate 4 · v1 概念与初版成片对照（暴露空背景/过曝白窗等问题）</b></sub></td>
+  </tr>
+</table>
+
+</details>
+
 ### v5 内核加固与 AI-3D 多视角投影闭环演进（`v1 → v4 → v5`）
 
 v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风化幂等去重、真实 `ShaderNodeDisplacement` + `SIMPLE` 微置换、视差窗三维盒采样与 `EXTEND` 钳位、弧面筒瓦/花瓦、多枝贴面攀缘藤、空场景工厂残留零泄漏门禁与透明/Gobo 一键预处理），并在 `demo_cozy_corner_v4` 中打通 **`ceramic_tea_jar_hero` AI-3D `.glb` 导入 → `mesh_normalize` 双通道 UV → `ShaderNodeRaycast` 多视角投影烘焙至 `BakeUV` → 实体成片落地** 完整闭环；成品对比图按 88% 优化 JPG 轻量化沉淀于 `docs/showcase/v5/`：
@@ -336,6 +362,22 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
   </tr>
 </table>
 
+<details>
+<summary><b>展开查看 v6 全部 4 张独立多视角实拍原图</b></summary>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/v6/07_angle_left_3q_v6.jpg" width="100%" /><br /><sub><b>v6 左前 3/4 街角透视</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/v6/08_angle_front_low_v6.jpg" width="100%" /><br /><sub><b>v6 正面低机位仰拍</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/v6/09_angle_hero_closeup_v6.jpg" width="100%" /><br /><sub><b>v6 陶罐/黑板/绿植前景特写</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/v6/10_angle_high_birdseye_v6.jpg" width="100%" /><br /><sub><b>v6 高空鸟瞰街区与退台院墙</b></sub></td>
+  </tr>
+</table>
+
+</details>
+
 ### v7 零精度断层大片街区 + 后山森林演进（`v5 → v6 → v7`）
 
 针对 v6 在拉大景别后暴露的“远景大盒子、侧面光板墙、大地面空白死板与缺少自然地形”痛点，v7 同步上线三大可复用大场景引擎——`modular_arch_kit.py`（四面全细节 + `LOD0`/`LOD1` 共享网格实例化街区）、`terrain_biome.py`（平地-丘陵高度场地形 + 坡地挡土墙/地基裙边 + 群落森林）与 `street_dressing.py`（路灯/行道树池/贩卖机/单车/标线街道生态），配齐 `audit_large_scene_fidelity()` **四项反方块硬门禁**，在 8 GB 显存内稳定完成 5 机位“魔鬼照妖镜”实拍验收（45 栋建筑 43 份网格共 365 个场景实例，`collision_pairs = 0`，全 5 机位曝光与清晰度全绿通过）：
@@ -369,6 +411,18 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
   </tr>
 </table>
 
+<details>
+<summary><b>展开查看 v7 补充实拍（陶罐微距 & VFX Lookdev 校色帧）</b></summary>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/v7/07_micro_detail_v7.jpg" width="100%" /><br /><sub><b>v7 Cam 5 · 陶罐竹盖与苔藓砖缝微距</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/v7/08_vfx_calib_v7.jpg" width="100%" /><br /><sub><b>v7 VFX Lookdev 校色球与 24 色卡</b></sub></td>
+  </tr>
+</table>
+
+</details>
+
 ### v8 电影级贯通十字街区、四类迥异建筑、分层松柏山林与蓝调暮色演进（`v6 → v7 → v8`）
 
 针对 v7 大景别魔鬼排查暴露的“跨路人行道遮挡、散点空地、全区单调墙面与直白塑料窗、秃山帚树、树木穿墙及平直暖光压暗失衡”问题，v8 完成全链路重构：修复 `env_worldbuilding` 四向贯通主干道；在 `modular_arch_kit` 上线沿街地块排布 `plan_parcel_street_grid()` 与四类迥异风格（烧杉黑木町屋 / 红砖平顶女儿墙商铺 / 砖墙歇山院宅 / 米白灰泥木构旅馆），配齐角柱安全开窗、二楼落地阳台门、接地外挂空调与透光店招；以三阶山地噪波 + 三尺度凹凸 + 7 层针叶树与低分叉阔叶林打造 **723 株**零穿模植被群落；配合 `audit_v8_urban_integrity()` 新增三大城市/生态防穿模硬门禁（814 个场景实例、43 份共享网格、82,864 唯一面数，5 机位全绿通过）：
@@ -401,6 +455,18 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
     </td>
   </tr>
 </table>
+
+<details>
+<summary><b>展开查看 v8 补充实拍（陶罐微距 & VFX Lookdev 校色帧）</b></summary>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/showcase/v8/07_micro_detail_v8.jpg" width="100%" /><br /><sub><b>v8 Cam 5 · 陶罐竹盖与湿润地面微距</b></sub></td>
+    <td align="center" width="50%"><img src="docs/showcase/v8/08_vfx_calib_v8.jpg" width="100%" /><br /><sub><b>v8 VFX Lookdev 校色球与 24 色卡</b></sub></td>
+  </tr>
+</table>
+
+</details>
 
 ### v9 非主角建筑群电影级精雕 + 6 室/4 款日式店招图集（`v7 → v8 → v9`）
 

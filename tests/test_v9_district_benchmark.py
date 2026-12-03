@@ -41,6 +41,7 @@ def test_v9_atlases_manifest_and_assembler_tokens() -> None:
 
 def test_v9_compressed_showcase_jpgs_and_gitignore() -> None:
     expected_jpgs = (
+        "00_full_evolution_v1_to_v9.jpg",
         "01_evolution_v7_v8_v9.jpg",
         "02_telephoto_compare_v8_vs_v9.jpg",
         "03_final_hero_v9.jpg",
