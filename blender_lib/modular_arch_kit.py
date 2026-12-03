@@ -867,7 +867,7 @@ def _append_facade_attachments(
 
     # Framed wrought-iron cantilever shop signboard with explicit [0, 1] atlas UVs (`mat_idx=7`)
     if spec.get("has_signboard"):
-        sz = min(floors * floor_h - 0.65, floor_h * 1.15)
+        sz = min(floors * floor_h - 0.62, floor_h * 1.48)
         sign_along = wall_len * 0.5 - 0.34
         sign_pos, yaw = _facade_transform(side, width_x, depth_y, sign_along, 0.32, sz)
         for bz_off in (-0.42, 0.42):

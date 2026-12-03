@@ -35,6 +35,8 @@ scenes/**/renders/*_v7.png
 scenes/**/renders/*_v7_*.png
 scenes/**/renders/*_v8.png
 scenes/**/renders/*_v8_*.png
+scenes/**/renders/*_v9.png
+scenes/**/renders/*_v9_*.png
 scenes/**/refs/assets/**/*_dilated.png
 scenes/**/refs/assets/**/view_top_lid.png
 **/clay_renders/
