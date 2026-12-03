@@ -1640,3 +1640,102 @@ def add_distant_bokeh_practicals(
         col.objects.link(pt_obj)
         created.append(pt_obj)
     return created
+
+
+def setup_aerial_perspective_haze(
+    *,
+    clear_radius_m: float = 14.0,
+    max_radius_m: float = 160.0,
+    max_height_m: float = 45.0,
+    base_density: float = 0.0020,
+    height_falloff_m: float = 16.0,
+    haze_color_hex: str = "#4A5E8A",
+    anisotropy: float = 0.52,
+    collection_name: str = "06_Atmosphere",
+) -> Any:
+    """Create distance- & altitude-graded Cycles haze preserving crisp hero foreground contrast."""
+    import bmesh
+    import bpy
+
+    col = ensure_collection(collection_name)
+    r_max = max(24.0, float(max_radius_m))
+    h_max = max(12.0, float(max_height_m))
+
+    mesh = bpy.data.meshes.new("AerialPerspectiveHaze_Mesh")
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co.x *= 2.0 * r_max
+        v.co.y *= 2.0 * r_max
+        v.co.z = (v.co.z + 0.5) * h_max
+    bm.to_mesh(mesh)
+    bm.free()
+
+    mat = bpy.data.materials.new("AerialPerspectiveHaze_Mat")
+    nt = ensure_node_tree(mat)
+    for node in list(nt.nodes):
+        if getattr(node, "type", None) != "OUTPUT_MATERIAL":
+            nt.nodes.remove(node)
+    out = find_node_by_type(nt, "OUTPUT_MATERIAL") or nt.nodes.new("ShaderNodeOutputMaterial")
+
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
+    sep_pos = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geom.outputs["Position"], sep_pos.inputs["Vector"])
+
+    # Horizontal distance sqrt(X^2 + Y^2) -> 0 inside clear_radius_m, 1 near outer horizon
+    comb_xy = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(sep_pos.outputs["X"], comb_xy.inputs["X"])
+    nt.links.new(sep_pos.outputs["Y"], comb_xy.inputs["Y"])
+    comb_xy.inputs["Z"].default_value = 0.0
+
+    dist_len = nt.nodes.new("ShaderNodeVectorMath")
+    dist_len.operation = "LENGTH"
+    nt.links.new(comb_xy.outputs["Vector"], dist_len.inputs[0])
+
+    dist_ramp = nt.nodes.new("ShaderNodeMapRange")
+    dist_ramp.clamp = True
+    dist_ramp.inputs["From Min"].default_value = max(2.0, float(clear_radius_m))
+    dist_ramp.inputs["From Max"].default_value = max(float(clear_radius_m) + 8.0, r_max * 0.65)
+    dist_ramp.inputs["To Min"].default_value = 0.0
+    dist_ramp.inputs["To Max"].default_value = 1.0
+    nt.links.new(dist_len.outputs["Value"], dist_ramp.inputs["Value"])
+
+    # Soft height decay so elevated hills/roofs keep clear twilight silhouettes
+    h_decay = nt.nodes.new("ShaderNodeMapRange")
+    h_decay.clamp = True
+    h_decay.inputs["From Min"].default_value = 0.0
+    h_decay.inputs["From Max"].default_value = max(4.0, float(height_falloff_m))
+    h_decay.inputs["To Min"].default_value = 1.0
+    h_decay.inputs["To Max"].default_value = 0.25
+    nt.links.new(sep_pos.outputs["Z"], h_decay.inputs["Value"])
+
+    fac_mul = nt.nodes.new("ShaderNodeMath")
+    fac_mul.operation = "MULTIPLY"
+    nt.links.new(dist_ramp.outputs["Result"], fac_mul.inputs[0])
+    nt.links.new(h_decay.outputs["Result"], fac_mul.inputs[1])
+
+    den_mul = nt.nodes.new("ShaderNodeMath")
+    den_mul.operation = "MULTIPLY"
+    den_mul.inputs[1].default_value = max(0.0, float(base_density))
+    nt.links.new(fac_mul.outputs["Value"], den_mul.inputs[0])
+
+    vol = nt.nodes.new("ShaderNodeVolumeScatter")
+    col_in = get_socket(vol.inputs, "Color")
+    ani_in = get_socket(vol.inputs, "Anisotropy")
+    den_in = get_socket(vol.inputs, "Density")
+    if col_in is not None:
+        col_in.default_value = hex_to_rgba(haze_color_hex)
+    if ani_in is not None:
+        ani_in.default_value = float(anisotropy)
+    if den_in is not None:
+        nt.links.new(den_mul.outputs["Value"], den_in)
+
+    vol_out = get_socket(vol.outputs, "Volume")
+    surf_vol = get_socket(out.inputs, "Volume")
+    if vol_out is not None and surf_vol is not None:
+        nt.links.new(vol_out, surf_vol)
+
+    obj = bpy.data.objects.new("AerialPerspectiveHaze", mesh)
+    obj.data.materials.append(mat)
+    col.objects.link(obj)
+    return obj

@@ -91,3 +91,12 @@
   3. 在 `blender_lib/geo_primitives.py` 新增 `mark_sharp_edges_by_angle()` 并升级 `build_mesh_object()`，为平滑着色自动硬化 `>= 35°` 折角边界与 `WEIGHTED_NORMAL`/`EDGE_SPLIT`，根除建筑白墙斜对角法线折痕；
   4. 在 `blender_lib/asset_qa.py` 新增 `check_ground_horizon_coverage()` 与 `audit_environment_enclosure()`，前置拦截任何多角度机位露出悬空底座虚空边的穿帮问题。
 - **理由**：彻底改变“高精细主角站在悬空小块沙盘＋粗糙背景板里”的割裂感，将多角度零穿帮、街道纵深与空气层次固化为全项目级基础设施。
+
+## ADR-016：v7 大场景模块化实例化、自然地形群落与反精度断层架构（2026-12）
+- **状态**：已采纳（v7 PR-1）
+- **决策**：
+  1. 新增 `blender_lib/modular_arch_kit.py`，确立“零火柴盒、四面全细节”建筑文法，通过 `LOD0`（0–35m，含木格栅、雨棚斜撑、栏杆竖条与倒角）与 `LOD1`（35–150m，保留真实凹陷窗洞、挑檐腰线、真向外斜坡屋顶及烟囱/水箱屋顶轮廓、仅省去毫米倒角）双级 **Shared Mesh 实例复用**，同步重构 `env_worldbuilding.build_distant_skyline_ring()` 彻底淘汰原平顶长方体天际线；
+  2. 新增 `blender_lib/terrain_biome.py`，构建连续平地到丘陵山坡平滑过渡的高度场地形（兼顾城市街区与纯自然山地）、自动向下延伸的坡地石砌挡土墙/地基裙边（零悬空），以及按坡度与海拔规则过滤的共享网格树木/灌木/岩石群落；
+  3. 新增 `blender_lib/street_dressing.py`，提供基于碰撞净空规划的路灯、行道树池护栏、自动贩卖机、停放单车、路缘防撞柱、排水篦子及车道虚线实例套件；
+  4. 在 `stylized_shader.py` 与 `lighting_env.py` 中分别新增零贴图开销的 `Object Info -> Random` 实例换色与逐窗随机亮灯矩阵、地形坡度海拔着色器，以及保持近景清晰、随距离与海拔递变的 Cycles 空气透视薄雾。
+- **理由**：解决 v6 在更大街区或开放大世界镜头下露出的“远景大盒子、中景背面光板、大地面光秃死板、8GB 显存压力”四大根本瓶颈，实现从微距到 150m 天际线的一致精度与工业化可扩展性。

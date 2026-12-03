@@ -23,12 +23,13 @@ flowchart LR
     end
 
     subgraph Blender["3. Blender 5.1 物理引擎库 (blender_lib/)"]
-        GP["geo_primitives + env_details + geonodes_craft + env_worldbuilding<br/>(窗洞/3D瓦片/微置换/植物/360°街角与建筑天际线)"]
+        GP["geo_primitives + env_details + geonodes_craft + env_worldbuilding<br/>(窗洞/3D瓦片/微置换/植物/360°街角)"]
+        V7["modular_arch_kit + terrain_biome + street_dressing<br/>(v7 四面全细节模块化LOD实例 / 平地-山地高度场与森林群落 / 街道生活生态)"]
         PB["physics_bake + decal_system + trim_uv + mesh_normalize<br/>(布料/刚体烘焙 / 无阴影贴花 / TrimUV / 双UV规整)"]
         HP["hero_projection + clay_turntable<br/>(多视角Raycast投影重烘 + 粘土四视图)"]
-        SS["stylized_shader.py<br/>(Raycast遮挡风化/HeightLerp水洼/视差窗/Fresnel玻璃)"]
+        SS["stylized_shader.py<br/>(Raycast遮挡风化/HeightLerp水洼/视差窗/实例色偏随机化/坡度地形着色)"]
         SA["scene_assembler.py<br/>(自动重导stale资产 + 分层总装)"]
-        LE["lighting_env.py<br/>(5.1天光与暮色流云/Portals/黑旗/Gobo/IES/Halation/VFX校色)"]
+        LE["lighting_env.py<br/>(5.1天光与暮色流云/Portals/黑旗/Gobo/IES/Halation/距离分层空气透视/VFX校色)"]
         AQ["asset_qa.py<br/>(碰撞/反顶/视锥对焦/米制UV/贴地BVH/360°围合门禁)"]
     end
 
