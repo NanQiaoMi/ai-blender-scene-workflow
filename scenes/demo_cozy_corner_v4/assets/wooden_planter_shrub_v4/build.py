@@ -77,8 +77,17 @@ def build_asset() -> list[Any]:
     gp.add_box_bottom(
         bm_box, -w * 0.5 + 0.02, 0.0, h - 0.025, 0.055, d - 0.04, 0.03, bevel=0.004, mat_idx=0
     )
-    # Dark soil bed slab (`z=0.39`)
-    gp.add_box_bottom(bm_box, 0.0, 0.0, 0.34, w - 0.08, d - 0.08, 0.05, mat_idx=0)
+    # Natural mounded soil bed (`z=0.36..0.42`)
+    gp.add_box_bottom(bm_box, 0.0, 0.0, 0.34, w - 0.08, d - 0.08, 0.055, mat_idx=0)
+    gp.add_lathe(
+        bm_box,
+        [(0.28, 0.385), (0.20, 0.415), (0.08, 0.425)],
+        segments=14,
+        center=(0.0, 0.0, 0.0),
+        close_bottom=True,
+        close_top=True,
+        mat_idx=0,
+    )
 
     box_obj = gp.build_mesh_object(
         "PlanterBox_V4",
@@ -89,57 +98,63 @@ def build_asset() -> list[Any]:
         add_weighted_normals=True,
     )
 
-    # Multi-stem woody shrub branches + curved V-fold leaf sprigs (NO low-poly potato blobs!)
+    # Multi-fork sinuous woody shrub branches + dense V-fold leaf clusters hiding bare bases
     bm_stems = bmesh.new()
     bm_leaves = bmesh.new()
     bm_leaves.loops.layers.uv.new("UVMap")
-    rng = random.Random(404)
+    rng = random.Random(606)
 
     stem_bases = [
-        (-0.14, -0.04, 0.38, 0.54, (-0.06, -0.04)),
-        (0.0, 0.01, 0.38, 0.62, (0.02, 0.03)),
-        (0.14, -0.02, 0.38, 0.50, (0.06, -0.03)),
-        (-0.06, 0.04, 0.38, 0.48, (-0.04, 0.05)),
-        (0.08, 0.05, 0.38, 0.52, (0.04, 0.04)),
+        (-0.18, -0.06, 0.39, 0.44, (-0.11, -0.07)),
+        (-0.07, 0.02, 0.40, 0.52, (-0.05, 0.06)),
+        (0.02, -0.03, 0.40, 0.56, (0.04, -0.06)),
+        (0.14, 0.04, 0.39, 0.46, (0.09, 0.06)),
+        (-0.02, 0.07, 0.40, 0.48, (-0.03, 0.08)),
+        (0.09, -0.07, 0.39, 0.42, (0.07, -0.05)),
+        (-0.14, 0.06, 0.39, 0.40, (-0.08, 0.07)),
     ]
-    tips: list[tuple[float, float, float]] = []
+    foliage_nodes: list[tuple[float, float, float]] = []
     for bx, by, bz, height, (dx, dy) in stem_bases:
         pts = [
             (bx, by, bz),
-            (bx + dx * 0.45, by + dy * 0.45, bz + height * 0.5),
+            (bx + dx * 0.40 + rng.uniform(-0.02, 0.02), by + dy * 0.40, bz + height * 0.45),
             (bx + dx, by + dy, bz + height),
         ]
-        s_pts, s_rads = ed.smooth_polyline_catmull_rom(pts, [0.018, 0.012, 0.007], subdivisions=2)
+        s_pts, s_rads = ed.smooth_polyline_catmull_rom(pts, [0.011, 0.007, 0.004], subdivisions=2)
         gp.add_welded_tube(bm_stems, s_pts, radii=s_rads, segments=7, cap_ends=True, mat_idx=0)
-        tips.append(s_pts[-1])
-        # Secondary fork twig
+        foliage_nodes.append(s_pts[len(s_pts) // 2])
+        foliage_nodes.append(s_pts[-1])
+        # Twin secondary twigs branching outward
         mid = s_pts[len(s_pts) // 2]
-        fx, fy = rng.uniform(-0.07, 0.07), rng.uniform(-0.05, 0.05)
-        sub_pts = [mid, (mid[0] + fx, mid[1] + fy, mid[2] + 0.16)]
-        gp.add_welded_tube(bm_stems, sub_pts, radii=[0.009, 0.004], segments=6, mat_idx=0)
-        tips.append(sub_pts[-1])
+        for f_idx in range(2):
+            fx = rng.uniform(-0.09, 0.09)
+            fy = rng.uniform(-0.08, 0.08)
+            fz = 0.14 + f_idx * 0.05
+            sub_pts = [mid, (mid[0] + fx, mid[1] + fy, mid[2] + fz)]
+            gp.add_welded_tube(bm_stems, sub_pts, radii=[0.006, 0.0025], segments=5, mat_idx=0)
+            foliage_nodes.append(sub_pts[-1])
 
-    # Curved V-fold alpha leaf sprigs around every branch tip + mid crown
-    for tip in tips:
-        for _ in range(7):
-            ox = rng.uniform(-0.05, 0.05)
-            oy = rng.uniform(-0.04, 0.04)
-            oz = rng.uniform(-0.06, 0.05)
+    # Curved V-fold alpha leaf sprigs from low planter rim upward (`z=0.45..1.03m`)
+    for node in foliage_nodes:
+        for _ in range(4):
+            ox = rng.uniform(-0.06, 0.06)
+            oy = rng.uniform(-0.05, 0.05)
+            oz = rng.uniform(-0.07, 0.05)
             center = Vector(
                 (
-                    max(-0.30, min(0.30, tip[0] + ox)),
-                    max(-0.18, min(0.18, tip[1] + oy)),
-                    min(1.03, tip[2] + oz),
+                    max(-0.34, min(0.34, node[0] + ox)),
+                    max(-0.22, min(0.22, node[1] + oy)),
+                    max(0.45, min(1.03, node[2] + oz)),
                 )
             )
             out = (center - Vector((0.0, 0.0, 0.42))).normalized()
-            yaw_deg = math.degrees(math.atan2(out.y, out.x)) + rng.uniform(-50.0, 50.0)
-            pitch_deg = rng.uniform(-26.0, 32.0)
-            roll_deg = rng.uniform(-28.0, 28.0)
+            yaw_deg = math.degrees(math.atan2(out.y, out.x)) + rng.uniform(-55.0, 55.0)
+            pitch_deg = rng.uniform(-24.0, 34.0)
+            roll_deg = rng.uniform(-32.0, 32.0)
             ed._add_curved_leaf_sprig(
                 bm_leaves,
                 (float(center.x), float(center.y), float(center.z)),
-                rng.uniform(0.13, 0.18),
+                rng.uniform(0.11, 0.16),
                 (pitch_deg, roll_deg, yaw_deg),
                 0,
             )

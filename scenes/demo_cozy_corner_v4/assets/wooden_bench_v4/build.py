@@ -15,6 +15,7 @@ def build_asset() -> list[Any]:
     """Build `wooden_bench_v4` (`1.38 x 0.56 x 0.84m`) bottom-centered at `(0,0,0)`."""
     import bmesh
 
+    from blender_lib import env_details as ed
     from blender_lib import geo_primitives as gp
 
     bm = bmesh.new()
@@ -110,7 +111,12 @@ def build_asset() -> list[Any]:
             (ax, -0.21, 0.49),
             (ax, -0.18, 0.45),
         ]
-        gp.add_welded_tube(bm, scroll_pts, radii=0.015, segments=10, cap_ends=True, mat_idx=1)
+        smooth_scroll, smooth_rads = ed.smooth_polyline_catmull_rom(
+            scroll_pts, [0.014] * len(scroll_pts), subdivisions=3
+        )
+        gp.add_welded_tube(
+            bm, smooth_scroll, radii=smooth_rads, segments=12, cap_ends=True, mat_idx=1
+        )
         # Top wooden armrest pad
         gp.add_box(bm, (ax, -0.06, 0.625), (0.055, 0.34, 0.022), bevel=0.006, mat_idx=0)
         # Vertical support stanchion into seat rail

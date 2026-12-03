@@ -26,11 +26,11 @@ def build_asset() -> list[Any]:
     ]
     created: list[Any] = []
 
-    # 1. Upright A-frame sidewalk chalkboard menu board (`(1.85, -1.15)`):
+    # 1. Upright A-frame sidewalk chalkboard menu board (`(1.16, -0.98)`), completely inside frame:
     # front (-Y) panel tilts backward (`rot_x = -12`), rear (+Y) forward (`rot_x = +12`)
     bm_menu = bmesh.new()
-    ax, ay = 1.85, -1.15
-    ang = -28.0
+    ax, ay = 1.16, -0.98
+    ang = 38.0
     ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
     off_f = (-0.08 * sa, 0.08 * ca)  # local -Y rotated
     off_b = (0.08 * sa, -0.08 * ca)  # local +Y rotated
@@ -73,8 +73,11 @@ def build_asset() -> list[Any]:
 
     inv_rot = Euler((math.radians(-12.0), 0.0, math.radians(ang)), "XYZ").to_matrix().inverted()
     origin_v = Vector(board_center)
-    uv_layer = menu_obj.data.uv_layers.get("UVMap")
+    uv_layer = menu_obj.data.uv_layers.active or (
+        menu_obj.data.uv_layers[0] if len(menu_obj.data.uv_layers) > 0 else None
+    )
     if uv_layer is not None:
+        uv_layer.name = "UVMap"
         for poly in menu_obj.data.polygons:
             if poly.material_index == 3:
                 for loop_idx in poly.loop_indices:
@@ -83,6 +86,7 @@ def build_asset() -> list[Any]:
                     u = max(0.0, min(1.0, (float(local.x) + 0.17) / 0.34))
                     v = max(0.0, min(1.0, (float(local.z) + 0.24) / 0.48))
                     uv_layer.data[loop_idx].uv = (u, v)
+        menu_obj.data.update()
     created.append(menu_obj)
 
     # 2. Right kiosk-corner glazed ceramic umbrella stand + folded umbrella (`x = 1.24, y = 0.32`)
