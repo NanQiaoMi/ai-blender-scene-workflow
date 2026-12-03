@@ -83,3 +83,11 @@
   3. `build_3d_interlocking_roof_tiles()` 默认升级弧形 `barrel` 筒瓦，`build_surface_creeping_vine()` 升级细藤分叉与高密折叶；
   4. `geo_primitives.begin_clean_asset_scene()` + `asset_qa.find_factory_default_leaks()` 硬拦截默认 `Cube/Camera/Light` 泄漏；`physics_bake.bake_rigid_body_settle()` 自动做刚体质心归一化；`texture_maps` 内置 `prep-decal`/`prep-gobo`；`batch_image_gen` 消除 `refs/scenes/` 双拼路径；`ci.yml` 增加 `workflow_dispatch`。
 - **理由**：彻底根除 v4 实机压测与逐行代码审阅中发现的暗病与高发踩坑，确保后续 v5 视觉与 AI-3D 迭代在零底层缺陷基线上快速推进。
+
+## ADR-015：v6 360° 街角世界搭建引擎、暮色流云天空与平直面防折痕法线机制（2026-12）
+- **决策**：
+  1. 新增 `blender_lib/env_worldbuilding.py`，沉淀可跨场景复用的 360° 无缝十字街道（`build_seamless_street_intersection`）、退台石基砖墙院门（`build_layered_garden_wall_segment`）、深窗洞挑檐町屋立面（`build_detailed_machiya_facade`）、电线杆悬链电线（`build_utility_pole_and_wires`）、路缘湿润落叶集群（`build_wet_fallen_leaves_cluster`）及远景天际线环（`build_distant_skyline_ring`）；
+  2. 在 `blender_lib/lighting_env.py` 新增程序化透视流云暮色天空（`setup_twilight_cloud_sky`，修正 World 射线 `Z` 真实高程映射并加入地平线云雾渐隐）与远景路灯暖光虚化点（`add_distant_bokeh_practicals`）；
+  3. 在 `blender_lib/geo_primitives.py` 新增 `mark_sharp_edges_by_angle()` 并升级 `build_mesh_object()`，为平滑着色自动硬化 `>= 35°` 折角边界与 `WEIGHTED_NORMAL`/`EDGE_SPLIT`，根除建筑白墙斜对角法线折痕；
+  4. 在 `blender_lib/asset_qa.py` 新增 `check_ground_horizon_coverage()` 与 `audit_environment_enclosure()`，前置拦截任何多角度机位露出悬空底座虚空边的穿帮问题。
+- **理由**：彻底改变“高精细主角站在悬空小块沙盘＋粗糙背景板里”的割裂感，将多角度零穿帮、街道纵深与空气层次固化为全项目级基础设施。

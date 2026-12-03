@@ -152,3 +152,17 @@
 4. **电影塑光校准与 v4 收官四重硬门禁**：
    - `lighting_env.py` 新增镜头外吸光黑旗（`add_negative_fill_flag`）、Alpha 树影 Gobo（`add_alpha_gobo_card`）、IES 光域网（`attach_ies_profile`）、Halation 红晕/胶片颗粒与包含灰球/铬球/24 色卡的 **VFX Lookdev 转台（`create_vfx_lookdev_calibration_rig`）**；
    - 渲染前必须通过 `asset_qa.check_camera_focus_in_frustum()`（杜绝 DOF 脱靶）、`audit_metric_uv_density()`（`0.75–1.30`）、`audit_grounding_clearance()`（防浮空/过陷）；渲染后通过 `compare_sheet roi-zoom` 6 宫格 2× 放大与 `scene_qa check-render --check-sharpness` 焦平面拉普拉斯清晰度硬检。
+
+---
+
+## 十二、v6 电影级环境世界搭建与 360° 无虚空围合规范
+
+为彻底消除“孤立底座悬空掉进纯蓝虚空、平砖平板抢戏、背景建筑成光秃假盒子与平墙斜折痕”问题，v6 新增全套通用环境世界引擎（`blender_lib/env_worldbuilding.py`）：
+
+1. **拒绝悬空底座（360° 街角围合红线）**：禁止使用孤立方块底座；所有街角/室外场景须通过 `build_seamless_street_intersection()` 铺设 `>= 64m` 湿润沥青交叉马路、对向带路缘石人行道、斑马线与铸铁井盖，配合 `build_distant_skyline_ring()` 生成 L3 远景天际线，并强制经 `asset_qa.audit_environment_enclosure()`（校验全机位下视角 `20m` 内零 `GROUND_HORIZON_VOID_EXPOSED`）。
+2. **平直建筑面防斜折痕法线硬化**：所有建筑墙面、台基与街景硬表面在 `build_mesh_object(..., smooth_shading=True)` 时自动通过 `mark_sharp_edges_by_angle(angle_deg=35.0)` 标记锐边并挂载 `WeightedNormal(keep_sharp=True)` / `EdgeSplit`，杜绝大平面横穿对角线斜影伪影。
+3. **退台层次、街景烟火气与湿润微生态**：
+   - 中景围墙优先使用 `build_layered_garden_wall_segment()`（花岗岩墙裙、砖柱+石帽、瓦檐压顶、排水孔与带屋檐木院门）；
+   - 邻街建筑必须使用 `build_detailed_machiya_facade()`（石勒脚、柱梁框架、16cm 深窗洞木格子、出挑雨檐与暖光内景）；
+   - 配齐 `build_utility_pole_and_wires()`（电线杆、瓷瓶与悬链线电缆）及 `build_wet_fallen_leaves_cluster()`（沿路缘石/墙角平方聚集的弧面湿润落叶）。
+4. **暮色流云天空与前暖后冷背景退让**：启用 `lighting_env.setup_twilight_cloud_sky()` 透视多层流云与晚霞地平线，结合 `add_distant_bokeh_practicals()` 在街道远端布置暖光虚化路灯点，同时压暗降饱和中景砖墙，稳稳托起前景主角。
