@@ -15,7 +15,7 @@ unit-testable offline outside Blender.
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from blender_lib.scene_assembler import find_unbound_material_slots
@@ -858,3 +858,258 @@ def audit_environment_enclosure(
             errors.append(f"{err} [camera={cam.name}]")
 
     return {"passed": len(errors) == 0, "errors": errors, "cameras_checked": checked}
+
+
+# ---------------------------------------------------------------------------
+# v7 Anti-Box, 4-Facade Relief, Terrain Grounding & VRAM Instancing QA Gate
+# ---------------------------------------------------------------------------
+
+
+def check_anti_box_structure_complexity(
+    name: str,
+    bbox_dims_xyz: Sequence[float],
+    poly_count: int,
+    *,
+    min_structure_dim_m: float = 2.0,
+    min_height_m: float = 1.5,
+    min_polys_per_large_structure: int = 48,
+    min_polys_per_surface_m2: float = 0.35,
+) -> list[str]:
+    """Block low-poly lazy cubes/boxes disguised as mid-ground or background buildings."""
+    wx, dy, hz = float(bbox_dims_xyz[0]), float(bbox_dims_xyz[1]), float(bbox_dims_xyz[2])
+    if max(wx, dy) < float(min_structure_dim_m) or hz < float(min_height_m):
+        return []
+
+    surface_m2 = max(1.0, 2.0 * (wx * dy + wx * hz + dy * hz))
+    density = float(poly_count) / surface_m2
+    if int(poly_count) < int(min_polys_per_large_structure) or density < float(
+        min_polys_per_surface_m2
+    ):
+        return [
+            f"LAZY_BOX_STRUCTURE: {name} dims=({wx:.2f}, {dy:.2f}, {hz:.2f})m has only "
+            f"{int(poly_count)} polys ({density:.3f} polys/m^2 < "
+            f"{min_polys_per_surface_m2:.2f}; min_polys={min_polys_per_large_structure})"
+        ]
+    return []
+
+
+def check_facade_geometric_relief(
+    name: str,
+    facade_plane_coords: dict[str, Sequence[float]],
+    *,
+    min_relief_depth_m: float = 0.04,
+    min_articulated_sides: int = 3,
+) -> list[str]:
+    """Verify buildings have real 3D window/eave relief across >= `min_articulated_sides` walls."""
+    sides = ("+X", "-X", "+Y", "-Y")
+    articulated: list[str] = []
+    flat_sides: list[str] = []
+
+    for side in sides:
+        vals = [float(v) for v in facade_plane_coords.get(side, ())]
+        if len(vals) >= 4 and (max(vals) - min(vals)) >= float(min_relief_depth_m):
+            articulated.append(side)
+        else:
+            flat_sides.append(side)
+
+    if len(articulated) < int(min_articulated_sides):
+        return [
+            f"BARE_FLAT_FACADE: {name} only has geometric relief >= {min_relief_depth_m:.2f}m "
+            f"on {len(articulated)}/4 facades ({articulated}); bare sides={flat_sides}"
+        ]
+    return []
+
+
+def check_terrain_grounding_clearance(
+    name: str,
+    obj_min_z: float,
+    corner_ground_zs: Sequence[float],
+    *,
+    max_float_m: float = 0.06,
+) -> list[str]:
+    """Verify sloped-terrain structures do not float above any footprint corner."""
+    if not corner_ground_zs:
+        return []
+    lowest_ground = min(float(z) for z in corner_ground_zs)
+    gap = float(obj_min_z) - lowest_ground
+    if gap > float(max_float_m):
+        return [
+            f"FLOATING_ON_TERRAIN: {name} min_z={float(obj_min_z):.3f}m floats "
+            f"{gap:.3f}m above lowest terrain corner {lowest_ground:.3f}m "
+            f"(max_float={max_float_m:.3f}m)"
+        ]
+    return []
+
+
+def check_vram_instancing_budget(
+    unique_mesh_polys: dict[str, int],
+    instance_mesh_names: Sequence[str],
+    *,
+    max_unique_polys: int = 1_200_000,
+    min_instancing_ratio: float = 1.25,
+    min_instances_for_ratio: int = 12,
+) -> list[str]:
+    """Enforce 8 GB VRAM unique-polygon ceiling and district/forest shared-mesh instancing."""
+    errors: list[str] = []
+    total_unique = sum(max(0, int(v)) for v in unique_mesh_polys.values())
+    unique_cnt = max(1, len(unique_mesh_polys))
+    inst_cnt = len(instance_mesh_names)
+    ratio = float(inst_cnt) / float(unique_cnt)
+
+    if total_unique > int(max_unique_polys):
+        errors.append(
+            f"VRAM_UNIQUE_POLY_BUDGET_EXCEEDED: {total_unique:,} unique polys across "
+            f"{len(unique_mesh_polys)} meshes exceeds {int(max_unique_polys):,} limit"
+        )
+    if inst_cnt >= int(min_instances_for_ratio) and ratio < float(min_instancing_ratio):
+        errors.append(
+            f"LOW_INSTANCING_RATIO: {inst_cnt} objects use {len(unique_mesh_polys)} unique meshes "
+            f"(ratio={ratio:.2f}x < {min_instancing_ratio:.2f}x)"
+        )
+    return errors
+
+
+def _extract_local_facade_coords(obj: Any) -> dict[str, list[float]]:
+    """Sample outer-shell wall face coordinate spreads on local `+X`, `-X`, `+Y`, `-Y` walls."""
+    mesh = getattr(obj, "data", None)
+    if mesh is None or len(getattr(mesh, "vertices", ())) == 0:
+        return {"+X": [], "-X": [], "+Y": [], "-Y": []}
+
+    xs = [float(v.co.x) for v in mesh.vertices]
+    ys = [float(v.co.y) for v in mesh.vertices]
+    zs = [float(v.co.z) for v in mesh.vertices]
+    lx0, lx1 = min(xs), max(xs)
+    ly0, ly1 = min(ys), max(ys)
+    lz0, lz1 = min(zs), max(zs)
+    span_x = max(1e-4, lx1 - lx0)
+    span_y = max(1e-4, ly1 - ly0)
+    wall_base_z = max(0.0, lz0) if lz0 < -0.1 else lz0
+    wall_span_z = max(1e-4, lz1 - wall_base_z)
+    cx_mid = 0.5 * (lx0 + lx1)
+    cy_mid = 0.5 * (ly0 + ly1)
+    z_lo = wall_base_z + 0.16 * wall_span_z
+    z_hi = lz1 - 0.16 * wall_span_z
+
+    sx, sy, _ = obj.matrix_world.to_scale()
+    ax_x = abs(float(sx))
+    ax_y = abs(float(sy))
+
+    coords: dict[str, list[float]] = {"+X": [], "-X": [], "+Y": [], "-Y": []}
+    for poly in mesh.polygons:
+        c = poly.center
+        if not (z_lo <= c.z <= z_hi):
+            continue
+        n = poly.normal
+        if n.x >= 0.75 and c.x >= cx_mid + 0.15 * span_x:
+            coords["+X"].append(float(c.x) * ax_x)
+        elif n.x <= -0.75 and c.x <= cx_mid - 0.15 * span_x:
+            coords["-X"].append(float(c.x) * ax_x)
+        elif n.y >= 0.75 and c.y >= cy_mid + 0.15 * span_y:
+            coords["+Y"].append(float(c.y) * ax_y)
+        elif n.y <= -0.75 and c.y <= cy_mid - 0.15 * span_y:
+            coords["-Y"].append(float(c.y) * ax_y)
+    return coords
+
+
+def audit_large_scene_fidelity(
+    building_objects: Sequence[Any],
+    *,
+    terrain_height_fn: Callable[[float, float], float] | None = None,
+    all_scene_objects: Sequence[Any] | None = None,
+    min_polys_per_large_structure: int = 48,
+    min_polys_per_surface_m2: float = 0.35,
+    min_relief_depth_m: float = 0.04,
+    min_articulated_sides: int = 3,
+    max_float_m: float = 0.06,
+    max_unique_polys: int = 1_200_000,
+    min_instancing_ratio: float = 1.25,
+    min_instances_for_ratio: int = 12,
+) -> dict[str, Any]:
+    """Run v7 4-rule Anti-Box, 4-Facade Relief, Terrain Grounding & VRAM Instancing QA Gate."""
+    import bpy
+
+    if getattr(bpy.context, "view_layer", None) is not None:
+        bpy.context.view_layer.update()
+
+    errors: list[str] = []
+    audited_buildings = 0
+
+    for obj in building_objects:
+        if getattr(obj, "type", None) != "MESH" or getattr(obj, "hide_render", False):
+            continue
+        audited_buildings += 1
+        bmin, bmax = _world_bbox(obj)
+        dims = (bmax[0] - bmin[0], bmax[1] - bmin[1], bmax[2] - bmin[2])
+        poly_cnt = len(obj.data.polygons)
+
+        errors.extend(
+            check_anti_box_structure_complexity(
+                obj.name,
+                dims,
+                poly_cnt,
+                min_polys_per_large_structure=min_polys_per_large_structure,
+                min_polys_per_surface_m2=min_polys_per_surface_m2,
+            )
+        )
+        facade_coords = _extract_local_facade_coords(obj)
+        errors.extend(
+            check_facade_geometric_relief(
+                obj.name,
+                facade_coords,
+                min_relief_depth_m=min_relief_depth_m,
+                min_articulated_sides=min_articulated_sides,
+            )
+        )
+        if terrain_height_fn is not None:
+            sample_pts = (
+                (bmin[0], bmin[1]),
+                (bmax[0], bmin[1]),
+                (bmax[0], bmax[1]),
+                (bmin[0], bmax[1]),
+                (0.5 * (bmin[0] + bmax[0]), 0.5 * (bmin[1] + bmax[1])),
+            )
+            ground_zs = [float(terrain_height_fn(px, py)) for px, py in sample_pts]
+            errors.extend(
+                check_terrain_grounding_clearance(
+                    obj.name,
+                    bmin[2],
+                    ground_zs,
+                    max_float_m=max_float_m,
+                )
+            )
+
+    pool_objs = list(all_scene_objects) if all_scene_objects is not None else list(building_objects)
+    unique_mesh_polys: dict[str, int] = {}
+    instance_mesh_names: list[str] = []
+    for obj in pool_objs:
+        if getattr(obj, "type", None) != "MESH" or getattr(obj, "hide_render", False):
+            continue
+        if any(
+            is_inst_lib_collection_name(getattr(c, "name", ""))
+            for c in getattr(obj, "users_collection", ()) or ()
+        ):
+            continue
+        mesh = obj.data
+        unique_mesh_polys[mesh.name] = len(mesh.polygons)
+        instance_mesh_names.append(mesh.name)
+
+    errors.extend(
+        check_vram_instancing_budget(
+            unique_mesh_polys,
+            instance_mesh_names,
+            max_unique_polys=max_unique_polys,
+            min_instancing_ratio=min_instancing_ratio,
+            min_instances_for_ratio=min_instances_for_ratio,
+        )
+    )
+
+    return {
+        "passed": len(errors) == 0,
+        "errors": errors,
+        "metrics": {
+            "buildings_checked": audited_buildings,
+            "unique_meshes": len(unique_mesh_polys),
+            "unique_polys": sum(unique_mesh_polys.values()),
+            "total_instances": len(instance_mesh_names),
+        },
+    }
