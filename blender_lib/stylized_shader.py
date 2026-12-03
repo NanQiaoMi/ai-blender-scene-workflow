@@ -2350,6 +2350,7 @@ def build_multi_window_interior_material(
     name: str,
     *,
     room_atlas_path: Path | None = None,
+    atlas_grid: tuple[int, int] = (1, 1),
     lit_ratio: float = 0.58,
     warm_hex: str = "#FFD08A",
     cool_dim_hex: str = "#21314A",
@@ -2397,7 +2398,7 @@ def build_multi_window_interior_material(
     sep_uv = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(tex_coord.outputs["UV"], sep_uv.inputs["Vector"])
 
-    # Horizontal distance from window center (`|U - 0.5| * 2`) frames left/right curtains
+    # Horizontal distance from window center (`|U - 0.5|`) frames left/right curtains
     u_off = nt.nodes.new("ShaderNodeMath")
     u_off.operation = "SUBTRACT"
     nt.links.new(sep_uv.outputs["X"], u_off.inputs[0])
@@ -2433,7 +2434,81 @@ def build_multi_window_interior_material(
         room_tex = nt.nodes.new("ShaderNodeTexImage")
         room_tex.image = _load_image_datablock(Path(room_atlas_path), non_color=False)
         room_tex.extension = "EXTEND"
-        nt.links.new(tex_coord.outputs["UV"], room_tex.inputs["Vector"])
+        cols = max(1, int(atlas_grid[0]))
+        rows = max(1, int(atlas_grid[1]))
+        n_tiles = cols * rows
+        if n_tiles > 1:
+            rand_shift = nt.nodes.new("ShaderNodeMath")
+            rand_shift.operation = "ADD"
+            nt.links.new(obj_info.outputs["Random"], rand_shift.inputs[0])
+            rand_shift.inputs[1].default_value = 13.7
+
+            wn_tile = nt.nodes.new("ShaderNodeTexWhiteNoise")
+            wn_tile.noise_dimensions = "4D"
+            nt.links.new(v_snap.outputs["Vector"], wn_tile.inputs["Vector"])
+            nt.links.new(rand_shift.outputs["Value"], wn_tile.inputs["W"])
+
+            tile_scale = nt.nodes.new("ShaderNodeMath")
+            tile_scale.operation = "MULTIPLY"
+            nt.links.new(wn_tile.outputs["Value"], tile_scale.inputs[0])
+            tile_scale.inputs[1].default_value = float(n_tiles) - 1e-4
+
+            tile_idx = nt.nodes.new("ShaderNodeMath")
+            tile_idx.operation = "FLOOR"
+            nt.links.new(tile_scale.outputs["Value"], tile_idx.inputs[0])
+
+            col_mod = nt.nodes.new("ShaderNodeMath")
+            col_mod.operation = "MODULO"
+            nt.links.new(tile_idx.outputs["Value"], col_mod.inputs[0])
+            col_mod.inputs[1].default_value = float(cols)
+
+            row_div = nt.nodes.new("ShaderNodeMath")
+            row_div.operation = "DIVIDE"
+            nt.links.new(tile_idx.outputs["Value"], row_div.inputs[0])
+            row_div.inputs[1].default_value = float(cols)
+
+            row_idx = nt.nodes.new("ShaderNodeMath")
+            row_idx.operation = "FLOOR"
+            nt.links.new(row_div.outputs["Value"], row_idx.inputs[0])
+
+            u_inset = nt.nodes.new("ShaderNodeMapRange")
+            u_inset.clamp = True
+            u_inset.inputs["To Min"].default_value = 0.025
+            u_inset.inputs["To Max"].default_value = 0.975
+            nt.links.new(sep_uv.outputs["X"], u_inset.inputs["Value"])
+
+            v_inset = nt.nodes.new("ShaderNodeMapRange")
+            v_inset.clamp = True
+            v_inset.inputs["To Min"].default_value = 0.025
+            v_inset.inputs["To Max"].default_value = 0.975
+            nt.links.new(sep_uv.outputs["Y"], v_inset.inputs["Value"])
+
+            u_sum = nt.nodes.new("ShaderNodeMath")
+            u_sum.operation = "ADD"
+            nt.links.new(u_inset.outputs["Result"], u_sum.inputs[0])
+            nt.links.new(col_mod.outputs["Value"], u_sum.inputs[1])
+
+            v_sum = nt.nodes.new("ShaderNodeMath")
+            v_sum.operation = "ADD"
+            nt.links.new(v_inset.outputs["Result"], v_sum.inputs[0])
+            nt.links.new(row_idx.outputs["Value"], v_sum.inputs[1])
+
+            u_out = nt.nodes.new("ShaderNodeMath")
+            u_out.operation = "DIVIDE"
+            nt.links.new(u_sum.outputs["Value"], u_out.inputs[0])
+            u_out.inputs[1].default_value = float(cols)
+
+            v_out = nt.nodes.new("ShaderNodeMath")
+            v_out.operation = "DIVIDE"
+            nt.links.new(v_sum.outputs["Value"], v_out.inputs[0])
+            v_out.inputs[1].default_value = float(rows)
+
+            comb = nt.nodes.new("ShaderNodeCombineXYZ")
+            nt.links.new(u_out.outputs["Value"], comb.inputs["X"])
+            nt.links.new(v_out.outputs["Value"], comb.inputs["Y"])
+            nt.links.new(comb.outputs["Vector"], room_tex.inputs["Vector"])
+        else:
+            nt.links.new(tex_coord.outputs["UV"], room_tex.inputs["Vector"])
         lit_base: Any = room_tex.outputs["Color"]
     else:
         lit_base = hex_to_rgba(warm_hex)
@@ -2594,4 +2669,148 @@ def build_biome_terrain_material(
     rough_in = get_socket(bsdf.inputs, "Roughness")
     if rough_in is not None:
         rough_in.default_value = 0.88
+    return mat
+
+
+def build_atlas_signbox_material(
+    name: str,
+    atlas_path: Path | None = None,
+    *,
+    atlas_grid: tuple[int, int] = (2, 2),
+    emission_strength: float = 1.45,
+    roughness: float = 0.28,
+    fallback_hex: str = "#F2C67E",
+) -> Any:
+    """Build per-instance 2x2 signboard atlas material with soft bezel edge vignette."""
+    mat = _get_or_reset_material(name)
+    nt = ensure_node_tree(mat)
+    bsdf = find_node_by_type(nt, "BSDF_PRINCIPLED") or nt.nodes.new("ShaderNodeBsdfPrincipled")
+
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    sep_uv = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tex_coord.outputs["UV"], sep_uv.inputs["Vector"])
+    obj_info = nt.nodes.new("ShaderNodeObjectInfo")
+
+    # Soft bezel vignette near frame edges (`|U-0.5|` or `|V-0.5|` > 0.38)
+    u_off = nt.nodes.new("ShaderNodeMath")
+    u_off.operation = "SUBTRACT"
+    nt.links.new(sep_uv.outputs["X"], u_off.inputs[0])
+    u_off.inputs[1].default_value = 0.5
+    u_abs = nt.nodes.new("ShaderNodeMath")
+    u_abs.operation = "ABSOLUTE"
+    nt.links.new(u_off.outputs["Value"], u_abs.inputs[0])
+
+    v_off = nt.nodes.new("ShaderNodeMath")
+    v_off.operation = "SUBTRACT"
+    nt.links.new(sep_uv.outputs["Y"], v_off.inputs[0])
+    v_off.inputs[1].default_value = 0.5
+    v_abs = nt.nodes.new("ShaderNodeMath")
+    v_abs.operation = "ABSOLUTE"
+    nt.links.new(v_off.outputs["Value"], v_abs.inputs[0])
+
+    edge_max = nt.nodes.new("ShaderNodeMath")
+    edge_max.operation = "MAXIMUM"
+    nt.links.new(u_abs.outputs["Value"], edge_max.inputs[0])
+    nt.links.new(v_abs.outputs["Value"], edge_max.inputs[1])
+
+    bezel_vig = nt.nodes.new("ShaderNodeMapRange")
+    bezel_vig.clamp = True
+    bezel_vig.inputs["From Min"].default_value = 0.36
+    bezel_vig.inputs["From Max"].default_value = 0.50
+    bezel_vig.inputs["To Min"].default_value = 1.0
+    bezel_vig.inputs["To Max"].default_value = 0.38
+    nt.links.new(edge_max.outputs["Value"], bezel_vig.inputs["Value"])
+
+    if atlas_path is not None and Path(atlas_path).is_file():
+        tex = nt.nodes.new("ShaderNodeTexImage")
+        tex.image = _load_image_datablock(Path(atlas_path), non_color=False)
+        tex.extension = "EXTEND"
+        cols = max(1, int(atlas_grid[0]))
+        rows = max(1, int(atlas_grid[1]))
+        n_tiles = cols * rows
+        if n_tiles > 1:
+            t_scale = nt.nodes.new("ShaderNodeMath")
+            t_scale.operation = "MULTIPLY"
+            nt.links.new(obj_info.outputs["Random"], t_scale.inputs[0])
+            t_scale.inputs[1].default_value = float(n_tiles) - 1e-4
+
+            t_idx = nt.nodes.new("ShaderNodeMath")
+            t_idx.operation = "FLOOR"
+            nt.links.new(t_scale.outputs["Value"], t_idx.inputs[0])
+
+            col_mod = nt.nodes.new("ShaderNodeMath")
+            col_mod.operation = "MODULO"
+            nt.links.new(t_idx.outputs["Value"], col_mod.inputs[0])
+            col_mod.inputs[1].default_value = float(cols)
+
+            row_div = nt.nodes.new("ShaderNodeMath")
+            row_div.operation = "DIVIDE"
+            nt.links.new(t_idx.outputs["Value"], row_div.inputs[0])
+            row_div.inputs[1].default_value = float(cols)
+
+            row_idx = nt.nodes.new("ShaderNodeMath")
+            row_idx.operation = "FLOOR"
+            nt.links.new(row_div.outputs["Value"], row_idx.inputs[0])
+
+            u_in = nt.nodes.new("ShaderNodeMapRange")
+            u_in.clamp = True
+            u_in.inputs["To Min"].default_value = 0.03
+            u_in.inputs["To Max"].default_value = 0.97
+            nt.links.new(sep_uv.outputs["X"], u_in.inputs["Value"])
+
+            v_in = nt.nodes.new("ShaderNodeMapRange")
+            v_in.clamp = True
+            v_in.inputs["To Min"].default_value = 0.03
+            v_in.inputs["To Max"].default_value = 0.97
+            nt.links.new(sep_uv.outputs["Y"], v_in.inputs["Value"])
+
+            u_sum = nt.nodes.new("ShaderNodeMath")
+            u_sum.operation = "ADD"
+            nt.links.new(u_in.outputs["Result"], u_sum.inputs[0])
+            nt.links.new(col_mod.outputs["Value"], u_sum.inputs[1])
+
+            v_sum = nt.nodes.new("ShaderNodeMath")
+            v_sum.operation = "ADD"
+            nt.links.new(v_in.outputs["Result"], v_sum.inputs[0])
+            nt.links.new(row_idx.outputs["Value"], v_sum.inputs[1])
+
+            u_out = nt.nodes.new("ShaderNodeMath")
+            u_out.operation = "DIVIDE"
+            nt.links.new(u_sum.outputs["Value"], u_out.inputs[0])
+            u_out.inputs[1].default_value = float(cols)
+
+            v_out = nt.nodes.new("ShaderNodeMath")
+            v_out.operation = "DIVIDE"
+            nt.links.new(v_sum.outputs["Value"], v_out.inputs[0])
+            v_out.inputs[1].default_value = float(rows)
+
+            comb = nt.nodes.new("ShaderNodeCombineXYZ")
+            nt.links.new(u_out.outputs["Value"], comb.inputs["X"])
+            nt.links.new(v_out.outputs["Value"], comb.inputs["Y"])
+            nt.links.new(comb.outputs["Vector"], tex.inputs["Vector"])
+        else:
+            nt.links.new(tex_coord.outputs["UV"], tex.inputs["Vector"])
+        panel_src: Any = tex.outputs["Color"]
+    else:
+        panel_src = hex_to_rgba(fallback_hex)
+
+    lit_col = _mix_rgba(
+        nt,
+        "MIX",
+        bezel_vig.outputs["Result"],
+        (0.08, 0.06, 0.04, 1.0),
+        panel_src,
+    )
+    base_in = get_socket(bsdf.inputs, "Base Color")
+    if base_in is not None and lit_col is not None:
+        nt.links.new(lit_col, base_in)
+    em_in = get_socket(bsdf.inputs, "Emission Color")
+    if em_in is not None and lit_col is not None:
+        nt.links.new(lit_col, em_in)
+    em_str = get_socket(bsdf.inputs, "Emission Strength")
+    if em_str is not None:
+        em_str.default_value = float(emission_strength)
+    rough_in = get_socket(bsdf.inputs, "Roughness")
+    if rough_in is not None:
+        rough_in.default_value = max(0.0, min(1.0, float(roughness)))
     return mat

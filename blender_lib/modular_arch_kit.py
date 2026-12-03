@@ -17,7 +17,8 @@ from blender_lib import geo_primitives as gp
 
 # Material slot indices shared across modular buildings:
 # 0: wall plaster/brick/charred timber, 1: timber trim, 2: stone plinth, 3: roof tile,
-# 4: interior window, 5: wrought iron / metal, 6: awning stripe, 7: lit signboard
+# 4: interior window, 5: wrought iron / metal, 6: awning stripe / greenery, 7: lit signboard,
+# 8: warm porch lantern washi diffuser
 DEFAULT_MODULAR_ARCH_SLOTS: tuple[str, ...] = (
     "SLOT_DISTRICT_PLASTER",
     "SLOT_AGED_CEDAR",
@@ -27,6 +28,7 @@ DEFAULT_MODULAR_ARCH_SLOTS: tuple[str, ...] = (
     "SLOT_WROUGHT_IRON",
     "SLOT_AWNING_STRIPE",
     "SLOT_LIT_SIGNBOX",
+    "SLOT_LANTERN_WASHI",
 )
 
 BUILDING_STYLE_PRESETS: dict[str, dict[str, Any]] = {
@@ -50,6 +52,7 @@ BUILDING_STYLE_PRESETS: dict[str, dict[str, Any]] = {
             "SLOT_WROUGHT_IRON",
             "SLOT_AWNING_STRIPE",
             "SLOT_LIT_SIGNBOX",
+            "SLOT_LANTERN_WASHI",
         ),
     },
     "corner_shopfront": {
@@ -72,6 +75,7 @@ BUILDING_STYLE_PRESETS: dict[str, dict[str, Any]] = {
             "SLOT_WROUGHT_IRON",
             "SLOT_AWNING_STRIPE",
             "SLOT_LIT_SIGNBOX",
+            "SLOT_LANTERN_WASHI",
         ),
     },
     "brick_courtyard_house": {
@@ -94,6 +98,7 @@ BUILDING_STYLE_PRESETS: dict[str, dict[str, Any]] = {
             "SLOT_WROUGHT_IRON",
             "SLOT_AWNING_STRIPE",
             "SLOT_LIT_SIGNBOX",
+            "SLOT_LANTERN_WASHI",
         ),
     },
     "timber_inn": {
@@ -161,11 +166,10 @@ def generate_building_blueprint(
         wall_len = wx if side in ("front", "back") else dy
         # Corner-safe bay count keeps >= 0.80m margin at corners so adjacent wall windows clear
         n_bays = 1 if wall_len < 4.55 else (2 if wall_len < 6.30 else 3)
-        has_balcony = (
-            n_floors >= 2
-            and side in ("front", "left", "right")
-            and rng.random()
-            < float(preset["has_balcony_prob"]) * (1.0 if side == "front" else 0.40)
+        # Restrict balconies to front facade (or wide back facades) so tight alleys stay clear
+        has_balcony = n_floors >= 2 and (
+            (side == "front" and rng.random() < float(preset["has_balcony_prob"]))
+            or (side == "back" and wall_len >= 5.0 and rng.random() < 0.20)
         )
         floors_spec: list[list[str]] = []
         for fl_idx in range(n_floors):
@@ -206,6 +210,9 @@ def generate_building_blueprint(
             and rng.random() < float(preset["has_ac_prob"])
         )
         has_signboard = side == "front" and rng.random() < float(preset["has_signboard_prob"])
+        has_porch_lantern = side == "front"
+        has_meter_box = side in ("left", "right", "back") and lod == "LOD0"
+        has_window_hoods = lod == "LOD0" and n_floors >= 2
         facades[side] = {
             "wall_len_m": round(wall_len, 3),
             "bays": n_bays,
@@ -217,6 +224,9 @@ def generate_building_blueprint(
             "has_ac": bool(has_ac),
             "has_downspout": side in ("front", "back") or rng.random() < 0.5,
             "has_signboard": bool(has_signboard),
+            "has_porch_lantern": bool(has_porch_lantern),
+            "has_meter_box": bool(has_meter_box),
+            "has_window_hoods": bool(has_window_hoods),
         }
 
     clutter_pick = [
@@ -224,6 +234,9 @@ def generate_building_blueprint(
     ]
     if not clutter_pick:
         clutter_pick = ["chimney"]
+
+    has_antenna = preset["roof_style"] == "flat_parapet" or (lod == "LOD0" and rng.random() < 0.45)
+    has_tile_ribs = lod == "LOD0" and preset["roof_style"] != "flat_parapet"
 
     return {
         "seed": int(seed),
@@ -242,6 +255,8 @@ def generate_building_blueprint(
             "eave_overhang": 0.34 if lod == "LOD0" else 0.30,
             "ridge_cap_h": 0.10,
             "clutter": clutter_pick,
+            "has_antenna": bool(has_antenna),
+            "has_tile_ribs": bool(has_tile_ribs),
         },
         "slots": list(preset["slots"]),
     }
@@ -543,6 +558,7 @@ def _append_facade_opening_bay(
     kind: str,
     *,
     is_lod0: bool,
+    has_hood: bool = False,
 ) -> None:
     """Append a true 3D recessed window, balcony door, shopfront, or alley door onto `side`."""
     bev = 0.004 if is_lod0 else 0.0
@@ -557,59 +573,111 @@ def _append_facade_opening_bay(
     else:
         bay_w, bay_h = 1.14, 1.06
 
-    # Projecting frame jambs & lintel/sill create true shadow relief on all 4 facades
-    frame_pos, yaw = _facade_transform(side, width_x, depth_y, along, 0.035, cz)
-    frame_t = 0.065
+    # Deep projecting frame jambs & lintel/sill create crisp shadow reveal on all 4 facades
+    frame_pos, yaw = _facade_transform(side, width_x, depth_y, along, 0.055, cz)
+    frame_t = 0.070
+    frame_d = 0.15 if is_lod0 else 0.12
     inner_w = max(0.3, bay_w - 2.0 * frame_t)
     inner_h = max(0.3, bay_h - 2.0 * frame_t)
 
     # Perimeter timber casing
     for sx in (-1.0, 1.0):
         j_pos, _ = _facade_transform(
-            side, width_x, depth_y, along + sx * (bay_w - frame_t) * 0.5, 0.035, cz
-        )
-        gp.add_box(bm, j_pos, (frame_t, 0.11, bay_h), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=1)
-    for sz in (-1.0, 1.0):
-        h_pos, _ = _facade_transform(
-            side, width_x, depth_y, along, 0.035, cz + sz * (bay_h - frame_t) * 0.5
+            side, width_x, depth_y, along + sx * (bay_w - frame_t) * 0.5, 0.060, cz
         )
         gp.add_box(
-            bm, h_pos, (inner_w, 0.11, frame_t), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=1
+            bm, j_pos, (frame_t, frame_d, bay_h), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=1
+        )
+    for sz in (-1.0, 1.0):
+        h_pos, _ = _facade_transform(
+            side, width_x, depth_y, along, 0.060, cz + sz * (bay_h - frame_t) * 0.5
+        )
+        gp.add_box(
+            bm, h_pos, (inner_w, frame_d, frame_t), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=1
         )
 
     # Projecting sill (windows only) & header lintel
     if kind not in ("alley_door", "balcony_door"):
         sill_pos, _ = _facade_transform(
-            side, width_x, depth_y, along, 0.065, cz - bay_h * 0.5 - 0.03
+            side, width_x, depth_y, along, 0.085, cz - bay_h * 0.5 - 0.032
         )
         gp.add_box(
             bm,
             sill_pos,
-            (bay_w + 0.14, 0.16, 0.065),
+            (bay_w + 0.16, 0.18, 0.070),
             rot_deg=(0.0, 0.0, yaw),
             bevel=bev,
             mat_idx=2,
         )
     lintel_pos, _ = _facade_transform(
-        side, width_x, depth_y, along, 0.055, cz + bay_h * 0.5 + 0.045
+        side, width_x, depth_y, along, 0.072, cz + bay_h * 0.5 + 0.045
     )
     gp.add_box(
         bm,
         lintel_pos,
-        (bay_w + 0.12, 0.14, 0.085),
+        (bay_w + 0.14, 0.16, 0.090),
         rot_deg=(0.0, 0.0, yaw),
         bevel=bev,
         mat_idx=1,
     )
 
+    # Miniature tilted rain hood, corbels, shutter box & window planter on LOD0 upper windows
+    if is_lod0 and has_hood and kind in ("lattice_window", "recessed_window"):
+        hood_pos, _ = _facade_transform(
+            side, width_x, depth_y, along, 0.14, cz + bay_h * 0.5 + 0.13
+        )
+        tilt_x = 18.0 if side in ("front", "back") else 0.0
+        tilt_y = (-18.0 if side == "right" else 18.0) if side in ("left", "right") else 0.0
+        gp.add_box(
+            bm,
+            hood_pos,
+            (bay_w + 0.24, 0.26, 0.045),
+            rot_deg=(tilt_x, tilt_y, yaw),
+            bevel=bev,
+            mat_idx=3,
+        )
+        for sx in (-1.0, 1.0):
+            cor_pos, _ = _facade_transform(
+                side, width_x, depth_y, along + sx * (bay_w * 0.44), 0.10, cz + bay_h * 0.5 + 0.05
+            )
+            gp.add_box(bm, cor_pos, (0.045, 0.16, 0.09), rot_deg=(0.0, 0.0, yaw), mat_idx=1)
+        if bay_w <= 1.2:
+            shutter_pos, _ = _facade_transform(
+                side, width_x, depth_y, along + bay_w * 0.5 + 0.14, 0.055, cz
+            )
+            gp.add_box(
+                bm,
+                shutter_pos,
+                (0.24, 0.11, bay_h + 0.02),
+                rot_deg=(0.0, 0.0, yaw),
+                bevel=bev,
+                mat_idx=1,
+            )
+        if kind == "recessed_window":
+            box_pos, _ = _facade_transform(
+                side, width_x, depth_y, along, 0.135, cz - bay_h * 0.5 + 0.07
+            )
+            gp.add_box(
+                bm,
+                box_pos,
+                (bay_w * 0.72, 0.16, 0.14),
+                rot_deg=(0.0, 0.0, yaw),
+                bevel=bev,
+                mat_idx=1,
+            )
+            fol_pos, _ = _facade_transform(
+                side, width_x, depth_y, along, 0.135, cz - bay_h * 0.5 + 0.18
+            )
+            gp.add_box(bm, fol_pos, (bay_w * 0.64, 0.14, 0.11), rot_deg=(0.0, 0.0, yaw), mat_idx=6)
+
     if kind == "alley_door":
-        door_pos, _ = _facade_transform(side, width_x, depth_y, along, 0.005, cz - 0.02)
+        door_pos, _ = _facade_transform(side, width_x, depth_y, along, 0.008, cz - 0.02)
         gp.add_box(
             bm, door_pos, (inner_w, 0.05, inner_h), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=1
         )
         if is_lod0:
             pane_pos, _ = _facade_transform(
-                side, width_x, depth_y, along, 0.02, cz + inner_h * 0.22
+                side, width_x, depth_y, along, 0.024, cz + inner_h * 0.22
             )
             p_verts = gp.add_box(
                 bm,
@@ -629,7 +697,7 @@ def _append_facade_opening_bay(
             )
     else:
         # Recessed glowing/reflective window glass (`mat_idx=4`) with explicit [0, 1] UVs
-        glass_pos, _ = _facade_transform(side, width_x, depth_y, along, 0.004, cz)
+        glass_pos, _ = _facade_transform(side, width_x, depth_y, along, 0.006, cz)
         g_verts = gp.add_box(
             bm, glass_pos, (inner_w, 0.04, inner_h), rot_deg=(0.0, 0.0, yaw), mat_idx=4
         )
@@ -644,6 +712,18 @@ def _append_facade_opening_bay(
         )
         # Center mullion / sliding-door stile shared across LOD0/LOD1
         gp.add_box(bm, frame_pos, (0.045, 0.06, inner_h), rot_deg=(0.0, 0.0, yaw), mat_idx=1)
+        if kind == "shopfront" and is_lod0:
+            step_pos, _ = _facade_transform(
+                side, width_x, depth_y, along, 0.18, cz - bay_h * 0.5 - 0.04
+            )
+            gp.add_box(
+                bm,
+                step_pos,
+                (bay_w + 0.16, 0.34, 0.09),
+                rot_deg=(0.0, 0.0, yaw),
+                bevel=bev,
+                mat_idx=2,
+            )
         if kind == "balcony_door":
             # Mid horizontal timber transom on balcony sliding door
             gp.add_box(
@@ -656,7 +736,7 @@ def _append_facade_opening_bay(
         elif is_lod0 and kind in ("lattice_window", "shopfront"):
             # Fine wooden koshi lattice slats in close/mid LOD0
             for m_off in (-inner_w * 0.28, inner_w * 0.28):
-                bar_pos, _ = _facade_transform(side, width_x, depth_y, along + m_off, 0.05, cz)
+                bar_pos, _ = _facade_transform(side, width_x, depth_y, along + m_off, 0.065, cz)
                 gp.add_box(bm, bar_pos, (0.03, 0.045, inner_h), rot_deg=(0.0, 0.0, yaw), mat_idx=1)
 
 
@@ -671,17 +751,15 @@ def _append_facade_attachments(
     *,
     is_lod0: bool,
 ) -> None:
-    """Add rain eaves (`hisashi`), balconies, AC units, downspouts, awnings & signboards."""
+    """Add rain eaves, braced balconies, louvered AC+piping, framed signboards & micro-props."""
     wall_len = float(spec["wall_len_m"])
     bev = 0.004 if is_lod0 else 0.0
 
-    # Ground-floor projecting rain eave or striped shop awning
+    # Ground-floor projecting rain eave or striped shop awning with iron stay rods
     if floors >= 2 and spec.get("has_eave"):
         ez = floor_h - 0.06
-        eave_d = 0.66 if side == "front" else 0.48
+        eave_d = 0.68 if side == "front" else 0.50
         eave_pos, yaw = _facade_transform(side, width_x, depth_y, 0.0, eave_d * 0.45, ez)
-        # Outward-tilted eave overhang
-        tilt = (16.0, 0.0, yaw) if side in ("front", "back") else (0.0, 0.0, yaw)
         if side in ("front", "back"):
             gp.add_box(
                 bm,
@@ -691,6 +769,13 @@ def _append_facade_attachments(
                 bevel=bev,
                 mat_idx=6 if spec.get("has_awning") else 3,
             )
+            if is_lod0 and spec.get("has_awning"):
+                val_pos, _ = _facade_transform(
+                    side, width_x, depth_y, 0.0, eave_d * 0.90, ez - 0.12
+                )
+                gp.add_box(
+                    bm, val_pos, (wall_len + 0.12, 0.03, 0.12), rot_deg=(0.0, 0.0, yaw), mat_idx=6
+                )
         else:
             gp.add_box(
                 bm,
@@ -700,15 +785,19 @@ def _append_facade_attachments(
                 bevel=bev,
                 mat_idx=3,
             )
-            del tilt
         if is_lod0:
             for bx in (-wall_len * 0.36, 0.0, wall_len * 0.36):
-                br_pos, _ = _facade_transform(side, width_x, depth_y, bx, 0.18, ez - 0.15)
+                br_pos, _ = _facade_transform(side, width_x, depth_y, bx, 0.20, ez - 0.16)
                 gp.add_box(
-                    bm, br_pos, (0.08, 0.34, 0.14), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=1
+                    bm,
+                    br_pos,
+                    (0.08, 0.38, 0.14),
+                    rot_deg=(0.0, 0.0, yaw),
+                    bevel=bev,
+                    mat_idx=5 if spec.get("has_awning") else 1,
                 )
 
-    # Upper-floor slatted balcony railing on `LOD0` or solid parapet balcony on `LOD1`
+    # Upper-floor slatted balcony railing WITH 45-deg structural knee braces & deck planter
     if floors >= 2 and spec.get("has_balcony"):
         bz = floor_h + 0.12
         bal_w = min(wall_len * 0.64, 2.8)
@@ -716,6 +805,18 @@ def _append_facade_attachments(
         gp.add_box(bm, deck_pos, (bal_w, 0.68, 0.09), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=1)
         rail_pos, _ = _facade_transform(side, width_x, depth_y, 0.0, 0.64, bz + 0.44)
         gp.add_box(bm, rail_pos, (bal_w, 0.06, 0.07), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=1)
+        for sx in (-bal_w * 0.46, 0.0, bal_w * 0.46):
+            brace_pos, _ = _facade_transform(side, width_x, depth_y, sx, 0.24, bz - 0.18)
+            tilt_x = -42.0 if side == "front" else (42.0 if side == "back" else 0.0)
+            tilt_y = (42.0 if side == "right" else -42.0) if side in ("left", "right") else 0.0
+            gp.add_box(
+                bm,
+                brace_pos,
+                (0.065, 0.48, 0.065),
+                rot_deg=(tilt_x, tilt_y, yaw),
+                bevel=bev,
+                mat_idx=1,
+            )
         for sx in (-bal_w * 0.46, bal_w * 0.46):
             post_pos, _ = _facade_transform(side, width_x, depth_y, sx, 0.64, bz + 0.22)
             gp.add_box(bm, post_pos, (0.06, 0.06, 0.44), rot_deg=(0.0, 0.0, yaw), mat_idx=1)
@@ -725,15 +826,24 @@ def _append_facade_attachments(
                 off = -bal_w * 0.40 + (bal_w * 0.80 * bi) / max(1, n_bars - 1)
                 picket_pos, _ = _facade_transform(side, width_x, depth_y, off, 0.64, bz + 0.22)
                 gp.add_box(bm, picket_pos, (0.032, 0.032, 0.40), rot_deg=(0.0, 0.0, yaw), mat_idx=1)
+            pot_pos, _ = _facade_transform(side, width_x, depth_y, -bal_w * 0.30, 0.42, bz + 0.16)
+            gp.add_cylinder(bm, pot_pos, 0.11, 0.14, 0.18, segments=10, mat_idx=2)
+            shrub_pos, _ = _facade_transform(side, width_x, depth_y, -bal_w * 0.30, 0.42, bz + 0.30)
+            gp.add_box(bm, shrub_pos, (0.24, 0.22, 0.16), rot_deg=(0.0, 0.0, yaw), mat_idx=6)
 
-    # Exterior AC condenser box placed cleanly on blank corner plinth/pier (zero window clip)
+    # Exterior AC condenser on steel L-brackets, louvered fan grille & copper conduit pipe
     if spec.get("has_ac"):
-        ac_z = 0.72
-        ac_along = -wall_len * 0.5 + 0.48
-        ac_pos, yaw = _facade_transform(side, width_x, depth_y, ac_along, 0.18, ac_z)
-        gp.add_box(bm, ac_pos, (0.62, 0.26, 0.44), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=5)
+        ac_z = 0.78
+        ac_along = -wall_len * 0.5 + 0.50
+        ac_pos, yaw = _facade_transform(side, width_x, depth_y, ac_along, 0.20, ac_z)
+        gp.add_box(bm, ac_pos, (0.64, 0.28, 0.46), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=5)
+        for bx in (-0.22, 0.22):
+            sup_pos, _ = _facade_transform(side, width_x, depth_y, ac_along + bx, 0.16, ac_z - 0.26)
+            gp.add_box(bm, sup_pos, (0.04, 0.30, 0.05), rot_deg=(0.0, 0.0, yaw), mat_idx=5)
+            leg_pos, _ = _facade_transform(side, width_x, depth_y, ac_along + bx, 0.03, ac_z - 0.36)
+            gp.add_box(bm, leg_pos, (0.04, 0.04, 0.24), rot_deg=(0.0, 0.0, yaw), mat_idx=5)
         if is_lod0:
-            grille_pos, _ = _facade_transform(side, width_x, depth_y, ac_along - 0.08, 0.315, ac_z)
+            grille_pos, _ = _facade_transform(side, width_x, depth_y, ac_along - 0.09, 0.345, ac_z)
             gp.add_cylinder(
                 bm,
                 grille_pos,
@@ -744,12 +854,68 @@ def _append_facade_attachments(
                 rot_deg=(90.0, 0.0, yaw),
                 mat_idx=1,
             )
+            for l_z in (-0.08, 0.0, 0.08):
+                lv_pos, _ = _facade_transform(
+                    side, width_x, depth_y, ac_along - 0.09, 0.358, ac_z + l_z
+                )
+                gp.add_box(bm, lv_pos, (0.30, 0.015, 0.022), rot_deg=(0.0, 0.0, yaw), mat_idx=5)
+            pipe_h = max(0.8, floor_h - 0.35)
+            pipe_pos, _ = _facade_transform(
+                side, width_x, depth_y, ac_along + 0.34, 0.05, ac_z + pipe_h * 0.36
+            )
+            gp.add_cylinder(bm, pipe_pos, 0.024, 0.024, pipe_h, segments=8, mat_idx=5)
 
-    # Vertical glowing lightbox signboard on front facade (`mat_idx=7`)
+    # Framed wrought-iron cantilever shop signboard with explicit [0, 1] atlas UVs (`mat_idx=7`)
     if spec.get("has_signboard"):
         sz = min(floors * floor_h - 0.65, floor_h * 1.15)
-        sign_pos, yaw = _facade_transform(side, width_x, depth_y, wall_len * 0.5 - 0.34, 0.28, sz)
-        gp.add_box(bm, sign_pos, (0.14, 0.44, 1.12), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=7)
+        sign_along = wall_len * 0.5 - 0.34
+        sign_pos, yaw = _facade_transform(side, width_x, depth_y, sign_along, 0.32, sz)
+        for bz_off in (-0.42, 0.42):
+            arm_pos, _ = _facade_transform(side, width_x, depth_y, sign_along, 0.14, sz + bz_off)
+            gp.add_box(bm, arm_pos, (0.045, 0.28, 0.045), rot_deg=(0.0, 0.0, yaw), mat_idx=5)
+        for bz_off in (-0.56, 0.56):
+            cap_pos, _ = _facade_transform(side, width_x, depth_y, sign_along, 0.32, sz + bz_off)
+            gp.add_box(
+                bm, cap_pos, (0.14, 0.46, 0.04), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=5
+            )
+        for dy_off in (-0.23, 0.23):
+            st_pos, _ = _facade_transform(side, width_x, depth_y, sign_along, 0.32 + dy_off, sz)
+            gp.add_box(
+                bm, st_pos, (0.14, 0.04, 1.16), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=5
+            )
+        sb_verts = gp.add_box(
+            bm, sign_pos, (0.11, 0.42, 1.08), rot_deg=(0.0, 0.0, yaw), bevel=bev * 0.5, mat_idx=7
+        )
+        sb_set = set(sb_verts)
+        _assign_uv_quad_box(
+            bm,
+            [f for f in bm.faces if all(v in sb_set for v in f.verts)],
+            sign_pos,
+            0.42,
+            1.08,
+            yaw + 90.0,
+        )
+
+    # Warm front porch wall lantern (`mat_idx=8` diffuser, `mat_idx=5` iron arm, `mat_idx=1` cap)
+    if spec.get("has_porch_lantern"):
+        lz = min(floor_h - 0.38, 2.02)
+        l_along = -wall_len * 0.5 + 0.48
+        arm_pos, yaw = _facade_transform(side, width_x, depth_y, l_along, 0.12, lz + 0.16)
+        gp.add_box(bm, arm_pos, (0.04, 0.22, 0.04), rot_deg=(0.0, 0.0, yaw), mat_idx=5)
+        cap_pos, _ = _facade_transform(side, width_x, depth_y, l_along, 0.20, lz + 0.12)
+        gp.add_box(bm, cap_pos, (0.20, 0.20, 0.045), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=1)
+        glow_pos, _ = _facade_transform(side, width_x, depth_y, l_along, 0.20, lz - 0.02)
+        gp.add_box(bm, glow_pos, (0.14, 0.14, 0.22), rot_deg=(0.0, 0.0, yaw), mat_idx=8)
+        bot_pos, _ = _facade_transform(side, width_x, depth_y, l_along, 0.20, lz - 0.14)
+        gp.add_box(bm, bot_pos, (0.17, 0.17, 0.035), rot_deg=(0.0, 0.0, yaw), mat_idx=5)
+
+    # Utility meter box + conduit on alley/side walls
+    if spec.get("has_meter_box"):
+        m_along = wall_len * 0.5 - 0.48
+        m_pos, yaw = _facade_transform(side, width_x, depth_y, m_along, 0.075, 1.46)
+        gp.add_box(bm, m_pos, (0.26, 0.13, 0.34), rot_deg=(0.0, 0.0, yaw), bevel=bev, mat_idx=5)
+        c_pos, _ = _facade_transform(side, width_x, depth_y, m_along, 0.035, 0.90)
+        gp.add_cylinder(bm, c_pos, 0.018, 0.018, 1.15, segments=6, mat_idx=5)
 
     # Exterior vertical rainwater downspout
     if spec.get("has_downspout"):
@@ -767,8 +933,9 @@ def _append_rooftop_silhouette_props(
     clutter: Sequence[str],
     *,
     is_lod0: bool,
+    has_antenna: bool = False,
 ) -> None:
-    """Add chimneys, elevated water tanks, and rooftop vents so skyline silhouettes read richly."""
+    """Add chimneys, ridge dormers, HVAC ducts, and Yagi TV antennas onto roofs."""
     bev = 0.008 if is_lod0 else 0.0
     if "chimney" in clutter:
         cx = -width_x * 0.28
@@ -792,6 +959,15 @@ def _append_rooftop_silhouette_props(
         vy = -depth_y * 0.24
         vz = roof_eave_z + (ridge_top_z - roof_eave_z) * 0.35
         gp.add_box_bottom(bm, vx, vy, vz, 0.54, 0.44, 0.34, bevel=bev, mat_idx=5)
+    if has_antenna:
+        ax = width_x * 0.30
+        ay = depth_y * 0.26
+        az = ridge_top_z - 0.06
+        gp.add_cylinder(bm, (ax, ay, az + 0.85), 0.018, 0.018, 1.75, segments=6, mat_idx=5)
+        gp.add_box(bm, (ax, ay, az + 1.52), (0.92, 0.025, 0.025), mat_idx=5)
+        for ex in (-0.38, -0.14, 0.12, 0.36):
+            el_len = 0.68 - abs(ex) * 0.65
+            gp.add_box(bm, (ax + ex, ay, az + 1.52), (0.02, el_len, 0.022), mat_idx=5)
 
 
 def append_modular_building_to_bmesh(
@@ -816,7 +992,7 @@ def append_modular_building_to_bmesh(
 
     local_bm = bmesh.new()
 
-    # 0. Downward slope-retaining foundation skirt + stepped granite plinth (`0..0.46m`)
+    # 0. Slope-retaining foundation skirt + granite plinth + ground-floor timber wainscot dado
     if skirt_h > 1e-4:
         gp.add_box_bottom(
             local_bm,
@@ -831,6 +1007,33 @@ def append_modular_building_to_bmesh(
         )
     gp.add_box_bottom(local_bm, 0.0, 0.0, 0.0, wx + 0.10, dy + 0.10, 0.46, bevel=bev, mat_idx=2)
     gp.add_box_bottom(local_bm, 0.0, 0.0, 0.46, wx, dy, total_h - 0.46, bevel=bev, mat_idx=0)
+    gp.add_box_bottom(
+        local_bm, 0.0, 0.0, 0.46, wx + 0.05, dy + 0.05, 0.72, bevel=bev * 0.5, mat_idx=1
+    )
+    gp.add_box_bottom(
+        local_bm, 0.0, 0.0, 1.18, wx + 0.09, dy + 0.09, 0.055, bevel=bev * 0.5, mat_idx=1
+    )
+
+    # Compact single-story lean-to back annex breaking boxy massing on wide LOD0 townhouses
+    if is_lod0 and floors >= 2 and wx >= 4.8 and dy >= 3.8:
+        anx_w = wx * 0.54
+        anx_d = 0.54
+        anx_h = fh * 0.92
+        anx_y = dy * 0.5 + anx_d * 0.5 - 0.02
+        gp.add_box_bottom(
+            local_bm, 0.0, anx_y, 0.0, anx_w + 0.08, anx_d + 0.08, 0.42, bevel=bev, mat_idx=2
+        )
+        gp.add_box_bottom(
+            local_bm, 0.0, anx_y, 0.42, anx_w, anx_d, anx_h - 0.42, bevel=bev, mat_idx=0
+        )
+        gp.add_box(
+            local_bm,
+            (0.0, anx_y + 0.08, anx_h + 0.02),
+            (anx_w + 0.22, anx_d + 0.22, 0.09),
+            rot_deg=(-16.0, 0.0, 0.0),
+            bevel=bev,
+            mat_idx=3,
+        )
 
     # 1. Corner timber pilasters & perimeter floor belt beams wrapping ALL 4 facades
     for sx in (-1.0, 1.0):
@@ -852,12 +1055,13 @@ def append_modular_building_to_bmesh(
             local_bm, 0.0, 0.0, bz, wx + 0.14, dy + 0.14, 0.11, bevel=bev * 0.5, mat_idx=1
         )
 
-    # 2. All 4 facades: corner-safe window/door/shopfront bays + balconies/eaves/AC/downspouts
+    # 2. All 4 facades: deep window/door bays + hoods + braced balconies + framed signboards
     for side in _FACADE_NAMES:
         f_spec = blueprint["facades"][side]
         wall_len = float(f_spec["wall_len_m"])
         n_bays = max(1, int(f_spec["bays"]))
         usable = max(0.8, wall_len - 2.80)
+        has_hood = bool(f_spec.get("has_window_hoods", False))
         for fl_idx, bay_kinds in enumerate(f_spec["floors"]):
             z_base = fl_idx * fh
             for bay_i, kind in enumerate(bay_kinds):
@@ -865,16 +1069,26 @@ def append_modular_building_to_bmesh(
                 cz = z_base + (
                     0.99 if kind in ("alley_door", "shopfront", "balcony_door") else fh * 0.56
                 )
-                _append_facade_opening_bay(local_bm, side, wx, dy, along, cz, kind, is_lod0=is_lod0)
+                _append_facade_opening_bay(
+                    local_bm,
+                    side,
+                    wx,
+                    dy,
+                    along,
+                    cz,
+                    kind,
+                    is_lod0=is_lod0,
+                    has_hood=has_hood and fl_idx >= 1,
+                )
         _append_facade_attachments(local_bm, side, f_spec, wx, dy, floors, fh, is_lod0=is_lod0)
 
-    # 3. Articulated pitched, hipped, or commercial flat-parapet roof
+    # 3. Articulated pitched (with 3D tile ribs/gutters/gable framing), hipped, or commercial roof
     roof_cfg = blueprint["roof"]
     if roof_cfg["style"] == "flat_parapet":
         gp.add_box_bottom(
             local_bm, 0.0, 0.0, total_h, wx + 0.14, dy + 0.14, 0.14, bevel=bev, mat_idx=3
         )
-        # Four articulated parapet walls + stone coping cap around perimeter
+        # Four articulated parapet walls + stone coping cap + inner safety railing around perimeter
         parapet_h = 0.56
         for sy in (-dy * 0.5, dy * 0.5):
             gp.add_box_bottom(
@@ -891,6 +1105,13 @@ def append_modular_building_to_bmesh(
                 bevel=bev,
                 mat_idx=2,
             )
+            if is_lod0:
+                gp.add_box(
+                    local_bm,
+                    (0.0, sy * 0.90, total_h + 0.86),
+                    (wx * 0.92, 0.035, 0.035),
+                    mat_idx=5,
+                )
         for sx in (-wx * 0.5, wx * 0.5):
             gp.add_box_bottom(
                 local_bm, sx, 0.0, total_h + 0.12, 0.24, dy + 0.14, parapet_h, bevel=bev, mat_idx=0
@@ -906,7 +1127,14 @@ def append_modular_building_to_bmesh(
                 bevel=bev,
                 mat_idx=2,
             )
-        # Rooftop stair access penthouse
+            if is_lod0:
+                gp.add_box(
+                    local_bm,
+                    (sx * 0.90, 0.0, total_h + 0.86),
+                    (0.035, dy * 0.92, 0.035),
+                    mat_idx=5,
+                )
+        # Rooftop stair access penthouse + door + twin HVAC condensers & exhaust duct run
         gp.add_box_bottom(
             local_bm,
             -wx * 0.22,
@@ -917,6 +1145,12 @@ def append_modular_building_to_bmesh(
             1.28,
             bevel=bev,
             mat_idx=0,
+        )
+        gp.add_box(
+            local_bm,
+            (-wx * 0.22, dy * 0.22 - 0.74, total_h + 0.72),
+            (0.76, 0.05, 1.12),
+            mat_idx=1,
         )
         gp.add_box_bottom(
             local_bm,
@@ -929,6 +1163,19 @@ def append_modular_building_to_bmesh(
             bevel=bev,
             mat_idx=3,
         )
+        for idx_ac, ax_off in enumerate((-0.46, 0.34)):
+            hx = wx * 0.18 + ax_off
+            hy = -dy * 0.12
+            gp.add_box_bottom(
+                local_bm, hx, hy, total_h + 0.14, 0.68, 0.56, 0.62, bevel=bev, mat_idx=5
+            )
+            if is_lod0 and idx_ac == 0:
+                gp.add_box(
+                    local_bm,
+                    (hx + 0.18, hy + 0.45, total_h + 0.34),
+                    (0.24, 0.90, 0.22),
+                    mat_idx=5,
+                )
         ridge_top_z = total_h + 1.40
     else:
         if roof_cfg["style"] == "parapet_pitched":
@@ -939,14 +1186,16 @@ def append_modular_building_to_bmesh(
                 gp.add_box_bottom(
                     local_bm, 0.0, sy, total_h, wx + 0.14, 0.16, 0.34, bevel=bev, mat_idx=2
                 )
+        pitch_deg = float(roof_cfg["pitch_deg"])
+        eave_ov = float(roof_cfg["eave_overhang"])
         ridge_top_z = gp.add_safe_pitched_roof(
             local_bm,
             (0.0, 0.0),
             span_x=wx + 0.10,
             length_y=dy + 0.10,
             z_eave=total_h,
-            pitch_deg=float(roof_cfg["pitch_deg"]),
-            eave_overhang=float(roof_cfg["eave_overhang"]),
+            pitch_deg=pitch_deg,
+            eave_overhang=eave_ov,
             thickness=0.13,
             ridge_cap_h=float(roof_cfg["ridge_cap_h"]),
             add_fascia=True,
@@ -966,6 +1215,80 @@ def append_modular_building_to_bmesh(
                     bevel=bev,
                     mat_idx=3,
                 )
+        # 3D standing-seam roof tile ribs, eave tile caps, ridge finials, gutters & gable framing
+        if roof_cfg.get("has_tile_ribs", False):
+            pitch_rad = math.radians(pitch_deg)
+            half_span = (wx + 0.10) * 0.5 + eave_ov
+            slope_len = half_span / math.cos(pitch_rad)
+            roof_len_y = (dy + 0.10) + 2.0 * eave_ov
+            n_ribs = max(6, int(roof_len_y / 0.42))
+            for side_s in (-1.0, 1.0):
+                mid_x = side_s * half_span * 0.5
+                mid_z = total_h + (half_span * 0.5) * math.tan(pitch_rad) + 0.145
+                for ri in range(n_ribs):
+                    ry = -roof_len_y * 0.48 + (roof_len_y * 0.96 * ri) / max(1, n_ribs - 1)
+                    gp.add_box(
+                        local_bm,
+                        (mid_x, ry, mid_z),
+                        (slope_len, 0.048, 0.045),
+                        rot_deg=(0.0, side_s * pitch_deg, 0.0),
+                        mat_idx=3,
+                    )
+                    gp.add_box(
+                        local_bm,
+                        (side_s * (half_span - 0.03), ry, total_h + 0.11),
+                        (0.055, 0.16, 0.085),
+                        rot_deg=(0.0, side_s * pitch_deg, 0.0),
+                        mat_idx=3,
+                    )
+                # Metal rain gutter running cleanly along eave fascia
+                gp.add_box(
+                    local_bm,
+                    (side_s * (half_span + 0.045), 0.0, total_h - 0.035),
+                    (0.075, roof_len_y + 0.04, 0.065),
+                    bevel=bev * 0.5,
+                    mat_idx=5,
+                )
+            for sy in (-1.0, 1.0):
+                # Ridge finial cap (onigawara) & exposed timber gable framing
+                gp.add_box(
+                    local_bm,
+                    (0.0, sy * (roof_len_y * 0.5), ridge_top_z + 0.05),
+                    (0.30, 0.14, 0.20),
+                    bevel=bev,
+                    mat_idx=3,
+                )
+                if roof_cfg["style"] == "gable":
+                    gy = sy * ((dy + 0.10) * 0.5 + 0.015)
+                    gp.add_box(
+                        local_bm,
+                        (0.0, gy, total_h + 0.05),
+                        (wx + 0.04, 0.07, 0.09),
+                        mat_idx=1,
+                    )
+                    kp_h = max(0.25, ((wx + 0.10) * 0.5) * math.tan(pitch_rad) - 0.10)
+                    gp.add_box_bottom(
+                        local_bm, 0.0, gy, total_h + 0.06, 0.09, 0.07, kp_h, mat_idx=1
+                    )
+                    for sx in (-1.0, 1.0):
+                        gp.add_box(
+                            local_bm,
+                            (sx * (wx * 0.18), gy, total_h + 0.28),
+                            (0.065, 0.06, max(0.30, kp_h * 0.65)),
+                            rot_deg=(0.0, sx * 35.0, 0.0),
+                            mat_idx=1,
+                        )
+                        gp.add_box(
+                            local_bm,
+                            (
+                                sx * half_span * 0.5,
+                                sy * (roof_len_y * 0.5 + 0.02),
+                                total_h + (half_span * 0.5) * math.tan(pitch_rad) + 0.02,
+                            ),
+                            (slope_len + 0.06, 0.05, 0.14),
+                            rot_deg=(0.0, sx * pitch_deg, 0.0),
+                            mat_idx=1,
+                        )
 
     _append_rooftop_silhouette_props(
         local_bm,
@@ -975,16 +1298,19 @@ def append_modular_building_to_bmesh(
         ridge_top_z,
         roof_cfg.get("clutter", ()),
         is_lod0=is_lod0,
+        has_antenna=bool(roof_cfg.get("has_antenna", False)),
     )
 
-    # Apply 1m Box UV to architectural shell while preserving explicit [0, 1] window pane UVs
+    # Apply 1m Box UV to shell while preserving explicit [0, 1] window (4) & signbox (7) UVs
     uv_src = local_bm.loops.layers.uv.verify()
-    saved_glass_uvs = {
-        f: [tuple(lp[uv_src].uv) for lp in f.loops] for f in local_bm.faces if f.material_index == 4
+    saved_atlas_uvs = {
+        f: [tuple(lp[uv_src].uv) for lp in f.loops]
+        for f in local_bm.faces
+        if f.material_index in (4, 7)
     }
     gp.apply_box_uv(local_bm, uv_scale=1.0)
     uv_src = local_bm.loops.layers.uv.verify()
-    for f, uvs in saved_glass_uvs.items():
+    for f, uvs in saved_atlas_uvs.items():
         for l_dst, uv in zip(f.loops, uvs, strict=True):
             l_dst[uv_src].uv = uv
     bmesh.ops.recalc_face_normals(local_bm, faces=local_bm.faces)
@@ -1029,12 +1355,16 @@ def build_modular_building_mesh(
         if slots is not None
         else list(blueprint.get("slots", DEFAULT_MODULAR_ARCH_SLOTS))
     )
+    max_mat_idx = max(0, len(slot_list) - 1)
+    for face in bm.faces:
+        if face.material_index > max_mat_idx:
+            face.material_index = max_mat_idx
     is_lod0 = blueprint.get("lod", "LOD0") == "LOD0"
     uv_layer = bm.loops.layers.uv.verify()
-    saved_glass_uvs = [
+    saved_atlas_uvs = [
         (fi, [tuple(lp[uv_layer].uv) for lp in face.loops])
         for fi, face in enumerate(bm.faces)
-        if face.material_index == 4
+        if face.material_index in (4, 7)
     ]
     obj = gp.build_mesh_object(
         name,
@@ -1046,9 +1376,9 @@ def build_modular_building_mesh(
         add_weighted_normals=is_lod0,
         auto_sharp_angle_deg=35.0,
     )
-    if saved_glass_uvs and obj.data.uv_layers:
+    if saved_atlas_uvs and obj.data.uv_layers:
         dst_uv = obj.data.uv_layers.active.data
-        for fi, uvs in saved_glass_uvs:
+        for fi, uvs in saved_atlas_uvs:
             poly = obj.data.polygons[fi]
             if len(poly.loop_indices) == len(uvs):
                 for li, uv in zip(poly.loop_indices, uvs, strict=True):
