@@ -1,6 +1,6 @@
-# 端到端操作手册（WORKFLOW SOP v4）
+# 端到端操作手册（WORKFLOW SOP v10）
 
-本手册规范了每一个新场景从 0 到次世代游戏级 Cycles CG 成片的完整执行步骤，结合 `docs/MODELING_CRAFT_GUIDE.md` 的专业工艺标准与 **5 大强制把关闸门（Gate 1 / 2 / 2.5 / 3 / 4）**，将人工返工压至最低。
+本手册规范了每一个新场景从 0 到电影级 Cycles CG 与完整大环境生态成片的标准执行步骤，结合 [docs/MODELING_CRAFT_GUIDE.md](MODELING_CRAFT_GUIDE.md) 的专业工艺标准与 **5 大把关阶段（Gate 1 / 2 / 2.5 / 3 / 4）+ 9 重自动化 QA 门禁**，将人工返工与跨版本退化压至最低。
 
 ---
 
@@ -82,23 +82,37 @@ uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --min-
 
 ---
 
-## Stage 5：智能总装、Blender 5.1 物理光影与终审硬门禁 →【闸门 4】
+## Stage 5：智能总装、大环境搭建、Blender 5.1 物理光影与 9 重终审门禁 →【闸门 4】
 
-1. **智能总装**：调用 `scene_assembler.assemble_scene(..., auto_rebuild_stale=True)`，自动重导过期 `asset.blend` 并完成 `bind_material_library()` 材质槽绑定。
-2. **物理光影搭建**：调用 `blender_lib.lighting_env`：
-   - `apply_lighting_preset()` 启用 Blender 5.x `MULTIPLE_SCATTERING` 物理天光、分机位 EV100 曝光与安全双段辉光（`STREAKS` + `FOG_GLOW`，严禁 `GHOSTS`）；
-   - `add_window_light_portals()` 在室内开窗处放置 Cycles 光门消噪；
-   - `add_shadow_pocket_practicals()` 配合 `apply_light_linking()` 以真实开尔文色温点亮暗部；
-   - `add_radial_volume_fog()` 构建零硬边体积光束与微尘。
-3. **交图前多道自动化硬门禁（不达标禁止呈交用户）**：
-   - **总场景 3D 体检**：`blender_lib.asset_qa.audit_assembled_scene(..., check_focus_frustum=True)` 必须通过（零 `UNBOUND_MATERIAL_SLOT`、零 `INVERTED_V_ROOF`、零 `HARD_COLLISION`、全机位零 `CAMERA_OBSTRUCTED` 与 `FOCUS_OUT_OF_FRUSTUM`），配合 `audit_metric_uv_density()`（`1 UV = 1m`）与 `audit_grounding_clearance()`（防浮空/过陷）。
-   - **成片直方图、焦平面清晰度与 Squint 明度体检**：
+1. **智能总装与大环境世界引擎联动**：
+   - 调用 `scene_assembler.assemble_scene(..., auto_rebuild_stale=True)` 自动重导过期 `asset.blend` 并完成 `bind_material_library()` 材质槽绑定；
+   - 大街区与自然外景联动三大环境引擎：
+     - `blender_lib/modular_arch_kit.py`：`plan_parcel_street_grid()` 沿 `1.65m` 退线排布四风格（町屋 / 平顶商铺 / 砖院宅 / 灰泥旅馆）四面精雕 `LOD0`/`LOD1` 共享网格建筑，商铺段自动敞开正面（`open_shopfront_gaps=True`），双面垂直招牌按外法线右手法则映射防镜像 UV；
+     - `blender_lib/terrain_biome.py`：`plan_layered_hillside_biome()` 构建「镇边过渡带 + 68° 陡坡岩林 + 山顶密林」三层山地群落，`build_hillside_road_terminus()` 在路网尽端建起挡土墙、单调抬升青石阶梯、木檐牌坊与道路凸面镜；
+     - `blender_lib/street_dressing.py`：布置朝向马路的鹅颈铁艺八边路灯、多级分叉有机行道树、亮灯贩卖机，以及 `populate_courtyard_dressing()` 庭院花箱、踏脚石与石灯微生态。
+2. **Blender 5.1 物理光影、多房间/招牌图集与片场去穿帮**：
+   - `blender_lib.stylized_shader`：加载多房间视差/斜视角贴图图集（`build_multi_window_interior_material(atlas_grid=...)`）、2×2 店招图集（`build_atlas_signbox_material()`）及有机扭曲岩层山地材质（`build_biome_terrain_material()`）；
+   - `blender_lib.lighting_env`：`apply_lighting_preset()` 启用 `MULTIPLE_SCATTERING` 物理天光 / `setup_twilight_cloud_sky()` 双阶暮色流云、分机位 EV100 曝光、`STREAKS` + `FOG_GLOW` 安全双段辉光（严禁 `GHOSTS`）、`add_window_light_portals()` 与 `add_shadow_pocket_practicals()`（Light Linking）；控光黑旗 `CinemaNegativeFill_*` 默认关闭 `visible_shadow`/`visible_glossy`，`RimFillLight` 关闭 `visible_glossy`，杜绝湿路面黑影矩形与白/蓝光斑反射穿帮。
+3. **交图前 9 重自动化硬门禁与 6 机位视觉查错闭环（不达标禁止呈交用户）**：
+   - **总场景与环境 3D 硬门禁**（在总装脚本中全部执行）：
+     1. `asset_qa.audit_assembled_scene(..., check_focus_frustum=True)`（空槽 / 反顶 / 碰撞 / 视锥遮挡与对焦）；
+     2. `asset_qa.audit_metric_uv_density()`（`1 UV = 1m` 米制密度）；
+     3. `asset_qa.audit_grounding_clearance()`（近景道具/陶罐防浮空过陷）；
+     4. `asset_qa.audit_environment_enclosure()`（6 机位 360° 无虚空围合）；
+     5. `asset_qa.audit_large_scene_fidelity()`（反火柴盒 / 反光板墙 / 坡地防悬空 / 显存实例复用比）；
+     6. `asset_qa.audit_v8_urban_integrity()`（路网无阻断 / 树屋零穿模 / 建筑材质多样性）；
+     7. `asset_qa.audit_v9_arch_detail_fidelity()`（`LOD0` 精雕面数密度 / 窗口与灯箱 `[0, 1]` 图集 UV 未被覆盖）；
+     8. `asset_qa.audit_v10_environment_craft()`（镇边与陡坡植被覆盖率 / 家具与围墙防穿模 / 黑旗与辅助光去穿帮 / 双面招牌零镜像）；
+   - **成片直方图、焦平面清晰度与 Squint 明度第 9 重门禁**：
      ```powershell
-     uv run python -m tools.scene_qa check-render scenes/<scene>/renders/04_final_cycles_v4.png --squint-out scenes/<scene>/renders/08_squint_v4.png --check-sharpness
+     uv run python -m tools.scene_qa check-render scenes/<scene>/renders/04_final_cycles_v10.png --squint-out scenes/<scene>/renders/08_squint_v10.png --check-sharpness
      ```
      确认无大面积过曝死白（`< 3.5%`，逆光 `--backlit < 8%`）、无死黑吞没（`< 6%`）、焦平面 ROI 拉普拉斯方差 `>= 18.0`，且 Squint 三联灰阶图前/中/远景明度层次清晰。
-4. 生成并排对比卡、6 宫格 2× ROI 细节放大对比卡（`tools/compare_sheet.py roi-zoom`）、VFX Lookdev 校色图及 **7 维结构化视觉自检清单**：
-   ```powershell
-   uv run python -m tools.scene_qa review-template <scene_id> scenes/<scene>/renders/04_final_cycles_v5.png
-   ```
-5. **仓库体积瘦身纪律**：`.glb` 原始三维网格与重型中间大图 `*_v5.png` 均由 `.gitignore` 屏蔽，仅将 88% 质量压缩后的 JPG 展示图（`< 1.5MB`/张）沉淀至 `docs/showcase/` 纳入 Git 追踪。
+4. **6 机位渲染 + 2× 局部裁剪修模闭环**：
+   - 多机位覆盖：**Cam 1** 主英雄视角、**Cam 2** 街道纵深走廊与山脚尽端、**Cam 3** 68mm 长焦、**Cam 4** 45° 高空鸟瞰、**Cam 5** 微距材质特写、**Cam 6** 42mm 建筑工艺近景，外加 **VFX Lookdev** 灰球/铬球/24 色卡校验帧；
+   - 若直接观察成片仍看不清远小构件，强制做 **2× 局部裁剪放大（ROI Crop）** 核对雨棚倾角、阳台位置、树干分叉轮廓、石阶起伏与灯笼细节，修模重渲后再输出并排对比图与 7 维自检清单：
+     ```powershell
+     uv run python -m tools.compare_sheet roi-zoom ref.png render.png out_roi_2x.png --zoom 2.0
+     uv run python -m tools.scene_qa review-template <scene_id> scenes/<scene>/renders/04_final_cycles_v10.png
+     ```
+5. **仓库体积瘦身纪律**：`.glb` 原始三维网格与重型中间大图 `*_v10.png` 均由 `.gitignore` 屏蔽，仅将 88% 质量压缩后的 JPG 展示图（`< 1.5MB`/张）沉淀至 [docs/showcase](showcase/) 纳入 Git 追踪；同时 `.github/workflows/ci.yml` 自动拦截 Ruff、Pytest、文档断链与 `scenes/*/scene_manifest.json` 校验失败。
