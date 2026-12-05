@@ -272,7 +272,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_ren = sub.add_parser("check-render", help="Audit rendered frame exposure & tonal contrast.")
     p_ren.add_argument("image", type=Path, help="Rendered PNG/JPEG path.")
     p_ren.add_argument(
-        "--backlit", action="store_true", help="Allow higher highlight % for sundisc."
+        "--backlit", action="store_true", help="Allow higher highlight %% for sundisc."
     )
     p_ren.add_argument("--squint-out", type=Path, default=None, help="Optional Squint sheet path.")
     p_ren.add_argument("--blur", type=float, default=6.0, help="Squint blur radius (default: 6.0).")

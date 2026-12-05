@@ -1186,7 +1186,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
 
     p_cov = sub.add_parser(
-        "coverage", help="Verify 100% of expected reference and texture images exist on disk."
+        "coverage", help="Verify 100%% of expected reference and texture images exist on disk."
     )
     p_cov.add_argument("manifest", type=Path, help="Path to scene_manifest.json")
     p_cov.add_argument(
