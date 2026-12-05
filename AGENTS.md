@@ -27,7 +27,9 @@
 ├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板库
 ├── schemas/                          # JSON Schema 契约（兼容 v1.0 / v2.0 / v3.0）
 ├── tools/
-│   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg) 与 coverage
+│   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage 与 detail-budget
+│   ├── detail_budget.py              # Gate 3 贴图像素密度（px/m）检查 + 细节审计报告汇总
+│   ├── blender_detail_audit.py       # （Blender 内运行）逐资产 build() 后按 tier×材质预算量化细节
 │   ├── image_gen.py                  # gpt-image API 封装（透明底/mask/fidelity、SHA-256 缓存、400探测）
 │   ├── batch_image_gen.py            # 批量生图调度（本地回环自动单并发防 503）
 │   ├── texture_maps.py               # 亮度保色 Albedo 校准 + 十字无缝 + Multiscale/DeepBump 法线
@@ -52,6 +54,7 @@
 │   ├── stylized_shader.py            # 5.1 Raycast风化、水洼、多室/店招双图集、实例换色与扭曲岩层地形着色
 │   ├── lighting_env.py               # 5.1 多散射/双阶暮色流云、去穿帮黑旗与辅助光、Gobo、IES、Halation、距离雾与VFX校色
 │   ├── scene_assembler.py            # 自动重导过期资产、SLOT_* 绑定与分层总装
+│   ├── detail_metrics.py             # 纯 numpy 细节度量：子部件、裸方块面积比、硬边比、材质族浮雕密度 + 分级预算
 │   └── asset_qa.py                   # 3D/材质/视锥对焦/米制UV/贴地BVH/360°围合/v7反方块/v8路网/v9精雕/v10环境 8 重硬门禁
 ├── scenes/                           # 具体场景实例目录（每个场景独立目录与资产库）
 ├── tests/                            # 单元测试、清单契约与文档断链守卫测试
@@ -76,6 +79,8 @@ uv run python -m tools.manifest_tool validate scenes/<scene>/scene_manifest.json
 uv run python -m tools.manifest_tool scaffold scenes/<scene>/scene_manifest.json
 uv run python -m tools.manifest_tool gen-jobs scenes/<scene>/scene_manifest.json
 uv run python -m tools.manifest_tool coverage scenes/<scene>/scene_manifest.json --min-res 512
+blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/<scene>/scene_manifest.json
+uv run python -m tools.manifest_tool detail-budget scenes/<scene>/scene_manifest.json --strict
 
 # Gate 2.5 一键验收（覆盖率 + PBR 反照率物理校准检查）
 uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json
@@ -107,7 +112,7 @@ uv run python -m tools.scene_qa check-render render.png --squint-out out_squint.
    - Gate 1：四圈层主概念图 + `scene_manifest.json` 细拆清单
    - Gate 2：空间白模占位（Blockout）+ 相机透视叠图对齐
    - Gate 2.5：`scene_qa gate25`（100% 参考图覆盖率 + PBR 反照率校准）
-   - Gate 3：`asset_qa.audit_standalone_asset()` + 粘土四视图对比验收
+   - Gate 3：`asset_qa.audit_standalone_asset(..., detail_budget=...)` + `blender_detail_audit.py` / `manifest_tool detail-budget --strict`（tier×材质细节预算、反方块拼装、贴图 px/m，见 [docs/DETAIL_BUDGET.md](docs/DETAIL_BUDGET.md)）+ 粘土四视图对比验收
    - Gate 4：`asset_qa.audit_assembled_scene()` + `asset_qa.audit_large_scene_fidelity()`（大场景反火柴盒/反光板/防悬空/显存） + `asset_qa.audit_v8_urban_integrity()`（路网无阻断/树屋零穿模/建筑材质多样性） + `asset_qa.audit_v9_arch_detail_fidelity()`（LOD0 精雕面数与窗口/灯箱 `[0, 1]` 图集 UV） + `asset_qa.audit_v10_environment_craft()`（镇边/陡坡植被覆盖、家具与围墙防穿模、片场黑旗/辅助光去穿帮、双面招牌防镜像） + `scene_qa check-render --squint-out` + Cycles 成片终审
 5. **API 成本与缓存纪律**：`tools/image_gen.py` 默认开启基于提示词+参考图哈希的本地缓存，禁止无故覆盖重刷已确认的拆解图；严禁硬编码或提交任何 API Key。
 6. **Git 交付铁律**：禁止直推 `main` 分支，所有改动走标准命名分支 + 本地门禁全绿 + PR + 远端 CI 全绿，等待人工确认后合并。

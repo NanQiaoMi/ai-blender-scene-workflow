@@ -599,7 +599,7 @@ v5 针对工程化落地中的 7 个实战隐患完成内核加固（单层风�
 1. **Stage 0 — 四圈层环境分析与主控清单**：一句话生主概念图（或导入参考图）→ 输出结构化 v3 `scene_manifest.json` → `manifest_tool gen-jobs` 自动编译全部生图任务单 → **【闸门 1 确认】**
 2. **Stage 1 — 空间白模占位与相机对齐**：在 Blender 里摆出极简灰盒与多机位相机，EEVEE 叠图对齐透视和比例 → **【闸门 2 确认】**
 3. **Stage 2 — 「1+3」全覆盖视觉拆解**：先出 10–14 张视觉圣经，再批量拆出 100% Hero/Mid/近景 Small 独立彩图与粘土四视图、局部特写及贴图标牌 → **`scene_qa gate25`【闸门 2.5 硬门禁】**
-4. **Stage 3 — 高工艺独立建模与 3D 体检闭环**：复用 `geo_primitives` / `env_details` 一物一脚本一 `.blend`，经 `asset_qa.audit_standalone_asset()` 与 EEVEE 粘土四视图比对迭代 → **【闸门 3 分批验收】**
+4. **Stage 3 — 高工艺独立建模与 3D 体检闭环**：复用 `geo_primitives` / `env_details` 一物一脚本一 `.blend`，经 `asset_qa.audit_standalone_asset()`、[tier×材质细节预算](docs/DETAIL_BUDGET.md)（`blender_detail_audit.py` + `manifest_tool detail-budget`，拦截方块拼装/未倒角硬边/平板砖墙/低像素密度贴图）与 EEVEE 粘土四视图比对迭代 → **【闸门 3 分批验收】**
 5. **Stage 4 — 反照率校准、五层物理风化与双图集着材**：`texture_maps --calibrate-albedo` 校准物理亮度（`sRGB 30–240`）并派生法线/粗糙度，应用 `stylized_shader` 五层风化、Fresnel 波纹玻璃、多室/店招双图集、有机扭曲岩层山地与正向双面标牌
 6. **Stage 5 — 智能总装、大环境联动与 9 重 QA 终审**：自动重导过期资产 + 四风格街区/三层山林/开放街景联动 + Blender 5.1 天光与双阶暮色流云/光门/Light Linking/去穿帮黑旗 → **`asset_qa` 8 重 3D/环境门禁 + `scene_qa check-render --squint-out --check-sharpness` + 6 机位 & 2× ROI 复核【闸门 4 成片终审】**
 

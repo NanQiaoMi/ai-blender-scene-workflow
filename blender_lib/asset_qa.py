@@ -4,6 +4,8 @@ Implements Gate 3 (standalone asset QA) and Gate 4 (assembled scene QA) checks:
 - Zero `None` unbound material slots.
 - Bottom-center `(0, 0, 0)` origin and real-meter bounding-box verification.
 - Minimum polygon complexity guard (blocks lazy un-subdivided cubes) & UV layer check.
+- Per-tier / per-material detail budget (box-assembly ratio, raw 90 deg edges, sub-part count,
+  masonry relief) via `blender_lib.detail_metrics`.
 - Pitched roof outward/upward normal check (catches inverted V-shaped roofs).
 - Hard AABB collision detection between props / buildings.
 - Camera forward clearance & trapped-inside-solid raycast detection.
@@ -15,9 +17,10 @@ unit-testable offline outside Blender.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
+from blender_lib.detail_metrics import compute_mesh_detail_metrics, evaluate_detail_budget
 from blender_lib.scene_assembler import find_unbound_material_slots
 
 # ---------------------------------------------------------------------------
@@ -302,8 +305,13 @@ def audit_standalone_asset(
     min_poly_count: int = 12,
     check_roof_ridge_x: float | None = None,
     check_factory_leaks: bool = True,
+    detail_budget: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Run Gate 3 standalone asset checks on newly built Blender objects."""
+    """Run Gate 3 standalone asset checks on newly built Blender objects.
+
+    Pass ``detail_budget`` (from `detail_metrics.resolve_detail_budget`) to also enforce the
+    per-tier / per-material construction-detail budget; its findings are errors.
+    """
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -353,6 +361,11 @@ def audit_standalone_asset(
             all_samples.extend(_mesh_world_slope_samples(obj))
         errors.extend(check_pitched_roof_normals(all_samples, ridge_x=float(check_roof_ridge_x)))
 
+    detail: dict[str, Any] | None = None
+    if detail_budget is not None:
+        detail = audit_asset_detail_budget(objects, detail_budget)
+        errors.extend(detail["issues"])
+
     return {
         "passed": len(errors) == 0,
         "errors": errors,
@@ -362,7 +375,86 @@ def audit_standalone_asset(
             "poly_count": poly_count,
             "bbox_min": bmin,
             "bbox_max": bmax,
+            "detail": detail["metrics"] if detail else None,
         },
+    }
+
+
+_DISPLACEMENT_MODIFIERS = {"DISPLACE", "NODES", "MULTIRES", "OCEAN"}
+
+
+def _material_has_displacement(mat: Any) -> bool:
+    tree = getattr(mat, "node_tree", None) if getattr(mat, "use_nodes", False) else None
+    if tree is None:
+        return False
+    for node in tree.nodes:
+        if node.bl_idname == "ShaderNodeOutputMaterial":
+            sock = node.inputs.get("Displacement")
+            if sock is not None and sock.is_linked:
+                return True
+    return False
+
+
+def collect_detail_mesh_data(objects: Sequence[Any]) -> dict[str, Any]:
+    """World-space evaluated geometry of all mesh objects (modifiers applied).
+
+    Returns ``{"verts", "faces", "face_materials", "has_displacement"}`` ready for
+    `detail_metrics.compute_mesh_detail_metrics`.
+    """
+    import bpy
+
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    verts: list[tuple[float, float, float]] = []
+    faces: list[tuple[int, ...]] = []
+    face_materials: list[str] = []
+    has_disp = False
+    for obj in objects:
+        if getattr(obj, "type", None) != "MESH":
+            continue
+        if any(m.type in _DISPLACEMENT_MODIFIERS for m in obj.modifiers):
+            has_disp = True
+        slot_names = [s.material.name if s.material else "" for s in obj.material_slots]
+        if any(_material_has_displacement(s.material) for s in obj.material_slots if s.material):
+            has_disp = True
+        eval_obj = obj.evaluated_get(depsgraph)
+        mesh = eval_obj.to_mesh()
+        try:
+            mw = obj.matrix_world
+            base = len(verts)
+            verts.extend(tuple(mw @ v.co) for v in mesh.vertices)
+            for poly in mesh.polygons:
+                faces.append(tuple(base + i for i in poly.vertices))
+                mi = poly.material_index
+                face_materials.append(slot_names[mi] if mi < len(slot_names) else "")
+        finally:
+            eval_obj.to_mesh_clear()
+    return {
+        "verts": verts,
+        "faces": faces,
+        "face_materials": face_materials,
+        "has_displacement": has_disp,
+    }
+
+
+def audit_asset_detail_budget(
+    objects: Sequence[Any],
+    budget: Mapping[str, Any],
+    *,
+    label: str = "asset",
+) -> dict[str, Any]:
+    """Measure construction detail of built Blender objects against a resolved budget."""
+    data = collect_detail_mesh_data(objects)
+    metrics = compute_mesh_detail_metrics(
+        data["verts"], data["faces"], face_materials=data["face_materials"]
+    )
+    issues = evaluate_detail_budget(
+        metrics, budget, has_displacement=data["has_displacement"], label=label
+    )
+    return {
+        "passed": not issues,
+        "issues": issues,
+        "metrics": metrics,
+        "has_displacement": data["has_displacement"],
     }
 
 
