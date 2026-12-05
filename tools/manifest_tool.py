@@ -342,7 +342,135 @@ def validate_manifest(
         if seen_zones and "zone" in scatter and scatter["zone"] not in seen_zones:
             errors.append(f"Scatter system `{sid}` references unknown zone id `{scatter['zone']}`")
 
+    errors.extend(_inventory_reference_errors(manifest, seen_assets, seen_zones, seen_textures))
     return errors
+
+
+def _inventory_reference_errors(
+    manifest: dict[str, Any],
+    asset_ids: set[str],
+    zone_ids: set[str],
+    texture_ids: set[str],
+) -> list[str]:
+    """Referential integrity of the optional `inventory` block (broken refs are errors)."""
+    inv = manifest.get("inventory") or {}
+    errors: list[str] = []
+    seen: set[str] = set()
+    for kind, key in (("props", "asset_id"), ("surfaces", "material")):
+        for item in inv.get(kind, []):
+            iid = item["id"]
+            if iid in seen:
+                errors.append(f"Duplicate inventory id: `{iid}`")
+            seen.add(iid)
+            if zone_ids and "zone" in item and item["zone"] not in zone_ids:
+                errors.append(f"Inventory `{iid}` references unknown zone id `{item['zone']}`")
+            ref = item[key]
+            if key == "asset_id" and ref not in asset_ids:
+                errors.append(f"Inventory `{iid}` references unknown asset_id `{ref}`")
+            if key == "material" and ref not in texture_ids and not _material_in_use(manifest, ref):
+                errors.append(
+                    f"Inventory `{iid}` references material `{ref}` that is neither a texture id "
+                    "nor listed in any asset `materials`"
+                )
+    return errors
+
+
+def _material_in_use(manifest: dict[str, Any], material: str) -> bool:
+    return any(material in (a.get("materials") or []) for a in manifest.get("assets", []))
+
+
+def count_asset_placements(manifest: dict[str, Any]) -> dict[str, int]:
+    """How many copies of each asset assembly will place in the scene.
+
+    Mirrors `blender_lib.scene_assembler`: every asset is placed once at its own transform,
+    plus one per `instances` / `override_instances` entry, plus each scatter system's
+    `count` (split evenly across its `asset_ids`, rounded up).
+    """
+    counts: dict[str, int] = {a["id"]: 1 for a in manifest.get("assets", [])}
+    for group in ("instances", "override_instances"):
+        for inst in manifest.get(group, []):
+            counts[inst["asset_id"]] = counts.get(inst["asset_id"], 0) + 1
+    for scatter in manifest.get("scatter_systems", []):
+        ids = list(scatter.get("asset_ids") or [])
+        if not ids:
+            continue
+        share = -(-int(scatter["count"]) // len(ids))
+        for aid in ids:
+            counts[aid] = counts.get(aid, 0) + share
+    return counts
+
+
+def check_inventory(manifest_path: Path) -> dict[str, Any]:
+    """Check the manifest actually builds what the reference inventory says the shot shows.
+
+    * props: ``count_min`` copies of ``asset_id`` must be placed (assets + instances +
+      scatter); an asset assigned to a different zone than the inventory item is flagged;
+    * surfaces: some asset in the item's zone must use ``material``.
+
+    Gaps are *warnings* (the manifest is still buildable); broken references are reported by
+    `validate_manifest` as errors. A manifest without an inventory gets one advisory warning.
+    """
+    manifest = load_manifest(manifest_path)
+    inv = manifest.get("inventory") or {}
+    assets = {a["id"]: a for a in manifest.get("assets", [])}
+    placed = count_asset_placements(manifest)
+    warnings: list[str] = []
+    props_report: list[dict[str, Any]] = []
+    surfaces_report: list[dict[str, Any]] = []
+
+    declared = bool(inv.get("props") or inv.get("surfaces"))
+    if not declared:
+        warnings.append(
+            "NO_INVENTORY: manifest has no `inventory`; prop counts and surface materials read "
+            "off the reference are not being checked (see prompts/00c_inventory_extraction.md)"
+        )
+
+    for item in inv.get("props", []):
+        aid = item["asset_id"]
+        n = placed.get(aid, 0)
+        need = int(item["count_min"])
+        ok = aid in assets and n >= need
+        props_report.append(
+            {"id": item["id"], "asset_id": aid, "count_min": need, "placed": n, "ok": ok}
+        )
+        if aid in assets and n < need:
+            warnings.append(
+                f"INVENTORY_UNDERCOUNT[{item['id']}]: reference shows >= {need} x "
+                f"{item['label']} but the manifest places {n} x `{aid}`; add instances"
+            )
+        zone = item.get("zone")
+        if aid in assets and zone and assets[aid].get("zone") not in (None, zone):
+            warnings.append(
+                f"INVENTORY_ZONE_MISMATCH[{item['id']}]: `{aid}` is assigned to zone "
+                f"`{assets[aid].get('zone')}`, inventory expects `{zone}`"
+            )
+
+    for item in inv.get("surfaces", []):
+        mat = item["material"]
+        zone = item.get("zone")
+        users = [
+            a["id"]
+            for a in assets.values()
+            if mat in (a.get("materials") or []) and (zone is None or a.get("zone") == zone)
+        ]
+        surfaces_report.append(
+            {"id": item["id"], "surface": item["surface"], "material": mat, "used_by": users}
+        )
+        if not users:
+            where = f" in zone `{zone}`" if zone else ""
+            warnings.append(
+                f"SURFACE_MATERIAL_UNUSED[{item['id']}]: reference {item['surface']} is "
+                f"`{mat}` but no asset{where} lists it in `materials`"
+            )
+
+    gaps = [w for w in warnings if not w.startswith("NO_INVENTORY")]
+    return {
+        "declared": declared,
+        "props": props_report,
+        "surfaces": surfaces_report,
+        "warnings": warnings,
+        "passed": not gaps,
+    }
 
 
 def scaffold_scene(manifest_path: Path, *, overwrite: bool = False) -> dict[str, list[Path]]:
@@ -1185,8 +1313,17 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Enable v4 game-CG unlimited packs (orthos, decals, interiors, trims, shots).",
     )
 
+    p_inv = sub.add_parser(
+        "inventory",
+        help="Check prop counts / surface materials from `inventory` are placed and assigned.",
+    )
+    p_inv.add_argument("manifest", type=Path, help="Path to scene_manifest.json")
+    p_inv.add_argument(
+        "--strict", action="store_true", help="Exit 1 when any inventory gap is found."
+    )
+
     p_cov = sub.add_parser(
-        "coverage", help="Verify 100% of expected reference and texture images exist on disk."
+        "coverage", help="Verify 100%% of expected reference and texture images exist on disk."
     )
     p_cov.add_argument("manifest", type=Path, help="Path to scene_manifest.json")
     p_cov.add_argument(
@@ -1211,6 +1348,26 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(f"[OK] Valid scene manifest: {args.manifest}")
         return 0
+
+    if args.command == "inventory":
+        errors = validate_manifest(args.manifest)
+        if errors:
+            for err in errors:
+                print(f"[ERROR] {err}", file=sys.stderr)
+            return 1
+        rep = check_inventory(args.manifest)
+        n_ok = sum(1 for p in rep["props"] if p["ok"])
+        n_surf = sum(1 for x in rep["surfaces"] if x["used_by"])
+        tag = "PASS" if rep["passed"] else ("FAIL" if args.strict else "WARN")
+        print(
+            f"[INVENTORY] {tag} | props {n_ok}/{len(rep['props'])} placed, "
+            f"surfaces {n_surf}/{len(rep['surfaces'])} assigned"
+        )
+        for w in rep["warnings"]:
+            print(
+                f"  [{'FAIL' if args.strict and rep['declared'] else 'WARN'}] {w}", file=sys.stderr
+            )
+        return 1 if (args.strict and not rep["passed"]) else 0
 
     if args.command == "scaffold":
         try:

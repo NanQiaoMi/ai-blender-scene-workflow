@@ -24,7 +24,7 @@
 │   ├── ARCH_GRID.md                  # 建筑模数网格、PIVOT_* 枢轴、SLOT_* 材质槽与仿真契约
 │   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-019）
 │   └── WORKFLOW_SOP.md               # 端到端实操手册（v10）与 5 阶段 / 9 重硬门禁检查表
-├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板库
+├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板 + 00c 复刻盘点读图模板
 ├── schemas/                          # JSON Schema 契约（兼容 v1.0 / v2.0 / v3.0）
 ├── tools/
 │   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg) 与 coverage
@@ -33,7 +33,8 @@
 │   ├── texture_maps.py               # 亮度保色 Albedo 校准 + 十字无缝 + Multiscale/DeepBump 法线
 │   ├── mesh_3d_adapter.py            # AI 图生 3D (.glb/.obj/.fbx) 导入与规整适配
 │   ├── compare_sheet.py              # 叠图 / 并排 / 6宫格2x roi-zoom / Squint 三联体检卡
-│   └── scene_qa.py                   # Gate 2.5、曝光直方图与 --check-sharpness 焦平面质检
+│   ├── fidelity.py                   # 量化复刻度：结构线对齐 F1、分区色差热力图、Squint 相关、剪影 IoU、参考图内容审查
+│   └── scene_qa.py                   # Gate 2.5（覆盖率/反照率/内容审查/盘点）、曝光直方图、--check-sharpness 与 --ref 相似度
 ├── blender_lib/
 │   ├── _compat.py                    # Blender 4.x / 5.x 跨版本兼容层
 │   ├── geo_primitives.py             # 高工艺建筑/硬表面积木（窗洞/阴影缝/防反顶屋顶/双面牌/悬链线）
@@ -76,9 +77,10 @@ uv run python -m tools.manifest_tool validate scenes/<scene>/scene_manifest.json
 uv run python -m tools.manifest_tool scaffold scenes/<scene>/scene_manifest.json
 uv run python -m tools.manifest_tool gen-jobs scenes/<scene>/scene_manifest.json
 uv run python -m tools.manifest_tool coverage scenes/<scene>/scene_manifest.json --min-res 512
+uv run python -m tools.manifest_tool inventory scenes/<scene>/scene_manifest.json   # 复刻盘点：道具数量与表面材质缺口
 
-# Gate 2.5 一键验收（覆盖率 + PBR 反照率物理校准检查）
-uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json
+# Gate 2.5 一键验收（覆盖率 + PBR 反照率 + 参考图内容审查 + 盘点；--strict-content 时后两项也拦截）
+uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --strict-content
 
 # 批量生图（本地回环默认单并发防 503，默认 quality="high"，命中 SHA-256 缓存）
 uv run python -m tools.batch_image_gen run scenes/<scene>/refs/visual_bible_jobs.json
@@ -93,7 +95,11 @@ uv run python -m tools.compare_sheet overlay ref.png render.png out_overlay.png 
 uv run python -m tools.compare_sheet side-by-side ref.png render.png out_compare.png
 uv run python -m tools.compare_sheet roi-zoom ref.png render.png out_roi_2x.png --zoom 2.0
 uv run python -m tools.compare_sheet squint render.png out_squint.png --blur 6.0
-uv run python -m tools.scene_qa check-render render.png --squint-out out_squint.png --check-sharpness
+uv run python -m tools.scene_qa check-render render.png --squint-out out_squint.png --check-sharpness --ref ref.png
+
+# 量化复刻度（渲染 vs 参考图）与单资产剪影比对
+uv run python -m tools.fidelity compare ref.png render.png --heatmap out_fidelity.png
+uv run python -m tools.fidelity silhouette view_front.png clay_front.png --view front --dims 1.2 0.6 0.75 --strict
 ```
 
 ## 4. 核心工程规范与禁忌事项
@@ -105,10 +111,10 @@ uv run python -m tools.scene_qa check-render render.png --squint-out out_squint.
 3. **强制视觉闭环与专业工艺标准**：所有建模、材质与布光必须遵守 [docs/MODELING_CRAFT_GUIDE.md](docs/MODELING_CRAFT_GUIDE.md)（严禁无进深齐平窗、V 型反屋顶、土豆球树、哑光假玻璃、纯黑/纯白 Albedo 及合成器 `GHOSTS` 白点节点）。
 4. **五大把关闸门与自动化硬门禁（不可跳过）**：
    - Gate 1：四圈层主概念图 + `scene_manifest.json` 细拆清单
-   - Gate 2：空间白模占位（Blockout）+ 相机透视叠图对齐
-   - Gate 2.5：`scene_qa gate25`（100% 参考图覆盖率 + PBR 反照率校准）
-   - Gate 3：`asset_qa.audit_standalone_asset()` + 粘土四视图对比验收
-   - Gate 4：`asset_qa.audit_assembled_scene()` + `asset_qa.audit_large_scene_fidelity()`（大场景反火柴盒/反光板/防悬空/显存） + `asset_qa.audit_v8_urban_integrity()`（路网无阻断/树屋零穿模/建筑材质多样性） + `asset_qa.audit_v9_arch_detail_fidelity()`（LOD0 精雕面数与窗口/灯箱 `[0, 1]` 图集 UV） + `asset_qa.audit_v10_environment_craft()`（镇边/陡坡植被覆盖、家具与围墙防穿模、片场黑旗/辅助光去穿帮、双面招牌防镜像） + `scene_qa check-render --squint-out` + Cycles 成片终审
+   - Gate 2：空间白模占位（Blockout）+ 相机透视叠图对齐 + `fidelity compare` 结构线对齐
+   - Gate 2.5：`scene_qa gate25`（100% 参考图覆盖率 + PBR 反照率校准 + 参考图内容审查 + `inventory` 复刻盘点）
+   - Gate 3：`asset_qa.audit_standalone_asset()` + 粘土四视图对比验收 + `fidelity silhouette` 剪影 IoU
+   - Gate 4：`asset_qa.audit_assembled_scene()` + `asset_qa.audit_large_scene_fidelity()`（大场景反火柴盒/反光板/防悬空/显存） + `asset_qa.audit_v8_urban_integrity()`（路网无阻断/树屋零穿模/建筑材质多样性） + `asset_qa.audit_v9_arch_detail_fidelity()`（LOD0 精雕面数与窗口/灯箱 `[0, 1]` 图集 UV） + `asset_qa.audit_v10_environment_craft()`（镇边/陡坡植被覆盖、家具与围墙防穿模、片场黑旗/辅助光去穿帮、双面招牌防镜像） + `scene_qa check-render --squint-out --ref` + Cycles 成片终审
 5. **API 成本与缓存纪律**：`tools/image_gen.py` 默认开启基于提示词+参考图哈希的本地缓存，禁止无故覆盖重刷已确认的拆解图；严禁硬编码或提交任何 API Key。
 6. **Git 交付铁律**：禁止直推 `main` 分支，所有改动走标准命名分支 + 本地门禁全绿 + PR + 远端 CI 全绿，等待人工确认后合并。
 7. **防退化与跨版本铁律**：禁止把 `scenes/demo_cozy_corner/renders/*.png` 等本地临时渲染纳入提交；Blender 脚本必须兼容 Blender 4.x 与 5.1（如 `MULTIPLE_SCATTERING`、`aerosol_density`/`dust_density`、`compositing_node_group`、`copy=True` 存盘）。

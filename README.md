@@ -690,5 +690,5 @@ uv run pytest -v
 - 建筑模数与材质槽契约：[docs/ARCH_GRID.md](docs/ARCH_GRID.md)
 - 关键架构决策记录（ADR-001 ~ ADR-019）：[docs/DECISIONS.md](docs/DECISIONS.md)
 - 端到端实操 SOP 与闸门检查表（v10）：[docs/WORKFLOW_SOP.md](docs/WORKFLOW_SOP.md)
-- `gpt-image` 7 套 v3 拆解提示词模板库：[prompts/](prompts/)
+- `gpt-image` 7 套 v3 拆解提示词模板库 + 1 套参考图复刻盘点（`00c`）读图模板：[prompts/](prompts/)
 - Agent 协作地图与禁忌：[AGENTS.md](AGENTS.md)

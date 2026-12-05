@@ -12,7 +12,13 @@ import numpy as np
 from PIL import Image
 
 from tools.compare_sheet import create_squint_value_sheet
-from tools.manifest_tool import check_reference_coverage, load_manifest
+from tools.fidelity import audit_reference_image_content, compare_fidelity
+from tools.manifest_tool import (
+    check_inventory,
+    check_reference_coverage,
+    generate_image_jobs,
+    load_manifest,
+)
 
 
 def analyze_render_exposure(
@@ -169,18 +175,77 @@ def audit_pbr_albedo_textures(
     }
 
 
+_SINGLE_SUBJECT_REFS = {"isolated_color"}
+_MULTI_PANEL_REFS = {"clay_ortho", "subpart_exploded"}
+
+
+def audit_reference_content(manifest_path: Path) -> dict[str, Any]:
+    """Gate 2.5 content check for generated per-asset reference images.
+
+    Existence/resolution (coverage) says nothing about whether gpt-image actually returned a
+    clean isolated object: a painted scene background, a cropped subject, or an ortho view
+    whose proportions disagree with `dimensions_m` all silently poison modelling. Only
+    `refs/assets/<asset_id>/` isolated, clay, exploded, and `views/view_*` images are
+    audited; missing files are coverage's job and are skipped here.
+    """
+    manifest = load_manifest(manifest_path)
+    assets = {a["id"]: a for a in manifest.get("assets", [])}
+    scene_dir = manifest_path.parent.resolve()
+    assets_root = (scene_dir / "refs" / "assets").resolve()
+    plan = generate_image_jobs(manifest_path, out_dir=None)
+    checked = 0
+    findings: dict[str, list[str]] = {}
+    for path in plan["expected_outputs"]:
+        try:
+            rel = path.resolve().relative_to(assets_root)
+        except ValueError:
+            continue
+        if not path.is_file():
+            continue
+        aid = rel.parts[0]
+        stem = path.stem
+        view: str | None = None
+        if len(rel.parts) >= 3 and rel.parts[1] == "views" and stem.startswith("view_"):
+            view = stem[len("view_") :]
+        elif stem not in _SINGLE_SUBJECT_REFS | _MULTI_PANEL_REFS:
+            continue  # close-ups etc. are intentionally multi-panel scene crops
+        checked += 1
+        warns = audit_reference_image_content(
+            path,
+            view=view,
+            dims=(assets.get(aid) or {}).get("dimensions_m"),
+            multi_panel=stem in _MULTI_PANEL_REFS,
+        )
+        if warns:
+            findings[str(path.relative_to(scene_dir))] = warns
+    return {"checked": checked, "findings": findings, "passed": not findings}
+
+
 def run_gate25_audit(
     manifest_path: Path,
     *,
     min_resolution: int = 512,
+    strict_content: bool = False,
 ) -> dict[str, Any]:
-    """Run full Gate 2.5 audit combining 100% reference coverage and PBR albedo calibration."""
+    """Run full Gate 2.5: coverage + PBR albedo (hard) and ref content + inventory (advisory).
+
+    Content and inventory findings only fail the gate when ``strict_content`` is set, so
+    existing scenes keep passing while the new likeness checks are being calibrated.
+    """
     cov = check_reference_coverage(manifest_path, min_resolution=min_resolution)
     albedo = audit_pbr_albedo_textures(manifest_path)
+    content = audit_reference_content(manifest_path)
+    inventory = check_inventory(manifest_path)
+    passed = bool(cov["passed"] and albedo["passed"])
+    if strict_content:
+        passed = passed and content["passed"] and inventory["passed"]
     return {
-        "passed": bool(cov["passed"] and albedo["passed"]),
+        "passed": passed,
+        "strict_content": strict_content,
         "coverage": cov,
         "albedo": albedo,
+        "content": content,
+        "inventory": inventory,
     }
 
 
@@ -272,7 +337,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_ren = sub.add_parser("check-render", help="Audit rendered frame exposure & tonal contrast.")
     p_ren.add_argument("image", type=Path, help="Rendered PNG/JPEG path.")
     p_ren.add_argument(
-        "--backlit", action="store_true", help="Allow higher highlight % for sundisc."
+        "--backlit", action="store_true", help="Allow higher highlight %% for sundisc."
     )
     p_ren.add_argument("--squint-out", type=Path, default=None, help="Optional Squint sheet path.")
     p_ren.add_argument("--blur", type=float, default=6.0, help="Squint blur radius (default: 6.0).")
@@ -280,6 +345,17 @@ def _build_parser() -> argparse.ArgumentParser:
         "--check-sharpness",
         action="store_true",
         help="Also verify focus-plane ROI Laplacian sharpness.",
+    )
+    p_ren.add_argument(
+        "--ref",
+        type=Path,
+        default=None,
+        help="Reference/concept image: also report quantitative likeness (tools.fidelity).",
+    )
+    p_ren.add_argument(
+        "--strict-fidelity",
+        action="store_true",
+        help="With --ref, fail the check when any likeness issue is found.",
     )
     p_ren.add_argument(
         "--min-laplacian",
@@ -294,6 +370,11 @@ def _build_parser() -> argparse.ArgumentParser:
     p_g25 = sub.add_parser("gate25", help="Run Gate 2.5 reference coverage + PBR albedo audit.")
     p_g25.add_argument("manifest", type=Path, help="Path to scene_manifest.json.")
     p_g25.add_argument("--min-res", type=int, default=512)
+    p_g25.add_argument(
+        "--strict-content",
+        action="store_true",
+        help="Also fail on reference-content and inventory findings (default: warn only).",
+    )
 
     p_rev = sub.add_parser(
         "review-template",
@@ -320,6 +401,18 @@ def main(argv: list[str] | None = None) -> int:
             sharp_msg = f" lap_var={sharp['laplacian_var']}"
             passed = passed and bool(sharp["passed"])
             issues.extend(sharp["issues"])
+        fid_msg = ""
+        fid_issues: list[str] = []
+        if args.ref is not None:
+            fid = compare_fidelity(args.ref, args.image, strict=args.strict_fidelity)
+            fm = fid["metrics"]
+            fid_msg = (
+                f" | likeness={fid['score']} edgeF1={fm['edge']['f1']:.2f} "
+                f"gradeDE={fm['global_shift_delta_e']:.1f} squint_r="
+                f"{fm['value']['correlation']:.2f}"
+            )
+            fid_issues = fid["issues"]
+            passed = passed and bool(fid["passed"])
         if args.squint_out is not None:
             create_squint_value_sheet(args.image, args.squint_out, blur_radius=args.blur)
         m = report["metrics"]
@@ -327,9 +420,13 @@ def main(argv: list[str] | None = None) -> int:
             f"[RENDER QA] {'PASS' if passed else 'FAIL'} | "
             f"mean={m['mean_luma']} std={m['std_luma']} "
             f"blown={m['pct_blown_white']}% crushed={m['pct_crushed_black']}%{sharp_msg}"
+            f"{fid_msg}"
         )
         for iss in issues:
             print(f"  [ISSUE] {iss}", file=sys.stderr)
+        tag = "FAIL" if args.strict_fidelity else "WARN"
+        for iss in fid_issues:
+            print(f"  [{tag}] {iss}", file=sys.stderr)
         return 0 if passed else 1
 
     if args.command == "check-albedo":
@@ -343,16 +440,29 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if res["passed"] else 1
 
     if args.command == "gate25":
-        res = run_gate25_audit(args.manifest, min_resolution=args.min_res)
+        res = run_gate25_audit(
+            args.manifest, min_resolution=args.min_res, strict_content=args.strict_content
+        )
         cov = res["coverage"]
         alb = res["albedo"]
+        con = res["content"]
+        inv = res["inventory"]
         print(
             f"[GATE 2.5] {'PASS' if res['passed'] else 'FAIL'} | "
             f"coverage={cov['present']}/{cov['total_expected']} ({cov['coverage_pct']:.1f}%), "
-            f"albedo_checked={alb['checked']}, albedo_violations={len(alb['violations'])}"
+            f"albedo_checked={alb['checked']}, albedo_violations={len(alb['violations'])}, "
+            f"ref_content_checked={con['checked']}, ref_content_flagged={len(con['findings'])}, "
+            f"inventory_gaps={0 if inv['passed'] else len(inv['warnings'])}"
         )
         for msg in cov["missing"] + cov["undersized"] + cov["corrupt"] + alb["violations"]:
             print(f"  [FAIL] {msg}", file=sys.stderr)
+        soft = "FAIL" if args.strict_content else "WARN"
+        for rel, warns in con["findings"].items():
+            for w in warns:
+                print(f"  [{soft}] {rel}: {w}", file=sys.stderr)
+        for w in inv["warnings"]:
+            tag = "INFO" if w.startswith("NO_INVENTORY") else soft
+            print(f"  [{tag}] {w}", file=sys.stderr)
         return 0 if res["passed"] else 1
 
     if args.command == "review-template":

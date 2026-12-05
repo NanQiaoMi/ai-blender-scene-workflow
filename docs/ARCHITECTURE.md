@@ -89,6 +89,7 @@ flowchart LR
 - 交图审阅前强制运行 **9 重自动化硬门禁**：
   1. `asset_qa.py` 八道实机三维体检：`audit_assembled_scene(..., check_focus_frustum=True)`、`audit_metric_uv_density()`、`audit_grounding_clearance()`、`audit_environment_enclosure()`、`audit_large_scene_fidelity()`、`audit_v8_urban_integrity()`、`audit_v9_arch_detail_fidelity()` 与 `audit_v10_environment_craft()`；
   2. `tools/scene_qa.py check-render --squint-out --check-sharpness`：曝光过曝/死黑/对比度门禁、焦平面清晰度检查与三联灰度 Squint 明度卡，配合 2× 局部裁剪放大核验远近建筑与环境细节。
+  3. `tools/fidelity.py` 量化复刻度（`check-render --ref` 或 `fidelity compare`）：结构线对齐 F1、整体调色偏移、3×3 分区色差热力图与 Squint 明度相关性，把「像不像参考图」从主观判断变成可追踪的数值；同模块的剪影 IoU（Gate 3）、参考图内容审查（Gate 2.5）与 `manifest_tool inventory` 复刻盘点（Gate 1）在上游提前拦截复刻缺口。
 
 ## 3. Blender-MCP 与 CLI 双轨执行策略
 

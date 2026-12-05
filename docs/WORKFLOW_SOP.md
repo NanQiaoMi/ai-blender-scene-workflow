@@ -17,10 +17,15 @@
      uv run python -m tools.manifest_tool scaffold scenes/<scene>/scene_manifest.json
      uv run python -m tools.manifest_tool gen-jobs scenes/<scene>/scene_manifest.json --unlimited-cg
      ```
+   - **复刻盘点（Replication Inventory）**：按 [prompts/00c_inventory_extraction.md](../prompts/00c_inventory_extraction.md) 让多模态模型从主图/镜头参考图读出「可数道具的最少数量 + 大面积表面材质」，写入清单 `inventory` 块，并检查清单是否摆够、材质是否用上：
+     ```powershell
+     uv run python -m tools.manifest_tool inventory scenes/<scene>/scene_manifest.json
+     ```
 3. **【闸门 1 检查表】**（用户拍板后才进入生图与建模）：
    - [ ] 主概念图画风、空间层次与物理构造清晰；
    - [ ] 四圈层 360° 封口规划无露空死角，无 2D 纸片背景板；
-   - [ ] Hero/Mid/近景 Small 细拆粒度与 `vignettes` 故事聚落充实。
+   - [ ] Hero/Mid/近景 Small 细拆粒度与 `vignettes` 故事聚落充实；
+   - [ ] `manifest_tool inventory` 无 `INVENTORY_UNDERCOUNT` / `SURFACE_MATERIAL_UNUSED`（参考图里有的东西，清单里都摆够了）。
 
 ---
 
@@ -31,7 +36,12 @@
    ```powershell
    uv run python -m tools.compare_sheet overlay scenes/<scene>/refs/00_master_concept.png scenes/<scene>/renders/01_blockout_cam.png scenes/<scene>/renders/01_gate2_overlay.png --alpha 0.45
    ```
-3. 调整焦距、机位与包围盒尺寸直至透视、地平线与周边遮挡完全对齐，回写锁定 `scene_manifest.json`。
+3. 用量化相似度代替「肉眼看叠图」：
+   ```powershell
+   uv run python -m tools.fidelity compare scenes/<scene>/refs/00_master_concept.png scenes/<scene>/renders/01_blockout_cam.png --heatmap scenes/<scene>/renders/01_gate2_fidelity.png
+   ```
+   白模阶段只看 `EDGE_MISALIGNED`（结构线/透视是否对上）与 `ASPECT_MISMATCH`（画幅比例），色差类告警在此阶段可忽略。
+4. 调整焦距、机位与包围盒尺寸直至透视、地平线与周边遮挡完全对齐，回写锁定 `scene_manifest.json`。
 
 ---
 
@@ -47,10 +57,14 @@ uv run python -m tools.batch_image_gen run scenes/<scene>/refs/texture_jobs.json
 
 **【闸门 2.5 硬门禁 — 100% 通过后才许开建模型】**：
 ```powershell
-uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --min-res 512
+uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --min-res 512 --strict-content
 ```
 - [ ] 100% 预期圣经图、独立彩图、粘土四视图、局部特写、拼板与贴图均已存在且分辨率达标；
-- [ ] 所有 PBR Albedo 贴图（除白底镂空叶簇外）符合 `sRGB 24–245` 物理能量守恒。
+- [ ] 所有 PBR Albedo 贴图（除白底镂空叶簇外）符合 `sRGB 24–245` 物理能量守恒；
+- [ ] **参考图内容审查**无告警：独立彩图/粘土图/单视角图为干净纯色底（`BACKGROUND_NOT_CLEAN`）、主体完整未被裁切（`SUBJECT_CROPPED`）、不过小也不铺满（`SUBJECT_TOO_SMALL` / `SUBJECT_FULL_BLEED`），单视角图的主体宽高比与清单 `dims` 一致；
+- [ ] 复刻盘点（`inventory`）无缺口。
+
+> 不加 `--strict-content` 时，内容审查与盘点只输出告警、不拦截，适合迁移期的旧场景。
 
 ---
 
@@ -61,11 +75,15 @@ uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --min-
 2. 优先复用 `blender_lib.geo_primitives`（深窗洞进深、4mm 阴影缝勒脚、安全 `/\` 坡屋顶 + 山墙封口、双面正立 UV 标牌、悬链线、`Bevel + WeightedNormal` 与人类微扰动）及 `blender_lib.env_details`（达芬奇分枝树、盆栽、垂坠布料、木箱盆具）；
 3. 自动运行两项单资产校验：
    - **3D 几何体检**：`blender_lib.asset_qa.audit_standalone_asset()` 必须通过（底面原点、尺寸吻合、零 `None` 空槽、UV 存在、多边形复杂度达标、`PIVOT_*` 齐全、屋顶法线向上）；
-   - **视觉闭环对比**：`clay_turntable.render_asset_clay_views()` + `compare_sheet side-by-side` 拼出目标白模与渲染四视图对比卡，迭代至轮廓厚度与构造完全一致。
+   - **视觉闭环对比**：`clay_turntable.render_asset_clay_views()` + `compare_sheet side-by-side` 拼出目标白模与渲染四视图对比卡，迭代至轮廓厚度与构造完全一致；
+   - **剪影量化比对**：对每个视角运行剪影 IoU 与宽高比校验（参考单视角图 vs. 粘土渲染）：
+     ```powershell
+     uv run python -m tools.fidelity silhouette refs/assets/<id>/views/view_front.png renders/<id>_clay_front.png --view front --dims <W> <D> <H> --min-iou 0.75 --strict
+     ```
    - **【闸门 3 检查表】**：
      - [ ] 全资产 `audit_standalone_asset()` 100% 通过（含 `check_factory_leaks=True` 零默认 Cube 泄漏），无简陋裸方块与 V 型反顶；
      - [ ] 复杂 `ai_3d_mesh` 资产经 `mesh_normalize` 规整双 UV 通道（`UVMap` 1m + `BakeUV`）并用 `hero_projection`（`dilate_foreground_rgba` + `ShaderNodeRaycast`）完成多视角烘焙；
-     - [ ] 四视图白模对比卡经视觉核验过关。
+     - [ ] 四视图白模对比卡经视觉核验过关，且各视角剪影 IoU `>= 0.75`、宽高比与 `dims` 偏差 `<= 20%`。
 
 ---
 
@@ -107,6 +125,7 @@ uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --min-
      ```powershell
      uv run python -m tools.scene_qa check-render scenes/<scene>/renders/04_final_cycles_v10.png --squint-out scenes/<scene>/renders/08_squint_v10.png --check-sharpness
      ```
+     加 `--ref <镜头参考图>` 同时输出与参考图的量化相似度（结构线对齐 F1、整体调色偏移、3×3 分区色差、Squint 明度相关性）；加 `--strict-fidelity` 时相似度告警直接判失败。需要看具体哪一块不像时，用 `tools.fidelity compare ... --heatmap out.png` 出分区色差热力图。
      确认无大面积过曝死白（`< 3.5%`，逆光 `--backlit < 8%`）、无死黑吞没（`< 6%`）、焦平面 ROI 拉普拉斯方差 `>= 18.0`，且 Squint 三联灰阶图前/中/远景明度层次清晰。
 4. **6 机位渲染 + 2× 局部裁剪修模闭环**：
    - 多机位覆盖：**Cam 1** 主英雄视角、**Cam 2** 街道纵深走廊与山脚尽端、**Cam 3** 68mm 长焦、**Cam 4** 45° 高空鸟瞰、**Cam 5** 微距材质特写、**Cam 6** 42mm 建筑工艺近景，外加 **VFX Lookdev** 灰球/铬球/24 色卡校验帧；
