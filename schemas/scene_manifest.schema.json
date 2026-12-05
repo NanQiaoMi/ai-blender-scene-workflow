@@ -206,7 +206,24 @@
           "type": "string",
           "enum": ["golden_hour", "blue_hour_dusk", "backlit_cinema", "overcast_soft", "custom"]
         },
-        "is_interior": { "type": "boolean" }
+        "is_interior": { "type": "boolean" },
+        "reference_image": {
+          "type": "string",
+          "description": "Q4: reference frame (relative to the scene dir) for auto exposure and compare-lighting."
+        },
+        "lighting_intent": {
+          "type": "string",
+          "description": "Q4: required sun/camera relation; exteriors default to not_front.",
+          "enum": ["any", "not_front", "side", "back", "three_quarter_front", "front"]
+        },
+        "sun_rotation_override_deg": {
+          "type": "number",
+          "description": "Q4: per-shot Nishita sun rotation cheat (0 = sun toward +Y, 90 = +X)."
+        },
+        "sun_receiving_normal": {
+          "$ref": "#/$defs/vec3",
+          "description": "Q4: outward normal of the window/facade that must catch direct sun."
+        }
       }
     },
     "cameras": {
@@ -239,7 +256,24 @@
             "type": "string",
             "enum": ["golden_hour", "blue_hour_dusk", "backlit_cinema", "overcast_soft", "custom"]
           },
-          "is_interior": { "type": "boolean" }
+          "is_interior": { "type": "boolean" },
+          "reference_image": {
+            "type": "string",
+            "description": "Q4: reference frame (relative to the scene dir) for auto exposure and compare-lighting."
+          },
+          "lighting_intent": {
+            "type": "string",
+            "description": "Q4: required sun/camera relation; exteriors default to not_front.",
+            "enum": ["any", "not_front", "side", "back", "three_quarter_front", "front"]
+          },
+          "sun_rotation_override_deg": {
+            "type": "number",
+            "description": "Q4: per-shot Nishita sun rotation cheat (0 = sun toward +Y, 90 = +X)."
+          },
+          "sun_receiving_normal": {
+            "$ref": "#/$defs/vec3",
+            "description": "Q4: outward normal of the window/facade that must catch direct sun."
+          }
         }
       }
     },
@@ -320,6 +354,85 @@
                 "items": { "type": "number", "exclusiveMinimum": 0 },
                 "minItems": 2,
                 "maxItems": 2
+              }
+            }
+          }
+        },
+        "rig": {
+          "type": "object",
+          "description": "Q4 manifest-driven lighting rig (blender_lib/lighting_rig.py).",
+          "properties": {
+            "sun": {
+              "type": "object",
+              "properties": {
+                "elevation_deg": { "type": "number", "minimum": -10, "maximum": 90 },
+                "rotation_deg": { "type": "number" },
+                "size_deg": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            },
+            "sky": {
+              "type": "object",
+              "properties": {
+                "sun_intensity": { "type": "number", "minimum": 0 },
+                "strength": { "type": "number", "minimum": 0 },
+                "air_density": { "type": "number", "minimum": 0 },
+                "dust_density": { "type": "number", "minimum": 0 },
+                "ozone_density": { "type": "number", "minimum": 0 }
+              }
+            },
+            "practicals_day_scale": { "type": "number", "minimum": 0 },
+            "practicals_dusk_scale": { "type": "number", "minimum": 0 },
+            "look": { "type": "string" },
+            "bounce_cards": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "location_m", "target_m", "energy"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "location_m": { "$ref": "#/$defs/vec3" },
+                  "target_m": { "$ref": "#/$defs/vec3" },
+                  "energy": { "type": "number", "minimum": 0 },
+                  "size_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+                  "sun_driven": { "type": "boolean" }
+                }
+              }
+            },
+            "gobos": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "target_m"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "target_m": { "$ref": "#/$defs/vec3" },
+                  "distance_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "size_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "density": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+                  "seed": { "type": "integer" },
+                  "resolution_px": { "type": "integer", "minimum": 64 }
+                }
+              }
+            },
+            "exposure": {
+              "type": "object",
+              "properties": {
+                "mode": { "type": "string", "enum": ["match_reference", "target", "fixed"] },
+                "fallback_ev": { "type": "number", "minimum": -10, "maximum": 10 },
+                "target_p50": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                "preview_scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                "preview_samples": { "type": "integer", "minimum": 1 },
+                "iterations": { "type": "integer", "minimum": 1, "maximum": 6 },
+                "tolerance_stops": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            },
+            "dusk": {
+              "type": "object",
+              "properties": {
+                "sun_elevation_deg": { "type": "number", "minimum": -20, "maximum": 90 },
+                "sun_rotation_deg": { "type": "number" },
+                "sky": { "type": "object" }
               }
             }
           }

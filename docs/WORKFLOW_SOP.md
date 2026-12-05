@@ -95,6 +95,11 @@ uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --min-
 2. **Blender 5.1 物理光影、多房间/招牌图集与片场去穿帮**：
    - `blender_lib.stylized_shader`：加载多房间视差/斜视角贴图图集（`build_multi_window_interior_material(atlas_grid=...)`）、2×2 店招图集（`build_atlas_signbox_material()`）及有机扭曲岩层山地材质（`build_biome_terrain_material()`）；
    - `blender_lib.lighting_env`：`apply_lighting_preset()` 启用 `MULTIPLE_SCATTERING` 物理天光 / `setup_twilight_cloud_sky()` 双阶暮色流云、分机位 EV100 曝光、`STREAKS` + `FOG_GLOW` 安全双段辉光（严禁 `GHOSTS`）、`add_window_light_portals()` 与 `add_shadow_pocket_practicals()`（Light Linking）；控光黑旗 `CinemaNegativeFill_*` 默认关闭 `visible_shadow`/`visible_glossy`，`RimFillLight` 关闭 `visible_glossy`，杜绝湿路面黑影矩形与白/蓝光斑反射穿帮。
+   - **Q4 光影排布与测光**（详见 [MODELING_CRAFT_GUIDE.md 第十六节](MODELING_CRAFT_GUIDE.md)）：
+     - 渲染前 `scene_qa plan-lighting <manifest>` 必须 PASS，不允许正面平光，也不允许阳光照不到窗或主立面。
+     - 灯光由 `lighting_rig.build_lighting_rig(manifest, scene)` 按清单 `lighting.rig` 生成。
+     - 每个机位先 `apply_shot_sun()`，再 `auto_expose_camera()` 按参考图测光，不手写 EV。
+     - 成片后运行 `scene_qa compare-lighting REF RENDER ...`，零 `EXPOSURE_MISMATCH` / `SHADOWS_CRUSHED` 才能交图。
 3. **交图前 9 重自动化硬门禁与 6 机位视觉查错闭环（不达标禁止呈交用户）**：
    - **总场景与环境 3D 硬门禁**（在总装脚本中全部执行）：
      1. `asset_qa.audit_assembled_scene(..., check_focus_frustum=True)`（空槽 / 反顶 / 碰撞 / 视锥遮挡与对焦）；

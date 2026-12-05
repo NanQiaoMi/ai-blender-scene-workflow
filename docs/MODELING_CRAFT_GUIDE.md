@@ -84,7 +84,7 @@
 1. **物理多重散射天光 + 严守日/天光能量比**：
    - 优先使用 Blender 5.x **`MULTIPLE_SCATTERING`** 物理天空（向下兼容 `NISHITA`，且自动兼容 `dust_density` → `aerosol_density`）。
    - **核心禁令**：**严禁为了压暗室内或防止天空爆掉而把物理太阳光强行削弱到 `0.1`**，否则阴影与亮部丧失物理动态比，整个画面会变成灰蒙蒙的泥浆。正确做法是维持真实太阳/天空能量比，通过 **相机独立曝光 `exposure_ev`** 控制画面明暗。
-2. **分机位物理曝光（Per-Camera EV100）**：
+2. **分机位物理曝光（Per-Camera EV100）**——下列数值只作为自动测光的起点，成片曝光以 `lighting_rig.auto_expose_camera()` 对参考图测光的结果为准（见第十六节）：
    - 明亮晴天室外全景：`EV -2.3 ~ -1.9`
    - 室内向室外窗景过渡：`EV -1.2 ~ -0.7`
    - 日间采光室内特写：`EV 0.0 ~ +0.4`
@@ -221,3 +221,44 @@
    - 片场控光黑旗（`CinemaNegativeFill_*`）关闭 `visible_shadow`/`visible_glossy`，`RimFillLight` 关闭 `visible_glossy`，消灭湿路面矩形黑影与玻璃/水洼白蓝方块反射；上述四项由 `asset_qa.audit_v10_environment_craft()` 全自动拦截。
 4. **2× 局部裁剪查错闭环**：
    - 任何远小构件（如侧墙雨棚、阳台斜撑、路灯头、山脚阶梯、行道树分叉）严禁只凭全图缩略图判断过关，必须使用 2× 局部裁剪放大核验，发现穿模或错位立即修模并重新运行全量 QA 与 Cycles 渲染。
+
+---
+
+## 十六、Q4 光影：太阳与镜头夹角、清单驱动灯光装置与参考图测光门禁
+
+v1 成片「像方块世界」的光影根因（Q4 量化诊断）：中间调比参考暗 0.9–2.1 档、暗部深 0.8–3.2 档，外立面两个镜头（Cam04/05）太阳在镜头身后（夹角 176°/168°）。正面光把每个面照得一样亮，倒角、砖缝、线脚都投不出影子，只剩轮廓。
+
+1. **先排光，再布光（`plan-lighting`）**：
+   - 用 `blender_lib/lighting_plan.py` 计算每个机位前向与太阳方位的水平夹角：`< 60°` 逆光、`60–110°` 侧光（最能刻画质感）、`110–145°` 3/4 前侧光、`≥ 145°` 正面光。
+   - 太阳约定（Blender 4.5 实测）：Nishita `sun_rotation = 0` 太阳在 +Y，`90` 在 +X。
+   - 机位字段：
+     - `lighting_intent`：外景默认 `not_front`，室内默认 `any`。
+     - `sun_receiving_normal`：窗口或主立面的外法线，用来检查阳光是否真的照得到。
+     - `sun_rotation_override_deg`：分镜头「偷光」，是电影常规做法。
+     - `reference_image`：参考图路径，用于测光与门禁。
+   - 外景太阳高度建议 ≤ 50°，否则立面缺少掠射光（`TOP_LIGHT_FLAT`）。
+2. **清单驱动灯光装置（`lighting.rig` → `lighting_rig.build_lighting_rig()`）**：
+   - **只有一个太阳**：用 Nishita 天空自带的日盘，不再额外叠一盏 SUN 灯（双重照明会把画面冲平）。
+   - **补暗部**：降低 `sky.sun_intensity` 抬起天空补光，再加 `bounce_cards`。反光板是相机不可见的面光，模拟被晒亮的地面或墙面反射。标 `sun_driven: true` 的反光板黄昏时自动熄灭。
+   - **实用灯**：统一写在 `lighting.practical_lights`，日间按 `practicals_day_scale` 调暗，黄昏按 `practicals_dusk_scale` 全亮。不要在脚本里硬编码几十盏常亮点光。
+   - **树叶斑驳 gobo**：`gobos` 由程序生成透明叶片卡，放在太阳光线上。分镜头偷光时 `apply_shot_sun()` 会让它跟着太阳移动，非日间自动隐藏。
+   - **Look**：默认 `AgX - Base Contrast`。`Punchy` 会进一步压暗暗部。
+3. **曝光靠测，不靠写（`auto_expose_camera()`）**：
+   - 先渲染 25% 分辨率、16 采样的预览，用 `tone_stats` 比较线性中间调与参考图，按 `exposure_step` 阻尼迭代，最多 3 轮，误差 ≤ 0.15 档即停。
+   - 没有参考图的机位以 `exposure.target_p50` 为目标。
+   - 每个机位最终的 EV 与太阳角写入 `renders/05_exposure_log.json`。
+4. **光影门禁（`scene_qa compare-lighting`）**：成片与参考图逐对比较以下七项，任一超出容差即 FAIL，并给出中文修正提示：
+   - 曝光
+   - 暗部深度（`SHADOWS_CRUSHED` / `SHADOWS_LIFTED_FLAT`）
+   - 高光余量
+   - 受光面积占比
+   - 饱和度
+   - 色温
+   - 局部对比
+   - 容差见 `blender_lib/tone_stats.py` 的 `DEFAULT_LIGHTING_TOLERANCES`。
+
+```powershell
+uv run python -m tools.scene_qa plan-lighting scenes/<scene>/scene_manifest.json
+uv run python -m tools.scene_qa compare-lighting refs/01.png renders/01.png refs/04.png renders/04.png --json renders/lighting_qa.json
+```
+

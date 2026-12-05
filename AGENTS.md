@@ -35,7 +35,7 @@
 │   ├── texture_maps.py               # 亮度保色 Albedo 校准 + 十字无缝 + Multiscale/DeepBump 法线
 │   ├── mesh_3d_adapter.py            # AI 图生 3D (.glb/.obj/.fbx) 导入与规整适配
 │   ├── compare_sheet.py              # 叠图 / 并排 / 6宫格2x roi-zoom / Squint 三联体检卡
-│   └── scene_qa.py                   # Gate 2.5、曝光直方图与 --check-sharpness 焦平面质检
+│   └── scene_qa.py                   # Gate 2.5、曝光直方图、--check-sharpness 焦平面质检、Q4 plan-lighting / compare-lighting 光影门禁
 ├── blender_lib/
 │   ├── _compat.py                    # Blender 4.x / 5.x 跨版本兼容层
 │   ├── geo_primitives.py             # 高工艺建筑/硬表面积木（窗洞/阴影缝/防反顶屋顶/双面牌/悬链线）
@@ -53,6 +53,9 @@
 │   ├── clay_turntable.py             # EEVEE 粘土四视图转台渲染
 │   ├── stylized_shader.py            # 5.1 Raycast风化、水洼、多室/店招双图集、实例换色与扭曲岩层地形着色
 │   ├── lighting_env.py               # 5.1 多散射/双阶暮色流云、去穿帮黑旗与辅助光、Gobo、IES、Halation、距离雾与VFX校色
+│   ├── lighting_plan.py              # [Q4] 纯 Python：太阳-镜头夹角分级、正面平光/阳光入窗检查、分镜头偷光建议、测光步进
+│   ├── lighting_rig.py               # [Q4] 清单驱动灯光装置（天光日盘/反光板/实用灯按日暮缩放/树影 gobo）+ 参考图自动测光
+│   ├── tone_stats.py                 # [Q4] 纯 numpy 影调指纹（中间调/暗部深度/受光占比/色温/局部对比）与成片-参考对比
 │   ├── scene_assembler.py            # 自动重导过期资产、SLOT_* 绑定与分层总装
 │   ├── detail_metrics.py             # 纯 numpy 细节度量：子部件、裸方块面积比、硬边比、材质族浮雕密度 + 分级预算
 │   └── asset_qa.py                   # 3D/材质/视锥对焦/米制UV/贴地BVH/360°围合/v7反方块/v8路网/v9精雕/v10环境 8 重硬门禁
@@ -99,6 +102,10 @@ uv run python -m tools.compare_sheet side-by-side ref.png render.png out_compare
 uv run python -m tools.compare_sheet roi-zoom ref.png render.png out_roi_2x.png --zoom 2.0
 uv run python -m tools.compare_sheet squint render.png out_squint.png --blur 6.0
 uv run python -m tools.scene_qa check-render render.png --squint-out out_squint.png --check-sharpness
+
+# Q4 光影：渲染前排光（正面平光/阳光入窗）+ 成片与参考图影调对比
+uv run python -m tools.scene_qa plan-lighting scenes/<scene>/scene_manifest.json
+uv run python -m tools.scene_qa compare-lighting ref.png render.png [ref2.png render2.png ...] --json lighting_qa.json
 ```
 
 ## 4. 核心工程规范与禁忌事项
