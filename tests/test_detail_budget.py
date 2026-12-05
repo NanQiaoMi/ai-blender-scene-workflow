@@ -154,6 +154,29 @@ def test_cylinder_and_rounded_box_are_not_boxes() -> None:
     assert rounded["sharp_edge_ratio"] < 0.1
 
 
+def test_bevelled_cuboid_is_not_raw_box_but_counts_as_cuboid() -> None:
+    bevelled = _rounded_box(seg=24, exponent=0.05)
+    m = compute_mesh_detail_metrics(*bevelled)
+    assert m["box_parts"] == 0
+    assert m["cuboid_parts"] == 1
+    assert m["cuboid_part_ratio"] == 1.0
+
+    # "Bevel every box" alone must not pass a hero budget: the cuboid-part share catches it.
+    legs = [_rounded_box(size=(0.05, 0.05, 0.7), seg=24, exponent=0.05) for _ in range(12)]
+    shifted = [([(x + i, y, z) for x, y, z in v], f) for i, (v, f) in enumerate(legs)]
+    m = compute_mesh_detail_metrics(*_merge(*shifted))
+    issues = evaluate_detail_budget(m, resolve_detail_budget({"id": "d", "tier": "hero"}))
+    codes = {i.split("[")[0] for i in issues}
+    assert "DETAIL_BOX_ASSEMBLY" not in codes
+    assert "DETAIL_HARD_EDGES" not in codes
+    assert "DETAIL_CUBOID_PARTS" in codes
+
+
+def test_architecture_skips_cuboid_part_share() -> None:
+    b = resolve_detail_budget({"id": "w", "tier": "hero", "collection": "01_Architecture"})
+    assert b["max_cuboid_part_ratio"] is None
+
+
 def test_tiny_parts_are_ignored_for_subpart_count() -> None:
     mesh = _merge(_box((0, 0, 0), (1, 1, 1)), _box((3, 0, 0), (0.001, 0.001, 0.001)))
     assert compute_mesh_detail_metrics(*mesh)["subparts"] == 1
@@ -228,6 +251,7 @@ def test_null_limit_disables_a_check() -> None:
                 "min_polys": None,
                 "min_subparts": None,
                 "max_box_area_ratio": None,
+                "max_cuboid_part_ratio": None,
                 "max_sharp_edge_ratio": None,
             },
         }
