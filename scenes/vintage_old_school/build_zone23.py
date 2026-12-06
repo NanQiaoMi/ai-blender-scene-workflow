@@ -1,7 +1,7 @@
 """Headless Blender 5.1+ batch builder & Gate 3 Batch 2 clay QA runner (Zone 2 & Zone 3).
 
-Builds all 30 standalone Zone 2 (Corridor & Stairwell) and Zone 3 (Exterior Building & Wing)
-`assets/<id>/asset.blend` files, renders 8 hero clay turntables, and renders assembled clay
+Builds all 31 standalone Zone 2 (Corridor & Stairwell) and Zone 3 (Exterior Building & Wing)
+`assets/<id>/asset.blend` files, renders 11 hero clay turntables, and renders assembled clay
 previews for `Cam_03_CorridorTracking` and `Cam_04_ExteriorFacadeWide`.
 
 Usage:
@@ -57,6 +57,9 @@ HERO_QA_ASSETS = [
     "ext_pitched_roof_main",
     "ext_wall_lantern_vintage",
     "ext_adjacent_school_wing",
+    "ext_entrance_door",
+    "ext_window_green_casement",
+    "ext_facade_wall_bay_l2",
 ]
 
 
