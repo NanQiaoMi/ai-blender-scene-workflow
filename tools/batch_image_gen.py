@@ -12,7 +12,27 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from tools.image_gen import ImageGenConfig, ImageGenResult, edit_image, generate_image
+from tools.image_gen import (
+    ImageGenConfig,
+    ImageGenResult,
+    _is_loopback_url,
+    edit_image,
+    generate_image,
+    load_config,
+)
+
+
+def resolve_safe_workers(
+    requested_workers: int | None,
+    config: ImageGenConfig | None = None,
+) -> int:
+    """Use single-worker serialization on local loopback proxies to avoid HTTP 503 overload."""
+    if requested_workers is not None:
+        if requested_workers < 1:
+            raise ValueError("`workers` must be >= 1.")
+        return requested_workers
+    cfg = config or load_config()
+    return 1 if _is_loopback_url(cfg.base_url) else 2
 
 
 @dataclass(frozen=True)
@@ -27,6 +47,10 @@ class BatchJob:
     size: str | None = None
     quality: str = "high"
     model: str | None = None
+    background: str | None = None
+    output_format: str | None = None
+    mask_path: Path | None = None
+    input_fidelity: str | None = None
     force: bool = False
 
 
@@ -54,7 +78,15 @@ class BatchRunSummary:
 
 def _resolve_path(raw: str, base_dir: Path) -> Path:
     p = Path(raw)
-    return p if p.is_absolute() else (base_dir / p)
+    if p.is_absolute():
+        return p
+    parts = p.parts
+    if parts and parts[0].lower() == "scenes":
+        cur = base_dir.resolve()
+        for parent in (cur, *cur.parents):
+            if parent.name.lower() == "scenes":
+                return parent.parent / p
+    return base_dir / p
 
 
 def load_batch_jobs(
@@ -82,6 +114,9 @@ def load_batch_jobs(
     eff_default_quality = str(defaults.get("quality", default_quality))
     eff_default_size = defaults.get("size", default_size)
     eff_default_model = defaults.get("model", default_model)
+    eff_default_bg = defaults.get("background")
+    eff_default_fmt = defaults.get("output_format")
+    eff_default_fid = defaults.get("input_fidelity")
 
     jobs: list[BatchJob] = []
     seen_outputs: set[Path] = set()
@@ -123,6 +158,8 @@ def load_batch_jobs(
         if mode == "edit" and not ref_images:
             raise ValueError(f"Job at index {idx} uses mode `edit` but has no `refs`.")
 
+        raw_mask = entry.get("mask") or entry.get("mask_path")
+        mask_path = _resolve_path(str(raw_mask), base_dir) if raw_mask else None
         job_id = str(entry.get("id") or f"{idx + 1:03d}_{output_path.stem}")
         jobs.append(
             BatchJob(
@@ -134,6 +171,10 @@ def load_batch_jobs(
                 size=entry.get("size") or eff_default_size,
                 quality=str(entry.get("quality") or eff_default_quality),
                 model=entry.get("model") or eff_default_model,
+                background=entry.get("background") or eff_default_bg,
+                output_format=entry.get("output_format") or eff_default_fmt,
+                mask_path=mask_path,
+                input_fidelity=entry.get("input_fidelity") or eff_default_fid,
                 force=bool(entry.get("force", False)),
             )
         )
@@ -160,6 +201,8 @@ def _execute_single_job(
                 size=job.size,
                 quality=eff_quality,
                 model=eff_model,
+                background=job.background,
+                output_format=job.output_format,
                 force=eff_force,
                 client=client,
                 config=config,
@@ -172,6 +215,10 @@ def _execute_single_job(
                 size=job.size,
                 quality=eff_quality,
                 model=eff_model,
+                background=job.background,
+                output_format=job.output_format,
+                mask_path=job.mask_path,
+                input_fidelity=job.input_fidelity,
                 force=eff_force,
                 client=client,
                 config=config,
@@ -269,7 +316,10 @@ def _build_parser() -> argparse.ArgumentParser:
     p_run = sub.add_parser("run", help="Execute a JSON batch job list.")
     p_run.add_argument("jobs", type=Path, help="Path to JSON batch jobs file.")
     p_run.add_argument(
-        "--workers", type=int, default=2, help="Concurrent worker threads (default: 2)."
+        "--workers",
+        type=int,
+        default=None,
+        help="Concurrent worker threads (auto: 1 for loopback proxies, 2 for remote endpoints).",
     )
     p_run.add_argument(
         "--quality",
@@ -304,9 +354,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[{done}/{total}] [{tag}] {outcome.job_id} -> {outcome.output_path}")
 
     try:
+        eff_workers = resolve_safe_workers(args.workers)
         summary = run_batch_jobs(
             jobs,
-            workers=args.workers,
+            workers=eff_workers,
             force=args.force,
             model=args.model,
             quality=args.quality,
@@ -315,6 +366,9 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1
+    if summary.failed > 0:
+        failed_ids = ", ".join(o.job_id for o in summary.outcomes if o.status == "failed")
+        print(f"[FAILED JOBS] {failed_ids}", file=sys.stderr)
     print(
         f"[SUMMARY] total={summary.total}, generated={summary.generated}, "
         f"cached={summary.cached}, failed={summary.failed}"

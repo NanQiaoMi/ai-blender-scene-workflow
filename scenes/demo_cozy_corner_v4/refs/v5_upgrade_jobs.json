@@ -1,0 +1,50 @@
+{
+  "jobs": [
+    {
+      "id": "stone_plinth_v5",
+      "output_path": "textures/stone_plinth_v5_albedo.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "prompt": "Strictly flat 90-degree front orthographic seamless PBR albedo texture map of carved aged dark grey-green dressed granite ashlar stone foundation blocks with chiseled bevel seams and fine moss tucked inside joints, completely flat diffuse overcast lighting with zero baked cast shadows, zero specular highlights, midtone sRGB 40-220, game CG architectural material."
+    },
+    {
+      "id": "noren_cloth_v5",
+      "output_path": "textures/noren_cloth_v5_albedo.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "prompt": "Strictly flat 90-degree front orthographic game CG woven linen noren shop curtain panel texture: deep indigo-charcoal coarse raw slub linen fabric with a centered crisp hand-brushed warm cream calligraphy character 茶 (tea) and a delicate minimalist tea-leaf seal stamp below in muted terracotta red, completely flat even diffuse lighting, zero folds, zero perspective, fills full square edge to edge."
+    },
+    {
+      "id": "chalkboard_menu_v5",
+      "output_path": "textures/chalkboard_menu_v5_albedo.png",
+      "size": "1024x1536",
+      "quality": "high",
+      "prompt": "Strictly flat 90-degree front orthographic game CG chalkboard menu panel: dark matte charcoal-slate chalkboard surface filling the entire rectangular frame edge to edge with crisp warm cream and soft pastel chalk hand-lettered tea house menu header TEA CORNER, delicate chalk teacup illustration, clean menu items MATCHA LATTE 4.50, ROASTED OOLONG 4.00, YUZU TEA 4.20, HONEY CASTELLA 3.80, subtle chalk dust smudges, flat even diffuse lighting, zero glare or cast shadows."
+    },
+    {
+      "id": "washi_paper_v5",
+      "output_path": "textures/washi_paper_v5_albedo.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "prompt": "Strictly flat 90-degree front orthographic seamless PBR texture of traditional Japanese handmade kozo washi lantern paper: warm ivory-cream translucent paper grain with delicate interwoven organic mulberry bark fibers, subtle warm antique patina, completely even flat diffuse lighting, zero directional shadows, fills full square frame."
+    },
+    {
+      "id": "ceramic_tea_jar_hero_front",
+      "output_path": "assets/ceramic_tea_jar_hero/view_front.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "prompt": "Clean studio product reference front orthographic view of a single handcrafted glazed dark indigo-brown stoneware ceramic tea caddy jar with a fitted woven natural bamboo lid, small red stamped potter seal near base, and delicate celadon kiln glaze drip along the upper shoulder, upright straight-on centered front elevation with generous white margin on a pure solid flat white background (#FFFFFF), soft flat even diffuse studio lighting, zero ground contact shadow."
+    },
+    {
+      "id": "ceramic_tea_jar_hero_back",
+      "output_path": "assets/ceramic_tea_jar_hero/view_back.png",
+      "size": "1024x1024",
+      "quality": "high",
+      "mode": "edit",
+      "ref_images": [
+        "assets/ceramic_tea_jar_hero/view_front.png"
+      ],
+      "prompt": "Keep exact same vessel silhouette, proportions, indigo-brown stoneware ceramic texture, fitted woven bamboo lid, and celadon shoulder glaze drip from the reference image, now rotated 180 degrees showing the clean rear orthographic elevation (without the front red stamp, showing subtle brushed artisan kiln glaze drip variations), centered upright on a pure solid flat white background (#FFFFFF), flat even diffuse studio lighting, zero cast shadow."
+    }
+  ]
+}

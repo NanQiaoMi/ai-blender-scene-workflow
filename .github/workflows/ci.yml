@@ -5,6 +5,11 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint-and-test:
@@ -29,6 +34,12 @@ jobs:
 
       - name: Run Ruff format check
         run: uv run ruff format --check .
+
+      - name: Validate all scene manifests
+        run: |
+          for manifest in scenes/*/scene_manifest.json; do
+            uv run python -m tools.manifest_tool validate "$manifest"
+          done
 
       - name: Run Pytest suite
         run: uv run pytest -v

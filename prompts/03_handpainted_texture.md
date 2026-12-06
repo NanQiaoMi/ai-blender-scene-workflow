@@ -1,36 +1,36 @@
-# 03 — AI 手绘笔触贴图模板（无缝基底 & 正交贴花）
+# 03 — 真实世界尺度无缝 PBR 反照率贴图模板（Physical Seamless Albedo v3）
 
-用于 **Stage 4**（AI 手绘贴图优先流），均建议传入 `00_master_concept.png` 作为风格锚点，确保全场景笔触颗粒、饱和度与色彩温度高度一致。
+用于 **Stage 4**，**必须传入材质风化板或主概念图作为风格锚点**。严格遵守 **PBR 反照率物理能量守恒（sRGB 30–240，无死黑阴影、无纯白过曝、无方向性太阳投影）** 与 **真实米制物理尺度**。
 
 ---
 
-## 模板 A：无缝平铺手绘反照率贴图（Seamless Tileable Albedo — 用于 Box Projection）
+## 模板 A：无缝平铺物理反照率贴图（Seamless Tileable Albedo — 用于 `box_seamless` / `uv_pbr`）
 
-适用对象：墙面灰泥、木板、瓦片、石砖地面、织物布料、金属漆面。
+适用对象：清水红砖、水刷石、老灰泥墙、绿油漆墙裙、水磨石地面、磨损木地板、风化水泥地、粘土瓦片、铁艺漆面、树皮。
 
 ```text
-Using the attached scene concept image strictly as the brushwork and color-palette reference, generate a flat, top-down, SEAMLESSLY TILEABLE hand-painted stylized texture map for: {material_name} ({material_description}).
+Using the attached material board / concept image strictly as the color-palette, era patina, and brushwork anchor, generate a flat, top-down, SEAMLESSLY TILEABLE 2D PBR albedo texture map for: {material_name} ({material_description}).
 
-Technical Texture Rules (CRITICAL):
-- Strictly orthographic flat 2D albedo texture filling 100% of the square frame edge-to-edge (no borders, no frames, no vignette).
-- Seamlessly tileable on both horizontal (left-to-right) and vertical (top-to-bottom) edges with no visible repeating seams or focal hotspots.
-- EVEN, FLAT, SHADOWLESS DIFFUSE LIGHTING (pure albedo/base color): NO directional sun shadows, NO strong specular highlights, NO perspective tilt.
-- Preserve rich hand-painted brushwork, subtle color variation, gentle wear, and tactile grain matching the reference art style.
-- Real-world physical patch size represented: approximately {tile_size_m} meters x {tile_size_m} meters.
+Physical PBR & Tiling Rules (CRITICAL):
+- Strictly orthographic flat 2D surface filling 100% of the square frame edge-to-edge (zero borders, zero perspective tilt, zero vignette).
+- Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.
+- PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.
+- Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.
+- Rich micro-detail for Bump/Normal/Roughness derivation: crisp mortar/plank grooves, tactile paint flecks, wood fibers, aggregate chips, or patina grain.
+- Exact real-world physical patch represented by one tile: {tile_size_m} meters x {tile_size_m} meters.
 ```
 
 ---
 
-## 模板 B：正面正交彩绘/招牌/地毯贴图（Orthographic Decal — 用于 Project from View）
+## 模板 B：薄纱 / 织物微孔半透贴图（Sheer Fabric / Cotton Weave — 用于 `sheer_fabric`）
 
-适用对象：店铺招牌、手绘海报、彩绘门板、花纹地毯、书架书脊正面。
+适用对象：窗帘薄纱、亚麻棉布、旗帜布料、床单衣物。
 
 ```text
-Using the attached scene concept image as the strict design and brushwork reference, render a strictly flat FRONT ORTHOGRAPHIC 2D graphic texture of: {decal_name} ({decal_description}).
+Using the attached concept image as the color and era fabric anchor, generate a flat, seamlessly tileable, macro orthographic albedo texture of {material_name} ({material_description}).
 
-Technical Rules:
-- Zero perspective distortion, perfectly straightened rectangular alignment facing the camera straight-on.
-- Flat even diffuse lighting without harsh cast shadows or glossy glare so it can be cleanly UV-projected onto a 3D mesh in Blender.
-- Match the exact hand-painted colors, weathered edges, and brushstroke charm of the reference scene.
-- Fill the frame cleanly (or isolate on a pure flat neutral background if non-rectangular).
+Rules:
+- Crisp woven textile thread grid with subtle natural slub variations and soft warm-ivory off-white threads (never clipped 255 white — stay within sRGB 195..235 so backlit translucency does not clip in Cycles).
+- Even shadowless flat illumination, zero folds or perspective wrinkles (3D folds are modeled in geometry).
+- Real-world patch size: {tile_size_m} meters x {tile_size_m} meters.
 ```

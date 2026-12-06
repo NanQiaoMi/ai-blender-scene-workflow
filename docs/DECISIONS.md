@@ -39,3 +39,94 @@
 - **状态**：已采纳
 - **决策**：Blockout 占位与几十轮单物体粘土对比一律用 EEVEE 秒出图；最终光影、体积雾与成片切换 Cycles + OpenImageDenoise + AgX。全流程设立 4 个强制人工确认闸门（主图清单 → 空间占位 → 分批白模 → 终版成片）。
 - **理由**：在保证电影级光影质感的前提下，把视觉自检闭环的耗时压缩到最低，并在每个高成本分支前阻断返工风险。
+
+## ADR-007：v3 四圈层 360° 封口与「1+3」零盲写高覆盖生图策略
+
+- **状态**：已采纳（v3 升级）
+- **决策**：吸取 `vintage_old_school` 早期只建孤岛并仅生成 26/112 张参考图导致 10 轮返工的教训，v3 强制立项阶段覆盖 `L0_core` → `L1_transition` → `L2_context_street` → `L3_horizon_360` 四圈层与 `vignettes[]` 故事聚落；生图贯彻「1+3 结合」——10–14 张视觉圣经 + 100% Hero/Mid/近景 Small 独立彩图与粘土多视图 + `<= 6` 件微杂物拼板，并由 `tools/manifest_tool.py gen-jobs` 与 `tools/scene_qa.py gate25` 硬门禁兜底。
+- **理由**：彻底消灭“凭空盲写代码导致的粗模、露空与背面穿帮”，依托本地 SHA-256 哈希缓存做到宁可前期多出图也不后期多轮改模。
+
+## ADR-008：真实世界物理材质风化与 Blender 5.x 多重散射 / 光门 / Light Linking 体系
+
+- **状态**：已采纳（v3 升级）
+- **决策**：遵循 `docs/MODELING_CRAFT_GUIDE.md`，所有贴图经 `calibrate_pbr_albedo()` 锁定 `sRGB 30–240` 能量守恒；通用着色器强制集成五层方向风化（顶部积灰、底部返潮、垂直雨痕、宏观脏迹、`ShaderNodeBevel`）、OpenPBR `Coat`/`Sheen`、真实 Fresnel 波纹玻璃与双面正立 UV 标牌；光影层采用 Blender 5.x `MULTIPLE_SCATTERING` 天空 + 分机位 EV100 曝光 + Cycles 窗洞 Light Portals + Light Linking + 安全双段辉光（明令禁用会产生白点伪影的 `GHOSTS`）。
+- **理由**：从物理机理上根治塑料感、哑光假窗、太阳压暗泥泞感以及室内采样噪点问题。
+
+## ADR-009：自动化 3D 几何与曝光直方图硬门禁前置拦截低级缺陷
+
+- **状态**：已采纳（v3 升级）
+- **决策**：在 Gate 3 与 Gate 4 渲染交图前强制执行 `blender_lib/asset_qa.py`（检查底面原点、尺寸、UV、多边形下限、空材质槽、屋顶法线防 V 型反顶、AABB 穿模碰撞、相机防卡墙射线）及 `tools/scene_qa.py`（曝光过曝/死黑直方图 + 灰阶 Squint 检查卡），并在 `scene_assembler` 中启用 `auto_rebuild_stale=True`。
+- **理由**：把原本需要人工打开 `.blend` 肉眼排查的问题全自动前置秒级拦截，将单场景修改轮次压缩至 1–2 轮。
+
+---
+
+## ADR-010：v4 交付定位锁定 Blender 5.1 Cycles 离线电影级 CG（2026-12）
+- **决策**：v4 升级以 **Blender 5.1 Cycles 离线电影 CG**（对标 *The Last of Us* / *Charge*）为唯一目标渲染环境，暂不引入 UE5/Unity 实时低模 LOD 与 ORM 打包妥协。
+- **理由**：保留完整多边形倒角、物理布料、真体积光、OpenPBR 多层着色与视差窗等高写实细节，最大化单帧/短片画质上限。
+
+## ADR-011：混合建模路线（架构 GN/程序化 × 复杂道具 AI 图生 3D + 多视角投影重烘）（2026-12）
+- **决策**：建筑与规则结构延续 `geo_primitives` / `geonodes_craft`（3D 交错瓦片、贴面藤蔓、窗洞进深）精确建模；复杂有机道具通过 `mesh_3d_adapter` + `mesh_normalize` 导入 AI 3D 白模并由 `hero_projection`（`ShaderNodeRaycast` 自遮挡剔除）投影烘培至 2K 统一贴图。
+- **理由**：兼顾建筑的精确米制模数与复杂有机道具的美术细节上限。
+
+## ADR-012：零版权风险 PBR 通道分解策略（`MultiScaleGradient` + 可选 `DeepBump ONNX`）（2026-12）
+- **决策**：拒绝捆绑存在非商用条款重权重的本地大模型（如 CHORD），由 `gpt-image` API 负责平光去影、十字 Mask 真无缝修补与干湿/青苔变体，本机通过零漂移 `MultiScaleGradientNormalEstimator` 与可选轻量开源 `DeepBumpOnnxNormalEstimator` 派生 Normal/Bump/Roughness。
+- **理由**：保证商业与开源分发零合规风险，且不与 Cycles 抢占 8GB VRAM。
+
+## ADR-013：RTX 4060 8GB 显存与 `UVMap (1m)` + `BakeUV` 双通道契约（2026-12）
+- **决策**：近景（`<= 8m`）方允许开启 Adaptive Micro-Displacement 且锁定 `dicing_rate >= 1.5..1.8`、`max_subdivisions <= 5..6`、`offscreen_dicing_scale = 8.0`；Hero 贴图 `<= 2K`，平铺/贴花 `<= 1K`；所有资产主 `UVMap` 强制 `1 UV = 1m`。
+- **理由**：确保在 8GB 笔记本显卡上稳定高速出图（约 17 秒/帧 @ 96 samples），同时跨资产木/砖/石物理尺度自然一致。
+
+## ADR-014：v5 P0 引擎底层加固（真微置换、防双倍风化、筒瓦/分叉藤、刚体质心与防呆门禁）（2026-12）
+- **决策**：
+  1. 在 `stylized_shader.build_height_lerp_puddle_material()` 打通 `ShaderNodeDisplacement` → `OutputMaterial.Displacement` 真实位移接线，配合 `geonodes_craft` 默认 `SIMPLE` 自适应细分保硬边直角；
+  2. `add_directional_weathering_stack()` 增加节点幂等锚点防双倍叠加，`build_interior_mapping_window_material()` 升级防 `CLIP` 黑边斜视角钳制并提供 `compute_interior_box_uv()`；
+  3. `build_3d_interlocking_roof_tiles()` 默认升级弧形 `barrel` 筒瓦，`build_surface_creeping_vine()` 升级细藤分叉与高密折叶；
+  4. `geo_primitives.begin_clean_asset_scene()` + `asset_qa.find_factory_default_leaks()` 硬拦截默认 `Cube/Camera/Light` 泄漏；`physics_bake.bake_rigid_body_settle()` 自动做刚体质心归一化；`texture_maps` 内置 `prep-decal`/`prep-gobo`；`batch_image_gen` 消除 `refs/scenes/` 双拼路径；`ci.yml` 增加 `workflow_dispatch`。
+- **理由**：彻底根除 v4 实机压测与逐行代码审阅中发现的暗病与高发踩坑，确保后续 v5 视觉与 AI-3D 迭代在零底层缺陷基线上快速推进。
+
+## ADR-015：v6 360° 街角世界搭建引擎、暮色流云天空与平直面防折痕法线机制（2026-12）
+- **决策**：
+  1. 新增 `blender_lib/env_worldbuilding.py`，沉淀可跨场景复用的 360° 无缝十字街道（`build_seamless_street_intersection`）、退台石基砖墙院门（`build_layered_garden_wall_segment`）、深窗洞挑檐町屋立面（`build_detailed_machiya_facade`）、电线杆悬链电线（`build_utility_pole_and_wires`）、路缘湿润落叶集群（`build_wet_fallen_leaves_cluster`）及远景天际线环（`build_distant_skyline_ring`）；
+  2. 在 `blender_lib/lighting_env.py` 新增程序化透视流云暮色天空（`setup_twilight_cloud_sky`，修正 World 射线 `Z` 真实高程映射并加入地平线云雾渐隐）与远景路灯暖光虚化点（`add_distant_bokeh_practicals`）；
+  3. 在 `blender_lib/geo_primitives.py` 新增 `mark_sharp_edges_by_angle()` 并升级 `build_mesh_object()`，为平滑着色自动硬化 `>= 35°` 折角边界与 `WEIGHTED_NORMAL`/`EDGE_SPLIT`，根除建筑白墙斜对角法线折痕；
+  4. 在 `blender_lib/asset_qa.py` 新增 `check_ground_horizon_coverage()` 与 `audit_environment_enclosure()`，前置拦截任何多角度机位露出悬空底座虚空边的穿帮问题。
+- **理由**：彻底改变“高精细主角站在悬空小块沙盘＋粗糙背景板里”的割裂感，将多角度零穿帮、街道纵深与空气层次固化为全项目级基础设施。
+
+## ADR-016：v7 大场景模块化实例化、自然地形群落与反精度断层架构（2026-12）
+- **状态**：已采纳（v7 PR-1）
+- **决策**：
+  1. 新增 `blender_lib/modular_arch_kit.py`，确立“零火柴盒、四面全细节”建筑文法，通过 `LOD0`（0–35m，含木格栅、雨棚斜撑、栏杆竖条与倒角）与 `LOD1`（35–150m，保留真实凹陷窗洞、挑檐腰线、真向外斜坡屋顶及烟囱/水箱屋顶轮廓、仅省去毫米倒角）双级 **Shared Mesh 实例复用**，同步重构 `env_worldbuilding.build_distant_skyline_ring()` 彻底淘汰原平顶长方体天际线；
+  2. 新增 `blender_lib/terrain_biome.py`，构建连续平地到丘陵山坡平滑过渡的高度场地形（兼顾城市街区与纯自然山地）、自动向下延伸的坡地石砌挡土墙/地基裙边（零悬空），以及按坡度与海拔规则过滤的共享网格树木/灌木/岩石群落；
+  3. 新增 `blender_lib/street_dressing.py`，提供基于碰撞净空规划的路灯、行道树池护栏、自动贩卖机、停放单车、路缘防撞柱、排水篦子及车道虚线实例套件；
+  4. 在 `stylized_shader.py` 与 `lighting_env.py` 中分别新增零贴图开销的 `Object Info -> Random` 实例换色与逐窗随机亮灯矩阵、地形坡度海拔着色器，以及保持近景清晰、随距离与海拔递变的 Cycles 空气透视薄雾。
+- **理由**：解决 v6 在更大街区或开放大世界镜头下露出的“远景大盒子、中景背面光板、大地面光秃死板、8GB 显存压力”四大根本瓶颈，实现从微距到 150m 天际线的一致精度与工业化可扩展性。
+
+## ADR-017：v8 贯通十字地块街区、四类迥异建筑、分层松柏林冠与防穿模门禁（2026-12）
+- **状态**：已采纳（v8 PR-1）
+- **决策**：
+  1. 修正 `env_worldbuilding.compute_street_corner_layout()` 跨路穿帮：`SouthOpp_Sidewalk` 与 `WestOpp_Sidewalk` 分别严格对齐 `hx0` 与 `hy0` 并支持复合路缘标记（如 `"north_west"` / `"east_south"` / `"north_east"`），配合 `build_seamless_street_intersection()` 让南北向与东西向两条主干道 100% 贯通至地平线；
+  2. 在 `modular_arch_kit.py` 新增沿街排布的 `plan_parcel_street_grid()`（按四象限临街面、背街巷道及砖墙围栏分段排布地块，严守 `1.35m` 人行道退线），并将四类建筑预设（`machiya_townhouse` 烧杉黑木 / `corner_shopfront` 现代平顶女儿墙商铺 / `brick_courtyard_house` 红棕砖院宅 / `timber_inn` 米白灰泥木构旅馆）彻底拉开外墙材质与屋顶轮廓差异；同步实现角柱安全开窗数（`1/2/3` 跨）、二楼阳台强制落地门（`"balcony_door"`）、接地侧墙角落空调外机（零咬窗框）、发光垂直店招（`SLOT_LIT_SIGNBOX`）以及显式保护 `[0, 1]` 窗玻璃 UV；
+  3. 升级 `terrain_biome.py` 与 `stylized_shader.py`：地形增加第 3 阶高频山脊噪波并配置三尺度世界坐标杂色叠层与双级高低频凹凸（消除光滑灰泥感）；森林群落升级为 7 层下垂针叶树冠、28% 低分叉阔叶树与 7 枝密叶灌木；`build_multi_window_interior_material()` 基于逐窗 `[0, 1]` UV 实现真实双侧窗帘阴影、天花板到地面暖光渐隐与随机亮灯；
+  4. 在 `asset_qa.py` 新增 `check_road_corridor_unobstructed()`（`ROAD_CORRIDOR_BLOCKED`）、`check_vegetation_building_clearance()`（`VEGETATION_PIERCING_BUILDING`）、`check_district_material_diversity()`（`MONOTONE_DISTRICT_MATERIALS`）及 Blender 实机总门禁 `audit_v8_urban_integrity()`。
+- **理由**：彻底根治 v7 实拍中暴露的“人行道横切主路、散点方块空地、全区单调米白墙塑料窗、光溜秃山配扫帚树、树木穿墙咬屋檐”五大硬伤，为 PR-2 真实电影感蓝调暮色街区与茂密森林重制奠定基础设施底座。
+
+## ADR-018：v9 非主角建筑群电影级精雕文法、多室/多店招图集着色器与细节门禁（2026-12）
+- **状态**：已采纳（v9 PR-1）
+- **决策**：
+  1. 在 `modular_arch_kit.py` 将材质槽由 8 槽扩展至向后兼容的 9 槽（新增 `SLOT_LANTERN_WASHI` 门廊灯笼槽位），并大幅提升建筑次级工艺精度：
+     - 主体形体新增一层护墙板及压顶线脚、`LOD0` 背街单层偏厦退台附屋、山墙露明木构梁架（横梁/束柱/斜撑/破风板）；
+     - 限制阳台仅生于前立面及宽敞后立面（彻底根除窄巷侧墙阳台外探），并为每座阳台强制加装三根 45° 承重斜撑与阳台角盆栽；
+     - `LOD0` 坡顶新增 3D 纵向瓦垄、檐口瓦当、屋脊鬼瓦与金属雨樋天沟；平顶女儿墙商铺天台增设内圈护栏、楼梯间门、双空调主机+镀锌排风管与鱼骨电视天线；
+     - 窗口加装独立倾斜小雨檐、雨户箱、窗台花箱；空调外机补齐 L 型钢支架、百叶格栅与顺墙铜管；垂直店招升级为锻铁悬臂支架+金属外框灯箱，附着前门暖光壁灯与巷道电表箱；同时在 Box UV 流程中保护窗口（`mat_idx=4`）与灯箱（`mat_idx=7`）的显式 `[0, 1]` 图集 UV；
+  2. 在 `stylized_shader.py` 为 `build_multi_window_interior_material()` 增加 `atlas_grid=(cols, rows)` 按窗跨随机切格采样（配合窗帘明暗与天花板光衰减彻底消除“千窗一面”），并新增 `build_atlas_signbox_material()` 支持 2×2 店铺招牌图集按楼随机切格发光及金属槽边暗角晕染；
+  3. 在 `asset_qa.py` 新增 `check_lod0_architectural_richness()`（`UNDERDETAILED_LOD0_BUILDING`）、`check_explicit_uv_range()`（`CLOBBERED_ATLAS_UV`）及 Blender 实机审计器 `audit_v9_arch_detail_fidelity()`。
+- **理由**：在不突破 8GB 显存安全线的前提下（保留共享网格实例化 + 图集着色器偏移），解决 v8 长焦审查下暴露的配角建筑“千窗一面、平滑屋顶、灯箱白板、缺少悬臂支架/铜管/山墙木构与日常附着微道具”等真实感落差。
+
+## ADR-019：v10 三层山林生态、山脚石阶收口、开放街景庭院、片场去穿帮与环境硬门禁（2026-12）
+- **状态**：已采纳（v10 PR-1）
+- **决策**：
+  1. **地形群落与 PBR 岩壁破除秃山死区**：在 `terrain_biome.py` 新增三层植被散布 `plan_layered_hillside_biome()`，补充镇边过渡带（`fringe`）无海拔死区限制的阔叶/灌木/石簇，并将中坡斜坡植被上限提升至 `68°` 同步深化陡坡 `z_embed` 嵌地；在 `stylized_shader.py` 的 `build_biome_terrain_material()` 新增水平岩层节理波（`BANDS`）与可选 Box 投影地面/岩壁 PBR 贴图及粗糙度噪声变化，消除灰泥塑料感；
+  2. **北向主街山脚自然收口**：新增 `plan_hillside_road_terminus()` 与 `build_hillside_road_terminus()`，在北路尽头构建石砌护坡挡土墙、18 级青石上山阶梯、木檐入口牌坊、4 盏木灯笼、弯道防护栏杆、橘顶道路凸面镜与坡脚护石；
+  3. **开放沿街店面与庭院生活微生态**：在 `modular_arch_kit.py` 将沿街围墙后退至 `wall_setback_m = 1.65m` 并支持商铺段自动留空（`open_shopfront_gaps = True`）及长围墙段自动挂载 `courtyard_wall_specs` 木门位，同时新增 `compute_vertical_face_uv_right()` 按竖直面外法线映射左右水平切向消除双面招牌背面汉字镜像；在 `street_dressing.py` 修正灯杆/贩卖机朝向马路、将行道树重做为 S 形弯曲主干 + 5 枝错层多级分叉树冠，并新增 `plan_courtyard_micro_dressing()` / `populate_courtyard_dressing()` 充实庭院花箱、踏脚石、木箱与庭院石灯；
+  4. **片场控光去穿帮 + 4 项环境硬门禁**：在 `lighting_env.py` 默认关闭黑旗 `CinemaNegativeFill_*` 的 `visible_shadow`/`visible_glossy` 及 `RimFillLight` 的 `visible_glossy` 杜绝湿路面黑影矩形与蓝方块反射，并为暮色流云天空增添双阶絮云细节；在 `asset_qa.py` 新增 `audit_v10_environment_craft()`（镇边/山坡植被覆盖率、家具与围墙防穿模、片场辅助光与黑旗防穿帮、双面招牌防镜像 UV 四重检查）。
+- **理由**：系统性根除 v9 大景别（街景走廊、高空俯瞰、建筑近景）暴露的山坡剃秃、镇边空环、街尾撞山、封闭墙笼、扫帚行道树、招牌背面镜像以及黑旗/面光路面穿帮七大环境短板。
