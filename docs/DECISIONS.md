@@ -130,3 +130,12 @@
   3. **开放沿街店面与庭院生活微生态**：在 `modular_arch_kit.py` 将沿街围墙后退至 `wall_setback_m = 1.65m` 并支持商铺段自动留空（`open_shopfront_gaps = True`）及长围墙段自动挂载 `courtyard_wall_specs` 木门位，同时新增 `compute_vertical_face_uv_right()` 按竖直面外法线映射左右水平切向消除双面招牌背面汉字镜像；在 `street_dressing.py` 修正灯杆/贩卖机朝向马路、将行道树重做为 S 形弯曲主干 + 5 枝错层多级分叉树冠，并新增 `plan_courtyard_micro_dressing()` / `populate_courtyard_dressing()` 充实庭院花箱、踏脚石、木箱与庭院石灯；
   4. **片场控光去穿帮 + 4 项环境硬门禁**：在 `lighting_env.py` 默认关闭黑旗 `CinemaNegativeFill_*` 的 `visible_shadow`/`visible_glossy` 及 `RimFillLight` 的 `visible_glossy` 杜绝湿路面黑影矩形与蓝方块反射，并为暮色流云天空增添双阶絮云细节；在 `asset_qa.py` 新增 `audit_v10_environment_craft()`（镇边/山坡植被覆盖率、家具与围墙防穿模、片场辅助光与黑旗防穿帮、双面招牌防镜像 UV 四重检查）。
 - **理由**：系统性根除 v9 大景别（街景走廊、高空俯瞰、建筑近景）暴露的山坡剃秃、镇边空环、街尾撞山、封闭墙笼、扫帚行道树、招牌背面镜像以及黑旗/面光路面穿帮七大环境短板。
+
+## ADR-020：镜头复刻闭环（shot_spec + 保真度评分卡 + 迭代台账）（2026-12）
+- **状态**：已采纳（试点 `vintage_old_school` Cam_01 / Cam_04）
+- **决策**：
+  1. 在清单 `cameras[].shot_spec` 写明每个镜头必须出现的 P0/P1/P2 元素（资产、参考图区域框、最少数量、工艺清单、材质与景别），由 `replicate spec-check` 检查，参考图有而清单没有的元素记为设计缺口；
+  2. 新增纯 numpy 评分卡 `blender_lib/shot_fidelity.py`（layout / structure / detail / elements，lookdev 另加 tone / color），输出按回报排序的修复清单，细节不足的画面格子映射回覆盖它的资产；
+  3. 新增 Blender 探针 `tools/blender_shot_probe.py`（相机射线统计每个资产的可见占比、画面框、实例数、是否白模代理）与 CLI `tools/replicate.py`；每轮写入 `<cam>.ledger.jsonl`，比历史最佳低 0.02 判退步并给出回退命令（不自动执行），连续 3 轮分差 < 0.01 判停滞；
+  4. 验收 = 分数过线 + P0/P1 元素全 ok → 用户终审。
+- **理由**：v10 成片在 structure 指标上与无关图片相当（0.08–0.11 vs ≤ 0.07），Cam_04 甚至不是同一栋楼。此前没有任何环节把渲染和参考图放在一起量化比较，修改靠目测、退步无人发现。闭环让每轮改动有据可查，把试错集中到修复清单最前面的问题上。

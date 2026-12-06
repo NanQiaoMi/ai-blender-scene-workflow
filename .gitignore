@@ -56,3 +56,6 @@ desktop.ini
 
 # Gate 3 detail audit reports (re-run tools/blender_detail_audit.py)
 scenes/**/qa/detail_budget.json
+
+# Replication loop per-iteration artifacts (renders, probes, diagnostics); ledger under scenes/*/replication/ stays tracked
+scenes/**/qa/replication/

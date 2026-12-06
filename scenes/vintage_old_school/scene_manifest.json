@@ -159,7 +159,531 @@
         -1.0,
         0.0,
         0.0
-      ]
+      ],
+      "shot_spec": {
+        "environment": "interior_classroom",
+        "summary": "黄金时刻斜阳从左侧大窗射入，纵深三排双人课桌，前墙黑板+标语+挂钟，暖木色与绿墙裙。",
+        "design_notes": [
+          "左墙为连续大玻璃窗带，绿漆木框多格分隔，中间一扇窗扇向内开启",
+          "白纱帘被风吹起，呈大弧度鼓起而非垂直平挂",
+          "前墙：上部白灰泥（有水渍斑驳），下部约 1.1m 高绿漆墙裙",
+          "课桌三列纵深排布，近处桌面占画面下 40%；桌面杂物密（课本、铁皮铅笔盒、书包挂在桌侧）",
+          "露明木梁吊顶，两盏墨绿搪瓷吊灯 + 两台三叶吊扇",
+          "窗外近处法桐树冠 + 远处红砖楼"
+        ],
+        "elements": [
+          {
+            "id": "desks",
+            "label": "双人老木课桌（多排）",
+            "priority": "P0",
+            "assets": [
+              "furn_student_desk_double"
+            ],
+            "region": [
+              0.0,
+              0.57,
+              1.0,
+              1.0
+            ],
+            "min_count": 10,
+            "kind": "cluster",
+            "material": "wood",
+            "distance": "close",
+            "craft": [
+              "桌面板厚 ≥25mm，四边倒圆/磨损倒角",
+              "桌面下桌斗：前挡板+侧板+底板，能看到里面的书",
+              "四条方腿 + 下部脚踏横枨，腿与桌面间有牙条",
+              "桌侧挂书包的金属挂钩",
+              "木纹沿长边、边角漆面磨白"
+            ]
+          },
+          {
+            "id": "chairs",
+            "label": "老式木椅",
+            "priority": "P1",
+            "assets": [
+              "furn_student_chair_vintage"
+            ],
+            "region": [
+              0.0,
+              0.6,
+              0.95,
+              1.0
+            ],
+            "min_count": 8,
+            "kind": "cluster",
+            "material": "wood",
+            "distance": "close",
+            "craft": [
+              "弧形或带横档的靠背板",
+              "座面四边倒角",
+              "四腿间横枨",
+              "腿与座面榫接外露"
+            ]
+          },
+          {
+            "id": "chalkboard",
+            "label": "深绿大黑板（木框、粉笔槽）",
+            "priority": "P0",
+            "assets": [
+              "furn_chalkboard_framed"
+            ],
+            "region": [
+              0.58,
+              0.265,
+              0.952,
+              0.5
+            ],
+            "material": "wood",
+            "distance": "mid",
+            "craft": [
+              "木框有截面线脚（非平板条）",
+              "底部粉笔槽外挑",
+              "板面有擦痕/粉笔灰（材质）"
+            ]
+          },
+          {
+            "id": "front_wall",
+            "label": "前墙：白灰泥 + 绿墙裙",
+            "priority": "P0",
+            "assets": [
+              "arch_wall_front_blackboard"
+            ],
+            "region": [
+              0.56,
+              0.1,
+              1.0,
+              0.62
+            ],
+            "kind": "surface",
+            "material": "plaster",
+            "craft": [
+              "墙裙与灰泥交界有凸出压条",
+              "墙面水渍斑驳（材质）",
+              "墙角踢脚线"
+            ]
+          },
+          {
+            "id": "window_wall",
+            "label": "左侧大窗墙（绿漆多格窗）",
+            "priority": "P0",
+            "assets": [
+              "arch_wall_window_bay_frame",
+              "arch_casement_window_sash"
+            ],
+            "region": [
+              0.0,
+              0.0,
+              0.48,
+              0.53
+            ],
+            "material": "wood",
+            "distance": "mid",
+            "craft": [
+              "窗框截面有企口/线脚，窗格条有厚度",
+              "玻璃有进深（窗洞内退）",
+              "窗台板外挑",
+              "至少一扇窗扇向内开启"
+            ]
+          },
+          {
+            "id": "lectern",
+            "label": "镶板木讲台",
+            "priority": "P0",
+            "assets": [
+              "furn_teacher_lectern"
+            ],
+            "region": [
+              0.576,
+              0.488,
+              0.846,
+              0.645
+            ],
+            "material": "wood",
+            "distance": "mid",
+            "craft": [
+              "正面竖向镶板（凹凸分格）",
+              "台面外挑压边",
+              "底部踢脚"
+            ]
+          },
+          {
+            "id": "dais",
+            "label": "两级木地台",
+            "priority": "P1",
+            "assets": [
+              "arch_teacher_dais_steps"
+            ],
+            "region": [
+              0.58,
+              0.6,
+              0.885,
+              0.69
+            ],
+            "material": "wood",
+            "craft": [
+              "踏步前缘倒圆",
+              "侧面木板拼缝"
+            ]
+          },
+          {
+            "id": "curtains",
+            "label": "被风吹起的白纱帘",
+            "priority": "P1",
+            "assets": [
+              "furn_curtain_rod_sheer"
+            ],
+            "region": [
+              0.0,
+              0.0,
+              0.48,
+              0.54
+            ],
+            "material": "fabric",
+            "craft": [
+              "大弧度鼓起的布料形体（物理烘焙），不是平板",
+              "褶皱沿竖向，底边飘起",
+              "半透明透射"
+            ]
+          },
+          {
+            "id": "slogan",
+            "label": "团结紧张严肃活泼标语牌",
+            "priority": "P1",
+            "assets": [
+              "prop_slogan_banner"
+            ],
+            "region": [
+              0.595,
+              0.178,
+              0.872,
+              0.26
+            ],
+            "craft": [
+              "木框白底牌，红字略微褪色",
+              "牌面有厚度与边框"
+            ]
+          },
+          {
+            "id": "wall_clock",
+            "label": "圆形木框挂钟",
+            "priority": "P1",
+            "assets": [
+              "furn_wall_clock_vintage"
+            ],
+            "region": [
+              0.895,
+              0.16,
+              0.967,
+              0.262
+            ],
+            "craft": [
+              "圆框截面有弧度",
+              "表盘玻璃凸起"
+            ]
+          },
+          {
+            "id": "bookshelf",
+            "label": "窗角高木书架",
+            "priority": "P1",
+            "assets": [
+              "furn_bookshelf_corner"
+            ],
+            "region": [
+              0.478,
+              0.31,
+              0.56,
+              0.576
+            ],
+            "material": "wood",
+            "craft": [
+              "层板装满书（书脊高低错落）",
+              "下部柜门",
+              "顶部压檐线脚"
+            ]
+          },
+          {
+            "id": "ivy_pot",
+            "label": "书架顶垂吊绿植",
+            "priority": "P1",
+            "assets": [
+              "prop_potted_ivy_bookshelf"
+            ],
+            "region": [
+              0.468,
+              0.225,
+              0.57,
+              0.38
+            ],
+            "material": "foliage",
+            "craft": [
+              "藤蔓下垂越过书架侧边"
+            ]
+          },
+          {
+            "id": "ceiling",
+            "label": "露明木梁吊顶",
+            "priority": "P1",
+            "assets": [
+              "arch_ceiling_beam_bay"
+            ],
+            "region": [
+              0.3,
+              0.0,
+              1.0,
+              0.17
+            ],
+            "kind": "surface",
+            "craft": [
+              "横梁有截面倒角",
+              "板缝/裂纹"
+            ]
+          },
+          {
+            "id": "ceiling_fans",
+            "label": "三叶吊扇",
+            "priority": "P1",
+            "assets": [
+              "furn_ceiling_fan_vintage"
+            ],
+            "region": [
+              0.42,
+              0.0,
+              0.88,
+              0.13
+            ],
+            "min_count": 2,
+            "craft": [
+              "三片弧形叶片有厚度与倾角",
+              "电机罩圆润，吊杆+吊碗"
+            ]
+          },
+          {
+            "id": "pendant_lamps",
+            "label": "墨绿搪瓷吊灯",
+            "priority": "P1",
+            "assets": [
+              "furn_pendant_enamel_lamp"
+            ],
+            "region": [
+              0.345,
+              0.0,
+              0.925,
+              0.16
+            ],
+            "min_count": 2,
+            "craft": [
+              "灯罩有卷边",
+              "灯泡可见并发光"
+            ]
+          },
+          {
+            "id": "radiator",
+            "label": "铸铁暖气片",
+            "priority": "P1",
+            "assets": [
+              "arch_cast_iron_radiator"
+            ],
+            "region": [
+              0.058,
+              0.549,
+              0.248,
+              0.625
+            ],
+            "material": "metal",
+            "craft": [
+              "竖向多片柱形散热片",
+              "顶部圆角"
+            ]
+          },
+          {
+            "id": "schoolbags",
+            "label": "挂在桌侧的帆布书包",
+            "priority": "P1",
+            "assets": [
+              "prop_canvas_schoolbag"
+            ],
+            "region": [
+              0.285,
+              0.62,
+              0.75,
+              1.0
+            ],
+            "min_count": 4,
+            "material": "fabric",
+            "craft": [
+              "软体下垂形态（非方盒）",
+              "翻盖+两条带扣",
+              "背带挂在挂钩上"
+            ]
+          },
+          {
+            "id": "pencil_cases",
+            "label": "铁皮铅笔盒",
+            "priority": "P2",
+            "assets": [
+              "prop_tin_pencil_case"
+            ],
+            "region": [
+              0.08,
+              0.62,
+              0.52,
+              0.8
+            ],
+            "min_count": 5
+          },
+          {
+            "id": "textbooks",
+            "label": "翻开的旧课本",
+            "priority": "P2",
+            "assets": [
+              "prop_open_textbook"
+            ],
+            "region": [
+              0.0,
+              0.6,
+              1.0,
+              0.92
+            ],
+            "min_count": 6,
+            "craft": [
+              "书页弧形翻开"
+            ]
+          },
+          {
+            "id": "floor",
+            "label": "木地板",
+            "priority": "P1",
+            "assets": [
+              "arch_floor_plank_bay"
+            ],
+            "region": [
+              0.45,
+              0.66,
+              0.95,
+              1.0
+            ],
+            "kind": "surface",
+            "material": "wood",
+            "craft": [
+              "长条地板拼缝错缝",
+              "光斑处可见磨损与反光"
+            ]
+          },
+          {
+            "id": "globe",
+            "label": "地球仪",
+            "priority": "P2",
+            "assets": [
+              "prop_vintage_globe"
+            ],
+            "region": [
+              0.608,
+              0.43,
+              0.648,
+              0.493
+            ]
+          },
+          {
+            "id": "thermos",
+            "label": "搪瓷茶缸",
+            "priority": "P2",
+            "assets": [
+              "prop_enamel_thermos_mug"
+            ],
+            "region": [
+              0.771,
+              0.449,
+              0.798,
+              0.493
+            ]
+          },
+          {
+            "id": "wall_map",
+            "label": "中国地图挂图",
+            "priority": "P2",
+            "assets": [
+              "prop_china_wall_map"
+            ],
+            "region": [
+              0.96,
+              0.268,
+              1.0,
+              0.455
+            ]
+          },
+          {
+            "id": "chalk_box",
+            "label": "粉笔盒与黑板擦",
+            "priority": "P2",
+            "assets": [
+              "prop_chalk_box_eraser"
+            ],
+            "region": [
+              0.83,
+              0.475,
+              0.95,
+              0.51
+            ]
+          },
+          {
+            "id": "window_couplet",
+            "label": "窗间墙红字竖幅",
+            "priority": "P2",
+            "assets": [],
+            "region": [
+              0.295,
+              0.16,
+              0.335,
+              0.35
+            ],
+            "craft": [
+              "白底红字竖向纸幅，边缘卷翘"
+            ]
+          },
+          {
+            "id": "outside_tree",
+            "label": "窗外法桐树冠",
+            "priority": "P2",
+            "assets": [
+              "tree_sycamore_hero_a"
+            ],
+            "region": [
+              0.04,
+              0.0,
+              0.47,
+              0.4
+            ],
+            "kind": "object",
+            "material": "foliage"
+          },
+          {
+            "id": "outside_building",
+            "label": "窗外红砖楼",
+            "priority": "P2",
+            "assets": [
+              "ext_adjacent_school_wing"
+            ],
+            "region": [
+              0.1,
+              0.25,
+              0.2,
+              0.5
+            ]
+          }
+        ],
+        "lighting_targets": {
+          "key_direction": "左侧窗外低角度太阳（约 20° 仰角），斜穿窗格在课桌与地板上投出长条光斑",
+          "key_color": "深琥珀 ~3000K",
+          "mood": "温暖怀旧黄金时刻，暗部仍是暖褐色而非灰黑",
+          "must_have": [
+            "窗格投影落在桌面与黑板上",
+            "纱帘透光发亮",
+            "空气中可见光束/尘埃",
+            "吊灯灯泡微亮"
+          ]
+        }
+      }
     },
     {
       "id": "Cam_02_WindowToCourtyard",
@@ -245,7 +769,371 @@
         0.0,
         0.0
       ],
-      "sun_rotation_override_deg": 314.3
+      "sun_rotation_override_deg": 314.3,
+      "shot_spec": {
+        "environment": "exterior_facade",
+        "summary": "三分之四侧前方看两层红砖教学楼主立面：四坡红瓦屋顶、浅色石材壁柱分格、中部带双方柱门廊雨棚与台阶，左侧翼楼，左前景大法桐。",
+        "design_notes": [
+          "屋顶为四坡（庑殿/hip）红瓦屋面，屋檐有檐沟；当前清单写的是双坡山墙，需要改设计",
+          "立面由浅色石材壁柱 + 层间腰线分成规则格网，红砖只填在格内",
+          "每格一樘绿漆多格窗，窗内可见白纱帘",
+          "入口门廊：两根浅色方石柱撑起厚混凝土雨棚，柱上竖挂木校名牌",
+          "入口三级宽台阶，两侧石砌花坛",
+          "墙根约 0.6m 高块石勒脚"
+        ],
+        "elements": [
+          {
+            "id": "main_facade",
+            "label": "主楼两层红砖立面",
+            "priority": "P0",
+            "assets": [
+              "ext_facade_wall_bay_l1",
+              "ext_facade_wall_bay_l2",
+              "ext_facade_north_south_ends"
+            ],
+            "region": [
+              0.2,
+              0.1,
+              1.0,
+              0.86
+            ],
+            "kind": "surface",
+            "material": "brick",
+            "distance": "mid",
+            "craft": [
+              "砖缝凹进（几何或置换），不是平贴图",
+              "窗洞有 ≥12cm 进深",
+              "层间浅色腰线外凸"
+            ]
+          },
+          {
+            "id": "hip_roof",
+            "label": "四坡红瓦屋顶",
+            "priority": "P0",
+            "assets": [
+              "ext_pitched_roof_main"
+            ],
+            "region": [
+              0.2,
+              0.04,
+              1.0,
+              0.36
+            ],
+            "material": "roof_tile",
+            "distance": "mid",
+            "craft": [
+              "四坡（hip）形体，两端不是山墙",
+              "瓦垄起伏（GN 筒瓦/置换）",
+              "檐口出挑 + 檐沟"
+            ]
+          },
+          {
+            "id": "portico",
+            "label": "入口门廊雨棚 + 双方柱",
+            "priority": "P0",
+            "assets": [
+              "ext_entrance_portico_canopy"
+            ],
+            "region": [
+              0.375,
+              0.4,
+              0.74,
+              0.77
+            ],
+            "material": "stone",
+            "craft": [
+              "雨棚板厚 ≥25cm，边缘有线脚",
+              "方柱带柱础与柱头",
+              "柱与棚交接有托梁"
+            ]
+          },
+          {
+            "id": "entrance_steps",
+            "label": "入口三级台阶",
+            "priority": "P0",
+            "assets": [
+              "ext_entrance_stone_steps"
+            ],
+            "region": [
+              0.364,
+              0.76,
+              0.625,
+              0.845
+            ],
+            "material": "stone",
+            "craft": [
+              "踏步前缘倒角",
+              "石材分块缝"
+            ]
+          },
+          {
+            "id": "pilasters",
+            "label": "浅色石材壁柱",
+            "priority": "P0",
+            "assets": [
+              "ext_facade_corner_pilaster"
+            ],
+            "region": [
+              0.33,
+              0.1,
+              1.0,
+              0.8
+            ],
+            "min_count": 5,
+            "material": "stone",
+            "craft": [
+              "凸出墙面 ≥8cm",
+              "柱身分块石缝",
+              "与腰线交接"
+            ]
+          },
+          {
+            "id": "windows",
+            "label": "绿漆多格窗（含窗台）",
+            "priority": "P0",
+            "assets": [
+              "ext_facade_wall_bay_l1",
+              "ext_facade_wall_bay_l2",
+              "ext_window_concrete_sill"
+            ],
+            "region": [
+              0.22,
+              0.17,
+              1.0,
+              0.72
+            ],
+            "material": "wood",
+            "craft": [
+              "窗框截面有厚度、窗格条分格",
+              "玻璃后可见纱帘",
+              "混凝土窗台外挑带滴水"
+            ]
+          },
+          {
+            "id": "plinth",
+            "label": "块石勒脚",
+            "priority": "P1",
+            "assets": [
+              "ext_brick_foundation_plinth"
+            ],
+            "region": [
+              0.2,
+              0.73,
+              1.0,
+              0.86
+            ],
+            "material": "stone",
+            "craft": [
+              "块石错缝砌筑，有凹缝",
+              "顶面压顶线"
+            ]
+          },
+          {
+            "id": "nameplate",
+            "label": "竖挂木校名牌",
+            "priority": "P1",
+            "assets": [
+              "ext_school_nameplate_sign"
+            ],
+            "region": [
+              0.634,
+              0.5,
+              0.665,
+              0.69
+            ],
+            "craft": [
+              "竖向木牌，边框凸起",
+              "黑字刻写/描金，木纹风化"
+            ]
+          },
+          {
+            "id": "entrance_door",
+            "label": "绿漆双开玻璃门",
+            "priority": "P1",
+            "assets": [],
+            "region": [
+              0.55,
+              0.53,
+              0.625,
+              0.765
+            ],
+            "craft": [
+              "双开门扇带上亮窗",
+              "门框线脚"
+            ]
+          },
+          {
+            "id": "left_wing",
+            "label": "左侧翼楼",
+            "priority": "P1",
+            "assets": [
+              "ext_adjacent_school_wing"
+            ],
+            "region": [
+              0.0,
+              0.26,
+              0.35,
+              0.78
+            ],
+            "craft": [
+              "与主楼同语言：石壁柱分格+绿窗+红瓦"
+            ]
+          },
+          {
+            "id": "foreground_tree",
+            "label": "左前景大法桐",
+            "priority": "P0",
+            "assets": [
+              "tree_sycamore_hero_a",
+              "tree_sycamore_hero_b"
+            ],
+            "region": [
+              0.0,
+              0.0,
+              0.22,
+              0.84
+            ],
+            "material": "foliage",
+            "distance": "close",
+            "craft": [
+              "树干斑驳剥皮（法桐特征）",
+              "主干向右上分叉",
+              "叶片成团且有天空负空间"
+            ]
+          },
+          {
+            "id": "canopy_top",
+            "label": "顶部树冠遮挡",
+            "priority": "P1",
+            "assets": [
+              "tree_sycamore_hero_a",
+              "tree_sycamore_hero_b",
+              "tree_locust_old_courtyard"
+            ],
+            "region": [
+              0.1,
+              0.0,
+              0.75,
+              0.25
+            ],
+            "material": "foliage",
+            "craft": [
+              "叶团边缘破碎，透出天空"
+            ]
+          },
+          {
+            "id": "notice_kiosk",
+            "label": "坡顶宣传栏",
+            "priority": "P1",
+            "assets": [
+              "yard_notice_kiosk"
+            ],
+            "region": [
+              0.085,
+              0.6,
+              0.245,
+              0.79
+            ],
+            "craft": [
+              "小坡顶带出檐",
+              "玻璃橱窗内贴海报",
+              "两侧木立柱入地"
+            ]
+          },
+          {
+            "id": "planters",
+            "label": "台阶两侧石花坛",
+            "priority": "P1",
+            "assets": [
+              "site_flowerbed_border"
+            ],
+            "region": [
+              0.29,
+              0.76,
+              0.83,
+              0.85
+            ],
+            "craft": [
+              "压顶石外挑",
+              "内植灌木"
+            ]
+          },
+          {
+            "id": "shrubs",
+            "label": "花坛灌木",
+            "priority": "P2",
+            "assets": [
+              "foliage_flowerbed_shrubs",
+              "foliage_courtyard_hedge"
+            ],
+            "region": [
+              0.29,
+              0.66,
+              0.83,
+              0.82
+            ]
+          },
+          {
+            "id": "paving",
+            "label": "石板铺地",
+            "priority": "P1",
+            "assets": [
+              "site_stone_walkway",
+              "site_courtyard_terrain"
+            ],
+            "region": [
+              0.0,
+              0.8,
+              1.0,
+              1.0
+            ],
+            "kind": "surface",
+            "material": "stone",
+            "craft": [
+              "不规则石板拼缝",
+              "落叶散布"
+            ]
+          },
+          {
+            "id": "downspouts",
+            "label": "落水管与檐沟",
+            "priority": "P2",
+            "assets": [
+              "ext_rain_gutter_downspout"
+            ],
+            "region": [
+              0.3,
+              0.08,
+              0.92,
+              0.84
+            ]
+          },
+          {
+            "id": "bench",
+            "label": "木长椅",
+            "priority": "P2",
+            "assets": [
+              "yard_wooden_bench"
+            ],
+            "region": [
+              0.155,
+              0.85,
+              0.235,
+              0.93
+            ]
+          }
+        ],
+        "lighting_targets": {
+          "key_direction": "左后上方低角度暖阳，侧光掠射立面，壁柱在砖墙上投下阴影",
+          "key_color": "暖金 ~3500K",
+          "mood": "午后黄金时刻，树影斑驳洒在铺地与立面上",
+          "must_have": [
+            "树叶斑驳光影（gobo）落在地面和立面",
+            "门廊下有深阴影",
+            "天空蓝 + 白云"
+          ]
+        }
+      }
     },
     {
       "id": "Cam_05_CourtyardOrbit",

@@ -68,6 +68,7 @@ uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --min-
      - [ ] `manifest_tool detail-budget --strict` 零 `DETAIL_*` / `TEXEL_DENSITY_LOW`（确需豁免的资产在清单 `detail_budget` 中写明覆盖值）；
      - [ ] 复杂 `ai_3d_mesh` 资产经 `mesh_normalize` 规整双 UV 通道（`UVMap` 1m + `BakeUV`）并用 `hero_projection`（`dilate_foreground_rgba` + `ShaderNodeRaycast`）完成多视角烘焙；
      - [ ] 四视图白模对比卡经视觉核验过关。
+   - **镜头复刻闭环**：给每个交付镜头在清单里写 `shot_spec`（P0/P1/P2 必备元素、区域框、数量、工艺清单），用 `tools.replicate run` 每轮只改修复清单前一两条，退步回退、停滞换策略，直到分数过线、P0/P1 全 ok 后交人工终审，详见 [REPLICATION_LOOP.md](REPLICATION_LOOP.md)。
 
 ---
 
