@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -313,6 +314,30 @@ def render_frame(
     return info
 
 
+def _add_clay_sun(sun: dict[str, Any], rotation_deg: float) -> dict[str, Any]:
+    """Add a real SUN lamp along the Nishita sun ray.
+
+    EEVEE does not cast crisp shadows from the sky texture's sun disc (only Cycles does), so
+    without this lamp clay frames have no window patches or cast shadows, and the reference's
+    strongest structure lines (shadow edges) can never match.
+    """
+    from mathutils import Vector
+
+    from blender_lib.lighting_plan import sun_vector
+
+    elev = float(sun["elevation_deg"])
+    sv = Vector(sun_vector(elev, rotation_deg))
+    data = bpy.data.lights.new("_ProbeClaySun", "SUN")
+    data.energy = 4.0
+    data.color = (1.0, 0.9, 0.78)
+    data.angle = math.radians(float(sun.get("size_deg", 0.8)))
+    obj = bpy.data.objects.new("_ProbeClaySun", data)
+    # A sun lamp shines along its local -Z, so +Z must point at the sun.
+    obj.rotation_euler = sv.to_track_quat("Z", "Y").to_euler()
+    bpy.context.scene.collection.objects.link(obj)
+    return {"elevation_deg": elev, "rotation_deg": rotation_deg, "energy": data.energy}
+
+
 def _light_and_expose(
     scene: Any, manifest: dict[str, Any], args: argparse.Namespace, cam_cfg: dict[str, Any]
 ) -> dict[str, Any]:
@@ -322,6 +347,7 @@ def _light_and_expose(
 
         rig = build_lighting_rig(manifest, scene, mood="day")
         sun_rot = apply_shot_sun(scene, rig, cam_cfg)
+        sun_lamp = _add_clay_sun(rig["sun"], sun_rot)
         scene.view_settings.exposure = float(rig["exposure"]["fallback_ev"])
         ref = cam_cfg.get("reference_image")
         ref_path = args.manifest.resolve().parent / ref if ref else None
@@ -333,7 +359,12 @@ def _light_and_expose(
             exposure_cfg=rig["exposure"],
         )
         print(f"[probe] rig ok: sun={sun_rot:.1f} ev={exp.get('ev')} ({exp.get('mode')})")
-        return {"lighting": "rig", "sun_rotation_deg": sun_rot, "exposure": exp}
+        return {
+            "lighting": "rig+sun_lamp",
+            "sun_rotation_deg": sun_rot,
+            "sun_lamp": sun_lamp,
+            "exposure": exp,
+        }
     except Exception as exc:  # keep the probe useful even if the rig fails
         print(f"[probe] lighting rig failed ({exc!r}); using a plain sun")
         sun = bpy.data.objects.new("_ProbeSun", bpy.data.lights.new("_ProbeSun", "SUN"))
