@@ -36,9 +36,11 @@ from blender_lib._compat import (  # noqa: E402
     find_node_by_type,
     get_socket,
 )
-from blender_lib.lighting_env import (  # noqa: E402
-    configure_cycles_and_compositor,
-    setup_nishita_sky,
+from blender_lib.lighting_env import configure_cycles_and_compositor  # noqa: E402
+from blender_lib.lighting_rig import (  # noqa: E402
+    apply_shot_sun,
+    auto_expose_camera,
+    build_lighting_rig,
 )
 from blender_lib.scene_assembler import (  # noqa: E402
     _load_instance_template_collection,
@@ -1689,93 +1691,12 @@ def main() -> None:
 
     scene = bpy.context.scene
 
-    # 5. Physical Nishita Golden Hour Sky + Cycles OPTIX GPU + AgX Punchy + Film Grade
-    # Dramatic golden-hour low sun angle (16.5 deg) + rich key/fill contrast + azure sky dome
-    setup_nishita_sky(
-        {
-            "sun_elevation_deg": 16.5,
-            "sun_rotation_deg": 228.0,
-            "sun_intensity": 0.92,
-            "sun_size_deg": 1.15,
-            "air_density": 1.45,
-            "dust_density": 2.15,
-            "ozone_density": 1.65,
-            "strength": 1.05,
-        },
-        scene=scene,
-    )
-    light_col = ensure_collection("05_Lights_Cam")
-
-    # Gentle warm window-bounce & cool corridor-side fill for warm-vs-cool cinema contrast
-    for lname, loc, rot_deg, energy, size, col_rgb in (
-        (
-            "Golden_Classroom_Bounce",
-            (-2.6, 0.2, 1.8),
-            (0.0, -90.0, 0.0),
-            28.0,
-            4.6,
-            (1.0, 0.80, 0.52),
-        ),
-        (
-            "Classroom_Cool_Corridor_Fill",
-            (3.1, 0.2, 2.2),
-            (0.0, 90.0, 0.0),
-            16.0,
-            4.5,
-            (0.72, 0.85, 1.0),
-        ),
-        ("Corridor_Sky_Bounce", (5.45, 0.8, 2.0), (0.0, 90.0, 0.0), 32.0, 5.5, (0.86, 0.93, 1.0)),
-    ):
-        ld = bpy.data.lights.new(lname, type="AREA")
-        ld.energy = energy
-        ld.size = size
-        ld.color = col_rgb
-        lo = bpy.data.objects.new(lname, ld)
-        lo.location = loc
-        lo.rotation_euler = tuple(math.radians(a) for a in rot_deg)
-        light_col.objects.link(lo)
-
-    # Warm 2700K localized shadow-pocket practicals & glowing lamps (keeps global exposure)
-    for pname, loc, energy, radius in (
-        ("Practical_Classroom_Lamp_L", (-1.65, 2.25, 2.40), 22.0, 0.14),
-        ("Practical_Classroom_Lamp_R", (1.65, 2.25, 2.40), 22.0, 0.14),
-        ("Practical_Corridor_CageLamp", (4.8, 0.0, 3.05), 24.0, 0.16),
-        ("Practical_UnderStair_Bulb", (5.15, 4.35, 1.85), 16.0, 0.18),
-        ("Practical_TrophyCabinet_Glow", (3.85, 2.20, 1.85), 10.0, 0.15),
-        ("Practical_Stairwell_Landing", (4.8, 5.35, 3.05), 32.0, 0.22),
-        ("Practical_Portico_Lamp", (4.8, -6.07, 2.92), 38.0, 0.14),
-        ("Practical_School_L2_InteriorGlow", (0.0, 1.0, 5.4), 140.0, 0.80),
-        ("Practical_BikeShed_Lamp_N", (-13.8, -8.3, 1.98), 48.0, 0.14),
-        ("Practical_BikeShed_Lamp_S", (-13.8, -11.3, 1.98), 48.0, 0.14),
-        ("Practical_NoticeKiosk_Light", (-6.35, -14.8, 1.85), 28.0, 0.16),
-        ("Practical_GuardBooth_Light", (-5.95, -18.6, 2.15), 45.0, 0.18),
-        ("Practical_TuckShop_WarmGlow", (-3.25, -32.6, 1.85), 125.0, 0.38),
-        ("Practical_TuckShop_PorchLamp", (-1.85, -31.85, 2.18), 85.0, 0.14),
-        ("Practical_Newsstand_Lamp", (-15.32, -22.8, 1.85), 75.0, 0.14),
-        ("Practical_Payphone_Light", (-4.4, -22.6, 2.02), 55.0, 0.14),
-        ("Practical_RepairStall_Lamp", (-9.6, -33.3, 1.88), 75.0, 0.14),
-        ("Practical_WestApt_EntryLamp", (-41.4, -29.0, 2.48), 145.0, 0.22),
-        ("Practical_WestApt_Shop_N", (-41.4, -22.2, 2.18), 80.0, 0.18),
-        ("Practical_WestApt_Shop_S", (-41.4, -35.8, 2.18), 80.0, 0.18),
-        ("Practical_SouthApt_EntryLamp", (-22.0, -33.0, 2.48), 95.0, 0.20),
-        ("Practical_SouthApt_ShopLamp", (-15.2, -33.0, 2.18), 85.0, 0.18),
-        ("Practical_Streetlamp_W", (-24.5, -24.76, 6.12), 55.0, 0.22),
-        ("Practical_Streetlamp_M", (-13.5, -24.76, 6.12), 55.0, 0.22),
-        ("Practical_Streetlamp_E", (-2.5, -24.76, 6.12), 55.0, 0.22),
-        ("Practical_Town_Coop_Portico", (71.0, -18.8, 3.05), 115.0, 0.24),
-        ("Practical_Town_Cinema_Marquee", (61.0, 11.0, 3.20), 150.0, 0.28),
-        ("Practical_Town_PostClinic_Porch", (71.0, -34.8, 2.75), 95.0, 0.20),
-        ("Practical_Town_Shophouse_Awning", (86.0, -23.1, 2.65), 95.0, 0.20),
-        ("Practical_Town_BusStop_East", (64.8, -23.4, 2.55), 75.0, 0.18),
-        ("Practical_Town_BusStop_West", (30.0, -33.2, 2.55), 75.0, 0.18),
-    ):
-        pld = bpy.data.lights.new(pname, type="POINT")
-        pld.energy = energy
-        pld.shadow_soft_size = radius
-        pld.color = (1.0, 0.74, 0.42)
-        plo = bpy.data.objects.new(pname, pld)
-        plo.location = loc
-        light_col.objects.link(plo)
+    # 5. Manifest-driven lighting rig (Q4, see blender_lib/lighting_rig.py): Nishita sun disc
+    # with sky fill, camera-invisible bounce cards, mood-scaled practicals (one source of truth
+    # in scene_manifest.json -> lighting.practical_lights) and a leaf-dapple gobo on the sun ray.
+    rig = build_lighting_rig(manifest, scene, mood="day", gobo_dir=RENDERS_DIR / "_gobo")
+    rig_summary = {k: rig[k] for k in ("sun", "practical_scale", "bounce_cards", "gobos")}
+    print(f"[RIG] {json.dumps(rig_summary, ensure_ascii=False)}")
 
     gpu_info = configure_cycles_and_compositor(
         scene,
@@ -1789,17 +1710,18 @@ def main() -> None:
         enable_mist_pass=True,
         mist_start_m=24.0,
         mist_depth_m=260.0,
-        look="AgX - Punchy",
+        look=rig["look"] or "AgX - Base Contrast",
         color_balance=((0.985, 0.996, 1.018), (1.012, 1.00, 0.985), (1.035, 1.008, 0.955)),
     )
     scene.cycles.diffuse_bounces = 8
-    scene.view_settings.exposure = -1.95
+    scene.view_settings.exposure = float(rig["exposure"]["fallback_ev"])
     scene.render.image_settings.file_format = "PNG"
 
     # Save final fully-lookdeved & animation-ready master scene (gitignored)
     bpy.ops.wm.save_as_mainfile(filepath=str(SCENE_DIR / "scene_master.blend"), copy=True)
 
-    # 6. Render Golden-Hour Film Stills with per-camera physical exposure (interior vs exterior)
+    # 6. Render Golden-Hour Film Stills. The EV column is only the starting guess: each shot
+    #    applies its sun cheat, then auto_expose_camera matches the reference image median.
     shots: list[tuple[str, str, int, int, int, float]] = [
         ("Cam_01_ClassroomHero", "05_final_cam01_classroom_golden.png", 1536, 1024, 96, 0.15),
         ("Cam_02_WindowToCourtyard", "05_final_cam02_window_courtyard.png", 1280, 854, 72, -0.95),
@@ -1836,16 +1758,32 @@ def main() -> None:
         {c.strip() for c in only_cams_env.split(",") if c.strip()} if only_cams_env else None
     )
 
+    cam_cfgs = {c["id"]: c for c in manifest.get("cameras", [])}
+    exposure_log: dict[str, Any] = {}
     for cam_id, fname, rx, ry, smp, exp_ev in shots:
         if only_cams is not None and cam_id not in only_cams:
             continue
-        scene.camera = cameras[cam_id]
-        scene.view_settings.exposure = exp_ev
+        cam_cfg = cam_cfgs.get(cam_id, {"id": cam_id})
+        sun_rot = apply_shot_sun(scene, rig, cam_cfg)
         scene.render.resolution_x = rx
         scene.render.resolution_y = ry
         scene.cycles.samples = smp
+        ref = cam_cfg.get("reference_image")
+        exp = auto_expose_camera(
+            scene,
+            cameras[cam_id],
+            reference_image=SCENE_DIR / ref if ref else None,
+            start_ev=exp_ev,
+            exposure_cfg=rig["exposure"],
+        )
+        exposure_log[cam_id] = {"sun_rotation_deg": sun_rot, **exp}
+        print(f"[EXPOSURE] {cam_id}: sun={sun_rot:.1f} ev={exp['ev']:+.2f} ({exp['mode']})")
+        scene.camera = cameras[cam_id]
         scene.render.filepath = str(RENDERS_DIR / fname)
         bpy.ops.render.render(write_still=True)
+    (RENDERS_DIR / "05_exposure_log.json").write_text(
+        json.dumps(exposure_log, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
 
     if only_cams is not None:
         print(f"[OK] Rendered filtered cameras {sorted(only_cams)} (loaded={loaded}).")
@@ -1855,7 +1793,10 @@ def main() -> None:
     hero_cam = cameras["Cam_01_ClassroomHero"]
     base_loc = hero_cam.location.copy()
     scene.camera = hero_cam
-    scene.view_settings.exposure = 0.25
+    apply_shot_sun(scene, rig, cam_cfgs.get("Cam_01_ClassroomHero", {}))
+    scene.view_settings.exposure = float(
+        exposure_log.get("Cam_01_ClassroomHero", {}).get("ev", rig["exposure"]["fallback_ev"])
+    )
     scene.render.resolution_x = 640
     scene.render.resolution_y = 426
     scene.cycles.samples = 40
@@ -1868,20 +1809,9 @@ def main() -> None:
     scene.frame_set(1)
 
     # 8. Render Blue-Hour Dusk Twilight Mood Shot (warm glowing pendant lamps vs deep indigo sky)
-    bounce_light = bpy.data.lights.get("Golden_Classroom_Bounce")
-    if bounce_light is not None:
-        bounce_light.energy = 0.0
-    setup_nishita_sky(
-        {
-            "sun_elevation_deg": -1.0,
-            "sun_rotation_deg": 258.0,
-            "air_density": 1.6,
-            "dust_density": 1.0,
-            "ozone_density": 3.6,
-            "strength": 0.30,
-        },
-        scene=scene,
-    )
+    #    Same rig, dusk mood: lighting.rig.dusk sky, sun-driven bounce cards off, gobos hidden,
+    #    practicals at full energy; the pendant/blue-hour accent lamps stay scene-specific.
+    build_lighting_rig(manifest, scene, mood="dusk")
     _add_practical_dusk_lamps()
     scene.camera = hero_cam
     scene.view_settings.exposure = -0.50

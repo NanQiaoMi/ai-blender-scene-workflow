@@ -1332,6 +1332,21 @@ def _build_parser() -> argparse.ArgumentParser:
         default=512,
         help="Minimum allowed shorter edge resolution in pixels (default: 512).",
     )
+
+    p_det = sub.add_parser(
+        "detail-budget",
+        help="Gate 3: texel density vs tier budgets, plus a summary of a Blender detail audit.",
+    )
+    p_det.add_argument("manifest", type=Path, help="Path to scene_manifest.json")
+    p_det.add_argument(
+        "--report",
+        type=Path,
+        default=None,
+        help="blender_detail_audit JSON (default: <scene>/qa/detail_budget.json if present).",
+    )
+    p_det.add_argument(
+        "--strict", action="store_true", help="Exit 1 on any mesh or texel-density finding."
+    )
     return parser
 
 
@@ -1382,6 +1397,34 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(report['skipped_files'])} skipped."
         )
         return 0
+
+    if args.command == "detail-budget":
+        from tools.detail_budget import (
+            audit_texel_density,
+            format_detail_summary,
+            summarize_detail_report,
+        )
+
+        manifest = load_manifest(args.manifest)
+        scene_dir = args.manifest.resolve().parent
+        texel = audit_texel_density(manifest, scene_dir)
+        report_path = args.report or scene_dir / "qa" / "detail_budget.json"
+        report: dict[str, Any] = {}
+        if report_path.is_file():
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+        elif args.report is not None:
+            print(f"[ERROR] Detail report not found: {report_path}", file=sys.stderr)
+            return 1
+        summary = summarize_detail_report(report)
+        print(format_detail_summary(summary, texel))
+        if not report:
+            print(
+                "  (no mesh audit yet: run `blender -b --factory-startup --python "
+                "tools/blender_detail_audit.py -- <manifest>`)"
+            )
+        failed = bool(texel["findings"]) or any(summary["codes"].values())
+        failed = failed or bool((report.get("summary") or {}).get("build_errors"))
+        return 1 if args.strict and failed else 0
 
     if args.command == "summary":
         errors = validate_manifest(args.manifest)

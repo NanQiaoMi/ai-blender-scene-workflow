@@ -352,6 +352,13 @@ def main(argv: list[str] | None = None) -> int:
             print(msg, file=sys.stderr)
         else:
             print(f"[{done}/{total}] [{tag}] {outcome.job_id} -> {outcome.output_path}")
+            dropped = outcome.result.dropped_params if outcome.result else ()
+            if dropped:
+                print(
+                    f"[{done}/{total}] [WARN] {outcome.job_id}: generated WITHOUT "
+                    f"unsupported params {list(dropped)}",
+                    file=sys.stderr,
+                )
 
     try:
         eff_workers = resolve_safe_workers(args.workers)

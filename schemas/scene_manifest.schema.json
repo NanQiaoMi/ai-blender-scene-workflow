@@ -19,6 +19,24 @@
       "type": "string",
       "enum": ["1.0", "2.0", "3.0"]
     },
+    "detail_budget": {
+      "type": "object",
+      "description": "Optional Gate 3 detail budget overrides (defaults: blender_lib/detail_metrics.py; see docs/DETAIL_BUDGET.md).",
+      "additionalProperties": false,
+      "properties": {
+        "tiers": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hero": { "$ref": "#/$defs/detail_budget_limits" },
+            "mid": { "$ref": "#/$defs/detail_budget_limits" },
+            "small": { "$ref": "#/$defs/detail_budget_limits" },
+            "foliage": { "$ref": "#/$defs/detail_budget_limits" }
+          }
+        },
+        "materials": { "$ref": "#/$defs/detail_material_rules" }
+      }
+    },
     "cg_profile": {
       "type": "string",
       "enum": ["standard", "game_cg"],
@@ -188,7 +206,24 @@
           "type": "string",
           "enum": ["golden_hour", "blue_hour_dusk", "backlit_cinema", "overcast_soft", "custom"]
         },
-        "is_interior": { "type": "boolean" }
+        "is_interior": { "type": "boolean" },
+        "reference_image": {
+          "type": "string",
+          "description": "Q4: reference frame (relative to the scene dir) for auto exposure and compare-lighting."
+        },
+        "lighting_intent": {
+          "type": "string",
+          "description": "Q4: required sun/camera relation; exteriors default to not_front.",
+          "enum": ["any", "not_front", "side", "back", "three_quarter_front", "front"]
+        },
+        "sun_rotation_override_deg": {
+          "type": "number",
+          "description": "Q4: per-shot Nishita sun rotation cheat (0 = sun toward +Y, 90 = +X)."
+        },
+        "sun_receiving_normal": {
+          "$ref": "#/$defs/vec3",
+          "description": "Q4: outward normal of the window/facade that must catch direct sun."
+        }
       }
     },
     "cameras": {
@@ -221,7 +256,25 @@
             "type": "string",
             "enum": ["golden_hour", "blue_hour_dusk", "backlit_cinema", "overcast_soft", "custom"]
           },
-          "is_interior": { "type": "boolean" }
+          "is_interior": { "type": "boolean" },
+          "reference_image": {
+            "type": "string",
+            "description": "Q4: reference frame (relative to the scene dir) for auto exposure and compare-lighting."
+          },
+          "lighting_intent": {
+            "type": "string",
+            "description": "Q4: required sun/camera relation; exteriors default to not_front.",
+            "enum": ["any", "not_front", "side", "back", "three_quarter_front", "front"]
+          },
+          "sun_rotation_override_deg": {
+            "type": "number",
+            "description": "Q4: per-shot Nishita sun rotation cheat (0 = sun toward +Y, 90 = +X)."
+          },
+          "sun_receiving_normal": {
+            "$ref": "#/$defs/vec3",
+            "description": "Q4: outward normal of the window/facade that must catch direct sun."
+          },
+          "shot_spec": { "$ref": "#/$defs/shot_spec" }
         }
       }
     },
@@ -302,6 +355,85 @@
                 "items": { "type": "number", "exclusiveMinimum": 0 },
                 "minItems": 2,
                 "maxItems": 2
+              }
+            }
+          }
+        },
+        "rig": {
+          "type": "object",
+          "description": "Q4 manifest-driven lighting rig (blender_lib/lighting_rig.py).",
+          "properties": {
+            "sun": {
+              "type": "object",
+              "properties": {
+                "elevation_deg": { "type": "number", "minimum": -10, "maximum": 90 },
+                "rotation_deg": { "type": "number" },
+                "size_deg": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            },
+            "sky": {
+              "type": "object",
+              "properties": {
+                "sun_intensity": { "type": "number", "minimum": 0 },
+                "strength": { "type": "number", "minimum": 0 },
+                "air_density": { "type": "number", "minimum": 0 },
+                "dust_density": { "type": "number", "minimum": 0 },
+                "ozone_density": { "type": "number", "minimum": 0 }
+              }
+            },
+            "practicals_day_scale": { "type": "number", "minimum": 0 },
+            "practicals_dusk_scale": { "type": "number", "minimum": 0 },
+            "look": { "type": "string" },
+            "bounce_cards": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "location_m", "target_m", "energy"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "location_m": { "$ref": "#/$defs/vec3" },
+                  "target_m": { "$ref": "#/$defs/vec3" },
+                  "energy": { "type": "number", "minimum": 0 },
+                  "size_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+                  "sun_driven": { "type": "boolean" }
+                }
+              }
+            },
+            "gobos": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "target_m"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "target_m": { "$ref": "#/$defs/vec3" },
+                  "distance_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "size_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "density": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+                  "seed": { "type": "integer" },
+                  "resolution_px": { "type": "integer", "minimum": 64 }
+                }
+              }
+            },
+            "exposure": {
+              "type": "object",
+              "properties": {
+                "mode": { "type": "string", "enum": ["match_reference", "target", "fixed"] },
+                "fallback_ev": { "type": "number", "minimum": -10, "maximum": 10 },
+                "target_p50": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                "preview_scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                "preview_samples": { "type": "integer", "minimum": 1 },
+                "iterations": { "type": "integer", "minimum": 1, "maximum": 6 },
+                "tolerance_stops": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            },
+            "dusk": {
+              "type": "object",
+              "properties": {
+                "sun_elevation_deg": { "type": "number", "minimum": -20, "maximum": 90 },
+                "sun_rotation_deg": { "type": "number" },
+                "sky": { "type": "object" }
               }
             }
           }
@@ -534,6 +666,20 @@
             "type": "array",
             "items": { "type": "string", "pattern": "^SLOT_[A-Z0-9_]+$" }
           },
+          "detail_budget": {
+            "type": "object",
+            "description": "Optional per-asset Gate 3 detail budget override (wins over scene and tier defaults).",
+            "additionalProperties": false,
+            "properties": {
+              "min_polys": { "type": ["integer", "null"], "minimum": 0 },
+              "min_subparts": { "type": ["integer", "null"], "minimum": 0 },
+              "max_box_area_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+              "max_cuboid_part_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+              "max_sharp_edge_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+              "texel_density_px_per_m": { "type": ["number", "null"], "minimum": 0 },
+              "materials": { "$ref": "#/$defs/detail_material_rules" }
+            }
+          },
           "rig_pivots": {
             "type": "array",
             "description": "Optional v2 animation pivot empties defined inside this asset.",
@@ -670,6 +816,113 @@
     }
   },
   "$defs": {
+    "norm_box": {
+      "type": "array",
+      "description": "Normalised frame box [x0, y0, x1, y1], origin top-left, 0..1.",
+      "items": { "type": "number", "minimum": 0, "maximum": 1 },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "shot_spec": {
+      "type": "object",
+      "description": "Replication contract for one camera: what the reference shows and must be matched. Scored by tools/replicate.py (docs/REPLICATION_LOOP.md).",
+      "additionalProperties": false,
+      "properties": {
+        "environment": {
+          "type": "string",
+          "description": "Environment kit this shot belongs to (drives craft standards).",
+          "enum": [
+            "interior_classroom",
+            "interior_corridor",
+            "exterior_facade",
+            "exterior_courtyard",
+            "street",
+            "landscape"
+          ]
+        },
+        "summary": { "type": "string" },
+        "design_notes": {
+          "type": "array",
+          "description": "Facts read off the reference that the manifest/assets must honour (roof form, bay rhythm, materials).",
+          "items": { "type": "string" }
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "priority"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" },
+              "label": { "type": "string" },
+              "priority": { "type": "string", "enum": ["P0", "P1", "P2"] },
+              "kind": { "type": "string", "enum": ["object", "feature", "surface", "cluster"] },
+              "assets": {
+                "type": "array",
+                "description": "Manifest asset ids that realise this element (any of them counts).",
+                "items": { "type": "string" }
+              },
+              "region": { "$ref": "#/$defs/norm_box" },
+              "region_tolerance": { "type": "number", "minimum": 0, "maximum": 0.5 },
+              "min_iou": { "type": "number", "minimum": 0, "maximum": 1 },
+              "min_visible": { "type": "number", "minimum": 0, "maximum": 1 },
+              "min_count": { "type": "integer", "minimum": 1 },
+              "craft": {
+                "type": "array",
+                "description": "Sub-structures/finish the model must show (checked visually, listed in the fix list).",
+                "items": { "type": "string" }
+              },
+              "material": { "type": "string" },
+              "distance": { "type": "string", "enum": ["close", "mid", "far"] }
+            }
+          }
+        },
+        "lighting_targets": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "key_direction": { "type": "string" },
+            "key_color": { "type": "string" },
+            "mood": { "type": "string" },
+            "must_have": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "tone_tolerances": { "type": "object", "additionalProperties": { "type": "number" } },
+        "acceptance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clay": { "type": "object", "additionalProperties": { "type": "number" } },
+            "lookdev": { "type": "object", "additionalProperties": { "type": "number" } }
+          }
+        }
+      }
+    },
+    "detail_budget_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_polys": { "type": ["integer", "null"], "minimum": 0 },
+        "min_subparts": { "type": ["integer", "null"], "minimum": 0 },
+        "max_box_area_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "max_cuboid_part_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "max_sharp_edge_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "texel_density_px_per_m": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "detail_material_rules": {
+      "type": "object",
+      "description": "Per material family (masonry, wood, metal, fabric, glass, plaster, foliage) relief/edge rules.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "min_faces_per_m2": { "type": ["number", "null"], "minimum": 0 },
+          "displacement_satisfies": { "type": "boolean" },
+          "max_sharp_edge_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
     "vec3": {
       "type": "array",
       "items": { "type": "number" },

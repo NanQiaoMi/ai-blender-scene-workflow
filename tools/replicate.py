@@ -1,0 +1,704 @@
+"""Per-shot replication loop: score a render vs its reference, log the iteration, say what next.
+
+The loop for one camera is::
+
+    edit assets / lighting  ->  run (probe + render)  ->  score  ->  ledger  ->  top fixes
+          ^                                                                        |
+          +------------------------------------------------------------------------+
+
+Subcommands::
+
+    # Static checks on camera.shot_spec (asset ids exist, regions valid, refs on disk)
+    python -m tools.replicate spec-check scenes/<scene>/scene_manifest.json
+
+    # One full iteration: Blender probe + quick clay render, then score + ledger
+    python -m tools.replicate run scenes/<scene>/scene_manifest.json --camera Cam_01 \\
+        --note "desk: added stretchers + book box"
+
+    # Score an existing render (e.g. a Cycles final from another machine)
+    python -m tools.replicate score scenes/<scene>/scene_manifest.json --camera Cam_01 \\
+        --render path.png [--probe probe.json] --mode lookdev --note "..."
+
+    # Ledger overview / human final review
+    python -m tools.replicate status scenes/<scene>/scene_manifest.json
+    python -m tools.replicate review scenes/<scene>/scene_manifest.json --camera Cam_01 \\
+        --iter 7 --verdict approve|reject --note "..."
+
+Artifacts (images, probe, scorecard) go to ``scenes/<scene>/qa/replication/<cam>/iter_NNN/``
+(gitignored). The ledger ``scenes/<scene>/replication/<cam>.ledger.jsonl`` is committed: it is
+the memory of what was tried, what helped and what regressed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as _dt
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from blender_lib.shot_fidelity import DEFAULT_ACCEPTANCE, score_shot
+
+ROOT = Path(__file__).resolve().parents[1]
+REGRESSION_TOLERANCE = 0.02
+STALL_WINDOW = 3
+STALL_DELTA = 0.01
+# Files whose content defines "the measuring instrument". Scores are only comparable between
+# iterations measured with the same instrument: fixing the probe's clay pass or a metric changes
+# every score, and must not be judged as a model regression or improvement.
+INSTRUMENT_FILES = ("blender_lib/shot_fidelity.py", "tools/blender_shot_probe.py")
+DEFAULT_BLENDER_CANDIDATES = (
+    "/Applications/Blender.app/Contents/MacOS/Blender",
+    r"D:\Blender 5.1\blender.exe",
+    "blender",
+)
+
+STATUS_COLORS = {
+    "ok": (60, 200, 90),
+    "misplaced": (240, 190, 40),
+    "occluded": (240, 120, 40),
+    "missing": (230, 50, 50),
+    "blockout_proxy": (200, 60, 200),
+}
+
+
+# --------------------------------------------------------------------------- manifest helpers
+
+
+def load_manifest(path: Path) -> dict[str, Any]:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def camera_cfg(manifest: dict[str, Any], cam_id: str) -> dict[str, Any]:
+    for cam in manifest.get("cameras", []):
+        if cam.get("id") == cam_id:
+            return cam
+    raise SystemExit(f"camera {cam_id!r} not in manifest")
+
+
+def spec_cameras(manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    return [c for c in manifest.get("cameras", []) if c.get("shot_spec")]
+
+
+def check_shot_specs(manifest: dict[str, Any], scene_dir: Path) -> list[dict[str, Any]]:
+    """Return a list of findings ``{camera, level, code, message}`` for every shot_spec."""
+    asset_ids = {a["id"] for a in manifest.get("assets", [])}
+    findings: list[dict[str, Any]] = []
+
+    def add(cam: str, level: str, code: str, msg: str) -> None:
+        findings.append({"camera": cam, "level": level, "code": code, "message": msg})
+
+    for cam in spec_cameras(manifest):
+        cid = cam["id"]
+        spec = cam["shot_spec"]
+        ref = cam.get("reference_image")
+        if not ref:
+            add(cid, "error", "NO_REFERENCE", "shot_spec needs camera.reference_image")
+        elif not (scene_dir / ref).is_file():
+            add(cid, "error", "REFERENCE_NOT_FOUND", f"{ref} missing on disk")
+        seen: set[str] = set()
+        prios = {"P0": 0, "P1": 0, "P2": 0}
+        for el in spec.get("elements", []):
+            eid = el.get("id", "?")
+            if eid in seen:
+                add(cid, "error", "DUPLICATE_ELEMENT", eid)
+            seen.add(eid)
+            prios[el.get("priority", "P1")] = prios.get(el.get("priority", "P1"), 0) + 1
+            unknown = [a for a in el.get("assets", []) if a not in asset_ids]
+            if not el.get("assets"):
+                add(cid, "warn", "DESIGN_GAP", f"{eid}: no asset listed yet ({el.get('label')})")
+            elif unknown:
+                add(cid, "warn", "DESIGN_GAP", f"{eid}: assets not in manifest: {unknown}")
+            reg = el.get("region")
+            if reg is not None and not (
+                len(reg) == 4 and 0 <= reg[0] < reg[2] <= 1 and 0 <= reg[1] < reg[3] <= 1
+            ):
+                add(cid, "error", "BAD_REGION", f"{eid}: region must be [x0,y0,x1,y1] in 0..1")
+            if (
+                el.get("priority") in ("P0", "P1")
+                and not el.get("craft")
+                and el.get("kind") != "feature"
+            ):
+                add(cid, "warn", "NO_CRAFT", f"{eid}: P0/P1 element without craft checklist")
+        if prios["P0"] == 0:
+            add(cid, "warn", "NO_P0", "no P0 element: composition anchors are undefined")
+    return findings
+
+
+# --------------------------------------------------------------------------- ledger
+
+
+def ledger_path(scene_dir: Path, cam_id: str) -> Path:
+    return scene_dir / "replication" / f"{cam_id}.ledger.jsonl"
+
+
+def read_ledger(path: Path) -> list[dict[str, Any]]:
+    if not path.is_file():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+
+
+def _git(*args: str) -> str:
+    try:
+        out = subprocess.run(
+            ["git", *args], cwd=ROOT, capture_output=True, text=True, check=False, timeout=20
+        )
+        return out.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def _changed_files() -> list[str]:
+    files = []
+    for line in _git("status", "--porcelain", "--untracked-files=no").splitlines():
+        # _git() strips the output, which eats the first line's leading status space, so split
+        # on whitespace instead of slicing a fixed "XY " prefix (".gitignore" became "gitignore").
+        parts = line.split(maxsplit=1)
+        path = parts[1].split(" -> ")[-1].strip() if len(parts) == 2 else ""
+        if path and not path.endswith(".ledger.jsonl"):
+            files.append(path)
+    return files
+
+
+def portable_path(path: Path | str) -> str:
+    """Path for the committed ledger: repo-relative, never a machine-specific absolute path.
+
+    The ledger is committed (and the repo may be public), so absolute paths would leak the local
+    user name and are meaningless on the render machine anyway.
+    """
+    p = Path(path)
+    if not p.is_absolute():
+        return p.as_posix()
+    try:
+        return p.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return f"<external>/{p.name}"
+
+
+def reserve_iteration(scene_dir: Path, cam_id: str) -> tuple[int, Path]:
+    """Claim the next iteration number and its artifact dir.
+
+    Takes the max of the ledger and the existing ``iter_NNN`` dirs and claims the dir with an
+    exclusive mkdir, so a ``score`` started while a ``run`` is still rendering cannot reuse
+    (and overwrite) the running iteration's number.
+    """
+    base = scene_dir / "qa" / "replication" / cam_id
+    base.mkdir(parents=True, exist_ok=True)
+    used = [h["iter"] for h in read_ledger(ledger_path(scene_dir, cam_id))]
+    used += [int(p.name[5:]) for p in base.glob("iter_[0-9][0-9][0-9]") if p.name[5:].isdigit()]
+    n = max(used, default=0) + 1
+    while True:
+        iter_dir = base / f"iter_{n:03d}"
+        try:
+            iter_dir.mkdir()
+            return n, iter_dir
+        except FileExistsError:
+            n += 1
+
+
+def instrument_version() -> str:
+    """Short content hash of the scorer + probe (see ``INSTRUMENT_FILES``)."""
+    h = hashlib.sha1()
+    for rel in INSTRUMENT_FILES:
+        path = ROOT / rel
+        h.update(rel.encode())
+        h.update(path.read_bytes() if path.is_file() else b"<missing>")
+    return h.hexdigest()[:10]
+
+
+def judge_iteration(history: list[dict[str, Any]], entry: dict[str, Any]) -> dict[str, Any]:
+    """Compare ``entry`` with the best earlier iteration of the same mode and instrument.
+
+    When the instrument changed, the entry becomes a new baseline (``instrument_changed``).
+    """
+    same = [
+        h
+        for h in history
+        if h.get("mode") == entry["mode"] and h.get("instrument") == entry.get("instrument")
+    ]
+    if not same:
+        changed = any(h.get("mode") == entry["mode"] for h in history)
+        return {
+            "verdict": "baseline",
+            "best_iter": None,
+            "delta_vs_best": None,
+            "instrument_changed": changed,
+        }
+    best = max(same, key=lambda h: h["overall"])
+    prev = same[-1]
+    delta_best = entry["overall"] - best["overall"]
+    delta_prev = entry["overall"] - prev["overall"]
+    if delta_best < -REGRESSION_TOLERANCE:
+        verdict = "regressed"
+    elif delta_prev > STALL_DELTA:
+        verdict = "improved"
+    else:
+        verdict = "flat"
+    recent = [*same[-(STALL_WINDOW - 1) :], entry]
+    stalled = (
+        len(recent) >= STALL_WINDOW
+        and max(r["overall"] for r in recent) - min(r["overall"] for r in recent) < STALL_DELTA
+    )
+    return {
+        "verdict": verdict,
+        "best_iter": best["iter"],
+        "best_overall": best["overall"],
+        "delta_vs_best": round(delta_best, 4),
+        "delta_vs_prev": round(delta_prev, 4),
+        "stalled": stalled,
+    }
+
+
+def advice_for(judgement: dict[str, Any], history: list[dict[str, Any]]) -> list[str]:
+    out = []
+    if judgement.get("instrument_changed"):
+        out.append("评分/探针工具已更新：本轮作为新基线，不与旧工具测出的分数比较。")
+    if judgement["verdict"] == "regressed":
+        best = next((h for h in history if h["iter"] == judgement["best_iter"]), None)
+        out.append(
+            f"比第 {judgement['best_iter']} 轮（最佳 {judgement['best_overall']:.3f}）退步 "
+            f"{-judgement['delta_vs_best']:.3f}：这轮改动不要保留。"
+        )
+        if best and best.get("git_head"):
+            out.append(
+                f"对比最佳轮的改动：git diff {best['git_head'][:10]} -- <文件>；"
+                "确认后逐个文件 git restore --source <sha> -- <文件> 回退（不会自动执行）"
+            )
+    if judgement.get("stalled"):
+        out.append(
+            f"连续 {STALL_WINDOW} 轮分数几乎不动：换策略——看诊断图重排 fix 顺序；"
+            "或给停滞元素补一张单视角特写参考（gpt-image，需先列清单给用户确认）；"
+            "或检查分数是否被机位偏差锁死（framing 修好前其他分数不可信）"
+        )
+    return out
+
+
+# --------------------------------------------------------------------------- outputs
+
+
+def _load_rgb(path: Path) -> np.ndarray:
+    return np.asarray(Image.open(path).convert("RGB"), dtype=np.float32) / 255.0
+
+
+def diagnostic_sheet(
+    ref_path: Path, render_path: Path, card: dict[str, Any], spec: dict[str, Any], out: Path
+) -> None:
+    """ref | render with element boxes | detail-deficit heatmap, at a common height."""
+    h = 512
+    ref = Image.open(ref_path).convert("RGB")
+    ref = ref.resize((int(ref.width * h / ref.height), h))
+    ren = Image.open(render_path).convert("RGB").resize(ref.size)
+    w = ref.width
+
+    boxes = ren.copy()
+    d = ImageDraw.Draw(boxes)
+    spec_regions = {e["id"]: e.get("region") for e in spec.get("elements", [])}
+    for el in card.get("elements", []):
+        reg = spec_regions.get(el["id"])
+        if reg:
+            d.rectangle([reg[0] * w, reg[1] * h, reg[2] * w, reg[3] * h], outline=(255, 255, 255))
+        bb = el.get("bbox")
+        if bb:
+            col = STATUS_COLORS.get(el["status"], (200, 200, 200))
+            d.rectangle([bb[0] * w, bb[1] * h, bb[2] * w, bb[3] * h], outline=col, width=2)
+            d.text((bb[0] * w + 3, bb[1] * h + 2), el["id"], fill=col)
+
+    heat = ren.convert("L").convert("RGB")
+    overlay = Image.new("RGBA", heat.size, (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    rows, cols = card["detail"]["grid"]
+    for r, row in enumerate(card["detail"]["ratio_cells"]):
+        for c, ratio in enumerate(row):
+            x0, y0 = c * w / cols, r * h / rows
+            x1, y1 = (c + 1) * w / cols, (r + 1) * h / rows
+            if ratio < 1.0:
+                a = int(170 * (1.0 - max(0.0, ratio)))
+                od.rectangle([x0, y0, x1, y1], fill=(230, 40, 40, a))
+            od.text((x0 + 3, y0 + 2), f"{ratio:.2f}", fill=(255, 255, 255, 255))
+    heat = Image.alpha_composite(heat.convert("RGBA"), overlay).convert("RGB")
+
+    sheet = Image.new("RGB", (w * 3 + 16, h + 28), (24, 26, 30))
+    sd = ImageDraw.Draw(sheet)
+    for i, (img, label) in enumerate(
+        ((ref, "reference"), (boxes, "render + elements"), (heat, "detail ratio (red = flat)"))
+    ):
+        sheet.paste(img, (i * (w + 8), 28))
+        sd.text((i * (w + 8) + 6, 8), label, fill=(230, 230, 230))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out)
+
+
+def report_markdown(
+    cam_id: str, entry: dict[str, Any], card: dict[str, Any], advice: list[str]
+) -> str:
+    lines = [f"# {cam_id} — iteration {entry['iter']} ({card['mode']})", ""]
+    lines.append(f"- overall **{card['overall']:.3f}** · passed: **{card['passed']}**")
+    j = entry["judgement"]
+    if j["verdict"] != "baseline":
+        lines.append(
+            f"- verdict: **{j['verdict']}** "
+            f"(Δ vs best #{j['best_iter']}: {j['delta_vs_best']:+.3f})"
+        )
+    if entry.get("note"):
+        lines.append(f"- change note: {entry['note']}")
+    lines += ["", "| score | value | threshold |", "|---|---|---|"]
+    for k, v in card["scores"].items():
+        thr = card["acceptance"].get(k)
+        lines.append(f"| {k} | {'—' if v is None else f'{v:.3f}'} | {'' if thr is None else thr} |")
+    if card["failures"]:
+        lines += ["", "## Failures", *[f"- {f}" for f in card["failures"]]]
+    if advice:
+        lines += ["", "## Loop advice", *[f"- {a}" for a in advice]]
+    lines += ["", "## Fix list (do these in order)"]
+    for f in card["fixes"][:15]:
+        lines.append(
+            f"{f['rank']}. **[{f['priority']}] {f['kind']}** → `{', '.join(f['target'])}` — "
+            f"{f['evidence']}  \n   {f['action']}"
+        )
+        for item in f.get("craft", []):
+            lines.append(f"   - [ ] {item}")
+    lines += ["", "## Elements", "| id | prio | status | visible | iou |", "|---|---|---|---|---|"]
+    for e in card["elements"]:
+        lines.append(
+            f"| {e['id']} | {e['priority']} | {e['status']} | {e.get('visible_fraction', '')} "
+            f"| {e.get('region_iou', '')} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+# --------------------------------------------------------------------------- commands
+
+
+def score_and_record(
+    manifest_path: Path,
+    cam_id: str,
+    render: Path,
+    *,
+    mode: str,
+    probe_path: Path | None = None,
+    note: str = "",
+    iter_dir: Path | None = None,
+    record: bool = True,
+) -> dict[str, Any]:
+    manifest = load_manifest(manifest_path)
+    scene_dir = manifest_path.parent
+    cam = camera_cfg(manifest, cam_id)
+    spec = cam.get("shot_spec") or {}
+    ref_rel = cam.get("reference_image")
+    if not ref_rel:
+        raise SystemExit(f"{cam_id} has no reference_image")
+    ref_path = scene_dir / ref_rel
+    probe = json.loads(probe_path.read_text(encoding="utf-8")) if probe_path else None
+    asset_ids = {a["id"] for a in manifest.get("assets", [])}
+
+    card = score_shot(
+        _load_rgb(ref_path),
+        _load_rgb(render),
+        spec,
+        mode=mode,
+        probe=probe,
+        manifest_asset_ids=asset_ids,
+    )
+
+    lpath = ledger_path(scene_dir, cam_id)
+    history = read_ledger(lpath)
+    if iter_dir is not None:
+        n = int(iter_dir.name[5:]) if iter_dir.name[5:].isdigit() else 0
+    elif record:
+        n, iter_dir = reserve_iteration(scene_dir, cam_id)
+    else:
+        n, iter_dir = 0, scene_dir / "qa" / "replication" / cam_id / "scratch"
+    iter_dir.mkdir(parents=True, exist_ok=True)
+    if render.resolve() != (iter_dir / "render.png").resolve():
+        shutil.copyfile(render, iter_dir / "render.png")
+    if probe_path and probe_path.resolve() != (iter_dir / "probe.json").resolve():
+        shutil.copyfile(probe_path, iter_dir / "probe.json")
+
+    entry: dict[str, Any] = {
+        "iter": n,
+        "time": _dt.datetime.now().isoformat(timespec="seconds"),
+        "mode": mode,
+        "instrument": instrument_version(),
+        "overall": card["overall"],
+        "scores": card["scores"],
+        "passed": card["passed"],
+        "failures": card["failures"],
+        "top_fixes": [
+            {"kind": f["kind"], "target": f["target"], "priority": f["priority"]}
+            for f in card["fixes"][:6]
+        ],
+        "note": note,
+        "git_head": _git("rev-parse", "HEAD"),
+        "changed_files": _changed_files(),
+        "render": portable_path(render),
+        "artifacts": iter_dir.relative_to(scene_dir).as_posix()
+        if iter_dir.is_relative_to(scene_dir)
+        else portable_path(iter_dir),
+    }
+    entry["judgement"] = judge_iteration(history, entry)
+    if card["passed"]:
+        entry["status"] = "ready_for_human_review"
+    advice = advice_for(entry["judgement"], history)
+
+    (iter_dir / "scorecard.json").write_text(
+        json.dumps(card, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    (iter_dir / "report.md").write_text(
+        report_markdown(cam_id, entry, card, advice), encoding="utf-8"
+    )
+    diagnostic_sheet(ref_path, render, card, spec, iter_dir / "diagnostic.png")
+    if record:
+        lpath.parent.mkdir(parents=True, exist_ok=True)
+        with lpath.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    return {"entry": entry, "card": card, "advice": advice, "iter_dir": iter_dir}
+
+
+def find_blender(explicit: str | None) -> str:
+    for cand in (explicit, os.environ.get("BLENDER_BIN"), *DEFAULT_BLENDER_CANDIDATES):
+        if not cand:
+            continue
+        if Path(cand).is_file() or shutil.which(cand):
+            return cand
+    raise SystemExit("Blender not found: pass --blender or set BLENDER_BIN")
+
+
+def run_probe(
+    blender: str,
+    manifest_path: Path,
+    cam_id: str,
+    out_dir: Path,
+    *,
+    blend: Path | None,
+    render_mode: str,
+    res: int,
+    timeout: int,
+    rebuild_stale: bool = True,
+) -> tuple[Path, Path]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    probe = out_dir / "probe.json"
+    render = out_dir / "render.png"
+    cmd = [blender, "-b"]
+    if blend is not None:
+        cmd.append(str(blend))
+    else:
+        cmd.append("--factory-startup")
+    cmd += [
+        "--python-exit-code",
+        "1",
+        "--python",
+        str(ROOT / "tools" / "blender_shot_probe.py"),
+        "--",
+        "--manifest",
+        str(manifest_path),
+        "--camera",
+        cam_id,
+        "--out",
+        str(probe),
+        "--render",
+        str(render),
+        "--mode",
+        render_mode,
+        "--res",
+        str(res),
+    ]
+    if blend is None:
+        cmd.append("--assemble")
+        if rebuild_stale:
+            cmd.append("--rebuild-stale")
+    log = out_dir / "blender.log"
+    with log.open("w", encoding="utf-8") as fh:
+        proc = subprocess.run(
+            cmd, stdout=fh, stderr=subprocess.STDOUT, timeout=timeout, check=False
+        )
+    if proc.returncode != 0 or not probe.is_file() or not render.is_file():
+        tail = log.read_text(encoding="utf-8", errors="replace").splitlines()[-25:]
+        raise SystemExit(
+            f"Blender probe failed (exit {proc.returncode}); see {log}\n" + "\n".join(tail)
+        )
+    return probe, render
+
+
+def _print_result(cam_id: str, res: dict[str, Any]) -> None:
+    card, entry = res["card"], res["entry"]
+    scores = " ".join(f"{k}={v:.3f}" for k, v in card["scores"].items() if v is not None)
+    print(f"[{cam_id}] iter {entry['iter']} {card['mode']} overall={card['overall']:.3f} {scores}")
+    print(f"  verdict: {entry['judgement']['verdict']}  passed={card['passed']}")
+    for f in card["failures"]:
+        print(f"  ✗ {f}")
+    for a in res["advice"]:
+        print(f"  ! {a}")
+    for f in card["fixes"][:8]:
+        print(f"  {f['rank']:>2}. [{f['priority']}] {f['kind']:<24} {', '.join(f['target'])}")
+    print(f"  report: {res['iter_dir'] / 'report.md'}")
+    print(f"  sheet:  {res['iter_dir'] / 'diagnostic.png'}")
+
+
+def cmd_spec_check(args: argparse.Namespace) -> int:
+    manifest = load_manifest(args.manifest)
+    findings = check_shot_specs(manifest, args.manifest.parent)
+    cams = spec_cameras(manifest)
+    print(f"{len(cams)} camera(s) with shot_spec: {[c['id'] for c in cams]}")
+    for f in findings:
+        print(f"  [{f['level']}] {f['camera']} {f['code']}: {f['message']}")
+    errors = [f for f in findings if f["level"] == "error"]
+    gaps = [f for f in findings if f["code"] == "DESIGN_GAP"]
+    print(f"errors={len(errors)} design_gaps={len(gaps)} warnings={len(findings) - len(errors)}")
+    return 1 if errors or (args.strict and findings) else 0
+
+
+def cmd_score(args: argparse.Namespace) -> int:
+    res = score_and_record(
+        args.manifest,
+        args.camera,
+        args.render,
+        mode=args.mode,
+        probe_path=args.probe,
+        note=args.note,
+        record=not args.no_record,
+    )
+    _print_result(args.camera, res)
+    return 0 if res["card"]["passed"] else 3
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    manifest_path = args.manifest.resolve()
+    scene_dir = manifest_path.parent
+    blender = find_blender(args.blender)
+    _, iter_dir = reserve_iteration(scene_dir, args.camera)
+    render_mode = "asis" if args.blend else "clay"
+    mode = args.mode or ("lookdev" if args.blend else "clay")
+    probe, render = run_probe(
+        blender,
+        manifest_path,
+        args.camera,
+        iter_dir,
+        blend=args.blend,
+        render_mode=render_mode,
+        res=args.res,
+        timeout=args.timeout,
+        rebuild_stale=not args.no_rebuild,
+    )
+    res = score_and_record(
+        manifest_path,
+        args.camera,
+        render,
+        mode=mode,
+        probe_path=probe,
+        note=args.note,
+        iter_dir=iter_dir,
+    )
+    _print_result(args.camera, res)
+    return 0 if res["card"]["passed"] else 3
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    manifest = load_manifest(args.manifest)
+    scene_dir = args.manifest.parent
+    for cam in manifest.get("cameras", []):
+        hist = read_ledger(ledger_path(scene_dir, cam["id"]))
+        if not hist and not cam.get("shot_spec"):
+            continue
+        print(f"{cam['id']}: {len(hist)} iteration(s)")
+        for h in hist[-args.last :]:
+            j = h.get("judgement", {})
+            rv = h.get("review", {})
+            print(
+                f"  #{h['iter']:>3} {h['time']} {h['mode']:<7} overall={h['overall']:.3f} "
+                f"{j.get('verdict', ''):<9} passed={h['passed']} "
+                f"{('review=' + rv.get('verdict', '')) if rv else ''} {h.get('note', '')[:60]}"
+            )
+        current = instrument_version()
+        for mode in ("clay", "lookdev"):
+            comparable = [h for h in hist if h["mode"] == mode and h.get("instrument") == current]
+            if comparable:
+                best = max(comparable, key=lambda h: h["overall"])
+                print(
+                    f"  best {mode} (current instrument {current}): "
+                    f"#{best['iter']} overall={best['overall']:.3f}"
+                )
+    return 0
+
+
+def cmd_review(args: argparse.Namespace) -> int:
+    scene_dir = args.manifest.parent
+    lpath = ledger_path(scene_dir, args.camera)
+    hist = read_ledger(lpath)
+    hit = [h for h in hist if h["iter"] == args.iter]
+    if not hit:
+        raise SystemExit(f"iteration {args.iter} not in {lpath}")
+    hit[0]["review"] = {
+        "verdict": args.verdict,
+        "note": args.note,
+        "time": _dt.datetime.now().isoformat(timespec="seconds"),
+    }
+    lpath.write_text(
+        "".join(json.dumps(h, ensure_ascii=False) + "\n" for h in hist), encoding="utf-8"
+    )
+    print(f"{args.camera} #{args.iter}: review={args.verdict}")
+    return 0
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="replicate", description=__doc__.split("\n")[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    sc = sub.add_parser("spec-check", help="Validate camera.shot_spec entries.")
+    sc.add_argument("manifest", type=Path)
+    sc.add_argument("--strict", action="store_true", help="warnings also fail")
+    sc.set_defaults(func=cmd_spec_check)
+
+    s = sub.add_parser("score", help="Score an existing render and append to the ledger.")
+    s.add_argument("manifest", type=Path)
+    s.add_argument("--camera", required=True)
+    s.add_argument("--render", required=True, type=Path)
+    s.add_argument("--probe", type=Path, default=None)
+    s.add_argument("--mode", choices=sorted(DEFAULT_ACCEPTANCE), default="clay")
+    s.add_argument("--note", default="", help="what changed since the last iteration")
+    s.add_argument("--no-record", action="store_true", help="do not append to the ledger")
+    s.set_defaults(func=cmd_score)
+
+    r = sub.add_parser("run", help="Blender probe + quick render, then score + ledger.")
+    r.add_argument("manifest", type=Path)
+    r.add_argument("--camera", required=True)
+    r.add_argument("--blend", type=Path, default=None, help="lookdev'd .blend to render as-is")
+    r.add_argument("--mode", choices=sorted(DEFAULT_ACCEPTANCE), default=None)
+    r.add_argument("--res", type=int, default=768)
+    r.add_argument("--blender", default=None)
+    r.add_argument("--timeout", type=int, default=1800)
+    r.add_argument("--note", default="")
+    r.add_argument(
+        "--no-rebuild", action="store_true", help="skip rebuilding stale asset.blend files"
+    )
+    r.set_defaults(func=cmd_run)
+
+    st = sub.add_parser("status", help="Show ledger history per camera.")
+    st.add_argument("manifest", type=Path)
+    st.add_argument("--last", type=int, default=8)
+    st.set_defaults(func=cmd_status)
+
+    rv = sub.add_parser("review", help="Record the human final-review verdict for an iteration.")
+    rv.add_argument("manifest", type=Path)
+    rv.add_argument("--camera", required=True)
+    rv.add_argument("--iter", required=True, type=int)
+    rv.add_argument("--verdict", required=True, choices=("approve", "reject"))
+    rv.add_argument("--note", default="")
+    rv.set_defaults(func=cmd_review)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _build_parser().parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

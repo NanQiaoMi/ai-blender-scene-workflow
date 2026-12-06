@@ -78,6 +78,7 @@ flowchart LR
 ### Stage 3：高工艺独立建模与 3D 硬门禁（Gate 3）
 - 优先复用 `blender_lib/geo_primitives.py`（深窗洞进深、4mm 阴影缝勒脚、防 V 型反顶坡屋顶、正反双面 UV 标牌、悬链线、`Bevel + WeightedNormal` 与人类微扰动）与 `blender_lib/env_details.py`（达芬奇分枝树、盆栽、垂坠晾衣、接地杂草落叶）。
 - 每个资产建完后，自动通过 `clay_turntable.py` 渲染四视图对比卡，并强制运行 **`blender_lib/asset_qa.audit_standalone_asset()`**（校验原点、尺寸、零 `None` 槽、UV 层、最小多边形复杂度、`PIVOT_*` 与屋顶法线方向）。
+- **细节预算门禁**：`blender_lib/detail_metrics.py`（纯 numpy，可离线测试）按 `tier × 材质族` 预算度量子部件数、裸长方体面积占比、未倒角硬边占比与砖石/瓦面浮雕密度；`tools/blender_detail_audit.py` 在 Blender 内逐资产执行 `build()` 后出 JSON 报告，`manifest_tool detail-budget` 汇总报告并检查贴图 px/m。预算可在清单顶层 / 资产级 `detail_budget` 覆盖，详见 [DETAIL_BUDGET.md](DETAIL_BUDGET.md)。
 
 ### Stage 4：物理能量守恒校准、五层风化与双图集着材
 - 先运行 `tools/texture_maps.py derive --calibrate-albedo --normal` 将 AI 反照率贴图校准到 `sRGB 30–240` 并派生法线/凹凸/粗糙度（植物枝叶额外 `--alpha-cutout`）。
