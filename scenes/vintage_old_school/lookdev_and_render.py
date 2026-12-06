@@ -36,6 +36,7 @@ from blender_lib._compat import (  # noqa: E402
     find_node_by_type,
     get_socket,
 )
+from blender_lib.detail_metrics import texture_tile_m  # noqa: E402
 from blender_lib.lighting_env import configure_cycles_and_compositor  # noqa: E402
 from blender_lib.lighting_rig import (  # noqa: E402
     apply_shot_sun,
@@ -59,6 +60,20 @@ SCENE_DIR = Path(__file__).resolve().parent
 MANIFEST_PATH = SCENE_DIR / "scene_manifest.json"
 TEX_DIR = SCENE_DIR / "refs" / "textures"
 RENDERS_DIR = SCENE_DIR / "renders"
+
+
+def _manifest_uv(texture_id: str, fallback_scale: float) -> tuple[float, float]:
+    """Mapping scale for a manifest texture: ``1 / tile_size_m`` (1 UV = 1 m).
+
+    The manifest is the single source of truth for tiling, so the Gate 3 texel-density audit
+    measures what is actually rendered. ``fallback_scale`` only applies to textures that
+    declare no tile size.
+    """
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    tile = texture_tile_m(manifest, texture_id, default=None)
+    scale = 1.0 / tile if tile else float(fallback_scale)
+    return (scale, scale)
+
 
 # Assets whose geometry was upgraded for PR 6 close-up micro-detail & 360-deg world realism.
 REBUILD_ASSETS = (
@@ -482,23 +497,60 @@ def _build_tinted_sprig_foliage(
 
 def _build_material_library() -> dict[str, bpy.types.Material]:
     """Create all 11 physically-tuned `SLOT_*` PBR materials from generated seamless textures."""
-    specs: list[tuple[str, str, float, float, float, float, float]] = [
-        # (slot_name, tex_base, uv_scale, metallic, bump_str, normal_str, ao_str)
-        ("SLOT_WOOD_DESK", "wood_desk_aged", 1.2, 0.0, 0.14, 0.75, 0.34),
-        ("SLOT_WOOD_FLOOR", "wood_floor_planks", 0.55, 0.0, 0.16, 0.85, 0.30),
-        ("SLOT_WALL_PLASTER", "wall_plaster_aged", 0.45, 0.0, 0.15, 0.70, 0.36),
-        ("SLOT_DADO_GREEN", "wall_dado_green", 0.55, 0.0, 0.12, 0.65, 0.32),
-        ("SLOT_CHALKBOARD", "chalkboard_slate", 0.35, 0.0, 0.08, 0.45, 0.20),
-        ("SLOT_TERRAZZO_FLOOR", "terrazzo_corridor", 0.60, 0.0, 0.08, 0.50, 0.22),
-        ("SLOT_BRICK_RED", "brick_red_weathered", 0.95, 0.0, 0.24, 1.18, 0.38),
-        ("SLOT_STUCCO_EXTERIOR", "wall_plaster_aged", 0.40, 0.0, 0.18, 0.80, 0.35),
-        ("SLOT_CONCRETE_AGED", "concrete_aged", 0.35, 0.0, 0.20, 0.95, 0.36),
-        ("SLOT_METAL_IRON", "metal_iron_aged", 1.2, 0.55, 0.14, 0.65, 0.30),
-        ("SLOT_BARK_TREE", "bark_sycamore", 0.65, 0.0, 0.25, 1.15, 0.35),
+    specs: list[tuple[str, str, str, float, float, float, float, float]] = [
+        # (slot_name, manifest_texture_id, tex_base, fallback_uv_scale, metallic, bump_str,
+        #  normal_str, ao_str) -- tiling comes from the manifest's tile_size_m.
+        ("SLOT_WOOD_DESK", "desk_aged_wood", "wood_desk_aged", 1.2, 0.0, 0.14, 0.75, 0.34),
+        (
+            "SLOT_WOOD_FLOOR",
+            "classroom_wood_floor",
+            "wood_floor_planks",
+            0.55,
+            0.0,
+            0.16,
+            0.85,
+            0.30,
+        ),
+        (
+            "SLOT_WALL_PLASTER",
+            "wall_plaster_aged",
+            "wall_plaster_aged",
+            0.45,
+            0.0,
+            0.15,
+            0.70,
+            0.36,
+        ),
+        ("SLOT_DADO_GREEN", "dado_green_paint", "wall_dado_green", 0.55, 0.0, 0.12, 0.65, 0.32),
+        ("SLOT_CHALKBOARD", "chalkboard_slate", "chalkboard_slate", 0.35, 0.0, 0.08, 0.45, 0.20),
+        (
+            "SLOT_TERRAZZO_FLOOR",
+            "corridor_terrazzo",
+            "terrazzo_corridor",
+            0.60,
+            0.0,
+            0.08,
+            0.50,
+            0.22,
+        ),
+        ("SLOT_BRICK_RED", "facade_red_brick", "brick_red_weathered", 0.95, 0.0, 0.24, 1.18, 0.38),
+        (
+            "SLOT_STUCCO_EXTERIOR",
+            "exterior_stucco_wash",
+            "wall_plaster_aged",
+            0.40,
+            0.0,
+            0.18,
+            0.80,
+            0.35,
+        ),
+        ("SLOT_CONCRETE_AGED", "concrete_courtyard", "concrete_aged", 0.35, 0.0, 0.20, 0.95, 0.36),
+        ("SLOT_METAL_IRON", "metal_cast_iron", "metal_iron_aged", 1.2, 0.55, 0.14, 0.65, 0.30),
+        ("SLOT_BARK_TREE", "sycamore_bark", "bark_sycamore", 0.65, 0.0, 0.25, 1.15, 0.35),
     ]
 
     lib: dict[str, bpy.types.Material] = {}
-    for slot, base, uv_s, met, b_str, n_str, ao_s in specs:
+    for slot, tex_id, base, uv_fallback, met, b_str, n_str, ao_s in specs:
         albedo, normal, bump, rough = _tex_stem(base)
         mat = build_uv_handpainted_material(
             slot,
@@ -506,7 +558,7 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
             normal_path=normal,
             bump_path=bump,
             roughness_path=rough,
-            uv_scale=(uv_s, uv_s),
+            uv_scale=_manifest_uv(tex_id, uv_fallback),
             metallic=met,
             bump_strength=b_str,
             normal_strength=n_str,
@@ -538,7 +590,7 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
         normal_path=c_norm,
         bump_path=c_bump,
         roughness_path=c_rough,
-        uv_scale=(2.6, 2.6),
+        uv_scale=_manifest_uv("curtain_sheer_voile", 2.6),
         bump_strength=0.14,
         normal_strength=0.65,
         ao_strength=0.15,
@@ -611,7 +663,7 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
                 normal_path=rt_norm,
                 bump_path=rt_bump,
                 roughness_path=rt_rough,
-                uv_scale=(0.55, 0.55),
+                uv_scale=_manifest_uv("roof_clay_tiles", 0.55),
                 bump_strength=0.25,
                 normal_strength=1.25,
                 ao_strength=0.40,
@@ -840,7 +892,7 @@ def _apply_hero_storytelling_overrides() -> None:
                 normal_path=r_norm,
                 bump_path=r_bump,
                 roughness_path=r_rough,
-                uv_scale=(0.55, 0.55),
+                uv_scale=_manifest_uv("roof_clay_tiles", 0.55),
                 bump_strength=0.25,
                 normal_strength=1.25,
                 ao_strength=0.40,
@@ -861,7 +913,7 @@ def _apply_hero_storytelling_overrides() -> None:
         normal_path=g_norm,
         bump_path=g_bump,
         roughness_path=g_rough,
-        uv_scale=(1.4, 1.4),
+        uv_scale=_manifest_uv("window_green_paint_wood", 1.4),
         bump_strength=0.18,
         normal_strength=0.85,
         ao_strength=0.36,

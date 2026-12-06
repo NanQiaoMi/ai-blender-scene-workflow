@@ -91,6 +91,7 @@ uv run python -m tools.manifest_tool detail-budget scenes/<scene>/scene_manifest
 - 默认预算下 **96/112 不通过**（hero 49/52、mid 35/42、small 12/18）。发现代码计数：BOX_ASSEMBLY 83、LOW_POLY 74、HARD_EDGES 41、FLAT_MASONRY 21、FEW_SUBPARTS 16、HARD_EDGES_WOOD 16、HARD_EDGES_FABRIC 13。
 - 通过的 16 个资产都由圆柱、扫掠或分枝构件组成：铸铁暖气片、笼罩灯、壁灯、垃圾桶、四棵树、绿篱、爬墙藤、远山和远林等。它们可以作为"合格"的参照。
 - 贴图：`wall_plaster_aged` 为 1254 px / 2 m，即 627 px/m，低于 hero 档的 1024 px/m，需要 2048 px 的贴图。
+  - 2026-12-06 更新：生图上限约 1k（1254 px），无法出 2048 px。改为把 hero 用到的大面积平铺贴图（墙面、墙裙、地板、水磨石、红砖、外墙、屋瓦、水泥）统一缩到 `tile_size_m: 1.2`（1254 / 1.2 ≈ 1045 px/m），并让 `lookdev_and_render.py` 的平铺缩放从清单 `tile_size_m` 读取（`detail_metrics.texture_tile_m`），审计数值即成片实际密度。重复感靠材质的大尺度污渍/风化打散，需在渲染机上看图确认。
 
 ## 建模工具包 `craft_kit` 与五个达标范例（Q2）
 

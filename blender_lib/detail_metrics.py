@@ -134,6 +134,26 @@ def material_family(name: str) -> str | None:
     return None
 
 
+# 1 UV unit = 1 m (ARCH_GRID); a material's Mapping scale of 1/tile repeats the image every
+# `tile` metres. Shared by the texel-density audit and render scripts so both read one number.
+DEFAULT_TEXTURE_TILE_M = 1.0
+
+
+def texture_tile_m(
+    manifest: Mapping[str, Any], texture_id: str, default: float | None = DEFAULT_TEXTURE_TILE_M
+) -> float | None:
+    """Metres covered by one repeat of manifest texture ``texture_id``.
+
+    Reads ``real_world_tile_m`` then ``tile_size_m``; returns ``default`` when the texture is
+    unknown or declares neither.
+    """
+    for tex in manifest.get("textures") or []:
+        if tex.get("id") == texture_id:
+            tile = tex.get("real_world_tile_m") or tex.get("tile_size_m")
+            return float(tile) if tile else default
+    return default
+
+
 def resolve_detail_budget(
     asset: Mapping[str, Any],
     manifest: Mapping[str, Any] | None = None,

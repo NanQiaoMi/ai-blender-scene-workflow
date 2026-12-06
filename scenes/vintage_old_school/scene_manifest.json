@@ -1748,47 +1748,47 @@
     {
       "id": "wall_plaster_aged",
       "mapping": "uv_pbr",
-      "tile_size_m": 2.0,
+      "tile_size_m": 1.2,
       "description": "Sun-faded 1980s Chinese school cream plaster wall"
     },
     {
       "id": "dado_green_paint",
       "mapping": "uv_pbr",
-      "tile_size_m": 1.6,
+      "tile_size_m": 1.2,
       "description": "Classic 1980s muted vintage green painted lower classroom dado wall with subtle wear",
       "albedo_path": "refs/textures/wall_dado_green_albedo.png"
     },
     {
       "id": "classroom_wood_floor",
       "mapping": "uv_pbr",
-      "tile_size_m": 1.8,
+      "tile_size_m": 1.2,
       "description": "Worn honey-brown vintage classroom wooden floorboards",
       "albedo_path": "refs/textures/wood_floor_planks_albedo.png"
     },
     {
       "id": "corridor_terrazzo",
       "mapping": "box_seamless",
-      "tile_size_m": 1.6,
+      "tile_size_m": 1.2,
       "description": "Speckled 1980s Chinese school gray-cream terrazzo corridor flooring",
       "albedo_path": "refs/textures/terrazzo_corridor_albedo.png"
     },
     {
       "id": "facade_red_brick",
       "mapping": "uv_pbr",
-      "tile_size_m": 1.5,
+      "tile_size_m": 1.2,
       "description": "Weathered 1980s Chinese school red clay brick masonry with lime mortar",
       "albedo_path": "refs/textures/brick_red_weathered_albedo.png"
     },
     {
       "id": "exterior_stucco_wash",
       "mapping": "box_seamless",
-      "tile_size_m": 2.0,
+      "tile_size_m": 1.2,
       "description": "Weathered gray-beige pebble-dash exterior school wall stucco"
     },
     {
       "id": "roof_clay_tiles",
       "mapping": "uv_pbr",
-      "tile_size_m": 1.4,
+      "tile_size_m": 1.2,
       "description": "Weathered gray-terracotta pitched school roof clay tiles with subtle moss",
       "albedo_path": "refs/textures/roof_tiles_clay_albedo.png"
     },
@@ -1888,7 +1888,7 @@
     {
       "id": "concrete_courtyard",
       "mapping": "box_seamless",
-      "tile_size_m": 2.4,
+      "tile_size_m": 1.2,
       "description": "Weathered cracked school courtyard concrete paving",
       "albedo_path": "refs/textures/concrete_aged_albedo.png"
     },

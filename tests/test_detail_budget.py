@@ -408,3 +408,41 @@ def test_collection_adjustments() -> None:
         }
     )
     assert pinned["max_box_area_ratio"] == 0.5
+
+
+def test_texture_tile_m_reads_manifest_tile_with_fallback() -> None:
+    from blender_lib.detail_metrics import texture_tile_m
+
+    manifest = {
+        "textures": [
+            {"id": "a", "tile_size_m": 1.2},
+            {"id": "b", "real_world_tile_m": 0.5, "tile_size_m": 3.0},
+            {"id": "c"},
+        ]
+    }
+    assert texture_tile_m(manifest, "a") == 1.2
+    assert texture_tile_m(manifest, "b") == 0.5
+    assert texture_tile_m(manifest, "c") == 1.0
+    assert texture_tile_m(manifest, "c", default=None) is None
+    assert texture_tile_m(manifest, "missing", default=None) is None
+
+
+def test_vintage_hero_tiling_textures_meet_texel_budget_at_1k() -> None:
+    """Generator tops out near 1k (1254 px): hero tiling textures must tile <= 1.22 m."""
+    from blender_lib.detail_metrics import texture_tile_m
+
+    root = Path(__file__).resolve().parents[1]
+    manifest = json.loads(
+        (root / "scenes/vintage_old_school/scene_manifest.json").read_text(encoding="utf-8")
+    )
+    for tid in (
+        "wall_plaster_aged",
+        "dado_green_paint",
+        "classroom_wood_floor",
+        "corridor_terrazzo",
+        "facade_red_brick",
+        "exterior_stucco_wash",
+        "roof_clay_tiles",
+        "concrete_courtyard",
+    ):
+        assert 1254 / texture_tile_m(manifest, tid) >= 1024, tid
