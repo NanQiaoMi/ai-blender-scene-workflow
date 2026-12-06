@@ -56,6 +56,34 @@ uv run python -m tools.manifest_tool detail-budget scenes/<scene>/scene_manifest
 - `04_Foliage`：不论 tier，`min_polys` 都取 300，并取消子部件数、长方体占比和硬边检查，`max_box_area_ratio` 取 0.2。
 - `07_Horizon`：从几十米外观看，只看剪影和贴图，因此取消子部件、方块、长方体占比、硬边检查和全部材质族规则。
 
+## 相机驱动档位：`screen-budget`（P1）
+
+手填的 tier 会漂：贴着镜头的"small"支架只配到一个方块，三百米外的"hero"烟囱却花了一天。`blender_lib/screen_budget.py`（纯 numpy，不需要 Blender）把每个资产的每一处摆放（自身 `transform`、`instances`、`override_instances`、`scatter_systems`）按渲染分辨率投影到每台相机，取最大值：
+
+| 输出 | 含义 |
+|---|---|
+| 屏幕占比 `share` | 画面内投影框面积开方 ÷ 画面高度（封顶 1）。用面积开方，是为了让横贯画面的一条细边或一根细杆不被当成主角 |
+| 派生档位 | `share` ≥ 25% → hero；5–25% → mid；1–5% → small；< 1% → silhouette（只做剪影） |
+| `near_m` / `mm_per_px` | 资产在画面内最近一点的深度，以及该处 1 个像素对应多少毫米（取所有相机中最细的那台） |
+| `min_bevel_m` | 1.5 像素对应的米数：比这更窄的倒角看不见，更锐的边会闪烁，所以外露边至少倒这么大 |
+| `relief_geometry_min_m` | 2 像素对应的米数：比这更深的起伏会在轮廓和视差上显出来，必须建模；更浅的可以交给法线贴图 |
+| `texel_px_per_m` / `max_tile_m` | 1 个贴图像素对 1 个屏幕像素所需的密度，以及在 1254 px（gpt-image 上限）贴图下一次平铺最多能覆盖几米 |
+
+不考虑遮挡和景深，所以是上限；实际可见性以镜头探针为准。有 `cameras`（v2+）或单个 `camera`（v1/v3）的清单都能用。
+
+```bash
+uv run python -m tools.manifest_tool screen-budget scenes/<scene>/scene_manifest.json            # 只列档位不符
+uv run python -m tools.manifest_tool screen-budget scenes/<scene>/scene_manifest.json --all      # 全部资产
+uv run python -m tools.manifest_tool screen-budget scenes/<scene>/scene_manifest.json --json scenes/<scene>/qa/screen_budget.json --strict
+```
+
+- `UNDER`：手填档位低于派生档位（预算给少了），`--strict` 时返回 1。先处理这一类。
+- `over`：手填档位高于派生档位，可以降档省工时。
+- `07_Horizon` 和 `foliage` 不判档位不符，只给数值。
+- 标了 `sprawl` 的资产占地超过 20 m（例如一整排电线杆），包围盒会高估单个部件的屏幕尺寸，应拆成实例。
+
+**`"tier": "auto"`**：资产直接写 `auto`，细节审计、清单校验和生图任务单都改用派生档位（silhouette 或所有相机都看不到 → small；清单没有相机 → mid），并把贴图密度要求换成屏幕推算值（上限 2508 px/m），预算结果里附带 `min_bevel_m` 与 `relief_geometry_min_m`。新场景建议默认用 `auto`。
+
 ## 覆盖
 
 优先级：tier 默认值 < 清单顶层 `detail_budget.tiers` < 集合调整 < 资产级 `detail_budget`。任一阈值设为 `null` 即关闭对应检查。豁免请写在清单里并注明理由，不要改默认值。

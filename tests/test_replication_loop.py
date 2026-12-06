@@ -135,6 +135,44 @@ def test_elements_unverified_without_probe() -> None:
     assert _status(res, "door") == "asset_missing"
 
 
+def test_p2_ok_rate_is_reported_and_enforced() -> None:
+    res = evaluate_elements(SPEC, PROBE, IDS)
+    assert res["p2_ok_rate"] == 0.0 and res["p2_not_ok"] == ["lamp"]
+    assert evaluate_elements(SPEC, None, IDS)["p2_ok_rate"] is None
+    spec = {
+        "elements": [
+            {"id": "roof", "priority": "P0", "assets": ["roof_a"]},
+            *[{"id": f"p2_{i}", "priority": "P2", "assets": ["roof_a"]} for i in range(4)],
+            {"id": "lamp", "priority": "P2", "assets": ["lamp_a"]},
+        ]
+    }
+    ref = _synthetic_scene()
+    card = score_shot(ref, ref, spec, mode="clay", probe=PROBE, manifest_asset_ids=IDS)
+    assert card["p2_ok_rate"] == 0.8  # 4 of 5: exactly on the line, passes
+    assert card["passed"], card["failures"]
+    spec["elements"].append({"id": "lamp2", "priority": "P2", "assets": ["lamp_a"]})
+    card = score_shot(ref, ref, spec, mode="clay", probe=PROBE, manifest_asset_ids=IDS)
+    assert not card["passed"]
+    assert any(f.startswith("P2 elements ok") and "lamp2" in f for f in card["failures"])
+
+
+def test_raised_pass_lines() -> None:
+    assert DEFAULT_ACCEPTANCE["clay"] == {
+        "structure": 0.50,
+        "detail": 0.70,
+        "overall": 0.75,
+        "p2_ok_rate": 0.80,
+    }
+    lk = DEFAULT_ACCEPTANCE["lookdev"]
+    assert (lk["layout"], lk["structure"], lk["detail"], lk["color"], lk["overall"]) == (
+        0.80,
+        0.60,
+        0.80,
+        0.70,
+        0.82,
+    )
+
+
 def test_fix_list_orders_by_priority_then_severity() -> None:
     ref = _synthetic_scene()
     card = score_shot(ref, ref, SPEC, mode="clay", probe=PROBE, manifest_asset_ids=IDS)

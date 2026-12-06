@@ -163,6 +163,17 @@ def resolve_detail_budget(
     Returns ``{"tier", <BUDGET_KEYS...>, "material_rules": {family: rules}}``.
     """
     tier = str(asset.get("tier", "mid"))
+    screen: dict[str, Any] | None = None
+    if tier == "auto":  # derive from the cameras (blender_lib/screen_budget.py)
+        from blender_lib.screen_budget import (
+            asset_screen_budget,
+            effective_tier,
+            manifest_cameras,
+        )
+
+        tier = effective_tier(asset, manifest)
+        if manifest and manifest_cameras(manifest):
+            screen = asset_screen_budget(asset, manifest)
     budget: dict[str, Any] = dict(DEFAULT_TIER_BUDGETS.get(tier, DEFAULT_TIER_BUDGETS["mid"]))
     rules = copy.deepcopy(DEFAULT_MATERIAL_RULES)
     scene_cfg = (manifest or {}).get("detail_budget") or {}
@@ -179,7 +190,16 @@ def resolve_detail_budget(
     budget.update({k: v for k, v in override.items() if k in BUDGET_KEYS})
     for fam, extra in (override.get("materials") or {}).items():
         rules.setdefault(fam, {}).update(extra)
+    if screen and screen.get("texel_px_per_m") and "texel_density_px_per_m" not in override:
+        # One texel per screen pixel at the closest view, capped so a lens-hugging asset does
+        # not demand more than a 1254 px texture over 0.5 m.
+        budget["texel_density_px_per_m"] = min(int(screen["texel_px_per_m"]), 2 * 1254)
     budget["tier"] = tier
+    if str(asset.get("tier")) == "auto":
+        budget["tier_source"] = "auto"
+        if screen and screen.get("min_bevel_m") is not None:
+            budget["min_bevel_m"] = screen["min_bevel_m"]
+            budget["relief_geometry_min_m"] = screen["relief_geometry_min_m"]
     budget["material_rules"] = rules
     return budget
 

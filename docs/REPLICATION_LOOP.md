@@ -73,14 +73,19 @@ Blender 查找顺序：`--blender` → 环境变量 `BLENDER_BIN` → macOS `/Ap
 
 元素状态：`ok` / `misplaced`（在画面里但不在指定区域）/ `too_few`（实例数不够 `min_count`）/ `occluded`（在视锥内但被挡）/ `missing` / `blockout_proxy`（只有白模占位）/ `asset_missing`（清单里没有这个资产 = 设计缺口）/ `unverified`（没有探针）。
 
-### 达标线（v1）
+### 达标线（v2，2026-12 提高）
 
 | 模式 | layout | structure | detail | color | overall |
 | --- | --- | --- | --- | --- | --- |
-| clay | – | 0.40 | 0.60 | – | 0.65 |
-| lookdev | 0.70 | 0.50 | 0.70 | 0.60 | 0.72 |
+| clay | – | 0.50 | 0.70 | – | 0.75 |
+| lookdev | 0.80 | 0.60 | 0.80 | 0.70 | 0.82 |
 
-另外要求所有 P0/P1 元素状态为 `ok`。单个镜头可以在 `shot_spec.acceptance.<mode>` 覆盖阈值（写明原因）。
+另外要求：
+
+- 所有 P0/P1 元素状态为 `ok`；
+- P2 元素中 `ok` 的比例 ≥ 80%（`p2_ok_rate`，报告里单列一行；没有 P2 元素或没有探针时不判）。
+
+v1 线（clay 0.40 / 0.60 / 0.65，lookdev 0.70 / 0.50 / 0.70 / 0.60 / 0.72）只能把"大块体位置差不多"的镜头放过去，细节被省略也能过，所以整体上调。同图上限仍是 0.94–0.96，留有余量。单个镜头可以在 `shot_spec.acceptance.<mode>` 覆盖阈值（含 `p2_ok_rate`），必须写明原因。
 
 ### 标定（vintage_old_school，2026-12）
 
