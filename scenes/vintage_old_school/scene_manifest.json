@@ -152,7 +152,14 @@
       "clip_start": 0.1,
       "clip_end": 1000.0,
       "is_active": true,
-      "dof_focus_distance_m": 6.2
+      "dof_focus_distance_m": 6.2,
+      "reference_image": "refs/01_classroom_golden_hour.png",
+      "is_interior": true,
+      "sun_receiving_normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
     },
     {
       "id": "Cam_02_WindowToCourtyard",
@@ -175,7 +182,14 @@
       "dof_fstop": 4.0,
       "clip_start": 0.1,
       "clip_end": 1000.0,
-      "dof_focus_distance_m": 4.4
+      "dof_focus_distance_m": 4.4,
+      "reference_image": "refs/02_window_to_courtyard.png",
+      "is_interior": true,
+      "sun_receiving_normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
     },
     {
       "id": "Cam_03_CorridorTracking",
@@ -198,7 +212,9 @@
       "dof_fstop": 4.0,
       "clip_start": 0.1,
       "clip_end": 1000.0,
-      "dof_focus_distance_m": 7.5
+      "dof_focus_distance_m": 7.5,
+      "reference_image": "refs/03_corridor_stairwell.png",
+      "is_interior": true
     },
     {
       "id": "Cam_04_ExteriorFacadeWide",
@@ -221,7 +237,15 @@
       "dof_fstop": 6.3,
       "clip_start": 0.1,
       "clip_end": 1000.0,
-      "dof_focus_distance_m": 19.5
+      "dof_focus_distance_m": 19.5,
+      "reference_image": "refs/04_exterior_facade_wide.png",
+      "lighting_intent": "side",
+      "sun_receiving_normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "sun_rotation_override_deg": 314.3
     },
     {
       "id": "Cam_05_CourtyardOrbit",
@@ -244,7 +268,9 @@
       "dof_fstop": 6.3,
       "clip_start": 0.1,
       "clip_end": 1000.0,
-      "dof_focus_distance_m": 22.0
+      "dof_focus_distance_m": 22.0,
+      "reference_image": "refs/05_courtyard_main_gate.png",
+      "sun_rotation_override_deg": 305.7
     },
     {
       "id": "Cam_06_NeighborhoodStreet",
@@ -332,40 +358,376 @@
     },
     "practical_lights": [
       {
-        "name": "PendantLampWarm_L",
+        "name": "Practical_Classroom_Lamp_L",
         "type": "POINT",
         "location_m": [
           -1.65,
           2.25,
-          2.42
+          2.4
         ],
-        "color_hex": "#FFC475",
-        "energy": 55.0,
-        "radius_m": 0.12
+        "color_hex": "#FFDFAD",
+        "energy": 22.0,
+        "radius_m": 0.14
       },
       {
-        "name": "PendantLampWarm_R",
+        "name": "Practical_Classroom_Lamp_R",
         "type": "POINT",
         "location_m": [
           1.65,
           2.25,
-          2.42
+          2.4
         ],
-        "color_hex": "#FFC475",
-        "energy": 55.0,
-        "radius_m": 0.12
+        "color_hex": "#FFDFAD",
+        "energy": 22.0,
+        "radius_m": 0.14
       },
       {
-        "name": "CorridorLampWarm",
+        "name": "Practical_Corridor_CageLamp",
         "type": "POINT",
         "location_m": [
           4.8,
           0.0,
-          3.02
+          3.05
         ],
-        "color_hex": "#FFC475",
-        "energy": 40.0,
-        "radius_m": 0.12
+        "color_hex": "#FFDFAD",
+        "energy": 24.0,
+        "radius_m": 0.16
+      },
+      {
+        "name": "Practical_UnderStair_Bulb",
+        "type": "POINT",
+        "location_m": [
+          5.15,
+          4.35,
+          1.85
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 16.0,
+        "radius_m": 0.18
+      },
+      {
+        "name": "Practical_TrophyCabinet_Glow",
+        "type": "POINT",
+        "location_m": [
+          3.85,
+          2.2,
+          1.85
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 10.0,
+        "radius_m": 0.15
+      },
+      {
+        "name": "Practical_Stairwell_Landing",
+        "type": "POINT",
+        "location_m": [
+          4.8,
+          5.35,
+          3.05
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 32.0,
+        "radius_m": 0.22
+      },
+      {
+        "name": "Practical_Portico_Lamp",
+        "type": "POINT",
+        "location_m": [
+          4.8,
+          -6.07,
+          2.92
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 38.0,
+        "radius_m": 0.14
+      },
+      {
+        "name": "Practical_School_L2_InteriorGlow",
+        "type": "POINT",
+        "location_m": [
+          0.0,
+          1.0,
+          5.4
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 140.0,
+        "radius_m": 0.8
+      },
+      {
+        "name": "Practical_BikeShed_Lamp_N",
+        "type": "POINT",
+        "location_m": [
+          -13.8,
+          -8.3,
+          1.98
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 48.0,
+        "radius_m": 0.14
+      },
+      {
+        "name": "Practical_BikeShed_Lamp_S",
+        "type": "POINT",
+        "location_m": [
+          -13.8,
+          -11.3,
+          1.98
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 48.0,
+        "radius_m": 0.14
+      },
+      {
+        "name": "Practical_NoticeKiosk_Light",
+        "type": "POINT",
+        "location_m": [
+          -6.35,
+          -14.8,
+          1.85
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 28.0,
+        "radius_m": 0.16
+      },
+      {
+        "name": "Practical_GuardBooth_Light",
+        "type": "POINT",
+        "location_m": [
+          -5.95,
+          -18.6,
+          2.15
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 45.0,
+        "radius_m": 0.18
+      },
+      {
+        "name": "Practical_TuckShop_WarmGlow",
+        "type": "POINT",
+        "location_m": [
+          -3.25,
+          -32.6,
+          1.85
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 125.0,
+        "radius_m": 0.38
+      },
+      {
+        "name": "Practical_TuckShop_PorchLamp",
+        "type": "POINT",
+        "location_m": [
+          -1.85,
+          -31.85,
+          2.18
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 85.0,
+        "radius_m": 0.14
+      },
+      {
+        "name": "Practical_Newsstand_Lamp",
+        "type": "POINT",
+        "location_m": [
+          -15.32,
+          -22.8,
+          1.85
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 75.0,
+        "radius_m": 0.14
+      },
+      {
+        "name": "Practical_Payphone_Light",
+        "type": "POINT",
+        "location_m": [
+          -4.4,
+          -22.6,
+          2.02
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 55.0,
+        "radius_m": 0.14
+      },
+      {
+        "name": "Practical_RepairStall_Lamp",
+        "type": "POINT",
+        "location_m": [
+          -9.6,
+          -33.3,
+          1.88
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 75.0,
+        "radius_m": 0.14
+      },
+      {
+        "name": "Practical_WestApt_EntryLamp",
+        "type": "POINT",
+        "location_m": [
+          -41.4,
+          -29.0,
+          2.48
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 145.0,
+        "radius_m": 0.22
+      },
+      {
+        "name": "Practical_WestApt_Shop_N",
+        "type": "POINT",
+        "location_m": [
+          -41.4,
+          -22.2,
+          2.18
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 80.0,
+        "radius_m": 0.18
+      },
+      {
+        "name": "Practical_WestApt_Shop_S",
+        "type": "POINT",
+        "location_m": [
+          -41.4,
+          -35.8,
+          2.18
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 80.0,
+        "radius_m": 0.18
+      },
+      {
+        "name": "Practical_SouthApt_EntryLamp",
+        "type": "POINT",
+        "location_m": [
+          -22.0,
+          -33.0,
+          2.48
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 95.0,
+        "radius_m": 0.2
+      },
+      {
+        "name": "Practical_SouthApt_ShopLamp",
+        "type": "POINT",
+        "location_m": [
+          -15.2,
+          -33.0,
+          2.18
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 85.0,
+        "radius_m": 0.18
+      },
+      {
+        "name": "Practical_Streetlamp_W",
+        "type": "POINT",
+        "location_m": [
+          -24.5,
+          -24.76,
+          6.12
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 55.0,
+        "radius_m": 0.22
+      },
+      {
+        "name": "Practical_Streetlamp_M",
+        "type": "POINT",
+        "location_m": [
+          -13.5,
+          -24.76,
+          6.12
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 55.0,
+        "radius_m": 0.22
+      },
+      {
+        "name": "Practical_Streetlamp_E",
+        "type": "POINT",
+        "location_m": [
+          -2.5,
+          -24.76,
+          6.12
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 55.0,
+        "radius_m": 0.22
+      },
+      {
+        "name": "Practical_Town_Coop_Portico",
+        "type": "POINT",
+        "location_m": [
+          71.0,
+          -18.8,
+          3.05
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 115.0,
+        "radius_m": 0.24
+      },
+      {
+        "name": "Practical_Town_Cinema_Marquee",
+        "type": "POINT",
+        "location_m": [
+          61.0,
+          11.0,
+          3.2
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 150.0,
+        "radius_m": 0.28
+      },
+      {
+        "name": "Practical_Town_PostClinic_Porch",
+        "type": "POINT",
+        "location_m": [
+          71.0,
+          -34.8,
+          2.75
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 95.0,
+        "radius_m": 0.2
+      },
+      {
+        "name": "Practical_Town_Shophouse_Awning",
+        "type": "POINT",
+        "location_m": [
+          86.0,
+          -23.1,
+          2.65
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 95.0,
+        "radius_m": 0.2
+      },
+      {
+        "name": "Practical_Town_BusStop_East",
+        "type": "POINT",
+        "location_m": [
+          64.8,
+          -23.4,
+          2.55
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 75.0,
+        "radius_m": 0.18
+      },
+      {
+        "name": "Practical_Town_BusStop_West",
+        "type": "POINT",
+        "location_m": [
+          30.0,
+          -33.2,
+          2.55
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 75.0,
+        "radius_m": 0.18
       }
     ],
     "atmosphere": {
@@ -373,6 +735,125 @@
       "volume_fog_color_hex": "#FFE0B5",
       "dust_motes_enabled": true,
       "gobo_tree_shadow": false
+    },
+    "rig": {
+      "sun": {
+        "elevation_deg": 16.5,
+        "rotation_deg": 228.0,
+        "size_deg": 1.15
+      },
+      "sky": {
+        "sun_intensity": 0.75,
+        "strength": 1.1,
+        "air_density": 1.45,
+        "dust_density": 2.15,
+        "ozone_density": 1.65
+      },
+      "practicals_day_scale": 0.3,
+      "practicals_dusk_scale": 1.0,
+      "look": "AgX - Base Contrast",
+      "bounce_cards": [
+        {
+          "name": "Golden_Classroom_Bounce",
+          "location_m": [
+            -2.6,
+            0.2,
+            1.8
+          ],
+          "target_m": [
+            0.0,
+            0.2,
+            1.8
+          ],
+          "energy": 28.0,
+          "size_m": 4.6,
+          "color_hex": "#FFE8C0",
+          "sun_driven": true
+        },
+        {
+          "name": "Classroom_Floor_Bounce",
+          "location_m": [
+            -0.8,
+            0.5,
+            0.2
+          ],
+          "target_m": [
+            -0.8,
+            0.5,
+            3.0
+          ],
+          "energy": 36.0,
+          "size_m": 4.0,
+          "color_hex": "#FFC890",
+          "sun_driven": true
+        },
+        {
+          "name": "Classroom_Cool_Corridor_Fill",
+          "location_m": [
+            3.1,
+            0.2,
+            2.2
+          ],
+          "target_m": [
+            0.0,
+            0.2,
+            2.2
+          ],
+          "energy": 16.0,
+          "size_m": 4.5,
+          "color_hex": "#DCEEFF"
+        },
+        {
+          "name": "Corridor_Sky_Bounce",
+          "location_m": [
+            5.45,
+            0.8,
+            2.0
+          ],
+          "target_m": [
+            2.45,
+            0.8,
+            2.0
+          ],
+          "energy": 32.0,
+          "size_m": 5.5,
+          "color_hex": "#EFF7FF"
+        }
+      ],
+      "gobos": [
+        {
+          "name": "Gobo_Classroom_PlaneTree_Dapple",
+          "target_m": [
+            -1.5,
+            0.5,
+            0.8
+          ],
+          "distance_m": 6.0,
+          "size_m": 5.0,
+          "density": 0.5,
+          "seed": 1988
+        }
+      ],
+      "exposure": {
+        "mode": "match_reference",
+        "fallback_ev": -1.0,
+        "target_p50": 0.14,
+        "preview_scale": 0.25,
+        "preview_samples": 16,
+        "iterations": 3,
+        "tolerance_stops": 0.15
+      },
+      "dusk": {
+        "sun_elevation_deg": -1.0,
+        "sun_rotation_deg": 258.0,
+        "sky": {
+          "air_density": 1.6,
+          "dust_density": 1.0,
+          "ozone_density": 3.6,
+          "strength": 0.3,
+          "sun_intensity": 0.45
+        }
+      }
     }
   },
   "textures": [
