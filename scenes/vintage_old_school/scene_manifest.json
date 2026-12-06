@@ -1435,7 +1435,8 @@
       ],
       "material_slots": [
         "SLOT_WOOD_DESK",
-        "SLOT_GLASS_CLEAR"
+        "SLOT_GLASS_CLEAR",
+        "SLOT_METAL_IRON"
       ],
       "status": "planned",
       "rig_pivots": [

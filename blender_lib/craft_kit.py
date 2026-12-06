@@ -483,6 +483,162 @@ def tapered_leg_rings(
     return rings
 
 
+def rounded_box_rings(
+    center: Sequence[float],
+    axes: tuple[Sequence[float], Sequence[float], Sequence[float]],
+    size: Sequence[float],
+    *,
+    radius: float = 0.004,
+    segments: int = 2,
+) -> list[list[Pt3]]:
+    """Loft rings of a box with every edge eased by `radius` (no `bmesh.ops.bevel` needed).
+
+    `axes` = local X/Y/Z unit vectors; rings run along local Z: chamfered bottom, straight
+    sides, chamfered top. Pure Python, so planks, panels and slabs stay measurable offline.
+    """
+    ax, ay, az = (_norm(a) for a in axes)
+    sx, sy, sz = (float(s) for s in size)
+    r = max(1e-5, min(float(radius), 0.45 * min(sx, sy, sz)))
+    rings: list[list[Pt3]] = []
+    for inset, z in ((r, -sz / 2), (0.0, -sz / 2 + r), (0.0, sz / 2 - r), (r, sz / 2)):
+        loop = rounded_rect_profile(
+            sx - 2 * inset, sy - 2 * inset, max(1e-5, r - inset), segments=segments
+        )
+        rings.append(
+            [
+                _add(_add(_add(tuple(center), _scale(ax, x)), _scale(ay, y)), _scale(az, z))
+                for x, y in loop
+            ]
+        )
+    return rings
+
+
+def rod_profile(
+    length: float,
+    r0: float,
+    r1: float | None = None,
+    *,
+    end_ease: float | None = None,
+    samples: int = 6,
+) -> list[Pt2]:
+    """Lathe profile of a (tapered) rod with quarter-round eased ends (pins, chalk, pointers).
+
+    Starts and ends near the axis, so the flat lathe caps are tiny and no razor rim is left.
+    """
+    r1 = r0 if r1 is None else r1
+    e = min(end_ease if end_ease is not None else 0.35 * min(r0, r1), 0.45 * length)
+    e = min(e, 0.95 * min(r0, r1))
+    out: list[Pt2] = []
+    n = max(2, int(samples))
+    for k in range(n + 1):  # start shoulder: (r0 - e, 0) -> (r0, e)
+        a = (math.pi / 2) * k / n
+        out.append((r0 - e + e * math.sin(a), e - e * math.cos(a)))
+    mid = max(2, int(length / max(0.02, 4 * max(r0, r1))))
+    for k in range(1, mid):
+        u = k / mid
+        out.append((r0 + (r1 - r0) * u, e + (length - 2 * e) * u))
+    for k in range(n + 1):  # end shoulder: (r1, L - e) -> (r1 - e, L)
+        a = (math.pi / 2) * k / n
+        out.append((r1 - e + e * math.cos(a), length - e + e * math.sin(a)))
+    return out
+
+
+def blade_rings(
+    start: Sequence[float],
+    end: Sequence[float],
+    widths: Sequence[float],
+    thickness: float | Sequence[float],
+    normal: Sequence[float],
+    *,
+    radius: float | None = None,
+    segments: int = 2,
+    camber: float = 0.0,
+) -> list[list[Pt3]]:
+    """Loft rings of a flat tapered blade (clock hand, fan blade, leaf, tab, strap end).
+
+    One rounded-rect section per entry of `widths`, evenly spaced from `start` to `end`;
+    `normal` is the blade's face normal (thickness direction). Keep the first / last width
+    small for a pointed or rounded tip instead of a saw-cut end. `camber` (m) arches every
+    section along `normal` (fan blade airfoil, curled leaf, dished strap) so it is not a plate.
+    """
+    d = _sub(end, start)
+    length = math.sqrt(_dot(d, d))
+    if length <= 1e-9 or len(widths) < 2:
+        raise ValueError("blade_rings needs a non-zero span and at least two widths")
+    ax = _scale(d, 1.0 / length)
+    nrm = _norm(_sub(normal, _scale(ax, _dot(normal, ax))))
+    side = _cross(nrm, ax)
+    n = len(widths)
+    th = [float(thickness)] * n if isinstance(thickness, (int, float)) else list(thickness)
+    rings: list[list[Pt3]] = []
+    for k, w in enumerate(widths):
+        c = _add(start, _scale(d, k / (n - 1)))
+        w, t = max(float(w), 1e-4), max(th[k], 1e-4)
+        r = radius if radius is not None else 0.45 * min(w, t)
+        loop = rounded_rect_profile(w, t, r, segments=segments)
+        hw = 0.5 * w
+        rings.append(
+            [
+                _add(_add(c, _scale(side, x)), _scale(nrm, y + camber * (1.0 - (x / hw) ** 2)))
+                for x, y in loop
+            ]
+        )
+    return rings
+
+
+def rounded_rect_loop(
+    half_x: float,
+    half_y: float,
+    radius: float,
+    *,
+    corner_segments: int = 4,
+    center: Pt2 = (0.0, 0.0),
+) -> list[Pt2]:
+    """CCW plan outline of a rounded rectangle with a fixed point count for any `radius`.
+
+    `radius` is clamped to ``[1e-4, min(half_x, half_y)]`` so a ring can morph from a sharp
+    tin box corner to a fully round bottle neck while staying loftable.
+    """
+    r = max(1e-4, min(radius, half_x, half_y))
+    cx, cy = center
+    pts: list[Pt2] = []
+    corners = ((1, 1, 0.0), (-1, 1, 90.0), (-1, -1, 180.0), (1, -1, 270.0))
+    for sx, sy, a0 in corners:
+        ox, oy = cx + sx * (half_x - r), cy + sy * (half_y - r)
+        for k in range(corner_segments + 1):
+            a = math.radians(a0 + 90.0 * k / corner_segments)
+            pts.append((ox + r * math.cos(a), oy + r * math.sin(a)))
+    return pts
+
+
+def rr_lathe_rings(
+    profile: Sequence[tuple[float, float]],
+    half_x: float,
+    half_y: float,
+    radius: float,
+    *,
+    center: Sequence[float] = (0.0, 0.0, 0.0),
+    corner_segments: int = 4,
+    min_half: float = 0.0015,
+) -> list[list[Pt3]]:
+    """ "Turn" an ``(inset, z)`` profile round a rounded-rectangle plan (tins, boxes, bottles).
+
+    Each profile point becomes one plan loop offset inward by `inset` (negative = proud bead)
+    at height `z`; corner radii shrink with the inset like a real offset curve. This gives
+    pressed-tin rims, rolled lids and square bottle shoulders without a single cuboid face.
+    """
+    cx, cy, cz = (float(c) for c in center)
+    rings: list[list[Pt3]] = []
+    for inset, z in profile:
+        hx = max(min_half, half_x - inset)
+        hy = max(min_half, half_y - inset)
+        loop = rounded_rect_loop(
+            hx, hy, radius - inset, corner_segments=corner_segments, center=(cx, cy)
+        )
+        rings.append([(x, y, cz + z) for x, y in loop])
+    return rings
+
+
 def profiled_slab_rings(
     center_xy: Pt2,
     z0: float,
@@ -696,6 +852,122 @@ def add_lathe_axis(
     return add_loft(
         bm, lathe_rings(profile_rz, origin=origin, axis=axis, segments=segments), mat_idx=mat_idx
     )
+
+
+def add_rounded_box(
+    bm: Any,
+    center: Sequence[float],
+    axes: tuple[Sequence[float], Sequence[float], Sequence[float]],
+    size: Sequence[float],
+    *,
+    radius: float = 0.004,
+    segments: int = 2,
+    mat_idx: int = 0,
+) -> list[Any]:
+    """Eased box (plank, panel, slab, block) built as a loft. See `rounded_box_rings`."""
+    return add_loft(
+        bm,
+        rounded_box_rings(center, axes, size, radius=radius, segments=segments),
+        mat_idx=mat_idx,
+    )
+
+
+def add_rod(
+    bm: Any,
+    start: Sequence[float],
+    end: Sequence[float],
+    r0: float,
+    r1: float | None = None,
+    *,
+    segments: int = 12,
+    end_ease: float | None = None,
+    mat_idx: int = 0,
+) -> list[Any]:
+    """Round rod from `start` to `end` with eased ends (pins, chalk, spokes, pointer, wire)."""
+    d = _sub(end, start)
+    length = math.sqrt(_dot(d, d))
+    return add_lathe_axis(
+        bm,
+        rod_profile(length, r0, r1, end_ease=end_ease),
+        origin=start,
+        axis=d,
+        segments=segments,
+        mat_idx=mat_idx,
+    )
+
+
+def add_screw_head(
+    bm: Any,
+    origin: Sequence[float],
+    axis: Sequence[float],
+    radius: float = 0.004,
+    *,
+    height: float | None = None,
+    segments: int = 10,
+    mat_idx: int = 0,
+) -> list[Any]:
+    """Round-head screw / rivet / nail head sitting on a surface, domed along `axis`."""
+    return add_lathe_axis(
+        bm,
+        dome_profile(radius, height if height is not None else 0.45 * radius, samples=4),
+        origin=origin,
+        axis=axis,
+        segments=segments,
+        mat_idx=mat_idx,
+    )
+
+
+def add_blade(
+    bm: Any,
+    start: Sequence[float],
+    end: Sequence[float],
+    widths: Sequence[float],
+    thickness: float | Sequence[float],
+    normal: Sequence[float],
+    *,
+    radius: float | None = None,
+    segments: int = 2,
+    camber: float = 0.0,
+    mat_idx: int = 0,
+) -> list[Any]:
+    """Flat tapered blade as a loft. See `blade_rings`."""
+    rings = blade_rings(
+        start, end, widths, thickness, normal, radius=radius, segments=segments, camber=camber
+    )
+    return add_loft(bm, rings, mat_idx=mat_idx)
+
+
+def add_ring(
+    bm: Any,
+    section: Sequence[Pt2],
+    *,
+    origin: Sequence[float],
+    axis: Sequence[float] = (0.0, 0.0, 1.0),
+    segments: int = 32,
+    mat_idx: int = 0,
+) -> list[Any]:
+    """Closed turned ring (bezel, washer, torus, hoop): revolve a closed ``(r, z)`` section."""
+    rings = lathe_rings(ensure_ccw(section), origin=origin, axis=axis, segments=segments)
+    return add_loft(bm, rings, closed_path=True, cap=False, mat_idx=mat_idx)
+
+
+def add_rr_lathe(
+    bm: Any,
+    profile: Sequence[tuple[float, float]],
+    half_x: float,
+    half_y: float,
+    radius: float,
+    *,
+    center: Sequence[float] = (0.0, 0.0, 0.0),
+    corner_segments: int = 4,
+    closed: bool = False,
+    mat_idx: int = 0,
+) -> list[Any]:
+    """Add `rr_lathe_rings`; `closed=True` treats the profile as a closed band (bead, hoop)."""
+    rings = rr_lathe_rings(
+        profile, half_x, half_y, radius, center=center, corner_segments=corner_segments
+    )
+    return add_loft(bm, rings, closed_path=closed, cap=not closed, mat_idx=mat_idx)
 
 
 def add_oriented_box(
