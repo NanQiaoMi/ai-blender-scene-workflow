@@ -1755,25 +1755,29 @@
       "id": "dado_green_paint",
       "mapping": "uv_pbr",
       "tile_size_m": 1.6,
-      "description": "Classic 1980s muted vintage green painted lower classroom dado wall with subtle wear"
+      "description": "Classic 1980s muted vintage green painted lower classroom dado wall with subtle wear",
+      "albedo_path": "refs/textures/wall_dado_green_albedo.png"
     },
     {
       "id": "classroom_wood_floor",
       "mapping": "uv_pbr",
       "tile_size_m": 1.8,
-      "description": "Worn honey-brown vintage classroom wooden floorboards"
+      "description": "Worn honey-brown vintage classroom wooden floorboards",
+      "albedo_path": "refs/textures/wood_floor_planks_albedo.png"
     },
     {
       "id": "corridor_terrazzo",
       "mapping": "box_seamless",
       "tile_size_m": 1.6,
-      "description": "Speckled 1980s Chinese school gray-cream terrazzo corridor flooring"
+      "description": "Speckled 1980s Chinese school gray-cream terrazzo corridor flooring",
+      "albedo_path": "refs/textures/terrazzo_corridor_albedo.png"
     },
     {
       "id": "facade_red_brick",
       "mapping": "uv_pbr",
       "tile_size_m": 1.5,
-      "description": "Weathered 1980s Chinese school red clay brick masonry with lime mortar"
+      "description": "Weathered 1980s Chinese school red clay brick masonry with lime mortar",
+      "albedo_path": "refs/textures/brick_red_weathered_albedo.png"
     },
     {
       "id": "exterior_stucco_wash",
@@ -1785,13 +1789,15 @@
       "id": "roof_clay_tiles",
       "mapping": "uv_pbr",
       "tile_size_m": 1.4,
-      "description": "Weathered gray-terracotta pitched school roof clay tiles with subtle moss"
+      "description": "Weathered gray-terracotta pitched school roof clay tiles with subtle moss",
+      "albedo_path": "refs/textures/roof_tiles_clay_albedo.png"
     },
     {
       "id": "desk_aged_wood",
       "mapping": "uv_pbr",
       "tile_size_m": 1.0,
-      "description": "Weathered honey-brown vintage wooden school desk and lectern timber"
+      "description": "Weathered honey-brown vintage wooden school desk and lectern timber",
+      "albedo_path": "refs/textures/wood_desk_aged_albedo.png"
     },
     {
       "id": "window_green_paint_wood",
@@ -1838,12 +1844,14 @@
       "id": "curtain_sheer_voile",
       "mapping": "uv_pbr",
       "tile_size_m": 0.6,
-      "description": "Cream sheer woven cotton voile classroom curtain fabric"
+      "description": "Cream sheer woven cotton voile classroom curtain fabric",
+      "albedo_path": "refs/textures/curtain_linen_sheer_albedo.png"
     },
     {
       "id": "metal_cast_iron",
       "mapping": "solid_pbr",
-      "description": "Painted gray-green cast-iron radiator and dark wrought-iron school gate metal"
+      "description": "Painted gray-green cast-iron radiator and dark wrought-iron school gate metal",
+      "albedo_path": "refs/textures/metal_iron_aged_albedo.png"
     },
     {
       "id": "metal_enamel_green",
@@ -1881,7 +1889,8 @@
       "id": "concrete_courtyard",
       "mapping": "box_seamless",
       "tile_size_m": 2.4,
-      "description": "Weathered cracked school courtyard concrete paving"
+      "description": "Weathered cracked school courtyard concrete paving",
+      "albedo_path": "refs/textures/concrete_aged_albedo.png"
     },
     {
       "id": "stone_walkway_pavers",
@@ -1893,12 +1902,14 @@
       "id": "sycamore_bark",
       "mapping": "uv_pbr",
       "tile_size_m": 1.2,
-      "description": "Mottled pale-gray and warm-brown Chinese sycamore/plane tree bark"
+      "description": "Mottled pale-gray and warm-brown Chinese sycamore/plane tree bark",
+      "albedo_path": "refs/textures/bark_sycamore_albedo.png"
     },
     {
       "id": "sycamore_foliage_cards",
       "mapping": "alpha_foliage",
-      "description": "Orthographic sunlit Chinese sycamore green-gold leaf cluster alpha cutout"
+      "description": "Orthographic sunlit Chinese sycamore green-gold leaf cluster alpha cutout",
+      "albedo_path": "refs/textures/foliage_sycamore_leaf_albedo.png"
     },
     {
       "id": "shrub_foliage_cards",

@@ -65,6 +65,32 @@ DEFAULT_RIG: dict[str, Any] = {
 }
 
 
+# EEVEE clay probes: the Nishita sun disc casts no crisp shadow in EEVEE and its energy is
+# smeared into the ambient dome, so auto-exposure ends near EV -3 and a separate sun lamp is
+# drowned. Clay frames therefore swap the world for this weak uniform dome and key it with a
+# SUN lamp calibrated to `CLAY_SUN_TO_SKY_RATIO` times the dome irradiance. The defaults
+# reproduce the `build_zone1.py` clay setup (dome 0.22, sun 5.5) that reads window patches
+# and cast shadows clearly on the render machine.
+CLAY_DOME_RGB: tuple[float, float, float] = (0.72, 0.80, 0.92)
+CLAY_DOME_STRENGTH = 0.22
+CLAY_SUN_TO_SKY_RATIO = 10.0
+
+
+def clay_sun_energy(
+    dome_rgb: Sequence[float] = CLAY_DOME_RGB,
+    dome_strength: float = CLAY_DOME_STRENGTH,
+    sun_to_sky_ratio: float = CLAY_SUN_TO_SKY_RATIO,
+) -> float:
+    """SUN lamp irradiance (W/m^2) giving ``sun_to_sky_ratio`` x a uniform dome's irradiance.
+
+    A uniform background of radiance ``L`` lights an unoccluded horizontal plane with
+    ``E = pi * L``; ``L`` is the Rec.709 luminance of ``dome_rgb`` times ``dome_strength``.
+    """
+    r, g, b = (float(c) for c in dome_rgb)
+    luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return float(sun_to_sky_ratio) * math.pi * float(dome_strength) * luminance
+
+
 def rig_config(lighting_cfg: dict[str, Any]) -> dict[str, Any]:
     """Merge ``lighting.rig`` over `DEFAULT_RIG` (one level deep for dict blocks)."""
     user = dict(lighting_cfg.get("rig") or {})

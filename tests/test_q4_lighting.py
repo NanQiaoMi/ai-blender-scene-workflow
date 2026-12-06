@@ -21,7 +21,14 @@ from blender_lib.lighting_plan import (
     sun_reaches_surface,
     sun_vector,
 )
-from blender_lib.lighting_rig import DEFAULT_RIG, dapple_gobo_alpha, rig_config
+from blender_lib.lighting_rig import (
+    CLAY_DOME_RGB,
+    CLAY_DOME_STRENGTH,
+    DEFAULT_RIG,
+    clay_sun_energy,
+    dapple_gobo_alpha,
+    rig_config,
+)
 from blender_lib.tone_stats import compare_lighting_stats, srgb_to_linear_array, tone_stats
 from tools.manifest_tool import validate_manifest
 from tools.scene_qa import analyze_lighting_match
@@ -248,3 +255,11 @@ def test_schema_accepts_q4_fields_and_rejects_bad_intent(tmp_path: Path) -> None
     out = tmp_path / "scene_manifest.json"
     out.write_text(json.dumps(data), encoding="utf-8")
     assert validate_manifest(out)
+
+
+def test_clay_sun_energy_matches_zone1_setup_and_scales_with_dome() -> None:
+    # Defaults reproduce build_zone1.py's proven clay balance (dome 0.22, sun lamp 5.5).
+    assert clay_sun_energy() == pytest.approx(5.5, abs=0.1)
+    e = clay_sun_energy(CLAY_DOME_RGB, CLAY_DOME_STRENGTH, 10.0)
+    assert clay_sun_energy(CLAY_DOME_RGB, CLAY_DOME_STRENGTH * 2, 10.0) == pytest.approx(2 * e)
+    assert clay_sun_energy((1.0, 1.0, 1.0), 1.0, 1.0) == pytest.approx(math.pi)
