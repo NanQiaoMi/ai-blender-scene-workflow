@@ -10335,5 +10335,99 @@
         1.3
       ]
     }
-  ]
+  ],
+  "inventory": {
+    "props": [
+      {
+        "id": "inv_student_desks",
+        "label": "double student desks in rows",
+        "zone": "zone_01_classroom",
+        "asset_id": "furn_student_desk_double",
+        "count_min": 8,
+        "source_ref": "refs/01_classroom_golden_hour.png"
+      },
+      {
+        "id": "inv_student_chairs",
+        "label": "wooden student chairs",
+        "zone": "zone_01_classroom",
+        "asset_id": "furn_student_chair_vintage",
+        "count_min": 8,
+        "source_ref": "refs/01_classroom_golden_hour.png"
+      },
+      {
+        "id": "inv_schoolbags",
+        "label": "olive canvas schoolbags hung on desk sides",
+        "zone": "zone_01_classroom",
+        "asset_id": "prop_canvas_schoolbag",
+        "count_min": 6,
+        "source_ref": "refs/01_classroom_golden_hour.png"
+      },
+      {
+        "id": "inv_pencil_cases",
+        "label": "green tin pencil cases on desktops",
+        "zone": "zone_01_classroom",
+        "asset_id": "prop_tin_pencil_case",
+        "count_min": 5,
+        "source_ref": "refs/01_classroom_golden_hour.png"
+      },
+      {
+        "id": "inv_open_textbooks",
+        "label": "open textbooks on desktops",
+        "zone": "zone_01_classroom",
+        "asset_id": "prop_open_textbook",
+        "count_min": 5,
+        "source_ref": "refs/01_classroom_golden_hour.png"
+      },
+      {
+        "id": "inv_ceiling_fans",
+        "label": "mint ceiling fans",
+        "zone": "zone_01_classroom",
+        "asset_id": "furn_ceiling_fan_vintage",
+        "count_min": 2,
+        "source_ref": "refs/01_classroom_golden_hour.png"
+      },
+      {
+        "id": "inv_pendant_lamps",
+        "label": "green enamel pendant lamps",
+        "zone": "zone_01_classroom",
+        "asset_id": "furn_pendant_enamel_lamp",
+        "count_min": 2,
+        "source_ref": "refs/01_classroom_golden_hour.png"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surf_classroom_floor",
+        "zone": "zone_01_classroom",
+        "surface": "floor (worn warm wooden planks)",
+        "material": "classroom_wood_floor",
+        "color_hex": "#8A5A32",
+        "source_ref": "refs/01_classroom_golden_hour.png"
+      },
+      {
+        "id": "surf_classroom_dado",
+        "zone": "zone_01_classroom",
+        "surface": "lower wall dado (green paint)",
+        "material": "dado_green_paint",
+        "color_hex": "#6D8768",
+        "source_ref": "refs/01_classroom_golden_hour.png"
+      },
+      {
+        "id": "surf_classroom_upper_wall",
+        "zone": "zone_01_classroom",
+        "surface": "upper wall (aged cream plaster)",
+        "material": "wall_plaster_aged",
+        "color_hex": "#E8D7BC",
+        "source_ref": "refs/01_classroom_golden_hour.png"
+      },
+      {
+        "id": "surf_classroom_window_frames",
+        "zone": "zone_01_classroom",
+        "surface": "window frames (green painted wood)",
+        "material": "window_green_paint_wood",
+        "color_hex": "#4F6B4A",
+        "source_ref": "refs/01_classroom_golden_hour.png"
+      }
+    ]
+  }
 }

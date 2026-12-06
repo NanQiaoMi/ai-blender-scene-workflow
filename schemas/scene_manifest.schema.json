@@ -772,6 +772,47 @@
           }
         }
       }
+    },
+    "inventory": {
+      "type": "object",
+      "description": "Optional Gate 1 replication inventory read off the reference images: how many of each prop the shot shows and which material every major surface uses. `manifest_tool inventory` checks the manifest actually places/assigns them.",
+      "additionalProperties": false,
+      "properties": {
+        "props": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "asset_id", "count_min"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+              "label": { "type": "string", "minLength": 1 },
+              "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+              "asset_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+              "count_min": { "type": "integer", "minimum": 1 },
+              "source_ref": { "type": "string" },
+              "notes": { "type": "string" }
+            }
+          }
+        },
+        "surfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "surface", "material"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+              "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+              "surface": { "type": "string", "minLength": 1 },
+              "material": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+              "color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+              "source_ref": { "type": "string" },
+              "notes": { "type": "string" }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {

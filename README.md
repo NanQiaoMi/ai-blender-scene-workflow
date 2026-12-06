@@ -277,7 +277,7 @@ AI 不能自己说“做好了”，要过门禁才算。门禁由 `blender_lib/
 
 ## 8. 正在优化的方向
 
-> 已合入 `main`：[PR #38](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/38) 细节预算 · [PR #39](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/39) craft_kit · [PR #40](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/40) Q4 光影 · [PR #41](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/41) B1 教室重建 · [PR #42](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/42) 镜头复刻闭环。仍在评审：[PR #37](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/37) 复刻度门禁 · [PR #36](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/36) Python 3.13+ 兼容。
+> 已合入 `main`：[PR #38](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/38) 细节预算 · [PR #39](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/39) craft_kit · [PR #40](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/40) Q4 光影 · [PR #41](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/41) B1 教室重建 · [PR #42](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/42) 镜头复刻闭环 · [PR #36](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/36) Python 3.13+ 兼容 · [PR #37](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/37) 复刻度门禁。
 
 **新门禁上线，自己先不及格。** Gate 3 细节预算门禁一跑，112 个资产里有 **86 个不达标**。现在分 5 批逐件重建：
 
@@ -408,7 +408,7 @@ blender --background --factory-startup --python-exit-code 1 --python scenes/vint
 | [docs/ARCH_GRID.md](docs/ARCH_GRID.md) | 建筑模数网格、枢轴与材质槽契约 |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | 架构决策记录（ADR） |
 | [docs/PRD.md](docs/PRD.md) | 需求定位、目标场景与范围 |
-| [prompts/](prompts/) | `gpt-image` 拆解提示词模板库 |
+| [prompts/](prompts/) | `gpt-image` 拆解提示词模板库 + 参考图复刻盘点（`00c`）读图模板 |
 | [AGENTS.md](AGENTS.md) | AI Agent 协作地图与禁忌事项 |
 
 ## 开源协议
