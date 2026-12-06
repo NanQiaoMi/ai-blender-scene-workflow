@@ -107,11 +107,16 @@ REBUILD_ASSETS = (
     "ext_facade_wall_bay_l2",
     "ext_facade_east_l2_wall",
     "ext_facade_north_south_ends",
+    "ext_facade_corner_pilaster",
+    "ext_brick_foundation_plinth",
+    "ext_window_green_casement",
+    "ext_entrance_door",
     "ext_entrance_portico_canopy",
     "ext_entrance_stone_steps",
     "ext_school_nameplate_sign",
     "ext_pitched_roof_main",
     "ext_roof_ridge_and_eaves",
+    "ext_rain_gutter_downspout",
     "ext_adjacent_school_wing",
     "site_courtyard_terrain",
     "site_perimeter_brick_wall",
@@ -1230,17 +1235,13 @@ def _apply_hero_storytelling_overrides() -> None:
                 obj.data.materials[6] = dark_room_mat
                 obj.data.materials[7] = warm_room_mat
                 obj.data.materials[8] = laundry_cream_linen_mat
-        elif name.startswith("ext_facade_north_south_ends") and len(obj.data.materials) > 6:
-            obj.data.materials[3] = arch_glass_mat
-            obj.data.materials[4] = dark_room_mat
-            obj.data.materials[5] = warm_room_mat
-            obj.data.materials[6] = laundry_cream_linen_mat
-        elif name.startswith("ext_facade_wall_bay_l2") and len(obj.data.materials) > 6:
-            obj.data.materials[2] = arch_glass_mat
-            obj.data.materials[4] = dark_room_mat
-            obj.data.materials[5] = warm_room_mat
-            obj.data.materials[6] = laundry_cream_linen_mat
-        elif name.startswith("ext_facade_east_l2_wall") and len(obj.data.materials) > 5:
+        elif name.startswith("ext_window_green_casement") and len(obj.data.materials) > 3:
+            obj.data.materials[1] = arch_glass_mat
+            obj.data.materials[3] = dark_room_mat
+        elif (
+            name.startswith(("ext_entrance_door", "ext_facade_east_l2_wall"))
+            and len(obj.data.materials) > 5
+        ):
             obj.data.materials[3] = arch_glass_mat
             obj.data.materials[5] = dark_room_mat
         elif (
@@ -1289,8 +1290,6 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[5] = straw_mat
         elif name.startswith("ext_entrance_stone_steps") and len(obj.data.materials) > 2:
             obj.data.materials[2] = straw_mat
-        elif name.startswith("ext_entrance_portico_canopy") and len(obj.data.materials) > 3:
-            obj.data.materials[3] = porch_bulb_glow_mat
         elif (
             name.startswith("ext_school_nameplate_sign")
             and not name.startswith("ext_school_nameplate_sign_Face")

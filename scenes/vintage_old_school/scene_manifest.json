@@ -53,13 +53,13 @@
       "name": "Zone 3 — 教学楼完整外立面、屋顶与邻栋翼楼",
       "bounds_min_m": [
         -23.0,
-        -5.2,
+        -13.0,
         -0.5
       ],
       "bounds_max_m": [
-        6.4,
-        12.0,
-        10.0
+        6.8,
+        33.0,
+        10.5
       ]
     },
     {
@@ -876,19 +876,19 @@
       ],
       "lens_mm": 35.0,
       "location_m": [
-        -16.8,
-        -14.8,
-        4.1
+        -17.116,
+        -17.858,
+        1.884
       ],
       "target_m": [
-        -1.2,
-        1.2,
-        3.8
+        -1.369,
+        -2.116,
+        3.795
       ],
       "dof_fstop": 6.3,
       "clip_start": 0.1,
       "clip_end": 1000.0,
-      "dof_focus_distance_m": 19.5,
+      "dof_focus_distance_m": 17.8,
       "reference_image": "refs/04_exterior_facade_wide.png",
       "lighting_intent": "side",
       "sun_receiving_normal": [
@@ -901,12 +901,12 @@
         "environment": "exterior_facade",
         "summary": "三分之四侧前方看两层红砖教学楼主立面：四坡红瓦屋顶、浅色石材壁柱分格、中部带双方柱门廊雨棚与台阶，左侧翼楼，左前景大法桐。",
         "design_notes": [
-          "屋顶为四坡（庑殿/hip）红瓦屋面，屋檐有檐沟；当前清单写的是双坡山墙，需要改设计",
           "立面由浅色石材壁柱 + 层间腰线分成规则格网，红砖只填在格内",
           "每格一樘绿漆多格窗，窗内可见白纱帘",
           "入口门廊：两根浅色方石柱撑起厚混凝土雨棚，柱上竖挂木校名牌",
           "入口三级宽台阶，两侧石砌花坛",
-          "墙根约 0.6m 高块石勒脚"
+          "墙根约 0.6m 高块石勒脚",
+          "主楼已改为 8 开间长条楼（19.7 m 立面），门在第 3 开间，门廊与台阶对齐两侧壁柱"
         ],
         "elements": [
           {
@@ -916,7 +916,8 @@
             "assets": [
               "ext_facade_wall_bay_l1",
               "ext_facade_wall_bay_l2",
-              "ext_facade_north_south_ends"
+              "ext_facade_north_south_ends",
+              "ext_entrance_door"
             ],
             "region": [
               0.2,
@@ -1019,9 +1020,9 @@
             "label": "绿漆多格窗（含窗台）",
             "priority": "P0",
             "assets": [
+              "ext_window_green_casement",
               "ext_facade_wall_bay_l1",
-              "ext_facade_wall_bay_l2",
-              "ext_window_concrete_sill"
+              "ext_facade_wall_bay_l2"
             ],
             "region": [
               0.22,
@@ -1033,7 +1034,7 @@
             "craft": [
               "窗框截面有厚度、窗格条分格",
               "玻璃后可见纱帘",
-              "混凝土窗台外挑带滴水"
+              "石窗台外挑带滴水"
             ]
           },
           {
@@ -1077,7 +1078,9 @@
             "id": "entrance_door",
             "label": "绿漆双开玻璃门",
             "priority": "P1",
-            "assets": [],
+            "assets": [
+              "ext_entrance_door"
+            ],
             "region": [
               0.55,
               0.53,
@@ -1259,8 +1262,233 @@
             "门廊下有深阴影",
             "天空蓝 + 白云"
           ]
+        },
+        "camera_match": {
+          "fix_lens": true,
+          "points": [
+            {
+              "label": "near (SW) corner / wall top under eave",
+              "world": [
+                -3.84,
+                -12.24,
+                6.81
+              ],
+              "image": [
+                0.9128,
+                0.1055
+              ]
+            },
+            {
+              "label": "bay 1 upper window right jamb / head",
+              "world": [
+                -3.84,
+                -11.7,
+                6.25
+              ],
+              "image": [
+                0.8353,
+                0.1953
+              ]
+            },
+            {
+              "label": "bay 1 upper window right jamb / sill",
+              "world": [
+                -3.84,
+                -11.7,
+                4.45
+              ],
+              "image": [
+                0.8353,
+                0.3584
+              ]
+            },
+            {
+              "label": "bay 1 upper window left jamb / head",
+              "world": [
+                -3.84,
+                -9.9,
+                6.25
+              ],
+              "image": [
+                0.7402,
+                0.2021
+              ]
+            },
+            {
+              "label": "bay 1 upper window left jamb / sill",
+              "world": [
+                -3.84,
+                -9.9,
+                4.45
+              ],
+              "image": [
+                0.7402,
+                0.3682
+              ]
+            },
+            {
+              "label": "bay 2 upper window right jamb / head",
+              "world": [
+                -3.84,
+                "y_w2r",
+                6.25
+              ],
+              "image": [
+                0.6901,
+                0.2246
+              ]
+            },
+            {
+              "label": "bay 2 upper window right jamb / sill",
+              "world": [
+                -3.84,
+                "y_w2r",
+                4.45
+              ],
+              "image": [
+                0.6901,
+                0.3877
+              ]
+            },
+            {
+              "label": "bay 2 upper window left jamb / head",
+              "world": [
+                -3.84,
+                "y_w2l",
+                6.25
+              ],
+              "image": [
+                0.6055,
+                0.2314
+              ]
+            },
+            {
+              "label": "bay 2 upper window left jamb / sill",
+              "world": [
+                -3.84,
+                "y_w2l",
+                4.45
+              ],
+              "image": [
+                0.6055,
+                0.3975
+              ]
+            },
+            {
+              "label": "bay 3 upper window right jamb / head",
+              "world": [
+                -3.84,
+                "y_w3r",
+                6.25
+              ],
+              "image": [
+                0.5273,
+                0.2861
+              ]
+            },
+            {
+              "label": "bay 3 upper window right jamb / sill",
+              "world": [
+                -3.84,
+                "y_w3r",
+                4.45
+              ],
+              "image": [
+                0.5273,
+                0.4229
+              ]
+            },
+            {
+              "label": "bay 3 upper window left jamb / head",
+              "world": [
+                -3.84,
+                "y_w3l",
+                6.25
+              ],
+              "image": [
+                0.4538,
+                0.293
+              ]
+            },
+            {
+              "label": "bay 3 upper window left jamb / sill",
+              "world": [
+                -3.84,
+                "y_w3l",
+                4.45
+              ],
+              "image": [
+                0.4538,
+                0.4326
+              ]
+            },
+            {
+              "label": "bay 4 upper window left jamb / head",
+              "world": [
+                -3.84,
+                "y_w4l",
+                6.25
+              ],
+              "image": [
+                0.3516,
+                0.3291
+              ]
+            },
+            {
+              "label": "bay 4 upper window left jamb / sill",
+              "world": [
+                -3.84,
+                "y_w4l",
+                4.45
+              ],
+              "image": [
+                0.3516,
+                0.4619
+              ]
+            },
+            {
+              "label": "far upper window left jamb / head",
+              "world": [
+                -3.84,
+                "y_w6l",
+                6.25
+              ],
+              "image": [
+                0.2344,
+                0.3877
+              ]
+            },
+            {
+              "label": "far upper window left jamb / sill",
+              "world": [
+                -3.84,
+                "y_w6l",
+                4.45
+              ],
+              "image": [
+                0.2344,
+                0.4912
+              ]
+            },
+            {
+              "label": "far (NW) end of main facade / wall top",
+              "world": [
+                -3.84,
+                "y_far",
+                6.81
+              ],
+              "image": [
+                0.2266,
+                0.3682
+              ]
+            }
+          ]
         }
-      }
+      },
+      "shadow_cheat_no_cast": [
+        "ext_adjacent_school_wing",
+        "inst_wing_north_annex"
+      ]
     },
     {
       "id": "Cam_05_CourtyardOrbit",
@@ -1448,9 +1676,9 @@
         "name": "Practical_Portico_Lamp",
         "type": "POINT",
         "location_m": [
-          4.8,
-          -6.07,
-          2.92
+          -4.22,
+          -4.8,
+          2.72
         ],
         "color_hex": "#FFDFAD",
         "energy": 38.0,
@@ -1472,8 +1700,8 @@
         "name": "Practical_BikeShed_Lamp_N",
         "type": "POINT",
         "location_m": [
-          -13.8,
-          -8.3,
+          -21.1,
+          -5.5,
           1.98
         ],
         "color_hex": "#FFDFAD",
@@ -1484,8 +1712,8 @@
         "name": "Practical_BikeShed_Lamp_S",
         "type": "POINT",
         "location_m": [
-          -13.8,
-          -11.3,
+          -21.1,
+          -8.5,
           1.98
         ],
         "color_hex": "#FFDFAD",
@@ -1496,8 +1724,8 @@
         "name": "Practical_NoticeKiosk_Light",
         "type": "POINT",
         "location_m": [
-          -6.35,
-          -14.8,
+          -9.406,
+          -2.006,
           1.85
         ],
         "color_hex": "#FFDFAD",
@@ -1847,6 +2075,18 @@
           "size_m": 5.0,
           "density": 0.5,
           "seed": 1988
+        },
+        {
+          "name": "Gobo_Facade_PlaneTree_Dapple",
+          "target_m": [
+            -5.0,
+            -6.0,
+            1.5
+          ],
+          "distance_m": 9.0,
+          "size_m": 10.0,
+          "density": 0.5,
+          "seed": 2004
         }
       ],
       "exposure": {
@@ -4240,14 +4480,14 @@
         "none"
       ],
       "dimensions_m": {
-        "width_x": 10.2,
-        "depth_y": 12.6,
-        "height_z": 0.45
+        "width_x": 10.48,
+        "depth_y": 20.08,
+        "height_z": 1.0
       },
       "transform": {
         "location_m": [
           1.2,
-          1.2,
+          -2.4,
           -0.45
         ],
         "rotation_deg": [
@@ -4266,8 +4506,8 @@
         "concrete_courtyard"
       ],
       "material_slots": [
-        "SLOT_BRICK_RED",
-        "SLOT_CONCRETE_AGED"
+        "SLOT_CONCRETE_AGED",
+        "SLOT_STUCCO_EXTERIOR"
       ],
       "status": "planned"
     },
@@ -4327,13 +4567,13 @@
       ],
       "dimensions_m": {
         "width_x": 0.24,
-        "depth_y": 12.24,
+        "depth_y": 2.4,
         "height_z": 3.6
       },
       "transform": {
         "location_m": [
           -3.72,
-          1.2,
+          -1.2,
           3.6
         ],
         "rotation_deg": [
@@ -4359,6 +4599,100 @@
       "status": "planned"
     },
     {
+      "zone": "zone_03_exterior_building",
+      "tier": "mid",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "views_required": [
+        "clay_ortho"
+      ],
+      "dimensions_m": {
+        "width_x": 0.14,
+        "depth_y": 1.8,
+        "height_z": 1.8
+      },
+      "transform": {
+        "location_m": [
+          -3.65,
+          -1.2,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "materials": [
+        "window_green_paint_wood"
+      ],
+      "material_slots": [
+        "SLOT_DADO_GREEN",
+        "SLOT_GLASS_CLEAR",
+        "SLOT_FABRIC_CURTAIN",
+        "SLOT_WALL_PLASTER",
+        "SLOT_METAL_IRON"
+      ],
+      "status": "planned",
+      "id": "ext_window_green_casement",
+      "name": "外立面绿漆多格平开窗（含纱帘与暗室背板）",
+      "description": "外立面绿漆多格平开窗（含纱帘与暗室背板）"
+    },
+    {
+      "zone": "zone_03_exterior_building",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "views_required": [
+        "isolated_color",
+        "clay_ortho"
+      ],
+      "dimensions_m": {
+        "width_x": 0.34,
+        "depth_y": 2.4,
+        "height_z": 3.6
+      },
+      "transform": {
+        "location_m": [
+          -3.72,
+          -6.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "materials": [
+        "facade_red_brick",
+        "exterior_stucco_wash",
+        "window_green_paint_wood"
+      ],
+      "material_slots": [
+        "SLOT_BRICK_RED",
+        "SLOT_STUCCO_EXTERIOR",
+        "SLOT_DADO_GREEN",
+        "SLOT_GLASS_CLEAR",
+        "SLOT_METAL_IRON",
+        "SLOT_WALL_PLASTER"
+      ],
+      "status": "planned",
+      "id": "ext_entrance_door",
+      "name": "主入口门洞开间：石门套、拱心石、绿漆双开玻璃门",
+      "description": "主入口门洞开间：石门套、拱心石、绿漆双开玻璃门"
+    },
+    {
       "id": "ext_facade_north_south_ends",
       "name": "教学楼南北山墙红砖立面",
       "description": "教学楼南北山墙红砖立面",
@@ -4370,14 +4704,14 @@
         "none"
       ],
       "dimensions_m": {
-        "width_x": 10.0,
-        "depth_y": 0.24,
+        "width_x": 10.08,
+        "depth_y": 0.3,
         "height_z": 7.2
       },
       "transform": {
         "location_m": [
           1.2,
-          -4.92,
+          -12.12,
           0.0
         ],
         "rotation_deg": [
@@ -4396,7 +4730,8 @@
         "exterior_stucco_wash"
       ],
       "material_slots": [
-        "SLOT_BRICK_RED"
+        "SLOT_BRICK_RED",
+        "SLOT_STUCCO_EXTERIOR"
       ],
       "status": "planned"
     },
@@ -4454,15 +4789,15 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 0.42,
-        "depth_y": 0.42,
-        "height_z": 7.2
+        "width_x": 0.18,
+        "depth_y": 0.56,
+        "height_z": 6.65
       },
       "transform": {
         "location_m": [
-          -3.76,
-          -4.96,
-          0.0
+          -3.9,
+          -12.0,
+          0.55
         ],
         "rotation_deg": [
           0.0,
@@ -4480,49 +4815,7 @@
         "concrete_courtyard"
       ],
       "material_slots": [
-        "SLOT_BRICK_RED",
-        "SLOT_CONCRETE_AGED"
-      ],
-      "status": "planned"
-    },
-    {
-      "id": "ext_window_concrete_sill",
-      "name": "室外预制混凝土滴水窗台与过梁",
-      "description": "室外预制混凝土滴水窗台与过梁",
-      "zone": "zone_03_exterior_building",
-      "tier": "mid",
-      "collection": "01_Architecture",
-      "source": "bpy_script",
-      "views_required": [
-        "none"
-      ],
-      "dimensions_m": {
-        "width_x": 0.34,
-        "depth_y": 1.96,
-        "height_z": 0.14
-      },
-      "transform": {
-        "location_m": [
-          -3.78,
-          -1.2,
-          0.78
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      "materials": [
-        "concrete_courtyard"
-      ],
-      "material_slots": [
-        "SLOT_CONCRETE_AGED"
+        "SLOT_STUCCO_EXTERIOR"
       ],
       "status": "planned"
     },
@@ -4539,15 +4832,15 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 11.2,
-        "depth_y": 13.4,
-        "height_z": 2.5
+        "width_x": 11.5,
+        "depth_y": 21.1,
+        "height_z": 3.16
       },
       "transform": {
         "location_m": [
           1.2,
-          1.2,
-          7.2
+          -2.4,
+          6.65
         ],
         "rotation_deg": [
           0.0,
@@ -4565,7 +4858,9 @@
         "facade_red_brick"
       ],
       "material_slots": [
-        "SLOT_BRICK_RED"
+        "SLOT_ROOF_TILE",
+        "SLOT_STUCCO_EXTERIOR",
+        "SLOT_METAL_IRON"
       ],
       "status": "planned"
     },
@@ -4581,15 +4876,15 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 0.55,
-        "depth_y": 13.5,
-        "height_z": 0.45
+        "width_x": 11.42,
+        "depth_y": 21.02,
+        "height_z": 3.25
       },
       "transform": {
         "location_m": [
           1.2,
-          1.2,
-          9.55
+          -2.4,
+          7.03
         ],
         "rotation_deg": [
           0.0,
@@ -4607,7 +4902,8 @@
         "desk_aged_wood"
       ],
       "material_slots": [
-        "SLOT_WOOD_DESK"
+        "SLOT_ROOF_TILE",
+        "SLOT_STUCCO_EXTERIOR"
       ],
       "status": "planned"
     },
@@ -4623,15 +4919,15 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 0.22,
-        "depth_y": 13.2,
-        "height_z": 7.35
+        "width_x": 0.51,
+        "depth_y": 0.3,
+        "height_z": 6.99
       },
       "transform": {
         "location_m": [
-          -4.22,
-          1.2,
-          0.0
+          -4.2725,
+          -12.1,
+          -0.05
         ],
         "rotation_deg": [
           0.0,
@@ -4665,20 +4961,20 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 3.2,
-        "depth_y": 1.85,
-        "height_z": 3.4
+        "width_x": 3.4,
+        "depth_y": 1.8,
+        "height_z": 3.33
       },
       "transform": {
         "location_m": [
-          4.8,
-          -5.85,
-          0.0
+          -4.74,
+          -6.0,
+          0.4
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          0.0
+          -90.0
         ],
         "scale": [
           1.0,
@@ -4691,8 +4987,8 @@
         "facade_red_brick"
       ],
       "material_slots": [
-        "SLOT_CONCRETE_AGED",
-        "SLOT_BRICK_RED"
+        "SLOT_STUCCO_EXTERIOR",
+        "SLOT_CONCRETE_AGED"
       ],
       "status": "planned"
     },
@@ -4708,20 +5004,20 @@
         "none"
       ],
       "dimensions_m": {
-        "width_x": 3.0,
-        "depth_y": 1.4,
-        "height_z": 0.45
+        "width_x": 4.44,
+        "depth_y": 2.62,
+        "height_z": 0.57
       },
       "transform": {
         "location_m": [
-          4.8,
-          -6.95,
-          -0.45
+          -5.13,
+          -6.0,
+          -0.05
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          0.0
+          -90.0
         ],
         "scale": [
           1.0,
@@ -4733,7 +5029,9 @@
         "concrete_courtyard"
       ],
       "material_slots": [
-        "SLOT_CONCRETE_AGED"
+        "SLOT_CONCRETE_AGED",
+        "SLOT_STUCCO_EXTERIOR",
+        "SLOT_WOOD_DESK"
       ],
       "status": "planned"
     },
@@ -4755,14 +5053,14 @@
       },
       "transform": {
         "location_m": [
-          3.2,
-          -5.08,
-          1.25
+          -5.52,
+          -4.8,
+          1.0
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          90.0
+          0.0
         ],
         "scale": [
           1.0,
@@ -4796,14 +5094,14 @@
       },
       "transform": {
         "location_m": [
-          3.2,
-          -5.12,
-          2.65
+          -4.13,
+          -4.8,
+          2.5
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -90.0
+          180.0
         ],
         "scale": [
           1.0,
@@ -4879,14 +5177,14 @@
       },
       "transform": {
         "location_m": [
-          -19.2,
-          3.2,
+          -13.2,
+          11.2,
           0.0
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          0.0
+          90.0
         ],
         "scale": [
           1.0,
@@ -4965,18 +5263,18 @@
       },
       "transform": {
         "location_m": [
-          -9.2,
-          -11.5,
+          -13.05,
+          -6.0,
           -0.04
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          0.0
+          90.0
         ],
         "scale": [
           1.0,
-          1.0,
+          0.8,
           1.0
         ]
       },
@@ -5006,14 +5304,14 @@
       },
       "transform": {
         "location_m": [
-          -7.35,
-          -11.5,
+          -14.7,
+          -4.1,
           -0.02
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          0.0
+          90.0
         ],
         "scale": [
           1.0,
@@ -5158,14 +5456,14 @@
       },
       "transform": {
         "location_m": [
-          -6.8,
-          4.2,
+          -5.25,
+          -1.7,
           -0.05
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          0.0
+          90.0
         ],
         "scale": [
           1.0,
@@ -5202,8 +5500,8 @@
       },
       "transform": {
         "location_m": [
-          -4.5,
-          -9.8,
+          -5.6,
+          -14.9,
           -0.05
         ],
         "rotation_deg": [
@@ -5248,8 +5546,8 @@
       },
       "transform": {
         "location_m": [
-          -14.2,
-          -9.8,
+          -21.5,
+          -7.0,
           -0.05
         ],
         "rotation_deg": [
@@ -5293,8 +5591,8 @@
       },
       "transform": {
         "location_m": [
-          -14.1,
-          -7.2,
+          -21.4,
+          -4.4,
           -0.05
         ],
         "rotation_deg": [
@@ -5347,14 +5645,14 @@
       },
       "transform": {
         "location_m": [
-          -6.2,
-          -6.5,
+          -11.6,
+          -7.6,
           -0.05
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          90.0
+          -45.0
         ],
         "scale": [
           1.0,
@@ -5391,14 +5689,14 @@
       },
       "transform": {
         "location_m": [
-          -6.2,
-          -14.8,
+          -9.3,
+          -1.9,
           -0.05
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -90.0
+          -45.0
         ],
         "scale": [
           1.0,
@@ -5436,8 +5734,8 @@
       },
       "transform": {
         "location_m": [
-          -7.1,
-          -8.8,
+          -7.5,
+          -17.0,
           -0.05
         ],
         "rotation_deg": [
@@ -5479,8 +5777,8 @@
       },
       "transform": {
         "location_m": [
-          -13.2,
-          -16.8,
+          -14.0,
+          -19.4,
           -0.05
         ],
         "rotation_deg": [
@@ -5523,8 +5821,8 @@
       },
       "transform": {
         "location_m": [
-          -17.5,
-          -14.5,
+          -21.5,
+          -15.0,
           -0.05
         ],
         "rotation_deg": [
@@ -5669,8 +5967,8 @@
       },
       "transform": {
         "location_m": [
+          -18.5,
           -11.5,
-          -7.8,
           -0.05
         ],
         "rotation_deg": [
@@ -5929,7 +6227,7 @@
       "transform": {
         "location_m": [
           -4.8,
-          5.8,
+          4.6,
           -0.05
         ],
         "rotation_deg": [
@@ -5971,7 +6269,7 @@
         "location_m": [
           -3.86,
           4.2,
-          0.2
+          0.55
         ],
         "rotation_deg": [
           0.0,
@@ -6010,14 +6308,14 @@
       },
       "transform": {
         "location_m": [
-          -6.8,
-          4.2,
+          -5.25,
+          -1.7,
           0.35
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          0.0
+          90.0
         ],
         "scale": [
           1.0,
@@ -6051,8 +6349,8 @@
       },
       "transform": {
         "location_m": [
-          -4.5,
-          -2.5,
+          -6.8,
+          -3.2,
           -0.05
         ],
         "rotation_deg": [
@@ -8593,8 +8891,8 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -14.1,
-          -8.05,
+          -21.4,
+          -5.25,
           -0.05
         ],
         "rotation_deg": [
@@ -8616,8 +8914,8 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -14.1,
-          -8.9,
+          -21.4,
+          -6.1,
           -0.05
         ],
         "rotation_deg": [
@@ -8639,8 +8937,8 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -11.6,
-          -14.2,
+          -11.0,
+          -19.6,
           -0.05
         ],
         "rotation_deg": [
@@ -8846,8 +9144,8 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -14.1,
-          -9.75,
+          -21.4,
+          -6.95,
           -0.05
         ],
         "rotation_deg": [
@@ -8869,8 +9167,8 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -14.1,
-          -10.6,
+          -21.4,
+          -7.8,
           -0.05
         ],
         "rotation_deg": [
@@ -8892,8 +9190,8 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -14.1,
-          -11.45,
+          -21.4,
+          -8.65,
           -0.05
         ],
         "rotation_deg": [
@@ -8915,8 +9213,8 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -14.1,
-          -12.3,
+          -21.4,
+          -9.5,
           -0.05
         ],
         "rotation_deg": [
@@ -8938,8 +9236,8 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -12.2,
-          -4.2,
+          -13.2,
+          -3.0,
           -0.05
         ],
         "rotation_deg": [
@@ -9007,8 +9305,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -12.5,
-          11.5,
+          -22.5,
+          3.0,
           -0.05
         ],
         "rotation_deg": [
@@ -9099,17 +9397,17 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -5.8,
-          -6.2,
-          -0.05
+          -5.25,
+          -10.085,
+          0.35
         ],
         "rotation_deg": [
-          0,
-          0,
+          0.0,
+          0.0,
           90.0
         ],
         "scale": [
-          1.0,
+          0.96,
           1.0,
           1.0
         ]
@@ -9507,75 +9805,6 @@
       }
     },
     {
-      "id": "inst_sill_l1_bay0",
-      "asset_id": "ext_window_concrete_sill",
-      "zone": "zone_03_exterior_building",
-      "collection": "01_Architecture",
-      "transform": {
-        "location_m": [
-          -3.78,
-          -3.6,
-          0.78
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_sill_l1_bay2",
-      "asset_id": "ext_window_concrete_sill",
-      "zone": "zone_03_exterior_building",
-      "collection": "01_Architecture",
-      "transform": {
-        "location_m": [
-          -3.78,
-          1.2,
-          0.78
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_sill_l1_bay3",
-      "asset_id": "ext_window_concrete_sill",
-      "zone": "zone_03_exterior_building",
-      "collection": "01_Architecture",
-      "transform": {
-        "location_m": [
-          -3.78,
-          3.6,
-          0.78
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
       "id": "inst_wing_north_annex",
       "asset_id": "ext_adjacent_school_wing",
       "zone": "zone_03_exterior_building",
@@ -9583,7 +9812,7 @@
       "transform": {
         "location_m": [
           -19.2,
-          20.5,
+          24.5,
           0.0
         ],
         "rotation_deg": [
@@ -9629,7 +9858,7 @@
       "transform": {
         "location_m": [
           -17.5,
-          15.0,
+          19.0,
           -0.05
         ],
         "rotation_deg": [
@@ -9675,7 +9904,7 @@
       "transform": {
         "location_m": [
           -14.5,
-          11.5,
+          7.05,
           -0.05
         ],
         "rotation_deg": [
@@ -11177,6 +11406,1501 @@
           0.0,
           0.0,
           90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l1w_b1",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.72,
+          -10.8,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l1w_b1",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.65,
+          -10.8,
+          0.85
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l1w_b2",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.72,
+          -8.4,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l1w_b2",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.65,
+          -8.4,
+          0.85
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l1w_b8",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.72,
+          6.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l1w_b8",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.65,
+          6.0,
+          0.85
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l2w_b1",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.72,
+          -10.8,
+          3.6
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2w_b1",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.65,
+          -10.8,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l2w_b2",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.72,
+          -8.4,
+          3.6
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2w_b2",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.65,
+          -8.4,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l2w_b3",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.72,
+          -6.0,
+          3.6
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2w_b3",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.65,
+          -6.0,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l2w_b4",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.72,
+          -3.6,
+          3.6
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2w_b4",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.65,
+          -3.6,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l2w_b6",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.72,
+          1.2,
+          3.6
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2w_b6",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.65,
+          1.2,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l2w_b7",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.72,
+          3.6,
+          3.6
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2w_b7",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.65,
+          3.6,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l2w_b8",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.72,
+          6.0,
+          3.6
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2w_b8",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.65,
+          6.0,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l1e_b1",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.12,
+          -10.8,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l1e_b1",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.05,
+          -10.8,
+          0.85
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l2e_b1",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.12,
+          -10.8,
+          3.6
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2e_b1",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.05,
+          -10.8,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l1e_b2",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.12,
+          -8.4,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l1e_b2",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.05,
+          -8.4,
+          0.85
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l2e_b2",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.12,
+          -8.4,
+          3.6
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2e_b2",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.05,
+          -8.4,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l1e_b3",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.12,
+          -6.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l1e_b3",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.05,
+          -6.0,
+          0.85
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_l2e_b3",
+      "asset_id": "ext_facade_wall_bay_l2",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.12,
+          -6.0,
+          3.6
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2e_b3",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.05,
+          -6.0,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_facade_end_north",
+      "asset_id": "ext_facade_north_south_ends",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          1.2,
+          7.32,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l1s_b1",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -2.4,
+          -12.05,
+          0.85
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l1n_b1",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -2.4,
+          7.25,
+          0.85
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2s_b1",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -2.4,
+          -12.05,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2n_b1",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -2.4,
+          7.25,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l1s_b2",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          0.0,
+          -12.05,
+          0.85
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l1n_b2",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          0.0,
+          7.25,
+          0.85
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2s_b2",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          0.0,
+          -12.05,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2n_b2",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          0.0,
+          7.25,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l1s_b3",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          2.4,
+          -12.05,
+          0.85
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l1n_b3",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          2.4,
+          7.25,
+          0.85
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2s_b3",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          2.4,
+          -12.05,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2n_b3",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          2.4,
+          7.25,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l1s_b4",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          4.8,
+          -12.05,
+          0.85
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l1n_b4",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          4.8,
+          7.25,
+          0.85
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2s_b4",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          4.8,
+          -12.05,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_casement_l2n_b4",
+      "asset_id": "ext_window_green_casement",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          4.8,
+          7.25,
+          4.45
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pilaster_w_2",
+      "asset_id": "ext_facade_corner_pilaster",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.9,
+          -9.6,
+          0.55
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pilaster_w_3",
+      "asset_id": "ext_facade_corner_pilaster",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.9,
+          -7.2,
+          0.4
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pilaster_w_4",
+      "asset_id": "ext_facade_corner_pilaster",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.9,
+          -4.8,
+          0.4
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pilaster_w_5",
+      "asset_id": "ext_facade_corner_pilaster",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.9,
+          -2.4,
+          0.55
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pilaster_w_6",
+      "asset_id": "ext_facade_corner_pilaster",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.9,
+          0.0,
+          0.55
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pilaster_w_7",
+      "asset_id": "ext_facade_corner_pilaster",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.9,
+          2.4,
+          0.55
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pilaster_w_8",
+      "asset_id": "ext_facade_corner_pilaster",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.9,
+          4.8,
+          0.55
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pilaster_w_9",
+      "asset_id": "ext_facade_corner_pilaster",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.9,
+          7.2,
+          0.55
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pilaster_s_1",
+      "asset_id": "ext_facade_corner_pilaster",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.6,
+          -12.3,
+          0.55
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pilaster_s_2",
+      "asset_id": "ext_facade_corner_pilaster",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -1.2,
+          -12.3,
+          0.55
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pilaster_s_3",
+      "asset_id": "ext_facade_corner_pilaster",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          1.2,
+          -12.3,
+          0.55
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pilaster_s_4",
+      "asset_id": "ext_facade_corner_pilaster",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          3.6,
+          -12.3,
+          0.55
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pilaster_s_5",
+      "asset_id": "ext_facade_corner_pilaster",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.0,
+          -12.3,
+          0.55
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_downspout_nw",
+      "asset_id": "ext_rain_gutter_downspout",
+      "zone": "zone_03_exterior_building",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -4.2725,
+          7.3,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_planter_entry_s",
+      "asset_id": "site_flowerbed_border",
+      "zone": "zone_04_courtyard",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -5.25,
+          -10.085,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          0.96,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_sycamore_cam04_canopy",
+      "asset_id": "tree_sycamore_hero_b",
+      "zone": "zone_05_foliage_context",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -16.0,
+          -10.0,
+          -0.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          200.0
         ],
         "scale": [
           1.0,
