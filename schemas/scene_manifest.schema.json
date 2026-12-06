@@ -887,6 +887,39 @@
             "must_have": { "type": "array", "items": { "type": "string" } }
           }
         },
+        "camera_match": {
+          "type": "object",
+          "description": "Reference-image point correspondences for `replicate match-camera` (solves location/aim/lens, roll 0).",
+          "additionalProperties": false,
+          "properties": {
+            "fix_lens": { "type": "boolean", "description": "Fit pose only, keep lens_mm." },
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["world", "image"],
+                "additionalProperties": false,
+                "properties": {
+                  "label": { "type": "string" },
+                  "world": {
+                    "type": "array",
+                    "description": "Metres; a string is a named unknown solved with the camera (shared by name).",
+                    "items": { "type": ["number", "string"] },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "image": {
+                    "type": "array",
+                    "description": "Normalised [x, y] in the reference, origin top-left, 0..1.",
+                    "items": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              }
+            }
+          }
+        },
         "tone_tolerances": { "type": "object", "additionalProperties": { "type": "number" } },
         "acceptance": {
           "type": "object",

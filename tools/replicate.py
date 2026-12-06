@@ -19,6 +19,10 @@ Subcommands::
     python -m tools.replicate score scenes/<scene>/scene_manifest.json --camera Cam_01 \\
         --render path.png [--probe probe.json] --mode lookdev --note "..."
 
+    # Solve location/aim/lens from shot_spec.camera_match point pairs (dry run, then --write)
+    python -m tools.replicate match-camera scenes/<scene>/scene_manifest.json --camera Cam_01 \\
+        [--overlay match.png] [--fix-lens] [--write]
+
     # Ledger overview / human final review
     python -m tools.replicate status scenes/<scene>/scene_manifest.json
     python -m tools.replicate review scenes/<scene>/scene_manifest.json --camera Cam_01 \\
@@ -45,6 +49,15 @@ from typing import Any
 import numpy as np
 from PIL import Image, ImageDraw
 
+from blender_lib.camera_match import MIN_POINTS as MIN_MATCH_POINTS
+from blender_lib.camera_match import (
+    MatchResult,
+    apply_to_config,
+    params_from_config,
+    project,
+    solve_camera,
+    solved_world,
+)
 from blender_lib.shot_fidelity import DEFAULT_ACCEPTANCE, score_shot
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,6 +141,16 @@ def check_shot_specs(manifest: dict[str, Any], scene_dir: Path) -> list[dict[str
                 and el.get("kind") != "feature"
             ):
                 add(cid, "warn", "NO_CRAFT", f"{eid}: P0/P1 element without craft checklist")
+        cm_points = (spec.get("camera_match") or {}).get("points") or []
+        if cm_points and len(cm_points) < MIN_MATCH_POINTS:
+            add(
+                cid,
+                "error",
+                "CAMERA_MATCH_POINTS",
+                f"camera_match needs >= {MIN_MATCH_POINTS} points, has {len(cm_points)}",
+            )
+        elif not cm_points:
+            add(cid, "warn", "NO_CAMERA_MATCH", "no camera_match points: framing is hand-tuned")
         if prios["P0"] == 0:
             add(cid, "warn", "NO_P0", "no P0 element: composition anchors are undefined")
     return findings
@@ -647,6 +670,66 @@ def cmd_review(args: argparse.Namespace) -> int:
     return 0
 
 
+MATCH_WARN_RMS_PX = 12.0
+
+
+def match_overlay(ref_path: Path, cam_cfg: dict[str, Any], result: MatchResult, out: Path) -> Path:
+    """Reference with annotated points (green) and where the solved camera puts them (red)."""
+    pts = cam_cfg["shot_spec"]["camera_match"]["points"]
+    w, h = (int(v) for v in cam_cfg.get("resolution", (1920, 1080)))
+    img = Image.open(ref_path).convert("RGB").resize((w, h))
+    draw = ImageDraw.Draw(img)
+    world = solved_world(pts, result)
+    before, _ = project(world, params_from_config(cam_cfg), (w, h))
+    after, _ = project(world, result.params, (w, h))
+    for p, b, a in zip(pts, before, after, strict=True):
+        u, v = p["image"][0] * w, p["image"][1] * h
+        draw.line([(u, v), (a[0], a[1])], fill=(230, 50, 50), width=2)
+        draw.ellipse([b[0] - 4, b[1] - 4, b[0] + 4, b[1] + 4], outline=(60, 140, 240), width=2)
+        draw.ellipse([a[0] - 5, a[1] - 5, a[0] + 5, a[1] + 5], outline=(230, 50, 50), width=2)
+        draw.ellipse([u - 6, v - 6, u + 6, v + 6], outline=(60, 220, 90), width=3)
+        draw.text((u + 8, v - 8), str(p.get("label", ""))[:28], fill=(255, 255, 255))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out)
+    return out
+
+
+def cmd_match_camera(args: argparse.Namespace) -> int:
+    manifest = load_manifest(args.manifest)
+    cam = camera_cfg(manifest, args.camera)
+    if not (cam.get("shot_spec") or {}).get("camera_match", {}).get("points"):
+        raise SystemExit(f"{args.camera}: shot_spec.camera_match.points is empty")
+    result = solve_camera(cam, fit_lens=False if args.fix_lens else None)
+    fields = apply_to_config(cam, result)
+    print(f"{args.camera}: {len(result.labels)} points, {result.iterations} iterations")
+    print(f"  rms={result.rms_px:.1f}px max={result.max_px:.1f}px lens_fixed={result.lens_fixed}")
+    for lab, e in sorted(zip(result.labels, result.residuals_px, strict=True), key=lambda t: -t[1]):
+        print(f"    {e:7.1f}px  {lab}")
+    for name, val in sorted(result.unknowns.items()):
+        print(f"  solved {name} = {val:.3f}")
+    if result.behind_camera:
+        print(f"  [error] points behind the solved camera: {result.behind_camera}")
+    for key, val in fields.items():
+        print(f"  {key}: {cam.get(key)} -> {val}")
+    if args.overlay:
+        ref = args.manifest.parent / cam["reference_image"]
+        print(f"  overlay: {match_overlay(ref, cam, result, args.overlay)}")
+    if result.behind_camera:
+        return 2
+    if result.rms_px > MATCH_WARN_RMS_PX:
+        print(f"  [warn] rms > {MATCH_WARN_RMS_PX}px: check annotations before --write")
+        if args.write and not args.force:
+            print("  not written (use --force to write anyway)")
+            return 1
+    if args.write:
+        cam.update(fields)
+        args.manifest.write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        print(f"  written to {args.manifest}")
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="replicate", description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -679,6 +762,15 @@ def _build_parser() -> argparse.ArgumentParser:
         "--no-rebuild", action="store_true", help="skip rebuilding stale asset.blend files"
     )
     r.set_defaults(func=cmd_run)
+
+    mc = sub.add_parser("match-camera", help="Solve the camera from camera_match points.")
+    mc.add_argument("manifest", type=Path)
+    mc.add_argument("--camera", required=True)
+    mc.add_argument("--fix-lens", action="store_true", help="keep lens_mm, fit pose only")
+    mc.add_argument("--overlay", type=Path, default=None, help="write a check image here")
+    mc.add_argument("--write", action="store_true", help="write location/target/lens back")
+    mc.add_argument("--force", action="store_true", help="write even if rms is high")
+    mc.set_defaults(func=cmd_match_camera)
 
     st = sub.add_parser("status", help="Show ledger history per camera.")
     st.add_argument("manifest", type=Path)

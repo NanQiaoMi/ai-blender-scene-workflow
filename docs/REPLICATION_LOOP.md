@@ -37,6 +37,10 @@ shot_fidelity.score_shot ──► 分项分数 + 是否达标 + 排好序的修
 # 检查 shot_spec 写得对不对（缺参考图、重复元素、坐标越界、无资产 = 设计缺口）
 uv run python -m tools.replicate spec-check scenes/vintage_old_school/scene_manifest.json
 
+# 按参考图反求相机（纯 numpy，不跑 Blender）：先干跑看残差和叠图，再 --write 写回清单
+uv run python -m tools.replicate match-camera scenes/vintage_old_school/scene_manifest.json --camera Cam_01_ClassroomHero --overlay match.png
+uv run python -m tools.replicate match-camera scenes/vintage_old_school/scene_manifest.json --camera Cam_01_ClassroomHero --write
+
 # 跑一轮：重建过期资产 + 总装 + 探针 + 粘土渲染 + 打分 + 记台账
 uv run python -m tools.replicate run scenes/vintage_old_school/scene_manifest.json --camera Cam_01_ClassroomHero --note "加密课桌到 12 张"
 
@@ -118,6 +122,27 @@ Blender 查找顺序：`--blender` → 环境变量 `BLENDER_BIN` → macOS `/Ap
 - **craft**：给建模者的工艺清单，写可以检查的构造（「窗洞进深 ≥ 0.2m、有窗台」），不要写形容词。P0/P1 的 object 必填。
 - **assets 为空**表示参考图里有、清单里还没有的东西，`spec-check` 报 `DESIGN_GAP`，先补资产再迭代。
 - 从参考图里**数**出来的数量写进 `min_count`（课桌、壁柱、窗）。数量是最容易被偷偷省掉的细节。
+
+### 相机反求（`camera_match`）
+
+布局分 / 结构分低的头号原因是机位没对上。手调相机不可复现，所以在 `shot_spec.camera_match` 里写**标注点**，由 `match-camera` 解出位置、朝向和（可选）焦距（`blender_lib/camera_match.py`，Levenberg–Marquardt）：
+
+```json
+"camera_match": {
+  "fix_lens": true,
+  "points": [
+    {"label": "黑板右上角", "world": ["x_board_r", 4.55, 2.4], "image": [0.952, 0.270]},
+    {"label": "前墙与窗墙交角（顶）", "world": [-3.48, 4.68, 3.3], "image": [0.480, 0.155]}
+  ]
+}
+```
+
+- `image` 是参考图里的归一化坐标（左上为原点）；`world` 是米制世界坐标。
+- **未知坐标用名字代替**：参考图里黑板多宽、窗在哪一格常常和清单对不上，写成字符串（如 `"x_board_r"`）就和相机一起求解，同名共享。每个点至少要有一个已知坐标。
+- 至少 4 个点；点数不够约束焦距时自动固定焦距。AI 参考图常常没有单一的针孔透视，自由焦距会退化成「相机退到房间外 + 长焦」，这时写 `"fix_lens": true` 并先把 `lens_mm` 设成合理值（室内 28–35mm）。
+- 残差 RMS > 12px 时 `--write` 会拒绝，除非加 `--force`；加了要在台账 `--note` 里写清原因（例如 Cam_01：参考图黑板右缘和远窗过梁互相矛盾，RMS 16px）。
+- 解出的命名未知量（黑板实际宽度、窗的位置）是**改场景的依据**：能挪道具就挪道具；改动建筑模数（窗间距 2.4m）会牵动别的镜头和立面，宁可留偏差也不要为一个镜头改模数。
+- `--overlay` 输出叠图：绿 = 标注、蓝 = 初值投影、红 = 解后投影。
 
 ### 粘土渲染约定（探针）
 
