@@ -24,6 +24,7 @@
 │   ├── ARCH_GRID.md                  # 建筑模数网格、PIVOT_* 枢轴、SLOT_* 材质槽与仿真契约
 │   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-020）
 │   ├── REPLICATION_LOOP.md           # 镜头复刻闭环：shot_spec、保真度评分卡、迭代台账与标定
+│   ├── RENDER_MACHINE_TESTING.md     # 渲染机测试清单：T0–T4 测什么、怎么跑、通过标准与回传模板
 │   └── WORKFLOW_SOP.md               # 端到端实操手册（v10）与 5 阶段 / 9 重硬门禁检查表
 ├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板库
 ├── schemas/                          # JSON Schema 契约（兼容 v1.0 / v2.0 / v3.0）
