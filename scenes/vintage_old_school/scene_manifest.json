@@ -137,16 +137,16 @@
         1536,
         1024
       ],
-      "lens_mm": 32.0,
+      "lens_mm": 30.0,
       "location_m": [
-        2.05,
-        -3.45,
-        1.42
+        -0.354,
+        -3.86,
+        0.99
       ],
       "target_m": [
-        -0.55,
-        3.85,
-        1.42
+        -2.887,
+        3.464,
+        0.903
       ],
       "dof_fstop": 3.2,
       "clip_start": 0.1,
@@ -630,7 +630,9 @@
             "id": "window_couplet",
             "label": "窗间墙红字竖幅",
             "priority": "P2",
-            "assets": [],
+            "assets": [
+              "prop_window_couplet"
+            ],
             "region": [
               0.295,
               0.16,
@@ -672,6 +674,131 @@
             ]
           }
         ],
+        "camera_match": {
+          "fix_lens": true,
+          "points": [
+            {
+              "label": "near window right jamb / lintel",
+              "world": [
+                -3.48,
+                "y_near_win_r",
+                2.65
+              ],
+              "image": [
+                0.252,
+                0.098
+              ]
+            },
+            {
+              "label": "near window right jamb / sill",
+              "world": [
+                -3.48,
+                "y_near_win_r",
+                0.85
+              ],
+              "image": [
+                0.258,
+                0.506
+              ]
+            },
+            {
+              "label": "far window left jamb / lintel",
+              "world": [
+                -3.48,
+                "y_far_win_l",
+                2.65
+              ],
+              "image": [
+                0.336,
+                0.14
+              ]
+            },
+            {
+              "label": "far window left jamb / sill",
+              "world": [
+                -3.48,
+                "y_far_win_l",
+                0.85
+              ],
+              "image": [
+                0.337,
+                0.507
+              ]
+            },
+            {
+              "label": "far window right jamb / lintel",
+              "world": [
+                -3.48,
+                "y_far_win_r",
+                2.65
+              ],
+              "image": [
+                0.437,
+                0.192
+              ]
+            },
+            {
+              "label": "far window right jamb / sill",
+              "world": [
+                -3.48,
+                "y_far_win_r",
+                0.85
+              ],
+              "image": [
+                0.437,
+                0.508
+              ]
+            },
+            {
+              "label": "window wall / front wall corner at ceiling",
+              "world": [
+                -3.48,
+                4.68,
+                3.3
+              ],
+              "image": [
+                0.48,
+                0.155
+              ]
+            },
+            {
+              "label": "chalkboard top-left",
+              "world": [
+                "x_board_l",
+                4.55,
+                2.4
+              ],
+              "image": [
+                0.58,
+                0.287
+              ]
+            },
+            {
+              "label": "chalkboard top-right",
+              "world": [
+                "x_board_r",
+                4.55,
+                2.4
+              ],
+              "image": [
+                0.952,
+                0.27
+              ]
+            },
+            {
+              "label": "chalkboard bottom-right",
+              "world": [
+                "x_board_r",
+                4.55,
+                1.12
+              ],
+              "image": [
+                0.951,
+                0.491
+              ]
+            }
+          ]
+        },
         "lighting_targets": {
           "key_direction": "左侧窗外低角度太阳（约 20° 仰角），斜穿窗格在课桌与地板上投出长条光斑",
           "key_color": "深琥珀 ~3000K",
@@ -1826,6 +1953,11 @@
       "description": "Vintage 1980s classroom paper wall map of China"
     },
     {
+      "id": "window_couplet_red",
+      "mapping": "ortho_project",
+      "description": "Vertical white rice-paper scroll with red brush calligraphy hung between the classroom windows"
+    },
+    {
       "id": "school_nameplate_sign",
       "mapping": "ortho_project",
       "description": "Vertical white wooden vintage Chinese school gate nameplate sign"
@@ -2369,7 +2501,7 @@
       },
       "transform": {
         "location_m": [
-          0.35,
+          -0.9,
           3.93,
           0.0
         ],
@@ -2454,8 +2586,8 @@
       },
       "transform": {
         "location_m": [
-          -0.25,
-          -0.55,
+          -0.45,
+          -0.2,
           0.0
         ],
         "rotation_deg": [
@@ -2498,8 +2630,8 @@
       },
       "transform": {
         "location_m": [
-          -0.52,
-          -0.98,
+          -0.73,
+          -0.63,
           0.0
         ],
         "rotation_deg": [
@@ -2535,13 +2667,13 @@
         "detail_closeup"
       ],
       "dimensions_m": {
-        "width_x": 1.2,
+        "width_x": 2.0,
         "depth_y": 0.68,
         "height_z": 1.04
       },
       "transform": {
         "location_m": [
-          0.55,
+          -1.0,
           3.55,
           0.26
         ],
@@ -2595,7 +2727,7 @@
       },
       "transform": {
         "location_m": [
-          0.35,
+          -0.62,
           4.62,
           1.12
         ],
@@ -2639,9 +2771,9 @@
       },
       "transform": {
         "location_m": [
-          2.55,
+          0.87,
           4.63,
-          2.74
+          2.65
         ],
         "rotation_deg": [
           0.0,
@@ -2704,7 +2836,7 @@
       },
       "transform": {
         "location_m": [
-          -2.65,
+          -3.01,
           4.46,
           0.0
         ],
@@ -2938,7 +3070,7 @@
       },
       "transform": {
         "location_m": [
-          0.1,
+          -1.64,
           3.48,
           1.3
         ],
@@ -2993,7 +3125,7 @@
       },
       "transform": {
         "location_m": [
-          0.95,
+          -0.36,
           3.46,
           1.3
         ],
@@ -3034,8 +3166,8 @@
       },
       "transform": {
         "location_m": [
-          -0.42,
-          -0.55,
+          -0.57,
+          -0.2,
           0.75
         ],
         "rotation_deg": [
@@ -3075,7 +3207,7 @@
       },
       "transform": {
         "location_m": [
-          0.48,
+          -1.2,
           3.52,
           1.3
         ],
@@ -3117,8 +3249,8 @@
       },
       "transform": {
         "location_m": [
-          0.05,
-          -0.48,
+          -0.15,
+          -0.13,
           0.75
         ],
         "rotation_deg": [
@@ -3170,8 +3302,8 @@
       },
       "transform": {
         "location_m": [
-          0.34,
-          -0.58,
+          0.14,
+          -0.23,
           0.26
         ],
         "rotation_deg": [
@@ -3212,7 +3344,7 @@
       },
       "transform": {
         "location_m": [
-          -0.25,
+          0.55,
           4.54,
           1.15
         ],
@@ -3253,9 +3385,9 @@
       },
       "transform": {
         "location_m": [
-          0.35,
+          -0.92,
           4.65,
-          2.66
+          2.7
         ],
         "rotation_deg": [
           0.0,
@@ -3295,7 +3427,7 @@
       },
       "transform": {
         "location_m": [
-          2.95,
+          1.62,
           4.66,
           1.35
         ],
@@ -3316,6 +3448,49 @@
       ],
       "material_slots": [
         "SLOT_WOOD_DESK"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "prop_window_couplet",
+      "name": "窗间墙红字竖幅书法挂轴",
+      "description": "窗间墙上的白底红字竖幅书法挂轴（上下木轴、挂绳与墙钉），对应 Cam_01 参考图 window_couplet",
+      "zone": "zone_01_classroom",
+      "tier": "small",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "views_required": [
+        "none"
+      ],
+      "dimensions_m": {
+        "width_x": 0.26,
+        "depth_y": 0.03,
+        "height_z": 0.92
+      },
+      "transform": {
+        "location_m": [
+          -3.466,
+          2.4,
+          1.58
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "materials": [
+        "window_couplet_red",
+        "desk_aged_wood"
+      ],
+      "material_slots": [
+        "SLOT_WOOD_DESK",
+        "SLOT_FABRIC_CURTAIN"
       ],
       "status": "planned"
     },
@@ -3421,7 +3596,7 @@
       },
       "transform": {
         "location_m": [
-          -2.65,
+          -3.01,
           4.44,
           1.78
         ],
@@ -6963,14 +7138,14 @@
       }
     },
     {
-      "id": "inst_desk_col1_row1",
+      "id": "inst_desk_c1_r1",
       "asset_id": "furn_student_desk_double",
       "zone": "zone_01_classroom",
       "collection": "02_Hero",
       "transform": {
         "location_m": [
-          -2.05,
-          1.45,
+          -2.3,
+          2.0,
           0.0
         ],
         "rotation_deg": [
@@ -6986,20 +7161,20 @@
       }
     },
     {
-      "id": "inst_desk_col1_row2",
-      "asset_id": "furn_student_desk_double",
+      "id": "inst_chair_c1_r1_l",
+      "asset_id": "furn_student_chair_vintage",
       "zone": "zone_01_classroom",
       "collection": "02_Hero",
       "transform": {
         "location_m": [
-          -2.05,
-          -0.55,
+          -2.58,
+          1.57,
           0.0
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          0.0
+          4.0
         ],
         "scale": [
           1.0,
@@ -7009,83 +7184,60 @@
       }
     },
     {
-      "id": "inst_desk_col1_row3",
-      "asset_id": "furn_student_desk_double",
+      "id": "inst_chair_c1_r1_r",
+      "asset_id": "furn_student_chair_vintage",
       "zone": "zone_01_classroom",
       "collection": "02_Hero",
       "transform": {
         "location_m": [
-          -2.05,
-          -2.55,
-          0.0
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_desk_col2_row1",
-      "asset_id": "furn_student_desk_double",
-      "zone": "zone_01_classroom",
-      "collection": "02_Hero",
-      "transform": {
-        "location_m": [
-          -0.25,
-          1.45,
-          0.0
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_desk_col2_row3",
-      "asset_id": "furn_student_desk_double",
-      "zone": "zone_01_classroom",
-      "collection": "02_Hero",
-      "transform": {
-        "location_m": [
-          -0.25,
-          -2.55,
-          0.0
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_desk_col3_row1",
-      "asset_id": "furn_student_desk_double",
-      "zone": "zone_01_classroom",
-      "collection": "02_Hero",
-      "transform": {
-        "location_m": [
+          -2.02,
           1.55,
-          1.45,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -3.2
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_book_c1_r1",
+      "asset_id": "prop_open_textbook",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -2.45,
+          2.0,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -4.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_desk_c2_r1",
+      "asset_id": "furn_student_desk_double",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -0.45,
+          2.0,
           0.0
         ],
         "rotation_deg": [
@@ -7101,14 +7253,129 @@
       }
     },
     {
-      "id": "inst_desk_col3_row2",
+      "id": "inst_chair_c2_r1_l",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -0.73,
+          1.57,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -3.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c2_r1_r",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -0.17,
+          1.55,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          2.4000000000000004
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_book_c2_r1",
+      "asset_id": "prop_open_textbook",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -0.57,
+          2.0,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          3.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pencil_c2_r1",
+      "asset_id": "prop_tin_pencil_case",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -0.15,
+          2.07,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -6.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_bag_c2_r1",
+      "asset_id": "prop_canvas_schoolbag",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          0.14,
+          1.97,
+          0.26
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_desk_c3_r1",
       "asset_id": "furn_student_desk_double",
       "zone": "zone_01_classroom",
       "collection": "02_Hero",
       "transform": {
         "location_m": [
-          1.55,
-          -0.55,
+          1.4,
+          2.0,
           0.0
         ],
         "rotation_deg": [
@@ -7124,20 +7391,1170 @@
       }
     },
     {
-      "id": "inst_desk_col3_row3",
+      "id": "inst_chair_c3_r1_l",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          1.12,
+          1.57,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          6.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c3_r1_r",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          1.68,
+          1.55,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -4.800000000000001
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_book_c3_r1",
+      "asset_id": "prop_open_textbook",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          1.31,
+          2.0,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -6.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_desk_c1_r2",
       "asset_id": "furn_student_desk_double",
       "zone": "zone_01_classroom",
       "collection": "02_Hero",
       "transform": {
         "location_m": [
-          1.55,
-          -2.55,
+          -2.3,
+          0.9,
           0.0
         ],
         "rotation_deg": [
           0.0,
           0.0,
           0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c1_r2_l",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -2.58,
+          0.47,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -5.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c1_r2_r",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -2.02,
+          0.45,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          4.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_book_c1_r2",
+      "asset_id": "prop_open_textbook",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -2.45,
+          0.9,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          5.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pencil_c1_r2",
+      "asset_id": "prop_tin_pencil_case",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -2.0,
+          0.97,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -10.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_bag_c1_r2",
+      "asset_id": "prop_canvas_schoolbag",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -1.71,
+          0.87,
+          0.26
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_desk_c2_r2",
+      "asset_id": "furn_student_desk_double",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -0.45,
+          0.9,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c2_r2_l",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -0.73,
+          0.47,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -4.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c2_r2_r",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -0.17,
+          0.45,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          3.2
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pencil_c2_r2",
+      "asset_id": "prop_tin_pencil_case",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -0.15,
+          0.97,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -8.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_bag_c2_r2",
+      "asset_id": "prop_canvas_schoolbag",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          0.14,
+          0.87,
+          0.26
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_desk_c3_r2",
+      "asset_id": "furn_student_desk_double",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          1.4,
+          0.9,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c3_r2_l",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          1.12,
+          0.47,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          5.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c3_r2_r",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          1.68,
+          0.45,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -4.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_book_c3_r2",
+      "asset_id": "prop_open_textbook",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          1.31,
+          0.9,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -5.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_desk_c1_r3",
+      "asset_id": "furn_student_desk_double",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -2.3,
+          -0.2,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c1_r3_l",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -2.58,
+          -0.63,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          3.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c1_r3_r",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -2.02,
+          -0.65,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -2.4000000000000004
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_book_c1_r3",
+      "asset_id": "prop_open_textbook",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -2.45,
+          -0.2,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -3.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c2_r3_r",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -0.17,
+          -0.65,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          4.800000000000001
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_desk_c3_r3",
+      "asset_id": "furn_student_desk_double",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          1.4,
+          -0.2,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c3_r3_l",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          1.12,
+          -0.63,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          2.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c3_r3_r",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          1.68,
+          -0.65,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -1.6
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_book_c3_r3",
+      "asset_id": "prop_open_textbook",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          1.31,
+          -0.2,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -2.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_bag_c3_r3",
+      "asset_id": "prop_canvas_schoolbag",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          1.99,
+          -0.23,
+          0.26
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_desk_c1_r4",
+      "asset_id": "furn_student_desk_double",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -2.3,
+          -1.3,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c1_r4_l",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -2.58,
+          -1.73,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -2.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c1_r4_r",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -2.02,
+          -1.75,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          1.6
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_book_c1_r4",
+      "asset_id": "prop_open_textbook",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -2.45,
+          -1.3,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          2.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pencil_c1_r4",
+      "asset_id": "prop_tin_pencil_case",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -2.0,
+          -1.23,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -4.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_bag_c1_r4",
+      "asset_id": "prop_canvas_schoolbag",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -1.71,
+          -1.33,
+          0.26
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_desk_c2_r4",
+      "asset_id": "furn_student_desk_double",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -0.45,
+          -1.3,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c2_r4_l",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -0.73,
+          -1.73,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          7.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c2_r4_r",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -0.17,
+          -1.75,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -5.6000000000000005
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_book_c2_r4",
+      "asset_id": "prop_open_textbook",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -0.57,
+          -1.3,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -7.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_bag_c2_r4",
+      "asset_id": "prop_canvas_schoolbag",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          0.14,
+          -1.33,
+          0.26
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_desk_c3_r4",
+      "asset_id": "furn_student_desk_double",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          1.4,
+          -1.3,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c3_r4_l",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          1.12,
+          -1.73,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -4.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c3_r4_r",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          1.68,
+          -1.75,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          3.2
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_pencil_c3_r4",
+      "asset_id": "prop_tin_pencil_case",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          1.7,
+          -1.23,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -8.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_desk_c1_r5",
+      "asset_id": "furn_student_desk_double",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -2.3,
+          -2.4,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c1_r5_l",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -2.58,
+          -2.83,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          5.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c1_r5_r",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          -2.02,
+          -2.85,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -4.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_book_c1_r5",
+      "asset_id": "prop_open_textbook",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -2.45,
+          -2.4,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -5.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_desk_c3_r5",
+      "asset_id": "furn_student_desk_double",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          1.4,
+          -2.4,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c3_r5_l",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          1.12,
+          -2.83,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -3.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_chair_c3_r5_r",
+      "asset_id": "furn_student_chair_vintage",
+      "zone": "zone_01_classroom",
+      "collection": "02_Hero",
+      "transform": {
+        "location_m": [
+          1.68,
+          -2.85,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          2.4000000000000004
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_book_c3_r5",
+      "asset_id": "prop_open_textbook",
+      "zone": "zone_01_classroom",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          1.28,
+          -2.4,
+          0.75
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          3.0
         ],
         "scale": [
           1.0,
@@ -7298,443 +8715,6 @@
         "rotation_deg": [
           0.0,
           0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_chair_c1_r1_l",
-      "asset_id": "furn_student_chair_vintage",
-      "zone": "zone_01_classroom",
-      "collection": "02_Hero",
-      "transform": {
-        "location_m": [
-          -2.33,
-          1.02,
-          0.0
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          4.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_chair_c1_r1_r",
-      "asset_id": "furn_student_chair_vintage",
-      "zone": "zone_01_classroom",
-      "collection": "02_Hero",
-      "transform": {
-        "location_m": [
-          -1.77,
-          1.0,
-          0.0
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          -3.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_chair_c1_r2_l",
-      "asset_id": "furn_student_chair_vintage",
-      "zone": "zone_01_classroom",
-      "collection": "02_Hero",
-      "transform": {
-        "location_m": [
-          -2.33,
-          -0.98,
-          0.0
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          6.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_chair_c1_r2_r",
-      "asset_id": "furn_student_chair_vintage",
-      "zone": "zone_01_classroom",
-      "collection": "02_Hero",
-      "transform": {
-        "location_m": [
-          -1.77,
-          -1.01,
-          0.0
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          -5.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_chair_c2_r1_l",
-      "asset_id": "furn_student_chair_vintage",
-      "zone": "zone_01_classroom",
-      "collection": "02_Hero",
-      "transform": {
-        "location_m": [
-          -0.53,
-          1.02,
-          0.0
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          -4.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_chair_c2_r1_r",
-      "asset_id": "furn_student_chair_vintage",
-      "zone": "zone_01_classroom",
-      "collection": "02_Hero",
-      "transform": {
-        "location_m": [
-          0.03,
-          0.98,
-          0.0
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          5.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_chair_c2_r2_r",
-      "asset_id": "furn_student_chair_vintage",
-      "zone": "zone_01_classroom",
-      "collection": "02_Hero",
-      "transform": {
-        "location_m": [
-          0.05,
-          -1.02,
-          0.0
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          -6.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_chair_c2_r3_l",
-      "asset_id": "furn_student_chair_vintage",
-      "zone": "zone_01_classroom",
-      "collection": "02_Hero",
-      "transform": {
-        "location_m": [
-          -0.53,
-          -2.98,
-          0.0
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          3.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_chair_c2_r3_r",
-      "asset_id": "furn_student_chair_vintage",
-      "zone": "zone_01_classroom",
-      "collection": "02_Hero",
-      "transform": {
-        "location_m": [
-          0.04,
-          -3.02,
-          0.0
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          -4.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_chair_c3_r1_l",
-      "asset_id": "furn_student_chair_vintage",
-      "zone": "zone_01_classroom",
-      "collection": "02_Hero",
-      "transform": {
-        "location_m": [
-          1.27,
-          1.02,
-          0.0
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          5.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_chair_c3_r2_l",
-      "asset_id": "furn_student_chair_vintage",
-      "zone": "zone_01_classroom",
-      "collection": "02_Hero",
-      "transform": {
-        "location_m": [
-          1.27,
-          -0.98,
-          0.0
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          -3.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_book_c1_r2",
-      "asset_id": "prop_open_textbook",
-      "zone": "zone_01_classroom",
-      "collection": "03_Props",
-      "transform": {
-        "location_m": [
-          -2.2,
-          -0.55,
-          0.75
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          6.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_book_c2_r1",
-      "asset_id": "prop_open_textbook",
-      "zone": "zone_01_classroom",
-      "collection": "03_Props",
-      "transform": {
-        "location_m": [
-          -0.1,
-          1.45,
-          0.75
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          -5.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_book_c3_r2",
-      "asset_id": "prop_open_textbook",
-      "zone": "zone_01_classroom",
-      "collection": "03_Props",
-      "transform": {
-        "location_m": [
-          1.42,
-          -0.55,
-          0.75
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          4.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_pencil_c1_r2",
-      "asset_id": "prop_tin_pencil_case",
-      "zone": "zone_01_classroom",
-      "collection": "03_Props",
-      "transform": {
-        "location_m": [
-          -1.85,
-          -0.45,
-          0.75
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          -8.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_pencil_c2_r1",
-      "asset_id": "prop_tin_pencil_case",
-      "zone": "zone_01_classroom",
-      "collection": "03_Props",
-      "transform": {
-        "location_m": [
-          -0.45,
-          1.55,
-          0.75
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          10.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_bag_c1_r2",
-      "asset_id": "prop_canvas_schoolbag",
-      "zone": "zone_01_classroom",
-      "collection": "03_Props",
-      "transform": {
-        "location_m": [
-          -1.44,
-          -0.55,
-          0.28
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_bag_c2_r1",
-      "asset_id": "prop_canvas_schoolbag",
-      "zone": "zone_01_classroom",
-      "collection": "03_Props",
-      "transform": {
-        "location_m": [
-          0.36,
-          1.45,
-          0.28
-        ],
-        "rotation_deg": [
-          0,
-          0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      }
-    },
-    {
-      "id": "inst_bag_c2_r3",
-      "asset_id": "prop_canvas_schoolbag",
-      "zone": "zone_01_classroom",
-      "collection": "03_Props",
-      "transform": {
-        "location_m": [
-          0.36,
-          -2.55,
-          0.28
-        ],
-        "rotation_deg": [
-          0,
-          0,
           0.0
         ],
         "scale": [
@@ -10354,7 +11334,7 @@
         "label": "double student desks in rows",
         "zone": "zone_01_classroom",
         "asset_id": "furn_student_desk_double",
-        "count_min": 8,
+        "count_min": 12,
         "source_ref": "refs/01_classroom_golden_hour.png"
       },
       {
@@ -10362,7 +11342,7 @@
         "label": "wooden student chairs",
         "zone": "zone_01_classroom",
         "asset_id": "furn_student_chair_vintage",
-        "count_min": 8,
+        "count_min": 24,
         "source_ref": "refs/01_classroom_golden_hour.png"
       },
       {

@@ -425,14 +425,14 @@ def test_inventory_gaps_and_validation(tmp_path: Path) -> None:
     assert "ghost_chair" in errors and "unobtanium" in errors
 
 
-def test_old_school_inventory_is_valid_and_reports_known_gaps() -> None:
+def test_old_school_inventory_is_valid_and_fully_dressed() -> None:
     manifest = OLD_SCHOOL / "scene_manifest.json"
     assert validate_manifest(manifest) == []
     res = check_inventory(manifest)
     assert res["declared"] is True
     assert all(s["used_by"] for s in res["surfaces"])
     under = {w.split("]")[0] + "]" for w in res["warnings"] if w.startswith("INVENTORY_UNDERCOUNT")}
-    assert under  # the shipped scene is known to under-dress the classroom vs. its reference
+    assert not under  # the Cam_01 relayout dresses the classroom to its reference counts
 
 
 def test_gate25_content_is_advisory_unless_strict(tmp_path: Path) -> None:
