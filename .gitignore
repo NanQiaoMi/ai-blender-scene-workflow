@@ -53,3 +53,6 @@ desktop.ini
 .idea/
 *.swp
 *.swo
+
+# Gate 3 detail audit reports (re-run tools/blender_detail_audit.py)
+scenes/**/qa/detail_budget.json

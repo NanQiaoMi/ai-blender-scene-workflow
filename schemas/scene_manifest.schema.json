@@ -19,6 +19,24 @@
       "type": "string",
       "enum": ["1.0", "2.0", "3.0"]
     },
+    "detail_budget": {
+      "type": "object",
+      "description": "Optional Gate 3 detail budget overrides (defaults: blender_lib/detail_metrics.py; see docs/DETAIL_BUDGET.md).",
+      "additionalProperties": false,
+      "properties": {
+        "tiers": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hero": { "$ref": "#/$defs/detail_budget_limits" },
+            "mid": { "$ref": "#/$defs/detail_budget_limits" },
+            "small": { "$ref": "#/$defs/detail_budget_limits" },
+            "foliage": { "$ref": "#/$defs/detail_budget_limits" }
+          }
+        },
+        "materials": { "$ref": "#/$defs/detail_material_rules" }
+      }
+    },
     "cg_profile": {
       "type": "string",
       "enum": ["standard", "game_cg"],
@@ -534,6 +552,19 @@
             "type": "array",
             "items": { "type": "string", "pattern": "^SLOT_[A-Z0-9_]+$" }
           },
+          "detail_budget": {
+            "type": "object",
+            "description": "Optional per-asset Gate 3 detail budget override (wins over scene and tier defaults).",
+            "additionalProperties": false,
+            "properties": {
+              "min_polys": { "type": ["integer", "null"], "minimum": 0 },
+              "min_subparts": { "type": ["integer", "null"], "minimum": 0 },
+              "max_box_area_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+              "max_sharp_edge_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+              "texel_density_px_per_m": { "type": ["number", "null"], "minimum": 0 },
+              "materials": { "$ref": "#/$defs/detail_material_rules" }
+            }
+          },
           "rig_pivots": {
             "type": "array",
             "description": "Optional v2 animation pivot empties defined inside this asset.",
@@ -629,6 +660,30 @@
     }
   },
   "$defs": {
+    "detail_budget_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_polys": { "type": ["integer", "null"], "minimum": 0 },
+        "min_subparts": { "type": ["integer", "null"], "minimum": 0 },
+        "max_box_area_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "max_sharp_edge_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "texel_density_px_per_m": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "detail_material_rules": {
+      "type": "object",
+      "description": "Per material family (masonry, wood, metal, fabric, glass, plaster, foliage) relief/edge rules.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "min_faces_per_m2": { "type": ["number", "null"], "minimum": 0 },
+          "displacement_satisfies": { "type": "boolean" },
+          "max_sharp_edge_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
     "vec3": {
       "type": "array",
       "items": { "type": "number" },

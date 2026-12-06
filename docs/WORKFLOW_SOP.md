@@ -61,9 +61,11 @@ uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --min-
 2. 优先复用 `blender_lib.geo_primitives`（深窗洞进深、4mm 阴影缝勒脚、安全 `/\` 坡屋顶 + 山墙封口、双面正立 UV 标牌、悬链线、`Bevel + WeightedNormal` 与人类微扰动）及 `blender_lib.env_details`（达芬奇分枝树、盆栽、垂坠布料、木箱盆具）；
 3. 自动运行两项单资产校验：
    - **3D 几何体检**：`blender_lib.asset_qa.audit_standalone_asset()` 必须通过（底面原点、尺寸吻合、零 `None` 空槽、UV 存在、多边形复杂度达标、`PIVOT_*` 齐全、屋顶法线向上）；
+   - **细节预算（反方块世界）**：`blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/<scene>/scene_manifest.json` 按 `tier × 材质族` 预算逐资产量化面数、子部件数、裸长方体面积占比、未倒角 90° 硬边占比与砖石/瓦面浮雕密度（预算表与标定见 [DETAIL_BUDGET.md](DETAIL_BUDGET.md)），再用 `manifest_tool detail-budget <manifest> --strict` 汇总并检查贴图像素密度（px/m）是否达到资产档位要求；
    - **视觉闭环对比**：`clay_turntable.render_asset_clay_views()` + `compare_sheet side-by-side` 拼出目标白模与渲染四视图对比卡，迭代至轮廓厚度与构造完全一致。
    - **【闸门 3 检查表】**：
      - [ ] 全资产 `audit_standalone_asset()` 100% 通过（含 `check_factory_leaks=True` 零默认 Cube 泄漏），无简陋裸方块与 V 型反顶；
+     - [ ] `manifest_tool detail-budget --strict` 零 `DETAIL_*` / `TEXEL_DENSITY_LOW`（确需豁免的资产在清单 `detail_budget` 中写明覆盖值）；
      - [ ] 复杂 `ai_3d_mesh` 资产经 `mesh_normalize` 规整双 UV 通道（`UVMap` 1m + `BakeUV`）并用 `hero_projection`（`dilate_foreground_rgba` + `ShaderNodeRaycast`）完成多视角烘焙；
      - [ ] 四视图白模对比卡经视觉核验过关。
 
