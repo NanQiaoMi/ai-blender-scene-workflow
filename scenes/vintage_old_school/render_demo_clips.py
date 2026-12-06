@@ -29,9 +29,7 @@ from blender_lib.lighting_env import configure_cycles_and_compositor  # noqa: E4
 
 SCENE_DIR = Path(__file__).resolve().parent
 MASTER_BLEND = SCENE_DIR / "scene_master.blend"
-DEFAULT_OUT_DIR = Path(
-    r"C:\Users\Legion\.gemini\antigravity\brain\c6a9fe77-8f69-49f3-9ac0-394240340dc1\scratch\demo_frames"
-)
+DEFAULT_OUT_DIR = SCENE_DIR / "renders" / "demo_frames"
 
 # 8 slow cinematic push-in shots preserving each camera's verified exposure EV
 CLIPS: list[dict[str, Any]] = [

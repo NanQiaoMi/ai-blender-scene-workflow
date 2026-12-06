@@ -11,6 +11,8 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
+from blender_lib.lighting_plan import plan_scene_lighting
+from blender_lib.tone_stats import compare_lighting_stats, tone_stats
 from tools.compare_sheet import create_squint_value_sheet
 from tools.manifest_tool import check_reference_coverage, load_manifest
 
@@ -68,6 +70,31 @@ def analyze_render_exposure(
             "dynamic_range": round(dyn_range, 1),
         },
     }
+
+
+def load_srgb_array(image_path: Path) -> np.ndarray:
+    """Load an image as display-referred sRGB floats in [0, 1], shape (H, W, 3)."""
+    with Image.open(image_path) as img:
+        return np.asarray(img.convert("RGB"), dtype=np.float32) / 255.0
+
+
+def analyze_lighting_match(
+    reference_path: Path,
+    render_path: Path,
+    *,
+    tolerances: dict[str, float] | None = None,
+) -> dict[str, Any]:
+    """Q4 lighting gate: compare a render's tonal fingerprint against its reference image.
+
+    Catches the "boxy world" look: midtones too dark, shadows crushed (bevels and mouldings
+    vanish), sun patches missing or harsh, wrong colour temperature.
+    """
+    ref = tone_stats(load_srgb_array(reference_path))
+    ren = tone_stats(load_srgb_array(render_path))
+    result = compare_lighting_stats(ref, ren, tolerances)
+    result["reference"] = {"path": str(reference_path), **ref}
+    result["render"] = {"path": str(render_path), **ren}
+    return result
 
 
 def analyze_roi_sharpness(
@@ -288,6 +315,24 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Minimum Laplacian variance when --check-sharpness is enabled (default: 18.0).",
     )
 
+    p_cmp = sub.add_parser(
+        "compare-lighting",
+        help="Q4 gate: compare render lighting (exposure/shadows/sun patches/colour) to refs.",
+    )
+    p_cmp.add_argument(
+        "pairs",
+        type=Path,
+        nargs="+",
+        help="REF RENDER [REF RENDER ...] image pairs.",
+    )
+    p_cmp.add_argument("--json", type=Path, default=None, help="Optional JSON report path.")
+
+    p_plan = sub.add_parser(
+        "plan-lighting",
+        help="Q4 gate: check every camera against the sun (front light, sun on subject).",
+    )
+    p_plan.add_argument("manifest", type=Path, help="Path to scene_manifest.json.")
+
     p_alb = sub.add_parser("check-albedo", help="Audit PBR Albedo luminance energy conservation.")
     p_alb.add_argument("manifest", type=Path, help="Path to scene_manifest.json.")
 
@@ -331,6 +376,49 @@ def main(argv: list[str] | None = None) -> int:
         for iss in issues:
             print(f"  [ISSUE] {iss}", file=sys.stderr)
         return 0 if passed else 1
+
+    if args.command == "compare-lighting":
+        if len(args.pairs) % 2:
+            parser.error("compare-lighting expects REF RENDER pairs (even number of paths)")
+        reports = []
+        for ref_p, ren_p in zip(args.pairs[0::2], args.pairs[1::2], strict=True):
+            rep = analyze_lighting_match(ref_p, ren_p)
+            reports.append(rep)
+            d = rep["deltas"]
+            print(
+                f"[LIGHTING QA] {'PASS' if rep['passed'] else 'FAIL'} | {ren_p.name} vs "
+                f"{ref_p.name} | exposure={d['exposure_stops']:+.2f}st "
+                f"shadows={d['shadow_stops']:+.2f}st lit={d['lit_share']:+.2f} "
+                f"warm={d['warmth']:+.2f} localC×{d['local_contrast_ratio']:.2f}"
+            )
+            for iss in rep["issues"]:
+                print(f"  [ISSUE] {iss}", file=sys.stderr)
+            for hint in rep["hints"]:
+                print(f"  [HINT] {hint}", file=sys.stderr)
+        if args.json is not None:
+            args.json.parent.mkdir(parents=True, exist_ok=True)
+            args.json.write_text(
+                json.dumps(reports, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
+        return 0 if all(r["passed"] for r in reports) else 1
+
+    if args.command == "plan-lighting":
+        plan = plan_scene_lighting(load_manifest(args.manifest))
+        sun = plan["sun"]
+        print(
+            f"[LIGHTING PLAN] {'PASS' if plan['passed'] else 'FAIL'} | sun elevation="
+            f"{sun['elevation_deg']:.1f}° rotation={sun['rotation_deg']:.1f}°"
+        )
+        for shot in plan["shots"]:
+            sug = shot["suggested_sun_rotation_deg"]
+            print(
+                f"  {shot['camera']}: {shot['class']} ({shot['sun_angle_deg']:.0f}°, "
+                f"rot {shot['sun_rotation_deg']:.0f}°)"
+                + (f" -> 建议 sun_rotation_override_deg={sug}" if sug is not None else "")
+            )
+            for iss in shot["issues"]:
+                print(f"    [ISSUE] {iss}", file=sys.stderr)
+        return 0 if plan["passed"] else 1
 
     if args.command == "check-albedo":
         res = audit_pbr_albedo_textures(args.manifest)

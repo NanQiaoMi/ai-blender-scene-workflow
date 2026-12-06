@@ -1,4 +1,22 @@
-"""Standalone asset builder: prop_cleaning_corner_set (0.55 x 0.40 x 1.15 m)."""
+"""Standalone asset builder: prop_cleaning_corner_set (0.55 x 0.40 x 1.15 m).
+
+Gate 3 rebuild (docs/DETAIL_BUDGET.md): the classroom's cleaning corner (扫帚、铁皮簸箕、
+铁皮水桶、拖把) as turned and swept pieces instead of cylinders and boxes —
+
+* a galvanised bucket turned in one piece: tapered wall with two pressed ribs, a rolled rim,
+  riveted ears, a wire bail and a turned wooden grip;
+* a sorghum broom: flattened fan-shaped bundle, two red cord bindings, loose straws splaying
+  at the tip, a bamboo handle with nodes; leant against the wall;
+* a cotton mop: handle, iron clamp with wing screws, a skirt of soft round-ended strands
+  (no hard cloth edges); leant against the wall;
+* a folded sheet-iron dustpan: floor and back in one swept section with a rolled bead, two
+  cheeks, a socketed handle.
+
+Slots unchanged from the previous script: 0 SLOT_WOOD_DESK (handles, grip),
+1 SLOT_METAL_IRON (bucket, dustpan, clamp, bail), 2 SLOT_WALL_PLASTER (sorghum, remapped to
+straw), 3 SLOT_FABRIC_CURTAIN (mop strands), 4 SLOT_BRICK_RED (red binding cord).
+Origin bottom-centre, front -Y, the wall behind at +Y.
+"""
 
 from __future__ import annotations
 
@@ -13,176 +31,281 @@ if str(ROOT) not in sys.path:
 import bmesh  # noqa: E402
 import bpy  # noqa: E402
 
-from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
-    add_box,
-    add_box_bottom,
-    add_cylinder,
-    add_lathe,
-    build_mesh_object,
-    run_build_and_save,
+from blender_lib.craft_kit import (  # noqa: E402
+    add_lathe_axis,
+    add_loft,
+    add_rod,
+    add_rounded_box,
+    add_screw_head,
+    add_sweep,
+    dome_profile,
+    ease_polygon_corners,
+    rounded_rect_loop,
+    rounded_rect_profile,
+    turned_profile,
 )
+from blender_lib.geo_primitives import build_mesh_object  # noqa: E402
+from scenes.vintage_old_school.assets._geo_utils import run_build_and_save  # noqa: E402
 
 ASSET_ID = "prop_cleaning_corner_set"
 OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
+WOOD, IRON, STRAW, CLOTH, CORD = 0, 1, 2, 3, 4
+SLOTS = [
+    "SLOT_WOOD_DESK",
+    "SLOT_METAL_IRON",
+    "SLOT_WALL_PLASTER",
+    "SLOT_FABRIC_CURTAIN",
+    "SLOT_BRICK_RED",
+]
+Z_AXIS = (0.0, 0.0, 1.0)
+AXES = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), Z_AXIS)
+
+BUCKET_XY = (0.135, 0.03)
+BUCKET_H = 0.27
+
+
+def _place(verts, *, tilt_x: float = 0.0, tilt_y: float = 0.0, at=(0.0, 0.0)) -> None:
+    """Lean a part built upright at the origin (+tilt_x tips the top toward +Y), then move it."""
+    cx, sx = math.cos(math.radians(tilt_x)), math.sin(math.radians(tilt_x))
+    cy, sy = math.cos(math.radians(tilt_y)), math.sin(math.radians(tilt_y))
+    for v in verts:
+        x, y, z = v.co
+        y, z = y * cx + z * sx, -y * sx + z * cx  # about X
+        x, z = x * cy + z * sy, -x * sy + z * cy  # about Y
+        v.co = (x + at[0], y + at[1], z)
+
+
+# --- bucket -------------------------------------------------------------------------------
+
+
+def _bucket_radius(z: float) -> float:
+    r = 0.102 + (0.145 - 0.102) * z / BUCKET_H
+    for zr in (0.075, 0.165):  # pressed ribs
+        r += 0.0035 * math.exp(-(((z - zr) / 0.007) ** 2))
+    return r
+
+
+def bucket_profile() -> list[tuple[float, float]]:
+    """Closed (r, z) section: base, ribbed outer wall, rolled rim, inner wall, inner floor."""
+    t = 0.0016
+    rr = 0.0045  # rim wire bead radius
+    rc, zc = _bucket_radius(BUCKET_H) - t / 2, BUCKET_H - rr
+    zs = [0.012 + (zc - 0.006 - 0.012) * k / 40 for k in range(41)]
+    pts = [(0.001, 0.0), (0.094, 0.0), (0.099, 0.002), (0.102, 0.008)]
+    pts += [(_bucket_radius(z), z) for z in zs]
+    for k in range(15):  # rolled rim: up the outside, over the top, down the inside
+        a = math.radians(-60.0 + 300.0 * k / 14)
+        pts.append((rc + rr * math.cos(a), zc + rr * math.sin(a)))
+    pts += [(_bucket_radius(z) - t, z) for z in reversed(zs[2:])]
+    pts += [(0.098, 0.010), (0.001, 0.010)]
+    return ease_polygon_corners(pts, 0.0006)
+
+
+def _bucket(bm) -> None:
+    bx, by = BUCKET_XY
+    add_lathe_axis(bm, bucket_profile(), origin=(bx, by, 0.0), segments=40, mat_idx=IRON)
+    ear_z = BUCKET_H - 0.022
+    r_ear = _bucket_radius(ear_z)
+    for sx in (-1.0, 1.0):  # ears on the X sides, riveted
+        ex = bx + sx * r_ear
+        add_lathe_axis(
+            bm,
+            dome_profile(0.016, 0.004, samples=3),
+            origin=(ex, by, ear_z),
+            axis=(sx, 0.0, 0.0),
+            segments=16,
+            mat_idx=IRON,
+        )
+        for dz in (-0.007, 0.007):
+            add_screw_head(
+                bm, (ex + sx * 0.0035, by, ear_z + dz), (sx, 0.0, 0.0), 0.0025, mat_idx=IRON
+            )
+    # Wire bail, dropped back against the wall side (+Y) at 35 deg.
+    wire = rounded_rect_profile(0.0055, 0.0055, 0.0027, segments=3)
+    lean = math.radians(35.0)
+    span = r_ear + 0.008
+    path = []
+    for k in range(25):
+        a = math.pi * k / 24
+        h = 0.13 * math.sin(a)
+        path.append((bx - span * math.cos(a), by + h * math.sin(lean), ear_z + h * math.cos(lean)))
+    add_sweep(bm, wire, path, up=(0.0, -math.cos(lean), math.sin(lean)), mat_idx=IRON)
+    top = path[12]
+    grip = turned_profile(0.10, 0.013, 0.0105, beads=(0.08, 0.92), bead_r=0.0012, samples=20)
+    add_lathe_axis(
+        bm, grip, origin=(top[0] - 0.05, top[1], top[2]), axis=(1.0, 0.0, 0.0), mat_idx=WOOD
+    )
+
+
+# --- broom --------------------------------------------------------------------------------
+
+
+def _broom(bm) -> list:
+    verts = []
+    # Bundle: flattened fan, wide at the sweeping edge, gathered under the bindings.
+    rings = []
+    for k in range(13):
+        u = k / 12
+        z = 0.004 + 0.31 * u
+        hx = 0.115 - 0.085 * u**0.8
+        hy = 0.020 - 0.006 * u
+        r = min(hx, hy) * (0.55 + 0.45 * u)
+        rings.append([(x, y, z) for x, y in rounded_rect_loop(hx, hy, r, corner_segments=3)])
+    tip = [(x, y, 0.0) for x, y in rounded_rect_loop(0.110, 0.016, 0.010, corner_segments=3)]
+    verts += add_loft(bm, [tip, *rings], mat_idx=STRAW)
+    # Loose straws splaying out of the sweeping edge.
+    for i in range(17):
+        f = (i / 16) * 2 - 1
+        x0 = 0.10 * f
+        y0 = 0.012 * math.sin(i * 2.3)
+        verts += add_rod(
+            bm,
+            (x0 * 0.85, y0, 0.12 + 0.03 * math.cos(i)),
+            (x0 * 1.10 + 0.004 * math.sin(i * 3.1), y0 * 1.4, 0.003),
+            0.0022,
+            0.0016,
+            segments=6,
+            mat_idx=STRAW,
+        )
+    # Red cord bindings round the gathered neck.
+    cord = rounded_rect_profile(0.006, 0.006, 0.003, segments=3)
+    for zc in (0.205, 0.245, 0.285):
+        u = (zc - 0.004) / 0.31
+        hx, hy = 0.115 - 0.085 * u**0.8 + 0.002, 0.020 - 0.006 * u + 0.002
+        loop = rounded_rect_loop(hx, hy, hy * 0.9, corner_segments=4)
+        verts += add_sweep(
+            bm, cord, [(x, y, zc) for x, y in loop], up=Z_AXIS, closed_path=True, mat_idx=CORD
+        )
+    # Bamboo handle with nodes, running down into the bundle.
+    handle = turned_profile(
+        0.80, 0.0125, 0.0115, beads=(0.22, 0.47, 0.72, 0.96), bead_r=0.0016, samples=40
+    )
+    verts += add_lathe_axis(bm, handle, origin=(0.0, 0.0, 0.25), segments=14, mat_idx=WOOD)
+    return verts
+
+
+# --- mop ----------------------------------------------------------------------------------
+
+
+def strand_profile(length: float, r: float) -> list[tuple[float, float]]:
+    """Soft cotton strand: round-ended, no flat caps (keeps the cloth free of hard edges)."""
+    pts = []
+    for k in range(6):
+        a = (math.pi / 2) * k / 5
+        pts.append((max(r * math.sin(a), r * 0.08), r - r * math.cos(a)))
+    pts += [(r * 0.92, length * 0.5)]
+    for k in range(5, -1, -1):
+        a = (math.pi / 2) * k / 5
+        pts.append((max(r * 0.85 * math.sin(a), r * 0.08), length - r * 0.85 * (1 - math.cos(a))))
+    return pts
+
+
+def _mop(bm) -> list:
+    verts = []
+    z_clamp = 0.105
+    verts += add_rounded_box(
+        bm, (0.0, 0.0, z_clamp), AXES, (0.12, 0.032, 0.026), radius=0.005, segments=2, mat_idx=IRON
+    )
+    for sx in (-0.042, 0.042):  # wing screws through the clamp
+        verts += add_screw_head(bm, (sx, -0.016, z_clamp), (0.0, -1.0, 0.0), 0.006, mat_idx=IRON)
+        verts += add_rounded_box(
+            bm,
+            (sx, -0.022, z_clamp),
+            AXES,
+            (0.022, 0.004, 0.007),
+            radius=0.0018,
+            segments=2,
+            mat_idx=IRON,
+        )
+    # Strands: two rows hanging from the clamp and fanning onto the floor.
+    for row, (yy, n) in enumerate(((-0.008, 13), (0.008, 12))):
+        for i in range(n):
+            f = (i + 0.5 * row) / (n - 1) * 2 - 1
+            x0 = 0.052 * f
+            x1 = 0.085 * f + 0.010 * math.sin(i * 1.7 + row)
+            y1 = yy * 4.0 + 0.020 * math.cos(i * 2.3 + row)
+            start = (x0, yy, z_clamp - 0.006)
+            end = (x1, y1, 0.004)
+            d = [e - s for e, s in zip(end, start, strict=True)]
+            length = math.sqrt(sum(c * c for c in d))
+            verts += add_lathe_axis(
+                bm,
+                strand_profile(length, 0.0055),
+                origin=start,
+                axis=d,
+                segments=7,
+                mat_idx=CLOTH,
+            )
+    verts += add_rod(
+        bm, (0.0, 0.0, z_clamp), (0.0, 0.0, 1.13), 0.0125, 0.011, end_ease=0.006, mat_idx=WOOD
+    )
+    return verts
+
+
+# --- dustpan ------------------------------------------------------------------------------
+
+PAN_HW, PAN_D, PAN_H = 0.120, 0.200, 0.075
+PAN_Y_BACK = -0.005
+
+
+def pan_section() -> list[tuple[float, float]]:
+    """Path +X, up Z: s -> -Y (front), t = height. Floor + back in one sheet, rolled top."""
+    t = 0.0018
+    rb = 0.012  # inside bend radius floor -> back
+    pts = [(PAN_D, 0.0), (PAN_D - 0.004, t + 0.0004), (rb + t, t)]
+    for k in range(1, 6):
+        a = -math.pi / 2 - (math.pi / 2) * k / 6
+        pts.append((rb + t + rb * math.cos(a), t + rb + rb * math.sin(a)))
+    pts += [(t, PAN_H - 0.006)]
+    for k in range(0, 10):  # rolled bead over the top, outward (+Y)
+        a = math.pi * k / 9
+        pts.append((-0.004 + 0.004 * math.cos(a) + t / 2, PAN_H - 0.004 + 0.004 * math.sin(a)))
+    pts += [(0.0, PAN_H - 0.008), (0.0, rb + t)]
+    for k in range(1, 6):
+        a = math.pi + (math.pi / 2) * k / 6
+        pts.append((rb + t + (rb + t) * math.cos(a), rb + t + (rb + t) * math.sin(a)))
+    return pts
+
+
+def _dustpan(bm) -> None:
+    x0, x1 = -PAN_HW, PAN_HW
+    xs = [x0 + (x1 - x0) * k / 6 for k in range(7)]
+    add_sweep(bm, pan_section(), [(x, PAN_Y_BACK, 0.0) for x in xs], end_ease=0.0, mat_idx=IRON)
+    # Cheeks: sheet triangles from the back bead down to the front lip.
+    yb, yf = PAN_Y_BACK, PAN_Y_BACK - PAN_D
+    outline = [(yb, 0.003), (yb, PAN_H - 0.006), (yb - 0.06, PAN_H - 0.016), (yf + 0.01, 0.010)]
+    for sx in (-1.0, 1.0):
+        rings = [[(sx * (PAN_HW - 0.001 + dx), y, z) for y, z in outline] for dx in (0.0, 0.0018)]
+        add_loft(bm, rings, mat_idx=IRON)
+    # Socket on the back and a wooden handle rising toward the wall.
+    sock = [(0.001, 0.0), (0.016, 0.0), (0.016, 0.004), (0.013, 0.010), (0.013, 0.055)]
+    sock += [(0.0145, 0.058), (0.012, 0.060), (0.001, 0.060)]
+    s0 = (0.0, PAN_Y_BACK + 0.012, PAN_H * 0.55)
+    tip = (0.0, PAN_Y_BACK + 0.10, 0.80)
+    d = [e - s for e, s in zip(tip, s0, strict=True)]
+    add_lathe_axis(bm, ease_polygon_corners(sock, 0.0006), origin=s0, axis=d, mat_idx=IRON)
+    add_rod(bm, s0, tip, 0.0115, 0.0105, end_ease=0.006, mat_idx=WOOD)
+    add_screw_head(bm, (0.0, PAN_Y_BACK + 0.0015, PAN_H * 0.55), (0, 1, 0), 0.004, mat_idx=IRON)
 
 
 def build() -> bpy.types.Object:
     bm = bmesh.new()
-
-    # Slots:
-    # 0 = Bamboo/wooden handles & bucket grip (SLOT_WOOD_DESK)
-    # 1 = Galvanized iron bucket, dustpan & mop clamp (SLOT_METAL_IRON)
-    # 2 = Golden dried sorghum bristles (remapped to straw_mat)
-    # 3 = Cotton mop head strands (remapped to enamel_mug_mat)
-    # 4 = Red binding cord around broom collar (remapped to flag_red_mat)
-
-    # 1. Galvanized metal bucket on right (x = +0.14) with rolled lip & arched bail handle
-    bx, by = 0.14, 0.02
-    add_lathe(
-        bm,
-        [
-            (0.105, 0.0),
-            (0.146, 0.268),
-            (0.155, 0.280),
-            (0.142, 0.280),
-            (0.138, 0.265),
-            (0.099, 0.012),
-        ],
-        segments=22,
-        center=(bx, by, 0.0),
-        close_bottom=True,
-        mat_idx=1,
-    )
-    for sy_ear in (-0.146, 0.146):
-        add_box(bm, (bx, by + sy_ear, 0.255), (0.026, 0.010, 0.032), bevel=0.002, mat_idx=1)
-    # Arched wire bail handle tilted +32 deg to the front with turned wooden hand grip
-    for i in range(9):
-        t = (i + 0.5) / 9.0
-        ang = t * math.pi
-        hx = bx + 0.065 * math.sin(ang)
-        hy = by + 0.148 * math.cos(ang)
-        hz_b = 0.262 + 0.125 * math.sin(ang)
-        rot_x = math.degrees(math.atan2(-0.148 * math.sin(ang), 0.125 * math.cos(ang)))
-        add_cylinder(
-            bm,
-            (hx, hy, hz_b),
-            0.004,
-            0.004,
-            0.056,
-            segments=6,
-            rot_deg=(rot_x, 0.0, 0.0),
-            mat_idx=1,
-        )
-    add_cylinder(
-        bm,
-        (bx + 0.065, by, 0.387),
-        0.011,
-        0.011,
-        0.095,
-        segments=10,
-        rot_deg=(90.0, 0.0, 0.0),
-        mat_idx=0,
-    )
-
-    # 2. Classic 1980s bamboo-handle sorghum broom (高粱扫帚) on left (x = -0.15)
-    add_cylinder(
-        bm,
-        (-0.145, 0.02, 0.65),
-        0.012,
-        0.010,
-        0.96,
-        segments=10,
-        rot_deg=(-5.0, 4.0, 0.0),
-        mat_idx=0,
-    )
-    for nz in (0.34, 0.56, 0.78, 1.00):
-        add_cylinder(
-            bm,
-            (-0.150 + (nz - 0.65) * 0.07, 0.02, nz),
-            0.0135,
-            0.0135,
-            0.010,
-            segments=10,
-            rot_deg=(-5.0, 4.0, 0.0),
-            mat_idx=0,
-        )
-    # Fanned multi-bundle golden sorghum bristle head + crimson twine binding bands
-    for b_idx in range(-2, 3):
-        off_x = b_idx * 0.042
-        yaw_tilt = b_idx * 5.0
-        add_cylinder(
-            bm,
-            (-0.175 + off_x, 0.045, 0.125),
-            0.032,
-            0.016,
-            0.25,
-            segments=8,
-            rot_deg=(-5.0, 4.0 + yaw_tilt, 0.0),
-            mat_idx=2,
-        )
-    for cz in (0.20, 0.235):
-        add_box(
-            bm,
-            (-0.172, 0.042, cz),
-            (0.125, 0.048, 0.014),
-            rot_deg=(-5.0, 4.0, 0.0),
-            bevel=0.002,
-            mat_idx=4,
-        )
-
-    # 3. Leaning white cotton-strand mop beside broom (x = -0.02, y = +0.09)
-    add_cylinder(
-        bm,
-        (-0.02, 0.08, 0.62),
-        0.012,
-        0.011,
-        1.06,
-        segments=10,
-        rot_deg=(-7.0, -3.0, 0.0),
-        mat_idx=0,
-    )
-    add_box(bm, (-0.01, 0.145, 0.12), (0.14, 0.036, 0.028), rot_deg=(-7.0, -3.0, 0.0), mat_idx=1)
-    for mi in range(-2, 3):
-        add_cylinder(
-            bm,
-            (-0.01 + mi * 0.026, 0.152, 0.062),
-            0.016,
-            0.010,
-            0.12,
-            segments=7,
-            rot_deg=(-7.0, -3.0 + mi * 4.0, 0.0),
-            mat_idx=3,
-        )
-
-    # 4. Folded sheet-metal open dustpan (铁簸箕) in center-front
-    dp_x, dp_y = 0.00, -0.09
-    add_box_bottom(bm, dp_x, dp_y, 0.000, 0.24, 0.21, 0.006, mat_idx=1)
-    add_box_bottom(bm, dp_x, dp_y + 0.10, 0.006, 0.24, 0.008, 0.075, mat_idx=1)
-    for sx in (-0.116, 0.116):
-        add_box_bottom(bm, dp_x + sx, dp_y + 0.01, 0.006, 0.008, 0.19, 0.055, mat_idx=1)
-    add_cylinder(
-        bm,
-        (dp_x, dp_y + 0.08, 0.42),
-        0.010,
-        0.010,
-        0.72,
-        segments=8,
-        rot_deg=(-5.0, 0.0, 0.0),
-        mat_idx=0,
-    )
-
+    _bucket(bm)
+    _place(_broom(bm), tilt_x=7.0, tilt_y=-4.0, at=(-0.155, 0.040))
+    _place(_mop(bm), tilt_x=6.0, tilt_y=3.0, at=(-0.020, 0.075))
+    _dustpan(bm)
+    zmin = min(v.co[2] for v in bm.verts)
+    for v in bm.verts:
+        x, y, z = v.co
+        v.co = (x, y, z - zmin)
     return build_mesh_object(
         ASSET_ID,
         bm,
-        [
-            "SLOT_WOOD_DESK",
-            "SLOT_METAL_IRON",
-            "SLOT_WALL_PLASTER",
-            "SLOT_FABRIC_CURTAIN",
-            "SLOT_BRICK_RED",
-        ],
+        SLOTS,
         uv_scale=2.0,
-        smooth_angle_deg=35.0,
+        smooth_shading=True,
+        add_weighted_normals=True,
+        auto_sharp_angle_deg=50.0,
     )
 
 

@@ -61,11 +61,14 @@ uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --min-
 2. 优先复用 `blender_lib.geo_primitives`（深窗洞进深、4mm 阴影缝勒脚、安全 `/\` 坡屋顶 + 山墙封口、双面正立 UV 标牌、悬链线、`Bevel + WeightedNormal` 与人类微扰动）及 `blender_lib.env_details`（达芬奇分枝树、盆栽、垂坠布料、木箱盆具）；
 3. 自动运行两项单资产校验：
    - **3D 几何体检**：`blender_lib.asset_qa.audit_standalone_asset()` 必须通过（底面原点、尺寸吻合、零 `None` 空槽、UV 存在、多边形复杂度达标、`PIVOT_*` 齐全、屋顶法线向上）；
+   - **细节预算（反方块世界）**：`blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/<scene>/scene_manifest.json` 按 `tier × 材质族` 预算逐资产量化面数、子部件数、裸长方体面积占比、未倒角 90° 硬边占比与砖石/瓦面浮雕密度（预算表与标定见 [DETAIL_BUDGET.md](DETAIL_BUDGET.md)），再用 `manifest_tool detail-budget <manifest> --strict` 汇总并检查贴图像素密度（px/m）是否达到资产档位要求；
    - **视觉闭环对比**：`clay_turntable.render_asset_clay_views()` + `compare_sheet side-by-side` 拼出目标白模与渲染四视图对比卡，迭代至轮廓厚度与构造完全一致。
    - **【闸门 3 检查表】**：
      - [ ] 全资产 `audit_standalone_asset()` 100% 通过（含 `check_factory_leaks=True` 零默认 Cube 泄漏），无简陋裸方块与 V 型反顶；
+     - [ ] `manifest_tool detail-budget --strict` 零 `DETAIL_*` / `TEXEL_DENSITY_LOW`（确需豁免的资产在清单 `detail_budget` 中写明覆盖值）；
      - [ ] 复杂 `ai_3d_mesh` 资产经 `mesh_normalize` 规整双 UV 通道（`UVMap` 1m + `BakeUV`）并用 `hero_projection`（`dilate_foreground_rgba` + `ShaderNodeRaycast`）完成多视角烘焙；
      - [ ] 四视图白模对比卡经视觉核验过关。
+   - **镜头复刻闭环**：给每个交付镜头在清单里写 `shot_spec`（P0/P1/P2 必备元素、区域框、数量、工艺清单），用 `tools.replicate run` 每轮只改修复清单前一两条，退步回退、停滞换策略，直到分数过线、P0/P1 全 ok 后交人工终审，详见 [REPLICATION_LOOP.md](REPLICATION_LOOP.md)。
 
 ---
 
@@ -93,6 +96,11 @@ uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --min-
 2. **Blender 5.1 物理光影、多房间/招牌图集与片场去穿帮**：
    - `blender_lib.stylized_shader`：加载多房间视差/斜视角贴图图集（`build_multi_window_interior_material(atlas_grid=...)`）、2×2 店招图集（`build_atlas_signbox_material()`）及有机扭曲岩层山地材质（`build_biome_terrain_material()`）；
    - `blender_lib.lighting_env`：`apply_lighting_preset()` 启用 `MULTIPLE_SCATTERING` 物理天光 / `setup_twilight_cloud_sky()` 双阶暮色流云、分机位 EV100 曝光、`STREAKS` + `FOG_GLOW` 安全双段辉光（严禁 `GHOSTS`）、`add_window_light_portals()` 与 `add_shadow_pocket_practicals()`（Light Linking）；控光黑旗 `CinemaNegativeFill_*` 默认关闭 `visible_shadow`/`visible_glossy`，`RimFillLight` 关闭 `visible_glossy`，杜绝湿路面黑影矩形与白/蓝光斑反射穿帮。
+   - **Q4 光影排布与测光**（详见 [MODELING_CRAFT_GUIDE.md 第十六节](MODELING_CRAFT_GUIDE.md)）：
+     - 渲染前 `scene_qa plan-lighting <manifest>` 必须 PASS，不允许正面平光，也不允许阳光照不到窗或主立面。
+     - 灯光由 `lighting_rig.build_lighting_rig(manifest, scene)` 按清单 `lighting.rig` 生成。
+     - 每个机位先 `apply_shot_sun()`，再 `auto_expose_camera()` 按参考图测光，不手写 EV。
+     - 成片后运行 `scene_qa compare-lighting REF RENDER ...`，零 `EXPOSURE_MISMATCH` / `SHADOWS_CRUSHED` 才能交图。
 3. **交图前 9 重自动化硬门禁与 6 机位视觉查错闭环（不达标禁止呈交用户）**：
    - **总场景与环境 3D 硬门禁**（在总装脚本中全部执行）：
      1. `asset_qa.audit_assembled_scene(..., check_focus_frustum=True)`（空槽 / 反顶 / 碰撞 / 视锥遮挡与对焦）；
