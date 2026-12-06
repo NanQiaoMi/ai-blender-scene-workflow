@@ -314,12 +314,13 @@ def render_frame(
     return info
 
 
-def _add_clay_sun(sun: dict[str, Any], rotation_deg: float) -> dict[str, Any]:
+def _add_clay_sun(sun: dict[str, Any], rotation_deg: float, energy: float) -> dict[str, Any]:
     """Add a real SUN lamp along the Nishita sun ray.
 
     EEVEE does not cast crisp shadows from the sky texture's sun disc (only Cycles does), so
     without this lamp clay frames have no window patches or cast shadows, and the reference's
-    strongest structure lines (shadow edges) can never match.
+    strongest structure lines (shadow edges) can never match. ``energy`` must be calibrated
+    against the clay dome (`lighting_rig.clay_sun_energy`), or the dome drowns it.
     """
     from mathutils import Vector
 
@@ -328,7 +329,7 @@ def _add_clay_sun(sun: dict[str, Any], rotation_deg: float) -> dict[str, Any]:
     elev = float(sun["elevation_deg"])
     sv = Vector(sun_vector(elev, rotation_deg))
     data = bpy.data.lights.new("_ProbeClaySun", "SUN")
-    data.energy = 4.0
+    data.energy = float(energy)
     data.color = (1.0, 0.9, 0.78)
     data.angle = math.radians(float(sun.get("size_deg", 0.8)))
     obj = bpy.data.objects.new("_ProbeClaySun", data)
@@ -338,17 +339,50 @@ def _add_clay_sun(sun: dict[str, Any], rotation_deg: float) -> dict[str, Any]:
     return {"elevation_deg": elev, "rotation_deg": rotation_deg, "energy": data.energy}
 
 
+def _clay_world(scene: Any) -> dict[str, Any]:
+    """Swap the Nishita world for the weak uniform clay dome (see `lighting_rig.CLAY_*`)."""
+    from blender_lib.lighting_rig import CLAY_DOME_RGB, CLAY_DOME_STRENGTH
+
+    world = bpy.data.worlds.new("_ProbeClayWorld")
+    world.use_nodes = True
+    nt = world.node_tree
+    bg = next(n for n in nt.nodes if n.type == "BACKGROUND")
+    bg.inputs["Color"].default_value = (*CLAY_DOME_RGB, 1.0)
+    bg.inputs["Strength"].default_value = CLAY_DOME_STRENGTH
+    scene.world = world
+    return {"dome_rgb": list(CLAY_DOME_RGB), "dome_strength": CLAY_DOME_STRENGTH}
+
+
+def _mute_practicals(rig: dict[str, Any]) -> list[str]:
+    """Daylight clay frames: practical fixtures only add hot spots once EV is ~0, not -3."""
+    muted = []
+    for name in rig.get("practicals", []):
+        obj = bpy.data.objects.get(name)
+        if obj is not None and obj.type == "LIGHT":
+            obj.data.energy = 0.0
+            muted.append(name)
+    return muted
+
+
 def _light_and_expose(
     scene: Any, manifest: dict[str, Any], args: argparse.Namespace, cam_cfg: dict[str, Any]
 ) -> dict[str, Any]:
     """Same light path as the lookdev script: rig -> per-shot sun -> exposure solved to ref."""
     try:
-        from blender_lib.lighting_rig import apply_shot_sun, auto_expose_camera, build_lighting_rig
+        from blender_lib.lighting_rig import (
+            apply_shot_sun,
+            auto_expose_camera,
+            build_lighting_rig,
+            clay_sun_energy,
+        )
 
         rig = build_lighting_rig(manifest, scene, mood="day")
         sun_rot = apply_shot_sun(scene, rig, cam_cfg)
-        sun_lamp = _add_clay_sun(rig["sun"], sun_rot)
-        scene.view_settings.exposure = float(rig["exposure"]["fallback_ev"])
+        dome = _clay_world(scene)
+        muted = _mute_practicals(rig)
+        sun_lamp = _add_clay_sun(rig["sun"], sun_rot, clay_sun_energy())
+        # The clay dome is ~an order of magnitude dimmer than Nishita: start the solve at EV 0.
+        scene.view_settings.exposure = 0.0
         ref = cam_cfg.get("reference_image")
         ref_path = args.manifest.resolve().parent / ref if ref else None
         exp = auto_expose_camera(
@@ -360,15 +394,17 @@ def _light_and_expose(
         )
         print(f"[probe] rig ok: sun={sun_rot:.1f} ev={exp.get('ev')} ({exp.get('mode')})")
         return {
-            "lighting": "rig+sun_lamp",
+            "lighting": "rig+clay_dome+sun_lamp",
             "sun_rotation_deg": sun_rot,
             "sun_lamp": sun_lamp,
+            "clay_dome": dome,
+            "muted_practicals": muted,
             "exposure": exp,
         }
     except Exception as exc:  # keep the probe useful even if the rig fails
         print(f"[probe] lighting rig failed ({exc!r}); using a plain sun")
         sun = bpy.data.objects.new("_ProbeSun", bpy.data.lights.new("_ProbeSun", "SUN"))
-        sun.data.energy = 4.0
+        sun.data.energy = 5.5
         sun.rotation_euler = (0.9, 0.0, -1.1)
         scene.collection.objects.link(sun)
         return {"lighting": "fallback_sun", "error": repr(exc)}

@@ -115,7 +115,7 @@ uv run python -m tools.replicate status scenes/vintage_old_school/scene_manifest
 
 **通过标准（这一步验证的是“量具”，不是分数过线）**
 
-- `probe.json` 里 `render.lighting` 为 `"rig+sun_lamp"`，且有 `sun_lamp` 字段；若是 `"fallback_sun"`，看同一处的 `error` 和 `blender.log`。
+- `probe.json` 里 `render.lighting` 为 `"rig+clay_dome+sun_lamp"`，且有 `sun_lamp`（`energy` ≈ 5.5）与 `clay_dome` 字段，`exposure.ev` 应在 0 附近而不是 −3；若是 `"fallback_sun"`，看同一处的 `error` 和 `blender.log`。
 - `diagnostic.png` 中间那张粘土图：
   - Cam_01：窗户方向（画左）射入的阳光在地面 / 课桌上形成**明显的亮斑和投影**，课桌腿、窗框有影子；
   - Cam_04：立面上有屋檐、门廊投下的阴影，阴影方向与参考图大致一致；
