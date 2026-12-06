@@ -32,9 +32,7 @@ from blender_lib.lighting_env import (  # noqa: E402
 
 SCENE_DIR = Path(__file__).resolve().parent
 MASTER_BLEND = SCENE_DIR / "scene_master.blend"
-DEFAULT_OUT_DIR = Path(
-    r"C:\Users\Legion\.gemini\antigravity\brain\c6a9fe77-8f69-49f3-9ac0-394240340dc1\scratch\photo_portfolio"
-)
+DEFAULT_OUT_DIR = SCENE_DIR / "renders" / "photo_portfolio"
 
 SHOTS: list[dict[str, Any]] = [
     # ------------------------------------------------------------------
