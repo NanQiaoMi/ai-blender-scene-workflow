@@ -14,6 +14,12 @@ concurrency:
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.12 = historical CI baseline; 3.13 = Blender 5.1 bundled Python.
+        python-version: ["3.12", "3.13"]
+    name: lint-and-test (py${{ matrix.python-version }})
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,10 +30,10 @@ jobs:
           enable-cache: true
 
       - name: Set up Python
-        run: uv python install 3.12
+        run: uv python install ${{ matrix.python-version }}
 
       - name: Sync dependencies
-        run: uv sync --extra dev --python 3.12
+        run: uv sync --extra dev --python ${{ matrix.python-version }}
 
       - name: Run Ruff lint
         run: uv run ruff check .
