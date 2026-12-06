@@ -150,7 +150,7 @@ AI 不能自己说“做好了”，要过门禁才算。门禁由 `blender_lib/
 | 8 | 环境去穿帮 | 陡坡植被覆盖、黑旗与补光不入镜、双面招牌不镜像 |
 | 9 | 成片体检 | `scene_qa check-render`：曝光直方图、清晰度、眯眼灰阶 |
 
-**Gate 3 细节预算（拒绝“方块世界”，开发中，见 [PR #38](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/38)）** — 以 Hero 级资产为例：
+**Gate 3 细节预算（拒绝“方块世界”，已上线，见 [PR #38](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/38)）** — 以 Hero 级资产为例：
 
 | 指标 | Hero 级要求 |
 | --- | --- |
@@ -277,7 +277,7 @@ AI 不能自己说“做好了”，要过门禁才算。门禁由 `blender_lib/
 
 ## 8. 正在优化的方向
 
-> 本节内容正在评审中，尚未合入 `main`：[PR #37](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/37) 复刻度门禁 · [PR #38](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/38) 细节预算 · [PR #39](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/39) craft_kit · [PR #40](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/40) Q4 光影 · [PR #36](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/36) Python 3.13+ 兼容。
+> 已合入 `main`：[PR #38](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/38) 细节预算 · [PR #39](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/39) craft_kit · [PR #40](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/40) Q4 光影 · [PR #41](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/41) B1 教室重建 · [PR #42](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/42) 镜头复刻闭环。仍在评审：[PR #37](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/37) 复刻度门禁 · [PR #36](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/36) Python 3.13+ 兼容。
 
 **新门禁上线，自己先不及格。** Gate 3 细节预算门禁一跑，112 个资产里有 **86 个不达标**。现在分 5 批逐件重建：
 
@@ -363,7 +363,7 @@ uv run python -m tools.scene_qa gate25 $M
 
 让 AI Agent 按 [docs/MODELING_CRAFT_GUIDE.md](docs/MODELING_CRAFT_GUIDE.md) 为每件资产写 `scenes/my_scene/assets/<id>/build.py`（开头调用 `geo_primitives.begin_clean_asset_scene()`，米制、底部中心原点、面向 `-Y`），每件资产构建后用 `blender_lib/clay_turntable.py` 出粘土四视图，与参考图对比验收。
 
-> 量化细节预算（`tools/blender_detail_audit.py` + `manifest_tool detail-budget --strict`）随 [PR #38](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/38) 合入后可用。
+> 量化细节预算（`tools/blender_detail_audit.py` + `manifest_tool detail-budget --strict`）已随 [PR #38](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/38) 合入 `main`。
 
 ### 第 6 步：总装、排光、成片体检
 
@@ -374,7 +374,7 @@ uv run python -m tools.compare_sheet roi-zoom ref.png render.png out_roi_2x.png 
 uv run python -m tools.scene_qa check-render render.png --squint-out out_squint.png --check-sharpness
 ```
 
-> 渲染前排光检查 `scene_qa plan-lighting` 与成片-参考影调对比 `scene_qa compare-lighting` 随 [PR #40](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/40) 合入后可用。
+> 渲染前排光检查 `scene_qa plan-lighting` 与成片-参考影调对比 `scene_qa compare-lighting` 已随 [PR #40](https://github.com/NanQiaoMi/ai-blender-scene-workflow/pull/40) 合入 `main`。
 
 ### 重建示范场景
 
