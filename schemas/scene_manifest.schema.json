@@ -273,7 +273,8 @@
           "sun_receiving_normal": {
             "$ref": "#/$defs/vec3",
             "description": "Q4: outward normal of the window/facade that must catch direct sun."
-          }
+          },
+          "shot_spec": { "$ref": "#/$defs/shot_spec" }
         }
       }
     },
@@ -774,6 +775,88 @@
     }
   },
   "$defs": {
+    "norm_box": {
+      "type": "array",
+      "description": "Normalised frame box [x0, y0, x1, y1], origin top-left, 0..1.",
+      "items": { "type": "number", "minimum": 0, "maximum": 1 },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "shot_spec": {
+      "type": "object",
+      "description": "Replication contract for one camera: what the reference shows and must be matched. Scored by tools/replicate.py (docs/REPLICATION_LOOP.md).",
+      "additionalProperties": false,
+      "properties": {
+        "environment": {
+          "type": "string",
+          "description": "Environment kit this shot belongs to (drives craft standards).",
+          "enum": [
+            "interior_classroom",
+            "interior_corridor",
+            "exterior_facade",
+            "exterior_courtyard",
+            "street",
+            "landscape"
+          ]
+        },
+        "summary": { "type": "string" },
+        "design_notes": {
+          "type": "array",
+          "description": "Facts read off the reference that the manifest/assets must honour (roof form, bay rhythm, materials).",
+          "items": { "type": "string" }
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "priority"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" },
+              "label": { "type": "string" },
+              "priority": { "type": "string", "enum": ["P0", "P1", "P2"] },
+              "kind": { "type": "string", "enum": ["object", "feature", "surface", "cluster"] },
+              "assets": {
+                "type": "array",
+                "description": "Manifest asset ids that realise this element (any of them counts).",
+                "items": { "type": "string" }
+              },
+              "region": { "$ref": "#/$defs/norm_box" },
+              "region_tolerance": { "type": "number", "minimum": 0, "maximum": 0.5 },
+              "min_iou": { "type": "number", "minimum": 0, "maximum": 1 },
+              "min_visible": { "type": "number", "minimum": 0, "maximum": 1 },
+              "min_count": { "type": "integer", "minimum": 1 },
+              "craft": {
+                "type": "array",
+                "description": "Sub-structures/finish the model must show (checked visually, listed in the fix list).",
+                "items": { "type": "string" }
+              },
+              "material": { "type": "string" },
+              "distance": { "type": "string", "enum": ["close", "mid", "far"] }
+            }
+          }
+        },
+        "lighting_targets": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "key_direction": { "type": "string" },
+            "key_color": { "type": "string" },
+            "mood": { "type": "string" },
+            "must_have": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "tone_tolerances": { "type": "object", "additionalProperties": { "type": "number" } },
+        "acceptance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clay": { "type": "object", "additionalProperties": { "type": "number" } },
+            "lookdev": { "type": "object", "additionalProperties": { "type": "number" } }
+          }
+        }
+      }
+    },
     "detail_budget_limits": {
       "type": "object",
       "additionalProperties": false,
