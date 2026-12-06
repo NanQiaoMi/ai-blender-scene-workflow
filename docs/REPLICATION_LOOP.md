@@ -128,4 +128,5 @@ Blender 查找顺序：`--blender` → 环境变量 `BLENDER_BIN` → macOS `/Ap
 ## 5. 与其他闸门的关系
 
 - Gate 3 细节预算（[DETAIL_BUDGET.md](DETAIL_BUDGET.md)）管**单个资产**够不够精细；复刻闭环管**这一镜**像不像参考图。两者都要过。
+- 在渲染机上首次验证探针与建立基线的步骤见 [RENDER_MACHINE_TESTING.md](RENDER_MACHINE_TESTING.md) 的 T3。
 - 粘土模式（低清 EEVEE）可以在本机跑，用于形体与构图迭代；lookdev 成片（Cycles）仍在渲染机上出，再用 `score --mode lookdev` 打分。
