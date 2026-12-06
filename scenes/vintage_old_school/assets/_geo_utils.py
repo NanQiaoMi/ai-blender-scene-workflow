@@ -324,8 +324,52 @@ def run_build_and_save(
     builder_fn: Any,
     out_blend: Path,
 ) -> bpy.types.Object:
-    """Reset scene, invoke `builder_fn()`, save `asset.blend`, and return root object."""
+    """Reset scene, invoke `builder_fn()`, save `asset.blend`, and return root object.
+
+    After saving, the asset is measured against its manifest detail budget
+    (docs/DETAIL_BUDGET.md) and the findings are printed, so a box-assembly regression shows
+    up the moment the build script runs instead of at the final Gate 3 audit. Advisory by
+    default; set ``DETAIL_AUDIT_STRICT=1`` to exit non-zero when the budget is missed.
+    """
     reset_empty_scene()
     root_obj = builder_fn()
     save_asset_blend(out_blend)
+    report_detail_budget(asset_id)
     return root_obj
+
+
+MANIFEST_PATH = Path(__file__).resolve().parents[1] / "scene_manifest.json"
+
+
+def report_detail_budget(asset_id: str, manifest_path: Path = MANIFEST_PATH) -> list[str]:
+    """Print the detail-budget verdict for the meshes now in the scene; return the findings."""
+    import json
+    import os
+
+    from blender_lib.asset_qa import audit_asset_detail_budget
+    from blender_lib.detail_metrics import resolve_detail_budget
+
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        asset = next((a for a in manifest.get("assets", []) if a.get("id") == asset_id), None)
+        if asset is None:
+            print(f"[detail] {asset_id}: not in manifest, budget not checked")
+            return []
+        budget = resolve_detail_budget(asset, manifest)
+        meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+        result = audit_asset_detail_budget(meshes, budget, label=asset_id)
+    except Exception as exc:  # advisory: never lose a saved build to a metrics failure
+        print(f"[detail] {asset_id}: audit skipped ({type(exc).__name__}: {exc})")
+        return []
+    m = result["metrics"]
+    print(
+        f"[detail] {asset_id} tier={budget.get('tier')} polys={m['polys']} "
+        f"parts={m['subparts']} raw_box_area={m['box_area_ratio']:.2f} "
+        f"cuboid_share={m['cuboid_part_ratio']:.2f} sharp={m['sharp_edge_ratio']:.2f} "
+        f"-> {'PASS' if result['passed'] else 'FAIL'}"
+    )
+    for issue in result["issues"]:
+        print(f"[detail]   {issue}")
+    if result["issues"] and os.environ.get("DETAIL_AUDIT_STRICT") == "1":
+        raise SystemExit(f"{asset_id}: detail budget not met ({len(result['issues'])} findings)")
+    return list(result["issues"])

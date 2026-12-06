@@ -560,6 +560,7 @@
               "min_polys": { "type": ["integer", "null"], "minimum": 0 },
               "min_subparts": { "type": ["integer", "null"], "minimum": 0 },
               "max_box_area_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+              "max_cuboid_part_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
               "max_sharp_edge_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
               "texel_density_px_per_m": { "type": ["number", "null"], "minimum": 0 },
               "materials": { "$ref": "#/$defs/detail_material_rules" }
@@ -667,6 +668,7 @@
         "min_polys": { "type": ["integer", "null"], "minimum": 0 },
         "min_subparts": { "type": ["integer", "null"], "minimum": 0 },
         "max_box_area_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "max_cuboid_part_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
         "max_sharp_edge_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
         "texel_density_px_per_m": { "type": ["number", "null"], "minimum": 0 }
       }
