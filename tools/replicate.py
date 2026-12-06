@@ -159,10 +159,28 @@ def _git(*args: str) -> str:
 def _changed_files() -> list[str]:
     files = []
     for line in _git("status", "--porcelain", "--untracked-files=no").splitlines():
-        path = line[3:].strip()
+        # _git() strips the output, which eats the first line's leading status space, so split
+        # on whitespace instead of slicing a fixed "XY " prefix (".gitignore" became "gitignore").
+        parts = line.split(maxsplit=1)
+        path = parts[1].split(" -> ")[-1].strip() if len(parts) == 2 else ""
         if path and not path.endswith(".ledger.jsonl"):
             files.append(path)
     return files
+
+
+def portable_path(path: Path | str) -> str:
+    """Path for the committed ledger: repo-relative, never a machine-specific absolute path.
+
+    The ledger is committed (and the repo may be public), so absolute paths would leak the local
+    user name and are meaningless on the render machine anyway.
+    """
+    p = Path(path)
+    if not p.is_absolute():
+        return p.as_posix()
+    try:
+        return p.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return f"<external>/{p.name}"
 
 
 def reserve_iteration(scene_dir: Path, cam_id: str) -> tuple[int, Path]:
@@ -420,10 +438,10 @@ def score_and_record(
         "note": note,
         "git_head": _git("rev-parse", "HEAD"),
         "changed_files": _changed_files(),
-        "render": str(render),
-        "artifacts": str(iter_dir.relative_to(scene_dir))
+        "render": portable_path(render),
+        "artifacts": iter_dir.relative_to(scene_dir).as_posix()
         if iter_dir.is_relative_to(scene_dir)
-        else str(iter_dir),
+        else portable_path(iter_dir),
     }
     entry["judgement"] = judge_iteration(history, entry)
     if card["passed"]:

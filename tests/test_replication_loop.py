@@ -223,3 +223,12 @@ def test_judge_ignores_history_from_another_instrument() -> None:
     assert j["verdict"] == "baseline" and j["instrument_changed"]
     again = {**_entry(3, 0.30), "instrument": "bbb"}
     assert judge_iteration([old, new], again)["verdict"] == "regressed"
+
+
+def test_portable_path_never_leaks_absolute_paths() -> None:
+    from tools.replicate import ROOT, portable_path
+
+    inside = ROOT / "scenes" / "x" / "render.png"
+    assert portable_path(inside) == "scenes/x/render.png"
+    assert portable_path("/somewhere/else/render.png") == "<external>/render.png"
+    assert portable_path("scenes/x/render.png") == "scenes/x/render.png"
