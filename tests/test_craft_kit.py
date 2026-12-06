@@ -16,7 +16,9 @@ from blender_lib.craft_kit import (
     molding_profile,
     profiled_slab_rings,
     rect_path,
+    rounded_rect_loop,
     rounded_rect_profile,
+    rr_lathe_rings,
     signed_area,
     subtract_rects,
     sweep_rings,
@@ -213,3 +215,96 @@ def test_wide_stile_frame_with_high_fill_is_not_a_cuboid() -> None:
     # The same outline as a solid slab is a cuboid.
     slab = loft_mesh(profiled_slab_rings((0, 0), 0.0, (0.40, 0.45), corner_segments=1))
     assert compute_mesh_detail_metrics(*slab)["cuboid_parts"] == 1
+
+
+def test_rounded_box_rings_keep_size_and_ease_every_edge() -> None:
+    from blender_lib.craft_kit import rounded_box_rings
+
+    axes = ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))  # a panel facing -Y
+    rings = rounded_box_rings((0.0, 0.0, 0.5), axes, (0.4, 0.3, 0.02), radius=0.004)
+    pts = [p for r in rings for p in r]
+    xs, ys, zs = zip(*pts, strict=True)
+    assert max(xs) - min(xs) == pytest.approx(0.4, abs=1e-6)
+    assert max(ys) - min(ys) == pytest.approx(0.02, abs=1e-6)
+    assert max(zs) - min(zs) == pytest.approx(0.3, abs=1e-6)
+    met = compute_mesh_detail_metrics(*loft_mesh(rings))
+    assert met["box_area_ratio"] == 0.0
+    assert met["sharp_edge_ratio"] == 0.0
+
+
+def test_rod_profile_has_eased_ends_and_spans_length() -> None:
+    from blender_lib.craft_kit import rod_profile
+
+    prof = rod_profile(0.08, 0.006, 0.004)
+    assert prof[0][1] == pytest.approx(0.0)
+    assert prof[-1][1] == pytest.approx(0.08)
+    assert prof[0][0] < 0.006 and prof[-1][0] < 0.004  # shoulders curl toward the axis
+    assert all(b[1] >= a[1] - 1e-12 for a, b in zip(prof, prof[1:], strict=False))
+    met = compute_mesh_detail_metrics(*loft_mesh(lathe_rings(prof, segments=12)))
+    assert met["sharp_edge_ratio"] <= 0.25
+
+
+def test_blade_rings_taper_and_stay_unboxy() -> None:
+    from blender_lib.craft_kit import blade_rings
+
+    rings = blade_rings(
+        (0.0, 0.0, 0.0), (0.0, 0.0, 0.12), [0.004, 0.012, 0.010, 0.002], 0.002, (0.0, -1.0, 0.0)
+    )
+    assert len(rings) == 4
+    zs = [p[2] for r in rings for p in r]
+    assert min(zs) == pytest.approx(0.0) and max(zs) == pytest.approx(0.12)
+    xs = [p[0] for p in rings[1]]
+    assert max(xs) - min(xs) == pytest.approx(0.012, abs=1e-6)
+    ys = [p[1] for p in rings[1]]
+    assert max(ys) - min(ys) == pytest.approx(0.002, abs=1e-6)
+    met = compute_mesh_detail_metrics(*loft_mesh(rings))
+    assert met["cuboid_parts"] == 0
+
+
+def test_add_ring_builds_a_closed_torus_with_a_hole() -> None:
+    from blender_lib.craft_kit import add_ring, rounded_rect_profile
+
+    class _BM:
+        def __init__(self) -> None:
+            self.verts = _Seq()
+            self.faces = _Seq()
+
+    class _Seq(list):
+        def new(self, arg):  # noqa: ANN001
+            item = type("E", (), {"verts": arg, "co": arg, "material_index": 0})()
+            self.append(item)
+            return item
+
+    bm = _BM()
+    sec = rounded_rect_profile(0.01, 0.006, 0.002, segments=2, center=(0.2, 0.0))
+    add_ring(bm, sec, origin=(0.0, 0.0, 0.0), axis=(0.0, -1.0, 0.0), segments=24)
+    index = {id(v): i for i, v in enumerate(bm.verts)}
+    verts = [v.co for v in bm.verts]
+    faces = [[index[id(v)] for v in f.verts] for f in bm.faces]
+    assert len(faces) == 24 * len(sec)  # closed both ways: no caps
+    met = compute_mesh_detail_metrics(verts, faces)
+    assert met["subparts"] == 1 and met["cuboid_parts"] == 0
+
+
+def test_rr_lathe_morphs_tin_corner_into_round_neck_and_stays_unboxy():
+    tight = rounded_rect_loop(0.02, 0.02, 0.003, corner_segments=4)
+    round_ = rounded_rect_loop(0.008, 0.008, 0.05, corner_segments=4)
+    assert len(tight) == len(round_) == 20
+    assert all(abs(math.hypot(x, y) - 0.008) < 1e-9 for x, y in round_)
+    profile = [
+        (0.010, 0.0),
+        (0.0, 0.002),
+        (0.0, 0.040),
+        (0.004, 0.046),
+        (0.012, 0.050),
+        (0.012, 0.060),
+        (0.014, 0.060),
+    ]
+    rings = rr_lathe_rings(profile, 0.021, 0.021, 0.004)
+    assert len(rings) == len(profile)
+    assert all(
+        abs(p[2] - z) < 1e-12 for ring, (_, z) in zip(rings, profile, strict=True) for p in ring
+    )
+    verts, faces = loft_mesh(rings)
+    met = compute_mesh_detail_metrics(verts, faces)
+    assert met["subparts"] == 1 and met["cuboid_parts"] == 0
