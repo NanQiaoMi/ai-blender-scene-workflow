@@ -503,6 +503,8 @@
               "concrete_aged",
               "wet_asphalt",
               "bare_wood",
+              "painted_metal",
+              "rusted_metal",
               "custom"
             ]
           },

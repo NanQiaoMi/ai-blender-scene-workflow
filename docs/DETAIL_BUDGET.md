@@ -39,7 +39,7 @@ uv run python -m tools.manifest_tool detail-budget scenes/<scene>/scene_manifest
 | 材质族 `sharp_edge_ratio` | 木作（≤ 30%）和织物（≤ 15%）各自的硬边比例 | `DETAIL_HARD_EDGES_WOOD` / `_FABRIC` |
 | 贴图 `px_per_m` | 贴图短边像素数 ÷ `real_world_tile_m`（或 `tile_size_m`），按使用该贴图的最严格资产档位判定 | `TEXEL_DENSITY_LOW` |
 
-材质族由材质名或槽名中的关键字判定，例如 `brick`、`stone`、`tile`、`roof` 归为 masonry，`wood` 归为 wood，`fabric` / `cloth` 归为 fabric，详见 `MATERIAL_FAMILY_KEYWORDS`。只要材质节点的 Displacement 输入已连接，或者物体带有 Displace / GN / Multires 修改器，就认为已有浮雕，满足砖石规则。
+材质族（几何组）优先按场景 lookdev 计划里该槽位的材质族判定（`lookdev.json` 的 `family`、清单贴图的 `material_preset`，或槽位名关键字，见 [LOOKDEV.md](LOOKDEV.md) 第 4 节），例如声明为 `painted_wood` 的 `SLOT_DADO_GREEN` 按木作规则判；没有几何组的材质族（slate、沥青、陶瓷）和不在计划里的材质名，才退回材质名关键字（`brick`、`stone`、`tile`、`roof` → masonry，`wood` → wood，`fabric` / `cloth` → fabric，详见 `material_standards.GEOMETRY_GROUP_KEYWORDS`）。`blender_detail_audit.py` 和老校园的构建后检查会自动带上这张对照表；自己调用时给 `resolve_detail_budget(..., scene_dir=...)` 或 `family_map=...`。只要材质节点的 Displacement 输入已连接，或者物体带有 Displace / GN / Multires 修改器，就认为已有浮雕，满足砖石规则。metal / glass / plaster 三组目前没有几何规则，等渲染机上标定后再补（P6）。
 
 ## 默认预算
 

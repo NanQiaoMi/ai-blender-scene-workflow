@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from blender_lib.material_families import family_defaults, family_from_slot_name
+from blender_lib.material_standards import check_materials
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LOOKDEV_SCHEMA_PATH = REPO_ROOT / "schemas" / "lookdev.schema.json"
@@ -210,10 +211,13 @@ def resolve_material(
     kind = str(spec.get("kind") or params["kind"])
 
     stem = spec.get("tex_stem") or tex_id
+    missing_maps: list[str] = []
     if spec.get("files"):
         # Explicit file names (relative to texture_dir) replace stem/manifest resolution.
         files = dict.fromkeys(_TEXTURE_KEYS)
         for key, fname in dict(spec["files"]).items():
+            if not (texture_dir / str(fname)).is_file():
+                missing_maps.append(str(key))
             path = texture_dir / str(fname)
             if path.is_file():
                 files[key] = (
@@ -240,6 +244,7 @@ def resolve_material(
     else:
         uv_scale = 1.0
 
+    flat_fallback = False
     if kind == "textured" and not files["albedo"]:
         if stem:
             issues.append(
@@ -251,6 +256,7 @@ def resolve_material(
                 )
             )
         kind = "solid"
+        flat_fallback = True
     if kind in ("decal", "image_sphere"):
         image = spec.get("image")
         if not image:
@@ -276,6 +282,9 @@ def resolve_material(
         "uv_scale": uv_scale,
         **params,
     }
+    # Maps the config expects but this machine lacks: the standards check skips what they drive.
+    record["missing_maps"] = sorted(set(missing_maps))
+    record["flat_fallback"] = flat_fallback
     record["kind"] = kind
     for key in _MATERIAL_PASSTHROUGH:
         if key in spec:
@@ -488,6 +497,9 @@ def resolve_lookdev_plan(
         if rec["kind"] == "hook" and not hooks:
             issues.append(_issue("error", "hooks_missing", f"{name}: kind=hook needs `hooks`"))
 
+    std_issues, standards = check_materials(materials, scene_dir, config.get("standards"))
+    issues.extend(std_issues)
+
     counts = Counter(i["level"] for i in issues)
     return {
         "scene_dir": scene_dir.name,
@@ -508,6 +520,7 @@ def resolve_lookdev_plan(
         },
         "shots": shots,
         "moods": [m for m in MOOD_ORDER if any(s["mood"] == m for s in shots)],
+        "standards": standards,
         "issues": issues,
         "summary": {
             "materials": len(materials),
@@ -521,6 +534,28 @@ def resolve_lookdev_plan(
             "warnings": counts.get("warning", 0),
         },
     }
+
+
+def slot_families(manifest: Mapping[str, Any], scene_dir: Path) -> dict[str, str]:
+    """Slot → lookdev family as the plan resolves it (config, texture preset, kind, name).
+
+    Cheap (no image reads): Gate 3 uses it so each slot's geometry rules follow the family the
+    scene declares for it. Families without a standard (``custom``) are left out.
+    """
+    from blender_lib.material_standards import STANDARDS
+
+    config, _ = load_lookdev_config(manifest, scene_dir, validate=False)
+    texture_dir = scene_dir / str(config.get("texture_dir", DEFAULT_TEXTURE_DIR))
+    cfg_materials = dict(config.get("materials") or {})
+    votes = _slot_texture_votes(manifest)
+    out: dict[str, str] = {}
+    for name in sorted(set(_asset_slots(manifest)) | set(cfg_materials)):
+        rec, _ = resolve_material(
+            name, cfg_materials.get(name), manifest, scene_dir, texture_dir, texture_votes=votes
+        )
+        if rec["family"] in STANDARDS:
+            out[name] = str(rec["family"])
+    return out
 
 
 def plan_from_manifest_path(manifest_path: Path, *, validate: bool = True) -> dict[str, Any]:

@@ -130,7 +130,8 @@ PHYSICAL_MATERIAL_PRESETS: dict[str, dict[str, Any]] = {
     },
     "brushed_metal": {
         "roughness_range": (0.24, 0.56),
-        "metallic": 0.82,
+        # Bare metal is fully metallic (material_standards); 0.82 read as grey plastic.
+        "metallic": 1.0,
         "coat_weight": 0.08,
         "coat_roughness": 0.18,
         "sheen_weight": 0.0,

@@ -33,6 +33,7 @@ from blender_lib.detail_metrics import (  # noqa: E402
     evaluate_detail_budget,
     resolve_detail_budget,
 )
+from blender_lib.lookdev_plan import slot_families  # noqa: E402
 
 
 def _parse(argv: list[str]) -> argparse.Namespace:
@@ -48,6 +49,7 @@ def audit_scene(manifest_path: Path, only: set[str] | None = None) -> dict:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     scene_dir = manifest_path.resolve().parent
     results: dict[str, dict] = {}
+    family_map = slot_families(manifest, scene_dir)
     for asset in manifest.get("assets", []):
         aid = asset["id"]
         if only and aid not in only:
@@ -70,10 +72,13 @@ def audit_scene(manifest_path: Path, only: set[str] | None = None) -> dict:
             }
             continue
         data = collect_detail_mesh_data(list(bpy.context.scene.objects))
+        budget = resolve_detail_budget(asset, manifest, family_map=family_map)
         metrics = compute_mesh_detail_metrics(
-            data["verts"], data["faces"], face_materials=data["face_materials"]
+            data["verts"],
+            data["faces"],
+            face_materials=data["face_materials"],
+            family_map=family_map,
         )
-        budget = resolve_detail_budget(asset, manifest)
         issues = evaluate_detail_budget(
             metrics, budget, has_displacement=data["has_displacement"], label=aid
         )
@@ -83,7 +88,9 @@ def audit_scene(manifest_path: Path, only: set[str] | None = None) -> dict:
             "collection": asset.get("collection"),
             "has_displacement": data["has_displacement"],
             "metrics": metrics,
-            "budget": {k: v for k, v in budget.items() if k != "material_rules"},
+            "budget": {
+                k: v for k, v in budget.items() if k not in ("material_rules", "family_map")
+            },
             "issues": issues,
         }
         print(f"[DETAIL] {aid}: {len(issues)} finding(s)", flush=True)
@@ -92,6 +99,7 @@ def audit_scene(manifest_path: Path, only: set[str] | None = None) -> dict:
         "manifest": str(manifest_path),
         "blender": bpy.app.version_string,
         "assets": results,
+        "family_map": family_map,
         "summary": {
             "audited": len(ok),
             "with_findings": sum(1 for r in ok if r["issues"]),

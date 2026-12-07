@@ -81,6 +81,16 @@
     "foliage_flowerbed_shrubs"
   ],
   "hooks": "lookdev_hooks.py",
+  "standards": {
+    "exceptions": {
+      "SLOT_METAL_IRON": {
+        "codes": [
+          "std_metallic"
+        ],
+        "reason": "Painted cast iron kept at metallic 0.55 so the P3b render matches the hand-written script (R6); P6 rebuild switches it to a dielectric painted_metal."
+      }
+    }
+  },
   "materials": {
     "SLOT_WOOD_DESK": {
       "kind": "textured",

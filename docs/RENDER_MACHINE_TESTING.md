@@ -296,3 +296,27 @@ uv run python -m tools.replicate status scenes/vintage_old_school/scene_manifest
 ```text
 R7：preflight Cam_01 errors（各阶段）=…；Cam_04=…；init Cam_02 元素数=… P0=…；Cam_01 blockout overall=… passed=… advance_to=…
 ```
+
+## 12. R8 材质族标准（P2，分支 `feat/material-standards`）
+
+> 叠在 P5 上，先做完 R6 / R7 再做 R8。开发机上已跑过纯 Python 部分；渲染机上要确认的是 Gate 3 分组变化的实际影响。
+
+```powershell
+uv run pytest tests/test_material_standards.py tests/test_lookdev.py tests/test_detail_budget.py -q
+uv run python -m tools.lookdev plan scenes/vintage_old_school/scene_manifest.json --strict
+uv run python -m tools.lookdev plan scenes/demo_cozy_corner_v4/scene_manifest.json
+blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/vintage_old_school/scene_manifest.json --out scenes/vintage_old_school/qa/detail_budget_r8.json
+```
+
+**通过标准**：
+
+- 老校园 `plan --strict` 退出码 0，`errors=0 warnings=0`，唯一一条 `std_metallic` 是 `SLOT_METAL_IRON` 的豁免（info）。v4 没有 `std_*` 的 error。
+- 细节审计：和上一次的 `qa/detail_budget.json` 比，只应多出用了 `SLOT_DADO_GREEN` 的资产按木作规则（硬边 ≤ 30%）判定的结果（这是有意收紧：护墙板原本不归任何组）。其他资产的 findings 不应变化。
+- R6 成片不受影响（老校园所有 SLOT 材质都写全了参数，铸铁的金属度仍是 0.55）。
+
+**回报**：在第 7 节模板末尾加一行：
+
+```text
+R8：vintage plan errors=… warnings=…；新增 DADO 相关 findings：资产…/硬边比…；其他变化：…
+```
+

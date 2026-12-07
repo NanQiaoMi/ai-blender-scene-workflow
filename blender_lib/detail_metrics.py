@@ -21,9 +21,12 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+from blender_lib.material_standards import GEOMETRY_GROUP_KEYWORDS, GEOMETRY_RULES, geometry_group
 
 # --------------------------------------------------------------------------------------
 # Budgets
@@ -66,29 +69,11 @@ DEFAULT_TIER_BUDGETS: dict[str, dict[str, Any]] = {
     },
 }
 
-#: Material families keyed by keywords found in `SLOT_*` names / material ids.
-MATERIAL_FAMILY_KEYWORDS: dict[str, tuple[str, ...]] = {
-    "masonry": ("brick", "stone", "tile", "terrazzo", "cobble", "masonry", "roof", "plinth"),
-    "wood": ("wood", "timber", "plank", "oak", "pine", "bamboo"),
-    "metal": ("metal", "iron", "steel", "brass", "copper", "zinc", "chrome", "alumin"),
-    "fabric": ("fabric", "cloth", "canvas", "curtain", "textile", "leather"),
-    "glass": ("glass", "glazing", "window_pane"),
-    "plaster": ("plaster", "stucco", "paint", "concrete", "cement", "render"),
-    "foliage": ("leaf", "foliage", "grass", "ivy", "hedge", "bark", "moss"),
-}
-
-#: Default per-family rules (merged on top of the tier budget for faces of that family).
-DEFAULT_MATERIAL_RULES: dict[str, dict[str, Any]] = {
-    # Brick/stone/tile/roof read as flat wallpaper without modelled courses or displacement.
-    "masonry": {"min_faces_per_m2": 6.0, "displacement_satisfies": True},
-    # Joinery and furniture edges are always eased; raw 90 deg wood corners look like CG boxes.
-    "wood": {"max_sharp_edge_ratio": 0.3},
-    "metal": {},
-    "fabric": {"max_sharp_edge_ratio": 0.15},
-    "glass": {},
-    "plaster": {},
-    "foliage": {},
-}
+#: Geometry groups keyed by keywords in `SLOT_*` names / material ids, and the per-group
+#: rules merged on top of the tier budget. Both live in `material_standards` next to the
+#: lookdev family each group belongs to; these names are kept for existing callers.
+MATERIAL_FAMILY_KEYWORDS: dict[str, tuple[str, ...]] = GEOMETRY_GROUP_KEYWORDS
+DEFAULT_MATERIAL_RULES: dict[str, dict[str, Any]] = GEOMETRY_RULES
 
 # Collection-level adjustments (applied after the tier defaults and the scene `tiers` block,
 # before per-asset overrides). Calibrated on vintage_old_school (see docs/DETAIL_BUDGET.md).
@@ -125,13 +110,13 @@ BUDGET_KEYS = (
 )
 
 
-def material_family(name: str) -> str | None:
-    """Map a slot/material name (e.g. `SLOT_BRICK_RED`, `oak_wood`) to a family."""
-    low = name.lower()
-    for family, words in MATERIAL_FAMILY_KEYWORDS.items():
-        if any(w in low for w in words):
-            return family
-    return None
+def material_family(name: str, family_map: Mapping[str, str] | None = None) -> str | None:
+    """Geometry group of a slot/material (e.g. `SLOT_BRICK_RED` → masonry).
+
+    ``family_map`` (slot → lookdev family, from `lookdev_plan.slot_families`) wins over the
+    name keywords, so `SLOT_DADO_GREEN` declared `painted_wood` is judged as wood.
+    """
+    return geometry_group(name, family_map)
 
 
 # 1 UV unit = 1 m (ARCH_GRID); a material's Mapping scale of 1/tile repeats the image every
@@ -157,11 +142,20 @@ def texture_tile_m(
 def resolve_detail_budget(
     asset: Mapping[str, Any],
     manifest: Mapping[str, Any] | None = None,
+    *,
+    family_map: Mapping[str, str] | None = None,
+    scene_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Effective budget: tier defaults < scene `detail_budget.tiers` < collection < asset.
 
-    Returns ``{"tier", <BUDGET_KEYS...>, "material_rules": {family: rules}}``.
+    Returns ``{"tier", <BUDGET_KEYS...>, "material_rules": {group: rules}, "family_map"}``.
+    ``family_map`` (or ``scene_dir``, to derive it from the scene's lookdev config) makes each
+    slot's declared material family pick its geometry rules instead of its name keywords.
     """
+    if family_map is None and scene_dir is not None and manifest is not None:
+        from blender_lib.lookdev_plan import slot_families
+
+        family_map = slot_families(manifest, Path(scene_dir))
     tier = str(asset.get("tier", "mid"))
     screen: dict[str, Any] | None = None
     if tier == "auto":  # derive from the cameras (blender_lib/screen_budget.py)
@@ -201,6 +195,7 @@ def resolve_detail_budget(
             budget["min_bevel_m"] = screen["min_bevel_m"]
             budget["relief_geometry_min_m"] = screen["relief_geometry_min_m"]
     budget["material_rules"] = rules
+    budget["family_map"] = dict(family_map or {})
     return budget
 
 
@@ -339,11 +334,13 @@ def compute_mesh_detail_metrics(
     faces: Sequence[Sequence[int]],
     *,
     face_materials: Sequence[str] | None = None,
+    family_map: Mapping[str, str] | None = None,
     min_part_area_m2: float = 1e-4,
 ) -> dict[str, Any]:
     """Measure construction detail of a mesh given in meters.
 
-    ``face_materials`` (one slot/material name per face) enables per-family metrics.
+    ``face_materials`` (one slot/material name per face) enables per-family metrics;
+    ``family_map`` (slot → lookdev family) decides each slot's geometry group.
     """
     v = np.asarray(verts, dtype=float).reshape(-1, 3)
     faces = [tuple(int(i) for i in f) for f in faces if len(f) >= 3]
@@ -421,7 +418,7 @@ def compute_mesh_detail_metrics(
 
     families: dict[str, dict[str, float]] = {}
     if face_materials is not None:
-        fam_names = np.asarray([material_family(m) or "other" for m in face_materials])
+        fam_names = np.asarray([material_family(m, family_map) or "other" for m in face_materials])
         for fam in sorted(set(fam_names.tolist())):
             in_fam = fam_names == fam
             fam_area = float(areas[in_fam].sum())

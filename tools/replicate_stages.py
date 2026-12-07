@@ -187,7 +187,10 @@ def preflight(
                 lookdev_plan = {"issues": []}
         for issue in lookdev_plan.get("issues", []):
             lvl = "error" if issue.get("level") == "error" else "warn"
-            add(lvl, f"LOOKDEV_{issue.get('code', 'issue')}", issue.get("message", ""), "material")
+            msg = issue.get("message", "")
+            if issue.get("excepted"):
+                msg += f" [excepted: {issue['excepted']}]"
+            add(lvl, f"LOOKDEV_{issue.get('code', 'issue')}", msg, "material")
 
     # -- light: the sun / camera relation passes plan-lighting for this camera.
     if _stage_at_least(stage, "light"):
