@@ -12,19 +12,31 @@ from typing import Any
 
 from blender_lib.kits.enclosure import plan_corridor, plan_room
 from blender_lib.kits.facade import facade_footprints, plan_facade
-from blender_lib.kits.model import KitIssue, KitPlan, to_world
-from blender_lib.kits.yard import plan_yard, yard_footprints
+from blender_lib.kits.model import KitIssue, KitPlan, from_world, to_world
+from blender_lib.kits.street import plan_street, street_footprints
+from blender_lib.kits.terrain import plan_terrain
+from blender_lib.kits.yard import plan_yard, yard_cover, yard_footprints
 
 KITS: dict[str, Callable[[Mapping[str, Any]], KitPlan]] = {
     "room": plan_room,
     "corridor": plan_corridor,
     "facade": plan_facade,
     "yard": plan_yard,
+    "street": plan_street,
+    "terrain": plan_terrain,
 }
 # Solid ground footprints (environment frame) of the outdoor kits, for KIT_ENV_OVERLAP.
 FOOTPRINTS: dict[str, Callable[[Mapping[str, Any]], list[list[tuple[float, float]]]]] = {
     "facade": facade_footprints,
     "yard": yard_footprints,
+    "street": street_footprints,
+}
+# Ground each outdoor kit covers (environment frame): a terrain is carved below it and keeps its
+# forest away from it.
+COVERS: dict[str, Callable[[Mapping[str, Any]], list[list[tuple[float, float]]]]] = {
+    "facade": facade_footprints,
+    "yard": yard_cover,
+    "street": street_footprints,
 }
 OVERLAP_EPS = 0.01  # metres of interpenetration tolerated (touching is fine)
 
@@ -72,6 +84,22 @@ def env_overlap_issues(envs: list[Mapping[str, Any]]) -> list[KitIssue]:
     return issues
 
 
+def _covers_in(terrain: Mapping[str, Any], envs: list[Mapping[str, Any]]) -> list:
+    """Bounding rectangles (terrain frame) of every other outdoor environment's cover."""
+    rects = []
+    for e in envs:
+        fn = COVERS.get(str(e.get("kit", "")))
+        if fn is None or e is terrain:
+            continue
+        for poly in fn(e):
+            pts = [from_world(terrain, to_world(e, (x, y, 0.0), 0.0)[0]) for x, y in poly]
+            xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+            rects.append(
+                (round(min(xs), 4), round(min(ys), 4), round(max(xs), 4), round(max(ys), 4))
+            )
+    return rects
+
+
 def plan_environment(env: Mapping[str, Any]) -> KitPlan:
     env_id = str(env.get("id", ""))
     kit = str(env.get("kit", ""))
@@ -98,6 +126,10 @@ def plan_environments(manifest: Mapping[str, Any]) -> list[KitPlan]:
             )
             continue
         seen.add(env_id)
+        if str(env.get("kit", "")) == "terrain":
+            all_envs = list(manifest.get("environments") or [])
+            plans.append(plan_terrain(env, _covers_in(env, all_envs)))
+            continue
         plans.append(plan_environment(env))
     by_id = {p.environment: p for p in plans}
     envs, ids = [], set()
@@ -112,6 +144,7 @@ def plan_environments(manifest: Mapping[str, Any]) -> list[KitPlan]:
 
 
 __all__ = [
+    "COVERS",
     "FOOTPRINTS",
     "KITS",
     "KitIssue",

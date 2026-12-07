@@ -335,6 +335,52 @@ def _outdoor_subparts(part: KitPart, sp) -> list[dict[str, str]] | None:
         ]
     if piece == "drain":
         return [sp("grate", "metal", "铸铁箅子与角钢框"), sp("surround", "stone", "石砌井圈")]
+    return _street_nature_subparts(part, sp)
+
+
+def _street_nature_subparts(part: KitPart, sp) -> list[dict[str, str]] | None:
+    """Sub-assemblies of the street / terrain / forest pieces (None for other pieces)."""
+    p = part.params
+    piece = part.piece
+    if piece == "street_bay":
+        out = [
+            sp("carriageway", "asphalt", "拱形沥青路面与修补块"),
+            sp("gutters_kerbs", "kerb", "石砌边沟与路缘石（坡道处降低）"),
+        ]
+        if p.get("north") or p.get("south"):
+            out.append(sp("footway", "paving", "人行道错缝石板与盲道砖"))
+        if p.get("centre_line", True) or p.get("crossings"):
+            out.append(sp("markings", "paint", "中心虚线与斑马线"))
+        return out
+    if piece == "street_lamp":
+        return [
+            sp("post", "iron", "八边灯杆、基座与箍环"),
+            sp("gooseneck_arms", "iron", "双向鹅颈灯臂"),
+            sp("lanterns", "glass", "灯罩与灯盖"),
+        ]
+    if piece == "tree_grate":
+        return [sp("grate_rings", "iron", "同心铸铁树篦"), sp("guard", "iron", "护树栏")]
+    if piece == "bollard":
+        return [
+            sp("bollard_body", "iron", "铸铁挡车柱（收腰柱身与柱帽）"),
+            sp("bolts", "iron", "底座螺栓"),
+        ]
+    if piece == "terrain":
+        return [
+            sp("meadow_surface", "meadow", "高度场草地（平台 + 丘陵）"),
+            sp("rock_faces", "rock", "陡坡岩面"),
+            sp("skirt", "meadow", "外缘裙边"),
+        ]
+    if piece in ("tree_broadleaf", "tree_conifer"):
+        foliage = "needle" if piece == "tree_conifer" else "leaf"
+        return [
+            sp("trunk_branches", "bark", "连续锥形树干与分枝"),
+            sp("canopy", foliage, "分层树冠团块"),
+        ]
+    if piece == "shrub":
+        return [sp("leaf_clumps", "leaf", "灌木叶团"), sp("stems", "bark", "枝干")]
+    if piece == "boulder":
+        return [sp("main_rock", "rock", "风化主石"), sp("loose_stones", "rock", "散落碎石")]
     return None
 
 
@@ -343,11 +389,12 @@ def _r3(v: float) -> float:
     return 0.0 if out == 0 else out
 
 
-def _transform(loc, deg: float) -> dict[str, list[float]]:
+def _transform(loc, deg: float, scale: float = 1.0) -> dict[str, list[float]]:
+    k = round(float(scale), 3)
     return {
         "location_m": [float(c) for c in loc],
         "rotation_deg": [0.0, 0.0, float(deg)],
-        "scale": [1.0, 1.0, 1.0],
+        "scale": [k, k, k],
     }
 
 
@@ -413,13 +460,15 @@ def plan_entries(
                 asset["zone"] = zone
             assets.append(asset)
             texts[aid] = render_build_py(aid, plan.environment, plan.kit, part, slots)
-            for n, (eloc, edeg) in enumerate(part.extra, start=2):
+            for n, placement in enumerate(part.extra, start=2):
+                eloc, edeg = placement[0], placement[1]
+                escale = placement[2] if len(placement) > 2 else 1.0
                 iloc, ideg = to_world(env, eloc, edeg)
                 inst: dict[str, Any] = {
                     "id": f"{aid}_{n}",
                     "asset_id": aid,
                     "collection": part.collection,
-                    "transform": _transform(iloc, ideg),
+                    "transform": _transform(iloc, ideg, escale),
                     "generated_by": dict(gen, repeat=n),
                 }
                 if zone:

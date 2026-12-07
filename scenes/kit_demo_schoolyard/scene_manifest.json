@@ -96,6 +96,50 @@
       ],
       "dof_fstop": 8.0,
       "is_interior": false
+    },
+    {
+      "id": "Cam_04_StreetGate",
+      "name": "沿街看校门（南侧人行道向西北）",
+      "resolution": [
+        1536,
+        1024
+      ],
+      "lens_mm": 28.0,
+      "location_m": [
+        8.0,
+        -26.5,
+        1.6
+      ],
+      "target_m": [
+        -10.0,
+        -20.0,
+        2.5
+      ],
+      "dof_fstop": 8.0,
+      "is_active": false,
+      "is_interior": false
+    },
+    {
+      "id": "Cam_05_HillForest",
+      "name": "街道东段远眺东北山林",
+      "resolution": [
+        1536,
+        1024
+      ],
+      "lens_mm": 35.0,
+      "location_m": [
+        20.0,
+        -27.0,
+        1.7
+      ],
+      "target_m": [
+        40.0,
+        10.0,
+        7.0
+      ],
+      "dof_fstop": 11.0,
+      "is_active": false,
+      "is_interior": false
     }
   ],
   "lighting": {
@@ -145,6 +189,34 @@
         13.0,
         -5.06,
         3.0
+      ]
+    },
+    {
+      "id": "zone_street",
+      "name": "校门前街道",
+      "bounds_min_m": [
+        -30.0,
+        -29.76,
+        -0.4
+      ],
+      "bounds_max_m": [
+        30.0,
+        -17.06,
+        5.0
+      ]
+    },
+    {
+      "id": "zone_terrain",
+      "name": "山地与树林",
+      "bounds_min_m": [
+        -65.0,
+        -65.0,
+        -1.5
+      ],
+      "bounds_max_m": [
+        65.0,
+        45.0,
+        30.0
       ]
     }
   ],
@@ -275,6 +347,94 @@
             1.5
           ]
         ]
+      }
+    },
+    {
+      "id": "street",
+      "kit": "street",
+      "name": "校门前街道",
+      "zone": "zone_street",
+      "origin_m": [
+        0.0,
+        -23.71,
+        0.0
+      ],
+      "rotation_deg_z": 0.0,
+      "tier": "auto",
+      "params": {
+        "length": 60.0,
+        "carriageway": 7.0,
+        "sidewalks": {
+          "north": 3.0,
+          "south": 2.4
+        },
+        "markings": {
+          "centre_line": true,
+          "crossings": [
+            {
+              "at": -4.5,
+              "width": 4.0
+            }
+          ]
+        },
+        "clear": [
+          {
+            "at": 8.0,
+            "width": 3.5
+          }
+        ],
+        "lamps": {
+          "spacing": 14.0,
+          "side": "stagger",
+          "height": 4.6
+        },
+        "trees": {
+          "spacing": 8.0,
+          "side": "north",
+          "height": 7.0
+        },
+        "bollards": true,
+        "drains": {
+          "spacing": 15.0
+        },
+        "seed": 3
+      }
+    },
+    {
+      "id": "land",
+      "kit": "terrain",
+      "name": "山地与树林",
+      "zone": "zone_terrain",
+      "origin_m": [
+        0.0,
+        -10.0,
+        0.0
+      ],
+      "rotation_deg_z": 0.0,
+      "tier": "auto",
+      "params": {
+        "width": 130.0,
+        "depth": 110.0,
+        "step": 1.25,
+        "hills": {
+          "amplitude": 12.0,
+          "transition": 14.0,
+          "rise": [
+            "north",
+            "east"
+          ]
+        },
+        "scatter": {
+          "max_instances": 80,
+          "min_spacing": 3.5,
+          "mix": {
+            "broadleaf": 0.35,
+            "conifer": 0.35,
+            "shrub": 0.2,
+            "boulder": 0.1
+          }
+        },
+        "seed": 42
       }
     }
   ],
@@ -1672,6 +1832,999 @@
         "piece": "drain"
       },
       "zone": "zone_yard"
+    },
+    {
+      "id": "street_bay",
+      "name": "street bay",
+      "tier": "auto",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 10.75,
+        "depth_y": 12.694,
+        "height_z": 0.35
+      },
+      "transform": {
+        "location_m": [
+          -24.625,
+          -23.41,
+          -0.35
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_ROAD_ASPHALT",
+        "SLOT_STONE_KERB",
+        "SLOT_STONE_PAVING",
+        "SLOT_ROAD_PAINT"
+      ],
+      "subparts": [
+        {
+          "name": "carriageway",
+          "description": "拱形沥青路面与修补块",
+          "material_slot": "SLOT_ROAD_ASPHALT"
+        },
+        {
+          "name": "gutters_kerbs",
+          "description": "石砌边沟与路缘石（坡道处降低）",
+          "material_slot": "SLOT_STONE_KERB"
+        },
+        {
+          "name": "footway",
+          "description": "人行道错缝石板与盲道砖",
+          "material_slot": "SLOT_STONE_PAVING"
+        },
+        {
+          "name": "markings",
+          "description": "中心虚线与斑马线",
+          "material_slot": "SLOT_ROAD_PAINT"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "bay",
+        "piece": "street_bay"
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_bay_x1",
+      "name": "street bay with zebra crossing",
+      "tier": "auto",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 8.0,
+        "depth_y": 12.694,
+        "height_z": 0.35
+      },
+      "transform": {
+        "location_m": [
+          -4.5,
+          -23.41,
+          -0.35
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_ROAD_ASPHALT",
+        "SLOT_STONE_KERB",
+        "SLOT_STONE_PAVING",
+        "SLOT_ROAD_PAINT"
+      ],
+      "subparts": [
+        {
+          "name": "carriageway",
+          "description": "拱形沥青路面与修补块",
+          "material_slot": "SLOT_ROAD_ASPHALT"
+        },
+        {
+          "name": "gutters_kerbs",
+          "description": "石砌边沟与路缘石（坡道处降低）",
+          "material_slot": "SLOT_STONE_KERB"
+        },
+        {
+          "name": "footway",
+          "description": "人行道错缝石板与盲道砖",
+          "material_slot": "SLOT_STONE_PAVING"
+        },
+        {
+          "name": "markings",
+          "description": "中心虚线与斑马线",
+          "material_slot": "SLOT_ROAD_PAINT"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "bay_x1",
+        "piece": "street_bay"
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_bay_2",
+      "name": "street bay",
+      "tier": "auto",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 10.167,
+        "depth_y": 12.694,
+        "height_z": 0.35
+      },
+      "transform": {
+        "location_m": [
+          4.5834,
+          -23.41,
+          -0.35
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_ROAD_ASPHALT",
+        "SLOT_STONE_KERB",
+        "SLOT_STONE_PAVING",
+        "SLOT_ROAD_PAINT"
+      ],
+      "subparts": [
+        {
+          "name": "carriageway",
+          "description": "拱形沥青路面与修补块",
+          "material_slot": "SLOT_ROAD_ASPHALT"
+        },
+        {
+          "name": "gutters_kerbs",
+          "description": "石砌边沟与路缘石（坡道处降低）",
+          "material_slot": "SLOT_STONE_KERB"
+        },
+        {
+          "name": "footway",
+          "description": "人行道错缝石板与盲道砖",
+          "material_slot": "SLOT_STONE_PAVING"
+        },
+        {
+          "name": "markings",
+          "description": "中心虚线与斑马线",
+          "material_slot": "SLOT_ROAD_PAINT"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "bay_2",
+        "piece": "street_bay"
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_lamp",
+      "name": "twin gooseneck street lamp",
+      "tier": "auto",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 0.379,
+        "depth_y": 2.079,
+        "height_z": 4.6
+      },
+      "transform": {
+        "location_m": [
+          -23.0,
+          -19.61,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_METAL_WROUGHT_IRON",
+        "SLOT_GLASS_CLEAR"
+      ],
+      "subparts": [
+        {
+          "name": "post",
+          "description": "八边灯杆、基座与箍环",
+          "material_slot": "SLOT_METAL_WROUGHT_IRON"
+        },
+        {
+          "name": "gooseneck_arms",
+          "description": "双向鹅颈灯臂",
+          "material_slot": "SLOT_METAL_WROUGHT_IRON"
+        },
+        {
+          "name": "lanterns",
+          "description": "灯罩与灯盖",
+          "material_slot": "SLOT_GLASS_CLEAR"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "lamp",
+        "piece": "street_lamp"
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_tree_grate",
+      "name": "cast-iron tree grate and guard",
+      "tier": "auto",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.2,
+        "depth_y": 1.2,
+        "height_z": 1.41
+      },
+      "transform": {
+        "location_m": [
+          -28.0,
+          -19.26,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_METAL_WROUGHT_IRON"
+      ],
+      "subparts": [
+        {
+          "name": "grate_rings",
+          "description": "同心铸铁树篦",
+          "material_slot": "SLOT_METAL_WROUGHT_IRON"
+        },
+        {
+          "name": "guard",
+          "description": "护树栏",
+          "material_slot": "SLOT_METAL_WROUGHT_IRON"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "tree_grate",
+        "piece": "tree_grate"
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_tree",
+      "name": "street tree (broadleaf)",
+      "tier": "auto",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 5.967,
+        "depth_y": 5.443,
+        "height_z": 8.387
+      },
+      "transform": {
+        "location_m": [
+          -27.9918,
+          -19.5826,
+          -0.2563
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          69.2
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_TREE_BARK",
+        "SLOT_TREE_LEAF"
+      ],
+      "subparts": [
+        {
+          "name": "trunk_branches",
+          "description": "连续锥形树干与分枝",
+          "material_slot": "SLOT_TREE_BARK"
+        },
+        {
+          "name": "canopy",
+          "description": "分层树冠团块",
+          "material_slot": "SLOT_TREE_LEAF"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "tree",
+        "piece": "tree_broadleaf"
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_bollard",
+      "name": "cast-iron bollard",
+      "tier": "auto",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 0.3,
+        "depth_y": 0.3,
+        "height_z": 0.9
+      },
+      "transform": {
+        "location_m": [
+          -6.9,
+          -19.71,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_METAL_WROUGHT_IRON"
+      ],
+      "subparts": [
+        {
+          "name": "bollard_body",
+          "description": "铸铁挡车柱（收腰柱身与柱帽）",
+          "material_slot": "SLOT_METAL_WROUGHT_IRON"
+        },
+        {
+          "name": "bolts",
+          "description": "底座螺栓",
+          "material_slot": "SLOT_METAL_WROUGHT_IRON"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "bollard",
+        "piece": "bollard"
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_gully",
+      "name": "cast-iron gully grate",
+      "tier": "auto",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 0.46,
+        "depth_y": 0.46,
+        "height_z": 0.061
+      },
+      "transform": {
+        "location_m": [
+          -22.5,
+          -20.44,
+          -0.2
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_METAL_IRON",
+        "SLOT_STONE_KERB"
+      ],
+      "subparts": [
+        {
+          "name": "grate",
+          "description": "铸铁箅子与角钢框",
+          "material_slot": "SLOT_METAL_IRON"
+        },
+        {
+          "name": "surround",
+          "description": "石砌井圈"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "gully",
+        "piece": "drain"
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "land_ground",
+      "name": "terrain heightfield",
+      "tier": "auto",
+      "collection": "07_Horizon",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 130.0,
+        "depth_y": 110.0,
+        "height_z": 21.842
+      },
+      "transform": {
+        "location_m": [
+          0.0,
+          -10.0,
+          -1.05
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_GRASS_MEADOW",
+        "SLOT_STONE_OUTCROP"
+      ],
+      "subparts": [
+        {
+          "name": "meadow_surface",
+          "description": "高度场草地（平台 + 丘陵）",
+          "material_slot": "SLOT_GRASS_MEADOW"
+        },
+        {
+          "name": "rock_faces",
+          "description": "陡坡岩面",
+          "material_slot": "SLOT_STONE_OUTCROP"
+        },
+        {
+          "name": "skirt",
+          "description": "外缘裙边",
+          "material_slot": "SLOT_GRASS_MEADOW"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "ground",
+        "piece": "terrain"
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_1",
+      "name": "boulder variant 1",
+      "tier": "auto",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.846,
+        "depth_y": 1.429,
+        "height_z": 0.784
+      },
+      "transform": {
+        "location_m": [
+          -54.5213,
+          -19.2066,
+          1.2608
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -175.9
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_STONE_OUTCROP"
+      ],
+      "subparts": [
+        {
+          "name": "main_rock",
+          "description": "风化主石",
+          "material_slot": "SLOT_STONE_OUTCROP"
+        },
+        {
+          "name": "loose_stones",
+          "description": "散落碎石",
+          "material_slot": "SLOT_STONE_OUTCROP"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_1",
+        "piece": "boulder"
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2",
+      "name": "boulder variant 2",
+      "tier": "auto",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 2.691,
+        "depth_y": 2.282,
+        "height_z": 1.282
+      },
+      "transform": {
+        "location_m": [
+          25.4892,
+          -53.3939,
+          1.8288
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          72.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_STONE_OUTCROP"
+      ],
+      "subparts": [
+        {
+          "name": "main_rock",
+          "description": "风化主石",
+          "material_slot": "SLOT_STONE_OUTCROP"
+        },
+        {
+          "name": "loose_stones",
+          "description": "散落碎石",
+          "material_slot": "SLOT_STONE_OUTCROP"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder"
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1",
+      "name": "broadleaf variant 1",
+      "tier": "auto",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 5.931,
+        "depth_y": 5.751,
+        "height_z": 8.645
+      },
+      "transform": {
+        "location_m": [
+          -16.1054,
+          30.0856,
+          16.3382
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          62.7
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_TREE_BARK",
+        "SLOT_TREE_LEAF"
+      ],
+      "subparts": [
+        {
+          "name": "trunk_branches",
+          "description": "连续锥形树干与分枝",
+          "material_slot": "SLOT_TREE_BARK"
+        },
+        {
+          "name": "canopy",
+          "description": "分层树冠团块",
+          "material_slot": "SLOT_TREE_LEAF"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf"
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2",
+      "name": "broadleaf variant 2",
+      "tier": "auto",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 6.475,
+        "depth_y": 5.891,
+        "height_z": 9.469
+      },
+      "transform": {
+        "location_m": [
+          58.2184,
+          1.9689,
+          10.04
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -164.1
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_TREE_BARK",
+        "SLOT_TREE_LEAF"
+      ],
+      "subparts": [
+        {
+          "name": "trunk_branches",
+          "description": "连续锥形树干与分枝",
+          "material_slot": "SLOT_TREE_BARK"
+        },
+        {
+          "name": "canopy",
+          "description": "分层树冠团块",
+          "material_slot": "SLOT_TREE_LEAF"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf"
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1",
+      "name": "conifer variant 1",
+      "tier": "auto",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 5.276,
+        "depth_y": 4.968,
+        "height_z": 9.359
+      },
+      "transform": {
+        "location_m": [
+          -1.6448,
+          -39.505,
+          0.2666
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -139.7
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_TREE_BARK",
+        "SLOT_CONIFER_FOLIAGE"
+      ],
+      "subparts": [
+        {
+          "name": "trunk_branches",
+          "description": "连续锥形树干与分枝",
+          "material_slot": "SLOT_TREE_BARK"
+        },
+        {
+          "name": "canopy",
+          "description": "分层树冠团块",
+          "material_slot": "SLOT_CONIFER_FOLIAGE"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer"
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2",
+      "name": "conifer variant 2",
+      "tier": "auto",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 6.387,
+        "depth_y": 6.434,
+        "height_z": 11.391
+      },
+      "transform": {
+        "location_m": [
+          18.7555,
+          33.2902,
+          14.4455
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -168.2
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_TREE_BARK",
+        "SLOT_CONIFER_FOLIAGE"
+      ],
+      "subparts": [
+        {
+          "name": "trunk_branches",
+          "description": "连续锥形树干与分枝",
+          "material_slot": "SLOT_TREE_BARK"
+        },
+        {
+          "name": "canopy",
+          "description": "分层树冠团块",
+          "material_slot": "SLOT_CONIFER_FOLIAGE"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer"
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_1",
+      "name": "shrub variant 1",
+      "tier": "auto",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.457,
+        "depth_y": 1.51,
+        "height_z": 1.107
+      },
+      "transform": {
+        "location_m": [
+          52.8288,
+          10.2461,
+          12.9905
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          4.2
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_TREE_LEAF",
+        "SLOT_TREE_BARK"
+      ],
+      "subparts": [
+        {
+          "name": "leaf_clumps",
+          "description": "灌木叶团",
+          "material_slot": "SLOT_TREE_LEAF"
+        },
+        {
+          "name": "stems",
+          "description": "枝干",
+          "material_slot": "SLOT_TREE_BARK"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_1",
+        "piece": "shrub"
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_2",
+      "name": "shrub variant 2",
+      "tier": "auto",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.952,
+        "depth_y": 2.374,
+        "height_z": 1.487
+      },
+      "transform": {
+        "location_m": [
+          -45.6713,
+          -18.0929,
+          1.4832
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          96.6
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_TREE_LEAF",
+        "SLOT_TREE_BARK"
+      ],
+      "subparts": [
+        {
+          "name": "leaf_clumps",
+          "description": "灌木叶团",
+          "material_slot": "SLOT_TREE_LEAF"
+        },
+        {
+          "name": "stems",
+          "description": "枝干",
+          "material_slot": "SLOT_TREE_BARK"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_2",
+        "piece": "shrub"
+      },
+      "zone": "zone_terrain"
     }
   ],
   "instances": [
@@ -3564,6 +4717,2946 @@
         "repeat": 2
       },
       "zone": "zone_yard"
+    },
+    {
+      "id": "street_bay_2",
+      "asset_id": "street_bay",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -13.875,
+          -23.41,
+          -0.35
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "bay",
+        "piece": "street_bay",
+        "repeat": 2
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_bay_2_2",
+      "asset_id": "street_bay_2",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          14.75,
+          -23.41,
+          -0.35
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "bay_2",
+        "piece": "street_bay",
+        "repeat": 2
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_bay_2_3",
+      "asset_id": "street_bay_2",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          24.9167,
+          -23.41,
+          -0.35
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "bay_2",
+        "piece": "street_bay",
+        "repeat": 3
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_lamp_2",
+      "asset_id": "street_lamp",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -9.0,
+          -27.81,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "lamp",
+        "piece": "street_lamp",
+        "repeat": 2
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_lamp_3",
+      "asset_id": "street_lamp",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          5.0,
+          -19.61,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "lamp",
+        "piece": "street_lamp",
+        "repeat": 3
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_lamp_4",
+      "asset_id": "street_lamp",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          19.0,
+          -27.81,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "lamp",
+        "piece": "street_lamp",
+        "repeat": 4
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_tree_grate_2",
+      "asset_id": "street_tree_grate",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -20.0,
+          -19.26,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "tree_grate",
+        "piece": "tree_grate",
+        "repeat": 2
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_tree_grate_3",
+      "asset_id": "street_tree_grate",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -12.0,
+          -19.26,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "tree_grate",
+        "piece": "tree_grate",
+        "repeat": 3
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_tree_grate_4",
+      "asset_id": "street_tree_grate",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          12.0,
+          -19.26,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "tree_grate",
+        "piece": "tree_grate",
+        "repeat": 4
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_tree_grate_5",
+      "asset_id": "street_tree_grate",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          20.0,
+          -19.26,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "tree_grate",
+        "piece": "tree_grate",
+        "repeat": 5
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_tree_grate_6",
+      "asset_id": "street_tree_grate",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          28.0,
+          -19.26,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "tree_grate",
+        "piece": "tree_grate",
+        "repeat": 6
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_tree_2",
+      "asset_id": "street_tree",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -19.7996,
+          -19.4861,
+          -0.2399
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          109.3
+        ],
+        "scale": [
+          0.936,
+          0.936,
+          0.936
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "tree",
+        "piece": "tree_broadleaf",
+        "repeat": 2
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_tree_3",
+      "asset_id": "street_tree",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -11.6692,
+          -19.2348,
+          -0.2635
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          162.1
+        ],
+        "scale": [
+          1.028,
+          1.028,
+          1.028
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "tree",
+        "piece": "tree_broadleaf",
+        "repeat": 3
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_tree_4",
+      "asset_id": "street_tree",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          11.8706,
+          -18.9906,
+          -0.2373
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -86.6
+        ],
+        "scale": [
+          0.926,
+          0.926,
+          0.926
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "tree",
+        "piece": "tree_broadleaf",
+        "repeat": 4
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_tree_5",
+      "asset_id": "street_tree",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          19.7404,
+          -19.1152,
+          -0.2361
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -51.4
+        ],
+        "scale": [
+          0.921,
+          0.921,
+          0.921
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "tree",
+        "piece": "tree_broadleaf",
+        "repeat": 5
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_tree_6",
+      "asset_id": "street_tree",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          28.1583,
+          -19.5188,
+          -0.2409
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          99.2
+        ],
+        "scale": [
+          0.94,
+          0.94,
+          0.94
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "tree",
+        "piece": "tree_broadleaf",
+        "repeat": 6
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_bollard_2",
+      "asset_id": "street_bollard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -2.1,
+          -19.71,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "bollard",
+        "piece": "bollard",
+        "repeat": 2
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_bollard_3",
+      "asset_id": "street_bollard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -6.9,
+          -27.71,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "bollard",
+        "piece": "bollard",
+        "repeat": 3
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_bollard_4",
+      "asset_id": "street_bollard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -2.1,
+          -27.71,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "bollard",
+        "piece": "bollard",
+        "repeat": 4
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_gully_2",
+      "asset_id": "street_gully",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -22.5,
+          -26.98,
+          -0.2
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "gully",
+        "piece": "drain",
+        "repeat": 2
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_gully_3",
+      "asset_id": "street_gully",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -7.5,
+          -20.44,
+          -0.2
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "gully",
+        "piece": "drain",
+        "repeat": 3
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_gully_4",
+      "asset_id": "street_gully",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -7.5,
+          -26.98,
+          -0.2
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "gully",
+        "piece": "drain",
+        "repeat": 4
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_gully_5",
+      "asset_id": "street_gully",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          7.5,
+          -20.44,
+          -0.2
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "gully",
+        "piece": "drain",
+        "repeat": 5
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_gully_6",
+      "asset_id": "street_gully",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          7.5,
+          -26.98,
+          -0.2
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "gully",
+        "piece": "drain",
+        "repeat": 6
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_gully_7",
+      "asset_id": "street_gully",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          22.5,
+          -20.44,
+          -0.2
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "gully",
+        "piece": "drain",
+        "repeat": 7
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "street_gully_8",
+      "asset_id": "street_gully",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          22.5,
+          -26.98,
+          -0.2
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "street",
+        "kit": "street",
+        "part": "gully",
+        "piece": "drain",
+        "repeat": 8
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "land_boulder_1_2",
+      "asset_id": "land_boulder_1",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -57.283,
+          -5.174,
+          1.7954
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          102.9
+        ],
+        "scale": [
+          1.139,
+          1.139,
+          1.139
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_1",
+        "piece": "boulder",
+        "repeat": 2
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_1_3",
+      "asset_id": "land_boulder_1",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -1.8472,
+          33.3308,
+          16.19
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -130.7
+        ],
+        "scale": [
+          1.02,
+          1.02,
+          1.02
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_1",
+        "piece": "boulder",
+        "repeat": 3
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_1_4",
+      "asset_id": "land_boulder_1",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          52.7392,
+          15.0628,
+          14.2109
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          17.1
+        ],
+        "scale": [
+          0.982,
+          0.982,
+          0.982
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_1",
+        "piece": "boulder",
+        "repeat": 4
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_1_5",
+      "asset_id": "land_boulder_1",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          37.5756,
+          -47.8276,
+          2.089
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          120.0
+        ],
+        "scale": [
+          0.97,
+          0.97,
+          0.97
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_1",
+        "piece": "boulder",
+        "repeat": 5
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_1_6",
+      "asset_id": "land_boulder_1",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          27.5211,
+          -46.2261,
+          1.987
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          59.1
+        ],
+        "scale": [
+          0.859,
+          0.859,
+          0.859
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_1",
+        "piece": "boulder",
+        "repeat": 6
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_2",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          54.9768,
+          -42.575,
+          13.2135
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          112.5
+        ],
+        "scale": [
+          0.988,
+          0.988,
+          0.988
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 2
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_3",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          22.5856,
+          27.3254,
+          14.5266
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          34.8
+        ],
+        "scale": [
+          0.897,
+          0.897,
+          0.897
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 3
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_4",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -48.2063,
+          -56.8948,
+          1.6507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -98.4
+        ],
+        "scale": [
+          1.158,
+          1.158,
+          1.158
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 4
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_5",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          50.7296,
+          -11.5956,
+          7.638
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -165.9
+        ],
+        "scale": [
+          0.911,
+          0.911,
+          0.911
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 5
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_6",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          8.1203,
+          -61.624,
+          1.5659
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -101.2
+        ],
+        "scale": [
+          1.074,
+          1.074,
+          1.074
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 6
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_7",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          11.6984,
+          24.7858,
+          11.9103
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          121.4
+        ],
+        "scale": [
+          0.994,
+          0.994,
+          0.994
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 7
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_8",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          51.8286,
+          -48.1926,
+          12.0882
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          148.4
+        ],
+        "scale": [
+          1.138,
+          1.138,
+          1.138
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 8
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_9",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          62.1225,
+          5.5927,
+          12.3053
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -75.1
+        ],
+        "scale": [
+          0.998,
+          0.998,
+          0.998
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 9
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_10",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -4.5706,
+          14.286,
+          1.0067
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -105.9
+        ],
+        "scale": [
+          1.182,
+          1.182,
+          1.182
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 10
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_11",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          62.2157,
+          35.3043,
+          15.9122
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          5.8
+        ],
+        "scale": [
+          1.173,
+          1.173,
+          1.173
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 11
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_12",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -40.5298,
+          27.59,
+          17.8479
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -25.2
+        ],
+        "scale": [
+          0.95,
+          0.95,
+          0.95
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 12
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_2",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          32.6672,
+          41.4553,
+          13.2302
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          129.6
+        ],
+        "scale": [
+          1.086,
+          1.086,
+          1.086
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 2
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_3",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -62.1832,
+          -59.5889,
+          1.6268
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -4.5
+        ],
+        "scale": [
+          1.088,
+          1.088,
+          1.088
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 3
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_4",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          33.2021,
+          27.9303,
+          14.2813
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          128.4
+        ],
+        "scale": [
+          0.958,
+          0.958,
+          0.958
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 4
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_5",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -48.2535,
+          -52.4339,
+          1.5172
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -137.6
+        ],
+        "scale": [
+          1.095,
+          1.095,
+          1.095
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 5
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_6",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -50.6593,
+          -32.7172,
+          1.1035
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -2.4
+        ],
+        "scale": [
+          1.014,
+          1.014,
+          1.014
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 6
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_7",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          4.3349,
+          -45.8054,
+          1.3864
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -68.9
+        ],
+        "scale": [
+          0.856,
+          0.856,
+          0.856
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 7
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_8",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          54.538,
+          21.5601,
+          15.9213
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          169.4
+        ],
+        "scale": [
+          1.146,
+          1.146,
+          1.146
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 8
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_9",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          61.9372,
+          -41.004,
+          11.3806
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -73.1
+        ],
+        "scale": [
+          1.152,
+          1.152,
+          1.152
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 9
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_10",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -46.4837,
+          -48.3119,
+          1.4688
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          44.9
+        ],
+        "scale": [
+          1.111,
+          1.111,
+          1.111
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 10
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_11",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -37.8208,
+          -31.8468,
+          0.1206
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -61.8
+        ],
+        "scale": [
+          0.995,
+          0.995,
+          0.995
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 11
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_2",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -20.0599,
+          -52.1637,
+          1.2372
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          164.3
+        ],
+        "scale": [
+          1.007,
+          1.007,
+          1.007
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 2
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_3",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -2.6823,
+          38.8324,
+          15.7857
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -22.8
+        ],
+        "scale": [
+          0.93,
+          0.93,
+          0.93
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 3
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_4",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -52.5193,
+          -37.1539,
+          1.322
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          129.3
+        ],
+        "scale": [
+          0.959,
+          0.959,
+          0.959
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 4
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_5",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -31.5131,
+          41.0914,
+          19.6075
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -83.5
+        ],
+        "scale": [
+          0.866,
+          0.866,
+          0.866
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 5
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_6",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -0.7483,
+          -58.4516,
+          0.9992
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -173.4
+        ],
+        "scale": [
+          0.869,
+          0.869,
+          0.869
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 6
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_7",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          58.1974,
+          -39.1612,
+          11.6904
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -165.7
+        ],
+        "scale": [
+          1.058,
+          1.058,
+          1.058
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 7
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_8",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -54.0053,
+          -1.7622,
+          1.696
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -21.6
+        ],
+        "scale": [
+          1.157,
+          1.157,
+          1.157
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 8
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_9",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -46.4962,
+          -27.4203,
+          1.133
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          66.7
+        ],
+        "scale": [
+          1.104,
+          1.104,
+          1.104
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 9
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_10",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -47.1835,
+          -12.2114,
+          1.3189
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -174.4
+        ],
+        "scale": [
+          0.929,
+          0.929,
+          0.929
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 10
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_2",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          44.5412,
+          36.8487,
+          15.776
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -107.1
+        ],
+        "scale": [
+          0.904,
+          0.904,
+          0.904
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 2
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_3",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -53.6062,
+          -42.4602,
+          1.2779
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          57.0
+        ],
+        "scale": [
+          1.144,
+          1.144,
+          1.144
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 3
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_4",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -5.6554,
+          -50.0891,
+          0.8381
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -154.3
+        ],
+        "scale": [
+          0.958,
+          0.958,
+          0.958
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 4
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_5",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          57.0774,
+          13.7363,
+          14.6334
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          42.0
+        ],
+        "scale": [
+          1.099,
+          1.099,
+          1.099
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 5
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_6",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          34.0455,
+          -37.9925,
+          0.1724
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          128.5
+        ],
+        "scale": [
+          0.859,
+          0.859,
+          0.859
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 6
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_7",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -23.6796,
+          -57.0982,
+          0.8882
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -73.3
+        ],
+        "scale": [
+          0.875,
+          0.875,
+          0.875
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 7
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_8",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          34.42,
+          -61.8441,
+          1.9186
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -35.4
+        ],
+        "scale": [
+          0.854,
+          0.854,
+          0.854
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 8
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_9",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          10.19,
+          38.8863,
+          14.0076
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          2.3
+        ],
+        "scale": [
+          0.888,
+          0.888,
+          0.888
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 9
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_10",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -0.6657,
+          -52.0105,
+          0.8865
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -33.8
+        ],
+        "scale": [
+          1.084,
+          1.084,
+          1.084
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 10
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_11",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -46.3126,
+          -38.7848,
+          1.1062
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          1.6
+        ],
+        "scale": [
+          0.882,
+          0.882,
+          0.882
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 11
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_12",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -56.5129,
+          -39.8867,
+          1.2259
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          24.9
+        ],
+        "scale": [
+          1.161,
+          1.161,
+          1.161
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 12
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_13",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -55.4594,
+          -62.4937,
+          1.3237
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.8
+        ],
+        "scale": [
+          0.897,
+          0.897,
+          0.897
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 13
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_14",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -59.2502,
+          11.5372,
+          2.4924
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -113.7
+        ],
+        "scale": [
+          1.186,
+          1.186,
+          1.186
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 14
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_15",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          29.9315,
+          -53.6782,
+          1.7116
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -120.9
+        ],
+        "scale": [
+          1.033,
+          1.033,
+          1.033
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 15
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_16",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -57.2957,
+          -21.9185,
+          0.8805
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -26.0
+        ],
+        "scale": [
+          0.911,
+          0.911,
+          0.911
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 16
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_17",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -20.7911,
+          40.2799,
+          17.8031
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          18.4
+        ],
+        "scale": [
+          1.146,
+          1.146,
+          1.146
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 17
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_18",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          5.0316,
+          13.3311,
+          0.2931
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -172.5
+        ],
+        "scale": [
+          1.123,
+          1.123,
+          1.123
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 18
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_2",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -41.8995,
+          -30.3512,
+          0.639
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -113.3
+        ],
+        "scale": [
+          0.919,
+          0.919,
+          0.919
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 2
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_3",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          2.831,
+          -49.8608,
+          1.0229
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -135.3
+        ],
+        "scale": [
+          1.112,
+          1.112,
+          1.112
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 3
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_4",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -4.9341,
+          -56.335,
+          0.6141
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -63.3
+        ],
+        "scale": [
+          1.143,
+          1.143,
+          1.143
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 4
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_5",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          6.7864,
+          -53.7489,
+          1.0674
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -122.5
+        ],
+        "scale": [
+          1.175,
+          1.175,
+          1.175
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 5
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_6",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          37.581,
+          -16.5187,
+          -0.2235
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -168.2
+        ],
+        "scale": [
+          1.195,
+          1.195,
+          1.195
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 6
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_7",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -46.4577,
+          42.2116,
+          18.7003
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          23.6
+        ],
+        "scale": [
+          0.869,
+          0.869,
+          0.869
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 7
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_8",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          20.8063,
+          -46.6683,
+          1.1803
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          137.7
+        ],
+        "scale": [
+          1.034,
+          1.034,
+          1.034
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 8
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_9",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -47.542,
+          9.4775,
+          2.3385
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -118.7
+        ],
+        "scale": [
+          1.19,
+          1.19,
+          1.19
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 9
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_10",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -36.0238,
+          29.7963,
+          19.0857
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -164.0
+        ],
+        "scale": [
+          0.909,
+          0.909,
+          0.909
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 10
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_1_2",
+      "asset_id": "land_shrub_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -57.5981,
+          1.7829,
+          2.3251
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          59.7
+        ],
+        "scale": [
+          0.97,
+          0.97,
+          0.97
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_1",
+        "piece": "shrub",
+        "repeat": 2
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_1_3",
+      "asset_id": "land_shrub_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          5.6804,
+          -39.8594,
+          0.6161
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -111.0
+        ],
+        "scale": [
+          0.893,
+          0.893,
+          0.893
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_1",
+        "piece": "shrub",
+        "repeat": 3
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_1_4",
+      "asset_id": "land_shrub_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          20.8192,
+          41.8016,
+          13.9145
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -47.1
+        ],
+        "scale": [
+          1.057,
+          1.057,
+          1.057
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_1",
+        "piece": "shrub",
+        "repeat": 4
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_1_5",
+      "asset_id": "land_shrub_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -16.1028,
+          -41.4042,
+          0.8445
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -21.7
+        ],
+        "scale": [
+          1.029,
+          1.029,
+          1.029
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_1",
+        "piece": "shrub",
+        "repeat": 5
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_2_2",
+      "asset_id": "land_shrub_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          18.5857,
+          -38.4498,
+          0.4683
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -46.3
+        ],
+        "scale": [
+          1.181,
+          1.181,
+          1.181
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_2",
+        "piece": "shrub",
+        "repeat": 2
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_2_3",
+      "asset_id": "land_shrub_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -48.9448,
+          0.6286,
+          1.928
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -20.6
+        ],
+        "scale": [
+          1.011,
+          1.011,
+          1.011
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_2",
+        "piece": "shrub",
+        "repeat": 3
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_2_4",
+      "asset_id": "land_shrub_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -38.979,
+          -40.2273,
+          1.0665
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          66.2
+        ],
+        "scale": [
+          0.977,
+          0.977,
+          0.977
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_2",
+        "piece": "shrub",
+        "repeat": 4
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_2_5",
+      "asset_id": "land_shrub_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -43.3083,
+          -12.5327,
+          1.1428
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -104.9
+        ],
+        "scale": [
+          0.977,
+          0.977,
+          0.977
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_2",
+        "piece": "shrub",
+        "repeat": 5
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_2_6",
+      "asset_id": "land_shrub_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          54.4011,
+          -0.7875,
+          9.9992
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          119.9
+        ],
+        "scale": [
+          0.86,
+          0.86,
+          0.86
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_2",
+        "piece": "shrub",
+        "repeat": 6
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_2_7",
+      "asset_id": "land_shrub_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          27.2763,
+          -38.851,
+          0.6494
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          11.4
+        ],
+        "scale": [
+          1.136,
+          1.136,
+          1.136
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_2",
+        "piece": "shrub",
+        "repeat": 7
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_2_8",
+      "asset_id": "land_shrub_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          38.5458,
+          29.4422,
+          14.3452
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          125.6
+        ],
+        "scale": [
+          0.932,
+          0.932,
+          0.932
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_2",
+        "piece": "shrub",
+        "repeat": 8
+      },
+      "zone": "zone_terrain"
     }
   ]
 }
