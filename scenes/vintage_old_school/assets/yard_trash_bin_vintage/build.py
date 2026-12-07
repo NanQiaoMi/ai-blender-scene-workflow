@@ -1,7 +1,15 @@
-"""Standalone asset builder: yard_trash_bin_vintage (0.42 x 0.42 x 0.78 m)."""
+"""Standalone asset builder: yard_trash_bin_vintage (0.42 x 0.42 x 0.78 m), craft_kit.
+
+Old school-yard litter bin: a chamfered concrete pad, a ribbed green enamel steel drum with
+rolled rim beads and a riveted seam strap, a galvanised liner collar, two side uprights with
+pivot bolts carrying a domed green rain hood with a rolled lip and a knob finial, and a few
+crumpled paper scraps inside. Origin bottom-centre.
+Slots: 0 = iron, 1 = concrete, 2 = green enamel, 3 = paper.
+"""
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -9,104 +17,143 @@ ROOT = Path(__file__).resolve().parents[4]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import bmesh  # noqa: E402
-import bpy  # noqa: E402
-
-from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
-    add_box,
-    add_box_bottom,
-    add_cylinder,
-    add_lathe,
-    add_sphere,
-    build_mesh_object,
-    run_build_and_save,
+from scenes.vintage_old_school.assets._craft_prop import (  # noqa: E402
+    Part,
+    box,
+    hash01,
+    lathe,
+    ring,
+    rod,
+    run,
+    screw,
+    sweep,
 )
 
 ASSET_ID = "yard_trash_bin_vintage"
 OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
+SLOTS = ["SLOT_METAL_IRON", "SLOT_CONCRETE_AGED", "SLOT_DADO_GREEN", "SLOT_WALL_PLASTER"]
+IRON, CONC, GREEN, PAPER = range(4)
 
 
-def build() -> bpy.types.Object:
-    bm = bmesh.new()
+def _pad(bm) -> None:
+    box(bm, 0.0, 0.0, 0.0, 0.42, 0.42, 0.048, r=0.012, seg=2, mat=CONC)
 
-    # Slots:
-    # 0 = Galvanized steel inner liner, uprights & hood rivets (SLOT_METAL_IRON)
-    # 1 = Precast concrete ground plinth pad (SLOT_CONCRETE_AGED)
-    # 2 = Forest-green painted iron drum & domed rain hood (remapped to enamel_lamp_mat)
-    # 3 = Crumpled paper scraps inside open liner (remapped to paper_mat)
 
-    # 1. Chamfered concrete base pad
-    add_box_bottom(bm, 0.0, 0.0, 0.0, 0.46, 0.46, 0.048, bevel=0.008, mat_idx=1)
-
-    # 2. Ribbed cylindrical painted steel drum + rolled rim beads
-    add_lathe(
+def _drum(bm) -> None:
+    lathe(
         bm,
         [
-            (0.165, 0.048),
-            (0.172, 0.180),
-            (0.180, 0.192),
+            (0.004, 0.048),
+            (0.158, 0.048),
+            (0.165, 0.056),
+            (0.172, 0.18),
+            (0.18, 0.186),
+            (0.18, 0.198),
             (0.174, 0.205),
-            (0.178, 0.360),
-            (0.186, 0.372),
-            (0.180, 0.385),
-            (0.186, 0.560),
-            (0.196, 0.576),
-            (0.188, 0.590),
-            (0.162, 0.585),
-            (0.155, 0.062),
+            (0.178, 0.36),
+            (0.186, 0.366),
+            (0.186, 0.378),
+            (0.18, 0.385),
+            (0.184, 0.556),
+            (0.192, 0.564),
+            (0.194, 0.578),
+            (0.186, 0.588),
+            (0.166, 0.586),
+            (0.158, 0.57),
+            (0.152, 0.07),
+            (0.004, 0.07),
         ],
-        segments=24,
-        close_bottom=True,
-        mat_idx=2,
+        (0.0, 0.0, 0.0),
+        seg=32,
+        mat=GREEN,
     )
-
-    # Galvanized inner sleeve collar + twin side support uprights + pivot bolt heads
-    add_lathe(
+    sweep(
         bm,
-        [(0.152, 0.42), (0.158, 0.595), (0.148, 0.595), (0.145, 0.42)],
-        segments=20,
-        mat_idx=0,
-    )
-    for sx in (-0.182, 0.182):
-        add_box_bottom(bm, sx, 0.0, 0.560, 0.022, 0.036, 0.165, bevel=0.003, mat_idx=0)
-        add_cylinder(
+        0.022,
+        0.004,
+        [(0.0, -0.172, 0.07), (0.0, -0.185, 0.55)],
+        r=0.0015,
+        up=(0.0, -1.0, 0.0),
+        mat=GREEN,
+        seg=1,
+    )  # seam strap
+    for k in range(6):
+        z = 0.1 + k * 0.088
+        t = (z - 0.07) / 0.48
+        screw(bm, (0.0, -(0.172 + 0.013 * t) - 0.004, z), (0.0, -1.0, 0.0), 0.0045)
+    lathe(
+        bm,
+        [(0.148, 0.42), (0.156, 0.42), (0.16, 0.596), (0.152, 0.6), (0.145, 0.598), (0.144, 0.43)],
+        (0.0, 0.0, 0.0),
+        seg=28,
+    )  # liner collar
+    ring(bm, 0.155, 0.008, (0.0, 0.0, 0.598), seg=28, tseg=1)
+
+
+def _hood(bm) -> None:
+    for sx in (-1.0, 1.0):
+        box(bm, sx * 0.188, 0.0, 0.54, 0.014, 0.036, 0.17, r=0.004)
+        lathe(
             bm,
-            (sx * 1.08, 0.0, 0.690),
-            0.012,
-            0.012,
-            0.018,
-            segments=10,
-            rot_deg=(0.0, 90.0, 0.0),
-            mat_idx=0,
+            [(0.004, 0.0), (0.014, 0.0), (0.014, 0.008), (0.008, 0.014)],
+            (sx * 0.196, 0.0, 0.69),
+            axis=(sx, 0.0, 0.0),
+            seg=8,
         )
-
-    # 3. Domed forest-green rain hood + top brass/iron finial knob
-    add_lathe(
+        for z in (0.56, 0.6):
+            screw(bm, (sx * 0.196, 0.0, z), (sx, 0.0, 0.0), 0.004)
+    lathe(
         bm,
-        [(0.208, 0.678), (0.214, 0.692), (0.182, 0.742), (0.095, 0.775), (0.032, 0.785)],
-        segments=24,
-        close_top=True,
-        mat_idx=2,
+        [
+            (0.2, 0.672),
+            (0.21, 0.68),
+            (0.212, 0.692),
+            (0.2, 0.7),
+            (0.182, 0.74),
+            (0.14, 0.764),
+            (0.095, 0.776),
+            (0.04, 0.784),
+            (0.004, 0.785),
+        ],
+        (0.0, 0.0, 0.0),
+        seg=32,
+        mat=GREEN,
     )
-    add_cylinder(bm, (0.0, 0.0, 0.794), 0.018, 0.014, 0.022, segments=12, mat_idx=0)
+    ring(bm, 0.205, 0.01, (0.0, 0.0, 0.676), seg=32, tseg=1, mat=GREEN)
+    lathe(
+        bm,
+        [(0.004, 0.0), (0.016, 0.0), (0.018, 0.006), (0.01, 0.012), (0.014, 0.022), (0.004, 0.026)],
+        (0.0, 0.0, 0.782),
+        seg=12,
+    )
+    rod(bm, (-0.188, 0.0, 0.69), (-0.16, 0.0, 0.70), 0.006, seg=6)
 
-    # 4. A few faceted crumpled paper scraps resting inside the open bin
-    for px, py, pz, pr in (
-        (-0.05, 0.04, 0.48, 0.038),
-        (0.06, -0.03, 0.49, 0.034),
-        (0.0, 0.05, 0.51, 0.030),
+
+def _paper(bm) -> None:
+    for i, (px, py, pz, pr) in enumerate(
+        (
+            (-0.05, 0.04, 0.46, 0.038),
+            (0.06, -0.03, 0.47, 0.034),
+            (0.0, 0.05, 0.49, 0.03),
+            (-0.03, -0.06, 0.46, 0.028),
+        )
     ):
-        add_sphere(bm, (px, py, pz), pr, u_segments=7, v_segments=5, mat_idx=3)
-    add_box(bm, (-0.02, -0.05, 0.495), (0.05, 0.04, 0.025), rot_deg=(22.0, -18.0, 35.0), mat_idx=3)
+        prof = []
+        for k in range(6):
+            a = math.pi * k / 5.0
+            jr = 0.75 + 0.5 * hash01(i, k)
+            prof.append((max(0.003, pr * jr * math.sin(a)), pr - pr * math.cos(a)))
+        lathe(bm, prof, (px, py, pz - pr), seg=7, mat=PAPER)
 
-    return build_mesh_object(
-        ASSET_ID,
-        bm,
-        ["SLOT_METAL_IRON", "SLOT_CONCRETE_AGED", "SLOT_DADO_GREEN", "SLOT_WALL_PLASTER"],
-        uv_scale=2.5,
-        smooth_angle_deg=35.0,
-    )
+
+PARTS = [Part("", SLOTS, (_pad, _drum, _hood, _paper), uv_scale=2.5, sharp_deg=35.0)]
+
+
+def build():
+    from scenes.vintage_old_school.assets._craft_prop import build_parts
+
+    return build_parts(ASSET_ID, PARTS)
 
 
 if __name__ == "__main__":
-    run_build_and_save(ASSET_ID, build, OUT_BLEND)
+    run(ASSET_ID, PARTS, OUT_BLEND)

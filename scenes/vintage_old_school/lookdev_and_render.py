@@ -850,7 +850,9 @@ def _apply_hero_storytelling_overrides() -> None:
         "ext_school_nameplate_sign_Face",
         "prop_fire_extinguisher_box_Sign",
         "yard_notice_kiosk_BoardBack",
-        "site_main_iron_gate_SignBack",
+        # kit gate (P6c-3): rotated 180 deg with its wall, so the street board "Sign" sits on
+        # local +Y and reads mirrored in Generated X; the yard-facing "SignBack" reads true.
+        "site_main_iron_gate_Sign",
     }
     decal_mats: dict[str, bpy.types.Material] = {}
     for prefix, fname, axis, rough in decal_map:

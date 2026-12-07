@@ -222,14 +222,48 @@ def plan_yard(env: Mapping[str, Any]) -> KitPlan:
                     else (ln["fixed"], mid + opening[0])
                 )
                 gh = round(h + GATE_H_EXTRA, 4)
+                gprm: dict[str, Any] = {"width": round(gw - 2 * GATE_GAP, 4), "height": gh}
+                sign = gate.get("sign")
+                if sign:
+                    sign = {} if sign is True else dict(sign)
+                    sw = num(sign, "width", round(0.62 * (gw - 2 * GATE_GAP), 3))
+                    sh = num(sign, "height", 0.62)
+                    rise = num(sign, "rise", 0.45)
+                    if not (0.3 <= sw <= gw - 0.6 and 0.2 <= sh <= 1.5 and 0.0 <= rise <= 1.5):
+                        _issue(
+                            issues,
+                            env_id,
+                            "KIT_PARAM",
+                            f"wall.gate.sign {sw:.2f} x {sh:.2f} m (rise {rise:.2f}) does not fit "
+                            f"a {gw:.2f} m gate (width 0.3..{gw - 0.6:.2f}, height 0.2..1.5, "
+                            "rise 0..1.5)",
+                        )
+                    gprm["sign"] = {"width": sw, "height": sh, "rise": rise}
                 parts.append(
                     KitPart(
                         part="gate",
                         piece="gate",
-                        name="wrought-iron double gate",
-                        params={"width": round(gw - 2 * GATE_GAP, 4), "height": gh},
+                        name="wrought-iron double gate"
+                        + (" with overhead sign arch" if sign else ""),
+                        params=gprm,
                         roles=["iron"],
-                        size=(round(gw - 2 * GATE_GAP, 4), 0.07, round(gh - 0.01, 4)),
+                        size=(
+                            (round(gw - 2 * GATE_GAP, 4), 0.07, round(gh - 0.01, 4))
+                            if not sign
+                            else (
+                                round(gw + 0.08, 4),
+                                0.09,
+                                round(
+                                    gh
+                                    + 0.07
+                                    + gprm["sign"]["height"]
+                                    + 0.12
+                                    + gprm["sign"]["rise"]
+                                    + 0.245,
+                                    4,
+                                ),
+                            )
+                        ),
                         location=(round(gc[0], 4), round(gc[1], 4), GATE_LIFT),
                         rot_z=base_rot,
                         collection="03_Props",

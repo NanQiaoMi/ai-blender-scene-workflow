@@ -1207,6 +1207,13 @@
       "emission_strength": 0.3
     },
     {
+      "match": "site_main_iron_gate_Sign",
+      "image": "gate_arch_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.55,
+      "flip_x": true
+    },
+    {
       "match": "env_corner_tuck_shop_Sign",
       "image": "tuck_shop_sign_decal.png",
       "axis": "XZ",
@@ -1258,6 +1265,12 @@
       "image": "repair_stall_sign_decal.png",
       "axis": "XZ",
       "roughness": 0.72
+    },
+    {
+      "match": "site_main_iron_gate_SignBack",
+      "image": "gate_arch_sign_back_decal.png",
+      "axis": "XZ",
+      "roughness": 0.55
     },
     {
       "match": "prop_town_bus_stop_kiosk_Sign",

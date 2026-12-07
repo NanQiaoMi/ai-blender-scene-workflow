@@ -333,12 +333,15 @@ def _outdoor_subparts(part: KitPart, sp) -> list[dict[str, str]] | None:
             out.append(sp("gate_piers", "stone", "大门门墩与球形顶饰"))
         return out
     if piece == "gate":
-        return [
+        out = [
             sp("leaf_frames", "iron", "门扇方钢框与横档"),
             sp("pickets_finials", "iron", "圆钢栅条与矛头"),
             sp("scrolls_dogbars", "iron", "C 形卷花与下部密栅"),
             sp("hardware", "iron", "合页套、插销与门环"),
         ]
+        if p.get("sign"):
+            out.append(sp("sign_arch", "iron", "门头铁艺拱架、校牌边框与矛尖顶饰"))
+        return out
     if piece == "drain":
         return [sp("grate", "metal", "铸铁箅子与角钢框"), sp("surround", "stone", "石砌井圈")]
     return _street_nature_subparts(part, sp)

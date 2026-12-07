@@ -1454,6 +1454,10 @@ UV_SCALE = {
 }
 
 
+#: Optional child objects per piece: ``fn(params) -> [(suffix, step(bm))]``. Each becomes a
+#: separate mesh ``<asset_id>_<suffix>`` parented to the piece (decal faces such as ``_Sign``).
+CHILDREN: dict[str, Callable[..., list]] = {}
+
 _OUTDOOR_REGISTERED = False
 
 
@@ -1468,6 +1472,7 @@ def _register_outdoor() -> None:
     for mod in (exterior, grounds, streetscape, nature, approach):
         PIECES.update(mod.PIECES)
         UV_SCALE.update(mod.UV_SCALE)
+        CHILDREN.update(getattr(mod, "CHILDREN", {}))
 
 
 def build_piece(bm: Any, piece: str, params: Mapping[str, Any], roles: Sequence[str]) -> None:
@@ -1475,3 +1480,10 @@ def build_piece(bm: Any, piece: str, params: Mapping[str, Any], roles: Sequence[
     if piece not in PIECES:
         raise KeyError(f"unknown kit piece {piece!r} (known: {sorted(PIECES)})")
     PIECES[piece](bm, params, {r: i for i, r in enumerate(roles)})
+
+
+def piece_children(piece: str, params: Mapping[str, Any]) -> list[tuple[str, Any]]:
+    """``[(suffix, step)]`` child meshes of a piece (empty for most pieces)."""
+    _register_outdoor()
+    fn = CHILDREN.get(piece)
+    return list(fn(params)) if fn else []
