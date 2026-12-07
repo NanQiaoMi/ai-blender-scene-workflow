@@ -304,3 +304,18 @@ def test_slot_families_follow_the_lookdev_plan() -> None:
     assert fmap["SLOT_METAL_IRON"] == "painted_metal"
     budget = resolve_detail_budget(manifest["assets"][0], manifest, scene_dir=VINTAGE.parent)
     assert budget["family_map"] == fmap
+
+
+def test_image_stats_returns_none_without_pil(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import sys
+
+    from blender_lib.material_standards import _image_stats, image_stats
+
+    png = tmp_path / "sample.png"
+    Image.new("RGB", (32, 32), (120, 110, 100)).save(png)
+    _image_stats.cache_clear()
+    monkeypatch.setitem(sys.modules, "PIL", None)
+    assert image_stats(png) is None
+    _image_stats.cache_clear()

@@ -308,7 +308,8 @@ def image_stats(path: Path, alpha_path: Path | None = None) -> dict[str, float] 
     alpha = str(alpha_path) if alpha_path and alpha_path.is_file() else None
     try:
         return _image_stats(str(path), path.stat().st_mtime, alpha)
-    except (OSError, ValueError):  # unreadable / placeholder file: not measurable here
+    except (ImportError, OSError, ValueError):
+        # No PIL (e.g. Blender's bundled Python) or unreadable/placeholder file.
         return None
 
 
