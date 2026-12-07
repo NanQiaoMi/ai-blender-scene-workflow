@@ -58,8 +58,15 @@ def _grow(r: Rect, d: float) -> Rect:
     return (r[0] - d, r[1] - d, r[2] + d, r[3] + d)
 
 
-def terrain_params(env: Mapping[str, Any], covers: Sequence[Rect] = ()) -> dict[str, Any]:
-    """Heightfield params (as the ``terrain`` piece takes them) for this environment."""
+def terrain_params(
+    env: Mapping[str, Any],
+    covers: Sequence[Rect] = (),
+    raises: Sequence[Mapping[str, Any]] = (),
+) -> dict[str, Any]:
+    """Heightfield params (as the ``terrain`` piece takes them) for this environment.
+
+    ``raises``: terraces other environments stand on (terrain frame; see
+    :func:`blender_lib.kits.nature.terrain_height`); their ``clear`` rects only steer the forest."""
     p = env.get("params") or {}
     W, D = num(p, "width", 100.0), num(p, "depth", 90.0)
     pad = p.get("pad")
@@ -84,6 +91,8 @@ def terrain_params(env: Mapping[str, Any], covers: Sequence[Rect] = ()) -> dict[
     }
     if covers:
         out["carve"] = [[round(float(v), 4) for v in c] for c in covers]
+    if raises:
+        out["raise"] = [{k: v for k, v in r.items() if k != "clear"} for r in raises]
     return out
 
 
@@ -97,11 +106,15 @@ def _pick(mix: Mapping[str, float], u: float) -> str:
     return next(iter(mix))
 
 
-def plan_terrain(env: Mapping[str, Any], covers: Sequence[Rect] = ()) -> KitPlan:
+def plan_terrain(
+    env: Mapping[str, Any],
+    covers: Sequence[Rect] = (),
+    raises: Sequence[Mapping[str, Any]] = (),
+) -> KitPlan:
     env_id = str(env.get("id", ""))
     issues: list[KitIssue] = []
     p = env.get("params") or {}
-    tp = terrain_params(env, covers)
+    tp = terrain_params(env, covers, raises)
     W, D, pad = tp["width"], tp["depth"], tuple(tp["pad"])
     if not (20.0 <= W <= 400.0 and 20.0 <= D <= 400.0):
         _issue(issues, env_id, "KIT_PARAM", "terrain width/depth must be 20..400 m")
@@ -159,7 +172,8 @@ def plan_terrain(env: Mapping[str, Any], covers: Sequence[Rect] = ()) -> KitPlan
                 f"up to {HARD_MAX_INSTANCES} if the shots really need more)",
             )
             count = cap
-        parts += _forest(env_id, tp, sc, covers, count, issues)
+        clear = [tuple(c) for r in raises for c in r.get("clear") or ()]
+        parts += _forest(env_id, tp, sc, list(covers) + clear, count, issues)
 
     for part in parts:
         if len(f"{env_id}_{part.part}") > ASSET_ID_MAX:

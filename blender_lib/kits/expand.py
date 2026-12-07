@@ -381,6 +381,48 @@ def _street_nature_subparts(part: KitPart, sp) -> list[dict[str, str]] | None:
         return [sp("leaf_clumps", "leaf", "灌木叶团"), sp("stems", "bark", "枝干")]
     if piece == "boulder":
         return [sp("main_rock", "rock", "风化主石"), sp("loose_stones", "rock", "散落碎石")]
+    return _hillside_subparts(part, sp)
+
+
+def _hillside_subparts(part: KitPart, sp) -> list[dict[str, str]] | None:
+    """Sub-assemblies of the hillside pieces (None for other pieces)."""
+    p = part.params
+    piece = part.piece
+    if piece == "stair_flight":
+        out = [sp("step_stones", "step", "逐级踏步石（前缘倒角、踩踏下凹）")]
+        if int(p.get("landing_every", 0) or 0) > 0:
+            out.append(sp("landings", "step", "中间平台铺石"))
+        out.append(sp("cheek_walls", "stone", "两侧条石颊墙与马鞍压顶"))
+        out.append(sp("drum_stones", "stone", "起步抱鼓石与座台"))
+        return out
+    if piece == "retaining_wall":
+        out = [
+            sp("ashlar_face", "stone", "收分条石墙面（错缝砌筑）与墙基"),
+            sp("coping", "coping", "压顶石"),
+            sp("piers", "stone", "扶壁墙墩与墩帽"),
+            sp("weep_pipes", "stone", "泄水孔"),
+        ]
+        if p.get("opening"):
+            out.append(sp("threshold", "coping", "石阶口门槛石"))
+        return out
+    if piece == "paifang":
+        return [
+            sp("posts_plinths", "stone", "石柱与夹杆石"),
+            sp("beams_brackets", "stone", "额枋与斗栱"),
+            sp("plaque", "plaque", "匾额"),
+            sp("bay_roofs", "roof_tile", "各间屋顶（筒瓦、正脊与吻兽）"),
+        ]
+    if piece == "sando_walk":
+        return [
+            sp("slabs", "paving", "参道花岗岩大石板（中长板与双半板交替、踩踏微凹）"),
+            sp("kerbs", "kerb", "两侧路缘石"),
+        ]
+    if piece == "stone_lantern":
+        return [
+            sp("base_shaft", "stone", "莲瓣座与灯柱"),
+            sp("fire_box", "stone", "火袋（六柱六窗）"),
+            sp("roof_finial", "stone", "六角笠顶、翘角与宝珠"),
+        ]
     return None
 
 
