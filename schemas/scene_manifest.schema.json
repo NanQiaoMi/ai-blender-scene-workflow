@@ -933,10 +933,17 @@
         "tone_tolerances": { "type": "object", "additionalProperties": { "type": "number" } },
         "acceptance": {
           "type": "object",
+          "description": "Per-shot pass-line overrides: by scoring mode (clay/lookdev, whole-shot lines) or by build stage (blockout..light, see docs/REPLICATION_LOOP.md).",
           "additionalProperties": false,
           "properties": {
             "clay": { "type": "object", "additionalProperties": { "type": "number" } },
-            "lookdev": { "type": "object", "additionalProperties": { "type": "number" } }
+            "lookdev": { "type": "object", "additionalProperties": { "type": "number" } },
+            "blockout": { "type": "object", "additionalProperties": { "type": "number" } },
+            "primary": { "type": "object", "additionalProperties": { "type": "number" } },
+            "secondary": { "type": "object", "additionalProperties": { "type": "number" } },
+            "tertiary": { "type": "object", "additionalProperties": { "type": "number" } },
+            "material": { "type": "object", "additionalProperties": { "type": "number" } },
+            "light": { "type": "object", "additionalProperties": { "type": "number" } }
           }
         }
       }

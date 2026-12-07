@@ -21,7 +21,7 @@ shot_fidelity.score_shot ──► 分项分数 + 是否达标 + 排好序的修
 按修复清单第 1 条改 build.py / 清单 / 灯光 → 下一轮
       │
       ▼
-分数全部过线 + P0/P1 元素全 ok → 状态 ready_for_human_review → 用户终审（replicate review）
+逐阶段过线（白模 → … → 光影，见第 5 节）+ P0/P1 元素全 ok → 状态 ready_for_human_review → 用户终审（replicate review）
 ```
 
 规则只有四条：
@@ -155,7 +155,64 @@ v1 线（clay 0.40 / 0.60 / 0.65，lookdev 0.70 / 0.50 / 0.70 / 0.60 / 0.72）�
 - 判定透明只看 `surface_render_method == "BLENDED"`（4.2+）或旧版 `blend_method == "BLEND"`；4.2+ 普通不透明材质的 `blend_method` 也会报 `HASHED`，不能拿来判断。
 - 灯光与成片脚本一致：`build_lighting_rig` → `apply_shot_sun`（镜头偷光角度）→ `auto_expose_camera` 按参考图中位亮度求曝光。不做曝光的粘土图会整体发白，细节分与布局分都会失真。
 
-## 5. 与其他闸门的关系
+## 5. 分阶段建模（P5）：白模 → 大形 → 中形 → 小形 → 材质 → 光影
+
+真实建模不会一上来就追细节分。每个镜头按六个阶段推进，**每个阶段只看那一阶段该看的分数和修复项**，过线后自动升到下一阶段。
+
+| 阶段 | 渲染模式 | 默认过线 | 卡住过线的元素 | 修复清单里不出现 |
+|---|---|---|---|---|
+| `blockout` 白模 | 粘土 | structure ≥ 0.30 | P0 全部 ok（白模代理也算 ok） | 白模代理、细节、光影、颜色 |
+| `primary` 大形 | 粘土 | structure ≥ 0.40 | P0 / P1 全部 ok | 细节、光影、颜色 |
+| `secondary` 中形 | 粘土 | structure ≥ 0.45、detail ≥ 0.55 | P0 / P1 全部 ok | 光影、颜色 |
+| `tertiary` 小形 | 粘土 | 粘土 v2 达标线（structure 0.50 / detail 0.70 / overall 0.75） | P0 / P1 全部 ok | 光影、颜色 |
+| `material` 材质 | 成片 | color ≥ 0.70、detail ≥ 0.80 | P0 / P1 全部 ok | 光影 |
+| `light` 光影 | 成片 | 成片 v2 达标线（含影调门禁） | P0 / P1 全部 ok | — |
+
+- **白模阶段不看 layout（布局）分**：粘土模式本来就不算布局分（粘土图和彩色参考图的亮度分布没法直接比），所以白模用「structure ≥ 0.30 + P0 元素全部到位（白模代理算到位）」代替最初设想的「layout ≥ 0.60」。机位对不对由相机反求（`match-camera`）和 P0 元素框负责。
+- **单镜头改线**：在 `shot_spec.acceptance` 里按阶段名写，例如 `"acceptance": {"secondary": {"detail": 0.5}}`。`tertiary` 先继承 `acceptance.clay`，`light` 先继承 `acceptance.lookdev`，再叠加同名阶段的覆盖。
+- **自动升级**：某阶段过线后，台账这一轮记 `advance_to: <下一阶段>`，下一次 `run` / `score` 不带 `--stage` 就从下一阶段开始。只有 `light` 过线才会进入 `ready_for_human_review`。
+- **手动切换**：`--stage <阶段>` 可以随时退回之前的阶段（例如材质阶段发现形体问题，退回 `secondary`）；跳到还没到的阶段必须加 `--force`，台账会记 `stage_forced: true`。
+- **台账只和同阶段比**：baseline / improved / regressed / stalled 只在同一阶段、同一量具的轮次之间判定。老台账里没有 `stage` 的轮次不参与阶段判定，这些镜头从 `blockout` 开始。
+- **一次性对比打分**：`score --mode <模式> --no-record` 的模式和当前阶段不一致时（例如镜头还在白模阶段，却要给两张成片对比打分），按该模式的最终达标线打分，不分阶段、不写台账、不升级；要记台账就必须和阶段一致。
+- 本次改了 `shot_fidelity.py`，量具哈希变化，下一轮会自动成为新基线。
+
+### 新镜头起步：`replicate init`
+
+```bash
+# 1. 按清单把每个资产投影到相机画面，生成 shot_spec 草稿（不改清单）
+uv run python -m tools.replicate init scenes/<scene>/scene_manifest.json --camera <Cam_ID>
+#    → scenes/<scene>/replication/<Cam_ID>.shot_spec.draft.json：手工改优先级、元素框、补 craft 和 reference_image
+# 2. 确认后写进清单（读的是你改过的草稿文件；已有 shot_spec 时要加 --force 才会替换）
+uv run python -m tools.replicate init scenes/<scene>/scene_manifest.json --camera <Cam_ID> --write
+```
+
+- 草稿规则：画面占比（包围框面积开方 / 画面高）< `--min-share`（默认 0.02）的资产丢弃；按占比排序，> 0.15 的前 5 个为 P0，> 0.03 的前 12 个为 P1，其余 P2；最多 `--max-elements`（默认 30）个元素。
+- 地形、远景等背景（`NO_MISMATCH_COLLECTIONS` 集合，或元素框占满 90% 画面）固定为 P2、`kind: surface`；同一资产摆了多处的合成一个 `kind: cluster` 元素并写 `min_count`。
+- 草稿**不考虑遮挡**，`craft` 留空，`notes` 里会列出被丢弃的资产和缺参考图提示，务必人工过一遍。已有草稿时再跑 `init` 不会覆盖，要重新生成加 `--regen`。
+
+### 渲染前预检：`replicate preflight`
+
+`run` 在启动 Blender 之前会自动跑一遍（`--skip-preflight` 跳过），有 `error` 就不渲染，直接退出 1；也可以单独跑：
+
+```bash
+uv run python -m tools.replicate preflight scenes/<scene>/scene_manifest.json --camera <Cam_ID> [--stage secondary]
+```
+
+检查是**累加**的：到了后面的阶段，前面阶段的检查仍然要过。
+
+| 从哪个阶段起 | 代码 | 级别 | 含义 |
+|---|---|---|---|
+| blockout | `NO_SHOT_SPEC` | error | 相机没有 `shot_spec`（先跑 `init`） |
+| blockout | `NO_REFERENCE` / `REFERENCE_NOT_FOUND` | error | 没写参考图或文件不存在 |
+| blockout | `ELEMENT_NO_ASSET` | P0 error；P1 从 primary 起 error；P2 warn | 元素没有对应资产（设计缺口） |
+| blockout | `BAD_REGION` | error | 元素框越界或面积为 0 |
+| primary | `NOT_BUILT` | error | P0 / P1 资产既没有 `build.py` 也没有 `asset.blend` |
+| secondary | `TIER_UNDER` | error | 资产声明的细节档低于按屏幕占比算出的档（P1 屏幕预算） |
+| secondary | `TEXEL_DENSITY_LOW` | material 前 warn，之后 error | 贴图像素密度不足 |
+| material | `LOOKDEV_<代码>` / `LOOKDEV_PLAN` | 随 lookdev 计划 | 材质计划的问题（未定义材质、缺图等） |
+| light | `LIGHTING_PLAN` | error | 排光检查不过（正面平光、阳光照不到主体、外景太阳过高等），附建议的太阳偏转角 |
+
+## 6. 与其他闸门的关系
 
 - Gate 3 细节预算（[DETAIL_BUDGET.md](DETAIL_BUDGET.md)）管**单个资产**够不够精细；复刻闭环管**这一镜**像不像参考图。两者都要过。
 - 在渲染机上首次验证探针与建立基线的步骤见 [RENDER_MACHINE_TESTING.md](RENDER_MACHINE_TESTING.md) 的 R3（镜头复刻迭代）。
