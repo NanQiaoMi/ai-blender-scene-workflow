@@ -415,8 +415,19 @@ def plan_entries(
         env = envs[plan.environment]
         tier = str(env.get("tier") or "auto")
         zone = env.get("zone")
+        mapping = env.get("asset_ids") or {}
+        known = {part.part for part in plan.parts}
+        for key in sorted(set(mapping) - known):
+            issues.append(
+                KitIssue(
+                    "KIT_ID_INVALID",
+                    f"asset_ids.{key}: the kit plans no part {key!r} "
+                    f"(parts: {', '.join(sorted(known))})",
+                    plan.environment,
+                )
+            )
         for part in plan.parts:
-            aid = f"{plan.environment}_{part.part}"
+            aid = str(mapping.get(part.part) or f"{plan.environment}_{part.part}")
             if not ASSET_ID_RE.match(aid):
                 issues.append(
                     KitIssue(
@@ -486,6 +497,14 @@ def plan_entries(
     return assets, instances, texts, issues
 
 
+def adopted_ids(manifest: Mapping[str, Any]) -> set[str]:
+    """Asset ids that ``environments[].asset_ids`` maps kit parts onto (kit takes them over)."""
+    out: set[str] = set()
+    for env in manifest.get("environments") or []:
+        out.update(str(v) for v in (env.get("asset_ids") or {}).values())
+    return out
+
+
 def _owned_by(entry: Mapping[str, Any], env_id: str) -> bool:
     gen = entry.get("generated_by")
     return isinstance(gen, Mapping) and gen.get("environment") == env_id
@@ -499,6 +518,7 @@ def _merge(
     res: ExpandResult,
     prune: bool,
     kind: str,
+    adopt: set[str] = frozenset(),  # type: ignore[assignment]
 ) -> list[dict]:
     by_id = {e.get("id"): e for e in existing}
     planned_ids = {p["id"] for p in planned}
@@ -531,7 +551,13 @@ def _merge(
             out.append(copy.deepcopy(p))
             res.added.append(p["id"])
             continue
-        if not _owned_by(cur, env_id):
+        prev = cur.get("generated_by")
+        hand_made = not (isinstance(prev, Mapping) and prev.get("environment"))
+        if hand_made and p.get("asset_id", p["id"]) in adopt:
+            res.warnings.append(
+                f"{kind} {p['id']} 由 asset_ids 映射接管：kit 字段改写，tier/status 等保留"
+            )
+        elif not _owned_by(cur, env_id):
             res.conflicts.add(p["id"])
             res.issues.append(
                 KitIssue(
@@ -569,8 +595,28 @@ def expand_manifest(
     assets, instances, texts, issues = plan_entries(manifest, measure_cache=measure_cache)
     res.issues.extend(issues)
     env_ids = {str(e.get("id", "")) for e in manifest.get("environments") or []}
+    adopt = adopted_ids(manifest)
+    seen: dict[str, str] = {}
+    for a in assets:
+        env_id = a["generated_by"]["environment"]
+        if a["id"] in seen:
+            res.issues.append(
+                KitIssue(
+                    "KIT_ID_INVALID",
+                    f"asset id {a['id']!r} planned twice (also by {seen[a['id']]})",
+                    env_id,
+                )
+            )
+        seen[a["id"]] = env_id
     out["assets"] = _merge(
-        list(manifest.get("assets") or []), assets, KIT_FIELDS, env_ids, res, prune, "asset"
+        list(manifest.get("assets") or []),
+        assets,
+        KIT_FIELDS,
+        env_ids,
+        res,
+        prune,
+        "asset",
+        adopt,
     )
     if instances or manifest.get("instances"):
         out["instances"] = _merge(
@@ -581,6 +627,7 @@ def expand_manifest(
             res,
             prune,
             "instance",
+            adopt,
         )
     for aid, text in texts.items():
         if aid in res.conflicts:
@@ -598,6 +645,11 @@ def expand_manifest(
         elif state == "hand_edited":
             res.files[aid] = "skip:hand_edited"
             res.warnings.append(f"assets/{aid}/build.py 已手改（kit-hash 不符），保留不覆盖")
+        elif aid in adopt:
+            res.files[aid] = "write"
+            res.warnings.append(
+                f"assets/{aid}/build.py 手写版由 asset_ids 映射接管（--write 时替换）"
+            )
         else:
             res.files[aid] = "skip:user_owned"
             res.warnings.append(f"assets/{aid}/build.py 没有 kit-hash 行，视为手写，保留不覆盖")

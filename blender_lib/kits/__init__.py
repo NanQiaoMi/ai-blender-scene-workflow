@@ -13,6 +13,7 @@ from typing import Any
 from blender_lib.kits.enclosure import plan_corridor, plan_room
 from blender_lib.kits.facade import facade_footprints, plan_facade
 from blender_lib.kits.model import KitIssue, KitPlan, from_world, to_world
+from blender_lib.kits.planting import plan_planting
 from blender_lib.kits.street import plan_street, street_footprints
 from blender_lib.kits.terrain import plan_terrain
 from blender_lib.kits.yard import plan_yard, yard_cover, yard_footprints
@@ -24,6 +25,7 @@ KITS: dict[str, Callable[[Mapping[str, Any]], KitPlan]] = {
     "yard": plan_yard,
     "street": plan_street,
     "terrain": plan_terrain,
+    "planting": plan_planting,
 }
 # Solid ground footprints (environment frame) of the outdoor kits, for KIT_ENV_OVERLAP.
 FOOTPRINTS: dict[str, Callable[[Mapping[str, Any]], list[list[tuple[float, float]]]]] = {

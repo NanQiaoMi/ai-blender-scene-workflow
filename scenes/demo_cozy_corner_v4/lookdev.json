@@ -1,0 +1,165 @@
+{
+  "version": "1.0",
+  "texture_dir": "refs/textures",
+  "rebuild_assets": "stale",
+  "hooks": "lookdev_hooks.py",
+  "materials": {
+    "SLOT_AGED_CEDAR": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_AWNING_STRIPE": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_BIOME_TERRAIN": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_BRICK_WALL": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_CERAMIC_JAR_HERO": {
+      "kind": "hook",
+      "builder": "v4_jar_glaze"
+    },
+    "SLOT_CHALKBOARD_MENU": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_DARK_OAK": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_DISTRICT_BRICK": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_DISTRICT_PLASTER": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_DISTRICT_WINDOW": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_FALLEN_LEAF": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_FOLIAGE_LEAF": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_GLASS_CLEAR": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_GLASS_WINDOW": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_INTERIOR_WINDOW": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_LANTERN_WASHI": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_LIT_SIGNBOX": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_METAL_IRON": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_MOSSY_COBBLE": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_NOREN_CENTER": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_NOREN_FABRIC": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_ROAD_PAINT": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_ROOF_TILE": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_SIGNBOARD": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_STONE_PLINTH": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_TREE_BARK": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_WEATHERED_PLASTER": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_WET_ASPHALT": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_WROUGHT_IRON": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    },
+    "SLOT_YAKISUGI_CHARRED": {
+      "kind": "hook",
+      "builder": "v4_slot"
+    }
+  },
+  "atmosphere": {
+    "instance_scatter_systems": false
+  },
+  "render": {
+    "cycles": {
+      "samples": 96,
+      "enable_gpu": true,
+      "look": "AgX - Base Contrast",
+      "enable_mist_pass": true,
+      "mist_start_m": 8.0,
+      "mist_depth_m": 75.0,
+      "mist_tint_hex": "#233866",
+      "mist_strength": 0.09,
+      "enable_halation": true,
+      "halation_strength": 0.12,
+      "halation_size_px": 16.0,
+      "glare_threshold": 1.35,
+      "glare_strength": 0.22,
+      "film_grain_strength": 0.008,
+      "enable_diagnostic_aovs": true
+    },
+    "save_master_blend": true,
+    "shots": [
+      {
+        "camera": "Cam_01_Kiosk",
+        "output": "05_final_cam01_kiosk_dusk.png",
+        "resolution": [
+          1280,
+          720
+        ],
+        "samples": 96,
+        "exposure_ev": 0.55,
+        "apply_sun": false,
+        "mood": "dusk"
+      }
+    ]
+  }
+}

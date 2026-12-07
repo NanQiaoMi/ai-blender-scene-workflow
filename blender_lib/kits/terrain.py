@@ -183,6 +183,16 @@ def _forest(
     W, D, seed = tp["width"], tp["depth"], int(tp["seed"])
     edge = 2.0
     exclude = [_grow(c, COVER_PAD) for c in covers]
+    for n, r in enumerate(sc.get("exclude") or []):
+        try:
+            x0, y0, x1, y1 = (float(v) for v in r)
+        except (TypeError, ValueError):
+            _issue(issues, env_id, "KIT_PARAM", f"scatter.exclude[{n}] must be [x0, y0, x1, y1]")
+            continue
+        if x1 <= x0 or y1 <= y0:
+            _issue(issues, env_id, "KIT_PARAM", f"scatter.exclude[{n}] needs x0 < x1 and y0 < y1")
+            continue
+        exclude.append((x0, y0, x1, y1))
     pts = generate_biome_scatter_points(
         (-W / 2 + edge, W / 2 - edge, -D / 2 + edge, D / 2 - edge),
         height_fn=lambda x, y: terrain_height(x, y, tp),

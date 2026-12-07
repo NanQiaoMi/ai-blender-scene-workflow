@@ -734,7 +734,7 @@
         "required": ["id", "kit"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,24}$" },
-          "kit": { "type": "string", "enum": ["room", "corridor", "facade", "yard", "street", "terrain"] },
+          "kit": { "type": "string", "enum": ["room", "corridor", "facade", "yard", "street", "terrain", "planting"] },
           "name": { "type": "string" },
           "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
           "origin_m": { "$ref": "#/$defs/vec3" },
@@ -744,6 +744,11 @@
           "slots": {
             "type": "object",
             "additionalProperties": { "type": "string", "pattern": "^SLOT_[A-Z0-9_]+$" }
+          },
+          "asset_ids": {
+            "type": "object",
+            "description": "Kit part → asset id. Maps generated parts onto existing (hand-made) asset ids, which the kit then takes over (docs/ENV_KITS.md).",
+            "additionalProperties": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" }
           }
         }
       }
