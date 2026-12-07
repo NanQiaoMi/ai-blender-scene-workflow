@@ -17,6 +17,7 @@ from blender_lib.lookdev_plan import (
     normalize_slot,
     plan_from_manifest_path,
     resolve_lookdev_plan,
+    resolve_rebuild_ids,
     scatter_points,
 )
 from blender_lib.material_families import (
@@ -504,3 +505,9 @@ def test_compare_renders_cli(tmp_path: Path, capsys) -> None:
     assert lookdev_cli.main(["compare", str(old), str(new)]) == 1
     out = capsys.readouterr().out
     assert "FAIL a.png" in out and "MISS b.png" in out
+
+
+def test_resolve_rebuild_ids_merges_stale_assets_when_list() -> None:
+    assert resolve_rebuild_ids("all", ["stale_a"]) is None
+    assert resolve_rebuild_ids("none", ["stale_a"]) is None
+    assert resolve_rebuild_ids(["a", "b"], ["b", "stale_c"]) == ["a", "b", "stale_c"]
