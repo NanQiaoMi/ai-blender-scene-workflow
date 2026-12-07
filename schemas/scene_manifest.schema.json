@@ -734,7 +734,7 @@
         "required": ["id", "kit"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,24}$" },
-          "kit": { "type": "string", "enum": ["room", "corridor"] },
+          "kit": { "type": "string", "enum": ["room", "corridor", "facade", "yard"] },
           "name": { "type": "string" },
           "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
           "origin_m": { "$ref": "#/$defs/vec3" },

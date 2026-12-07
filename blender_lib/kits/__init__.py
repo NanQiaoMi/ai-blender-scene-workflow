@@ -11,12 +11,65 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from blender_lib.kits.enclosure import plan_corridor, plan_room
-from blender_lib.kits.model import KitIssue, KitPlan
+from blender_lib.kits.facade import facade_footprints, plan_facade
+from blender_lib.kits.model import KitIssue, KitPlan, to_world
+from blender_lib.kits.yard import plan_yard, yard_footprints
 
 KITS: dict[str, Callable[[Mapping[str, Any]], KitPlan]] = {
     "room": plan_room,
     "corridor": plan_corridor,
+    "facade": plan_facade,
+    "yard": plan_yard,
 }
+# Solid ground footprints (environment frame) of the outdoor kits, for KIT_ENV_OVERLAP.
+FOOTPRINTS: dict[str, Callable[[Mapping[str, Any]], list[list[tuple[float, float]]]]] = {
+    "facade": facade_footprints,
+    "yard": yard_footprints,
+}
+OVERLAP_EPS = 0.01  # metres of interpenetration tolerated (touching is fine)
+
+
+def _sat_overlap(a: list[tuple[float, float]], b: list[tuple[float, float]]) -> bool:
+    """Convex polygons interpenetrate by more than OVERLAP_EPS (separating-axis test)."""
+    for poly in (a, b):
+        for i, (x0, y0) in enumerate(poly):
+            x1, y1 = poly[(i + 1) % len(poly)]
+            nx, ny = y0 - y1, x1 - x0
+            n = (nx * nx + ny * ny) ** 0.5 or 1.0
+            nx, ny = nx / n, ny / n
+            pa = [x * nx + y * ny for x, y in a]
+            pb = [x * nx + y * ny for x, y in b]
+            if min(max(pa), max(pb)) - max(min(pa), min(pb)) <= OVERLAP_EPS:
+                return False
+    return True
+
+
+def _world_footprints(env: Mapping[str, Any]) -> list[list[tuple[float, float]]]:
+    fn = FOOTPRINTS.get(str(env.get("kit", "")))
+    if fn is None:
+        return []
+    out = []
+    for poly in fn(env):
+        out.append([to_world(env, (x, y, 0.0), 0.0)[0][:2] for x, y in poly])
+    return out
+
+
+def env_overlap_issues(envs: list[Mapping[str, Any]]) -> list[KitIssue]:
+    """KIT_ENV_OVERLAP: solid parts of two outdoor environments occupy the same ground."""
+    issues: list[KitIssue] = []
+    feet = [(e, _world_footprints(e)) for e in envs]
+    for i, (ea, fa) in enumerate(feet):
+        for eb, fb in feet[i + 1 :]:
+            if any(_sat_overlap(a, b) for a in fa for b in fb):
+                issues.append(
+                    KitIssue(
+                        "KIT_ENV_OVERLAP",
+                        f"solid parts overlap environment {eb.get('id')!r} on the ground; "
+                        "move origin_m or shrink one of them",
+                        str(ea.get("id", "")),
+                    )
+                )
+    return issues
 
 
 def plan_environment(env: Mapping[str, Any]) -> KitPlan:
@@ -46,7 +99,24 @@ def plan_environments(manifest: Mapping[str, Any]) -> list[KitPlan]:
             continue
         seen.add(env_id)
         plans.append(plan_environment(env))
+    by_id = {p.environment: p for p in plans}
+    envs, ids = [], set()
+    for e in manifest.get("environments") or []:
+        if str(e.get("kit", "")) in FOOTPRINTS and str(e.get("id", "")) not in ids:
+            ids.add(str(e.get("id", "")))
+            envs.append(e)
+    for issue in env_overlap_issues(envs):
+        if issue.environment in by_id:
+            by_id[issue.environment].issues.append(issue)
     return plans
 
 
-__all__ = ["KITS", "KitIssue", "KitPlan", "plan_environment", "plan_environments"]
+__all__ = [
+    "FOOTPRINTS",
+    "KITS",
+    "KitIssue",
+    "KitPlan",
+    "env_overlap_issues",
+    "plan_environment",
+    "plan_environments",
+]
