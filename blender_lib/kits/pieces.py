@@ -1,4 +1,4 @@
-"""Geometry for kit pieces: wall, floor, ceiling, sash, door leaf.
+"""Geometry for kit pieces: wall, floor, ceiling, sash, door leaf, radiator.
 
 Every builder has the signature ``build_<piece>(bm, params, mi)`` where ``mi`` maps a material
 role (see ``model.DEFAULT_SLOTS``) to its slot index. Builders only call ``craft_kit`` loft /
@@ -23,6 +23,7 @@ from blender_lib.craft_kit import (
     add_lathe_axis,
     add_loft,
     add_profiled_frame,
+    add_ring,
     add_rod,
     add_rounded_box,
     add_screw_head,
@@ -1078,8 +1079,161 @@ def build_sash(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         leaves += [(ix0, xm, z0, z1, -1), (xm, ix1, z0, z1, 1)]
     else:
         leaves.append((ix0, ix1, z0, z1, -1))
+    open_deg = float(p.get("open_deg") or 0.0)
     for x0, x1, a, b, hinge in leaves:
-        _glazed_leaf(bm, x0, x1, a, b, mi, hinge=hinge)
+        target = bm
+        if open_deg and hinge:
+            # Casements swing out (+Y) about the hinge stile's outer edge; the fanlight stays shut.
+            hx = x0 if hinge < 0 else x1
+            target = _Swung(bm, (hx, LEAF_D / 2), -hinge * open_deg)
+        _glazed_leaf(target, x0, x1, a, b, mi, hinge=hinge)
+
+
+class _SwungVerts:
+    def __init__(self, verts, pivot: Pt2, deg: float, dx: float) -> None:
+        self._verts, self._pivot, self._dx = verts, pivot, dx
+        self._c, self._s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+
+    def new(self, co):
+        px, py = self._pivot
+        dx, dy = co[0] - px, co[1] - py
+        return self._verts.new(
+            (
+                px + dx * self._c - dy * self._s + self._dx,
+                py + dx * self._s + dy * self._c,
+                co[2],
+            )
+        )
+
+
+class _Swung:
+    """``bm`` stand-in that turns every new vertex ``deg`` about a vertical axis at ``pivot``
+    (then moves it ``dx`` along X)."""
+
+    def __init__(self, bm, pivot: Pt2, deg: float, *, dx: float = 0.0) -> None:
+        self.verts = _SwungVerts(bm.verts, pivot, deg, dx)
+        self.faces = bm.faces
+
+
+# ---------------------------------------------------------------------------
+# Cast-iron column radiator
+# ---------------------------------------------------------------------------
+
+RAD_PITCH = 0.060  # one cast section per 6 cm
+RAD_DEPTH = 0.16
+RAD_FOOT = 0.12  # sections stand on cast feet this high
+RAD_VALVE, RAD_PLUG = 0.132, 0.031  # how far the valve / bleed plug reach past the sections
+RAD_SHIFT = (RAD_VALVE - RAD_PLUG) / 2
+
+
+def radiator_span(length: float) -> float:
+    """Length of the section block for a nominal radiator ``length``."""
+    return max(4, round((length - 0.12) / RAD_PITCH)) * RAD_PITCH
+
+
+def radiator_size(length: float, height: float) -> tuple[float, float, float]:
+    """Bounding box of :func:`build_radiator` (wall stays included)."""
+    return (
+        round(radiator_span(length) + RAD_VALVE + RAD_PLUG, 4),
+        round(RAD_DEPTH + 0.069, 4),
+        round(height, 4),
+    )
+
+
+def build_radiator(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """Four-column cast-iron radiator on feet, wall stays, angle valve + feed pipe, bleed key.
+
+    Asset frame: runs along X, room face at -Y, back toward the wall (+Y), floor at z = 0.
+    """
+    length, height = float(p["length"]), float(p["height"])
+    iron = _idx(mi, "metal")
+    span = radiator_span(length)
+    n = round(span / RAD_PITCH)
+    # The valve sticks out further than the bleed plug: shift so the whole thing is centred.
+    bm = _Swung(bm, (0.0, 0.0), 0.0, dx=RAD_SHIFT)
+    z0, z1 = RAD_FOOT, height
+    hub_h = 0.075
+    for i in range(n):
+        x = -span / 2 + RAD_PITCH * (i + 0.5)
+        for zc in (z0 + hub_h / 2, z1 - hub_h / 2):  # top and bottom hubs (waterways)
+            add_rounded_box(
+                bm,
+                (x, 0.0, zc),
+                AXES_XYZ,
+                (RAD_PITCH - 0.006, RAD_DEPTH, hub_h),
+                radius=0.022,
+                segments=3,
+                mat_idx=iron,
+            )
+        for y in (-0.055, -0.019, 0.019, 0.055):  # the four columns of the section
+            add_rod(
+                bm,
+                (x, y, z0 + hub_h - 0.01),
+                (x, y, z1 - hub_h + 0.01),
+                0.0135,
+                segments=8,
+                end_ease=0.004,
+                mat_idx=iron,
+            )
+        add_rounded_box(  # cast rib between the inner columns
+            bm,
+            (x, 0.0, (z0 + z1) / 2),
+            AXES_XYZ,
+            (0.010, 0.030, (z1 - z0) - 2 * hub_h - 0.04),
+            radius=0.003,
+            mat_idx=iron,
+        )
+    for x in (-span / 2 + 0.09, span / 2 - 0.09):  # cast feet with splayed pads
+        add_rod(bm, (x, 0.0, 0.012), (x, 0.0, z0 + 0.01), 0.018, 0.014, segments=12, mat_idx=iron)
+        add_rounded_box(
+            bm, (x, 0.0, 0.006), AXES_XYZ, (0.07, 0.15, 0.012), radius=0.004, mat_idx=iron
+        )
+    for x in (-span / 4, span / 4):  # wall stays hooked over the top hub
+        add_rod(
+            bm,
+            (x, RAD_DEPTH / 2 - 0.01, z1 - 0.03),
+            (x, RAD_DEPTH / 2 + 0.06, z1 - 0.03),
+            0.006,
+            segments=8,
+            mat_idx=iron,
+        )
+        add_rounded_box(
+            bm,
+            (x, RAD_DEPTH / 2 + 0.065, z1 - 0.03),
+            AXES_XYZ,
+            (0.04, 0.008, 0.06),
+            radius=0.002,
+            mat_idx=iron,
+        )
+    # Feed: nipple out of the bottom hub, angle valve with a handwheel, pipe down to the floor.
+    xe = -span / 2
+    zb = z0 + hub_h / 2
+    add_rod(bm, (xe, 0.0, zb), (xe - 0.07, 0.0, zb), 0.016, segments=12, mat_idx=iron)
+    add_lathe_axis(
+        bm,
+        [(0.0, 0.0), (0.022, 0.0), (0.026, 0.012), (0.026, 0.040), (0.020, 0.052), (0.0, 0.052)],
+        origin=(xe - 0.10, 0.0, zb - 0.026),
+        segments=14,
+        mat_idx=iron,
+    )
+    add_rod(bm, (xe - 0.10, 0.0, zb + 0.026), (xe - 0.10, 0.0, zb + 0.07), 0.005, mat_idx=iron)
+    add_ring(
+        bm,
+        [(0.026, -0.004), (0.032, -0.004), (0.032, 0.004), (0.026, 0.004)],
+        origin=(xe - 0.10, 0.0, zb + 0.074),
+        segments=16,
+        mat_idx=iron,
+    )
+    add_rod(
+        bm, (xe - 0.10, 0.0, zb - 0.026), (xe - 0.10, 0.0, 0.0), 0.014, segments=12, mat_idx=iron
+    )
+    add_rounded_box(  # floor escutcheon
+        bm, (xe - 0.10, 0.0, 0.003), AXES_XYZ, (0.06, 0.06, 0.006), radius=0.003, mat_idx=iron
+    )
+    # Bleed valve and plug on the far top hub.
+    xb = span / 2
+    add_rod(bm, (xb, 0.0, z1 - hub_h / 2), (xb + 0.025, 0.0, z1 - hub_h / 2), 0.012, mat_idx=iron)
+    add_screw_head(bm, (xb + 0.025, 0.0, z1 - hub_h / 2), X_AXIS, 0.008, height=0.006, mat_idx=iron)
 
 
 # ---------------------------------------------------------------------------
@@ -1286,10 +1440,18 @@ PIECES: dict[str, Callable[..., None]] = {
     "ceiling": build_ceiling,
     "sash": build_sash,
     "door_leaf": build_door_leaf,
+    "radiator": build_radiator,
 }
 
 #: UV texel scale per piece (build_mesh_object box UV, metres per tile).
-UV_SCALE = {"wall": 0.6, "floor": 0.65, "ceiling": 0.6, "sash": 1.0, "door_leaf": 1.0}
+UV_SCALE = {
+    "wall": 0.6,
+    "floor": 0.65,
+    "ceiling": 0.6,
+    "sash": 1.0,
+    "door_leaf": 1.0,
+    "radiator": 1.0,
+}
 
 
 _OUTDOOR_REGISTERED = False

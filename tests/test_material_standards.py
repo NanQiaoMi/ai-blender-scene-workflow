@@ -267,7 +267,8 @@ def test_real_scenes_meet_the_standards() -> None:
         assert std_errors == [], (path.parent.name, std_errors)
     vintage = plan_from_manifest_path(VINTAGE)
     excepted = [i for i in vintage["issues"] if i.get("excepted")]
-    assert [(i["material"], i["code"]) for i in excepted] == [("SLOT_METAL_IRON", "std_metallic")]
+    # P6c-1 turned painted cast iron into a dielectric, so nothing needs an exception any more.
+    assert excepted == []
 
 
 # --------------------------------------------------------------------------- Gate 3 groups

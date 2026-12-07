@@ -474,8 +474,12 @@ def test_vintage_placement_nudges_live_in_the_manifest() -> None:
     manifest = json.loads(VINTAGE.read_text(encoding="utf-8"))
     script = (VINTAGE.parent / "lookdev_and_render.py").read_text(encoding="utf-8")
     assert "loc[1] -= 0.055" not in script and "ovr_window_sash_open_mid" not in script
-    sash = next(o for o in manifest["override_instances"] if o["id"] == "ovr_window_sash_open_mid")
-    assert sash["transform"]["rotation_deg"] == [0.0, 0.0, 36.0]
+    # P6c-1: the open middle casement is now a room-kit sash with ``open_deg`` (its own asset).
+    assert all(o["id"] != "ovr_window_sash_open_mid" for o in manifest["override_instances"])
+    cls = next(e for e in manifest["environments"] if e["id"] == "cls")
+    opened = [o for o in cls["params"]["walls"]["west"]["openings"] if o.get("open_deg")]
+    assert opened == [{"kind": "window", "at": 1.2, "open_deg": 36.0}]
+    assert cls["asset_ids"]["sash_1740x1740_o36"] == "arch_casement_window_sash_open"
 
 
 def test_compare_renders_cli(tmp_path: Path, capsys) -> None:

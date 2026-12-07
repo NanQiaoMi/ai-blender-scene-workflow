@@ -244,6 +244,12 @@ def piece_subparts(part: KitPart, slots: list[str]) -> list[dict[str, str]]:
             sp("glazing", "glass", "玻璃与油灰"),
             sp("ironmongery", "metal", "撑杆与螺钉"),
         ]
+    if part.piece == "radiator":
+        return [
+            sp("sections", "metal", "四柱铸铁散热片与上下水道"),
+            sp("feet_stays", "metal", "铸铁支脚与墙面挂钩"),
+            sp("valve_pipe", "metal", "角阀手轮、进水立管与放气阀"),
+        ]
     if part.piece == "door_leaf":
         return [
             sp("leaf_frame", "door", "门扇边梃、冒头与凸起门芯"),
