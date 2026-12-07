@@ -135,6 +135,16 @@ def preflight(
         msg = f"regions must be [x0,y0,x1,y1] in 0..1: {reg_issue}"
         add("error", "BAD_REGION", msg, "blockout")
 
+    # -- blockout: environment kits are expanded and current (docs/ENV_KITS.md); otherwise the
+    # probe would assemble walls / floors that no longer match environments[].
+    if manifest.get("environments"):
+        from blender_lib.kits.expand import kit_stale_issues
+
+        for issue in kit_stale_issues(manifest, scene_dir):
+            add(
+                "error", issue.code, f"{issue} (run `manifest_tool kit-expand --write`)", "blockout"
+            )
+
     # -- primary: P0/P1 assets are real models, not proxy boxes.
     if _stage_at_least(stage, "primary"):
         for aid in _spec_assets(spec, ("P0", "P1")):

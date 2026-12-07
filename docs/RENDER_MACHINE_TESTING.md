@@ -16,6 +16,7 @@
 | R2 | 外立面资产粘土四视图 + Cam_04 总装粘土预览 | **未跑** | 20–40 分钟 |
 | R3 | 复刻闭环：Cam_01 / Cam_04 用反解相机各跑一轮并打分 | **未跑** | 每镜 5–15 分钟 |
 | R4 | Cycles 成片 + lookdev 打分 + 受影响镜头（Cam_02 / Cam_05）复看 | **未跑** | 1–3 小时 |
+| R9 | 环境套件：示范场景 13 个生成资产的 Blender 构建与细节审计（见第 13 节） | **未跑** | 10–20 分钟 |
 
 本轮改了什么（看图时心里有数）：
 
@@ -320,3 +321,31 @@ blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/vi
 R8：vintage plan errors=… warnings=…；新增 DADO 相关 findings：资产…/硬边比…；其他变化：…
 ```
 
+
+## 13. R9 环境套件（P4a，分支 `feat/env-kits`）
+
+> 叠在 P2 上，先做完 R8 再做 R9。开发机上已跑过纯 Python 部分（规划、离线测量、展开、幂等、`KIT_STALE` 预检）；
+> 渲染机上要确认的是：生成的 `build.py` 在真 Blender 里能建出来、尺寸和清单一致、细节预算达标。说明见 [ENV_KITS.md](ENV_KITS.md)。
+
+```powershell
+uv run pytest tests/test_env_kits.py -q
+uv run python -m tools.manifest_tool kit-expand scenes/kit_demo_classroom/scene_manifest.json
+blender -b --factory-startup --python scenes/kit_demo_classroom/assets/cls_wall_north/build.py
+blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/kit_demo_classroom/scene_manifest.json --out scenes/kit_demo_classroom/qa/detail_budget_r9.json
+# 可选：总装粘土预览
+uv run python -m tools.replicate run scenes/kit_demo_classroom/scene_manifest.json --camera Cam_01_ClassroomWide --note "R9 kit smoke"
+```
+
+**通过标准**：
+
+- `kit-expand` 预览输出说清单和 `build.py` 已与套件一致（没有 added / updated / 已手改警告）。
+- 单独跑 `cls_wall_north/build.py`：生成 `asset.blend`，打印 `[kit] cls_wall_north (wall) -> …` 和 `[detail] … -> PASS`。
+- 细节审计：13 个资产全部能建出来；hero 资产全部 PASS，`cor_sash_1140x540` 按 mid 判定 PASS。
+- 尺寸：每个资产的 Blender 包围盒与清单 `dimensions_m` 相差不超过 1 cm；几何原点在底面中心（包围盒 XY 中心偏离原点 < 5 cm，最低点 z ≈ 0）。
+- 可选的粘土预览：教室和外廊共用的那堵墙没有缝或重叠，窗扇 / 门扇落在洞口里。
+
+**回报**：在第 7 节模板末尾加一行：
+
+```text
+R9：kit-expand 一致=是/否；建出 …/13；detail FAIL：…；尺寸超差：…；粘土预览问题：…
+```
