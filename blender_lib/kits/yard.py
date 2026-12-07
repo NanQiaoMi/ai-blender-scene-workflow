@@ -35,6 +35,7 @@ DEFAULT_WALL = {"height": 1.6, "thickness": 0.30, "sides": ["south", "east", "we
 DEFAULT_GATE_W = 2.4
 GATE_H_EXTRA = 0.20  # gate stands above the wall coping
 EPS = 1e-6
+PLANT_SPACING = (0.25, 0.80)  # beds[].plant_spacing, metres between bedding-plant clumps
 
 
 def _overlap(a: Rect, b: Rect, eps: float = 0.005) -> bool:
@@ -245,6 +246,11 @@ def plan_yard(env: Mapping[str, Any]) -> KitPlan:
         if bw < 0.6 or bd < 0.6:
             _issue(issues, env_id, "KIT_PARAM", f"beds[{k}] smaller than 0.6 m")
             continue
+        gap = b.get("plant_spacing")
+        if gap is not None and not PLANT_SPACING[0] <= float(gap) <= PLANT_SPACING[1]:
+            _issue(issues, env_id, "KIT_PARAM", f"beds[{k}].plant_spacing outside {PLANT_SPACING}")
+            gap = None
+        extra = {} if gap is None else {"plant_spacing": float(gap)}
         r = _rect(float(at[0]), float(at[1]), bw, bd)
         bed_rects.append(r)
         if not (
@@ -256,12 +262,12 @@ def plan_yard(env: Mapping[str, Any]) -> KitPlan:
             _issue(issues, env_id, "KIT_PARAM", f"beds[{k}] leaves the yard")
         _add_repeat(
             beds,
-            (bw, bd),
-            lambda bw=bw, bd=bd: KitPart(
+            (bw, bd, gap),
+            lambda bw=bw, bd=bd, extra=extra: KitPart(
                 part=f"bed_{round(bw * 100)}x{round(bd * 100)}",
                 piece="flowerbed",
                 name="raised flowerbed",
-                params={"width": bw, "depth": bd, "seed": seed},
+                params={"width": bw, "depth": bd, "seed": seed, **extra},
                 roles=["kerb", "soil"],
                 size=(bw, bd, 0.40),
                 location=(0.0, 0.0, 0.0),

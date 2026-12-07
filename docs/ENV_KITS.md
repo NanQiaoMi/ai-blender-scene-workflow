@@ -66,10 +66,11 @@
 | --- | --- |
 | `length` / `depth` / `thickness` | 楼的 X / Y 外包尺寸（不含屋檐）、外墙厚（默认 0.40） |
 | `floors` / `floor_h` / `floor_z` | 层数、层高（默认 3.5）、室内地坪高出室外地面多少（默认 0.45，决定台阶级数） |
-| `sides.<north\|south\|east\|west>` | 每面外墙：`{bays, window: {width, sill, head}}`，或 `"blank"` / `false`（实墙）。缺省按每 3 m 一开间 |
+| `sides.<north\|south\|east\|west>` | 每面外墙：`{bays, window: {width, sill, head}, inner_sash}`，或 `"blank"` / `false`（实墙）。缺省按每 3 m 一开间 |
+| `sides.<side>.inner_sash` | `[{floor: 1, at: [...]}]`：这些开间的窗扇由紧贴在后面的室内套件墙提供（老校园教室 / 走廊），外立面只留窗洞、不再装第二层窗扇。`at` 和 `entrance.at` 一样从楼外看；对不上任何窗洞报 `KIT_PARAM` |
 | `window` | 全楼默认窗洞（宽 1.50、窗台 0.90、洞顶 2.70，相对每层地面） |
-| `pilasters` | 开间壁柱（默认开）；楼角总有角柱 |
-| `entrance` | `{side, at, width, head, risers, landing, portico: {width, depth} \| false}`。`at` 是**从楼外面向这面墙看**的左 → 右 |
+| `pilasters` | 开间壁柱：`true`（默认）/ `false` / `{width: 0.20..0.60}`（改壁柱宽，默认 0.40）；楼角总有角柱 |
+| `entrance` | `{side, at, width, head, risers, landing, portico: {width, depth, ceiling} \| false}`；`ceiling: "stone"` 让门廊顶棚用石材槽（默认用 render 槽，render 是红砖的场景要改）。`at` 是**从楼外面向这面墙看**的左 → 右 |
 | `roof` | `{kind: hip\|gable, pitch_deg: 15..50, overhang}` |
 | `gutters` / `downspouts` | 檐沟和落水管（默认都开，落水管靠近楼角） |
 
@@ -84,7 +85,7 @@
 | `width` / `depth` | 院子 X / Y 尺寸（≥ 3 m） |
 | `wall` | `{height: 0.6..3.0, thickness, sides, gate: {side, at, width}}`，或 `false`。`sides` 默认 `["south", "east", "west"]`；墙带勒脚、压顶、腰带和每 ~3 m 一根方墩，开门处自动加门墩和球形墩顶 |
 | `paths` | `[{from: [x, y], to: [x, y], width}]`：沿 X 或 Y 的石板路（错缝石板 + 路缘石） |
-| `beds` | `[{at: [x, y], size: [w, d]}]`：花坛（石砌围边 + 土丘 + 植物团） |
+| `beds` | `[{at: [x, y], size: [w, d], plant_spacing}]`：花坛（石砌围边 + 土丘 + 植物团）；`plant_spacing` 0.25..0.80 m（默认 0.45），近景花坛调密 |
 | `drains` | `[[x, y], ...]`：铸铁排水篦子 |
 | `ground` / `seed` | 是否生成草坪（默认是）、随机种子 |
 

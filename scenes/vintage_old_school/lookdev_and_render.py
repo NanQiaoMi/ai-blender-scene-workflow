@@ -104,18 +104,15 @@ REBUILD_ASSETS = (
     "arch_corridor_ceiling_slab",
     "arch_wall_front_blackboard",
     "arch_staircase_flight",
-    "ext_facade_wall_bay_l2",
     "ext_facade_east_l2_wall",
     "ext_facade_north_south_ends",
     "ext_facade_corner_pilaster",
-    "ext_brick_foundation_plinth",
     "ext_window_green_casement",
     "ext_entrance_door",
     "ext_entrance_portico_canopy",
     "ext_entrance_stone_steps",
     "ext_school_nameplate_sign",
     "ext_pitched_roof_main",
-    "ext_roof_ridge_and_eaves",
     "ext_rain_gutter_downspout",
     "ext_adjacent_school_wing",
     "site_courtyard_terrain",
@@ -1127,9 +1124,7 @@ def _apply_hero_storytelling_overrides() -> None:
                 obj.data.materials[3] = brass_gold_mat
                 obj.data.materials[4] = flag_red_mat
 
-        if roof_tile_mat is not None and name.startswith(
-            ("ext_pitched_roof_main", "ext_roof_ridge_and_eaves")
-        ):
+        if roof_tile_mat is not None and name.startswith("ext_pitched_roof_main"):
             obj.data.materials[0] = roof_tile_mat
         elif (
             roof_tile_mat is not None

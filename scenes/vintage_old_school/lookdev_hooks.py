@@ -27,11 +27,13 @@ FOLIAGE_COLLECTION = "04_Foliage"
 WEED_ZONES = (
     (-24.0, -12.5, -20.95, -20.65),  # perimeter brick wall west of main gate
     (-5.8, 8.5, -20.95, -20.65),  # perimeter brick wall east of main gate
-    (-4.2, -3.7, -4.5, 6.5),  # main school west plinth
-    (-16.0, -15.2, -4.5, 10.0),  # adjacent school wing base
+    (-4.3, -4.0, -4.5, 6.5),  # main school west plinth (facade kit face at x = -3.96)
+    (-21.4, -5.0, 7.35, 7.55),  # adjacent school wing south base (facade kit face at y = 7.6)
     (-30.5, -13.5, -33.75, -33.50),  # south apartment block wall plinth seam
 )
 WEEDS_PER_ZONE = 14
+# P6c-2: top of the yard lawn / footway / terrain pad (the kits put their origin z there).
+GROUND_Z = -0.30
 LEAF_COUNT = 140
 # The old script drew the dust motes (lookdev.json atmosphere.motes, 95 x 4 uniforms) from the
 # same Random(1988) before the leaves; burn those draws so the leaves land where they did.
@@ -60,7 +62,7 @@ def _scatter_weeds(ctx: Any) -> int:
             inst = _instance(
                 f"Scatter_WallWeed_{idx:03d}",
                 template,
-                (rng.uniform(x0, x1), rng.uniform(y0, y1), -0.05),
+                (rng.uniform(x0, x1), rng.uniform(y0, y1), GROUND_Z),
             )
             inst.rotation_euler = (0.0, 0.0, rng.uniform(0.0, math.tau))
             sc = rng.uniform(0.65, 1.35)
@@ -82,7 +84,7 @@ def _scatter_fallen_leaves(ctx: Any) -> int:
         inst = _instance(
             f"Scatter_FallenLeaf_{idx:03d}",
             template,
-            (rng.uniform(-16.0, -4.5), rng.uniform(-18.0, 5.0), -0.04),
+            (rng.uniform(-16.0, -4.5), rng.uniform(-18.0, 5.0), GROUND_Z + 0.01),
         )
         inst.rotation_euler = (0.0, 0.0, rng.uniform(0.0, math.tau))
         sc = rng.uniform(0.85, 1.45)
