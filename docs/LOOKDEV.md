@@ -42,13 +42,14 @@ blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- \
 | 段 | 作用 |
 |---|---|
 | `texture_dir` | 贴图目录（相对场景），默认 `refs/textures` |
-| `materials` | 名字 → 规格。`SLOT_` 开头的会替换所有资产里的该槽位；其他名字是「点缀材质」，供 `assign` 使用。可写 `family`、`kind`、`texture`、`tex_stem`、颜色与各项数值 |
-| `decals` | 贴花简写：每条展开成一个 `Decal_<match>` 材质 + 一条分配规则（默认第 0 个槽位） |
-| `assign` | 按顺序执行、后者覆盖前者：`match` 是物体名前缀（资产物体名为 `<资产id>_<部件>`），用 `slot`（推荐）或 `index` 选槽位，可加 `exclude`、`only_if_empty` |
+| `rebuild_assets` | 总装前先重跑哪些资产的 `build.py` 并重存 `asset.blend`：`"none"`（默认）、`"stale"`（缺失或比 `build.py` 旧的）、`"all"` 或资产 id 列表（按顺序全部重建）（必须是清单里的 `bpy_script` 资产） |
+| `materials` | 名字 → 规格。`SLOT_` 开头的会替换所有资产里的该槽位；其他名字是「点缀材质」，供 `assign` 使用。可写 `family`、`kind`、`texture`、`tex_stem`、`files`（直接指定 `albedo`/`normal`/`bump`/`roughness`/`alpha` 文件名，优先于主干查找）、颜色（`base_color`、`tint`、`translucency_tint`、`transparency_tint`）与各项数值 |
+| `decals` | 贴花简写：每条展开成一个 `Decal_<match>` 材质 + 一条分配规则（默认第 0 个槽位，可加 `exclude`、`min_slots`） |
+| `assign` | 按顺序执行、后者覆盖前者：`match` 是物体名前缀（资产物体名为 `<资产id>_<部件>`），用 `slot`（推荐）或 `index` 选槽位，可加 `exclude`（物体名包含其中任一词就跳过）、`min_slots`（原有槽位少于该数就跳过）、`only_if_empty` |
 | `bevel` | 渲染时给硬边加倒角修改器。`width_m: "auto"` 取该资产在最近镜头下 1.5 px 对应的最小倒角（P1 屏幕预算），夹在 `[min_width_m, max_width_m]` |
 | `atmosphere` | `volumes` 体积光盒、`motes` 浮尘、`lights` 额外灯（都可按 `moods` 只在白天/黄昏出现）、`instance_scatter_systems` |
-| `render` | `cycles` 原样传给 `configure_cycles_and_compositor`；`shots` 列表（相机、输出名、分辨率、采样、起始/固定曝光、`mood`）；`save_master_blend` |
-| `hooks` | 可选的场景 Python 模块，处理配置表达不了的事（如动画关键帧）。可定义 `after_assembly(ctx)`、`after_lookdev(ctx)`、`before_mood(ctx, mood)`、`build_<名字>(ctx, spec)` |
+| `render` | `cycles` 原样传给 `configure_cycles_and_compositor`；`shots` 列表（相机、输出名、分辨率、采样、起始/固定曝光、`mood`、`apply_sun`：默认套用镜头太阳偏转，`false` 时保持该氛围灯光装置的原太阳）；`save_master_blend` |
+| `hooks` | 可选的场景 Python 模块，处理配置表达不了的事（如动画关键帧）。可定义 `after_assembly(ctx)`、`after_lookdev(ctx)`、`before_mood(ctx, mood)`、`after_mood(ctx, mood)`、`build_<名字>(ctx, spec)`。`ctx.rig` 是当前氛围的灯光装置，`ctx.report["exposure"]` 是已渲镜头的曝光记录 |
 
 ### 材质 `kind`
 
@@ -66,12 +67,12 @@ blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- \
 
 ## 4. 执行顺序（Blender 端）
 
-1. 清空文件，`assemble_scene` 总装（资产、实例、覆盖实例、相机），实例化散布；钩子 `after_assembly`。
+1. 按 `rebuild_assets` 重建资产；清空文件，`assemble_scene` 总装（资产、实例、覆盖实例、相机），实例化散布；钩子 `after_assembly`。
 2. 逐个构建材质，绑定所有 `SLOT_*` 槽位（导入的占位材质被删除，库材质改回干净的槽位名）。
 3. 依次执行 `assign` 规则（贴花也在其中），按**导入时**的槽位名匹配，不受第 2 步改名影响。
 4. 倒角修改器：物体名的最长资产前缀，或向上找到的 `<资产id>_root` 父级，决定用哪个宽度。
 5. 氛围（体积、浮尘、额外灯）；钩子 `after_lookdev`；报告仍为空的材质槽位。
-6. 按 `day` → `dusk` 逐个氛围：重建灯光装置、钩子 `before_mood`、切换按氛围显示的物体；逐个镜头：应用镜头太阳偏转、自动（或固定）曝光、渲染。
+6. 按 `day` → `dusk` 逐个氛围：重建灯光装置、钩子 `before_mood`、切换按氛围显示的物体；逐个镜头：应用镜头太阳偏转（`apply_sun`）、自动（或固定）曝光、渲染；该氛围镜头全部渲完后调用钩子 `after_mood`（例如老校园的 4 帧动画小样）。
 7. 写 `lookdev_report.json`。
 
 ## 5. 相关文件
@@ -80,4 +81,5 @@ blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- \
 - [blender_lib/lookdev_plan.py](../blender_lib/lookdev_plan.py)：纯 Python 计划解析与物体级规则（可单测）。
 - [blender_lib/lookdev_runtime.py](../blender_lib/lookdev_runtime.py)：Blender 端执行器，只执行计划，不做任何解析。
 - [tests/test_lookdev.py](../tests/test_lookdev.py)：计划、规则、命令行退出码。
-- 渲染机验证：[RENDER_MACHINE_TESTING.md](RENDER_MACHINE_TESTING.md) 第 9 节。
+- 渲染机验证：[RENDER_MACHINE_TESTING.md](RENDER_MACHINE_TESTING.md) 第 9 节（R5 冒烟）、第 10 节（R6 老校园等效验收）。
+- 老校园从手写脚本迁移的逐段对照与已知差异：[LOOKDEV_VINTAGE_MIGRATION.md](LOOKDEV_VINTAGE_MIGRATION.md)。

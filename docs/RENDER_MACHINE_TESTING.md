@@ -219,3 +219,47 @@ blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- s
 - vintage Cam_01：没有配置时黑板、标语、挂钟等贴花不会出现，叶片和玻璃为默认材质，**画面和旧脚本不同属预期**；只看有没有大面积粉色（贴图丢失）、全黑或全白。
 
 **回传**：三份 `lookdev_report.json` 的 `errors` / `warnings` / `none_slots` 数量，两张成片截图。新生成的 `final_*.png` 和 `lookdev_report.json` **不要提交**。
+
+## 10. R6 老校园 lookdev 等效迁移验收（P3b，分支 `feat/vintage-lookdev-migration`）
+
+> 验证老校园从手写脚本 `lookdev_and_render.py` 迁到通用入口（`lookdev.json` + `lookdev_hooks.py`）后**画面不变**。逐段对照和已知差异见 [LOOKDEV_VINTAGE_MIGRATION.md](LOOKDEV_VINTAGE_MIGRATION.md)。两条渲染命令都会出全部 8 个白天镜头、4 帧动画小样和黄昏镜头，各需 1–3 小时。
+
+```powershell
+uv run pytest tests/test_lookdev.py -q
+uv run python -m tools.lookdev plan scenes/vintage_old_school/scene_manifest.json --strict
+
+# R6a：旧脚本出图，结果挪到 _p3b_old
+blender -b --factory-startup --python-exit-code 1 --python scenes/vintage_old_school/lookdev_and_render.py
+New-Item -ItemType Directory -Force scenes/vintage_old_school/renders/_p3b_old | Out-Null
+Copy-Item scenes/vintage_old_school/renders/05_final_cam*.png, scenes/vintage_old_school/renders/05_anim_f*.png scenes/vintage_old_school/renders/_p3b_old/
+
+# R6b：新入口出图（同样的输出文件名），结果挪到 _p3b_new
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- scenes/vintage_old_school/scene_manifest.json
+New-Item -ItemType Directory -Force scenes/vintage_old_school/renders/_p3b_new | Out-Null
+Copy-Item scenes/vintage_old_school/renders/05_final_cam*.png, scenes/vintage_old_school/renders/05_anim_f*.png scenes/vintage_old_school/renders/_p3b_new/
+
+# R6c：逐镜对比（layout / structure / color 三项都 >= 0.98 才算 OK）
+uv run python -m tools.lookdev compare scenes/vintage_old_school/renders/_p3b_old scenes/vintage_old_school/renders/_p3b_new --json scenes/vintage_old_school/renders/_p3b_compare.json
+
+# R6d：有 shot_spec 的两个镜头，新旧各打一次 lookdev 分（--no-record 不写台账）
+uv run python -m tools.replicate score scenes/vintage_old_school/scene_manifest.json --camera Cam_01_ClassroomHero --render scenes/vintage_old_school/renders/_p3b_old/05_final_cam01_classroom_golden.png --mode lookdev --no-record
+uv run python -m tools.replicate score scenes/vintage_old_school/scene_manifest.json --camera Cam_01_ClassroomHero --render scenes/vintage_old_school/renders/_p3b_new/05_final_cam01_classroom_golden.png --mode lookdev --no-record
+uv run python -m tools.replicate score scenes/vintage_old_school/scene_manifest.json --camera Cam_04_ExteriorFacadeWide --render scenes/vintage_old_school/renders/_p3b_old/05_final_cam04_exterior_facade.png --mode lookdev --no-record
+uv run python -m tools.replicate score scenes/vintage_old_school/scene_manifest.json --camera Cam_04_ExteriorFacadeWide --render scenes/vintage_old_school/renders/_p3b_new/05_final_cam04_exterior_facade.png --mode lookdev --no-record
+```
+
+**通过标准**：
+
+- 两条 Blender 命令退出码都是 0，日志里没有 `Traceback`。
+- `renders/lookdev_report.json`：`errors` 为空、`none_slots` 为空（旧脚本日志里的 `NONE_SLOTS:` 也应为空列表）；记下 `slots_bound`、`bevel_objects`、`hooks`、`anim_strip`。
+- R6c：13 张图（8 白天 + 4 帧动画 + 黄昏）全部 `OK`，没有 `MISS`。
+- R6d：同一镜头新旧两次的 `overall` 相差不超过 **0.02**，各分项相差不超过 0.02。
+- 允许的差异：吊扇叶片角度略有不同（枢轴覆盖现在生效）、对联仍是素纸；其余见迁移对照表第 2 节。
+
+**失败时**：贴出 `_p3b_compare.json`，以及 FAIL 镜头新旧两张图的 `compare_sheet side-by-side` 对比图；先别改配置，回传后在开发机上定位是哪条规则不等效。
+
+**收尾**：`_p3b_old/`、`_p3b_new/`、`_p3b_compare.json`、`lookdev_report.json`、`scene_master.blend` 都**不要提交**；用 `git restore scenes/vintage_old_school/renders/` 还原被覆盖的已跟踪成片。回报时在第 7 节模板末尾加一行：
+
+```text
+R6：plan errors=… warnings=…；none_slots=…；compare OK …/13（FAIL：…）；Cam_01 overall 旧=… 新=…；Cam_04 overall 旧=… 新=…
+```

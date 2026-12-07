@@ -11,9 +11,16 @@
       "type": "string",
       "description": "Folder (relative to the scene) holding <stem>_albedo[_seamless].png, _normal, _bump, _roughness, _alpha. Default refs/textures."
     },
+    "rebuild_assets": {
+      "description": "Rebuild bpy_script assets (build.py → asset.blend) before assembly: none (default), stale (missing or older than build.py), all, or an explicit id list.",
+      "oneOf": [
+        {"enum": ["none", "stale", "all"]},
+        {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+      ]
+    },
     "hooks": {
       "type": "string",
-      "description": "Optional scene python module (relative path) for what config cannot express, e.g. animation keyframes. May define after_assembly(ctx), after_lookdev(ctx), before_mood(ctx, mood) and material builders build_<name>(ctx, spec)."
+      "description": "Optional scene python module (relative path) for what config cannot express, e.g. animation keyframes. May define after_assembly(ctx), after_lookdev(ctx), before_mood(ctx, mood), after_mood(ctx, mood) (after that mood's shots) and material builders build_<name>(ctx, spec)."
     },
     "materials": {
       "type": "object",
@@ -37,7 +44,9 @@
           "translucency": {"type": "number", "minimum": 0, "maximum": 1},
           "translucency_tint": {"$ref": "#/$defs/color"},
           "slot": {"type": "string"},
-          "index": {"type": "integer", "minimum": 0}
+          "index": {"type": "integer", "minimum": 0},
+          "exclude": {"type": "array", "items": {"type": "string"}},
+          "min_slots": {"type": "integer", "minimum": 0}
         }
       }
     },
@@ -55,6 +64,7 @@
           "index": {"type": "integer", "minimum": 0},
           "material": {"type": "string"},
           "only_if_empty": {"type": "boolean"},
+          "min_slots": {"type": "integer", "minimum": 0, "description": "Skip objects with fewer material slots than this."},
           "note": {"type": "string"}
         }
       }
@@ -171,6 +181,7 @@
               "samples": {"type": "integer", "minimum": 1},
               "start_ev": {"type": "number"},
               "exposure_ev": {"type": "number", "description": "Fixed EV; skips auto exposure."},
+              "apply_sun": {"type": "boolean", "description": "Apply the camera's sun_rotation_deg override (default true)."},
               "mood": {"enum": ["day", "dusk"]}
             }
           }
@@ -202,6 +213,18 @@
         "kind": {"enum": ["textured", "solid", "glass", "foliage", "decal", "image_sphere", "hook"]},
         "texture": {"type": "string", "description": "Manifest textures[].id; gives tiling and file paths."},
         "tex_stem": {"type": "string", "description": "File stem under texture_dir when it differs from the texture id."},
+        "files": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Explicit file names under texture_dir; replaces stem / manifest path resolution (keys left out stay empty).",
+          "properties": {
+            "albedo": {"type": "string"},
+            "normal": {"type": "string"},
+            "bump": {"type": "string"},
+            "roughness": {"type": "string"},
+            "alpha": {"type": "string"}
+          }
+        },
         "uv_scale": {"type": "number", "exclusiveMinimum": 0, "description": "Only used when the texture declares no tile size."},
         "base_color": {"$ref": "#/$defs/color"},
         "tint": {"$ref": "#/$defs/color", "description": "Multiplied over the albedo (foliage species tint)."},
@@ -217,6 +240,7 @@
         "translucency": {"type": "number", "minimum": 0, "maximum": 1},
         "translucency_tint": {"$ref": "#/$defs/color"},
         "transparency": {"type": "number", "minimum": 0, "maximum": 1},
+        "transparency_tint": {"$ref": "#/$defs/color", "description": "Colour of the light passed through by `transparency` (default white)."},
         "emission": {"$ref": "#/$defs/color"},
         "emission_strength": {"type": "number", "minimum": 0},
         "image": {"type": "string", "description": "decal / image_sphere: image path relative to texture_dir."},

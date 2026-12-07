@@ -59,6 +59,11 @@ class LookdevContext:
     cameras: dict[str, Any] = field(default_factory=dict)
     materials: dict[str, Any] = field(default_factory=dict)
     report: dict[str, Any] = field(default_factory=dict)
+    out_dir: Path | None = None
+    cams: set[str] | None = None
+    moods: set[str] | None = None
+    render: bool = True
+    rig: dict[str, Any] | None = None  # the current mood's lighting rig (None without one)
 
     def texture(self, rel: str | None) -> Path | None:
         """Scene-relative plan path → absolute path (None stays None)."""
@@ -139,14 +144,18 @@ def _add_translucency(mat: Any, factor: float, tint: tuple[float, float, float, 
     nt.links.new(mix.outputs[0], surf)
 
 
-def _add_transparency(mat: Any, factor: float) -> None:
-    """Let ``factor`` of the light straight through (sheer curtains)."""
+def _add_transparency(
+    mat: Any, factor: float, tint: tuple[float, float, float, float] | None = None
+) -> None:
+    """Let ``factor`` of the light straight through (sheer curtains), optionally tinted."""
     nt = ensure_node_tree(mat)
     _, surf = _surface_link(nt)
     if surf is None or not surf.is_linked:
         return
     prev = surf.links[0].from_socket
     transp = nt.nodes.new("ShaderNodeBsdfTransparent")
+    if tint is not None:
+        transp.inputs["Color"].default_value = tint
     mix = nt.nodes.new("ShaderNodeMixShader")
     mix.inputs[0].default_value = factor
     nt.links.new(prev, mix.inputs[1])
@@ -421,7 +430,10 @@ def build_material(name: str, rec: dict[str, Any], ctx: LookdevContext, hooks: A
         )
         _add_translucency(mat, float(rec["translucency"]), tint)
     if float(rec["transparency"]) > 0.0:
-        _add_transparency(mat, float(rec["transparency"]))
+        ttint = rec.get("transparency_tint")
+        _add_transparency(
+            mat, float(rec["transparency"]), color_to_rgba(ttint) if ttint is not None else None
+        )
     return mat
 
 
@@ -668,7 +680,11 @@ def run_lookdev(
     """Build and (optionally) render the scene described by its manifest + lookdev.json."""
     from blender_lib.lighting_env import configure_cycles_and_compositor
     from blender_lib.lighting_rig import apply_shot_sun, auto_expose_camera, build_lighting_rig
-    from blender_lib.scene_assembler import assemble_scene, find_unbound_material_slots
+    from blender_lib.scene_assembler import (
+        assemble_scene,
+        find_unbound_material_slots,
+        rebuild_stale_assets,
+    )
 
     manifest_path = Path(manifest_path).resolve()
     scene_dir = manifest_path.parent
@@ -693,10 +709,23 @@ def run_lookdev(
         texture_dir=scene_dir / plan["texture_dir"],
         scene=scene,
         report=report,
+        out_dir=out_dir,
+        cams=cams,
+        moods=moods,
+        render=render,
     )
     hooks = _load_hooks(plan, scene_dir)
 
-    # 1-2. Assembly and scatter.
+    # 1-2. Asset rebuild, assembly and scatter.
+    rebuild = plan.get("rebuild_assets", "none")
+    if rebuild != "none":
+        _reset_file()
+        report["rebuilt_assets"] = rebuild_stale_assets(
+            manifest_path,
+            force_all=rebuild == "all",
+            ids=list(rebuild) if isinstance(rebuild, list) else None,
+        )
+        print(f"[lookdev] rebuilt {len(report['rebuilt_assets'])} assets")
     _reset_file()
     info = assemble_scene(manifest_path, clear_existing=True)
     ctx.cameras = _camera_objects(info)
@@ -733,10 +762,12 @@ def run_lookdev(
     cycles_kwargs = dict(plan["render"]["cycles"])
     configured = False
     exposure_log: dict[str, Any] = {}
+    report["exposure"] = exposure_log  # filled per shot; hooks may read it (e.g. after_mood)
     for mood in [m for m in plan["moods"] if any(s["mood"] == m for s in shots)] or ["day"]:
         rig = None
         if manifest.get("lighting"):
             rig = build_lighting_rig(manifest, scene, mood=mood, gobo_dir=out_dir / "_gobo")
+        ctx.rig = rig
         _call_hook(hooks, "before_mood", ctx, mood)
         _set_mood_visibility(mood)
         if not configured:
@@ -752,15 +783,17 @@ def run_lookdev(
             scene.view_settings.exposure = float(rig["exposure"]["fallback_ev"])
         if plan["render"]["save_master_blend"] and mood == plan["moods"][0]:
             bpy.ops.wm.save_as_mainfile(filepath=str(scene_dir / "scene_master.blend"), copy=True)
-        if not render:
-            continue
-        for shot in (s for s in shots if s["mood"] == mood):
+        for shot in (s for s in shots if render and s["mood"] == mood):
             cam_obj = ctx.cameras.get(shot["camera"])
             if cam_obj is None:
                 report["errors"].append(f"camera {shot['camera']!r} was not created")
                 continue
             cam_cfg = cam_cfgs.get(shot["camera"], {"id": shot["camera"]})
-            sun = apply_shot_sun(scene, rig, cam_cfg) if rig is not None else None
+            sun = (
+                apply_shot_sun(scene, rig, cam_cfg)
+                if rig is not None and shot["apply_sun"]
+                else None
+            )
             if shot["resolution"]:
                 scene.render.resolution_x, scene.render.resolution_y = shot["resolution"]
             scene.cycles.samples = int(shot["samples"])
@@ -794,9 +827,9 @@ def run_lookdev(
             scene.camera = cam_obj
             scene.render.filepath = str(out_dir / shot["output"])
             bpy.ops.render.render(write_still=True)
+        _call_hook(hooks, "after_mood", ctx, mood)
 
     # 7. Report (scene-relative only: it may be committed next to the ledgers).
-    report["exposure"] = exposure_log
     report["renders"] = [_rel(out_dir / k, scene_dir) for k in exposure_log] if render else []
     (out_dir / "lookdev_report.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8"

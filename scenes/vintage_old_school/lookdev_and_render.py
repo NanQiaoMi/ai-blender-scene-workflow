@@ -1468,11 +1468,8 @@ def _assemble_campus(manifest: dict[str, Any]) -> tuple[int, dict[str, Any]]:
             data_to.objects = list(data_from.objects)
 
         root_empty = bpy.data.objects.new(f"{item['id']}_ROOT", None)
-        loc = list(item["location_m"])
-        # Pull chalkboard & slogan 5.5 cm clear of front wall face (y=4.68) to prevent Z-fighting
-        if item["id"] in ("furn_chalkboard_framed", "prop_slogan_banner", "prop_china_wall_map"):
-            loc[1] -= 0.055
-        root_empty.location = tuple(loc)
+        # The 5.5 cm wall-clearance nudge now lives in scene_manifest.json (P3b).
+        root_empty.location = tuple(item["location_m"])
         root_empty.rotation_euler = item["rotation_rad"]
         root_empty.scale = item["scale"]
         col.objects.link(root_empty)
@@ -1498,9 +1495,6 @@ def _assemble_campus(manifest: dict[str, Any]) -> tuple[int, dict[str, Any]]:
             inst_empty.location = rec["location_m"]
             inst_empty.rotation_euler = rec["rotation_rad"]
             inst_empty.scale = rec["scale"]
-            # Swing the middle override window sash open 36 deg for authentic breeze & light!
-            if rec["id"] == "ovr_window_sash_open_mid":
-                inst_empty.rotation_euler = (0.0, 0.0, math.radians(36.0))
             col.objects.link(inst_empty)
 
     cameras = setup_all_cameras(manifest)
