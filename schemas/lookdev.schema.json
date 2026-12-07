@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/lookdev.schema.json",
+  "title": "Scene lookdev config (scenes/<scene>/lookdev.json)",
+  "description": "Everything tools/lookdev.py needs to turn an assembled scene into final renders: materials, decals, per-asset material assignments, render-time bevel, atmosphere, extra lights and the shot list. Every section is optional; an empty file still renders every manifest camera with materials derived from manifest textures and slot names.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {"type": "string", "enum": ["1.0"]},
+    "texture_dir": {
+      "type": "string",
+      "description": "Folder (relative to the scene) holding <stem>_albedo[_seamless].png, _normal, _bump, _roughness, _alpha. Default refs/textures."
+    },
+    "hooks": {
+      "type": "string",
+      "description": "Optional scene python module (relative path) for what config cannot express, e.g. animation keyframes. May define after_assembly(ctx), after_lookdev(ctx), before_mood(ctx, mood) and material builders build_<name>(ctx, spec)."
+    },
+    "materials": {
+      "type": "object",
+      "description": "Material name → spec. Names starting with SLOT_ replace that slot everywhere; other names are accents used by `assign`.",
+      "additionalProperties": {"$ref": "#/$defs/material"}
+    },
+    "decals": {
+      "type": "array",
+      "description": "Shorthand: each entry becomes a decal material plus an assign rule.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["match", "image"],
+        "properties": {
+          "match": {"type": "string"},
+          "image": {"type": "string"},
+          "axis": {"enum": ["XZ", "YZ"]},
+          "flip_x": {"type": "boolean"},
+          "roughness": {"type": "number", "minimum": 0, "maximum": 1},
+          "emission_strength": {"type": "number", "minimum": 0},
+          "translucency": {"type": "number", "minimum": 0, "maximum": 1},
+          "translucency_tint": {"$ref": "#/$defs/color"},
+          "slot": {"type": "string"},
+          "index": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "assign": {
+      "type": "array",
+      "description": "Applied in order after SLOT_ binding; later rules win. `match` is an object-name prefix (asset objects are named <asset_id>_<Part>). Pick the material slot by `slot` (its SLOT_ name, preferred) or `index`; with neither, every slot is replaced.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["match", "material"],
+        "properties": {
+          "match": {"type": "string"},
+          "exclude": {"type": "array", "items": {"type": "string"}},
+          "slot": {"type": "string", "pattern": "^SLOT_[A-Z0-9_]+$"},
+          "index": {"type": "integer", "minimum": 0},
+          "material": {"type": "string"},
+          "only_if_empty": {"type": "boolean"},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "bevel": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Render-time Bevel modifier that softens hard silhouettes. width_m 'auto' uses the camera-driven minimum bevel of each asset (screen_budget: 1.5 px at its nearest camera), clamped to [min_width_m, max_width_m].",
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "include_prefixes": {"type": "array", "items": {"type": "string"}},
+        "include_collections": {"type": "array", "items": {"type": "string"}},
+        "exclude_contains": {"type": "array", "items": {"type": "string"}},
+        "exclude_suffixes": {"type": "array", "items": {"type": "string"}},
+        "width_m": {"oneOf": [{"type": "number", "exclusiveMinimum": 0}, {"const": "auto"}]},
+        "min_width_m": {"type": "number", "exclusiveMinimum": 0},
+        "max_width_m": {"type": "number", "exclusiveMinimum": 0},
+        "segments": {"type": "integer", "minimum": 1, "maximum": 6},
+        "angle_deg": {"type": "number", "exclusiveMinimum": 0, "maximum": 90}
+      }
+    },
+    "atmosphere": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "instance_scatter_systems": {
+          "type": "boolean",
+          "description": "Instance the manifest's scatter_systems (default true)."
+        },
+        "volumes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "min_m", "max_m"],
+            "properties": {
+              "name": {"type": "string"},
+              "min_m": {"$ref": "#/$defs/vec3"},
+              "max_m": {"$ref": "#/$defs/vec3"},
+              "color": {"$ref": "#/$defs/color"},
+              "density": {"type": "number", "minimum": 0},
+              "anisotropy": {"type": "number", "minimum": -1, "maximum": 1},
+              "moods": {"$ref": "#/$defs/moods"}
+            }
+          }
+        },
+        "motes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "min_m", "max_m", "count"],
+            "properties": {
+              "name": {"type": "string"},
+              "min_m": {"$ref": "#/$defs/vec3"},
+              "max_m": {"$ref": "#/$defs/vec3"},
+              "count": {"type": "integer", "minimum": 1, "maximum": 5000},
+              "radius_m": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 2, "maxItems": 2},
+              "color": {"$ref": "#/$defs/color"},
+              "emission_strength": {"type": "number", "minimum": 0},
+              "seed": {"type": "integer"},
+              "moods": {"$ref": "#/$defs/moods"}
+            }
+          }
+        },
+        "lights": {
+          "type": "array",
+          "description": "Extra lamps on top of the manifest lighting rig, e.g. dusk-only pendants.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "type", "location_m", "energy"],
+            "properties": {
+              "name": {"type": "string"},
+              "type": {"enum": ["POINT", "SPOT", "AREA"]},
+              "location_m": {"$ref": "#/$defs/vec3"},
+              "rotation_deg": {"$ref": "#/$defs/vec3"},
+              "color": {"$ref": "#/$defs/color"},
+              "energy": {"type": "number", "minimum": 0},
+              "radius_m": {"type": "number", "minimum": 0},
+              "size_m": {"type": "number", "exclusiveMinimum": 0},
+              "spot_size_deg": {"type": "number", "exclusiveMinimum": 0, "maximum": 180},
+              "spot_blend": {"type": "number", "minimum": 0, "maximum": 1},
+              "moods": {"$ref": "#/$defs/moods"}
+            }
+          }
+        }
+      }
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cycles": {
+          "type": "object",
+          "description": "Keyword arguments for lighting_env.configure_cycles_and_compositor (samples, glare_threshold, max_bounces, mist_start_m, color_balance, ...). `look` falls back to lighting.rig.look.",
+          "additionalProperties": true
+        },
+        "diffuse_bounces": {"type": "integer", "minimum": 0},
+        "save_master_blend": {"type": "boolean"},
+        "output_dir": {"type": "string", "description": "Relative to the scene. Default renders."},
+        "default_samples": {"type": "integer", "minimum": 1},
+        "shots": {
+          "type": "array",
+          "description": "Default: one day shot per manifest camera, named final_<camera>.png.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["camera"],
+            "properties": {
+              "camera": {"type": "string"},
+              "output": {"type": "string"},
+              "resolution": {"type": "array", "items": {"type": "integer", "minimum": 16}, "minItems": 2, "maxItems": 2},
+              "samples": {"type": "integer", "minimum": 1},
+              "start_ev": {"type": "number"},
+              "exposure_ev": {"type": "number", "description": "Fixed EV; skips auto exposure."},
+              "mood": {"enum": ["day", "dusk"]}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+    "color": {
+      "description": "#RRGGBB (sRGB) or a linear [r, g, b(, a)] list as Blender sockets take it.",
+      "oneOf": [
+        {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 3, "maxItems": 4}
+      ]
+    },
+    "moods": {"type": "array", "items": {"enum": ["day", "dusk"]}, "minItems": 1},
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "enum": [
+            "brick_masonry", "painted_wood", "aged_plaster", "brushed_metal", "glazed_ceramic",
+            "cotton_fabric", "concrete_aged", "wet_asphalt", "bare_wood", "custom", "clay_tile",
+            "slate", "polished_stone", "bark", "sheer_fabric", "glass", "foliage", "emissive", "decal"
+          ]
+        },
+        "kind": {"enum": ["textured", "solid", "glass", "foliage", "decal", "image_sphere", "hook"]},
+        "texture": {"type": "string", "description": "Manifest textures[].id; gives tiling and file paths."},
+        "tex_stem": {"type": "string", "description": "File stem under texture_dir when it differs from the texture id."},
+        "uv_scale": {"type": "number", "exclusiveMinimum": 0, "description": "Only used when the texture declares no tile size."},
+        "base_color": {"$ref": "#/$defs/color"},
+        "tint": {"$ref": "#/$defs/color", "description": "Multiplied over the albedo (foliage species tint)."},
+        "roughness": {"type": "number", "minimum": 0, "maximum": 1},
+        "metallic": {"type": "number", "minimum": 0, "maximum": 1},
+        "coat": {"type": "number", "minimum": 0, "maximum": 1},
+        "bump": {"type": "number", "minimum": 0},
+        "normal": {"type": "number", "minimum": 0},
+        "ao": {"type": "number", "minimum": 0, "maximum": 1},
+        "bevel_m": {"type": "number", "minimum": 0, "description": "Shader (Cycles Bevel node) edge radius."},
+        "grunge": {"type": "number", "minimum": 0, "maximum": 1},
+        "grunge_scale": {"type": "number", "exclusiveMinimum": 0},
+        "translucency": {"type": "number", "minimum": 0, "maximum": 1},
+        "translucency_tint": {"$ref": "#/$defs/color"},
+        "transparency": {"type": "number", "minimum": 0, "maximum": 1},
+        "emission": {"$ref": "#/$defs/color"},
+        "emission_strength": {"type": "number", "minimum": 0},
+        "image": {"type": "string", "description": "decal / image_sphere: image path relative to texture_dir."},
+        "axis": {"enum": ["XZ", "YZ"]},
+        "flip_x": {"type": "boolean"},
+        "glass_tint": {"$ref": "#/$defs/color"},
+        "min_refl": {"type": "number", "minimum": 0, "maximum": 1},
+        "max_refl": {"type": "number", "minimum": 0, "maximum": 1},
+        "waviness": {"type": "number", "minimum": 0},
+        "builder": {"type": "string", "description": "kind=hook: calls build_<builder>(ctx, spec) in the hooks module."}
+      }
+    }
+  }
+}

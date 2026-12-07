@@ -183,6 +183,7 @@ R1：13/13 通过 | 失败资产：…（findings…）；ext_entrance_door 包�
 R2：通过 | 问题：资产 + 哪一条 + 截图
 R3：Cam_01 overall=… structure=… elements=…；Cam_04 overall=… structure=… elements=…；未 ok 的 P0/P1 元素：…
 R4：Cam_01 lookdev=…，Cam_04 lookdev=…（layout=…）；compare-lighting：…；Cam_02 / Cam_05 复看：…
+R5：v4 errors=… warnings=… none_slots=…；vintage Cam_01 errors=… none_slots=…；成片问题：…
 ```
 
 ## 8. 已知问题（不算本次测试失败）
@@ -192,3 +193,29 @@ R4：Cam_01 lookdev=…，Cam_04 lookdev=…（layout=…）；compare-lighting�
 - Cam_04：门廊比参考图浅、略偏离中线；门厅地坪抬高 0.40 m；东立面没有落水管。
 - 对联贴图未生成（见 R4）。
 - 复刻闭环的元素检查只看"在不在、在哪、数量够不够"，不看形状；形状差异要从 `structure` 分和人工看图发现。
+
+## 9. R5 通用 lookdev 冒烟（P3a，分支 `feat/generic-lookdev`）
+
+> 只验证新执行器能在真实 Blender 里跑通，**不比较画面好坏**：此时还没有任何场景写 `lookdev.json`，用的全是默认值（vintage 的等效迁移和 ±0.02 分数验收在 P3b）。说明见 [LOOKDEV.md](LOOKDEV.md)。
+
+```powershell
+uv run pytest tests/test_lookdev.py -q
+uv run python -m tools.lookdev plan scenes/demo_cozy_corner_v4/scene_manifest.json
+uv run python -m tools.lookdev plan scenes/vintage_old_school/scene_manifest.json
+
+# R5a：v4 只总装不渲染
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- scenes/demo_cozy_corner_v4/scene_manifest.json --no-render
+# R5b：v4 默认镜头出图（renders/final_camera.png）
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- scenes/demo_cozy_corner_v4/scene_manifest.json
+# R5c：vintage 用默认配置只渲 Cam_01（renders/final_Cam_01_ClassroomHero.png）
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- scenes/vintage_old_school/scene_manifest.json --cams Cam_01_ClassroomHero
+```
+
+**通过标准**：
+
+- 三条 Blender 命令退出码都是 0，日志里没有 Python 报错（`Traceback`）。
+- `renders/lookdev_report.json` 中 `errors` 为空；记下 `none_slots` 个数、`slots_bound`、`bevel_objects`、`warnings`。
+- v4 成片：有 4 个材质（陶罐、门帘布、路面漆、铁件）贴图文件还没有，显示为纯色，属预期；其余材质应有贴图纹理、方向正确、不拉伸。
+- vintage Cam_01：没有配置时黑板、标语、挂钟等贴花不会出现，叶片和玻璃为默认材质，**画面和旧脚本不同属预期**；只看有没有大面积粉色（贴图丢失）、全黑或全白。
+
+**回传**：三份 `lookdev_report.json` 的 `errors` / `warnings` / `none_slots` 数量，两张成片截图。新生成的 `final_*.png` 和 `lookdev_report.json` **不要提交**。

@@ -22,14 +22,16 @@
 │   ├── MODELING_CRAFT_GUIDE.md       # [v10 工艺圣经] 物理光影、v7-v10 大环境构造与 2x 查错规范
 │   ├── ARCHITECTURE.md               # 六阶段系统架构（v10）、模块边界与数据流
 │   ├── ARCH_GRID.md                  # 建筑模数网格、PIVOT_* 枢轴、SLOT_* 材质槽与仿真契约
-│   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-020）
+│   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-021）
 │   ├── REPLICATION_LOOP.md           # 镜头复刻闭环：shot_spec、保真度评分卡、迭代台账与标定
-│   ├── RENDER_MACHINE_TESTING.md     # 渲染机测试清单：本轮（R0–R4）测什么、怎么跑、通过标准与回传模板
+│   ├── LOOKDEV.md                    # [P3] 通用 lookdev：lookdev.json 各段、默认行为与执行顺序
+│   ├── RENDER_MACHINE_TESTING.md     # 渲染机测试清单：本轮（R0–R5）测什么、怎么跑、通过标准与回传模板
 │   └── WORKFLOW_SOP.md               # 端到端实操手册（v10）与 5 阶段 / 9 重硬门禁检查表
 ├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板 + 00c 复刻盘点读图模板
 ├── schemas/                          # JSON Schema 契约（兼容 v1.0 / v2.0 / v3.0）
 ├── tools/
 │   ├── replicate.py                  # 复刻闭环 CLI：spec-check / match-camera / run / score / status / review
+│   ├── lookdev.py                    # [P3] 通用 lookdev：plan（纯 Python）/ Blender 内总装+材质+成片，见 docs/LOOKDEV.md
 │   ├── blender_shot_probe.py         # （Blender 内运行）总装 + 相机射线探针 + 粘土渲染
 │   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage 与 detail-budget
 │   ├── detail_budget.py              # Gate 3 贴图像素密度（px/m）检查 + 细节审计报告汇总
@@ -62,6 +64,9 @@
 │   ├── lighting_rig.py               # [Q4] 清单驱动灯光装置（天光日盘/反光板/实用灯按日暮缩放/树影 gobo）+ 参考图自动测光
 │   ├── tone_stats.py                 # [Q4] 纯 numpy 影调指纹（中间调/暗部深度/受光占比/色温/局部对比）与成片-参考对比
 │   ├── scene_assembler.py            # 自动重导过期资产、SLOT_* 绑定与分层总装
+│   ├── material_families.py          # [P3] 纯 Python 材质族默认值与槽位名关键字
+│   ├── lookdev_plan.py               # [P3] 纯 Python：lookdev.json × 清单 → 材质/贴花/分配/倒角/镜头计划
+│   ├── lookdev_runtime.py            # [P3] Blender 端通用 lookdev 执行器（只执行计划）
 │   ├── shot_fidelity.py              # 纯 numpy 镜头保真度评分卡（layout/structure/detail/elements/tone/color）+ 修复清单排序
 │   ├── camera_match.py               # 纯 numpy 相机反求：标注点（含命名未知量）→ 位置/朝向/焦距，回投到平面
 │   ├── detail_metrics.py             # 纯 numpy 细节度量：子部件、裸方块面积比、硬边比、材质族浮雕密度 + 分级预算
@@ -122,6 +127,10 @@ uv run python -m tools.replicate spec-check scenes/<scene>/scene_manifest.json
 uv run python -m tools.replicate match-camera scenes/<scene>/scene_manifest.json --camera <Cam_ID> --overlay match.png [--write]
 uv run python -m tools.replicate run scenes/<scene>/scene_manifest.json --camera <Cam_ID> --note "<本轮改了什么>"
 uv run python -m tools.replicate status scenes/<scene>/scene_manifest.json
+
+# 通用 lookdev（见 docs/LOOKDEV.md）：先在任意电脑查计划，再在渲染机出成片
+uv run python -m tools.lookdev plan scenes/<scene>/scene_manifest.json --strict
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- scenes/<scene>/scene_manifest.json [--cams Cam_01] [--no-render]
 
 # 量化复刻度（渲染 vs 参考图）与单资产剪影比对
 uv run python -m tools.fidelity compare ref.png render.png --heatmap out_fidelity.png
