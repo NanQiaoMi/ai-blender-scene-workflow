@@ -26,6 +26,9 @@ Subcommands::
     # edit geometry (prints a per-asset edit sheet), a stall, a regression or a pass
     python -m tools.replicate auto scenes/<scene>/scene_manifest.json --camera Cam_01 \\
         --max-iter 6 [--rollback] [--stop-before-lookdev]
+    # Every camera at a glance / auto for all runnable cameras (D7)
+    python -m tools.replicate board scenes/a/scene_manifest.json scenes/b/scene_manifest.json
+    python -m tools.replicate auto-all scenes/a/scene_manifest.json --max-iter 6
     # Score an existing render (e.g. a Cycles final from another machine)
     python -m tools.replicate score scenes/<scene>/scene_manifest.json --camera Cam_01 \\
         --render path.png [--probe probe.json] --stage light --note "..."
@@ -1291,6 +1294,127 @@ def cmd_match_camera(args: argparse.Namespace) -> int:
     return 0
 
 
+# --------------------------------------------------------------------------- board (D7)
+
+
+def camera_board(manifest_path: Path) -> list[dict[str, Any]]:
+    """Where every camera of a scene stands, and the one thing that blocks it next."""
+    manifest = load_manifest(manifest_path)
+    scene_dir = manifest_path.parent
+    rows = []
+    for cam in all_cameras(manifest):
+        cid = cam["id"]
+        spec = cam.get("shot_spec") or {}
+        ref = cam.get("reference_image")
+        ref_ok = bool(ref) and (scene_dir / ref).is_file()
+        hist = read_ledger(ledger_path(scene_dir, cid))
+        staged = [h for h in hist if h.get("stage") in STAGES]
+        stage = current_stage(hist) if staged else None
+        last = staged[-1] if staged else {}
+        same = [h for h in staged if h.get("stage") == stage]
+        best = max((h["overall"] for h in same), default=None)
+        if not spec.get("elements"):
+            has_draft = draft_path(scene_dir, cid).is_file()
+            nxt = "write the shot_spec" + (
+                " (draft ready: replicate init --write)" if has_draft else ""
+            )
+            if not ref_ok:
+                nxt += "; no reference image yet (render machine)"
+        elif not ref_ok:
+            nxt = "no reference image: clay layout -> target-jobs -> pick-ref (render machine)"
+        elif not staged:
+            nxt = "not run yet: replicate auto"
+        elif last.get("status") == "ready_for_human_review":
+            nxt = "ready for the user's final review"
+        elif last.get("top_fixes"):
+            f = last["top_fixes"][0]
+            nxt = f"{f['kind']} -> {', '.join(f['target'][:2])}"
+        else:
+            nxt = "rerun: replicate auto"
+        rows.append(
+            {
+                "scene": manifest.get("scene_id", scene_dir.name),
+                "camera": cid,
+                "spec": len(spec.get("elements", [])),
+                "ref": ref_ok,
+                "match": len((spec.get("camera_match") or {}).get("points", [])),
+                "stage": stage,
+                "iters": len(hist),
+                "best": best,
+                "last": last.get("overall"),
+                "verdict": (last.get("judgement") or {}).get("verdict"),
+                "passed": bool(last.get("passed")),
+                "next": nxt,
+            }
+        )
+    return rows
+
+
+def board_markdown(rows: list[dict[str, Any]]) -> str:
+    def fmt(v: Any) -> str:
+        return "—" if v is None else (f"{v:.3f}" if isinstance(v, float) else str(v))
+
+    lines = [
+        "| scene | camera | elements | ref | match pts | stage | iters | best | last | next |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        lines.append(
+            f"| {r['scene']} | {r['camera']} | {r['spec']} | {'yes' if r['ref'] else 'no'} "
+            f"| {r['match']} | {fmt(r['stage'])} | {r['iters']} | {fmt(r['best'])} "
+            f"| {fmt(r['last'])} | {r['next']} |"
+        )
+    ready = sum(1 for r in rows if r["next"].startswith("ready"))
+    runnable = sum(1 for r in rows if r["spec"] and r["ref"])
+    lines += ["", f"{len(rows)} camera(s): {runnable} runnable, {ready} ready for final review."]
+    return "\n".join(lines) + "\n"
+
+
+def cmd_board(args: argparse.Namespace) -> int:
+    rows = [r for m in args.manifests for r in camera_board(m.resolve())]
+    text = board_markdown(rows)
+    print(text, end="")
+    if args.md:
+        args.md.parent.mkdir(parents=True, exist_ok=True)
+        args.md.write_text(text, encoding="utf-8")
+        print(f"written: {args.md}")
+    return 0
+
+
+def cmd_auto_all(args: argparse.Namespace) -> int:
+    """``auto`` for every runnable camera (shot_spec + reference) of the given scenes, one at a
+    time; prints why each stopped. Cameras that need edits do not stop the batch."""
+    names = {v: k for k, v in AUTO_EXIT.items()}
+    results = []
+    for m in args.manifests:
+        for row in camera_board(m.resolve()):
+            if not (row["spec"] and row["ref"]):
+                results.append((row["camera"], "skipped", row["next"]))
+                continue
+            if args.cameras and row["camera"] not in args.cameras:
+                continue
+            ns = argparse.Namespace(
+                manifest=m,
+                camera=row["camera"],
+                max_iter=args.max_iter,
+                stage=None,
+                force=False,
+                blend=None,
+                rollback=False,
+                stop_before_lookdev=args.stop_before_lookdev,
+                res=args.res,
+                blender=args.blender,
+                timeout=args.timeout,
+                note=args.note,
+            )
+            code = cmd_auto(ns)
+            results.append((row["camera"], names.get(code, str(code)), ""))
+    print("\n[auto-all]")
+    for cam, why, note in results:
+        print(f"  {cam:32} {why}{'  ' + note if note else ''}")
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="replicate", description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -1358,6 +1482,22 @@ def _build_parser() -> argparse.ArgumentParser:
     au.add_argument("--timeout", type=int, default=1800)
     au.add_argument("--note", default="")
     au.set_defaults(func=cmd_auto)
+
+    bd = sub.add_parser("board", help="Where every camera of the given scenes stands, and why.")
+    bd.add_argument("manifests", type=Path, nargs="+")
+    bd.add_argument("--md", type=Path, default=None, help="also write the table to this file")
+    bd.set_defaults(func=cmd_board)
+
+    aa = sub.add_parser("auto-all", help="`auto` for every runnable camera, one after another.")
+    aa.add_argument("manifests", type=Path, nargs="+")
+    aa.add_argument("--cameras", nargs="*", default=None, help="only these camera ids")
+    aa.add_argument("--max-iter", type=int, default=6)
+    aa.add_argument("--stop-before-lookdev", action="store_true")
+    aa.add_argument("--res", type=int, default=768)
+    aa.add_argument("--blender", default=None)
+    aa.add_argument("--timeout", type=int, default=1800)
+    aa.add_argument("--note", default="")
+    aa.set_defaults(func=cmd_auto_all)
 
     pf = sub.add_parser("preflight", help="Static checks for a camera's build stage.")
     pf.add_argument("manifest", type=Path)

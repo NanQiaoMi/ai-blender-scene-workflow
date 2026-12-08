@@ -47,6 +47,11 @@ uv run python -m tools.replicate run scenes/vintage_old_school/scene_manifest.js
 # 自动驱动（D6）：跑一轮 → 打分 → 能自动修的自动修（相机反求）→ 再跑；需要改模型时停下并列出修改单
 uv run python -m tools.replicate auto scenes/vintage_old_school/scene_manifest.json --camera Cam_01_ClassroomHero --max-iter 6 [--rollback] [--stop-before-lookdev]
 
+# 全机位看板（D7）：每个机位的阶段、最好分数和下一步卡在哪里；--md 另存成表格
+uv run python -m tools.replicate board scenes/vintage_old_school/scene_manifest.json scenes/demo_cozy_corner_v4/scene_manifest.json scenes/hillside_approach/scene_manifest.json
+# 批量：对每个有 shot_spec + 参考图的机位依次跑 auto；某个机位要改模型不影响其他机位
+uv run python -m tools.replicate auto-all scenes/vintage_old_school/scene_manifest.json --max-iter 6 --stop-before-lookdev
+
 # 给已有成片打分（不跑 Blender，只看图；元素项会标为 unverified）
 uv run python -m tools.replicate score scenes/vintage_old_school/scene_manifest.json --camera Cam_04_ExteriorFacadeWide --render scenes/vintage_old_school/renders/cam04.png --mode lookdev
 

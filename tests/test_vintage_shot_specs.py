@@ -1,10 +1,10 @@
 """Every vintage camera is covered by the replication loop.
 
-Cameras with a reference image carry a hand-reviewed ``shot_spec`` in the manifest. The three
-street / overview cameras have no reference yet (scoring compares against one), so their
-curated spec waits as ``replication/<cam>.shot_spec.draft.json`` next to a job in
-``refs/shot_refs_jobs.json`` that turns a clay layout frame from that exact camera into the
-reference. Once the image exists the draft goes in with ``replicate init --write``.
+Every camera carries a hand-reviewed ``shot_spec`` in the manifest. The three street /
+overview cameras got theirs in D7: R19 turned a clay layout frame from each camera into its
+reference (``refs/shot_refs_jobs.json``), and the curated draft
+(``replication/<cam>.shot_spec.draft.json``) went into the manifest with every region set where
+the element appears *in that reference* (``regions_reviewed_for`` names it).
 """
 
 from __future__ import annotations
@@ -32,7 +32,8 @@ IN_MANIFEST = (
     "Cam_05_CourtyardOrbit",
 )
 NEW = IN_MANIFEST[1:3] + IN_MANIFEST[4:]
-AWAITING_REF = (
+# References generated from a clay frame of the camera (R19), specs added in D7.
+STREET = (
     "Cam_06_NeighborhoodStreet",
     "Cam_07_CountyBasinOverview",
     "Cam_08_StreetDetailsCloseup",
@@ -75,12 +76,17 @@ def _spec_validator() -> jsonschema.Draft202012Validator:
 
 def test_every_camera_has_a_spec_or_a_pending_draft() -> None:
     ids = [c["id"] for c in _manifest()["cameras"]]
-    assert sorted(ids) == sorted(IN_MANIFEST + AWAITING_REF)
-    for cid in IN_MANIFEST:
+    assert sorted(ids) == sorted(IN_MANIFEST + STREET)
+    for cid in IN_MANIFEST + STREET:
         assert _cam(cid).get("shot_spec"), cid
-    for cid in AWAITING_REF:
-        assert not _cam(cid).get("shot_spec") and not _cam(cid).get("reference_image"), cid
-        assert _draft(cid)["elements"], cid
+    for cid in STREET:
+        cam = _cam(cid)
+        assert (SCENE / cam["reference_image"]).is_file(), cid
+        assert cam["shot_spec"]["regions_reviewed_for"] == cam["reference_image"]
+        # the curated draft it came from, element for element
+        assert [e["id"] for e in cam["shot_spec"]["elements"]] == [
+            e["id"] for e in _draft(cid)["elements"]
+        ]
 
 
 def test_manifest_specs_have_no_errors_or_design_gaps() -> None:
@@ -107,9 +113,9 @@ def test_new_specs_pass_offline_preflight(cid: str) -> None:
         assert report["errors"] == 0, report["findings"]
 
 
-@pytest.mark.parametrize("cid", AWAITING_REF)
-def test_pending_drafts_are_schema_valid_and_reference_real_assets(cid: str) -> None:
-    spec = _draft(cid)
+@pytest.mark.parametrize("cid", STREET)
+def test_street_specs_are_schema_valid_and_reference_real_assets(cid: str) -> None:
+    spec = _cam(cid)["shot_spec"]
     errors = sorted(_spec_validator().iter_errors(spec), key=lambda e: e.path)
     assert not errors, [e.message for e in errors]
     ids = {a["id"] for a in _manifest()["assets"]}
@@ -124,14 +130,16 @@ def test_reference_jobs_start_from_a_clay_frame_of_each_pending_camera() -> None
     from tools.batch_image_gen import load_batch_jobs
 
     jobs = load_batch_jobs(JOBS)
-    assert len(jobs) == len(AWAITING_REF) + len(REGEN_REF)
-    for cid, job in zip(AWAITING_REF + REGEN_REF, jobs, strict=True):
+    assert len(jobs) == len(STREET) + len(REGEN_REF)
+    for cid, job in zip(STREET + REGEN_REF, jobs, strict=True):
         layout, style = job.ref_images
         assert layout.name == f"{cid}_clay.png" and layout.parent.name == "_layout"
         assert style.is_file()  # an existing reference anchors the look
         if cid in REGEN_REF:
             original = SCENE / _cam(cid)["reference_image"]
             assert style == original and job.output_path != original  # never overwrite it
+        if cid in STREET:  # the generated image is the camera's reference now
+            assert job.output_path == SCENE / _cam(cid)["reference_image"]
         assert job.mode == "edit" and job.input_fidelity == "high"
         assert not job.output_path.exists() or job.output_path.parent == SCENE / "refs"
         w, h = (int(v) for v in job.size.split("x"))
