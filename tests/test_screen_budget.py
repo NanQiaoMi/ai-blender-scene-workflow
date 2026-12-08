@@ -157,8 +157,12 @@ def test_resolve_detail_budget_uses_auto_tier_and_screen_texel() -> None:
 
 def test_single_camera_manifests_are_supported() -> None:
     m = json.loads((REPO_ROOT / "scenes/demo_cozy_corner_v4/scene_manifest.json").read_text())
+    m.pop("cameras")  # v4 has cameras[] since P6a; the legacy single "camera" must still work
+    m["assets"] = [a for a in m["assets"] if not a.get("generated_by")]
+    m.pop("instances", None)
     assert [c["id"] for c in manifest_cameras(m)] == ["camera"]
     rep = screen_budget_report(m)
+    assert len(rep["cameras"]) == 1
     assert not rep["unseen"]
 
 

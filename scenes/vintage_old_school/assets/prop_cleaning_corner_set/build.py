@@ -12,6 +12,7 @@ Gate 3 rebuild (docs/DETAIL_BUDGET.md): the classroom's cleaning corner (扫帚�
 * a folded sheet-iron dustpan: floor and back in one swept section with a rolled bead, two
   cheeks, a socketed handle.
 
+P6c-4: moved onto the shared ``_craft_prop`` Part runner (offline-measurable).
 Slots unchanged from the previous script: 0 SLOT_WOOD_DESK (handles, grip),
 1 SLOT_METAL_IRON (bucket, dustpan, clamp, bail), 2 SLOT_WALL_PLASTER (sorghum, remapped to
 straw), 3 SLOT_FABRIC_CURTAIN (mop strands), 4 SLOT_BRICK_RED (red binding cord).
@@ -28,9 +29,6 @@ ROOT = Path(__file__).resolve().parents[4]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import bmesh  # noqa: E402
-import bpy  # noqa: E402
-
 from blender_lib.craft_kit import (  # noqa: E402
     add_lathe_axis,
     add_loft,
@@ -44,8 +42,7 @@ from blender_lib.craft_kit import (  # noqa: E402
     rounded_rect_profile,
     turned_profile,
 )
-from blender_lib.geo_primitives import build_mesh_object  # noqa: E402
-from scenes.vintage_old_school.assets._geo_utils import run_build_and_save  # noqa: E402
+from scenes.vintage_old_school.assets._craft_prop import Part, run  # noqa: E402
 
 ASSET_ID = "prop_cleaning_corner_set"
 OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
@@ -288,26 +285,30 @@ def _dustpan(bm) -> None:
     add_screw_head(bm, (0.0, PAN_Y_BACK + 0.0015, PAN_H * 0.55), (0, 1, 0), 0.004, mat_idx=IRON)
 
 
-def build() -> bpy.types.Object:
-    bm = bmesh.new()
-    _bucket(bm)
+def _lean_broom(bm) -> None:
     _place(_broom(bm), tilt_x=7.0, tilt_y=-4.0, at=(-0.155, 0.040))
+
+
+def _lean_mop(bm) -> None:
     _place(_mop(bm), tilt_x=6.0, tilt_y=3.0, at=(-0.020, 0.075))
-    _dustpan(bm)
+
+
+def _settle(bm) -> None:
+    """Drop the group so its lowest point (a splayed straw tip) rests on z = 0."""
     zmin = min(v.co[2] for v in bm.verts)
     for v in bm.verts:
         x, y, z = v.co
         v.co = (x, y, z - zmin)
-    return build_mesh_object(
-        ASSET_ID,
-        bm,
-        SLOTS,
-        uv_scale=2.0,
-        smooth_shading=True,
-        add_weighted_normals=True,
-        auto_sharp_angle_deg=50.0,
-    )
+
+
+PARTS = [Part("", SLOTS, (_bucket, _lean_broom, _lean_mop, _dustpan, _settle), uv_scale=2.0)]
+
+
+def build():
+    from scenes.vintage_old_school.assets._craft_prop import build_parts
+
+    return build_parts(ASSET_ID, PARTS)
 
 
 if __name__ == "__main__":
-    run_build_and_save(ASSET_ID, build, OUT_BLEND)
+    run(ASSET_ID, PARTS, OUT_BLEND)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import jsonschema
@@ -73,7 +74,18 @@ def test_every_default_passes_its_own_standard(tmp_path: Path) -> None:
 
 
 def test_standard_table_is_well_formed() -> None:
-    groups = {None, "masonry", "wood", "metal", "fabric", "glass", "plaster", "foliage"}
+    groups = {
+        None,
+        "masonry",
+        "roof",
+        "wood",
+        "metal",
+        "fabric",
+        "glass",
+        "plaster",
+        "bark",
+        "foliage",
+    }
     for family, std in STANDARDS.items():
         assert family in FAMILY_DEFAULTS, family
         assert std["group"] in groups
@@ -267,7 +279,8 @@ def test_real_scenes_meet_the_standards() -> None:
         assert std_errors == [], (path.parent.name, std_errors)
     vintage = plan_from_manifest_path(VINTAGE)
     excepted = [i for i in vintage["issues"] if i.get("excepted")]
-    assert [(i["material"], i["code"]) for i in excepted] == [("SLOT_METAL_IRON", "std_metallic")]
+    # P6c-1 turned painted cast iron into a dielectric, so nothing needs an exception any more.
+    assert excepted == []
 
 
 # --------------------------------------------------------------------------- Gate 3 groups
@@ -309,13 +322,11 @@ def test_slot_families_follow_the_lookdev_plan() -> None:
 def test_image_stats_returns_none_without_pil(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import sys
+    from blender_lib.material_standards import _image_stats
 
-    from blender_lib.material_standards import _image_stats, image_stats
-
-    png = tmp_path / "sample.png"
-    Image.new("RGB", (32, 32), (120, 110, 100)).save(png)
     _image_stats.cache_clear()
+    png = tmp_path / "img.png"
+    _png(png, (120, 120, 120))
     monkeypatch.setitem(sys.modules, "PIL", None)
     assert image_stats(png) is None
     _image_stats.cache_clear()

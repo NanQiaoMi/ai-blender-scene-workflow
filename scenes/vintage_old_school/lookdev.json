@@ -5,11 +5,14 @@
     "env_corner_tuck_shop",
     "env_vintage_apartment_block",
     "env_street_utility_poles",
+    "env_street_power_lines_span",
     "env_street_newspaper_kiosk",
     "env_alley_courtyard_house",
     "env_vintage_payphone_booth",
     "env_street_repair_stall",
     "env_county_landmarks_tower",
+    "env_county_smokestack_boiler",
+    "env_county_tv_relay_tower",
     "env_town_supply_coop",
     "env_town_cinema_hall",
     "env_town_post_clinic",
@@ -29,18 +32,15 @@
     "arch_corridor_ceiling_slab",
     "arch_wall_front_blackboard",
     "arch_staircase_flight",
-    "ext_facade_wall_bay_l2",
     "ext_facade_east_l2_wall",
     "ext_facade_north_south_ends",
     "ext_facade_corner_pilaster",
-    "ext_brick_foundation_plinth",
     "ext_window_green_casement",
     "ext_entrance_door",
     "ext_entrance_portico_canopy",
     "ext_entrance_stone_steps",
     "ext_school_nameplate_sign",
     "ext_pitched_roof_main",
-    "ext_roof_ridge_and_eaves",
     "ext_rain_gutter_downspout",
     "ext_adjacent_school_wing",
     "site_courtyard_terrain",
@@ -82,14 +82,7 @@
   ],
   "hooks": "lookdev_hooks.py",
   "standards": {
-    "exceptions": {
-      "SLOT_METAL_IRON": {
-        "codes": [
-          "std_metallic"
-        ],
-        "reason": "Painted cast iron kept at metallic 0.55 so the P3b render matches the hand-written script (R6); P6 rebuild switches it to a dielectric painted_metal."
-      }
-    }
+    "exceptions": {}
   },
   "materials": {
     "SLOT_WOOD_DESK": {
@@ -260,7 +253,7 @@
       "tex_stem": "metal_iron_aged",
       "uv_scale": 1.2,
       "roughness": 0.72,
-      "metallic": 0.55,
+      "metallic": 0.0,
       "coat": 0.0,
       "bump": 0.14,
       "normal": 0.65,
@@ -268,6 +261,24 @@
       "bevel_m": 0.015,
       "grunge_scale": 0.55,
       "grunge": 0.16,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_METAL_BRASS": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.82,
+        0.62,
+        0.22
+      ],
+      "roughness": 0.38,
+      "metallic": 0.88,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
       "translucency": 0.0,
       "transparency": 0.0,
       "emission_strength": 0.0
@@ -1151,6 +1162,31 @@
       "translucency_tint": "#B56A1E",
       "roughness": 0.58,
       "ao": 0.28
+    },
+    "SLOT_GRASS_MEADOW": {
+      "texture": "grass_clover_cards",
+      "kind": "textured",
+      "tex_stem": "foliage_sycamore_leaf",
+      "uv_scale": 0.25,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.2,
+      "normal": 0.75,
+      "ao": 0.3,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_ROAD_PAINT": {
+      "family": "aged_plaster",
+      "kind": "solid",
+      "base_color": "#D9D4C6",
+      "roughness": 0.7,
+      "metallic": 0.0
     }
   },
   "decals": [
@@ -1177,7 +1213,8 @@
       "match": "site_main_iron_gate_Sign",
       "image": "gate_arch_sign_decal.png",
       "axis": "XZ",
-      "roughness": 0.55
+      "roughness": 0.55,
+      "flip_x": true
     },
     {
       "match": "env_corner_tuck_shop_Sign",
@@ -1236,8 +1273,7 @@
       "match": "site_main_iron_gate_SignBack",
       "image": "gate_arch_sign_back_decal.png",
       "axis": "XZ",
-      "roughness": 0.55,
-      "flip_x": true
+      "roughness": 0.55
     },
     {
       "match": "prop_town_bus_stop_kiosk_Sign",
@@ -1355,11 +1391,6 @@
     },
     {
       "match": "ext_pitched_roof_main",
-      "index": 0,
-      "material": "HeroMat_ClayRoofTiles"
-    },
-    {
-      "match": "ext_roof_ridge_and_eaves",
       "index": 0,
       "material": "HeroMat_ClayRoofTiles"
     },
@@ -2073,18 +2104,6 @@
       "min_slots": 5
     },
     {
-      "match": "ext_adjacent_school_wing",
-      "index": 3,
-      "material": "HeroMat_ArchReflectiveGlass",
-      "min_slots": 5
-    },
-    {
-      "match": "ext_adjacent_school_wing",
-      "index": 4,
-      "material": "HeroMat_ClayRoofTiles",
-      "min_slots": 5
-    },
-    {
       "match": "env_alley_courtyard_house",
       "index": 8,
       "material": "Accent_LaundrySkyBlue",
@@ -2151,60 +2170,6 @@
       "min_slots": 19
     },
     {
-      "match": "ext_adjacent_school_wing",
-      "index": 6,
-      "material": "Accent_DarkRoomInterior",
-      "min_slots": 9
-    },
-    {
-      "match": "ext_adjacent_school_wing",
-      "index": 7,
-      "material": "Accent_WarmLitRoom",
-      "min_slots": 9
-    },
-    {
-      "match": "ext_adjacent_school_wing",
-      "index": 8,
-      "material": "Accent_LaundryCreamLinen",
-      "min_slots": 9
-    },
-    {
-      "match": "ext_window_green_casement",
-      "index": 1,
-      "material": "HeroMat_ArchReflectiveGlass",
-      "min_slots": 4
-    },
-    {
-      "match": "ext_window_green_casement",
-      "index": 3,
-      "material": "Accent_DarkRoomInterior",
-      "min_slots": 4
-    },
-    {
-      "match": "ext_entrance_door",
-      "index": 3,
-      "material": "HeroMat_ArchReflectiveGlass",
-      "min_slots": 6
-    },
-    {
-      "match": "ext_entrance_door",
-      "index": 5,
-      "material": "Accent_DarkRoomInterior",
-      "min_slots": 6
-    },
-    {
-      "match": "ext_facade_east_l2_wall",
-      "index": 3,
-      "material": "HeroMat_ArchReflectiveGlass",
-      "min_slots": 6
-    },
-    {
-      "match": "ext_facade_east_l2_wall",
-      "index": 5,
-      "material": "Accent_DarkRoomInterior",
-      "min_slots": 6
-    },
-    {
       "match": "yard_guard_booth_small",
       "index": 3,
       "material": "HeroMat_ArchReflectiveGlass",
@@ -2233,12 +2198,6 @@
       "index": 9,
       "material": "Accent_PorchWarmBulb",
       "min_slots": 10
-    },
-    {
-      "match": "site_courtyard_terrain",
-      "index": 1,
-      "material": "HeroMat_MeadowGrassGround",
-      "min_slots": 2
     },
     {
       "match": "prop_canvas_schoolbag",
@@ -2357,12 +2316,6 @@
       "min_slots": 6
     },
     {
-      "match": "ext_entrance_stone_steps",
-      "index": 2,
-      "material": "Accent_WovenStrawCoir",
-      "min_slots": 3
-    },
-    {
       "match": "ext_school_nameplate_sign",
       "index": 1,
       "material": "Accent_BrassGold",
@@ -2469,6 +2422,11 @@
     },
     {
       "match": "arch_transom_hopper_window",
+      "index": 0,
+      "material": "HeroMat_WindowGreenWood"
+    },
+    {
+      "match": "cor_sash_1740x1740",
       "index": 0,
       "material": "HeroMat_WindowGreenWood"
     },
@@ -2689,11 +2647,17 @@
     {
       "match": "env_county_landmarks_tower",
       "index": 4,
+      "material": "HeroMat_DistantReflectiveGlass",
+      "min_slots": 5
+    },
+    {
+      "match": "env_county_smokestack_boiler",
+      "index": 4,
       "material": "HeroMat_ClayRoofTiles",
       "min_slots": 6
     },
     {
-      "match": "env_county_landmarks_tower",
+      "match": "env_county_smokestack_boiler",
       "index": 5,
       "material": "HeroMat_DistantReflectiveGlass",
       "min_slots": 6
@@ -2830,6 +2794,16 @@
       "index": 1,
       "material": "Foliage_ForestJadeGreen",
       "min_slots": 2
+    },
+    {
+      "match": "ext_window_green_casement",
+      "index": 1,
+      "material": "HeroMat_ArchReflectiveGlass"
+    },
+    {
+      "match": "ext_entrance_door",
+      "index": 1,
+      "material": "HeroMat_ArchReflectiveGlass"
     }
   ],
   "bevel": {
@@ -2845,6 +2819,8 @@
       "flag",
       "bicycle",
       "landmarks_tower",
+      "county_smokestack",
+      "tv_relay_tower",
       "repair_stall",
       "payphone_booth"
     ],

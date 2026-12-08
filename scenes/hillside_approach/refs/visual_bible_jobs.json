@@ -1,0 +1,41 @@
+{
+  "defaults": {
+    "quality": "high",
+    "size": "1536x1024"
+  },
+  "jobs": [
+    {
+      "id": "00_master_concept",
+      "mode": "generate",
+      "out": "00_master_concept.png",
+      "prompt": "Establishing concept art of a small mountain town: a short, straight shrine-approach street (narrow worn asphalt carriageway, granite kerbs, flagstone footways, a few gooseneck iron street lamps) lined on both sides by two-storey shophouses set back behind small forecourts — cream lime-rendered walls on dressed-stone plinths, timber sash windows, a small stone portico with steps at each front door, grey barrel-tile hip and gable roofs with half-round iron gutters and downspouts. The street ends at the foot of a broad granite stair flight (about 18 steps with one mid landing, worn slightly hollow in the middle, flanked by ashlar cheek walls with saddleback coping and a carved drum stone at each foot). Either side of the stair, long battered granite ashlar retaining walls about 3 m high with buttress piers, coping stones and small weep holes hold up a level terrace. On the terrace a granite-slab approach walk leads past a pair of hexagonal stone lanterns to a three-bay stone paifang gateway (stone posts in clasping stones, carved beams and brackets, a blank weathered plaque, three small grey-tiled roofs, the centre one highest). Behind it a forested hill of dark conifers and broadleaf trees rises steeply. Eye-level view from the middle of the street looking straight up the axis towards the stair, walls and paifang, the hill filling the top of the frame. Semi-realistic cinematic 3D environment render, physically plausible materials, late-afternoon sun low from the south-west raking warm light across the stone, soft blue sky fill, no people, no vehicles, no legible text or signage, no watermark."
+    },
+    {
+      "id": "01_stairs_up",
+      "mode": "edit",
+      "refs": [
+        "00_master_concept.png"
+      ],
+      "out": "01_stairs_up.png",
+      "prompt": "Using the attached concept art as the strict design, material, palette and lighting anchor, render the same place from a standing eye height of 1.6 m on the street centre line about 15 m before the first step, 28 mm lens, camera level and looking due north up the stair axis: shophouse fronts and their forecourts frame both sides of the foreground, the street paving and kerbs lead into the drum stones and the full stair flight in the middle ground, the long retaining walls run left and right across the frame, and the three-bay stone paifang stands centred on the terrace above the top step with the lanterns either side and the forested hill behind. Semi-realistic cinematic 3D environment render, physically plausible materials, late-afternoon sun low from the south-west raking warm light across the stone, soft blue sky fill, no people, no vehicles, no legible text or signage, no watermark."
+    },
+    {
+      "id": "02_landing_down",
+      "mode": "edit",
+      "refs": [
+        "00_master_concept.png"
+      ],
+      "out": "02_landing_down.png",
+      "prompt": "Using the attached concept art as the strict design, material, palette and lighting anchor, render the reverse view: standing on the stair's mid landing (eye about 3.2 m above the street), 24 mm lens, looking due south back down the lower half of the stair and along the whole approach street: worn step nosings and the cheek-wall coping in the near foreground, the drum stones at the stair foot, then the street with its lamps, kerbs and flagstone footways running away between the two rows of shophouses (porticos, sash windows, tiled roofs and gutters seen from slightly above), wooded hills closing the far end. Sun from the right, long shadows toward the camera. Semi-realistic cinematic 3D environment render, physically plausible materials, late-afternoon sun low from the south-west raking warm light across the stone, soft blue sky fill, no people, no vehicles, no legible text or signage, no watermark."
+    },
+    {
+      "id": "03_overview",
+      "mode": "edit",
+      "refs": [
+        "00_master_concept.png"
+      ],
+      "out": "03_overview.png",
+      "prompt": "Using the attached concept art as the strict design, material, palette and lighting anchor, render a high oblique overview from the south-east, camera about 15 m up and 45 m from the stair foot, 28 mm lens, looking north-west at the whole layout: the straight approach street with the four shophouses and their tiled roofs in the foreground and middle ground, the stair flight and the long battered retaining walls with their piers, the level terrace with the slab walk, lanterns and stone paifang, and the forested hill wrapping around the town on the north, east and west. Semi-realistic cinematic 3D environment render, physically plausible materials, late-afternoon sun low from the south-west raking warm light across the stone, soft blue sky fill, no people, no vehicles, no legible text or signage, no watermark."
+    }
+  ]
+}

@@ -260,7 +260,11 @@ def validate_manifest(
                     f"v3 Asset `{aid}` uses `bpy_script` and must declare "
                     "non-empty `material_slots`"
                 )
-            if tier in {"hero", "mid"}:
+            # Kit-generated pieces (docs/ENV_KITS.md) are reference-free procedural parts: their
+            # fidelity is judged by the detail budget + the replication loop, not by per-asset
+            # concept views, so they keep views_required ["none"] and never trigger image jobs.
+            kit_owned = isinstance(asset.get("generated_by"), dict)
+            if tier in {"hero", "mid"} and not kit_owned:
                 if not views or views == {"none"}:
                     errors.append(
                         f"v3 {tier} asset `{aid}` must declare non-empty `views_required` "
@@ -1363,7 +1367,100 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Exit 1 when a declared tier is below the derived one (under-budgeted).",
     )
+    p_kit = sub.add_parser(
+        "kit-expand",
+        help="Expand environments[] (room/corridor kits) into assets + generated build.py.",
+    )
+    p_kit.add_argument("manifest", type=Path, help="Path to scene_manifest.json")
+    p_kit.add_argument(
+        "--write",
+        action="store_true",
+        help="Write the manifest and build.py files (default: dry-run).",
+    )
+    p_kit.add_argument(
+        "--prune", action="store_true", help="Remove generated entries the kits no longer produce."
+    )
+    p_new = sub.add_parser(
+        "new-scene",
+        help="Start a scene from an environment-kit preset (kit-expand + shot_spec drafts).",
+    )
+    p_new.add_argument("scene_id", help="folder name under scenes/ (a-z, 0-9, _)")
+    p_new.add_argument("--title", required=True)
+    p_new.add_argument("--preset", required=True, help="schoolyard | classroom | hillside_street")
+    p_new.add_argument("--art-direction", default=None)
+    p_new.add_argument("--time-of-day", default=None)
     return parser
+
+
+def run_new_scene(args: argparse.Namespace) -> int:
+    from tools.new_scene import PRESETS, create_scene
+
+    res = create_scene(
+        args.scene_id,
+        args.title,
+        args.preset,
+        art_direction=args.art_direction,
+        time_of_day=args.time_of_day,
+    )
+    print(f"[NEW-SCENE] {res['scene_dir']} from preset {args.preset!r} ({PRESETS[args.preset][1]})")
+    print(f"  assets: {res['assets']} (build.py written: {res['build_files']})")
+    for cam, n in res["cameras"].items():
+        print(f"  {cam}: shot_spec draft with {n} element(s)")
+    print(f"  next: {res['scene_dir'] / 'NEXT_STEPS.md'}")
+    return 0
+
+
+def run_kit_expand(manifest_path: Path, *, write: bool, prune: bool) -> int:
+    """`kit-expand`: print the plan diff; with ``write`` apply it. Exit 1 on KIT_* errors."""
+    from blender_lib.kits.expand import expand_manifest, write_expansion
+
+    manifest = load_manifest(manifest_path)
+    scene_dir = manifest_path.resolve().parent
+    res = expand_manifest(manifest, scene_dir, prune=prune)
+    mode = "WRITE" if write else "DRY-RUN"
+    n_env = len(manifest.get("environments") or [])
+    print(
+        f"[KIT-EXPAND {mode}] environments={n_env} added={len(res.added)} "
+        f"updated={len(res.updated)} orphans={len(res.orphans)} pruned={len(res.pruned)}"
+    )
+    for aid in res.added:
+        print(f"  + {aid}")
+    for aid, fields in res.updated.items():
+        print(f"  ~ {aid} ({', '.join(fields)})")
+    for aid in res.pruned:
+        print(f"  - {aid}")
+    for aid, action in sorted(res.files.items()):
+        if action != "unchanged":
+            print(f"  build.py {aid}: {action}")
+    for w in res.warnings:
+        print(f"[WARN] {w}")
+    errors = res.errors()
+    for issue in res.issues:
+        print(f"[{'ERROR' if issue in errors else 'WARN'}] {issue}")
+    if errors:
+        print("[FAIL] fix the KIT_* errors above; nothing written", file=sys.stderr)
+        return 1
+    if not write:
+        if res.changed:
+            print("[DRY-RUN] re-run with --write to apply")
+        else:
+            print("[OK] manifest and build.py files match the kits")
+        return 0
+    if res.added or res.updated or res.pruned:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = Path(tmp) / "scene_manifest.json"
+            probe.write_text(json.dumps(res.manifest, ensure_ascii=False), encoding="utf-8")
+            bad = validate_manifest(probe)
+        for err in bad:
+            print(f"[ERROR] {err}", file=sys.stderr)
+        if bad:
+            print("[FAIL] expanded manifest does not validate; nothing written", file=sys.stderr)
+            return 1
+    written = write_expansion(res, manifest_path)
+    print(f"[OK] wrote {len(written)} file(s)")
+    return 0
 
 
 def format_screen_budget(rep: dict[str, Any], show_all: bool = False) -> str:
@@ -1534,6 +1631,11 @@ def main(argv: list[str] | None = None) -> int:
         for item in cov["corrupt"]:
             print(f"  [CORRUPT] {item}", file=sys.stderr)
         return 0 if cov["passed"] else 1
+
+    if args.command == "new-scene":
+        return run_new_scene(args)
+    if args.command == "kit-expand":
+        return run_kit_expand(args.manifest, write=args.write, prune=args.prune)
 
     return 1
 

@@ -17,6 +17,7 @@ from blender_lib.lookdev_plan import (
     normalize_slot,
     plan_from_manifest_path,
     resolve_lookdev_plan,
+    resolve_rebuild_ids,
     scatter_points,
 )
 from blender_lib.material_families import (
@@ -346,10 +347,16 @@ def test_real_scenes_plan_without_errors() -> None:
 def test_cli_exit_codes(tmp_path: Path, capsys) -> None:
     out = tmp_path / "plan.json"
     assert lookdev_cli.main(["plan", str(V4), "--json", str(out)]) == 0
-    assert json.loads(out.read_text(encoding="utf-8"))["summary"]["slots"] == 18
+    assert json.loads(out.read_text(encoding="utf-8"))["summary"]["slots"] == 30
     assert "SLOT_WET_ASPHALT" in capsys.readouterr().out
-    # v4 has textures with no files on disk yet: --strict turns those warnings into a failure.
-    assert lookdev_cli.main(["plan", str(V4), "--strict"]) == 1
+    # v4's own lookdev.json is clean under --strict ...
+    assert lookdev_cli.main(["plan", str(V4), "--strict"]) == 0
+    # ... but the same manifest away from its textures and lookdev.json warns, and --strict fails.
+    bare = tmp_path / "bare"
+    bare.mkdir()
+    (bare / "scene_manifest.json").write_text(V4.read_text(encoding="utf-8"), encoding="utf-8")
+    assert lookdev_cli.main(["plan", str(bare / "scene_manifest.json")]) == 0
+    assert lookdev_cli.main(["plan", str(bare / "scene_manifest.json"), "--strict"]) == 1
     bad = tmp_path / "scene"
     bad.mkdir()
     (bad / "scene_manifest.json").write_text(json.dumps(_manifest()), encoding="utf-8")
@@ -453,6 +460,8 @@ def test_vintage_lookdev_config_is_clean_and_complete() -> None:
     assert plan["config_path"] is not None
     assert plan["summary"]["errors"] == 0 and plan["summary"]["warnings"] == 0, plan["issues"]
     assert plan["summary"]["flat_fallback"] == 0
+    # P6c-2 retired ext_facade_wall_bay_l2, ext_brick_foundation_plinth, ext_roof_ridge_and_eaves;
+    # P6c-4 split the overhead wires off the utility poles (env_street_power_lines_span)
     assert len(plan["rebuild_assets"]) == 77
     outputs = {s["output"]: s for s in plan["shots"]}
     assert len(outputs) == 9
@@ -468,8 +477,13 @@ def test_vintage_placement_nudges_live_in_the_manifest() -> None:
     manifest = json.loads(VINTAGE.read_text(encoding="utf-8"))
     script = (VINTAGE.parent / "lookdev_and_render.py").read_text(encoding="utf-8")
     assert "loc[1] -= 0.055" not in script and "ovr_window_sash_open_mid" not in script
-    sash = next(o for o in manifest["override_instances"] if o["id"] == "ovr_window_sash_open_mid")
-    assert sash["transform"]["rotation_deg"] == [0.0, 0.0, 36.0]
+    # P6c-1: the open middle casement is now a room-kit sash with ``open_deg`` (its own asset).
+    assert all(o["id"] != "ovr_window_sash_open_mid" for o in manifest["override_instances"])
+    cls = next(e for e in manifest["environments"] if e["id"] == "cls")
+    opened = [o for o in cls["params"]["walls"]["west"]["openings"] if o.get("open_deg")]
+    # R20c: it opens into the room like ref 02 (both leaves swung back against the reveals).
+    assert opened == [{"kind": "window", "at": 1.2, "open_deg": 85.0, "swing": "in"}]
+    assert cls["asset_ids"]["sash_1740x1740_i85"] == "arch_casement_window_sash_open"
 
 
 def test_compare_renders_cli(tmp_path: Path, capsys) -> None:
@@ -494,3 +508,9 @@ def test_compare_renders_cli(tmp_path: Path, capsys) -> None:
     assert lookdev_cli.main(["compare", str(old), str(new)]) == 1
     out = capsys.readouterr().out
     assert "FAIL a.png" in out and "MISS b.png" in out
+
+
+def test_resolve_rebuild_ids_merges_stale_assets_when_list() -> None:
+    assert resolve_rebuild_ids("all", ["stale_a"]) is None
+    assert resolve_rebuild_ids("none", ["stale_a"]) is None
+    assert resolve_rebuild_ids(["a", "b"], ["b", "stale_c"]) == ["a", "b", "stale_c"]

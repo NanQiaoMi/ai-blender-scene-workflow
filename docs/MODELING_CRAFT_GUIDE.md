@@ -238,16 +238,29 @@ v1 成片「像方块世界」的光影根因（Q4 量化诊断）：中间调�
      - `reference_image`：参考图路径，用于测光与门禁。
    - 外景太阳高度建议 ≤ 50°，否则立面缺少掠射光（`TOP_LIGHT_FLAT`）。
 2. **清单驱动灯光装置（`lighting.rig` → `lighting_rig.build_lighting_rig()`）**：
-   - **只有一个太阳**：用 Nishita 天空自带的日盘，不再额外叠一盏 SUN 灯（双重照明会把画面冲平）。
-   - **补暗部**：降低 `sky.sun_intensity` 抬起天空补光，再加 `bounce_cards`。反光板是相机不可见的面光，模拟被晒亮的地面或墙面反射。标 `sun_driven: true` 的反光板黄昏时自动熄灭。
-   - **实用灯**：统一写在 `lighting.practical_lights`，日间按 `practicals_day_scale` 调暗，黄昏按 `practicals_dusk_scale` 全亮。不要在脚本里硬编码几十盏常亮点光。
-   - **树叶斑驳 gobo**：`gobos` 由程序生成透明叶片卡，放在太阳光线上。分镜头偷光时 `apply_shot_sun()` 会让它跟着太阳移动，非日间自动隐藏。
-   - **Look**：默认 `AgX - Base Contrast`。`Punchy` 会进一步压暗暗部。
-3. **曝光靠测，不靠写（`auto_expose_camera()`）**：
-   - 先渲染 25% 分辨率、16 采样的预览，用 `tone_stats` 比较线性中间调与参考图，按 `exposure_step` 阻尼迭代，最多 3 轮，误差 ≤ 0.15 档即停。
-   - 没有参考图的机位以 `exposure.target_p50` 为目标。
-   - 每个机位最终的 EV 与太阳角写入 `renders/05_exposure_log.json`。
-4. **光影门禁（`scene_qa compare-lighting`）**：成片与参考图逐对比较以下七项，任一超出容差即 FAIL，并给出中文修正提示：
+   - **只有一个太阳**：用 Nishita 天空自带的日盘，不再额外叠一盏 SUN 灯（双重照明会把画面冲平）。粘土探针是唯一例外，见下面「粘土天光」。
+   - **天空带云**：`sky.clouds.coverage`（0 = 晴空，1 = 阴天）在天空上叠一层程序云（`blender_lib/sky_clouds.py`）。日盘周围留一圈不长云，云不会遮掉主光。单个机位可用 `shot_spec.lighting_targets.cloud_coverage` 覆盖。
+   - **补光默认关闭**：Cycles 已有 8 次漫反射反弹，再加反光板会把阴影抬两次，画面发灰。`bounce_cards` 只在清单里定义；要点亮某块，必须在该机位的 `shot_spec.lighting_targets.fill_lights` 里写上名字**和理由**（至少 8 个字）。没写理由的不会亮，日志会打印原因。标 `sun_driven: true` 的反光板没有太阳时不亮。
+   - **实用灯白天自动关**：统一写在 `lighting.practical_lights`。日景（`day` 且太阳在地平线以上）默认全关，黄昏按 `practicals_dusk_scale` 全亮。日景确实要开灯（参考图里灯亮着），写 `lighting_targets.practicals: {"mode": "on", "reason": "..."}`。
+   - **雾只在要的时候有**：合成器距离雾和粘土图的体积雾默认都是 0。镜头要空气透视时写 `lighting_targets.aerial_perspective: {"strength": 0.2, "reason": "..."}`。没有 `shot_spec` 的旧机位保持原来的雾。
+   - **分镜头太阳**：方位用相机的 `sun_rotation_override_deg`；高度、日盘大小（影子软硬）写在 `lighting_targets.sun_elevation_deg` / `sun_size_deg`。色温从 `key_color` 里的 `~3000K` 读取。
+   - **树影用真树**：`foliage_shadows: "geometry"`（默认）把 `gobos[]` 每一项换成一棵清单里的真树（`tree_asset`，默认第一个 `tree_*` 资产），放在太阳光线上，相机和反射里看不见，只投影子。找不到树模型时自动退回椭圆叶片卡。`"gobo"` 强制用旧的叶片卡，`"off"` 不加树影。
+   - **Look**：默认 `AgX - Base Contrast`，调色求解器会按局部对比上下调一档。
+3. **调色靠测，不靠写（`auto_expose_camera()`，`exposure.mode: "solve_tone"`）**：
+   - 先渲染 25% 分辨率、16 采样的预览，用 `tone_stats` 与参考图比较，再由 `blender_lib/tone_solver.py` 把每项差距换成一个灯光参数，带阻尼迭代（默认 4 轮），保留误差最小的一轮：
+     - 中间调 + 高光 → 曝光；
+     - 暗部深度 → 天空强度（暗部比参考深就加天光，比参考浅就减）；
+     - 受光面积占比 → 太阳强度；太阳强度到上限还不够，太阳抬高 3°（不超过 ±10°），越过遮挡；
+     - 色温 → 太阳 / 天空色温（粘土图是灰的，不追色温，只用 `key_color`）；
+     - 局部对比 → AgX Look 上下一档。
+   - 参数范围在 `lighting.rig.tone_solver` 里调；`mode: "match_reference"` 退回只解曝光。
+   - 没有参考图的机位以 `exposure.target_p50` 为目标，只解曝光。
+   - 每个机位的求解历史写进 `lookdev_report.json` / 探针 JSON 的 `exposure.history`。
+4. **粘土天光（EEVEE 探针，`lighting_rig.setup_clay_lighting()`）**：
+   - EEVEE 不会从天空日盘投出清晰的影子，所以粘土图用一盏 SUN 灯做主光，配一个**有方向的**解析天光：天顶蓝、地平线浅、太阳一侧更亮、地面暗。SUN 灯强度 = `clay.sun_to_sky_ratio`（默认 7）× 天光照到地面的照度，主光永远压得住天光。
+   - 旧的均匀天光罩会把每个面照得一样亮。背阴的粘土因此像蒙了一层雾，太阳被挡住时整张图都是这样。现在同时打开 EEVEE 屏幕空间光追 + 快速 GI，天光会被遮挡，角落和缝里有暗部。
+   - `lighting_targets.sun_search_deg` > 0 时，探针会先射线检查画面里有多少表面晒得到太阳；低于 `min_sun_lit_share` 时，在 ±`sun_search_deg` 范围内找最接近原计划、又能照亮画面的太阳角。结果写进探针 JSON 的 `render.sun_reach`；几乎晒不到时打印 `SUN_BLOCKED`。
+5. **光影门禁（`scene_qa compare-lighting`）**：成片与参考图逐对比较以下七项，任一超出容差即 FAIL，并给出中文修正提示：
    - 曝光
    - 暗部深度（`SHADOWS_CRUSHED` / `SHADOWS_LIFTED_FLAT`）
    - 高光余量

@@ -80,11 +80,14 @@ REBUILD_ASSETS = (
     "env_corner_tuck_shop",
     "env_vintage_apartment_block",
     "env_street_utility_poles",
+    "env_street_power_lines_span",
     "env_street_newspaper_kiosk",
     "env_alley_courtyard_house",
     "env_vintage_payphone_booth",
     "env_street_repair_stall",
     "env_county_landmarks_tower",
+    "env_county_smokestack_boiler",
+    "env_county_tv_relay_tower",
     "env_town_supply_coop",
     "env_town_cinema_hall",
     "env_town_post_clinic",
@@ -104,18 +107,15 @@ REBUILD_ASSETS = (
     "arch_corridor_ceiling_slab",
     "arch_wall_front_blackboard",
     "arch_staircase_flight",
-    "ext_facade_wall_bay_l2",
     "ext_facade_east_l2_wall",
     "ext_facade_north_south_ends",
     "ext_facade_corner_pilaster",
-    "ext_brick_foundation_plinth",
     "ext_window_green_casement",
     "ext_entrance_door",
     "ext_entrance_portico_canopy",
     "ext_entrance_stone_steps",
     "ext_school_nameplate_sign",
     "ext_pitched_roof_main",
-    "ext_roof_ridge_and_eaves",
     "ext_rain_gutter_downspout",
     "ext_adjacent_school_wing",
     "site_courtyard_terrain",
@@ -853,7 +853,9 @@ def _apply_hero_storytelling_overrides() -> None:
         "ext_school_nameplate_sign_Face",
         "prop_fire_extinguisher_box_Sign",
         "yard_notice_kiosk_BoardBack",
-        "site_main_iron_gate_SignBack",
+        # kit gate (P6c-3): rotated 180 deg with its wall, so the street board "Sign" sits on
+        # local +Y and reads mirrored in Generated X; the yard-facing "SignBack" reads true.
+        "site_main_iron_gate_Sign",
     }
     decal_mats: dict[str, bpy.types.Material] = {}
     for prefix, fname, axis, rough in decal_map:
@@ -1127,9 +1129,7 @@ def _apply_hero_storytelling_overrides() -> None:
                 obj.data.materials[3] = brass_gold_mat
                 obj.data.materials[4] = flag_red_mat
 
-        if roof_tile_mat is not None and name.startswith(
-            ("ext_pitched_roof_main", "ext_roof_ridge_and_eaves")
-        ):
+        if roof_tile_mat is not None and name.startswith("ext_pitched_roof_main"):
             obj.data.materials[0] = roof_tile_mat
         elif (
             roof_tile_mat is not None
@@ -1397,9 +1397,11 @@ def _apply_hero_storytelling_overrides() -> None:
             and len(obj.data.materials) > 3
         ):
             obj.data.materials[3] = roof_tile_mat
+        elif name.startswith("env_county_landmarks_tower") and len(obj.data.materials) > 4:
+            obj.data.materials[4] = distant_glass_mat
         elif (
             roof_tile_mat is not None
-            and name.startswith("env_county_landmarks_tower")
+            and name.startswith("env_county_smokestack_boiler")
             and len(obj.data.materials) > 5
         ):
             obj.data.materials[4] = roof_tile_mat
@@ -1513,6 +1515,8 @@ def _soften_exterior_silhouettes_and_scatter_weeds() -> None:
             or "flag" in obj.name
             or "bicycle" in obj.name
             or "landmarks_tower" in obj.name
+            or "county_smokestack" in obj.name
+            or "tv_relay_tower" in obj.name
             or "repair_stall" in obj.name
             or "payphone_booth" in obj.name
             or obj.name.endswith(("_Sign", "_Menu", "_Board", "_Glass"))
@@ -1821,6 +1825,7 @@ def main() -> None:
             reference_image=SCENE_DIR / ref if ref else None,
             start_ev=exp_ev,
             exposure_cfg=rig["exposure"],
+            rig_info=rig,
         )
         exposure_log[cam_id] = {"sun_rotation_deg": sun_rot, **exp}
         print(f"[EXPOSURE] {cam_id}: sun={sun_rot:.1f} ev={exp['ev']:+.2f} ({exp['mode']})")
