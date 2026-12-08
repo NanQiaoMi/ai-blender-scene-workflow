@@ -355,7 +355,7 @@ R9：kit-expand 一致=是/否；建出 …/13；detail FAIL：…；尺寸超�
 
 > 叠在 P4a 上，先做完 R9 再做 R10。开发机上已跑过纯 Python 部分（规划、离线测量、按机位推算的 tier 预算、
 > 展开幂等、`screen-budget` 无欠账、`lookdev plan` 无错误）；渲染机上要确认的是：生成的 `build.py`
-> 在真 Blender 里能建出来、尺寸和清单一致、细节预算达标。说明见 [ENV_KITS.md](ENV_KITS.md) 第 2.3–2.6 节。
+> 在真 Blender 里能建出来、尺寸和清单一致、细节预算达标。说明见 [ENV_KITS.md](ENV_KITS.md) 第 2.3、2.4、2.7、2.8 节。
 
 ```powershell
 uv run pytest tests/test_env_kits_outdoor.py -q
@@ -381,4 +381,41 @@ uv run python -m tools.replicate run scenes/kit_demo_schoolyard/scene_manifest.j
 
 ```text
 R10：kit-expand 一致=是/否；screen-budget under=…；建出 …/23；detail FAIL：…；尺寸超差：…；最慢构件 … 秒；粘土预览问题：…
+```
+
+## 15. R11 户外套件：街道 + 地形森林（P4b-2，分支 `feat/env-kits-street-terrain`）
+
+> 叠在 P4b-1 上，先做完 R10 再做 R11。开发机上已跑过纯 Python 部分（规划、离线测量、底心、按机位推算的 tier 预算、
+> 展开幂等、`screen-budget` 无欠账、`lookdev plan` 无错误、树不压楼 / 院子 / 街道）；渲染机上要确认的是：
+> 街道和自然构件在真 Blender 里能建出来、尺寸和清单一致、带缩放的实例落地正确。说明见 [ENV_KITS.md](ENV_KITS.md) 第 2.5–2.6 节。
+
+```powershell
+uv run pytest tests/test_env_kits_street_terrain.py -q
+uv run python -m tools.manifest_tool kit-expand scenes/kit_demo_schoolyard/scene_manifest.json
+uv run python -m tools.manifest_tool screen-budget scenes/kit_demo_schoolyard/scene_manifest.json --strict
+blender -b --factory-startup --python scenes/kit_demo_schoolyard/assets/street_bay_x1/build.py
+blender -b --factory-startup --python scenes/kit_demo_schoolyard/assets/street_lamp/build.py
+blender -b --factory-startup --python scenes/kit_demo_schoolyard/assets/land_ground/build.py
+blender -b --factory-startup --python scenes/kit_demo_schoolyard/assets/land_conifer_2/build.py
+blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/kit_demo_schoolyard/scene_manifest.json --out scenes/kit_demo_schoolyard/qa/detail_budget_r11.json
+# 总装粘土预览（两个新机位）
+uv run python -m tools.replicate run scenes/kit_demo_schoolyard/scene_manifest.json --camera Cam_04_StreetGate --note "R11 street smoke"
+uv run python -m tools.replicate run scenes/kit_demo_schoolyard/scene_manifest.json --camera Cam_05_HillForest --note "R11 forest smoke"
+```
+
+**通过标准**：
+
+- `kit-expand` 预览说清单和 `build.py` 已与套件一致；`screen-budget --strict` 退出码 0（under=0）。
+- 单独跑上面 4 个 `build.py`：各生成 `asset.blend`，打印 `[kit] …` 和 `[detail] … -> PASS`。
+- 细节审计：40 个资产全部能建出来并 PASS。
+- 尺寸：每个资产的包围盒与清单 `dimensions_m` 相差不超过 2 cm；原点在底面中心（XY 偏离 < 5 cm，最低点 z ≈ 0）。
+- 单个构件耗时：`land_ground`（130 × 110 m 高度场）不超过 60 秒，其余不超过 30 秒。
+- 粘土预览：人行道和院子、楼外地面齐平，车行道低一个路缘；斑马线完整落在一段路里，没有接缝；路灯、行道树、护柱都不站在斑马线上；
+  行道树的树干在树池中间；地形在楼、院子、街道下面挖低，看不到地面穿出路面或院子；森林里的树（包括缩放过的实例）都落在坡面上，没有悬空或整棵埋进地里；
+  远山的树没有明显重复成排。
+
+**回报**：在第 7 节模板末尾加一行：
+
+```text
+R11：kit-expand 一致=是/否；screen-budget under=…；建出 …/40；detail FAIL：…；尺寸超差：…；最慢构件 … 秒；粘土预览问题（Cam_04 / Cam_05）：…
 ```

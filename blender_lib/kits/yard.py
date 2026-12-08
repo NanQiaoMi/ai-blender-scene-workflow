@@ -368,4 +368,11 @@ def yard_footprints(env: Mapping[str, Any]) -> list[list[tuple[float, float]]]:
     return [[(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])] for r in rects]
 
 
-__all__ = ["DEFAULT_WALL", "plan_yard", "yard_footprints"]
+def yard_cover(env: Mapping[str, Any]) -> list[list[tuple[float, float]]]:
+    """The whole yard (lawn edge to lawn edge): ground the terrain must not poke through."""
+    lay = _yard_layout(env)
+    W, D = lay["W"], lay["D"]
+    return [[(-W / 2, -D / 2), (W / 2, -D / 2), (W / 2, D / 2), (-W / 2, D / 2)]]
+
+
+__all__ = ["DEFAULT_WALL", "plan_yard", "yard_cover", "yard_footprints"]

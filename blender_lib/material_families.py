@@ -205,6 +205,8 @@ _KEYWORDS: tuple[tuple[str, str], ...] = (
     (r"BRICK", "brick_masonry"),
     (r"CHALKBOARD|SLATE|BLACKBOARD", "slate"),
     (r"TERRAZZO|MARBLE|POLISHED", "polished_stone"),
+    # Road markings are worn off-white matte paint: plaster's look, not the asphalt under them.
+    (r"ROAD_PAINT|ROAD_MARKING|LINE_PAINT", "aged_plaster"),
     (r"ASPHALT|ROAD", "wet_asphalt"),
     (r"CONCRETE|COBBLE|STONE|PLINTH|PAVING|CURB", "concrete_aged"),
     (r"BARK|TRUNK", "bark"),

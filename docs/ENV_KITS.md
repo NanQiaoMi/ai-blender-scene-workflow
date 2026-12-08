@@ -5,7 +5,7 @@
 > `build.py`。之后的细节审计（Gate 3）、总装、复刻闭环和 lookdev 都照常走，不需要为套件另开一条路。
 
 相关文档：[DETAIL_BUDGET.md](DETAIL_BUDGET.md)（细节预算）、[REPLICATION_LOOP.md](REPLICATION_LOOP.md)（预检 `KIT_STALE`）、
-[RENDER_MACHINE_TESTING.md](RENDER_MACHINE_TESTING.md)（R9 / R10 渲染机验收）。
+[RENDER_MACHINE_TESTING.md](RENDER_MACHINE_TESTING.md)（R9 / R10 / R11 渲染机验收）。
 
 ## 1. 为什么要套件
 
@@ -23,11 +23,11 @@
 "environments": [
   {
     "id": "cls",                       // 2–25 字符，作为生成资产 id 的前缀
-    "kit": "room",                     // room | corridor | facade | yard
+    "kit": "room",                     // room | corridor | facade | yard | street | terrain
     "zone": "zone_classroom",          // 可选，会写进每个生成资产
     "origin_m": [0, 0, 0],             // 地面中心在场景中的位置
     "rotation_deg_z": 0,
-    "tier": "hero",                    // 生成资产的默认 tier（缺省 auto，见 2.6）
+    "tier": "hero",                    // 生成资产的默认 tier（缺省 auto，见 2.8）
     "params": { ... },                 // 见下
     "slots": { "dado": "SLOT_DADO_GREEN" }   // 按"角色"覆盖材质槽
   }
@@ -86,7 +86,45 @@
 
 院门的扇宽 = 开口宽 − 2 × 2 cm 缝；两扇对开，带矛头栏杆、卷草和门闩。同长度、方向相反的两面墙（如东、西墙）合成一个资产。
 
-### 2.5 规划检查（展开前就报错，不会写文件）
+### 2.5 street 参数（街道，P4b-2）
+
+坐标以街道中心为原点，街道沿 X 轴；**人行道面是 z = 0**（和院子、楼外地面同高），车行道低一个路缘（约 15 cm）。
+每段街道（bay）是一个资产，网格整体下沉 0.35 m，所以资产原点比人行道低 0.35 m。
+
+| 参数 | 含义 |
+| --- | --- |
+| `length` / `carriageway` | 街道长 6–200 m、车行道宽 3–14 m |
+| `sidewalks` | `{north, south}`：每侧人行道宽 1.2–6 m，或 `false`（不建） |
+| `markings` | `{centre_line, crossings: [{at, width}]}`：中心虚线和斑马线（`at` 是沿 X 的中心位置，宽 2.4–8 m） |
+| `clear` | `[{at, width}]`：路灯 / 行道树 / 护柱都要让开的区段（如院门正对的那段） |
+| `lamps` | `{spacing ≥ 3, side: north\|south\|both\|stagger, height}`：鹅颈路灯，立在人行道外缘内 0.45 m |
+| `trees` | `{spacing ≥ 3, side, height}`：行道树 + 树池篦子，需要 ≥ 2 m 宽的人行道 |
+| `bollards` / `drains` | 斑马线两头的护柱（每侧有人行道就放一对）/ 路边雨水篦子 `{spacing}` |
+| `seed` | 随机种子（树的朝向、大小） |
+
+分段规则：每条斑马线单独占一段（向两边各延伸 2 m），其余部分等分成不超过 12 m 的段；长度相同、斑马线位置相同的段只生成一个资产，
+其余写成实例。路灯和行道树彼此至少隔 1.5 m，并让开斑马线和 `clear` 区段 1 m。
+
+### 2.6 terrain 参数（地形 + 森林，P4b-2）
+
+一张高度场垫在整个场地下：中间是放其他户外环境的平台（pad），向选定的方向起伏成山，再撒上一片森林。
+
+| 参数 | 含义 |
+| --- | --- |
+| `width` / `depth` / `step` | 高度场 X / Y 尺寸 20–400 m、网格步长 0.5–4 m |
+| `pad` | `[x0, y0, x1, y1]`（地形坐标）平台范围；缺省 = 其他户外环境的外包框向外扩 3 m |
+| `hills` | `{amplitude, transition, rise: [north, east, …], ridge_freq}`：山高、平台到山坡的过渡距离、哪几面起山（缺省四面）、山脊频率 |
+| `scatter` | `{max_instances, count, min_spacing, min_altitude, max_slope, mix: {broadleaf, conifer, shrub, boulder}, seed}`，或 `false`（只要地形） |
+| `seed` | 随机种子 |
+
+和其他环境的衔接：同一清单里的 `facade`、`yard`、`street` 会被换算到地形坐标（"覆盖区"）。高度场在覆盖区下面**挖低**，
+不会和楼、院子、路面打架（z-fighting）；森林离覆盖区至少 1 m。坡度超过 27° 的撒点改放石头。
+
+每个树种有两个变体（不同高度 / 大小），每个变体一个资产；其余的树是实例，带随机朝向和 0.85–1.2 的整体缩放（`transform.scale`
+三个分量相同；`screen-budget` 会按缩放后的尺寸算屏占比）。树干按缩放后的位置精确落在地面上，略微下沉。
+实例总数默认上限 80，最多可调到 300；超过会报 `KIT_SCATTER_LIMIT` 并截断。
+
+### 2.7 规划检查（展开前就报错，不会写文件）
 
 | 代码 | 含义 |
 | --- | --- |
@@ -100,11 +138,16 @@
 | `KIT_ID_CONFLICT` | 已有同名的手工资产，套件不会覆盖它 |
 | `KIT_STEP_RISE` | facade 入口台阶每级高度不在 0.12–0.20 m（改 `floor_z` 或 `entrance.risers`） |
 | `KIT_PATH` | yard 的路不沿坐标轴、短于 0.9 m、出了院子、压到花坛，或在门洞以外穿墙 |
+| `KIT_STREET_CLEAR` | street 的斑马线或 `clear` 区段超出了街道两端 |
+| `KIT_SCATTER_LIMIT` | terrain 的 `scatter.count` 超过 `max_instances`，或 `max_instances` 超过 300（都会截断，属警告） |
+| `KIT_TERRAIN_PAD` | terrain 的平台超出高度场，或某个户外环境没落在平台上（加大 `params.pad`） |
 | `KIT_ENV_OVERLAP` | 两个环境的实体部分（楼身、台阶、院墙、花坛、篦子）在地面上重叠；草坪和路不算。改 `origin_m` 或缩小其中一个 |
+
+street 的 `KIT_PARAM` 包括长度 / 宽度越界、有路灯或行道树但那一侧没有人行道；terrain 的 `KIT_PARAM` 包括尺寸、步长越界和 `mix` 里没有已知树种。
 
 facade 的 `KIT_PIER` 指窗洞放不进两根壁柱之间的开间；yard 的 `KIT_PARAM` 包括墙高越界、门开在没墙的一侧、门放不下、花坛太小或出了院子。
 
-### 2.6 tier 和 `tier_cap`
+### 2.8 tier 和 `tier_cap`
 
 生成资产的 tier 来自环境的 `tier`。檐沟、落水管、壁柱、台阶、花坛、草坪这类小构件带 `tier_cap`（如 `mid`），
 环境是 `hero` 时它们会被降到 `mid`，免得为一根落水管堆 hero 级面数。
@@ -170,16 +213,18 @@ uv run python -m tools.manifest_tool kit-expand scenes/<scene>/scene_manifest.js
 | `blender_lib/kits/enclosure.py` | room / corridor 规划器、洞口检查、墙面设备规划 |
 | `blender_lib/kits/facade.py` / `exterior.py` | facade 规划器 / 外立面构件（外墙、壁柱、屋顶、檐沟、落水管、门廊、台阶） |
 | `blender_lib/kits/yard.py` / `grounds.py` | yard 规划器 / 院子构件（草坪、石板路、花坛、院墙、院门、排水篦子） |
+| `blender_lib/kits/street.py` / `streetscape.py` | street 规划器 / 街道构件（路段、鹅颈路灯、树池篦子、护柱） |
+| `blender_lib/kits/terrain.py` / `nature.py` | terrain 规划器 / 自然构件（高度场、阔叶树、针叶树、灌木、石头）和落地换算 |
 | `blender_lib/kits/pieces.py` | 构件几何（墙、地面、顶棚、窗扇、门扇），只用 `craft_kit` 的放样 / 扫掠 |
 | `blender_lib/kits/plaster.py` | 抹灰墙语法（从老校园提炼） |
 | `blender_lib/kits/measure.py` | 离线记录式 bmesh、`measure_piece` |
 | `blender_lib/kits/expand.py` | 展开、合并、哈希、过期 / 孤儿检测 |
 | `blender_lib/kits/harness.py` | Blender 内的构建入口（生成的 `build.py` 调它） |
 | `scenes/kit_demo_classroom/` | 示范场景：教室 + 外廊共用一堵墙，3 个机位 |
-| `scenes/kit_demo_schoolyard/` | 示范场景：两层教学楼 + 前院（23 个资产、63 个实例，tier 全部 auto），3 个机位 |
+| `scenes/kit_demo_schoolyard/` | 示范场景：两层教学楼 + 前院 + 门前街道 + 山地森林（40 个资产、161 个实例，tier 全部 auto），5 个机位 |
 
-## 6. 已知限制（P4b / P6 再做）
+## 6. 已知限制（P6 再做）
 
-- 街道、地形 / 森林套件在 P4b-2。facade 只做矩形平面的独栋楼（没有 L 形、没有女儿墙平屋顶）。
+- 街道只做直线段（没有路口、弯道），地形没有山脚石阶、牌坊、挡土墙。facade 只做矩形平面的独栋楼（没有 L 形、没有女儿墙平屋顶）。
 - 老校园场景还没有切到套件（P6）。
 - 小气窗（1140 × 540）面数达不到 hero 预算，设计上就是 mid 级：在清单里把它的 `tier` 设为 `mid`。

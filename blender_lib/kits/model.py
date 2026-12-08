@@ -49,6 +49,14 @@ DEFAULT_SLOTS: dict[str, str] = {
     "soil": "SLOT_SOIL_BED",
     "grass": "SLOT_GRASS_LAWN",
     "brick": "SLOT_BRICK_WALL",
+    # outdoor kits (street / terrain)
+    "asphalt": "SLOT_ROAD_ASPHALT",
+    "paint": "SLOT_ROAD_PAINT",
+    "bark": "SLOT_TREE_BARK",
+    "leaf": "SLOT_TREE_LEAF",
+    "needle": "SLOT_CONIFER_FOLIAGE",
+    "meadow": "SLOT_GRASS_MEADOW",
+    "rock": "SLOT_STONE_OUTCROP",
 }
 
 TIER_RANK = {"small": 0, "mid": 1, "hero": 2}
@@ -92,7 +100,8 @@ class KitPart:
     location: Vec3  # placement of the asset origin in the environment frame
     rot_z: float = 0.0  # degrees, environment frame
     collection: str = "01_Architecture"
-    extra: list[tuple[Vec3, float]] = field(default_factory=list)  # repeat placements
+    # repeat placements: (location, rot_z) or (location, rot_z, uniform scale)
+    extra: list[tuple] = field(default_factory=list)
     tier_cap: str | None = None  # small parts never exceed this tier (e.g. "mid")
 
 
@@ -116,6 +125,15 @@ def to_world(env: Mapping[str, Any], loc: Sequence[float], deg: float) -> tuple[
     ox, oy, oz = (float(c) for c in env.get("origin_m", (0.0, 0.0, 0.0)))
     x, y, z = rot_z(loc, env_deg)
     return (_r(x + ox), _r(y + oy), _r(z + oz)), _norm_deg(env_deg + deg)
+
+
+def from_world(env: Mapping[str, Any], p: Sequence[float]) -> Vec3:
+    """Scene point → environment frame (inverse of :func:`to_world`)."""
+    ox, oy, oz = (float(c) for c in env.get("origin_m", (0.0, 0.0, 0.0)))
+    z = float(p[2]) if len(p) > 2 else oz
+    return rot_z(
+        (float(p[0]) - ox, float(p[1]) - oy, z - oz), -float(env.get("rotation_deg_z", 0.0))
+    )
 
 
 def _r(v: float, nd: int = 4) -> float:

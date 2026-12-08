@@ -1301,9 +1301,9 @@ def _register_outdoor() -> None:
     if _OUTDOOR_REGISTERED:
         return
     _OUTDOOR_REGISTERED = True
-    from blender_lib.kits import exterior, grounds
+    from blender_lib.kits import exterior, grounds, nature, streetscape
 
-    for mod in (exterior, grounds):
+    for mod in (exterior, grounds, streetscape, nature):
         PIECES.update(mod.PIECES)
         UV_SCALE.update(mod.UV_SCALE)
 
