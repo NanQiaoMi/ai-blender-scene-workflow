@@ -37,6 +37,20 @@ AWAITING_REF = (
     "Cam_07_CountyBasinOverview",
     "Cam_08_StreetDetailsCloseup",
 )
+# Cameras whose AI reference cannot be framed in our layout: a new reference is generated from a
+# clay frame at the solved pose (the original stays as the style anchor and is never overwritten).
+REGEN_REF = ("Cam_02_WindowToCourtyard",)
+# Solved poses: (camera, rms ceiling in px). Cam_05's AI reference is not metrically consistent
+# (platform / piers ~1.5x too chunky for the mast), so its fit is looser (written with --force).
+# Cam_03's reference puts the camera ~2.3 m off the left wall, wider than the corridor, so it is
+# solved at 13 mm to keep the camera inside the corridor.
+MATCHED = (
+    # Cam_02: lens fixed at 22 mm so the sash corners pin the distance (~2 m from the window);
+    # the AI ref's leaves do not fit one rigid window, so ~20 px (written with --force).
+    ("Cam_02_WindowToCourtyard", 22.0),
+    ("Cam_03_CorridorTracking", 12.0),
+    ("Cam_05_CourtyardOrbit", 30.0),
+)
 
 
 @cache
@@ -110,13 +124,74 @@ def test_reference_jobs_start_from_a_clay_frame_of_each_pending_camera() -> None
     from tools.batch_image_gen import load_batch_jobs
 
     jobs = load_batch_jobs(JOBS)
-    assert len(jobs) == len(AWAITING_REF)
-    for cid, job in zip(AWAITING_REF, jobs, strict=True):
+    assert len(jobs) == len(AWAITING_REF) + len(REGEN_REF)
+    for cid, job in zip(AWAITING_REF + REGEN_REF, jobs, strict=True):
         layout, style = job.ref_images
         assert layout.name == f"{cid}_clay.png" and layout.parent.name == "_layout"
-        assert style.is_file()  # the existing courtyard reference anchors the look
+        assert style.is_file()  # an existing reference anchors the look
+        if cid in REGEN_REF:
+            original = SCENE / _cam(cid)["reference_image"]
+            assert style == original and job.output_path != original  # never overwrite it
         assert job.mode == "edit" and job.input_fidelity == "high"
         assert not job.output_path.exists() or job.output_path.parent == SCENE / "refs"
         w, h = (int(v) for v in job.size.split("x"))
         cw, ch = _cam(cid)["resolution"]
         assert w / h == pytest.approx(cw / ch, rel=0.01)
+
+
+@pytest.mark.parametrize(("cid", "max_rms"), MATCHED)
+def test_solved_poses_reproduce_their_annotations(cid: str, max_rms: float) -> None:
+    from blender_lib.camera_match import apply_to_config, solve_camera
+
+    cam = _cam(cid)
+    match = cam["shot_spec"]["camera_match"]
+    assert match["fix_lens"] and len(match["points"]) >= 4
+    result = solve_camera(cam)
+    assert result.rms_px <= max_rms and not result.behind_camera
+    solved = apply_to_config(cam, result)
+    assert solved["location_m"] == pytest.approx(cam["location_m"], abs=0.02)
+    assert solved["lens_mm"] == pytest.approx(cam["lens_mm"])
+
+
+def test_cam_02_stands_in_the_classroom_aisle_facing_the_open_window() -> None:
+    x, y, z = _cam("Cam_02_WindowToCourtyard")["location_m"]
+    assert -3.48 < x < 3.6 and -4.8 < y < 4.8 and 1.0 < z < 1.8
+    assert -1.73 < x < -1.02  # aisle between desk columns 1 and 2, ~2 m from the window
+    assert _cam("Cam_02_WindowToCourtyard")["lens_mm"] <= 24.0  # wide enough to see the wing
+    tx, ty, _ = _cam("Cam_02_WindowToCourtyard")["target_m"]
+    assert tx < x and abs(ty - 1.2) < 1.0  # looks west at the open window (y = 1.2)
+
+
+def _env(eid: str) -> dict:
+    return next(e for e in _manifest()["environments"] if e["id"] == eid)
+
+
+def _loc(aid: str) -> list[float]:
+    return next(a for a in _manifest()["assets"] if a["id"] == aid)["transform"]["location_m"]
+
+
+def test_corridor_runs_from_the_classroom_door_to_the_stairs_like_ref_03() -> None:
+    """Ref 03: door near the camera, stairs ~12 m down the corridor (R20 re-layout)."""
+    cor = _env("cor")
+    oy, length = cor["origin_m"][1], cor["params"]["length"]
+    assert length == pytest.approx(16.8) and oy - length / 2 == pytest.approx(-4.8)
+    door_y = oy + cor["params"]["inner"]["doors"][0]["at"]
+    assert door_y == pytest.approx(-3.6)  # the corner of the classroom nearest Cam_03
+    ext = _env("ext")
+    north_end = ext["origin_m"][1] + ext["params"]["length"] / 2
+    assert north_end > oy + length / 2  # the facade still wraps the longer corridor
+    stair_y = _loc("arch_staircase_flight")[1]
+    assert _loc("arch_stair_wood_handrail")[1] == pytest.approx(stair_y)
+    assert 10.0 < stair_y - door_y < 16.0
+    # left wall, walking away from the door: bell, cabinet, trough (ref order)
+    ys = [_loc(a)[1] for a in ("prop_vintage_school_bell", "prop_trophy_notice_cabinet")]
+    ys.append(_loc("prop_ceramic_wash_trough")[1])
+    assert door_y < ys[0] < ys[1] < ys[2] < stair_y
+    railing = next(a for a in _manifest()["assets"] if a["id"] == "ext_balcony_railing_l2")
+    assert railing["dimensions_m"]["depth_y"] == pytest.approx(length)
+    assert railing["transform"]["location_m"][1] == pytest.approx(oy)
+
+
+def test_cam_03_stays_inside_the_corridor() -> None:
+    x, y, z = _cam("Cam_03_CorridorTracking")["location_m"]
+    assert 3.77 < x < 5.82 and -4.8 < y < 12.0 and 0.9 < z < 1.7

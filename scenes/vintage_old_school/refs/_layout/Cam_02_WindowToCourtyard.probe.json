@@ -1,0 +1,485 @@
+{
+  "camera": "Cam_02_WindowToCourtyard",
+  "grid": [
+    192,
+    128
+  ],
+  "resolution": [
+    1536,
+    1024
+  ],
+  "sky_fraction": 0.0,
+  "assets": {
+    "arch_wall_window_bay_frame": {
+      "visible_fraction": 0.291423,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "arch_wall_window_bay_frame"
+      ],
+      "instances_visible": 1
+    },
+    "furn_curtain_rod_sheer": {
+      "visible_fraction": 0.150228,
+      "bbox": [
+        0.0208,
+        0.0,
+        1.0,
+        0.7266
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "furn_curtain_rod_sheer",
+        "furn_curtain_rod_sheer.001"
+      ],
+      "instances_visible": 2
+    },
+    "__unmapped__": {
+      "visible_fraction": 0.234375,
+      "bbox": [
+        0.2865,
+        0.0,
+        0.8802,
+        0.7422
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "furn_curtain_rod_sheer.002"
+      ],
+      "instances_visible": 1
+    },
+    "arch_casement_window_sash_open": {
+      "visible_fraction": 0.129557,
+      "bbox": [
+        0.3542,
+        0.1094,
+        0.7812,
+        0.75
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "arch_casement_window_sash_open"
+      ],
+      "instances_visible": 1
+    },
+    "arch_casement_window_sash": {
+      "visible_fraction": 0.027913,
+      "bbox": [
+        0.0,
+        0.1172,
+        1.0,
+        0.75
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "arch_casement_window_sash.001"
+      ],
+      "instances_visible": 2
+    },
+    "prop_window_couplet": {
+      "visible_fraction": 0.017578,
+      "bbox": [
+        0.8542,
+        0.125,
+        0.9219,
+        0.4844
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "prop_window_couplet_Paper",
+        "prop_window_couplet"
+      ],
+      "instances_visible": 1
+    },
+    "tree_sycamore_hero_a": {
+      "visible_fraction": 0.004354,
+      "bbox": [
+        0.474,
+        0.3047,
+        0.6615,
+        0.7344
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "tree_sycamore_hero_a.001",
+        "tree_sycamore_hero_a"
+      ],
+      "instances_visible": 2
+    },
+    "env_vintage_apartment_block": {
+      "visible_fraction": 0.010579,
+      "bbox": [
+        0.526,
+        0.3047,
+        0.7135,
+        0.4922
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "env_vintage_apartment_block.001"
+      ],
+      "instances_visible": 1
+    },
+    "yd_wall_east": {
+      "visible_fraction": 0.008708,
+      "bbox": [
+        0.526,
+        0.4922,
+        0.5885,
+        0.6328
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yd_wall_east.001"
+      ],
+      "instances_visible": 1
+    },
+    "site_courtyard_terrain": {
+      "visible_fraction": 0.007039,
+      "bbox": [
+        0.526,
+        0.6328,
+        0.6979,
+        0.7344
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "site_courtyard_terrain"
+      ],
+      "instances_visible": 1
+    },
+    "arch_cast_iron_radiator": {
+      "visible_fraction": 0.039144,
+      "bbox": [
+        0.0,
+        0.7969,
+        0.7552,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "arch_cast_iron_radiator.001",
+        "arch_cast_iron_radiator"
+      ],
+      "instances_visible": 2
+    },
+    "furn_student_chair_vintage": {
+      "visible_fraction": 0.007975,
+      "bbox": [
+        0.0,
+        0.8672,
+        0.8281,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "furn_student_chair_vintage.001"
+      ],
+      "instances_visible": 5
+    },
+    "furn_student_desk_double": {
+      "visible_fraction": 0.050985,
+      "bbox": [
+        0.0,
+        0.8672,
+        1.0,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "furn_student_desk_double.001"
+      ],
+      "instances_visible": 3
+    },
+    "prop_open_textbook": {
+      "visible_fraction": 0.018595,
+      "bbox": [
+        0.0,
+        0.8828,
+        0.9531,
+        0.9531
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "prop_open_textbook.001"
+      ],
+      "instances_visible": 3
+    },
+    "prop_tin_pencil_case": {
+      "visible_fraction": 0.001546,
+      "bbox": [
+        0.4531,
+        0.9688,
+        0.5208,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "prop_tin_pencil_case.001"
+      ],
+      "instances_visible": 1
+    },
+    "wing_sash_1740x1740": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_street_utility_poles": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_street_power_lines_span": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "foliage_climbing_wall_ivy": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_county_tv_relay_tower": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "site_stone_walkway": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "wing_gutter_long": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_two_story_shophouse": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_cinema_hall": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "foliage_flowerbed_shrubs": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "wing_gutter_end": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "tree_sycamore_hero_b": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "wing_wall_west": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "yard_vintage_bicycle": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "foliage_courtyard_hedge": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "yard_wooden_bench": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "st_bay": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_county_smokestack_boiler": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "wing_pilaster": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "ext_adjacent_school_wing": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "wing_roof": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "wing_corner_pier": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_county_landmarks_tower": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "context_distant_town_roofs_3d": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "wing_downspout": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_alley_courtyard_house": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "yard_bicycle_shed": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "foliage_fallen_leaf_geo": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "site_curb_drain_grate": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "site_flowerbed_border": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "tree_cypress_perimeter": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "yard_outdoor_faucet_post": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "yard_notice_kiosk": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    }
+  },
+  "seconds": 7.3,
+  "assembly": {
+    "rebuilt": [],
+    "assembled": 149,
+    "missing_proxies": []
+  },
+  "blender_version": "5.1.2",
+  "render": {
+    "mode": "clay",
+    "clay_slots": 783,
+    "lighting": "rig+clay_dome+sun_lamp",
+    "sun_rotation_deg": 228.0,
+    "sun_lamp": {
+      "elevation_deg": 16.5,
+      "rotation_deg": 228.0,
+      "energy": 5.471533298492432
+    },
+    "clay_dome": {
+      "dome_rgb": [
+        0.72,
+        0.8,
+        0.92
+      ],
+      "dome_strength": 0.22
+    },
+    "muted_practicals": [
+      "Practical_Classroom_Lamp_L",
+      "Practical_Classroom_Lamp_R",
+      "Practical_Corridor_CageLamp",
+      "Practical_Corridor_CageLamp_N",
+      "Practical_UnderStair_Bulb",
+      "Practical_TrophyCabinet_Glow",
+      "Practical_Stairwell_Landing",
+      "Practical_Portico_Lamp",
+      "Practical_School_L2_InteriorGlow",
+      "Practical_BikeShed_Lamp_N",
+      "Practical_BikeShed_Lamp_S",
+      "Practical_NoticeKiosk_Light",
+      "Practical_GuardBooth_Light",
+      "Practical_TuckShop_WarmGlow",
+      "Practical_TuckShop_PorchLamp",
+      "Practical_Newsstand_Lamp",
+      "Practical_Payphone_Light",
+      "Practical_RepairStall_Lamp",
+      "Practical_WestApt_EntryLamp",
+      "Practical_WestApt_Shop_N",
+      "Practical_WestApt_Shop_S",
+      "Practical_SouthApt_EntryLamp",
+      "Practical_SouthApt_ShopLamp",
+      "Practical_Streetlamp_W",
+      "Practical_Streetlamp_M",
+      "Practical_Streetlamp_E",
+      "Practical_Town_Coop_Portico",
+      "Practical_Town_Cinema_Marquee",
+      "Practical_Town_PostClinic_Porch",
+      "Practical_Town_Shophouse_Awning",
+      "Practical_Town_BusStop_East",
+      "Practical_Town_BusStop_West"
+    ],
+    "exposure": {
+      "mode": "match_reference",
+      "ev": 1.241,
+      "target_p50": 0.20786,
+      "target_source": "scenes/vintage_old_school/refs/02_window_to_courtyard.png",
+      "iterations": 2,
+      "history": [
+        {
+          "ev": 0.0,
+          "p50": 0.07554
+        },
+        {
+          "ev": 1.241,
+          "p50": 0.19373
+        }
+      ]
+    }
+  }
+}

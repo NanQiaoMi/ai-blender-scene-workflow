@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: d792ddd44e256bad
+# kit-hash: dc4aa6056b37cf29
 import sys
 from pathlib import Path
 
@@ -18,14 +18,22 @@ MANIFEST = HERE.parents[1] / "scene_manifest.json"
 ASSET_ID = "arch_corridor_transom_wall"
 PIECE = "wall"
 PARAMS = {
-    "length": 11.88,
+    "length": 16.68,
     "height": 3.6,
     "thickness": 0.24,
     "inner": [
-        -5.94,
-        5.94,
+        -8.34,
+        8.34,
     ],
     "openings": [
+        {
+            "kind": "door",
+            "at": -7.26,
+            "width": 0.96,
+            "sill": 0.0,
+            "head": 2.12,
+            "hinge": "left",
+        },
         {
             "kind": "window",
             "at": -4.86,
@@ -50,14 +58,6 @@ PARAMS = {
             "head": 2.9,
             "hinge": "left",
         },
-        {
-            "kind": "door",
-            "at": 2.34,
-            "width": 0.96,
-            "sill": 0.0,
-            "head": 2.12,
-            "hinge": "left",
-        },
     ],
     "dado_h": 1.22,
     "trims": [
@@ -69,11 +69,15 @@ PARAMS = {
     "fixtures": {
         "vents": [
             {
-                "at": -2.92,
+                "at": -5.493,
                 "z": 3.27,
             },
             {
-                "at": 2.92,
+                "at": 0.0,
+                "z": 3.27,
+            },
+            {
+                "at": 5.493,
                 "z": 3.27,
             },
         ],
@@ -81,21 +85,21 @@ PARAMS = {
             "z": 3.13,
             "runs": [
                 [
-                    -5.84,
-                    5.84,
+                    -8.24,
+                    8.24,
                 ],
             ],
         },
         "switches": [
             {
-                "at": 3.01,
+                "at": -6.59,
                 "z": 1.4,
                 "drop": True,
             },
         ],
         "sockets": [
             {
-                "at": -2.055,
+                "at": 0.795,
                 "z": 0.32,
             },
         ],

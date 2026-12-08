@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 62afec30d01e380c
+# kit-hash: fbe14ab8fc94e32d
 import sys
 from pathlib import Path
 
@@ -20,7 +20,7 @@ PIECE = "ceiling"
 PARAMS = {
     "kind": "flat",
     "width": 2.16,
-    "depth": 11.88,
+    "depth": 16.68,
     "slab_t": 0.12,
     "beam_depth": 0.0,
     "drop": 0.09,

@@ -101,6 +101,35 @@ def test_open_deg_is_range_checked(deg: float) -> None:
     assert "KIT_PARAM" in _codes(plan_enclosure(_room(west, min_pier=0.15)))
 
 
+def test_inward_casement_swings_into_the_room() -> None:
+    west = _west()
+    west["openings"][2] |= {"open_deg": 85.0, "swing": "in"}
+    plan = plan_enclosure(_room(west, min_pier=0.15))
+    assert not plan.issues
+    parts = {p.part: p for p in plan.parts}
+    opened = parts["sash_1740x1740_i85"]
+    assert opened.params["swing"] == "in" and opened.params["open_deg"] == 85.0
+    m = measure_piece(opened.piece, opened.params, opened.roles, _slots(opened.roles))
+    out = _west()
+    out["openings"][2]["open_deg"] = 85.0
+    out_parts = plan_enclosure(_room(out, min_pier=0.15)).parts
+    (outward,) = [p for p in out_parts if p.part == "sash_1740x1740_o85"]
+    mo = measure_piece(outward.piece, outward.params, outward.roles, _slots(outward.roles))
+    # Same leaves, mirrored about the wall plane: inward reaches -Y (room), outward +Y.
+    assert m["size"] == pytest.approx(opened.size, abs=0.01)
+    assert m["lo"][1] < -0.75 and m["hi"][1] < 0.1
+    assert mo["hi"][1] > 0.75 and mo["lo"][1] > -0.1
+    issues = evaluate_detail_budget(m["metrics"], DEFAULT_TIER_BUDGETS["hero"], label="in")
+    assert issues == [], issues
+
+
+@pytest.mark.parametrize(("swing", "deg"), [("in", 95.0), ("sideways", 30.0)])
+def test_inward_swing_is_checked(swing: str, deg: float) -> None:
+    west = _west()
+    west["openings"][0] |= {"open_deg": deg, "swing": swing}
+    assert "KIT_PARAM" in _codes(plan_enclosure(_room(west, min_pier=0.15)))
+
+
 # ---------------------------------------------------------------- radiators
 
 

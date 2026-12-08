@@ -56,7 +56,39 @@ def _args() -> argparse.Namespace:
     p.add_argument("--mode", choices=("clay", "asis"), default="clay")
     p.add_argument("--res", type=int, default=768, help="render long edge in px")
     p.add_argument("--samples", type=int, default=16)
+    p.add_argument(
+        "--hide",
+        action="append",
+        default=[],
+        metavar="ID",
+        help="diagnostic A/B: drop this instance (or override instance) after assembly; repeatable."
+        " The manifest is not changed.",
+    )
     return p.parse_args(argv)
+
+
+def _hide_instances(ids: list[str]) -> dict[str, list[str]]:
+    """Remove assembled instances by manifest id: the override root `<id>_root` with its children,
+    or the collection-instance empty `<id>`. Returns which ids were found and which were not."""
+    hidden: list[str] = []
+    missing: list[str] = []
+    for iid in ids:
+        root = bpy.data.objects.get(f"{iid}_root") or bpy.data.objects.get(iid)
+        if root is None:
+            missing.append(iid)
+            continue
+        for obj in [root, *root.children_recursive]:
+            bpy.data.objects.remove(obj, do_unlink=True)
+        hidden.append(iid)
+    return {"hidden": hidden, "hide_missing": missing}
+
+
+def _repo_rel(path: str) -> str:
+    """Ledger-safe path: repo-relative POSIX, else the bare file name (never absolute)."""
+    try:
+        return Path(path).resolve().relative_to(ROOT).as_posix()
+    except (ValueError, OSError):
+        return Path(path).name
 
 
 # --------------------------------------------------------------------------- asset mapping
@@ -392,6 +424,9 @@ def _light_and_expose(
             start_ev=scene.view_settings.exposure,
             exposure_cfg=rig["exposure"],
         )
+        src = exp.get("target_source")
+        if src and src != "target_p50":
+            exp["target_source"] = _repo_rel(str(src))
         print(f"[probe] rig ok: sun={sun_rot:.1f} ev={exp.get('ev')} ({exp.get('mode')})")
         return {
             "lighting": "rig+clay_dome+sun_lamp",
@@ -436,6 +471,9 @@ def main() -> int:
             "assembled": len(res.get("assembled_assets", [])),
             "missing_proxies": [n[: -len(PROXY_SUFFIX)] for n in res.get("missing_assets", [])],
         }
+    if args.hide:
+        assembly.update(_hide_instances(args.hide))
+        print(f"[probe] hidden for A/B: {assembly['hidden']} missing: {assembly['hide_missing']}")
 
     cam = bpy.data.objects.get(args.camera)
     if cam is None or cam.type != "CAMERA":

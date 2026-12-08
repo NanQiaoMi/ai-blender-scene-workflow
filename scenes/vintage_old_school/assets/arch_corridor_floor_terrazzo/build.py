@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: ecf2e74f88fd448c
+# kit-hash: 29896d04596209a7
 import sys
 from pathlib import Path
 
@@ -20,7 +20,7 @@ PIECE = "floor"
 PARAMS = {
     "kind": "terrazzo",
     "width": 2.4,
-    "depth": 12.0,
+    "depth": 16.8,
     "thickness": 0.14,
 }
 ROLES = [

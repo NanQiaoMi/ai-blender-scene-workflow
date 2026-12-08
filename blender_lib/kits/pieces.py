@@ -1080,12 +1080,17 @@ def build_sash(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     else:
         leaves.append((ix0, ix1, z0, z1, -1))
     open_deg = float(p.get("open_deg") or 0.0)
+    inward = str(p.get("swing", "out")) == "in"
     for x0, x1, a, b, hinge in leaves:
         target = bm
         if open_deg and hinge:
-            # Casements swing out (+Y) about the hinge stile's outer edge; the fanlight stays shut.
+            # Casements swing about the hinge stile's edge on the side they open to: out (+Y,
+            # the default) or into the room (-Y). The fanlight stays shut either way.
             hx = x0 if hinge < 0 else x1
-            target = _Swung(bm, (hx, LEAF_D / 2), -hinge * open_deg)
+            if inward:
+                target = _Swung(bm, (hx, -LEAF_D / 2), hinge * open_deg)
+            else:
+                target = _Swung(bm, (hx, LEAF_D / 2), -hinge * open_deg)
         _glazed_leaf(target, x0, x1, a, b, mi, hinge=hinge)
 
 

@@ -822,16 +822,16 @@
         1536,
         1024
       ],
-      "lens_mm": 35.0,
+      "lens_mm": 22.0,
       "location_m": [
-        0.45,
-        -0.85,
-        1.52
+        -1.443,
+        1.038,
+        1.162
       ],
       "target_m": [
-        -11.5,
-        0.85,
-        1.75
+        -13.367,
+        0.603,
+        3.002
       ],
       "dof_fstop": 4.0,
       "clip_start": 0.1,
@@ -1123,6 +1123,59 @@
             "窗台与窗框上有树影斑驳",
             "窗外远景有轻微空气透视"
           ]
+        },
+        "camera_match": {
+          "fix_lens": true,
+          "points": [
+            {
+              "label": "left leaf hinge stile, bottom (leaves open 85 deg inward)",
+              "world": [
+                -3.655,
+                0.366,
+                0.916
+              ],
+              "image": [
+                0.335,
+                0.735
+              ]
+            },
+            {
+              "label": "right leaf hinge stile, bottom",
+              "world": [
+                -3.655,
+                2.034,
+                0.916
+              ],
+              "image": [
+                0.8,
+                0.765
+              ]
+            },
+            {
+              "label": "left leaf free stile, bottom",
+              "world": [
+                -2.824,
+                0.439,
+                0.916
+              ],
+              "image": [
+                0.252,
+                0.79
+              ]
+            },
+            {
+              "label": "right leaf free stile, bottom",
+              "world": [
+                -2.824,
+                1.961,
+                0.916
+              ],
+              "image": [
+                0.965,
+                0.835
+              ]
+            }
+          ]
         }
       }
     },
@@ -1133,16 +1186,16 @@
         1536,
         1024
       ],
-      "lens_mm": 28.0,
+      "lens_mm": 13.0,
       "location_m": [
-        4.8,
-        -4.1,
-        1.55
+        5.653,
+        -3.488,
+        1.034
       ],
       "target_m": [
-        4.8,
-        6.2,
-        1.45
+        -1.774,
+        2.615,
+        1.346
       ],
       "dof_fstop": 4.0,
       "clip_start": 0.1,
@@ -1169,8 +1222,7 @@
             "priority": "P0",
             "kind": "object",
             "assets": [
-              "arch_classroom_door_leaf",
-              "arch_transom_hopper_window"
+              "arch_classroom_door_leaf"
             ],
             "region": [
               0.04,
@@ -1279,7 +1331,8 @@
             "priority": "P1",
             "kind": "object",
             "assets": [
-              "cor_sash_1740x1740"
+              "cor_sash_1740x1740",
+              "arch_transom_hopper_window"
             ],
             "region": [
               0.5,
@@ -1446,6 +1499,83 @@
             "地面上斜向的窗格/树叶光斑",
             "水磨石地面反光",
             "尽头楼梯处略暗，形成纵深"
+          ]
+        },
+        "camera_match": {
+          "fix_lens": true,
+          "points": [
+            {
+              "label": "classroom door far jamb foot (corridor face)",
+              "world": [
+                3.767,
+                -3.15,
+                0.0
+              ],
+              "image": [
+                0.3008,
+                0.8594
+              ]
+            },
+            {
+              "label": "classroom door far jamb head (corridor face)",
+              "world": [
+                3.767,
+                -3.15,
+                2.082
+              ],
+              "image": [
+                0.2943,
+                0.1836
+              ]
+            },
+            {
+              "label": "stair bottom step at the inner wall foot",
+              "world": [
+                3.767,
+                8.66,
+                0.0
+              ],
+              "image": [
+                0.8216,
+                0.5908
+              ]
+            },
+            {
+              "label": "stair bottom step at the outer wall foot",
+              "world": [
+                5.823,
+                8.66,
+                0.0
+              ],
+              "image": [
+                0.9557,
+                0.5908
+              ]
+            },
+            {
+              "label": "far pendant cord at the ceiling",
+              "world": [
+                "far_lamp_x",
+                "far_lamp_y",
+                3.51
+              ],
+              "image": [
+                0.8607,
+                0.1689
+              ]
+            },
+            {
+              "label": "far pendant shade bottom",
+              "world": [
+                "far_lamp_x",
+                "far_lamp_y",
+                2.69
+              ],
+              "image": [
+                0.8607,
+                0.2764
+              ]
+            }
           ]
         }
       }
@@ -2084,21 +2214,21 @@
       ],
       "lens_mm": 32.0,
       "location_m": [
-        -18.5,
-        -22.2,
-        9.2
+        -15.182,
+        3.446,
+        1.249
       ],
       "target_m": [
-        -5.8,
-        -4.5,
-        2.5
+        -5.104,
+        -16.994,
+        1.534
       ],
       "dof_fstop": 6.3,
       "clip_start": 0.1,
       "clip_end": 1000.0,
       "dof_focus_distance_m": 22.0,
       "reference_image": "refs/05_courtyard_main_gate.png",
-      "sun_rotation_override_deg": 305.7,
+      "sun_rotation_override_deg": 198.7,
       "shot_spec": {
         "environment": "exterior_courtyard",
         "summary": "人眼高度平视校园庭院：中间升旗台与旗杆，后方红砖围墙 + 铁艺大门敞开，左侧自行车棚和篮球架，右侧宣传栏、长椅与花坛，法桐树冠压顶。",
@@ -2385,6 +2515,59 @@
             "旗杆与升旗台的长投影",
             "远山有空气透视发蓝"
           ]
+        },
+        "camera_match": {
+          "fix_lens": true,
+          "points": [
+            {
+              "label": "flag mast top (finial)",
+              "world": [
+                -5.6,
+                -14.9,
+                8.75
+              ],
+              "image": [
+                0.4642,
+                0.0225
+              ]
+            },
+            {
+              "label": "flag platform front-bottom centre",
+              "world": [
+                -5.6,
+                -13.5,
+                -0.3
+              ],
+              "image": [
+                0.4616,
+                0.6221
+              ]
+            },
+            {
+              "label": "east gate pier foot centre",
+              "world": [
+                -6.22,
+                -20.15,
+                -0.3
+              ],
+              "image": [
+                0.6048,
+                0.6084
+              ]
+            },
+            {
+              "label": "west gate pier foot centre",
+              "world": [
+                -12.18,
+                -20.15,
+                -0.3
+              ],
+              "image": [
+                0.791,
+                0.6152
+              ]
+            }
+          ]
         }
       }
     },
@@ -2510,11 +2693,23 @@
         "radius_m": 0.16
       },
       {
+        "name": "Practical_Corridor_CageLamp_N",
+        "type": "POINT",
+        "location_m": [
+          4.8,
+          6.0,
+          3.05
+        ],
+        "color_hex": "#FFDFAD",
+        "energy": 24.0,
+        "radius_m": 0.16
+      },
+      {
         "name": "Practical_UnderStair_Bulb",
         "type": "POINT",
         "location_m": [
           5.15,
-          4.35,
+          9.15,
           1.85
         ],
         "color_hex": "#FFDFAD",
@@ -2526,8 +2721,8 @@
         "type": "POINT",
         "location_m": [
           3.85,
-          2.2,
-          1.85
+          -2.0,
+          1.6
         ],
         "color_hex": "#FFDFAD",
         "energy": 10.0,
@@ -2538,7 +2733,7 @@
         "type": "POINT",
         "location_m": [
           4.8,
-          5.35,
+          10.15,
           3.05
         ],
         "color_hex": "#FFDFAD",
@@ -3652,7 +3847,7 @@
       "transform": {
         "location_m": [
           3.525,
-          -3.6,
+          -1.2,
           2.33
         ],
         "rotation_deg": [
@@ -3732,7 +3927,7 @@
       "transform": {
         "location_m": [
           3.6,
-          3.6,
+          -3.6,
           0.004
         ],
         "rotation_deg": [
@@ -4968,13 +5163,13 @@
       ],
       "dimensions_m": {
         "width_x": 2.4,
-        "depth_y": 12.0,
+        "depth_y": 16.8,
         "height_z": 0.14
       },
       "transform": {
         "location_m": [
           4.8,
-          1.2,
+          3.6,
           -0.14
         ],
         "rotation_deg": [
@@ -5038,13 +5233,13 @@
       ],
       "dimensions_m": {
         "width_x": 2.16,
-        "depth_y": 11.88,
+        "depth_y": 16.68,
         "height_z": 0.21
       },
       "transform": {
         "location_m": [
           4.8,
-          1.26,
+          3.66,
           3.51
         ],
         "rotation_deg": [
@@ -5086,7 +5281,7 @@
     },
     {
       "id": "arch_corridor_outer_window_wall",
-      "name": "east wall (5 openings)",
+      "name": "east wall (6 openings)",
       "description": "走廊外侧长窗与砖墙裙",
       "zone": "zone_02_corridor",
       "tier": "auto",
@@ -5096,14 +5291,14 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 11.88,
+        "width_x": 16.681,
         "depth_y": 0.354,
         "height_z": 3.6
       },
       "transform": {
         "location_m": [
           6.0,
-          1.26,
+          3.66,
           0.0
         ],
         "rotation_deg": [
@@ -5181,14 +5376,14 @@
         "none"
       ],
       "dimensions_m": {
-        "width_x": 11.881,
+        "width_x": 16.681,
         "depth_y": 0.334,
         "height_z": 3.6
       },
       "transform": {
         "location_m": [
           3.6,
-          1.26,
+          3.66,
           0.0
         ],
         "rotation_deg": [
@@ -5272,7 +5467,7 @@
       "transform": {
         "location_m": [
           4.8,
-          5.65,
+          10.45,
           0.0
         ],
         "rotation_deg": [
@@ -5318,7 +5513,7 @@
       "transform": {
         "location_m": [
           4.8,
-          5.65,
+          10.45,
           0.0
         ],
         "rotation_deg": [
@@ -5416,8 +5611,8 @@
       },
       "transform": {
         "location_m": [
-          5.62,
-          2.4,
+          4.03,
+          0.0,
           0.0
         ],
         "rotation_deg": [
@@ -5464,8 +5659,8 @@
       "transform": {
         "location_m": [
           3.86,
-          0.4,
-          1.05
+          -2.0,
+          0.75
         ],
         "rotation_deg": [
           0.0,
@@ -5510,7 +5705,7 @@
       "transform": {
         "location_m": [
           3.78,
-          2.15,
+          -2.6,
           2.45
         ],
         "rotation_deg": [
@@ -5552,7 +5747,7 @@
       "transform": {
         "location_m": [
           3.76,
-          -1.6,
+          2.4,
           1.09
         ],
         "rotation_deg": [
@@ -5686,7 +5881,7 @@
       "transform": {
         "location_m": [
           5.62,
-          -0.5,
+          2.4,
           0.0
         ],
         "rotation_deg": [
@@ -5720,14 +5915,14 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 20.08,
+        "width_x": 24.88,
         "depth_y": 0.334,
         "height_z": 7.5
       },
       "transform": {
         "location_m": [
           -3.84,
-          -2.4,
+          0.0,
           -0.3
         ],
         "rotation_deg": [
@@ -5999,14 +6194,14 @@
         "none"
       ],
       "dimensions_m": {
-        "width_x": 20.08,
+        "width_x": 24.88,
         "depth_y": 0.306,
         "height_z": 7.5
       },
       "transform": {
         "location_m": [
           6.24,
-          -2.4,
+          0.0,
           -0.3
         ],
         "rotation_deg": [
@@ -6132,14 +6327,14 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 21.479,
+        "width_x": 26.279,
         "depth_y": 11.719,
         "height_z": 3.723
       },
       "transform": {
         "location_m": [
           1.2,
-          -2.4,
+          0.0,
           7.1
         ],
         "rotation_deg": [
@@ -6206,7 +6401,7 @@
       "transform": {
         "location_m": [
           -4.3558,
-          7.08,
+          11.88,
           -0.3
         ],
         "rotation_deg": [
@@ -6471,13 +6666,13 @@
       ],
       "dimensions_m": {
         "width_x": 0.12,
-        "depth_y": 12.0,
+        "depth_y": 16.8,
         "height_z": 1.078
       },
       "transform": {
         "location_m": [
           5.92,
-          1.2,
+          3.6,
           3.6
         ],
         "rotation_deg": [
@@ -9067,13 +9262,13 @@
     },
     {
       "id": "arch_casement_window_sash_open",
-      "name": "casement window 1.74 x 1.74 m, leaves open 36 deg",
+      "name": "casement window 1.74 x 1.74 m, leaves open 85 deg inward",
       "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 1.74,
-        "depth_y": 0.537,
+        "depth_y": 0.873,
         "height_z": 1.74
       },
       "transform": {
@@ -9122,7 +9317,7 @@
       "generated_by": {
         "environment": "cls",
         "kit": "room",
-        "part": "sash_1740x1740_o36",
+        "part": "sash_1740x1740_i85",
         "piece": "sash"
       },
       "zone": "zone_01_classroom"
@@ -9219,7 +9414,7 @@
       "transform": {
         "location_m": [
           6.075,
-          6.0,
+          8.4,
           0.88
         ],
         "rotation_deg": [
@@ -9281,7 +9476,7 @@
       "transform": {
         "location_m": [
           1.2,
-          7.52,
+          12.32,
           -0.3
         ],
         "rotation_deg": [
@@ -9405,7 +9600,7 @@
       "transform": {
         "location_m": [
           -3.77,
-          7.45,
+          12.25,
           -0.3
         ],
         "rotation_deg": [
@@ -9453,14 +9648,14 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 21.28,
+        "width_x": 26.08,
         "depth_y": 0.166,
         "height_z": 0.197
       },
       "transform": {
         "location_m": [
           -4.6415,
-          -2.4,
+          0.0,
           7.1385
         ],
         "rotation_deg": [
@@ -9520,7 +9715,7 @@
       "transform": {
         "location_m": [
           1.2,
-          8.3215,
+          13.1215,
           7.2185
         ],
         "rotation_deg": [
@@ -16041,7 +16236,7 @@
       "transform": {
         "location_m": [
           6.075,
-          3.6,
+          6.0,
           0.88
         ],
         "rotation_deg": [
@@ -16071,7 +16266,7 @@
       "transform": {
         "location_m": [
           6.075,
-          1.2,
+          3.6,
           0.88
         ],
         "rotation_deg": [
@@ -16101,7 +16296,7 @@
       "transform": {
         "location_m": [
           6.075,
-          -1.2,
+          1.2,
           0.88
         ],
         "rotation_deg": [
@@ -16131,7 +16326,7 @@
       "transform": {
         "location_m": [
           6.075,
-          -3.6,
+          -1.2,
           0.88
         ],
         "rotation_deg": [
@@ -16161,7 +16356,7 @@
       "transform": {
         "location_m": [
           3.525,
-          -1.2,
+          1.2,
           2.33
         ],
         "rotation_deg": [
@@ -16191,7 +16386,7 @@
       "transform": {
         "location_m": [
           3.525,
-          1.2,
+          3.6,
           2.33
         ],
         "rotation_deg": [
@@ -16281,8 +16476,8 @@
       "transform": {
         "location_m": [
           -3.915,
-          -10.8,
-          4.48
+          8.4,
+          0.88
         ],
         "rotation_deg": [
           0.0,
@@ -16311,8 +16506,8 @@
       "transform": {
         "location_m": [
           -3.915,
-          -8.4,
-          4.48
+          10.8,
+          0.88
         ],
         "rotation_deg": [
           0.0,
@@ -16341,7 +16536,7 @@
       "transform": {
         "location_m": [
           -3.915,
-          -6.0,
+          -10.8,
           4.48
         ],
         "rotation_deg": [
@@ -16371,7 +16566,7 @@
       "transform": {
         "location_m": [
           -3.915,
-          -3.6,
+          -8.4,
           4.48
         ],
         "rotation_deg": [
@@ -16401,7 +16596,7 @@
       "transform": {
         "location_m": [
           -3.915,
-          -1.2,
+          -6.0,
           4.48
         ],
         "rotation_deg": [
@@ -16431,7 +16626,7 @@
       "transform": {
         "location_m": [
           -3.915,
-          1.2,
+          -3.6,
           4.48
         ],
         "rotation_deg": [
@@ -16461,7 +16656,7 @@
       "transform": {
         "location_m": [
           -3.915,
-          3.6,
+          -1.2,
           4.48
         ],
         "rotation_deg": [
@@ -16491,7 +16686,7 @@
       "transform": {
         "location_m": [
           -3.915,
-          6.0,
+          1.2,
           4.48
         ],
         "rotation_deg": [
@@ -16520,14 +16715,14 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          6.315,
-          -6.0,
-          0.88
+          -3.915,
+          3.6,
+          4.48
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -90.0
+          90.0
         ],
         "scale": [
           1.0,
@@ -16550,14 +16745,14 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          6.315,
-          -8.4,
-          0.88
+          -3.915,
+          6.0,
+          4.48
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -90.0
+          90.0
         ],
         "scale": [
           1.0,
@@ -16580,14 +16775,14 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          6.315,
-          -10.8,
-          0.88
+          -3.915,
+          8.4,
+          4.48
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -90.0
+          90.0
         ],
         "scale": [
           1.0,
@@ -16610,14 +16805,14 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          6.315,
-          6.0,
+          -3.915,
+          10.8,
           4.48
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -90.0
+          90.0
         ],
         "scale": [
           1.0,
@@ -16641,8 +16836,8 @@
       "transform": {
         "location_m": [
           6.315,
-          3.6,
-          4.48
+          -6.0,
+          0.88
         ],
         "rotation_deg": [
           0.0,
@@ -16671,8 +16866,8 @@
       "transform": {
         "location_m": [
           6.315,
-          1.2,
-          4.48
+          -8.4,
+          0.88
         ],
         "rotation_deg": [
           0.0,
@@ -16701,8 +16896,8 @@
       "transform": {
         "location_m": [
           6.315,
-          -1.2,
-          4.48
+          -10.8,
+          0.88
         ],
         "rotation_deg": [
           0.0,
@@ -16731,7 +16926,7 @@
       "transform": {
         "location_m": [
           6.315,
-          -3.6,
+          10.8,
           4.48
         ],
         "rotation_deg": [
@@ -16761,7 +16956,7 @@
       "transform": {
         "location_m": [
           6.315,
-          -6.0,
+          8.4,
           4.48
         ],
         "rotation_deg": [
@@ -16791,7 +16986,7 @@
       "transform": {
         "location_m": [
           6.315,
-          -8.4,
+          6.0,
           4.48
         ],
         "rotation_deg": [
@@ -16821,7 +17016,7 @@
       "transform": {
         "location_m": [
           6.315,
-          -10.8,
+          3.6,
           4.48
         ],
         "rotation_deg": [
@@ -16850,14 +17045,14 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          4.3467,
-          -12.395,
-          0.88
+          6.315,
+          1.2,
+          4.48
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          180.0
+          -90.0
         ],
         "scale": [
           1.0,
@@ -16880,14 +17075,14 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          1.2,
-          -12.395,
-          0.88
+          6.315,
+          -1.2,
+          4.48
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          180.0
+          -90.0
         ],
         "scale": [
           1.0,
@@ -16910,14 +17105,14 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -1.9467,
-          -12.395,
-          0.88
+          6.315,
+          -3.6,
+          4.48
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          180.0
+          -90.0
         ],
         "scale": [
           1.0,
@@ -16940,14 +17135,14 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          4.3467,
-          -12.395,
+          6.315,
+          -6.0,
           4.48
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          180.0
+          -90.0
         ],
         "scale": [
           1.0,
@@ -16970,14 +17165,14 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          1.2,
-          -12.395,
+          6.315,
+          -8.4,
           4.48
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          180.0
+          -90.0
         ],
         "scale": [
           1.0,
@@ -17000,14 +17195,14 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -1.9467,
-          -12.395,
+          6.315,
+          -10.8,
           4.48
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          180.0
+          -90.0
         ],
         "scale": [
           1.0,
@@ -17210,14 +17405,14 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          6.4,
-          4.8,
+          -4.0,
+          7.2,
           -0.3
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -90.0
+          90.0
         ],
         "scale": [
           1.0,
@@ -17240,14 +17435,14 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          6.4,
-          2.4,
+          -4.0,
+          9.6,
           -0.3
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -90.0
+          90.0
         ],
         "scale": [
           1.0,
@@ -17271,7 +17466,7 @@
       "transform": {
         "location_m": [
           6.4,
-          0.0,
+          9.6,
           -0.3
         ],
         "rotation_deg": [
@@ -17301,7 +17496,7 @@
       "transform": {
         "location_m": [
           6.4,
-          -2.4,
+          7.2,
           -0.3
         ],
         "rotation_deg": [
@@ -17331,7 +17526,7 @@
       "transform": {
         "location_m": [
           6.4,
-          -4.8,
+          4.8,
           -0.3
         ],
         "rotation_deg": [
@@ -17361,7 +17556,7 @@
       "transform": {
         "location_m": [
           6.4,
-          -7.2,
+          2.4,
           -0.3
         ],
         "rotation_deg": [
@@ -17391,7 +17586,7 @@
       "transform": {
         "location_m": [
           6.4,
-          -9.6,
+          0.0,
           -0.3
         ],
         "rotation_deg": [
@@ -17420,14 +17615,14 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          2.7733,
-          -12.48,
+          6.4,
+          -2.4,
           -0.3
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          180.0
+          -90.0
         ],
         "scale": [
           1.0,
@@ -17450,14 +17645,14 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -0.3733,
-          -12.48,
+          6.4,
+          -4.8,
           -0.3
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          180.0
+          -90.0
         ],
         "scale": [
           1.0,
@@ -17541,7 +17736,7 @@
       "transform": {
         "location_m": [
           6.17,
-          7.45,
+          12.25,
           -0.3
         ],
         "rotation_deg": [
@@ -17571,7 +17766,7 @@
       "transform": {
         "location_m": [
           7.0415,
-          -2.4,
+          0.0,
           7.1385
         ],
         "rotation_deg": [
@@ -17661,7 +17856,7 @@
       "transform": {
         "location_m": [
           6.7558,
-          7.08,
+          11.88,
           -0.3
         ],
         "rotation_deg": [
@@ -21613,6 +21808,359 @@
         "repeat": 18
       },
       "zone": "zone_04_courtyard"
+    },
+    {
+      "id": "cor_sash_1740x1740_6",
+      "asset_id": "cor_sash_1740x1740",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.075,
+          -3.6,
+          0.88
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "cor",
+        "kit": "corridor",
+        "part": "sash_1740x1740",
+        "piece": "sash",
+        "repeat": 6
+      },
+      "zone": "zone_02_corridor"
+    },
+    {
+      "id": "ext_window_green_casement_29",
+      "asset_id": "ext_window_green_casement",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          4.3467,
+          -12.395,
+          0.88
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "ext",
+        "kit": "facade",
+        "part": "sash_1740x1740",
+        "piece": "sash",
+        "repeat": 29
+      },
+      "zone": "zone_03_exterior_building"
+    },
+    {
+      "id": "ext_window_green_casement_30",
+      "asset_id": "ext_window_green_casement",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          1.2,
+          -12.395,
+          0.88
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "ext",
+        "kit": "facade",
+        "part": "sash_1740x1740",
+        "piece": "sash",
+        "repeat": 30
+      },
+      "zone": "zone_03_exterior_building"
+    },
+    {
+      "id": "ext_window_green_casement_31",
+      "asset_id": "ext_window_green_casement",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -1.9467,
+          -12.395,
+          0.88
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "ext",
+        "kit": "facade",
+        "part": "sash_1740x1740",
+        "piece": "sash",
+        "repeat": 31
+      },
+      "zone": "zone_03_exterior_building"
+    },
+    {
+      "id": "ext_window_green_casement_32",
+      "asset_id": "ext_window_green_casement",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          4.3467,
+          -12.395,
+          4.48
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "ext",
+        "kit": "facade",
+        "part": "sash_1740x1740",
+        "piece": "sash",
+        "repeat": 32
+      },
+      "zone": "zone_03_exterior_building"
+    },
+    {
+      "id": "ext_window_green_casement_33",
+      "asset_id": "ext_window_green_casement",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          1.2,
+          -12.395,
+          4.48
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "ext",
+        "kit": "facade",
+        "part": "sash_1740x1740",
+        "piece": "sash",
+        "repeat": 33
+      },
+      "zone": "zone_03_exterior_building"
+    },
+    {
+      "id": "ext_window_green_casement_34",
+      "asset_id": "ext_window_green_casement",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -1.9467,
+          -12.395,
+          4.48
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "ext",
+        "kit": "facade",
+        "part": "sash_1740x1740",
+        "piece": "sash",
+        "repeat": 34
+      },
+      "zone": "zone_03_exterior_building"
+    },
+    {
+      "id": "ext_facade_corner_pilaster_17",
+      "asset_id": "ext_facade_corner_pilaster",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.4,
+          -7.2,
+          -0.3
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "ext",
+        "kit": "facade",
+        "part": "pilaster",
+        "piece": "pilaster",
+        "repeat": 17
+      },
+      "zone": "zone_03_exterior_building"
+    },
+    {
+      "id": "ext_facade_corner_pilaster_18",
+      "asset_id": "ext_facade_corner_pilaster",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.4,
+          -9.6,
+          -0.3
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "ext",
+        "kit": "facade",
+        "part": "pilaster",
+        "piece": "pilaster",
+        "repeat": 18
+      },
+      "zone": "zone_03_exterior_building"
+    },
+    {
+      "id": "ext_facade_corner_pilaster_19",
+      "asset_id": "ext_facade_corner_pilaster",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          2.7733,
+          -12.48,
+          -0.3
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "ext",
+        "kit": "facade",
+        "part": "pilaster",
+        "piece": "pilaster",
+        "repeat": 19
+      },
+      "zone": "zone_03_exterior_building"
+    },
+    {
+      "id": "ext_facade_corner_pilaster_20",
+      "asset_id": "ext_facade_corner_pilaster",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -0.3733,
+          -12.48,
+          -0.3
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "ext",
+        "kit": "facade",
+        "part": "pilaster",
+        "piece": "pilaster",
+        "repeat": 20
+      },
+      "zone": "zone_03_exterior_building"
+    },
+    {
+      "id": "inst_cor_cage_lamp_n",
+      "asset_id": "prop_corridor_cage_lamp",
+      "zone": "zone_02_corridor",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          4.8,
+          6.0,
+          3.12
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
     }
   ],
   "override_instances": [
@@ -21852,7 +22400,8 @@
               {
                 "kind": "window",
                 "at": 1.2,
-                "open_deg": 36.0
+                "open_deg": 85.0,
+                "swing": "in"
               },
               {
                 "kind": "window",
@@ -21886,7 +22435,7 @@
         "wall_south": "arch_wall_back_solid",
         "wall_west": "arch_wall_window_bay_frame",
         "sash_1740x1740": "arch_casement_window_sash",
-        "sash_1740x1740_o36": "arch_casement_window_sash_open",
+        "sash_1740x1740_i85": "arch_casement_window_sash_open",
         "radiator_1350": "arch_cast_iron_radiator",
         "floor": "arch_floor_plank_bay",
         "ceiling": "arch_ceiling_beam_bay"
@@ -21899,12 +22448,12 @@
       "zone": "zone_02_corridor",
       "origin_m": [
         4.8,
-        1.2,
+        3.6,
         0.0
       ],
       "rotation_deg_z": 0.0,
       "params": {
-        "length": 12.0,
+        "length": 16.8,
         "width": 2.4,
         "height": 3.6,
         "outer_side": "east",
@@ -21912,6 +22461,7 @@
         "outer": {
           "windows": {
             "at": [
+              7.26,
               4.86,
               2.46,
               0.06,
@@ -21923,7 +22473,7 @@
         "inner": {
           "doors": [
             {
-              "at": 2.4,
+              "at": -7.2,
               "hinge": "left"
             }
           ],
@@ -21994,13 +22544,13 @@
       "zone": "zone_03_exterior_building",
       "origin_m": [
         1.2,
-        -2.4,
+        0.0,
         -0.3
       ],
       "rotation_deg_z": 90.0,
       "tier": "auto",
       "params": {
-        "length": 20.08,
+        "length": 24.88,
         "depth": 10.32,
         "thickness": 0.24,
         "floors": 2,
@@ -22016,30 +22566,32 @@
         },
         "sides": {
           "north": {
-            "bays": 8,
+            "bays": 10,
             "inner_sash": [
               {
                 "floor": 1,
                 "at": [
+                  3.6,
                   1.2,
                   -1.2,
-                  -3.6,
-                  -6.0
+                  -3.6
                 ]
               }
             ]
           },
           "south": {
-            "bays": 8,
+            "bays": 10,
             "inner_sash": [
               {
                 "floor": 1,
                 "at": [
+                  10.8,
                   8.4,
                   6.0,
                   3.6,
                   1.2,
-                  -1.2
+                  -1.2,
+                  -3.6
                 ]
               }
             ]
@@ -22051,7 +22603,7 @@
         },
         "entrance": {
           "side": "north",
-          "at": 3.6,
+          "at": 6.0,
           "portico": {
             "ceiling": "stone"
           }

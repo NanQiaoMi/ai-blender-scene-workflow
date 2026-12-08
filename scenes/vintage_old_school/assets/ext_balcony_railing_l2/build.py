@@ -1,4 +1,4 @@
-"""Standalone asset builder: ext_balcony_railing_l2 (0.12 x 12.0 x 1.08 m), craft_kit.
+"""Standalone asset builder: ext_balcony_railing_l2 (0.12 x 16.8 x 1.08 m), craft_kit.
 
 Second-floor balcony balustrade along Y: square newel posts every 2.40 m on base shoes with
 moulded caps and ball finials, a moulded flat-bar handrail, an intermediate rail and a toe
@@ -28,9 +28,9 @@ from scenes.vintage_old_school.assets._craft_prop import (  # noqa: E402
 ASSET_ID = "ext_balcony_railing_l2"
 OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
 SLOTS = ["SLOT_METAL_IRON"]
-DY, HZ = 12.0, 1.08
+DY, HZ = 16.8, 1.08
 BAY = 2.40
-N_BAYS = 5
+N_BAYS = 7
 PICKETS_PER_BAY = 12
 TOE_Z, MID_Z = 0.08, HZ - 0.2
 Y_AX = (0.0, 1.0, 0.0)

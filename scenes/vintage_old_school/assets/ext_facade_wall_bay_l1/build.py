@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: fd7eddec3a8e9d49
+# kit-hash: 7b421d95099d17bf
 import sys
 from pathlib import Path
 
@@ -18,11 +18,18 @@ MANIFEST = HERE.parents[1] / "scene_manifest.json"
 ASSET_ID = "ext_facade_wall_bay_l1"
 PIECE = "facade_wall"
 PARAMS = {
-    "length": 20.08,
+    "length": 24.88,
     "height": 7.5,
     "thickness": 0.24,
     "floor_z": 0.3,
     "openings": [
+        {
+            "kind": "window",
+            "at": -10.8,
+            "width": 1.8,
+            "sill": 1.15,
+            "head": 2.95,
+        },
         {
             "kind": "window",
             "at": -8.4,
@@ -31,15 +38,8 @@ PARAMS = {
             "head": 2.95,
         },
         {
-            "kind": "window",
-            "at": -6.0,
-            "width": 1.8,
-            "sill": 1.15,
-            "head": 2.95,
-        },
-        {
             "kind": "door",
-            "at": -3.6,
+            "at": -6.0,
             "width": 1.8,
             "sill": 0.3,
             "head": 3.1,
@@ -47,6 +47,13 @@ PARAMS = {
         },
         {
             "kind": "window",
+            "at": -3.6,
+            "width": 1.8,
+            "sill": 1.15,
+            "head": 2.95,
+        },
+        {
+            "kind": "window",
             "at": -1.2,
             "width": 1.8,
             "sill": 1.15,
@@ -79,6 +86,20 @@ PARAMS = {
             "width": 1.8,
             "sill": 1.15,
             "head": 2.95,
+        },
+        {
+            "kind": "window",
+            "at": 10.8,
+            "width": 1.8,
+            "sill": 1.15,
+            "head": 2.95,
+        },
+        {
+            "kind": "window",
+            "at": -10.8,
+            "width": 1.8,
+            "sill": 4.75,
+            "head": 6.55,
         },
         {
             "kind": "window",
@@ -132,6 +153,13 @@ PARAMS = {
         {
             "kind": "window",
             "at": 8.4,
+            "width": 1.8,
+            "sill": 4.75,
+            "head": 6.55,
+        },
+        {
+            "kind": "window",
+            "at": 10.8,
             "width": 1.8,
             "sill": 4.75,
             "head": 6.55,
