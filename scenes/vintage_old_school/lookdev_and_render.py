@@ -1825,6 +1825,7 @@ def main() -> None:
             reference_image=SCENE_DIR / ref if ref else None,
             start_ev=exp_ev,
             exposure_cfg=rig["exposure"],
+            rig_info=rig,
         )
         exposure_log[cam_id] = {"sun_rotation_deg": sun_rot, **exp}
         print(f"[EXPOSURE] {cam_id}: sun={sun_rot:.1f} ev={exp['ev']:+.2f} ({exp['mode']})")
