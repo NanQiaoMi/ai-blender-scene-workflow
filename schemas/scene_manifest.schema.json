@@ -750,6 +750,10 @@
         }
       }
     },
+    "lookdev_config": {
+      "type": "string",
+      "description": "Path (relative to the scene) of the lookdev config read by tools/lookdev.py; see schemas/lookdev.schema.json. Default lookdev.json when that file exists."
+    },
     "scatter_systems": {
       "type": "array",
       "description": "Optional v2 procedural/deterministic scatter systems (fallen leaves, pebbles, grass tufts).",
