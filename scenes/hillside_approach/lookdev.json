@@ -156,5 +156,57 @@
     "max_width_m": 0.02,
     "segments": 2,
     "angle_deg": 32.0
+  },
+  "render": {
+    "cycles": {
+      "samples": 96,
+      "glare_threshold": 2.0,
+      "glare_strength": 0.15,
+      "enable_gpu": true,
+      "max_bounces": 8,
+      "transparent_max_bounces": 24,
+      "volume_bounces": 0,
+      "enable_mist_pass": true,
+      "mist_start_m": 30.0,
+      "mist_depth_m": 300.0
+    },
+    "diffuse_bounces": 4,
+    "save_master_blend": false,
+    "output_dir": "renders",
+    "shots": [
+      {
+        "camera": "Cam_01_StairsUp",
+        "output": "final_cam01_stairs_up.png",
+        "resolution": [
+          1536,
+          1024
+        ],
+        "samples": 96,
+        "start_ev": -1.0,
+        "mood": "day"
+      },
+      {
+        "camera": "Cam_02_LandingDown",
+        "output": "final_cam02_landing_down.png",
+        "resolution": [
+          1536,
+          1024
+        ],
+        "samples": 96,
+        "start_ev": -1.0,
+        "mood": "day"
+      },
+      {
+        "camera": "Cam_03_Overview",
+        "output": "final_cam03_overview.png",
+        "resolution": [
+          1536,
+          1024
+        ],
+        "samples": 96,
+        "start_ev": -1.5,
+        "mood": "day"
+      }
+    ]
   }
 }

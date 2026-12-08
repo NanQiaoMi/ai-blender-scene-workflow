@@ -817,6 +817,8 @@ def configure_cycles_and_compositor(
             mist_out = get_socket(rl.outputs, "Mist")
             if mist_out is not None and last_img is not None:
                 mul_m = tree.nodes.new("ShaderNodeMath")
+                # Named so lighting_rig.set_aerial_mist can switch haze per shot.
+                mul_m.name = "AerialMistStrength"
                 mul_m.operation = "MULTIPLY"
                 mul_m.use_clamp = True
                 tree.links.new(mist_out, mul_m.inputs[0])
