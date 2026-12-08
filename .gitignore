@@ -41,6 +41,10 @@ scenes/**/renders/*_v10.png
 scenes/**/renders/*_v10_*.png
 scenes/**/refs/assets/**/*_dilated.png
 scenes/**/refs/assets/**/view_top_lid.png
+# D3 pack / zone-plate candidates stay on the render machine; only picked `__t<v>.png` files,
+# the review sheets and picks.json are committed (docs/RENDER_MACHINE_TESTING.md R23).
+scenes/**/refs/assets/**/*__t*__v*.png
+scenes/**/refs/zones/**/*__t*__v*.png
 **/clay_renders/
 *.meta.json
 .image_gen_log.jsonl

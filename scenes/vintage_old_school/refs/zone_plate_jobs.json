@@ -1,0 +1,359 @@
+{
+  "defaults": {
+    "quality": "high",
+    "input_fidelity": "high"
+  },
+  "jobs": [
+    {
+      "id": "zone__zone_01_classroom__mood",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "zones/zone_01_classroom/mood__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "mood",
+      "prompt": "Using the attached master concept art strictly as the architectural style, material patina, and lighting anchor, render a clear 3D-modeling-ready Zone 1 — 英雄老教室室内 view showing Zone 1 — 英雄老教室室内: west wall (4 openings); 教室高窗轨道与物理风动白纱帘; casement window 1.74 x 1.74 m, leaves open 85 deg inward; plank floor; north wall (0 openings); beamed ceiling; 80年代双人老木课桌(带桌兜与挂钩); casement window 1.74 x 1.74 m.\n\nArchitectural & Environmental Continuity:\n- Maintain 100% consistent building materials, window reveal depths, roof tile profiles, color palette, and era-accurate proportions with the anchor image.\n- Show complete 360-degree architectural enclosure: finished gables, rear facades, plinths, curbs, rain gutters, utility poles/wires, foliage clusters, and distant 3D tree-covered terrain ridges (zero empty void ground planes or flat 2D backdrop cutouts).\n- Frame clearly with a natural 30.0mm cinema lens, crisp architectural readability, zero people, zero text labels or watermarks.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Time and weather: late golden afternoon, clear sunlit warm spring breeze."
+    },
+    {
+      "id": "zone__zone_01_classroom__material_board",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "zones/zone_01_classroom/material_board__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "material_board",
+      "prompt": "Using the attached master concept art strictly as the brushwork, color palette, and era patina anchor, create a clean 2x3 studio material & weathering reference swatch board (six equal square flat swatches separated by thin dark dividers, zero text labels):\n(1) weathered painted timber with grain and worn edges\n(2) painted iron with rust bloom at joints\n(3) aged lime plaster with hairline cracks and damp stains\n(4) sun-faded cotton canvas with soft folds\n(5) green enamel paint on steel/timber with chipped edges\n(6) clear glass with dust film and putty beads\n\nTechnical Rules:\n- Even shadowless diffuse studio lighting showing authentic physical roughness variation, subtle edge wear, micro-scratches, mortar recesses, and weather patina.\n- Physically calibrated albedo luminance (no pure 0 black shadows baked in, no pure 255 blown white highlights).\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Time and weather: late golden afternoon, clear sunlit warm spring breeze."
+    },
+    {
+      "id": "zone__zone_01_classroom__component_01",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "zones/zone_01_classroom/component_01_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "component_01_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of west wall (4 openings) (教室左窗墙模数单元(2.4m开间)).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 9.361 m wide x 0.354 m deep x 3.6 m tall; front faces the viewer (-Y).\n- Materials: aged lime plaster with hairline cracks and damp stains; green enamel paint on steel/timber with chipped edges; weathered painted timber with grain and worn edges; painted iron with rust bloom at joints.\n- Construction parts: wall_body, dado, skirting, chair_rail, picture_rail, opening_joinery, wall_fixtures.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_01_classroom__component_02",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "zones/zone_01_classroom/component_02_primary_joints_and_fasteners__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "component_02_primary_joints_and_fasteners",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the primary joints and fasteners of 教室高窗轨道与物理风动白纱帘 (教室高窗轨道与物理风动白纱帘).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.6 m wide x 2.2 m deep x 2.25 m tall; front faces the viewer (-Y).\n- Materials: sun-faded cotton canvas with soft folds; painted iron with rust bloom at joints.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_01_classroom__component_03",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "zones/zone_01_classroom/component_03_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "component_03_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of casement window 1.74 x 1.74 m, leaves open 85 deg inward (1.74 m wide x 0.873 m deep x 1.74 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 1.74 m wide x 0.873 m deep x 1.74 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges; clear glass with dust film and putty beads; painted iron with rust bloom at joints.\n- Construction parts: sash_frame, glazing, ironmongery.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_02_corridor__mood",
+      "mode": "edit",
+      "refs": [
+        "03_corridor_stairwell.png"
+      ],
+      "out": "zones/zone_02_corridor/mood__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_02_corridor",
+      "kind": "mood",
+      "prompt": "Using the attached master concept art strictly as the architectural style, material patina, and lighting anchor, render a clear 3D-modeling-ready Zone 2 — 水磨石走廊与楼梯间 view showing Zone 2 — 水磨石走廊与楼梯间: west wall (4 openings); terrazzo floor; flat ceiling; panelled door leaf 0.89 x 2.08 m (left hinge); 走廊玻璃门荣誉奖状展示柜; 水磨石双跑楼梯段与休息平台; east wall (6 openings); 走廊红色消防箱.\n\nArchitectural & Environmental Continuity:\n- Maintain 100% consistent building materials, window reveal depths, roof tile profiles, color palette, and era-accurate proportions with the anchor image.\n- Show complete 360-degree architectural enclosure: finished gables, rear facades, plinths, curbs, rain gutters, utility poles/wires, foliage clusters, and distant 3D tree-covered terrain ridges (zero empty void ground planes or flat 2D backdrop cutouts).\n- Frame clearly with a natural 13.0mm cinema lens, crisp architectural readability, zero people, zero text labels or watermarks.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Time and weather: late golden afternoon, clear sunlit warm spring breeze."
+    },
+    {
+      "id": "zone__zone_02_corridor__material_board",
+      "mode": "edit",
+      "refs": [
+        "03_corridor_stairwell.png"
+      ],
+      "out": "zones/zone_02_corridor/material_board__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_02_corridor",
+      "kind": "material_board",
+      "prompt": "Using the attached master concept art strictly as the brushwork, color palette, and era patina anchor, create a clean 2x3 studio material & weathering reference swatch board (six equal square flat swatches separated by thin dark dividers, zero text labels):\n(1) painted iron with rust bloom at joints\n(2) weathered painted timber with grain and worn edges\n(3) aged lime plaster with hairline cracks and damp stains\n(4) clear glass with dust film and putty beads\n(5) green enamel paint on steel/timber with chipped edges\n(6) aged cast concrete with formwork marks and rain streaks\n\nTechnical Rules:\n- Even shadowless diffuse studio lighting showing authentic physical roughness variation, subtle edge wear, micro-scratches, mortar recesses, and weather patina.\n- Physically calibrated albedo luminance (no pure 0 black shadows baked in, no pure 255 blown white highlights).\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Time and weather: late golden afternoon, clear sunlit warm spring breeze."
+    },
+    {
+      "id": "zone__zone_02_corridor__component_01",
+      "mode": "edit",
+      "refs": [
+        "03_corridor_stairwell.png"
+      ],
+      "out": "zones/zone_02_corridor/component_01_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_02_corridor",
+      "kind": "component_01_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of west wall (4 openings) (教室走廊隔墙(带高气窗)).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 16.681 m wide x 0.334 m deep x 3.6 m tall; front faces the viewer (-Y).\n- Materials: aged lime plaster with hairline cracks and damp stains; green enamel paint on steel/timber with chipped edges; weathered painted timber with grain and worn edges; painted iron with rust bloom at joints.\n- Construction parts: wall_body, dado, skirting, chair_rail, opening_joinery, wall_fixtures.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_02_corridor__component_02",
+      "mode": "edit",
+      "refs": [
+        "03_corridor_stairwell.png"
+      ],
+      "out": "zones/zone_02_corridor/component_02_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_02_corridor",
+      "kind": "component_02_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of terrazzo floor (走廊水磨石地面模块).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 2.4 m wide x 16.8 m deep x 0.14 m tall; front faces the viewer (-Y).\n- Materials: terrazzo floor; galvanised sheet metal with white rust.\n- Construction parts: subfloor, terrazzo_field, border_band, divider_strips.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_02_corridor__component_03",
+      "mode": "edit",
+      "refs": [
+        "03_corridor_stairwell.png"
+      ],
+      "out": "zones/zone_02_corridor/component_03_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_02_corridor",
+      "kind": "component_03_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of flat ceiling (走廊混凝土吊顶板).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 2.16 m wide x 16.68 m deep x 0.21 m tall; front faces the viewer (-Y).\n- Materials: aged lime plaster with hairline cracks and damp stains.\n- Construction parts: ceiling_slab, roses_hooks.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_03_exterior_building__mood",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "zones/zone_03_exterior_building/mood__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_03_exterior_building",
+      "kind": "mood",
+      "prompt": "Using the attached master concept art strictly as the architectural style, material patina, and lighting anchor, render a clear 3D-modeling-ready Zone 3 — 教学楼完整外立面、屋顶与邻栋翼楼 view showing Zone 3 — 教学楼完整外立面、屋顶与邻栋翼楼: north facade wall; hip roof, barrel tiles; south facade wall; half-round eaves gutter; south facade wall; north facade wall; rusticated bay pilaster; east facade wall.\n\nArchitectural & Environmental Continuity:\n- Maintain 100% consistent building materials, window reveal depths, roof tile profiles, color palette, and era-accurate proportions with the anchor image.\n- Show complete 360-degree architectural enclosure: finished gables, rear facades, plinths, curbs, rain gutters, utility poles/wires, foliage clusters, and distant 3D tree-covered terrain ridges (zero empty void ground planes or flat 2D backdrop cutouts).\n- Frame clearly with a natural 30.0mm cinema lens, crisp architectural readability, zero people, zero text labels or watermarks.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Time and weather: late golden afternoon, clear sunlit warm spring breeze."
+    },
+    {
+      "id": "zone__zone_03_exterior_building__material_board",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "zones/zone_03_exterior_building/material_board__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_03_exterior_building",
+      "kind": "material_board",
+      "prompt": "Using the attached master concept art strictly as the brushwork, color palette, and era patina anchor, create a clean 2x3 studio material & weathering reference swatch board (six equal square flat swatches separated by thin dark dividers, zero text labels):\n(1) warm painted stucco with flaking edges\n(2) green enamel paint on steel/timber with chipped edges\n(3) painted iron with rust bloom at joints\n(4) weathered red brick with recessed lime mortar joints\n(5) clear glass with dust film and putty beads\n(6) fired clay roof tiles with lichen and soot streaks\n\nTechnical Rules:\n- Even shadowless diffuse studio lighting showing authentic physical roughness variation, subtle edge wear, micro-scratches, mortar recesses, and weather patina.\n- Physically calibrated albedo luminance (no pure 0 black shadows baked in, no pure 255 blown white highlights).\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Time and weather: late golden afternoon, clear sunlit warm spring breeze."
+    },
+    {
+      "id": "zone__zone_03_exterior_building__component_01",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "zones/zone_03_exterior_building/component_01_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_03_exterior_building",
+      "kind": "component_01_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of north facade wall (一层红砖外立面模数墙段).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 24.88 m wide x 0.334 m deep x 7.5 m tall; front faces the viewer (-Y).\n- Materials: weathered red brick with recessed lime mortar joints; warm painted stucco with flaking edges; green enamel paint on steel/timber with chipped edges.\n- Construction parts: wall_body, plinth, courses_frieze, window_surrounds.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_03_exterior_building__component_02",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "zones/zone_03_exterior_building/component_02_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_03_exterior_building",
+      "kind": "component_02_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of hip roof, barrel tiles (双坡青红瓦教学楼大屋顶).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 26.279 m wide x 11.719 m deep x 3.723 m tall; front faces the viewer (-Y).\n- Materials: fired clay roof tiles with lichen and soot streaks; green enamel paint on steel/timber with chipped edges; weathered red brick with recessed lime mortar joints.\n- Construction parts: tile_field, ridges_hips, fascia_soffit.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_03_exterior_building__component_03",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "zones/zone_03_exterior_building/component_03_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_03_exterior_building",
+      "kind": "component_03_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of south facade wall (二层走廊侧红砖外立面).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 24.88 m wide x 0.306 m deep x 7.5 m tall; front faces the viewer (-Y).\n- Materials: weathered red brick with recessed lime mortar joints; warm painted stucco with flaking edges; green enamel paint on steel/timber with chipped edges.\n- Construction parts: wall_body, plinth, courses_frieze, window_surrounds.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_04_courtyard__mood",
+      "mode": "edit",
+      "refs": [
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "zones/zone_04_courtyard/mood__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_04_courtyard",
+      "kind": "mood",
+      "prompt": "Using the attached master concept art strictly as the architectural style, material patina, and lighting anchor, render a clear 3D-modeling-ready Zone 4 — 庭院、操场、单车棚与校大门 view showing Zone 4 — 庭院、操场、单车棚与校大门: mown lawn; street bay; boundary wall 36.1 m with gate piers; stone-flag walkway with kerbs; 校门外林荫街混凝土电线杆与架空线; boundary wall 36.1 m; 校门口阳光小卖部与文具店; boundary wall 35.1 m.\n\nArchitectural & Environmental Continuity:\n- Maintain 100% consistent building materials, window reveal depths, roof tile profiles, color palette, and era-accurate proportions with the anchor image.\n- Show complete 360-degree architectural enclosure: finished gables, rear facades, plinths, curbs, rain gutters, utility poles/wires, foliage clusters, and distant 3D tree-covered terrain ridges (zero empty void ground planes or flat 2D backdrop cutouts).\n- Frame clearly with a natural 32.0mm cinema lens, crisp architectural readability, zero people, zero text labels or watermarks.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Time and weather: late golden afternoon, clear sunlit warm spring breeze."
+    },
+    {
+      "id": "zone__zone_04_courtyard__material_board",
+      "mode": "edit",
+      "refs": [
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "zones/zone_04_courtyard/material_board__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_04_courtyard",
+      "kind": "material_board",
+      "prompt": "Using the attached master concept art strictly as the brushwork, color palette, and era patina anchor, create a clean 2x3 studio material & weathering reference swatch board (six equal square flat swatches separated by thin dark dividers, zero text labels):\n(1) painted iron with rust bloom at joints\n(2) aged cast concrete with formwork marks and rain streaks\n(3) aged lime plaster with hairline cracks and damp stains\n(4) weathered painted timber with grain and worn edges\n(5) weathered red brick with recessed lime mortar joints\n(6) green enamel paint on steel/timber with chipped edges\n\nTechnical Rules:\n- Even shadowless diffuse studio lighting showing authentic physical roughness variation, subtle edge wear, micro-scratches, mortar recesses, and weather patina.\n- Physically calibrated albedo luminance (no pure 0 black shadows baked in, no pure 255 blown white highlights).\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Time and weather: late golden afternoon, clear sunlit warm spring breeze."
+    },
+    {
+      "id": "zone__zone_04_courtyard__component_01",
+      "mode": "edit",
+      "refs": [
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "zones/zone_04_courtyard/component_01_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_04_courtyard",
+      "kind": "component_01_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of street bay (11.667 m wide x 11.694 m deep x 0.35 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 11.667 m wide x 11.694 m deep x 0.35 m tall; front faces the viewer (-Y).\n- Materials: aged cast concrete with formwork marks and rain streaks; road paint.\n- Construction parts: carriageway, gutters_kerbs, footway.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_04_courtyard__component_02",
+      "mode": "edit",
+      "refs": [
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "zones/zone_04_courtyard/component_02_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_04_courtyard",
+      "kind": "component_02_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of boundary wall 36.1 m with gate piers (红砖与锻铁栏杆校园围墙).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 36.12 m wide x 0.56 m deep x 3.285 m tall; front faces the viewer (-Y).\n- Materials: weathered red brick with recessed lime mortar joints; aged cast concrete with formwork marks and rain streaks.\n- Construction parts: wall_body, plinth_coping, piers, gate_piers.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_04_courtyard__component_03",
+      "mode": "edit",
+      "refs": [
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "zones/zone_04_courtyard/component_03_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_04_courtyard",
+      "kind": "component_03_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of stone-flag walkway with kerbs (校门至教学楼石板主步道).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 3.2 m wide x 12.895 m deep x 0.15 m tall; front faces the viewer (-Y).\n- Materials: aged cast concrete with formwork marks and rain streaks.\n- Construction parts: flags, kerbs.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_05_foliage_context__mood",
+      "mode": "edit",
+      "refs": [
+        "02_window_to_courtyard.png"
+      ],
+      "out": "zones/zone_05_foliage_context/mood__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_05_foliage_context",
+      "kind": "mood",
+      "prompt": "Using the attached master concept art strictly as the architectural style, material patina, and lighting anchor, render a clear 3D-modeling-ready Zone 5 — 法桐古树、山区洼地小县城扩建与360°群山盆地 view showing Zone 5 — 法桐古树、山区洼地小县城扩建与360°群山盆地: 英雄3D法桐古树A(教室窗外投射斑驳花影); 英雄3D法桐古树B(庭院南侧); 远景3D环绕林带(45-95m); 远景3D起伏山脊地形(90-180m); terrain heightfield; 80年代4层红砖家属院居民楼; 老国槐大树(校门东侧); 教学楼红砖外墙爬山虎.\n\nArchitectural & Environmental Continuity:\n- Maintain 100% consistent building materials, window reveal depths, roof tile profiles, color palette, and era-accurate proportions with the anchor image.\n- Show complete 360-degree architectural enclosure: finished gables, rear facades, plinths, curbs, rain gutters, utility poles/wires, foliage clusters, and distant 3D tree-covered terrain ridges (zero empty void ground planes or flat 2D backdrop cutouts).\n- Frame clearly with a natural 22.0mm cinema lens, crisp architectural readability, zero people, zero text labels or watermarks.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Time and weather: late golden afternoon, clear sunlit warm spring breeze."
+    },
+    {
+      "id": "zone__zone_05_foliage_context__material_board",
+      "mode": "edit",
+      "refs": [
+        "02_window_to_courtyard.png"
+      ],
+      "out": "zones/zone_05_foliage_context/material_board__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_05_foliage_context",
+      "kind": "material_board",
+      "prompt": "Using the attached master concept art strictly as the brushwork, color palette, and era patina anchor, create a clean 2x3 studio material & weathering reference swatch board (six equal square flat swatches separated by thin dark dividers, zero text labels):\n(1) painted iron with rust bloom at joints\n(2) aged cast concrete with formwork marks and rain streaks\n(3) weathered painted timber with grain and worn edges\n(4) dark slate / unlit glass surface\n(5) green enamel paint on steel/timber with chipped edges\n(6) weathered red brick with recessed lime mortar joints\n\nTechnical Rules:\n- Even shadowless diffuse studio lighting showing authentic physical roughness variation, subtle edge wear, micro-scratches, mortar recesses, and weather patina.\n- Physically calibrated albedo luminance (no pure 0 black shadows baked in, no pure 255 blown white highlights).\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Time and weather: late golden afternoon, clear sunlit warm spring breeze."
+    },
+    {
+      "id": "zone__zone_05_foliage_context__component_01",
+      "mode": "edit",
+      "refs": [
+        "02_window_to_courtyard.png"
+      ],
+      "out": "zones/zone_05_foliage_context/component_01_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_05_foliage_context",
+      "kind": "component_01_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of 80年代4层红砖家属院居民楼 (18 m wide x 8.8 m deep x 14.8 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 18 m wide x 8.8 m deep x 14.8 m tall; front faces the viewer (-Y).\n- Materials: weathered red brick with recessed lime mortar joints; aged lime plaster with hairline cracks and damp stains; aged cast concrete with formwork marks and rain streaks; green enamel paint on steel/timber with chipped edges; dark slate / unlit glass surface; painted iron with rust bloom at joints.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_05_foliage_context__component_02",
+      "mode": "edit",
+      "refs": [
+        "02_window_to_courtyard.png"
+      ],
+      "out": "zones/zone_05_foliage_context/component_02_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_05_foliage_context",
+      "kind": "component_02_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of 校外胡同红砖平房居民院落 (13.015 m wide x 10.26 m deep x 6.898 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 13.015 m wide x 10.26 m deep x 6.898 m tall; front faces the viewer (-Y).\n- Materials: weathered red brick with recessed lime mortar joints; aged cast concrete with formwork marks and rain streaks; green enamel paint on steel/timber with chipped edges; dark slate / unlit glass surface; fired clay roof tiles with lichen and soot streaks; weathered painted timber with grain and worn edges.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_05_foliage_context__component_03",
+      "mode": "edit",
+      "refs": [
+        "02_window_to_courtyard.png"
+      ],
+      "out": "zones/zone_05_foliage_context/component_03_eaves_rafter_tails_and_tile_overhang__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_05_foliage_context",
+      "kind": "component_03_eaves_rafter_tails_and_tile_overhang",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the eaves rafter tails and tile overhang of 80年代4层红砖家属院居民楼 · 家属楼坡屋顶 (double-pitched clay-tile roof with tile ribs, ridge roll, verge copings, chimney pots, water tank and TV aerials (part of 80年代4层红砖家属院居民楼)).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 18.9 m wide x 9.9 m deep x 2.6 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges; weathered red brick with recessed lime mortar joints; aged cast concrete with formwork marks and rain streaks.\n- Construction parts: tile field and ribs, ridge roll, eaves and verge trim.\n- This is ONE roof unit split out of a larger building; show only this unit, not the whole facade.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_06_anim_fx__mood",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "zones/zone_06_anim_fx/mood__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_06_anim_fx",
+      "kind": "mood",
+      "prompt": "Using the attached master concept art strictly as the architectural style, material patina, and lighting anchor, render a clear 3D-modeling-ready Zone 6 — 5机位电影运镜、Nishita天光与动画FX view showing Zone 6 — 5机位电影运镜、Nishita天光与动画FX.\n\nArchitectural & Environmental Continuity:\n- Maintain 100% consistent building materials, window reveal depths, roof tile profiles, color palette, and era-accurate proportions with the anchor image.\n- Show complete 360-degree architectural enclosure: finished gables, rear facades, plinths, curbs, rain gutters, utility poles/wires, foliage clusters, and distant 3D tree-covered terrain ridges (zero empty void ground planes or flat 2D backdrop cutouts).\n- Frame clearly with a natural 35mm cinema lens, crisp architectural readability, zero people, zero text labels or watermarks.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Time and weather: late golden afternoon, clear sunlit warm spring breeze."
+    },
+    {
+      "id": "zone__zone_06_anim_fx__material_board",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "zones/zone_06_anim_fx/material_board__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_06_anim_fx",
+      "kind": "material_board",
+      "prompt": "Using the attached master concept art strictly as the brushwork, color palette, and era patina anchor, create a clean 2x3 studio material & weathering reference swatch board (six equal square flat swatches separated by thin dark dividers, zero text labels):\n(1) aged painted surface\n(2) aged painted surface, heavily rain-streaked and grimy near the ground\n(3) aged painted surface, chipped edges and worn corners\n(4) aged painted surface, sun-bleached upper surface\n(5) damp moss and algae at the wall base\n(6) soot and dust settled in recesses\n\nTechnical Rules:\n- Even shadowless diffuse studio lighting showing authentic physical roughness variation, subtle edge wear, micro-scratches, mortar recesses, and weather patina.\n- Physically calibrated albedo luminance (no pure 0 black shadows baked in, no pure 255 blown white highlights).\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Time and weather: late golden afternoon, clear sunlit warm spring breeze."
+    }
+  ]
+}
