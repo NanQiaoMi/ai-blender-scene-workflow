@@ -11,7 +11,7 @@
   "sky_fraction": 0.0,
   "assets": {
     "arch_wall_window_bay_frame": {
-      "visible_fraction": 0.291423,
+      "visible_fraction": 0.285197,
       "bbox": [
         0.0,
         0.0,
@@ -26,12 +26,12 @@
       "instances_visible": 1
     },
     "furn_curtain_rod_sheer": {
-      "visible_fraction": 0.150228,
+      "visible_fraction": 0.12028,
       "bbox": [
-        0.0208,
+        0.0,
         0.0,
         1.0,
-        0.7266
+        0.7109
       ],
       "proxy": false,
       "in_frustum": true,
@@ -42,12 +42,12 @@
       "instances_visible": 2
     },
     "__unmapped__": {
-      "visible_fraction": 0.234375,
+      "visible_fraction": 0.181112,
       "bbox": [
-        0.2865,
+        0.25,
         0.0,
-        0.8802,
-        0.7422
+        0.9635,
+        0.7344
       ],
       "proxy": false,
       "in_frustum": true,
@@ -57,12 +57,12 @@
       "instances_visible": 1
     },
     "arch_casement_window_sash_open": {
-      "visible_fraction": 0.129557,
+      "visible_fraction": 0.168945,
       "bbox": [
-        0.3542,
-        0.1094,
-        0.7812,
-        0.75
+        0.25,
+        0.0625,
+        0.9583,
+        0.8125
       ],
       "proxy": false,
       "in_frustum": true,
@@ -71,11 +71,27 @@
       ],
       "instances_visible": 1
     },
+    "prop_window_couplet": {
+      "visible_fraction": 0.01237,
+      "bbox": [
+        0.9062,
+        0.0703,
+        0.9792,
+        0.4453
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "prop_window_couplet_Paper",
+        "prop_window_couplet"
+      ],
+      "instances_visible": 1
+    },
     "arch_casement_window_sash": {
-      "visible_fraction": 0.027913,
+      "visible_fraction": 0.00472,
       "bbox": [
         0.0,
-        0.1172,
+        0.0781,
         1.0,
         0.75
       ],
@@ -86,29 +102,28 @@
       ],
       "instances_visible": 2
     },
-    "prop_window_couplet": {
-      "visible_fraction": 0.017578,
+    "env_vintage_apartment_block": {
+      "visible_fraction": 0.027303,
       "bbox": [
-        0.8542,
-        0.125,
-        0.9219,
-        0.4844
+        0.526,
+        0.2734,
+        0.75,
+        0.6094
       ],
       "proxy": false,
       "in_frustum": true,
       "top_objects": [
-        "prop_window_couplet_Paper",
-        "prop_window_couplet"
+        "env_vintage_apartment_block.001"
       ],
       "instances_visible": 1
     },
     "tree_sycamore_hero_a": {
-      "visible_fraction": 0.004354,
+      "visible_fraction": 0.05306,
       "bbox": [
-        0.474,
-        0.3047,
-        0.6615,
-        0.7344
+        0.4583,
+        0.2734,
+        0.7188,
+        0.7422
       ],
       "proxy": false,
       "in_frustum": true,
@@ -118,28 +133,148 @@
       ],
       "instances_visible": 2
     },
-    "env_vintage_apartment_block": {
-      "visible_fraction": 0.010579,
+    "wing_gutter_long": {
+      "visible_fraction": 0.000366,
       "bbox": [
-        0.526,
-        0.3047,
-        0.7135,
-        0.4922
+        0.7083,
+        0.2734,
+        0.7552,
+        0.3438
       ],
       "proxy": false,
       "in_frustum": true,
       "top_objects": [
-        "env_vintage_apartment_block.001"
+        "wing_gutter_long.001"
+      ],
+      "instances_visible": 1
+    },
+    "wing_roof": {
+      "visible_fraction": 0.001994,
+      "bbox": [
+        0.7031,
+        0.2734,
+        0.7656,
+        0.3828
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "wing_roof"
+      ],
+      "instances_visible": 1
+    },
+    "ext_facade_wall_bay_l1": {
+      "visible_fraction": 0.005859,
+      "bbox": [
+        0.3438,
+        0.2734,
+        0.7969,
+        0.7422
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_facade_wall_bay_l1"
+      ],
+      "instances_visible": 1
+    },
+    "tree_sycamore_hero_b": {
+      "visible_fraction": 0.001058,
+      "bbox": [
+        0.4688,
+        0.2812,
+        0.5365,
+        0.3359
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "tree_sycamore_hero_b"
+      ],
+      "instances_visible": 1
+    },
+    "ext_adjacent_school_wing": {
+      "visible_fraction": 0.009155,
+      "bbox": [
+        0.7188,
+        0.3047,
+        0.7812,
+        0.6797
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_adjacent_school_wing"
+      ],
+      "instances_visible": 1
+    },
+    "wing_pilaster": {
+      "visible_fraction": 0.002482,
+      "bbox": [
+        0.7396,
+        0.3203,
+        0.7656,
+        0.6797
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "wing_pilaster.001"
+      ],
+      "instances_visible": 1
+    },
+    "wing_sash_1740x1740": {
+      "visible_fraction": 0.005534,
+      "bbox": [
+        0.7292,
+        0.3516,
+        0.7812,
+        0.6562
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "wing_sash_1740x1740.001"
+      ],
+      "instances_visible": 4
+    },
+    "wing_corner_pier": {
+      "visible_fraction": 0.001058,
+      "bbox": [
+        0.7135,
+        0.3672,
+        0.7344,
+        0.6797
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "wing_corner_pier.001"
+      ],
+      "instances_visible": 1
+    },
+    "wing_downspout": {
+      "visible_fraction": 0.000936,
+      "bbox": [
+        0.7083,
+        0.375,
+        0.7292,
+        0.6172
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "wing_downspout.001"
       ],
       "instances_visible": 1
     },
     "yd_wall_east": {
-      "visible_fraction": 0.008708,
+      "visible_fraction": 0.014933,
       "bbox": [
         0.526,
-        0.4922,
-        0.5885,
-        0.6328
+        0.6016,
+        0.7292,
+        0.7031
       ],
       "proxy": false,
       "in_frustum": true,
@@ -148,13 +283,28 @@
       ],
       "instances_visible": 1
     },
-    "site_courtyard_terrain": {
-      "visible_fraction": 0.007039,
+    "foliage_courtyard_hedge": {
+      "visible_fraction": 0.010864,
       "bbox": [
-        0.526,
-        0.6328,
-        0.6979,
-        0.7344
+        0.5833,
+        0.6797,
+        0.7865,
+        0.7422
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "foliage_courtyard_hedge.001"
+      ],
+      "instances_visible": 2
+    },
+    "site_courtyard_terrain": {
+      "visible_fraction": 0.005086,
+      "bbox": [
+        0.349,
+        0.7031,
+        0.7865,
+        0.7422
       ],
       "proxy": false,
       "in_frustum": true,
@@ -163,12 +313,42 @@
       ],
       "instances_visible": 1
     },
+    "yard_wooden_bench": {
+      "visible_fraction": 4.1e-05,
+      "bbox": [
+        0.349,
+        0.7188,
+        0.3542,
+        0.7266
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yard_wooden_bench.001"
+      ],
+      "instances_visible": 1
+    },
+    "yard_notice_kiosk": {
+      "visible_fraction": 0.000163,
+      "bbox": [
+        0.3542,
+        0.7266,
+        0.3698,
+        0.7422
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yard_notice_kiosk"
+      ],
+      "instances_visible": 1
+    },
     "arch_cast_iron_radiator": {
-      "visible_fraction": 0.039144,
+      "visible_fraction": 0.051107,
       "bbox": [
         0.0,
-        0.7969,
-        0.7552,
+        0.8125,
+        0.8125,
         1.0
       ],
       "proxy": false,
@@ -179,26 +359,11 @@
       ],
       "instances_visible": 2
     },
-    "furn_student_chair_vintage": {
-      "visible_fraction": 0.007975,
-      "bbox": [
-        0.0,
-        0.8672,
-        0.8281,
-        1.0
-      ],
-      "proxy": false,
-      "in_frustum": true,
-      "top_objects": [
-        "furn_student_chair_vintage.001"
-      ],
-      "instances_visible": 5
-    },
     "furn_student_desk_double": {
-      "visible_fraction": 0.050985,
+      "visible_fraction": 0.026978,
       "bbox": [
         0.0,
-        0.8672,
+        0.9141,
         1.0,
         1.0
       ],
@@ -209,157 +374,37 @@
       ],
       "instances_visible": 3
     },
-    "prop_open_textbook": {
-      "visible_fraction": 0.018595,
+    "furn_student_chair_vintage": {
+      "visible_fraction": 0.003784,
       "bbox": [
-        0.0,
-        0.8828,
-        0.9531,
-        0.9531
+        0.3021,
+        0.9219,
+        0.9323,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "furn_student_chair_vintage.001"
+      ],
+      "instances_visible": 2
+    },
+    "prop_open_textbook": {
+      "visible_fraction": 0.005615,
+      "bbox": [
+        0.3594,
+        0.9609,
+        0.5104,
+        1.0
       ],
       "proxy": false,
       "in_frustum": true,
       "top_objects": [
         "prop_open_textbook.001"
       ],
-      "instances_visible": 3
-    },
-    "prop_tin_pencil_case": {
-      "visible_fraction": 0.001546,
-      "bbox": [
-        0.4531,
-        0.9688,
-        0.5208,
-        1.0
-      ],
-      "proxy": false,
-      "in_frustum": true,
-      "top_objects": [
-        "prop_tin_pencil_case.001"
-      ],
       "instances_visible": 1
     },
-    "wing_sash_1740x1740": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "env_street_utility_poles": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "env_street_power_lines_span": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "foliage_climbing_wall_ivy": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "env_county_tv_relay_tower": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "site_stone_walkway": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "wing_gutter_long": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "env_town_two_story_shophouse": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "env_town_cinema_hall": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "foliage_flowerbed_shrubs": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "wing_gutter_end": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "tree_sycamore_hero_b": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "wing_wall_west": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "yard_vintage_bicycle": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "foliage_courtyard_hedge": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "yard_wooden_bench": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "st_bay": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "env_county_smokestack_boiler": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "wing_pilaster": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "ext_adjacent_school_wing": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "wing_roof": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "wing_corner_pier": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "env_county_landmarks_tower": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "context_distant_town_roofs_3d": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "wing_downspout": {
+    "annex_corner_pier": {
       "visible_fraction": 0.0,
       "bbox": null,
       "in_frustum": true
@@ -369,17 +414,7 @@
       "bbox": null,
       "in_frustum": true
     },
-    "yard_bicycle_shed": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "foliage_fallen_leaf_geo": {
-      "visible_fraction": 0.0,
-      "bbox": null,
-      "in_frustum": true
-    },
-    "site_curb_drain_grate": {
+    "env_street_power_lines_span": {
       "visible_fraction": 0.0,
       "bbox": null,
       "in_frustum": true
@@ -389,7 +424,167 @@
       "bbox": null,
       "in_frustum": true
     },
+    "foliage_fallen_leaf_geo": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "annex_wall_west": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "site_perimeter_brick_wall": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "wing_gutter_end": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "site_stone_walkway": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "annex_wall_north": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "yard_vintage_bicycle": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_street_utility_poles": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_courtyard_compound": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "site_curb_drain_grate": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_county_landmarks_tower": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "foliage_grass_tuft_cluster": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "yard_bicycle_shed": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_cinema_hall": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "st_gully": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "wing_wall_west": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "annex_gutter_long": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "annex_gutter_end": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "foliage_flowerbed_shrubs": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "foliage_climbing_wall_ivy": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "annex_downspout": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "annex_roof": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_county_tv_relay_tower": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "context_distant_town_roofs_3d": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "land_ground": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "yard_pingpong_table_concrete": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_two_story_shophouse": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "yd_wall_north": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "st_bay": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
     "tree_cypress_perimeter": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "yard_playground_swing": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "annex_sash_1740x1740": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_county_smokestack_boiler": {
       "visible_fraction": 0.0,
       "bbox": null,
       "in_frustum": true
@@ -399,13 +594,13 @@
       "bbox": null,
       "in_frustum": true
     },
-    "yard_notice_kiosk": {
+    "wing_wall_north": {
       "visible_fraction": 0.0,
       "bbox": null,
       "in_frustum": true
     }
   },
-  "seconds": 7.3,
+  "seconds": 6.22,
   "assembly": {
     "rebuilt": [],
     "assembled": 149,
@@ -466,18 +661,18 @@
     ],
     "exposure": {
       "mode": "match_reference",
-      "ev": 1.241,
+      "ev": 1.17,
       "target_p50": 0.20786,
       "target_source": "scenes/vintage_old_school/refs/02_window_to_courtyard.png",
       "iterations": 2,
       "history": [
         {
           "ev": 0.0,
-          "p50": 0.07554
+          "p50": 0.08009
         },
         {
-          "ev": 1.241,
-          "p50": 0.19373
+          "ev": 1.17,
+          "p50": 0.19465
         }
       ]
     }
