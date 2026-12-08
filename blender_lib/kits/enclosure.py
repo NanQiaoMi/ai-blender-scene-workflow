@@ -25,7 +25,8 @@ Room parameters (metres; sizes are wall centre-line dimensions, like the vintage
     joinery: {sashes: bool, doors: bool}
 
 ``at`` is measured along the wall from its centre, left → right as seen from inside the room.
-A window opening may carry ``open_deg``: its casement leaves stand open by that angle (outward).
+A window opening may carry ``open_deg``: its casement leaves stand open by that angle, outward
+by default or into the room with ``swing: "in"`` (0..90 deg: past that they hit the reveal).
 
 Corridor parameters (frame runs along +Y)::
 
@@ -151,6 +152,7 @@ def _expand_openings(spec: Mapping[str, Any], inner: tuple[float, float]) -> lis
                 "head": num(op, "head", base["head"]),
                 "hinge": str(op.get("hinge", "left")),
                 **({"open_deg": float(op["open_deg"])} if op.get("open_deg") else {}),
+                **({"swing": str(op["swing"])} if op.get("swing") else {}),
             }
         )
     return sorted(ops, key=lambda o: o["at"])
@@ -401,22 +403,34 @@ def plan_enclosure(
             if op["kind"] == "window" and joinery.get("sashes", True):
                 cw, ch = op["width"] - 2 * LINING, op["head"] - op["sill"] - 2 * LINING
                 od = round(float(op.get("open_deg") or 0.0), 1)
-                if not 0.0 <= od <= 120.0:
-                    _issue(issues, env_id, "KIT_PARAM", f"{side} window open_deg {od} not 0..120")
-                key = (round(cw, 3), round(ch, 3), od)
+                swing = str(op.get("swing") or "out")
+                od_max = 90.0 if swing == "in" else 120.0
+                if swing not in ("in", "out"):
+                    _issue(issues, env_id, "KIT_PARAM", f"{side} window swing {swing!r} not in/out")
+                elif not 0.0 <= od <= od_max:
+                    _issue(
+                        issues,
+                        env_id,
+                        "KIT_PARAM",
+                        f"{side} window open_deg {od} not 0..{od_max:g} (swing {swing})",
+                    )
+                inward = swing == "in" and od > 0
+                key = (round(cw, 3), round(ch, 3), od, inward)
                 local = (op["at"], t / 2 - 0.02 - SASH_DEPTH / 2, op["sill"] + LINING)
                 _add_repeat(
                     sashes,
                     key,
-                    lambda cw=cw, ch=ch, od=od: KitPart(
-                        part=f"sash_{fmt_mm(cw)}x{fmt_mm(ch)}" + (f"_o{od:g}" if od else ""),
+                    lambda cw=cw, ch=ch, od=od, inward=inward: KitPart(
+                        part=f"sash_{fmt_mm(cw)}x{fmt_mm(ch)}"
+                        + (f"_{'i' if inward else 'o'}{od:g}" if od else ""),
                         piece="sash",
                         name=f"casement window {cw:.2f} x {ch:.2f} m"
-                        + (f", leaves open {od:g} deg" if od else ""),
+                        + (f", leaves open {od:g} deg{' inward' if inward else ''}" if od else ""),
                         params={"width": round(cw, 4), "height": round(ch, 4)}
-                        | ({"open_deg": od} if od else {}),
+                        | ({"open_deg": od} if od else {})
+                        | ({"swing": "in"} if inward else {}),
                         roles=["trim", "glass", "metal"],
-                        # open leaves stand out by about half the clear width x sin(angle)
+                        # open leaves stand out (or in) by about half the clear width x sin(angle)
                         size=(
                             round(cw, 4),
                             round(SASH_DEPTH + (cw - 0.072) / 2 * math.sin(math.radians(od)), 4),

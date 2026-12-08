@@ -822,16 +822,16 @@
         1536,
         1024
       ],
-      "lens_mm": 35.0,
+      "lens_mm": 22.0,
       "location_m": [
-        0.216,
-        1.026,
-        1.476
+        -1.443,
+        1.038,
+        1.162
       ],
       "target_m": [
-        -11.852,
-        0.769,
-        1.719
+        -13.367,
+        0.603,
+        3.002
       ],
       "dof_fstop": 4.0,
       "clip_start": 0.1,
@@ -1128,51 +1128,51 @@
           "fix_lens": true,
           "points": [
             {
-              "label": "open window left jamb at sill (inner face)",
+              "label": "left leaf hinge stile, bottom (leaves open 85 deg inward)",
               "world": [
-                -3.48,
-                0.3,
-                0.85
+                -3.655,
+                0.366,
+                0.916
               ],
               "image": [
-                0.3288,
-                0.7764
+                0.335,
+                0.735
               ]
             },
             {
-              "label": "open window right jamb at sill (inner face)",
+              "label": "right leaf hinge stile, bottom",
               "world": [
-                -3.48,
-                2.1,
-                0.85
+                -3.655,
+                2.034,
+                0.916
               ],
               "image": [
-                0.8073,
-                0.7715
+                0.8,
+                0.765
               ]
             },
             {
-              "label": "left sash hinge stile top",
+              "label": "left leaf free stile, bottom",
               "world": [
-                -3.48,
-                0.3,
-                2.62
+                -2.824,
+                0.439,
+                0.916
               ],
               "image": [
-                0.3288,
-                0.0859
+                0.252,
+                0.79
               ]
             },
             {
-              "label": "right sash hinge stile, mid-height",
+              "label": "right leaf free stile, bottom",
               "world": [
-                -3.48,
-                2.1,
-                1.75
+                -2.824,
+                1.961,
+                0.916
               ],
               "image": [
-                0.8073,
-                0.4248
+                0.965,
+                0.835
               ]
             }
           ]
@@ -9262,13 +9262,13 @@
     },
     {
       "id": "arch_casement_window_sash_open",
-      "name": "casement window 1.74 x 1.74 m, leaves open 36 deg",
+      "name": "casement window 1.74 x 1.74 m, leaves open 85 deg inward",
       "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 1.74,
-        "depth_y": 0.537,
+        "depth_y": 0.873,
         "height_z": 1.74
       },
       "transform": {
@@ -9317,7 +9317,7 @@
       "generated_by": {
         "environment": "cls",
         "kit": "room",
-        "part": "sash_1740x1740_o36",
+        "part": "sash_1740x1740_i85",
         "piece": "sash"
       },
       "zone": "zone_01_classroom"
@@ -22400,7 +22400,8 @@
               {
                 "kind": "window",
                 "at": 1.2,
-                "open_deg": 36.0
+                "open_deg": 85.0,
+                "swing": "in"
               },
               {
                 "kind": "window",
@@ -22434,7 +22435,7 @@
         "wall_south": "arch_wall_back_solid",
         "wall_west": "arch_wall_window_bay_frame",
         "sash_1740x1740": "arch_casement_window_sash",
-        "sash_1740x1740_o36": "arch_casement_window_sash_open",
+        "sash_1740x1740_i85": "arch_casement_window_sash_open",
         "radiator_1350": "arch_cast_iron_radiator",
         "floor": "arch_floor_plank_bay",
         "ceiling": "arch_ceiling_beam_bay"

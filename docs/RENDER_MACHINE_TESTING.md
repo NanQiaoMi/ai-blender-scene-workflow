@@ -1021,3 +1021,76 @@ R20：检查 通过/失败；build PASS …/10；Cam_03 overall=…（R19 0.416�
 ```
 
 开发机拿到结果后：看过 02b，把 Cam_02 的 `reference_image` 切过去，按新图重审 Cam_02 的元素框，再跑 Cam_02。
+
+## 25. R21 老校园 Cam_02 重做：窗扇向内开 85°、22 mm 广角解算、窗帘 A/B（分支 `feat/vintage-camera-align`）
+
+> 接 R20c 的回报：粘土图里看不到翼楼和法桐，所以**02b 没有生成**。开发机查到 4 个原因，这一轮的改法：
+> - **窗扇**：参考图 02 里两扇窗是向屋里开的，原来是向外推 36°。现在西墙 y = 1.2 那扇窗改成 `open_deg: 85, swing: "in"`，
+>   构件名 `sash_1740x1740_o36` → `sash_1740x1740_i85`（`kit-expand` 已重写 `arch_casement_window_sash_open`、`arch_wall_window_bay_frame` 两个 build.py）。
+> - **机位**：原来 35 mm 加上所有标注点都在窗台一个平面里，解算没法区分相机远近和焦距，结果把相机推到离窗 3.7 m，
+>   翼楼被右侧窗框挡住，公告亭和车棚被左侧墙垛挡住。现在固定 22 mm，用 4 个窗扇底角重新解算：
+>   相机在 (−1.44, 1.04, 1.16)，离窗约 2 m，残差 19.5 px（参考图是 AI 生成的，和模型的几何关系本来就对不上；
+>   02b 用粘土图定构图，所以接受这个残差，`--write --force` 写入）。
+>   开发机投影预测：窗洞 u 0.30–0.86，法桐 A 树干 u≈0.50，翼楼 u 0.73–0.87，法桐 B、公告亭、车棚贴着左侧窗框（u≈0.28–0.32，可能只露一部分）。
+> - **窗帘**：这扇窗本身挂着窗帘 `ovr_curtain_north`（y = 1.2），每片向窗洞里伸进约 0.46 m，新机位下右片正好挡住翼楼；
+>   而且窗扇向内开 85° 后，左扇会扫过左片窗帘（开发机按尺寸算是穿插的）。往两边挪都会撞到邻窗的窗帘杆。
+>   **这扇窗的窗帘留不留由这一轮的检查决定**：A 原样渲染，B 用探针新加的 `--hide ovr_curtain_north` 去掉这一个实例（只在探针里去掉，清单不变）。
+> - **路径**：探针 JSON 里的 `exposure.target_source` 原来是渲染机的绝对路径，现在写成仓库内相对路径。
+> - 旗杆在 (−5.6, −14.9)，在窗的南边很远，**向西看的 Cam_02 怎么都拍不到**；参考图 02 里的旗杆不算缺失项。
+> 开发机上已过的检查（**都不是 Blender 验证**）：清单校验、`kit-expand` 幂等、`spec-check`、`plan-lighting`、`match-camera` 复现、全部 pytest（含窗扇向内开的新测试）。
+
+```powershell
+# R21a：纯 Python 检查
+git switch feat/vintage-camera-align
+git pull
+uv run pytest tests/test_vintage_shell_kits.py tests/test_lookdev.py tests/test_vintage_shot_specs.py -q
+uv run python -m tools.manifest_tool validate scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.manifest_tool kit-expand scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.replicate spec-check scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.replicate match-camera scenes/vintage_old_school/scene_manifest.json --camera Cam_02_WindowToCourtyard
+
+# R21b：重建窗扇和窗墙
+foreach ($a in "arch_casement_window_sash_open","arch_wall_window_bay_frame") {
+  blender -b --factory-startup --python-exit-code 1 --python scenes/vintage_old_school/assets/$a/build.py
+}
+
+# R21c：Cam_02 粘土图 + 探针，A（原样）/ B（去掉这扇窗的窗帘）
+$m = "scenes/vintage_old_school/scene_manifest.json"
+$L = "scenes/vintage_old_school/refs/_layout"
+blender -b --factory-startup --python tools/blender_shot_probe.py -- --manifest $m --camera Cam_02_WindowToCourtyard --out $L/Cam_02_WindowToCourtyard.probe.json --assemble --render $L/Cam_02_WindowToCourtyard_clay.png --mode clay --res 1536
+blender -b --factory-startup --python tools/blender_shot_probe.py -- --manifest $m --camera Cam_02_WindowToCourtyard --out $L/Cam_02_WindowToCourtyard_nocurtain.probe.json --assemble --render $L/Cam_02_WindowToCourtyard_nocurtain_clay.png --mode clay --res 1536 --hide ovr_curtain_north
+uv run python -m tools.compare_sheet side-by-side $L/Cam_02_WindowToCourtyard_clay.png $L/Cam_02_WindowToCourtyard_nocurtain_clay.png scenes/vintage_old_school/qa/r21_cam02_ab.png
+uv run python -m tools.compare_sheet roi-zoom $L/Cam_02_WindowToCourtyard_clay.png $L/Cam_02_WindowToCourtyard_nocurtain_clay.png scenes/vintage_old_school/qa/r21_cam02_ab_roi2x.png --zoom 2.0
+foreach ($f in "Cam_02_WindowToCourtyard","Cam_02_WindowToCourtyard_nocurtain") {
+  uv run python -c "import json,sys; d=json.load(open(sys.argv[1],encoding='utf-8')); a=d['assets']; print(sys.argv[1], 'sky', d['sky_fraction'], 'hidden', d['assembly'].get('hidden'), 'target_source', d.get('render',{}).get('exposure',{}).get('target_source')); [print(' ', k, a.get(k,{}).get('visible_fraction',0)) for k in ('ext_adjacent_school_wing','tree_sycamore_hero_a','tree_sycamore_hero_b','yard_notice_kiosk','yard_bicycle_shed','furn_curtain_rod_sheer','arch_casement_window_sash_open')]" "$L/$f.probe.json"
+}
+
+# R21d：只有 A 通过时才生图（02b 用的是 A 的粘土图；09–11 命中缓存不重复计费）
+uv run python -m tools.batch_image_gen run scenes/vintage_old_school/refs/shot_refs_jobs.json --workers 1
+```
+
+**判定（窗帘留不留）**：
+
+- 一张粘土图算**通过**，要同时满足：
+  1. 两扇窗扇都向屋里开着，窗洞里能看到右侧红砖翼楼（探针 `ext_adjacent_school_wing` 的 `visible_fraction` > 0.01）和正前方法桐的树干、树冠（`tree_sycamore_hero_a` > 0.01）；
+  2. 窗扇和窗帘没有互相穿插（看 2× 放大图里左扇和左片窗帘交界处）；
+  3. 相机没有穿墙，画面不是整片墙面或整片黑。
+- **A 通过** → 保留窗帘，接着跑 R21d 生成 02b。
+- **A 不通过、B 通过** → **不要生图**，回报开发机。开发机去掉或改掉这扇窗的窗帘后，下一轮再生成 02b（02b 必须和清单一致）。
+- **A、B 都不通过** → 不要生图，回报两张粘土图和两份探针数据。
+- 开发机预测：A 大概率因为第 2 条（穿插）或翼楼被挡不通过，B 应该通过。预测不算数，以渲染结果为准。
+- 法桐 B、公告亭、车棚只露一部分或看不到都**不算失败**，只记录。旗杆看不到也不算失败（见上）。
+- 探针 JSON 里的 `target_source` 必须是 `scenes/vintage_old_school/refs/…` 这样的相对路径或纯文件名，不能有盘符。
+- Cam_01 也会看到这扇窗：窗扇改成向内开以后，Cam_01 里这扇窗的样子会变。这一轮不打分，下一轮复刻再看。
+
+**收尾**：
+
+- **要提交**（按路径逐个 `git add`，提交到 `feat/vintage-camera-align` 并推送）：
+  - `refs/_layout/Cam_02_WindowToCourtyard_clay.png`、`.probe.json`，以及 `_nocurtain_clay.png`、`_nocurtain.probe.json`；
+  - A 通过时再加 `refs/02b_window_to_courtyard_scene.png`。
+- **不要提交**：`.env`、`asset.blend`、`scene_master.blend`、`renders/`、`qa/`（A/B 对比图贴在回报里即可）。
+- 回报行：
+
+```text
+R21：检查 通过/失败；build PASS …/2；A：翼楼 vf=… 法桐 vf=… 窗帘 vf=… 穿插 有/无 → 通过/不通过；B：翼楼 vf=… 法桐 vf=… → 通过/不通过；02b 生图 OK/未生成/不对（…）；target_source=…
+```

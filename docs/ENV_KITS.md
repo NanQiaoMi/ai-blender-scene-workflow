@@ -42,7 +42,7 @@
 | `width` / `depth` / `height` / `wall_t` | 房间 X / Y 尺寸、层高、墙厚（默认 0.24） |
 | `walls.<north\|south\|east\|west>` | 每面墙：`none`（不建，用于和邻居共用墙）、`windows: {count, width, sill, head, at}`、`openings: [{kind: window\|door\|opening, at, width, sill, head, hinge}]`、`back_finish: plain\|interior`（背面也做墙裙踢脚）、`fixtures`（本墙覆盖） |
 | `walls.<side>.radiators` | 窗下铸铁暖气片（P6c-1）：`true` = 本墙每扇窗下一组；`{at: [..], length, height}` 指定位置（默认长 1.35、高 0.80）。暖气片贴墙放在屋内一侧，顶面要比窗台低 3 cm 以上，也不能挡门（否则 `KIT_OPENING_OVERLAP`） |
-| `openings[].open_deg` | 窗扇开启角（0–120°，P6c-1）。开着的窗扇是单独的构件 `sash_<宽>x<高>_o<角度>`，向屋外推开；上亮子保持关闭 |
+| `openings[].open_deg` | 窗扇开启角（0–120°，P6c-1）。开着的窗扇是单独的构件 `sash_<宽>x<高>_o<角度>`，默认向屋外推开；加 `swing: "in"` 改为向屋里开（构件名 `_i<角度>`，最大 90°，再大就撞窗洞侧壁）；上亮子保持关闭 |
 | `min_pier` | 洞口到墙角、洞口之间的最小墙垛（默认 0.20，可设 0.10–1.0）。老教室的窗贴着墙角，用 0.15 |
 | `fixtures` | `{vents, conduit, switch, sockets}` 或 `false`。默认：每 6 m 一个高位通风口、挂镜线上方一条明线管、第一扇门旁一个开关（从线管引下）、最长低位墙段一个插座 |
 | `dado` | `{height}` 或 `false` |
