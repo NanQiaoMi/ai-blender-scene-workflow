@@ -1,4 +1,6 @@
-"""Standalone Blender build script for `env_town_supply_coop_shopfront` (青山镇供销合作社综合大楼 · 供销社橱窗).
+"""Standalone Blender build script for `env_town_supply_coop_shopfront`.
+
+青山镇供销合作社综合大楼 · 供销社橱窗
 
 Conventions:
 - Units: real-world meters.
@@ -12,12 +14,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ASSET_ID = "env_town_supply_coop_shopfront"
-DIMENSIONS_M = (3.3, 0.3, 2.3)  # (width_x, depth_y, height_z)
+# (width_x, depth_y, height_z)
+DIMENSIONS_M = (3.3, 0.3, 2.3)
 PRIMARY_SLOT = "SLOT_WOOD_DESK"
 
 
 def build_asset() -> object:
-    """Build `env_town_supply_coop_shopfront` in Blender using headless-safe `bmesh` and return its root object."""
+    """Build the asset with headless-safe `bmesh` and return its root object."""
     import bmesh
     import bpy
 

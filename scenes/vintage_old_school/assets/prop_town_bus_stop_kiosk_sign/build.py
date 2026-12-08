@@ -1,4 +1,6 @@
-"""Standalone Blender build script for `prop_town_bus_stop_kiosk_sign` (红星小学站公交候车亭 · 站牌线路图).
+"""Standalone Blender build script for `prop_town_bus_stop_kiosk_sign`.
+
+红星小学站公交候车亭 · 站牌线路图
 
 Conventions:
 - Units: real-world meters.
@@ -12,12 +14,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ASSET_ID = "prop_town_bus_stop_kiosk_sign"
-DIMENSIONS_M = (1.2, 0.06, 0.9)  # (width_x, depth_y, height_z)
+# (width_x, depth_y, height_z)
+DIMENSIONS_M = (1.2, 0.06, 0.9)
 PRIMARY_SLOT = "SLOT_WOOD_DESK"
 
 
 def build_asset() -> object:
-    """Build `prop_town_bus_stop_kiosk_sign` in Blender using headless-safe `bmesh` and return its root object."""
+    """Build the asset with headless-safe `bmesh` and return its root object."""
     import bmesh
     import bpy
 

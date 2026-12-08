@@ -1,4 +1,6 @@
-"""Standalone Blender build script for `env_vintage_apartment_block_gutter` (80年代4层红砖家属院居民楼 · 檐口天沟).
+"""Standalone Blender build script for `env_vintage_apartment_block_gutter`.
+
+80年代4层红砖家属院居民楼 · 檐口天沟
 
 Conventions:
 - Units: real-world meters.
@@ -12,12 +14,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ASSET_ID = "env_vintage_apartment_block_gutter"
-DIMENSIONS_M = (18.8, 0.2, 0.2)  # (width_x, depth_y, height_z)
+# (width_x, depth_y, height_z)
+DIMENSIONS_M = (18.8, 0.2, 0.2)
 PRIMARY_SLOT = "SLOT_METAL_IRON"
 
 
 def build_asset() -> object:
-    """Build `env_vintage_apartment_block_gutter` in Blender using headless-safe `bmesh` and return its root object."""
+    """Build the asset with headless-safe `bmesh` and return its root object."""
     import bmesh
     import bpy
 

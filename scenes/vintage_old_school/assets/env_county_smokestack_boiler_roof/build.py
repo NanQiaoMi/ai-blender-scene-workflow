@@ -1,4 +1,6 @@
-"""Standalone Blender build script for `env_county_smokestack_boiler_roof` (山区小县城标志地标：红砖厂房大烟囱与锅炉房 · 锅炉房瓦屋顶).
+"""Standalone Blender build script for `env_county_smokestack_boiler_roof`.
+
+山区小县城标志地标：红砖厂房大烟囱与锅炉房 · 锅炉房瓦屋顶
 
 Conventions:
 - Units: real-world meters.
@@ -12,12 +14,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ASSET_ID = "env_county_smokestack_boiler_roof"
-DIMENSIONS_M = (12.6, 9.2, 2.1)  # (width_x, depth_y, height_z)
+# (width_x, depth_y, height_z)
+DIMENSIONS_M = (12.6, 9.2, 2.1)
 PRIMARY_SLOT = "SLOT_ROOF_TILE"
 
 
 def build_asset() -> object:
-    """Build `env_county_smokestack_boiler_roof` in Blender using headless-safe `bmesh` and return its root object."""
+    """Build the asset with headless-safe `bmesh` and return its root object."""
     import bmesh
     import bpy
 

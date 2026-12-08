@@ -32,7 +32,7 @@ from typing import Any
 
 # --------------------------------------------------------------------------- spec helpers
 
-Placement = tuple[float, float, float, float] | tuple[float, float, float, float, tuple]
+Placement = tuple  # (x, y, z, rz) or (x, y, z, rz, (sx, sy, sz))
 
 
 def _row(

@@ -1,4 +1,6 @@
-"""Standalone Blender build script for `env_town_cinema_hall_clerestory_window` (红星人民电影院 · 观众厅侧高窗).
+"""Standalone Blender build script for `env_town_cinema_hall_clerestory_window`.
+
+红星人民电影院 · 观众厅侧高窗
 
 Conventions:
 - Units: real-world meters.
@@ -12,12 +14,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ASSET_ID = "env_town_cinema_hall_clerestory_window"
-DIMENSIONS_M = (1.35, 0.1, 1.45)  # (width_x, depth_y, height_z)
+# (width_x, depth_y, height_z)
+DIMENSIONS_M = (1.35, 0.1, 1.45)
 PRIMARY_SLOT = "SLOT_DADO_GREEN"
 
 
 def build_asset() -> object:
-    """Build `env_town_cinema_hall_clerestory_window` in Blender using headless-safe `bmesh` and return its root object."""
+    """Build the asset with headless-safe `bmesh` and return its root object."""
     import bmesh
     import bpy
 

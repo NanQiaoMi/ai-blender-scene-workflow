@@ -1,4 +1,6 @@
-"""Standalone Blender build script for `tea_kiosk_v4_sign` (次世代木构雕檐茶亭主体 · 茶亭双面招牌).
+"""Standalone Blender build script for `tea_kiosk_v4_sign`.
+
+次世代木构雕檐茶亭主体 · 茶亭双面招牌
 
 Conventions:
 - Units: real-world meters.
@@ -12,12 +14,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ASSET_ID = "tea_kiosk_v4_sign"
-DIMENSIONS_M = (1.6, 0.06, 0.35)  # (width_x, depth_y, height_z)
+# (width_x, depth_y, height_z)
+DIMENSIONS_M = (1.6, 0.06, 0.35)
 PRIMARY_SLOT = "SLOT_AGED_CEDAR"
 
 
 def build_asset() -> object:
-    """Build `tea_kiosk_v4_sign` in Blender using headless-safe `bmesh` and return its root object."""
+    """Build the asset with headless-safe `bmesh` and return its root object."""
     import bmesh
     import bpy
 

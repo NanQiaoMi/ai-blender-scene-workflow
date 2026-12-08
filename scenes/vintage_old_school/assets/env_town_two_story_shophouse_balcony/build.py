@@ -1,4 +1,6 @@
-"""Standalone Blender build script for `env_town_two_story_shophouse_balcony` (临街二层骑楼商住老屋 · 二楼木栏挑台).
+"""Standalone Blender build script for `env_town_two_story_shophouse_balcony`.
+
+临街二层骑楼商住老屋 · 二楼木栏挑台
 
 Conventions:
 - Units: real-world meters.
@@ -12,12 +14,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ASSET_ID = "env_town_two_story_shophouse_balcony"
-DIMENSIONS_M = (7.6, 0.96, 1.0)  # (width_x, depth_y, height_z)
+# (width_x, depth_y, height_z)
+DIMENSIONS_M = (7.6, 0.96, 1.0)
 PRIMARY_SLOT = "SLOT_WALL_PLASTER"
 
 
 def build_asset() -> object:
-    """Build `env_town_two_story_shophouse_balcony` in Blender using headless-safe `bmesh` and return its root object."""
+    """Build the asset with headless-safe `bmesh` and return its root object."""
     import bmesh
     import bpy
 

@@ -1,4 +1,6 @@
-"""Standalone Blender build script for `env_alley_courtyard_house_window_unit` (校外胡同红砖平房居民院落 · 瓦房钢窗).
+"""Standalone Blender build script for `env_alley_courtyard_house_window_unit`.
+
+校外胡同红砖平房居民院落 · 瓦房钢窗
 
 Conventions:
 - Units: real-world meters.
@@ -12,12 +14,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ASSET_ID = "env_alley_courtyard_house_window_unit"
-DIMENSIONS_M = (1.6, 0.4, 1.7)  # (width_x, depth_y, height_z)
+# (width_x, depth_y, height_z)
+DIMENSIONS_M = (1.6, 0.4, 1.7)
 PRIMARY_SLOT = "SLOT_DADO_GREEN"
 
 
 def build_asset() -> object:
-    """Build `env_alley_courtyard_house_window_unit` in Blender using headless-safe `bmesh` and return its root object."""
+    """Build the asset with headless-safe `bmesh` and return its root object."""
     import bmesh
     import bpy
 

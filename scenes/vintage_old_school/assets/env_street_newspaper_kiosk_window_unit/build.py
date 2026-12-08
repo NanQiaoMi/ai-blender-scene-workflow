@@ -1,4 +1,6 @@
-"""Standalone Blender build script for `env_street_newspaper_kiosk_window_unit` (校门外复古绿色报刊亭与邮筒 · 报刊亭玻璃窗).
+"""Standalone Blender build script for `env_street_newspaper_kiosk_window_unit`.
+
+校门外复古绿色报刊亭与邮筒 · 报刊亭玻璃窗
 
 Conventions:
 - Units: real-world meters.
@@ -12,12 +14,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ASSET_ID = "env_street_newspaper_kiosk_window_unit"
-DIMENSIONS_M = (2.0, 0.1, 0.9)  # (width_x, depth_y, height_z)
+# (width_x, depth_y, height_z)
+DIMENSIONS_M = (2.0, 0.1, 0.9)
 PRIMARY_SLOT = "SLOT_GLASS_CLEAR"
 
 
 def build_asset() -> object:
-    """Build `env_street_newspaper_kiosk_window_unit` in Blender using headless-safe `bmesh` and return its root object."""
+    """Build the asset with headless-safe `bmesh` and return its root object."""
     import bmesh
     import bpy
 

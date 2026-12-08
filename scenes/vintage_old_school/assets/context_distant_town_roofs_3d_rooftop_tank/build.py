@@ -1,4 +1,6 @@
-"""Standalone Blender build script for `context_distant_town_roofs_3d_rooftop_tank` (远景3D八九十年代老城低层屋顶群 · 屋顶水箱).
+"""Standalone Blender build script for `context_distant_town_roofs_3d_rooftop_tank`.
+
+远景3D八九十年代老城低层屋顶群 · 屋顶水箱
 
 Conventions:
 - Units: real-world meters.
@@ -12,12 +14,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ASSET_ID = "context_distant_town_roofs_3d_rooftop_tank"
-DIMENSIONS_M = (1.6, 1.6, 1.8)  # (width_x, depth_y, height_z)
+# (width_x, depth_y, height_z)
+DIMENSIONS_M = (1.6, 1.6, 1.8)
 PRIMARY_SLOT = "SLOT_BRICK_RED"
 
 
 def build_asset() -> object:
-    """Build `context_distant_town_roofs_3d_rooftop_tank` in Blender using headless-safe `bmesh` and return its root object."""
+    """Build the asset with headless-safe `bmesh` and return its root object."""
     import bmesh
     import bpy
 

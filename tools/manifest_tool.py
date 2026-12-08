@@ -28,7 +28,9 @@ TEXTURE_GEN_MAPPINGS = {
 _CLAY_VIEW_TYPES = {"clay_ortho", "clay_turnaround_4view"}
 _MAX_PROP_SHEET_ITEMS = 6
 
-_BUILD_SCRIPT_TEMPLATE = '''"""Standalone Blender build script for `{asset_id}` ({asset_name}).
+_BUILD_SCRIPT_TEMPLATE = '''"""Standalone Blender build script for `{asset_id}`.
+
+{asset_name}
 
 Conventions:
 - Units: real-world meters.
@@ -42,12 +44,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ASSET_ID = "{asset_id}"
-DIMENSIONS_M = ({width_x}, {depth_y}, {height_z})  # (width_x, depth_y, height_z)
+# (width_x, depth_y, height_z)
+DIMENSIONS_M = ({width_x}, {depth_y}, {height_z})
 PRIMARY_SLOT = "{primary_slot}"
 
 
 def build_asset() -> object:
-    """Build `{asset_id}` in Blender using headless-safe `bmesh` and return its root object."""
+    """Build the asset with headless-safe `bmesh` and return its root object."""
     import bmesh
     import bpy
 

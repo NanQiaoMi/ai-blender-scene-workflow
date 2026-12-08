@@ -1,4 +1,6 @@
-"""Standalone Blender build script for `env_town_courtyard_compound_gate_roof` (四合小院砖木民居组团 · 门楼瓦顶).
+"""Standalone Blender build script for `env_town_courtyard_compound_gate_roof`.
+
+四合小院砖木民居组团 · 门楼瓦顶
 
 Conventions:
 - Units: real-world meters.
@@ -12,12 +14,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ASSET_ID = "env_town_courtyard_compound_gate_roof"
-DIMENSIONS_M = (4.1, 1.4, 1.0)  # (width_x, depth_y, height_z)
+# (width_x, depth_y, height_z)
+DIMENSIONS_M = (4.1, 1.4, 1.0)
 PRIMARY_SLOT = "SLOT_ROOF_TILE"
 
 
 def build_asset() -> object:
-    """Build `env_town_courtyard_compound_gate_roof` in Blender using headless-safe `bmesh` and return its root object."""
+    """Build the asset with headless-safe `bmesh` and return its root object."""
     import bmesh
     import bpy
 

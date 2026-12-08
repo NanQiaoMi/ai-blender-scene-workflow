@@ -1,4 +1,6 @@
-"""Standalone Blender build script for `yard_notice_kiosk_sign` (带小坡顶玻璃校园宣传栏 · 宣传栏告示板).
+"""Standalone Blender build script for `yard_notice_kiosk_sign`.
+
+带小坡顶玻璃校园宣传栏 · 宣传栏告示板
 
 Conventions:
 - Units: real-world meters.
@@ -12,12 +14,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ASSET_ID = "yard_notice_kiosk_sign"
-DIMENSIONS_M = (1.9, 0.03, 1.05)  # (width_x, depth_y, height_z)
+# (width_x, depth_y, height_z)
+DIMENSIONS_M = (1.9, 0.03, 1.05)
 PRIMARY_SLOT = "SLOT_CHALKBOARD"
 
 
 def build_asset() -> object:
-    """Build `yard_notice_kiosk_sign` in Blender using headless-safe `bmesh` and return its root object."""
+    """Build the asset with headless-safe `bmesh` and return its root object."""
     import bmesh
     import bpy
 

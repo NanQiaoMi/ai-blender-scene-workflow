@@ -1,4 +1,6 @@
-"""Standalone Blender build script for `env_town_post_clinic_balcony` (青山镇邮电所与卫生院 · 二楼外廊).
+"""Standalone Blender build script for `env_town_post_clinic_balcony`.
+
+青山镇邮电所与卫生院 · 二楼外廊
 
 Conventions:
 - Units: real-world meters.
@@ -12,12 +14,13 @@ from __future__ import annotations
 from pathlib import Path
 
 ASSET_ID = "env_town_post_clinic_balcony"
-DIMENSIONS_M = (11.6, 1.05, 1.0)  # (width_x, depth_y, height_z)
+# (width_x, depth_y, height_z)
+DIMENSIONS_M = (11.6, 1.05, 1.0)
 PRIMARY_SLOT = "SLOT_WALL_PLASTER"
 
 
 def build_asset() -> object:
-    """Build `env_town_post_clinic_balcony` in Blender using headless-safe `bmesh` and return its root object."""
+    """Build the asset with headless-safe `bmesh` and return its root object."""
     import bmesh
     import bpy
 
