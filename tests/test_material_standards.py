@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import jsonschema
@@ -267,7 +268,8 @@ def test_real_scenes_meet_the_standards() -> None:
         assert std_errors == [], (path.parent.name, std_errors)
     vintage = plan_from_manifest_path(VINTAGE)
     excepted = [i for i in vintage["issues"] if i.get("excepted")]
-    assert [(i["material"], i["code"]) for i in excepted] == [("SLOT_METAL_IRON", "std_metallic")]
+    # P6c-1 turned painted cast iron into a dielectric, so nothing needs an exception any more.
+    assert excepted == []
 
 
 # --------------------------------------------------------------------------- Gate 3 groups
@@ -304,3 +306,16 @@ def test_slot_families_follow_the_lookdev_plan() -> None:
     assert fmap["SLOT_METAL_IRON"] == "painted_metal"
     budget = resolve_detail_budget(manifest["assets"][0], manifest, scene_dir=VINTAGE.parent)
     assert budget["family_map"] == fmap
+
+
+def test_image_stats_returns_none_without_pil(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from blender_lib.material_standards import _image_stats
+
+    _image_stats.cache_clear()
+    png = tmp_path / "img.png"
+    _png(png, (120, 120, 120))
+    monkeypatch.setitem(sys.modules, "PIL", None)
+    assert image_stats(png) is None
+    _image_stats.cache_clear()

@@ -12,7 +12,10 @@ Room parameters (metres; sizes are wall centre-line dimensions, like the vintage
         windows: {count, width, sill, head, at: [x...]},
         openings: [{kind: window|door|opening, at, width, sill, head, hinge: left|right}],
         back_finish: plain|interior,      # dado + skirting on the far face too
+        radiators: {at: [...], length, height} | true,   # cast-iron radiators (true: one
+                                          # under every window)
         fixtures: {...}}}                 # per-wall override of the room-level fixtures
+    min_pier                              # masonry kept between openings / to a corner (0.20)
     fixtures: {vents: n|[at], conduit: bool, switch: bool, sockets: n|[at]} | false
     dado: {height} | false
     trims: [skirting, chair_rail, picture_rail]
@@ -22,6 +25,7 @@ Room parameters (metres; sizes are wall centre-line dimensions, like the vintage
     joinery: {sashes: bool, doors: bool}
 
 ``at`` is measured along the wall from its centre, left → right as seen from inside the room.
+A window opening may carry ``open_deg``: its casement leaves stand open by that angle (outward).
 
 Corridor parameters (frame runs along +Y)::
 
@@ -36,6 +40,7 @@ Corridor parameters (frame runs along +Y)::
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from typing import Any
 
@@ -48,6 +53,7 @@ from blender_lib.kits.model import (
     num,
     rot_z,
 )
+from blender_lib.kits.pieces import radiator_size
 
 SIDES = ("north", "south", "east", "west")
 #: wall placement in the environment frame: (rotation so the asset's -Y room face looks in)
@@ -144,6 +150,7 @@ def _expand_openings(spec: Mapping[str, Any], inner: tuple[float, float]) -> lis
                 "sill": num(op, "sill", base["sill"]),
                 "head": num(op, "head", base["head"]),
                 "hinge": str(op.get("hinge", "left")),
+                **({"open_deg": float(op["open_deg"])} if op.get("open_deg") else {}),
             }
         )
     return sorted(ops, key=lambda o: o["at"])
@@ -156,6 +163,7 @@ def check_openings(
     side: str,
     env_id: str,
     issues: list[KitIssue],
+    min_pier: float = MIN_PIER,
 ) -> None:
     prev_right = None
     for op in ops:
@@ -179,20 +187,20 @@ def check_openings(
                 f"{tag}: head {op['head']:.2f} leaves < {MIN_LINTEL} m of wall under the "
                 f"ceiling ({height:.2f} m)",
             )
-        if x0 < inner[0] + MIN_PIER - 1e-6 or x1 > inner[1] - MIN_PIER + 1e-6:
+        if x0 < inner[0] + min_pier - 1e-6 or x1 > inner[1] - min_pier + 1e-6:
             _issue(
                 issues,
                 env_id,
                 "KIT_PIER",
-                f"{tag}: needs {MIN_PIER} m of wall to the corner (span "
+                f"{tag}: needs {min_pier} m of wall to the corner (span "
                 f"{inner[0]:+.2f}..{inner[1]:+.2f})",
             )
-        if prev_right is not None and x0 - prev_right < MIN_PIER - 1e-6:
+        if prev_right is not None and x0 - prev_right < min_pier - 1e-6:
             _issue(
                 issues,
                 env_id,
                 "KIT_PIER" if x0 >= prev_right else "KIT_OPENING_OVERLAP",
-                f"{tag}: {x0 - prev_right:.2f} m to the previous opening (< {MIN_PIER} m)",
+                f"{tag}: {x0 - prev_right:.2f} m to the previous opening (< {min_pier} m)",
             )
         prev_right = x1
 
@@ -336,8 +344,12 @@ def plan_enclosure(
     dado_h = None if dado_cfg is False else num(dado_cfg or {}, "height", 1.22)
     pr_z = num(params, "picture_rail_z", round(h - 0.55, 3))
     joinery = params.get("joinery") or {}
+    min_pier = num(params, "min_pier", MIN_PIER)
+    if not 0.10 <= min_pier <= 1.0:
+        _issue(issues, env_id, "KIT_PARAM", f"min_pier {min_pier:.2f} m outside 0.10..1.00")
 
     sashes: dict[tuple, KitPart] = {}
+    radiators: dict[tuple, KitPart] = {}
     leaves: dict[tuple, KitPart] = {}
     spans = wall_spans(params, walls)
     for side in SIDES:
@@ -347,7 +359,7 @@ def plan_enclosure(
         sp = spans[side]
         inner = sp["inner"]
         ops = _expand_openings(spec, inner)
-        check_openings(ops, inner, h, side, env_id, issues)
+        check_openings(ops, inner, h, side, env_id, issues, min_pier)
         back = str(spec.get("back_finish", "plain"))
         if back not in ("plain", "interior"):
             _issue(issues, env_id, "KIT_PARAM", f"walls.{side}.back_finish must be plain|interior")
@@ -388,18 +400,28 @@ def plan_enclosure(
             # Opening centre in the environment frame: wall-local (at, y, z) rotated by `rot`.
             if op["kind"] == "window" and joinery.get("sashes", True):
                 cw, ch = op["width"] - 2 * LINING, op["head"] - op["sill"] - 2 * LINING
-                key = (round(cw, 3), round(ch, 3))
+                od = round(float(op.get("open_deg") or 0.0), 1)
+                if not 0.0 <= od <= 120.0:
+                    _issue(issues, env_id, "KIT_PARAM", f"{side} window open_deg {od} not 0..120")
+                key = (round(cw, 3), round(ch, 3), od)
                 local = (op["at"], t / 2 - 0.02 - SASH_DEPTH / 2, op["sill"] + LINING)
                 _add_repeat(
                     sashes,
                     key,
-                    lambda cw=cw, ch=ch: KitPart(
-                        part=f"sash_{fmt_mm(cw)}x{fmt_mm(ch)}",
+                    lambda cw=cw, ch=ch, od=od: KitPart(
+                        part=f"sash_{fmt_mm(cw)}x{fmt_mm(ch)}" + (f"_o{od:g}" if od else ""),
                         piece="sash",
-                        name=f"casement window {cw:.2f} x {ch:.2f} m",
-                        params={"width": round(cw, 4), "height": round(ch, 4)},
+                        name=f"casement window {cw:.2f} x {ch:.2f} m"
+                        + (f", leaves open {od:g} deg" if od else ""),
+                        params={"width": round(cw, 4), "height": round(ch, 4)}
+                        | ({"open_deg": od} if od else {}),
                         roles=["trim", "glass", "metal"],
-                        size=(round(cw, 4), SASH_DEPTH, round(ch, 4)),
+                        # open leaves stand out by about half the clear width x sin(angle)
+                        size=(
+                            round(cw, 4),
+                            round(SASH_DEPTH + (cw - 0.072) / 2 * math.sin(math.radians(od)), 4),
+                            round(ch, 4),
+                        ),
                         location=(0.0, 0.0, 0.0),
                     ),
                     _place(sp["center"], rot, local),
@@ -432,8 +454,26 @@ def plan_enclosure(
                     _place(sp["center"], rot, local),
                     rot,
                 )
+        for at, rl, rh in _radiator_spots(spec.get("radiators"), ops, side, env_id, issues):
+            local = (at, -t / 2 - RAD_GAP - RAD_DEPTH / 2, 0.0)
+            _add_repeat(
+                radiators,
+                (round(rl, 3), round(rh, 3)),
+                lambda rl=rl, rh=rh: KitPart(
+                    part=f"radiator_{fmt_mm(rl)}",
+                    piece="radiator",
+                    name=f"cast-iron column radiator {rl:.2f} x {rh:.2f} m",
+                    params={"length": round(rl, 4), "height": round(rh, 4)},
+                    roles=["metal"],
+                    size=radiator_size(rl, rh),
+                    location=(0.0, 0.0, 0.0),
+                ),
+                _place(sp["center"], rot, local),
+                rot,
+            )
     parts.extend(sashes.values())
     parts.extend(leaves.values())
+    parts.extend(radiators.values())
 
     # Floor: wall centre lines, so it runs under every wall.
     floor = params.get("floor", {})
@@ -520,6 +560,43 @@ def plan_enclosure(
 def _place(center: tuple[float, float], rot: float, local: tuple[float, float, float]):
     x, y, z = rot_z(local, rot)
     return (round(center[0] + x, 4), round(center[1] + y, 4), round(z, 4))
+
+
+RAD_DEPTH = 0.16  # pieces.RAD_DEPTH
+RAD_GAP = 0.07  # wall face to the back of the radiator (the wall stays)
+DEFAULT_RADIATOR = {"length": 1.35, "height": 0.80}
+
+
+def _radiator_spots(
+    cfg: Any, ops: list[dict[str, Any]], side: str, env_id: str, issues: list[KitIssue]
+) -> list[tuple[float, float, float]]:
+    """``radiators`` config → (at, length, height) per radiator; under the windows by default."""
+    if not cfg:
+        return []
+    cfg = dict(DEFAULT_RADIATOR) | (cfg if isinstance(cfg, dict) else {})
+    rl, rh = float(cfg["length"]), float(cfg["height"])
+    if not (0.4 <= rl <= 3.0 and 0.3 <= rh <= 1.2):
+        _issue(issues, env_id, "KIT_PARAM", f"walls.{side}.radiators: size {rl}x{rh} m")
+        return []
+    ats = cfg.get("at")
+    if ats is None:
+        ats = [o["at"] for o in ops if o["kind"] == "window"]
+    out = []
+    for at in ats:
+        at = float(at)
+        under = [o for o in ops if abs(o["at"] - at) < o["width"] / 2 + rl / 2]
+        if any(o["kind"] == "window" and o["sill"] < rh + 0.03 for o in under) or any(
+            o["kind"] != "window" for o in under
+        ):
+            _issue(
+                issues,
+                env_id,
+                "KIT_OPENING_OVERLAP",
+                f"walls.{side}.radiators@{at:+.2f}: clashes with an opening above or beside it",
+            )
+            continue
+        out.append((at, rl, rh))
+    return out
 
 
 def _add_repeat(store: dict, key: tuple, make, loc, rot: float) -> None:

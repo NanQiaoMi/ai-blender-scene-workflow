@@ -548,3 +548,82 @@ blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- s
 ```text
 R13：基线 通过/失败；生图 4/4 张（不对的：…）；草稿 3/3（元素数 …/…/…）；build PASS …/6；detail FAIL：…；lookdev errors=… none_slots=…；画面问题：…
 ```
+
+## 18. R14 老校园外壳迁到教室 / 走廊套件（P6c-1，分支 `feat/vintage-shell-interior`）
+
+> 叠在 P6b 上（基分支 `feat/outdoor-scene`）。教室和走廊的外壳（墙、窗扇、暖气片、地面、天花、教室门扇）改由 `room` / `corridor` 套件生成，
+> **沿用旧资产 id**，原来按开间复制的实例删掉了；`arch_classroom_door_frame` 已退役（门框由套件墙洞自带）。
+> 另外 `SLOT_METAL_IRON` 改成不导电的漆面铸铁（metallic 0.55 → 0），新增 `SLOT_METAL_BRASS`（水磨石铜分隔条）。
+> 画面会有变化，所以 R14 先在**迁移前**的代码上测一次 8 个镜头的基准（R14a），以后 P6c-2 ~ P6c-5 每个 PR 都拿它对比。
+> 开发机上已过：清单校验、kit-expand 幂等、`lookdev plan --strict`（0 错误 0 警告）、套件资产按机位 tier 的离线细节预算、
+> `tests/test_vintage_shell_kits.py`（16 项）和全部 pytest；`screen-budget` 的 under 从 32 降到 28（暖气片已修好，对联留到后面的道具 PR）。
+> 每次完整出图 1–3 小时，R14a 和 R14c 各一次。
+
+```powershell
+# R14a：迁移前基准（切到基分支；只出图打分，不提交任何东西）
+git switch feat/outdoor-scene
+git pull
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- scenes/vintage_old_school/scene_manifest.json
+New-Item -ItemType Directory -Force scenes/vintage_old_school/renders/_p6c_base/clay | Out-Null
+Copy-Item scenes/vintage_old_school/renders/05_final_cam*.png scenes/vintage_old_school/renders/_p6c_base/
+$cams = "Cam_01_ClassroomHero","Cam_02_WindowToCourtyard","Cam_03_CorridorTracking","Cam_04_ExteriorFacadeWide","Cam_05_CourtyardOrbit","Cam_06_NeighborhoodStreet","Cam_07_CountyBasinOverview","Cam_08_StreetDetailsCloseup"
+foreach ($c in $cams) {
+  blender -b --factory-startup --python tools/blender_shot_probe.py -- --manifest scenes/vintage_old_school/scene_manifest.json --camera $c --out scenes/vintage_old_school/renders/_p6c_base/clay/$c.probe.json --assemble --render scenes/vintage_old_school/renders/_p6c_base/clay/$c.png --mode clay --res 768
+}
+# 有 shot_spec 的两个镜头：clay 与 lookdev 各打一次（--no-record 不写台账）
+uv run python -m tools.replicate score scenes/vintage_old_school/scene_manifest.json --camera Cam_01_ClassroomHero --render scenes/vintage_old_school/renders/_p6c_base/clay/Cam_01_ClassroomHero.png --probe scenes/vintage_old_school/renders/_p6c_base/clay/Cam_01_ClassroomHero.probe.json --mode clay --no-record
+uv run python -m tools.replicate score scenes/vintage_old_school/scene_manifest.json --camera Cam_04_ExteriorFacadeWide --render scenes/vintage_old_school/renders/_p6c_base/clay/Cam_04_ExteriorFacadeWide.png --probe scenes/vintage_old_school/renders/_p6c_base/clay/Cam_04_ExteriorFacadeWide.probe.json --mode clay --no-record
+uv run python -m tools.replicate score scenes/vintage_old_school/scene_manifest.json --camera Cam_01_ClassroomHero --render scenes/vintage_old_school/renders/_p6c_base/05_final_cam01_classroom_golden.png --mode lookdev --no-record
+uv run python -m tools.replicate score scenes/vintage_old_school/scene_manifest.json --camera Cam_04_ExteriorFacadeWide --render scenes/vintage_old_school/renders/_p6c_base/05_final_cam04_exterior_facade.png --mode lookdev --no-record
+git restore scenes/vintage_old_school/renders/
+
+# R14b：切到 P6c-1，纯 Python 检查
+git switch feat/vintage-shell-interior
+git pull
+uv run pytest tests/test_vintage_shell_kits.py tests/test_lookdev.py tests/test_material_standards.py -q
+uv run python -m tools.manifest_tool validate scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.manifest_tool kit-expand scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.manifest_tool screen-budget scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.lookdev plan scenes/vintage_old_school/scene_manifest.json --strict
+
+# R14c：套件构件单独构建 + 全场景细节审计
+foreach ($a in "arch_wall_window_bay_frame","arch_casement_window_sash","arch_casement_window_sash_open","arch_cast_iron_radiator","arch_corridor_transom_wall","arch_classroom_door_leaf","arch_corridor_floor_terrazzo","cor_wall_south") {
+  blender -b --factory-startup --python scenes/vintage_old_school/assets/$a/build.py
+}
+blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/vintage_old_school/scene_manifest.json --out scenes/vintage_old_school/qa/detail_budget_r14.json
+
+# R14d：迁移后出图，和 R14a 同样的步骤，目录换成 _p6c1
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- scenes/vintage_old_school/scene_manifest.json
+New-Item -ItemType Directory -Force scenes/vintage_old_school/renders/_p6c1/clay | Out-Null
+Copy-Item scenes/vintage_old_school/renders/05_final_cam*.png scenes/vintage_old_school/renders/_p6c1/
+foreach ($c in $cams) {
+  blender -b --factory-startup --python tools/blender_shot_probe.py -- --manifest scenes/vintage_old_school/scene_manifest.json --camera $c --out scenes/vintage_old_school/renders/_p6c1/clay/$c.probe.json --assemble --render scenes/vintage_old_school/renders/_p6c1/clay/$c.png --mode clay --res 768
+}
+# 四条 score 命令同 R14a，把路径里的 _p6c_base 换成 _p6c1
+
+# R14e：逐镜对比
+uv run python -m tools.lookdev compare scenes/vintage_old_school/renders/_p6c_base scenes/vintage_old_school/renders/_p6c1 --json scenes/vintage_old_school/renders/_p6c1_compare.json
+uv run python -m tools.lookdev compare scenes/vintage_old_school/renders/_p6c_base/clay scenes/vintage_old_school/renders/_p6c1/clay --json scenes/vintage_old_school/renders/_p6c1_clay_compare.json
+```
+
+**通过标准**：
+
+- R14a / R14d：Blender 命令退出码 0、无 `Traceback`；`renders/lookdev_report.json` 的 `errors`、`none_slots` 为空。8 张白天成片 + 8 张粘土图都在。
+- R14b：全部退出码 0；`kit-expand` 预览说已与套件一致；`screen-budget` 报 `under=28`，且列表里**没有** `arch_*` 和 `cor_*`；plan 0 错误 0 警告。
+- R14c：8 个 `build.py` 都打印 `[detail] … -> PASS`；审计里 `arch_*` / `cor_*` 没有 `FAIL`（其他资产的 FAIL 照记，属于后续道具 PR）。
+- R14d 分数：Cam_01、Cam_04 的 clay 和 lookdev `overall` 都**不低于 R14a 基准 − 0.02**，P0 元素仍然 ok。
+- R14e：Cam_05 ~ Cam_08 看不到教室内部，`layout`、`structure` 应 ≥ 0.95；Cam_01 ~ Cam_04 允许变化，但 `layout` ≥ 0.85。
+- 画面检查（Cam_01 / Cam_02 / Cam_03 的粘土图和成片）：
+  - 西墙 4 扇窗：窗洞内外对齐，看不到外立面的墙皮挡在窗洞里；中间偏北那扇向外推开约 36°，其余关闭；窗框是绿漆（不是棕色）。
+  - 两组暖气片在窗下贴墙，不穿墙、不悬空，接一根落地立管和角阀。
+  - 走廊：外墙 5 扇窗、隔墙 3 个高气窗和教室门；南端墙的洞口里是原来的双开门，门和洞口之间没有缝也没有重叠；水磨石地面有铜分隔条。
+  - 铸铁件（暖气片、窗把手）看起来是哑光漆面，不再发灰发亮。
+
+**失败时**：贴出两份 compare json，以及 FAIL 镜头基准 / 迁移后两张图的 `compare_sheet side-by-side`；不要在渲染机上改清单。
+
+**收尾**：`_p6c_base/` **保留在本机**（后面 P6c-2 ~ P6c-5 都要对比它），但和 `_p6c1/`、compare json、`qa/`、`asset.blend`、`scene_master.blend` 一样都**不要提交**；
+用 `git restore scenes/vintage_old_school/renders/` 还原被覆盖的已跟踪成片。回报时在第 7 节模板末尾加一行：
+
+```text
+R14：基准 Cam_01 clay=… lookdev=…，Cam_04 clay=… lookdev=…；迁移后 Cam_01 clay=… lookdev=…，Cam_04 clay=… lookdev=…；compare 成片 OK …/8、粘土 OK …/8（低于线的：…）；build PASS …/8；detail FAIL（arch_/cor_）：…；画面问题：…
+```

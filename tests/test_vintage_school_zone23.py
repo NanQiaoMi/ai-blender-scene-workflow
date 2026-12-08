@@ -28,11 +28,13 @@ GATE3_ZONE23_RENDERS = [
 ]
 
 
-def test_zone23_all_31_standalone_build_scripts_parse_and_define_build() -> None:
+def test_zone23_all_35_standalone_build_scripts_parse_and_define_build() -> None:
     assert validate_manifest(MANIFEST_PATH) == []
     manifest = load_manifest(MANIFEST_PATH)
     z23_assets = [a for a in manifest["assets"] if a.get("zone") in TARGET_ZONES]
-    assert len(z23_assets) == 31
+    # P6c-1: 31 plus the classroom door leaf and transom sash (now in the corridor kit's inner
+    # wall) and the corridor kit's new south end wall and outer casement.
+    assert len(z23_assets) == 35
 
     runner = SCENE_DIR / "build_zone23.py"
     assert runner.is_file()

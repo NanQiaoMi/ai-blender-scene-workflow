@@ -26,11 +26,13 @@ GATE3_ZONE1_RENDERS = [
 ]
 
 
-def test_zone1_all_34_standalone_build_scripts_parse_and_define_build() -> None:
+def test_zone1_all_32_standalone_build_scripts_parse_and_define_build() -> None:
     assert validate_manifest(MANIFEST_PATH) == []
     manifest = load_manifest(MANIFEST_PATH)
     z1_assets = [a for a in manifest["assets"] if a.get("zone") == "zone_01_classroom"]
-    assert len(z1_assets) == 34
+    # P6c-1: 34 minus the retired door frame, minus the door leaf and transom sash that moved to
+    # the corridor kit (they sit in its inner wall), plus the room kit's open casement.
+    assert len(z1_assets) == 32
 
     # Shared helper & batch runner must parse cleanly
     for py_path in (ASSETS_DIR / "_geo_utils.py", SCENE_DIR / "build_zone1.py"):

@@ -10,7 +10,7 @@
 |---|---|---|
 | `REBUILD_ASSETS` + `_rebuild_upgraded_foliage()` | `lookdev.json` → `rebuild_assets`（77 个） | 总装前逐个跑 `build.py` 重存 `asset.blend`；`plan` 会检查每个 id 都是清单里的 `bpy_script` 资产 |
 | `_assemble_campus()`：黑板 / 标语 / 地图 `y -= 0.055` | `scene_manifest.json` 三个资产的 `location_m` 直接减 0.055 | 摆放只认清单（AGENTS.md 单一真相源）；旧脚本同步删掉了这段，避免重复偏移 |
-| `_assemble_campus()`：中间窗扇强制转 36° | 清单 `ovr_window_sash_open_mid.rotation_deg = [0, 0, 36]`，删掉该条的枢轴覆盖 | 同上 |
+| `_assemble_campus()`：中间窗扇强制转 36° | 清单 `ovr_window_sash_open_mid.rotation_deg = [0, 0, 36]`，删掉该条的枢轴覆盖（P6c-1 起改为教室套件 `open_deg: 36` 的独立窗扇 `arch_casement_window_sash_open`） | 同上 |
 | `_assemble_campus()` 其余（资产、实例、覆盖实例、相机） | 通用 `assemble_scene()` | 根节点名由 `<id>_ROOT` 变为 `<id>_root`；钩子不依赖根节点名 |
 | `_manifest_uv()` / `_tex_stem()` | 计划解析：`texture` 的 `tile_size_m` → `1/tile`，否则 `uv_scale`；文件按 `tex_stem` 找 | 配置里每个贴图材质都写了 `texture` + `tex_stem` + `uv_scale`（兜底） |
 | `_build_material_library()`：15 个 `SLOT_*` | `materials` 中 15 个 `SLOT_*` 条目（全部显式参数） | 窗帘的半透 / 透明、叶片的 `files`（反照率 + alpha）、玻璃都在配置里 |

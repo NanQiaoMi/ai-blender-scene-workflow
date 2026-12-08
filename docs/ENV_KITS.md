@@ -41,6 +41,9 @@
 | --- | --- |
 | `width` / `depth` / `height` / `wall_t` | 房间 X / Y 尺寸、层高、墙厚（默认 0.24） |
 | `walls.<north\|south\|east\|west>` | 每面墙：`none`（不建，用于和邻居共用墙）、`windows: {count, width, sill, head, at}`、`openings: [{kind: window\|door\|opening, at, width, sill, head, hinge}]`、`back_finish: plain\|interior`（背面也做墙裙踢脚）、`fixtures`（本墙覆盖） |
+| `walls.<side>.radiators` | 窗下铸铁暖气片（P6c-1）：`true` = 本墙每扇窗下一组；`{at: [..], length, height}` 指定位置（默认长 1.35、高 0.80）。暖气片贴墙放在屋内一侧，顶面要比窗台低 3 cm 以上，也不能挡门（否则 `KIT_OPENING_OVERLAP`） |
+| `openings[].open_deg` | 窗扇开启角（0–120°，P6c-1）。开着的窗扇是单独的构件 `sash_<宽>x<高>_o<角度>`，向屋外推开；上亮子保持关闭 |
+| `min_pier` | 洞口到墙角、洞口之间的最小墙垛（默认 0.20，可设 0.10–1.0）。老教室的窗贴着墙角，用 0.15 |
 | `fixtures` | `{vents, conduit, switch, sockets}` 或 `false`。默认：每 6 m 一个高位通风口、挂镜线上方一条明线管、第一扇门旁一个开关（从线管引下）、最长低位墙段一个插座 |
 | `dado` | `{height}` 或 `false` |
 | `trims` | `["skirting", "chair_rail", "picture_rail"]` 的子集 |
@@ -177,7 +180,7 @@
 | `KIT_OPENING_SIZE` | 洞口宽或高 < 0.30 m |
 | `KIT_OPENING_RANGE` | 窗台低于地面，或洞顶离顶棚不足 0.15 m |
 | `KIT_DOOR_SILL` | 门洞没落地 |
-| `KIT_PIER` / `KIT_OPENING_OVERLAP` | 洞口离墙角或彼此不足 0.20 m / 洞口重叠 |
+| `KIT_PIER` / `KIT_OPENING_OVERLAP` | 洞口离墙角或彼此不足 `min_pier`（默认 0.20 m）/ 洞口重叠，或暖气片顶到窗台、挡住门 |
 | `KIT_ID_LENGTH` / `KIT_ID_INVALID` | 生成的资产 id 超长或不合法（缩短 environment id）；`asset_ids` 里写了套件没有的构件，或两个构件映射到同一个 id |
 | `KIT_ID_CONFLICT` | 已有同名的手工资产，套件不会覆盖它 |
 | `KIT_STEP_RISE` | facade 入口台阶每级高度不在 0.12–0.20 m（改 `floor_z` 或 `entrance.risers`） |
@@ -249,6 +252,8 @@ uv run python -m tools.manifest_tool kit-expand scenes/<scene>/scene_manifest.js
 - 没写进 `asset_ids` 的同名手工资产仍然报 `KIT_ID_CONFLICT`。
 
 注意接管后 `tier` 仍是旧值；想让机位推算，就改成 `auto`（`screen-budget --strict` 会把不够的报出来）。
+
+老校园（P6c-1）就是这样迁的：教室 `cls`（room）和走廊 `cor`（corridor）两个环境接管了 13 个旧 id，例如整面西墙 `wall_west → arch_wall_window_bay_frame`、窗扇 `sash_1740x1740 → arch_casement_window_sash`、开着的中间窗 `sash_1740x1740_o36 → arch_casement_window_sash_open`（新 id）。原来按开间复制的实例（4 段窗墙、2 组暖气片、上亮子等）都删掉了，由套件自己的 `instances[]`（带 `generated_by`）摆放。黑板、讲台和走廊尽头的双开门仍是手工道具，套件只留洞口（`kind: opening`）。
 
 ## 4. 和其他环节的衔接
 
