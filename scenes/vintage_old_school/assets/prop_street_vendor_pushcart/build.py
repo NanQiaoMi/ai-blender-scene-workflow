@@ -1,11 +1,15 @@
-"""Standalone asset builder: prop_street_vendor_pushcart (1.58 x 1.92 x 2.18 m).
+"""Standalone asset builder: prop_street_vendor_pushcart, craft_kit (P6c-4).
 
-Authentic 1980s Chinese street vendor pushcart (街头老式冰棍汽水零食推车): twin spoked
-26-inch bicycle wheels with dark rubber tires, wooden plank cart frame with twin curved
-push handles & rear stand legs, white insulated wooden ice-lolly chest (`老冰棍`) topped
-with folded cotton thermal quilt, stacked glass soda bottles & woven bamboo snack basket,
-overhead bamboo pole supporting a red-and-cream striped sunshade umbrella, & a dedicated
-child signboard `prop_street_vendor_pushcart_Sign` for `pushcart_sign_decal.png`.
+1980s street vendor ice-lolly & soda pushcart (街头老式冰棍汽水零食推车), front toward -Y:
+two spoked 26-inch wheels on a steel axle, a plank bed on side rails with iron corner straps,
+long push handles with rubber grips and a fold-down stand, a white insulated ice-lolly chest
+with a hinged lid, clasps and a quilted cotton cover draped over it, a crate of turned green
+soda bottles with red caps, a round woven basket of fruit, a steelyard beam scale with its
+weight, and a bamboo pole carrying a striped twelve-gore market umbrella with ribs, a scalloped
+valance and a turned finial.
+
+Child ``_Sign`` (plaque on the chest front, decal ``pushcart_sign_decal.png``) faces -Y.
+Slots (lookdev assigns by index): 0 wood, 1 iron, 2 cream, 3 rubber, 4 green, 5 red.
 """
 
 from __future__ import annotations
@@ -18,289 +22,322 @@ ROOT = Path(__file__).resolve().parents[4]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import bmesh  # noqa: E402
-import bpy  # noqa: E402
-
-from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
-    add_box,
-    add_box_bottom,
-    add_cylinder,
-    add_sphere,
-    build_mesh_object,
-    run_build_and_save,
+from blender_lib.craft_kit import add_blade  # noqa: E402
+from scenes.vintage_old_school.assets._craft_prop import (  # noqa: E402
+    Part,
+    box,
+    cbox,
+    lathe,
+    plank_top,
+    ring,
+    rod,
+    rot_axes,
+    run,
+    screw,
+    spoked_wheel,
+    sweep,
 )
 
 ASSET_ID = "prop_street_vendor_pushcart"
 OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
+SLOTS = [
+    "SLOT_WOOD_DESK",
+    "SLOT_METAL_IRON",
+    "SLOT_WALL_PLASTER",
+    "SLOT_CHALKBOARD",
+    "SLOT_DADO_GREEN",
+    "SLOT_BRICK_RED",
+]
+WOOD, IRON, CREAM, RUBBER, GREEN, RED = range(6)
+
+WHEEL_R = 0.34
+BED_Z = 0.42
+BOX_Z = BED_Z + 0.082
+POLE = (-0.36, 0.36)
+UMB_Z, UMB_R, GORES = 2.06, 0.88, 12
 
 
-def _add_spoked_wheel(
-    bm: bmesh.types.BMesh,
-    cx: float,
-    cy: float,
-    cz: float,
-    radius: float,
-    *,
-    tire_mat: int = 3,
-    rim_mat: int = 1,
-) -> None:
-    """Build a realistic spoked cart wheel oriented along X axle."""
-    segs = 24
-    for i in range(segs):
-        a0 = (2.0 * math.pi * i) / segs
-        a1 = (2.0 * math.pi * (i + 1)) / segs
-        am = 0.5 * (a0 + a1)
-        seg_len = 2.0 * radius * math.sin(math.pi / segs) * 1.06
-        # Dark rubber tire tread
-        add_box(
-            bm,
-            (cx, cy + radius * math.cos(am), cz + radius * math.sin(am)),
-            (0.044, seg_len, 0.036),
-            rot_deg=(math.degrees(am) + 90.0, 0.0, 0.0),
-            mat_idx=tire_mat,
-        )
-        # Inner steel rim
-        rim_r = radius - 0.026
-        add_box(
-            bm,
-            (cx, cy + rim_r * math.cos(am), cz + rim_r * math.sin(am)),
-            (0.030, seg_len * 0.94, 0.018),
-            rot_deg=(math.degrees(am) + 90.0, 0.0, 0.0),
-            mat_idx=rim_mat,
-        )
-    # Hub & 12 wire spokes
-    add_cylinder(
-        bm,
-        (cx, cy, cz),
-        0.028,
-        0.028,
-        0.075,
-        segments=12,
-        rot_deg=(0.0, 90.0, 0.0),
-        mat_idx=rim_mat,
-    )
-    for si in range(12):
-        ang = (2.0 * math.pi * si) / 12.0
-        sr = radius - 0.03
-        add_box(
-            bm,
-            (cx, cy + 0.5 * sr * math.cos(ang), cz + 0.5 * sr * math.sin(ang)),
-            (0.005, sr, 0.005),
-            rot_deg=(math.degrees(ang), 0.0, 0.0),
-            mat_idx=rim_mat,
-        )
-
-
-def build() -> bpy.types.Object:
-    # Material indices:
-    # 0 = SLOT_WOOD_DESK (weathered plank cart bed, handles, woven basket)
-    # 1 = SLOT_METAL_IRON (axle, steel rims, spokes, corner iron brackets, umbrella ribs)
-    # 2 = SLOT_WALL_PLASTER (white painted insulated ice-lolly chest & cream umbrella panels)
-    # 3 = SLOT_CHALKBOARD (black rubber tires, iron weight)
-    # 4 = SLOT_DADO_GREEN (green glass soda bottles, wooden crate)
-    # 5 = SLOT_BRICK_RED (rebound in lookdev -> red striped umbrella canopy & red price tags)
-    bm = bmesh.new()
-
-    wheel_r = 0.34
-    bed_z = 0.42
-
-    # 1. Twin 26-inch spoked bicycle wheels + steel axle + rear folding stand legs
+def _chassis(bm) -> None:
     for sx in (-0.54, 0.54):
-        _add_spoked_wheel(bm, sx, -0.05, wheel_r, wheel_r, tire_mat=3, rim_mat=1)
-    add_cylinder(
-        bm,
-        (0.0, -0.05, wheel_r),
-        0.016,
-        0.016,
-        1.18,
-        segments=10,
-        rot_deg=(0.0, 90.0, 0.0),
-        mat_idx=1,
-    )
-    # Rear steel support legs resting on ground (y = +0.52)
-    for sx in (-0.40, 0.40):
-        add_box_bottom(bm, sx, 0.50, 0.0, 0.036, 0.036, bed_z, mat_idx=1)
-    add_box_bottom(bm, 0.0, 0.50, 0.14, 0.82, 0.026, 0.026, mat_idx=1)
-
-    # 2. Wooden plank flatbed frame + side guard rails + twin extended rear push handles (+Y)
-    add_box_bottom(bm, 0.0, 0.02, bed_z, 0.94, 1.24, 0.06, bevel=0.005, mat_idx=0)
-    # Individual top deck planks
+        spoked_wheel(bm, (sx, -0.05, WHEEL_R), WHEEL_R, tire_mat=RUBBER, rim_mat=IRON)
+    rod(bm, (-0.6, -0.05, WHEEL_R), (0.6, -0.05, WHEEL_R), 0.016, seg=10, mat=IRON)
+    for sx in (-0.42, 0.42):  # axle hangers up to the bed
+        rod(bm, (sx, -0.05, WHEEL_R), (sx, -0.05, BED_Z), 0.014, seg=8, mat=IRON)
+    for sx in (-0.4, 0.4):  # fold-down stand legs with feet
+        rod(bm, (sx, 0.5, BED_Z), (sx, 0.52, 0.02), 0.018, seg=8, mat=IRON)
+        lathe(
+            bm,
+            [(0.004, 0.0), (0.03, 0.0), (0.026, 0.02), (0.004, 0.022)],
+            (sx, 0.52, 0.0),
+            seg=10,
+            mat=RUBBER,
+        )
+    rod(bm, (-0.4, 0.51, 0.15), (0.4, 0.51, 0.15), 0.013, seg=8, mat=IRON)
+    # bed: frame, deck planks, side and front rails with iron corner straps
+    box(bm, 0.0, 0.02, BED_Z, 0.94, 1.24, 0.06, r=0.01, seg=2, mat=WOOD)
     for pi in range(6):
-        px = -0.38 + pi * 0.152
-        add_box_bottom(bm, px, 0.02, bed_z + 0.06, 0.136, 1.22, 0.022, bevel=0.002, mat_idx=0)
-    # Side wooden railing frames + iron corner braces
+        plank_top(bm, -0.38 + pi * 0.152, 0.02, BED_Z + 0.06, 0.136, 1.22, 0.022, mat=WOOD)
     for sx in (-0.45, 0.45):
-        add_box_bottom(bm, sx, 0.02, bed_z + 0.08, 0.036, 1.22, 0.24, bevel=0.003, mat_idx=0)
-        # Extended push handles toward +Y (rear)
-        add_box(
-            bm,
-            (sx, 0.82, bed_z + 0.22),
-            (0.042, 0.62, 0.042),
-            rot_deg=(24.0, 0.0, 0.0),
-            bevel=0.004,
-            mat_idx=0,
-        )
-        add_cylinder(
-            bm,
-            (sx, 1.09, bed_z + 0.34),
-            0.024,
-            0.024,
-            0.14,
-            segments=10,
-            rot_deg=(66.0, 0.0, 0.0),
-            mat_idx=3,
-        )
-    # Front rail (-Y) & handle crossbar
-    add_box_bottom(bm, 0.0, -0.58, bed_z + 0.08, 0.92, 0.036, 0.24, bevel=0.003, mat_idx=0)
-    add_box_bottom(bm, 0.0, 0.78, bed_z + 0.16, 0.90, 0.032, 0.032, mat_idx=1)
-
-    # 3. Classic white insulated wooden popsicle/ice-lolly box (`老冰棍箱`) on left half
-    box_z = bed_z + 0.082
-    add_box_bottom(bm, -0.15, -0.05, box_z, 0.56, 0.72, 0.52, bevel=0.008, mat_idx=2)
-    # Top hinged wooden rim + metal clasps
-    add_box_bottom(bm, -0.15, -0.05, box_z + 0.52, 0.60, 0.76, 0.055, bevel=0.006, mat_idx=2)
-    for cy_c in (-0.22, 0.12):
-        add_box_bottom(bm, -0.45, cy_c, box_z + 0.50, 0.025, 0.055, 0.06, mat_idx=1)
-    # Folded thick white cotton insulating quilt draped over lid corner!
-    add_box_bottom(
-        bm,
-        -0.14,
-        0.08,
-        box_z + 0.575,
-        0.52,
-        0.44,
-        0.085,
-        rot_deg=(0.0, 0.0, 6.0),
-        bevel=0.024,
-        mat_idx=2,
-    )
-    add_box(
-        bm,
-        (-0.14, -0.16, box_z + 0.53),
-        (0.50, 0.08, 0.18),
-        rot_deg=(-22.0, 0.0, 4.0),
-        bevel=0.02,
-        mat_idx=2,
-    )
-
-    # 4. Right-side soda bottle crate (3x3 green glass soda bottles) & woven bamboo snack basket
-    add_box_bottom(bm, 0.27, -0.30, box_z, 0.32, 0.34, 0.18, bevel=0.004, mat_idx=0)
-    for bix in (-0.09, 0.0, 0.09):
-        for biy in (-0.09, 0.0, 0.09):
-            add_cylinder(
+        box(bm, sx, 0.02, BED_Z + 0.08, 0.036, 1.22, 0.035, r=0.008, mat=WOOD)
+        box(bm, sx, 0.02, BED_Z + 0.285, 0.036, 1.22, 0.035, r=0.008, mat=WOOD)
+        for py in (-0.5, -0.1, 0.3):  # rail spindles
+            rod(bm, (sx, py, BED_Z + 0.11), (sx, py, BED_Z + 0.29), 0.012, seg=8, mat=WOOD)
+        for py in (-0.58, 0.6):
+            cbox(bm, (sx, py, BED_Z + 0.16), (0.045, 0.05, 0.22), r=0.004, mat=IRON)
+            screw(
                 bm,
-                (0.27 + bix, -0.30 + biy, box_z + 0.16),
-                0.028,
-                0.015,
-                0.23,
-                segments=10,
-                mat_idx=4,
+                (sx * 1.06, py, BED_Z + 0.2),
+                (math.copysign(1.0, sx), 0.0, 0.0),
+                0.007,
+                mat=IRON,
             )
-            add_cylinder(
+        # push handle with rubber grip
+        sweep(
+            bm,
+            0.042,
+            0.042,
+            [(sx, 0.55, BED_Z + 0.1), (sx, 0.8, BED_Z + 0.2), (sx, 1.05, BED_Z + 0.33)],
+            mat=WOOD,
+            ease=0.006,
+        )
+        rod(
+            bm,
+            (sx, 1.03, BED_Z + 0.32),
+            (sx, 1.15, BED_Z + 0.38),
+            0.026,
+            seg=10,
+            mat=RUBBER,
+            ease=0.008,
+        )
+    box(bm, 0.0, -0.58, BED_Z + 0.08, 0.92, 0.036, 0.24, r=0.008, mat=WOOD)
+    rod(bm, (-0.45, 0.78, BED_Z + 0.18), (0.45, 0.78, BED_Z + 0.18), 0.016, seg=8, mat=IRON)
+
+
+def _chest(bm) -> None:
+    box(bm, -0.15, -0.05, BOX_Z, 0.56, 0.72, 0.52, r=0.02, seg=3, mat=CREAM)
+    box(bm, -0.15, -0.05, BOX_Z, 0.58, 0.74, 0.05, r=0.012, seg=2, mat=CREAM)  # kick band
+    box(bm, -0.15, -0.05, BOX_Z + 0.52, 0.6, 0.76, 0.055, r=0.018, seg=2, mat=CREAM)  # lid
+    for cy in (-0.22, 0.12):
+        box(bm, -0.45, cy, BOX_Z + 0.48, 0.018, 0.055, 0.08, r=0.004, mat=IRON)
+        rod(bm, (-0.462, cy, BOX_Z + 0.5), (-0.462, cy, BOX_Z + 0.56), 0.006, seg=6, mat=IRON)
+    for hx in (-0.3, 0.0):  # lid hinges at the back
+        rod(
+            bm,
+            (hx - 0.04, 0.33, BOX_Z + 0.53),
+            (hx + 0.04, 0.33, BOX_Z + 0.53),
+            0.01,
+            seg=8,
+            mat=IRON,
+        )
+    # quilted cotton cover: puffy pad on the lid and a fold hanging down the front
+    for qx in (-0.3, -0.14, 0.02):
+        for qy in (-0.06, 0.08, 0.22):
+            cbox(
                 bm,
-                (0.27 + bix, -0.30 + biy, box_z + 0.28),
-                0.014,
-                0.014,
-                0.02,
-                segments=8,
-                mat_idx=5,
+                (qx, qy, BOX_Z + 0.61),
+                (0.17, 0.15, 0.07),
+                r=0.03,
+                seg=3,
+                mat=CREAM,
+                axes=rot_axes(0.0, 0.0, 6.0),
             )
-
-    # Round woven bamboo basket filled with fruit/snacks on right-rear
-    add_cylinder(bm, (0.25, 0.22, box_z + 0.12), 0.15, 0.20, 0.24, segments=16, mat_idx=0)
-    for fx, fy, fz in (
-        (0.20, 0.18, 0.23),
-        (0.30, 0.24, 0.24),
-        (0.24, 0.28, 0.23),
-        (0.27, 0.15, 0.24),
-    ):
-        add_sphere(bm, (fx, fy, box_z + fz), 0.048, u_segments=10, v_segments=8, mat_idx=5)
-
-    # Hanging vintage wooden beam scale (`杆秤`) & red coin pouch on side rail
-    add_cylinder(
+    cbox(
         bm,
-        (0.47, 0.05, box_z + 0.26),
-        0.008,
-        0.006,
-        0.48,
-        segments=8,
-        rot_deg=(88.0, 0.0, 0.0),
-        mat_idx=0,
+        (-0.14, -0.17, BOX_Z + 0.53),
+        (0.5, 0.06, 0.16),
+        r=0.025,
+        seg=3,
+        mat=CREAM,
+        axes=rot_axes(-22.0, 0.0, 4.0),
     )
-    add_cylinder(bm, (0.48, -0.10, box_z + 0.14), 0.032, 0.032, 0.045, segments=10, mat_idx=3)
 
-    # 5. Tall bamboo umbrella pole + 8-panel red-and-cream striped market sunshade umbrella!
-    pole_x, pole_y = -0.36, 0.36
-    add_cylinder(bm, (pole_x, pole_y, 1.24), 0.022, 0.018, 1.72, segments=10, mat_idx=0)
-    add_sphere(bm, (pole_x, pole_y, 2.13), 0.030, u_segments=10, v_segments=8, mat_idx=0)
-    umb_z = 2.06
-    umb_r = 0.88
-    num_panels = 12
-    for pi in range(num_panels):
-        a0 = (2.0 * math.pi * pi) / num_panels
-        a1 = (2.0 * math.pi * (pi + 1)) / num_panels
-        am = 0.5 * (a0 + a1)
-        panel_w = 2.0 * umb_r * math.sin(math.pi / num_panels) * 1.04
-        # Alternating red (5) and cream (2) umbrella gores
-        p_mat = 5 if pi % 2 == 0 else 2
-        add_box(
-            bm,
-            (
-                pole_x + 0.48 * umb_r * math.cos(am),
-                pole_y + 0.48 * umb_r * math.sin(am),
-                umb_z - 0.10,
-            ),
-            (umb_r * 0.98, panel_w * 0.65, 0.014),
-            rot_deg=(0.0, 15.0, math.degrees(am)),
-            mat_idx=p_mat,
-        )
-        # Hanging scalloped cloth valance edge
-        add_box(
-            bm,
-            (
-                pole_x + 0.94 * umb_r * math.cos(am),
-                pole_y + 0.94 * umb_r * math.sin(am),
-                umb_z - 0.27,
-            ),
-            (0.012, panel_w * 0.96, 0.11),
-            rot_deg=(0.0, 0.0, math.degrees(am)),
-            mat_idx=p_mat,
-        )
-        # Steel underside rib
-        add_box(
-            bm,
-            (
-                pole_x + 0.46 * umb_r * math.cos(am),
-                pole_y + 0.46 * umb_r * math.sin(am),
-                umb_z - 0.12,
-            ),
-            (umb_r * 0.92, 0.008, 0.008),
-            rot_deg=(0.0, 15.0, math.degrees(am)),
-            mat_idx=1,
-        )
 
-    cart_obj = build_mesh_object(
-        ASSET_ID,
+def _crate_basket_scale(bm) -> None:
+    cx, cy = 0.27, -0.3
+    box(bm, cx, cy, BOX_Z, 0.32, 0.34, 0.18, r=0.01, seg=2, mat=WOOD)
+    for s in (-1.0, 1.0):  # hand slots
+        box(bm, cx + s * 0.162, cy, BOX_Z + 0.12, 0.008, 0.1, 0.03, r=0.004, mat=IRON)
+    for bx in (-0.09, 0.0, 0.09):
+        for by in (-0.09, 0.0, 0.09):
+            lathe(
+                bm,
+                [
+                    (0.004, 0.0),
+                    (0.028, 0.0),
+                    (0.029, 0.12),
+                    (0.016, 0.18),
+                    (0.013, 0.22),
+                    (0.015, 0.23),
+                    (0.004, 0.232),
+                ],
+                (cx + bx, cy + by, BOX_Z + 0.04),
+                seg=10,
+                mat=GREEN,
+            )
+            lathe(
+                bm,
+                [(0.004, 0.0), (0.017, 0.0), (0.017, 0.012), (0.004, 0.014)],
+                (cx + bx, cy + by, BOX_Z + 0.272),
+                seg=10,
+                mat=RED,
+            )
+    # woven basket: flared turned body with weave rings, fruit heaped inside
+    bx, by = 0.25, 0.22
+    lathe(
         bm,
         [
-            "SLOT_WOOD_DESK",
-            "SLOT_METAL_IRON",
-            "SLOT_WALL_PLASTER",
-            "SLOT_CHALKBOARD",
-            "SLOT_DADO_GREEN",
-            "SLOT_BRICK_RED",
+            (0.004, 0.0),
+            (0.15, 0.0),
+            (0.2, 0.22),
+            (0.21, 0.24),
+            (0.19, 0.24),
+            (0.14, 0.03),
+            (0.004, 0.03),
         ],
-        uv_scale=1.2,
+        (bx, by, BOX_Z),
+        seg=20,
+        mat=WOOD,
+    )
+    for z in (0.06, 0.12, 0.18):
+        ring(bm, 0.15 + 0.23 * z, 0.008, (bx, by, BOX_Z + z), seg=20, tseg=1, mat=WOOD)
+    for fx, fy, fz in (
+        (0.2, 0.18, 0.2),
+        (0.3, 0.24, 0.21),
+        (0.24, 0.28, 0.2),
+        (0.27, 0.15, 0.22),
+        (0.25, 0.22, 0.26),
+    ):
+        lathe(
+            bm,
+            [(0.004, -0.048), (0.035, -0.04), (0.048, 0.0), (0.035, 0.04), (0.004, 0.046)],
+            (fx, fy, BOX_Z + fz),
+            seg=12,
+            mat=RED,
+        )
+    # steelyard beam scale hung on the side rail, with its weight
+    rod(
+        bm,
+        (0.47, -0.19, BOX_Z + 0.27),
+        (0.47, 0.29, BOX_Z + 0.25),
+        0.008,
+        r1=0.005,
+        seg=8,
+        mat=WOOD,
+    )
+    for ty in (-0.12, -0.02, 0.08, 0.18):
+        ring(
+            bm,
+            0.009,
+            0.003,
+            (0.47, ty, BOX_Z + 0.264),
+            axis=(0.0, 1.0, 0.0),
+            seg=8,
+            tseg=1,
+            mat=IRON,
+        )
+    rod(bm, (0.47, -0.1, BOX_Z + 0.26), (0.48, -0.1, BOX_Z + 0.19), 0.003, seg=4, mat=IRON)
+    lathe(
+        bm,
+        [(0.004, 0.0), (0.024, 0.0), (0.032, 0.02), (0.022, 0.045), (0.006, 0.05), (0.004, 0.055)],
+        (0.48, -0.1, BOX_Z + 0.135),
+        seg=12,
+        mat=RUBBER,
     )
 
-    # Dedicated child signboard plaque on upper front face of ice-lolly chest, completely clear
-    # above the z = 0.74 front wooden cart rail (`pushcart_sign_decal.png`)
-    bm_sign = bmesh.new()
-    add_box_bottom(bm_sign, -0.15, -0.425, box_z + 0.25, 0.56, 0.022, 0.24, bevel=0.002, mat_idx=0)
-    sign_obj = build_mesh_object(f"{ASSET_ID}_Sign", bm_sign, ["SLOT_WALL_PLASTER"], uv_scale=1.0)
-    sign_obj.parent = cart_obj
-    return cart_obj
+
+def _umbrella(bm) -> None:
+    px, py = POLE
+    lathe(
+        bm,
+        [(0.004, BOX_Z), (0.024, BOX_Z), (0.022, 2.1), (0.012, 2.12), (0.004, 2.12)],
+        (px, py, 0.0),
+        seg=10,
+        mat=WOOD,
+    )
+    for z in (0.9, 1.3, 1.7):  # bamboo nodes
+        ring(bm, 0.022, 0.008, (px, py, z), seg=10, tseg=1, mat=WOOD)
+    rod(bm, (px, py, BOX_Z), (-0.45, py, BOX_Z + 0.2), 0.008, seg=6, mat=IRON)  # rail clamp
+    lathe(
+        bm,
+        [(0.004, 0.0), (0.03, 0.0), (0.03, 0.03), (0.02, 0.05), (0.024, 0.07), (0.004, 0.1)],
+        (px, py, UMB_Z + 0.03),
+        seg=12,
+        mat=WOOD,
+    )
+    slope = math.radians(15.0)
+    w = 2.0 * UMB_R * math.sin(math.pi / GORES) * 1.02
+    for gi in range(GORES):
+        a = 2.0 * math.pi * (gi + 0.5) / GORES
+        ca, sa = math.cos(a), math.sin(a)
+        mat = RED if gi % 2 == 0 else CREAM
+        tip = (
+            px + UMB_R * math.cos(slope) * ca,
+            py + UMB_R * math.cos(slope) * sa,
+            UMB_Z + 0.06 - UMB_R * math.sin(slope),
+        )
+        nrm = (ca * math.sin(slope), sa * math.sin(slope), math.cos(slope))
+        add_blade(
+            bm,
+            (px, py, UMB_Z + 0.06),
+            tip,
+            (0.01, w * 0.26, w * 0.52, w * 0.78, w),
+            0.008,
+            nrm,
+            segments=1,
+            camber=0.012,
+            mat_idx=mat,
+        )
+        cbox(
+            bm,
+            (tip[0] + 0.01 * ca, tip[1] + 0.01 * sa, tip[2] - 0.06),
+            (0.012, w * 0.96, 0.11),
+            r=0.005,
+            mat=mat,
+            axes=rot_axes(0.0, 0.0, math.degrees(a)),
+        )
+        lathe(
+            bm,
+            [(0.004, 0.0), (w * 0.45, 0.0), (w * 0.38, -0.03), (0.004, -0.045)],
+            (tip[0] + 0.012 * ca, tip[1] + 0.012 * sa, tip[2] - 0.115),
+            axis=(ca, sa, 0.0),
+            seg=8,
+            mat=mat,
+        )
+        ra = 2.0 * math.pi * gi / GORES
+        rib_tip = (
+            px + 0.86 * math.cos(ra),
+            py + 0.86 * math.sin(ra),
+            UMB_Z + 0.04 - 0.86 * math.tan(slope),
+        )
+        rod(bm, (px, py, UMB_Z + 0.04), rib_tip, 0.004, seg=4, mat=IRON)
+        rod(
+            bm,
+            (px, py, UMB_Z - 0.35),
+            (px + 0.4 * math.cos(ra), py + 0.4 * math.sin(ra), UMB_Z - 0.06),
+            0.003,
+            seg=4,
+            mat=IRON,
+        )
+    ring(bm, 0.03, 0.012, (px, py, UMB_Z - 0.35), seg=10, tseg=1, mat=IRON)  # runner
+
+
+def _sign(bm) -> None:
+    box(bm, -0.15, -0.425, BOX_Z + 0.25, 0.56, 0.022, 0.24, r=0.002)
+
+
+PARTS = [
+    Part(
+        "", SLOTS, (_chassis, _chest, _crate_basket_scale, _umbrella), uv_scale=1.2, sharp_deg=40.0
+    ),
+    Part("Sign", ["SLOT_WALL_PLASTER"], (_sign,), uv_scale=1.0, smooth=False),
+]
+
+
+def build():
+    from scenes.vintage_old_school.assets._craft_prop import build_parts
+
+    return build_parts(ASSET_ID, PARTS)
 
 
 if __name__ == "__main__":
-    run_build_and_save(ASSET_ID, build, OUT_BLEND)
+    run(ASSET_ID, PARTS, OUT_BLEND)
