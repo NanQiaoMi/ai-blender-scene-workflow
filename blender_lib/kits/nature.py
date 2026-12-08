@@ -20,7 +20,7 @@ from collections.abc import Callable, Mapping, Sequence
 from functools import lru_cache
 from typing import Any
 
-from blender_lib.craft_kit import add_loft
+from blender_lib.craft_kit import add_loft, add_mesh, leaf_cluster_mesh, needle_spray_mesh
 from blender_lib.env_details import generate_tree_skeleton
 from blender_lib.kits.grounds import _hash
 from blender_lib.kits.measure import RecordingBMesh
@@ -326,6 +326,24 @@ def _replay_centred(bm, rec: RecordingBMesh) -> None:
         nf.material_index = f.material_index
 
 
+def _leaf_clump(bm, c: Pt3, s: float, seed: float, *, leaf: float, mat: int, flat: float = 0.35):
+    """Leaf-level clump (D2): separate V-folded leaves on a spheroid shell of radius ``s``,
+    leaf count scaled with the shell area so density stays constant across sizes."""
+    n = int(min(420, max(70, 210 * (s / 0.8) ** 2)))
+    add_mesh(
+        bm,
+        leaf_cluster_mesh(
+            (c[0], c[1], c[2]),
+            (s, s, s * (1.0 - 0.4 * flat)),
+            seed,
+            leaves=n,
+            leaf_len=leaf,
+            leaf_w=leaf * 0.55,
+        ),
+        mat_idx=mat,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Broadleaf tree
 # ---------------------------------------------------------------------------
@@ -363,22 +381,19 @@ def _grow_broadleaf(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         mid = b["points"][1]
         for j, c in enumerate((tip, mid) if b["level"] == 3 else (tip,)):
             s = crown_r * (0.55 + 0.35 * _hash(k, j, seed))
-            _blob(
+            _leaf_clump(
                 bm,
                 (c[0], c[1], c[2] + 0.2 * s),
-                (s, s, s * 0.78),
+                s,
                 seed + k * 7 + j,
-                noise=0.22,
-                lon=10,
-                lat=6,
-                flat=0.35,
+                leaf=min(0.20, max(0.10, 0.017 * H)),
                 mat=leaf,
             )
 
 
 def build_tree_broadleaf(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     """Broadleaf tree: Leonardo-rule skeleton (curved tapering limbs, root flare, bark ridges) and
-    lumpy leaf clumps; recentred on its bbox."""
+    leaf-level clumps of separate folded leaves at the twig tips; recentred on its bbox."""
     rec = RecordingBMesh()
     _grow_broadleaf(rec, p, mi)
     _replay_centred(bm, rec)
@@ -405,40 +420,48 @@ def _grow_conifer(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         mat=bark,
         bark=0.05,
     )
-    tiers = max(6, round(H / 0.85))
+    tiers = max(8, round(H / 0.55))
     z_lo, z_hi = H * 0.18, H * 0.98
     for t in range(tiers):
         u = t / (tiers - 1)
         z = z_lo + (z_hi - z_lo) * u
         R = H * 0.23 * (1.0 - u) ** 0.9 + 0.12
         droop = 0.32 * R + 0.05
-        n = 20
         rot = _hash(t, seed) * 2 * math.pi
         cx = lean * 1.5 * z / H
 
-        def ring(rad: float, dz: float, jag: float, t=t, rot=rot, cx=cx, z=z, n=n) -> list[Pt3]:
-            out = []
-            for k in range(n):
-                th = rot + 2 * math.pi * k / n
-                rr = rad * (1.0 + (jag if k % 2 else -jag) + 0.12 * (_hash(t, k, seed) - 0.5))
-                out.append((cx + rr * math.cos(th), rr * math.sin(th), z + dz))
-            return out
-
-        add_loft(
-            bm,
-            [
-                ring(0.06, 0.12, 0.0),
-                ring(R * 0.55, -droop * 0.35, 0.10),
-                ring(R, -droop, 0.22),
-                ring(R * 0.82, -droop - 0.10, 0.18),
-                ring(0.08, -0.12, 0.0),
-            ],
-            mat_idx=needle,
-        )
+        # D2: a whorl of drooping branches with needle sprays instead of one solid skirt.
+        nb = max(6, min(12, round(5 + 4 * R)))
+        for b_i in range(nb):
+            th = rot + 2 * math.pi * (b_i + 0.3 * (_hash(t, b_i, seed) - 0.5)) / nb
+            reach = R * (0.85 + 0.3 * _hash(b_i, t, seed))
+            root = (cx + 0.6 * r0 * math.cos(th), 0.6 * r0 * math.sin(th), z)
+            tip = (cx + reach * math.cos(th), reach * math.sin(th), z - droop)
+            mid = (
+                cx + 0.55 * reach * math.cos(th),
+                0.55 * reach * math.sin(th),
+                z - 0.25 * droop + 0.05,
+            )
+            _tube(bm, [root, mid, tip], [0.018 + 0.01 * R, 0.012, 0.004], segs=4, n=3, mat=bark)
+            add_mesh(
+                bm,
+                needle_spray_mesh(
+                    (cx + 0.2 * reach * math.cos(th), 0.2 * reach * math.sin(th), z),
+                    tip,
+                    seed * 13 + t * 31 + b_i,
+                    droop=0.0,
+                    tufts=max(4, round(reach / 0.11)),
+                    needles=4,
+                    needle_len=0.26 + 0.12 * min(R, 1.5),
+                    needle_w=0.11,
+                ),
+                mat_idx=needle,
+            )
 
 
 def build_tree_conifer(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
-    """Conifer: tapered trunk with a buried flare, whorls of drooping jagged branch tiers."""
+    """Conifer: tapered trunk with a buried flare, whorls of drooping branches carrying needle
+    sprays (separate cards, so light and sky come through between tiers)."""
     rec = RecordingBMesh()
     _grow_conifer(rec, p, mi)
     _replay_centred(bm, rec)
@@ -460,7 +483,7 @@ def _grow_shrub(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         d = s * (0.12 + 0.22 * _hash(seed, k))
         rr = s * (0.26 + 0.12 * _hash(k, seed, 3))
         c = (d * math.cos(a), d * math.sin(a), rr * 0.75 + s * 0.25 * _hash(k, 9, seed))
-        _blob(bm, c, (rr, rr, rr * 0.85), seed + k, noise=0.25, lon=9, lat=6, flat=0.4, mat=leaf)
+        _leaf_clump(bm, c, rr, seed + k, leaf=0.09, mat=leaf, flat=0.4)
         _tube(
             bm,
             [(c[0] * 0.2, c[1] * 0.2, -0.05), (c[0] * 0.7, c[1] * 0.7, c[2] * 0.5), c],
@@ -472,7 +495,7 @@ def _grow_shrub(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
 
 
 def build_shrub(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
-    """Shrub: seven overlapping leaf clumps on short stems; recentred on its bbox."""
+    """Shrub: seven overlapping leaf-level clumps on short stems; recentred on its bbox."""
     rec = RecordingBMesh()
     _grow_shrub(rec, p, mi)
     _replay_centred(bm, rec)

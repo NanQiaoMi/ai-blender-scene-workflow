@@ -1220,7 +1220,39 @@ R22：检查 通过/失败；粘土图 …/12（不对的：…）；hillside �
 - 没有 `shot_spec` 的机位（Cam_06/07/08、hillside 三个）用 `replicate init` 按新目标图起草 `shot_spec`。
 之后进入 Q2（单个资产的细节参考图）。
 
-## 27. R23 D5 光影：补光默认关、云天空、粘土天光、调色求解（分支 `feat/lighting-sky-tone-solver`）
+## 27. R24 D7 全机位：EEVEE 预览与 Cycles 分数差标定（分支 `feat/twelve-cameras`）
+
+D6 / D7 之后，所有迭代都在 Mac 上用 EEVEE 预览跑，渲染机只做 Cycles 终审。R24 要回答的问题是：**同一个提交、同一个机位，EEVEE 预览和 Cycles 成片打出来的分数差多少？** 计划里的容差是 ±0.05。差得更多，就说明 Mac 上的过线判定不可信，需要调整预览设置或线。
+
+前提：分支 `feat/twelve-cameras` 已拉取并 `uv sync --extra dev`；R22 已跑完（12 个机位的目标图已选定）更好，没跑完也可以先测。
+
+- **R24a 看板**：
+
+```powershell
+uv run python -m tools.replicate board scenes/vintage_old_school/scene_manifest.json scenes/demo_cozy_corner_v4/scene_manifest.json scenes/hillside_approach/scene_manifest.json --md qa/board_r24.md
+```
+
+  回报 `qa/board_r24.md` 的内容（这个文件不提交）。
+
+- **R24b 同一机位，两种渲染**：从看板里有台账的机位中任选 3 个，至少包括 1 个室内机位（如 Cam_01）和 1 个街景机位（如 Cam_06）。每个机位：
+  1. EEVEE 预览：`uv run python -m tools.replicate run scenes/vintage_old_school/scene_manifest.json --camera <机位> --stage material --force --skip-preflight --note "R24 EEVEE preview"`（不传 `--blend`，即走 preview 模式；记下打印的 iter 目录）；
+  2. Cycles：先按 R6 的方式用 `lookdev_and_render.py` 出该机位成片，再 `uv run python -m tools.replicate score scenes/vintage_old_school/scene_manifest.json --camera <机位> --render <成片.png> --probe <上一步 iter 目录>/probe.json --stage material --force --note "R24 Cycles"`（同一个探针，元素检查和裁切比对才可比）；
+  3. 记下两轮各自的 overall、structure、detail、color 和 `element_match`。
+
+- **判定**：
+  - 每个机位 |overall(EEVEE) − overall(Cycles)| ≤ 0.05 记为通过，否则记为偏差，并回报差得最多的分项；
+  - 对比两轮的 `element_crops.png`，看 EEVEE 预览是否有明显的材质缺失（粉色、全黑）或透明问题（玻璃、叶片）。
+
+- **要提交**：这 6 轮的台账行（`scenes/*/replication/*.ledger.jsonl`）。
+- **不要提交**：`qa/`、`renders/`、`.env`、`asset.blend`。
+
+- 回报行：
+
+```text
+R24：看板 …/12 可跑；<机位>：EEVEE overall=… / Cycles overall=… Δ=…（structure Δ… detail Δ… color Δ…）通过/偏差；预览材质问题：无/…
+```
+
+## 28. R25 D5 光影：补光默认关、云天空、粘土天光、调色求解（分支 `feat/lighting-sky-tone-solver`）
 
 > 用户反馈：光影发平，场景像粗糙的方块世界。开发机查到 4 个原因，本轮一起改：
 > - 4 块反光板叠在 8 次漫反射反弹之上，阴影被抬了两次；
@@ -1243,7 +1275,7 @@ R22：检查 通过/失败；粘土图 …/12（不对的：…）；hillside �
 > 前置：R22 不依赖本轮。粘土图约 10 分钟，3 张 Cycles 成片约 30–60 分钟。
 
 ```powershell
-# R23a：纯 Python 检查
+# R25a：纯 Python 检查
 git switch feat/lighting-sky-tone-solver
 git pull
 uv run pytest tests/test_d5_lighting.py tests/test_q4_lighting.py -q
@@ -1251,27 +1283,27 @@ uv run python -m tools.manifest_tool validate scenes/vintage_old_school/scene_ma
 uv run python -m tools.manifest_tool validate scenes/hillside_approach/scene_manifest.json
 uv run python -m tools.lookdev plan scenes/hillside_approach/scene_manifest.json --strict
 
-# R23b：粘土探针（EEVEE），Cam_01 / 04 / 05，Blender 4.5 和 5.1 各跑一次
+# R25b：粘土探针（EEVEE），Cam_01 / 04 / 05，Blender 4.5 和 5.1 各跑一次
 $cams = "Cam_01_ClassroomHero","Cam_04_ExteriorFacadeWide","Cam_05_CourtyardOrbit"
 $m = "scenes/vintage_old_school/scene_manifest.json"
-New-Item -ItemType Directory -Force qa/r23 | Out-Null
+New-Item -ItemType Directory -Force qa/r25 | Out-Null
 foreach ($c in $cams) {
-  blender -b --factory-startup --python-exit-code 1 --python tools/blender_shot_probe.py -- --manifest $m --camera $c --out qa/r23/$c.probe.json --assemble --render qa/r23/${c}_clay.png --mode clay --res 1024
+  blender -b --factory-startup --python-exit-code 1 --python tools/blender_shot_probe.py -- --manifest $m --camera $c --out qa/r25/$c.probe.json --assemble --render qa/r25/${c}_clay.png --mode clay --res 1024
 }
 
-# R23c：Cycles 抽检（只渲 3 个机位，日景）
+# R25c：Cycles 抽检（只渲 3 个机位，日景）
 blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- $m --cams Cam_01_ClassroomHero,Cam_04_ExteriorFacadeWide,Cam_05_CourtyardOrbit
 uv run python -m tools.scene_qa compare-lighting `
   scenes/vintage_old_school/refs/01_classroom_golden_hour.png scenes/vintage_old_school/renders/05_final_cam01_classroom_golden.png `
   scenes/vintage_old_school/refs/04_exterior_facade_wide.png scenes/vintage_old_school/renders/05_final_cam04_exterior_facade.png `
   scenes/vintage_old_school/refs/05_courtyard_main_gate.png scenes/vintage_old_school/renders/05_final_cam05_courtyard_orbit.png `
-  --json qa/r23/lighting_qa.json
+  --json qa/r25/lighting_qa.json
 ```
 
 **通过标准**：
 
-- R23a：全部退出码 0。
-- R23b：
+- R25a：全部退出码 0。
+- R25b：
   - 3 张粘土图都没有灰雾感，墙角、檐下、桌下有暗部。
   - Cam_04、Cam_05 画面上有清楚的太阳方向和投影。
   - 探针 JSON：
@@ -1280,7 +1312,7 @@ uv run python -m tools.scene_qa compare-lighting `
     - `render.sun_reach.chosen.lit_share` 在 Cam_04 上 ≥ 0.12。
   - Cam_01 打印 `SUN_BLOCKED` 是已知问题：窗帘、窗扇和窗外大树挡住了 16.5° 的太阳。照实回报，不算失败。
   - 4.5 和 5.1 的粘土图应基本一致；5.1 上报错或整张发黑就是失败。
-- R23c：
+- R25c：
   - 3 张成片都渲出来，日志里没有 Python 报错；
   - `lookdev_report.json` 里每张图的 `exposure.mode` 是 `solve_tone`，并有 `history`；
   - 天空能看到云，太阳周围没有云；
@@ -1290,5 +1322,5 @@ uv run python -m tools.scene_qa compare-lighting `
 
 **收尾**：
 
-- **要提交**：`qa/r23/lighting_qa.json` 和 3 个 `.probe.json`。提交到 `feat/lighting-sky-tone-solver` 并推送。
+- **要提交**：`qa/r25/lighting_qa.json` 和 3 个 `.probe.json`。提交到 `feat/lighting-sky-tone-solver` 并推送。
 - **不提交**：渲染图和 `.blend`。粘土图和成片发到群里给用户看。

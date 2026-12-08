@@ -19,7 +19,6 @@ if str(ROOT) not in sys.path:
 
 from scenes.vintage_old_school.assets._craft_prop import (  # noqa: E402
     Part,
-    blob,
     hash01,
     leaf_cluster,
     limb,
@@ -69,10 +68,26 @@ def _trunk(bm) -> None:
 
 
 def _crown(bm) -> None:
+    from blender_lib.craft_kit import add_mesh, leaf_cluster_mesh
+
     z, k = 0.85, 0
     while z < H - 0.35:
         r = crown_r(z)
-        blob(bm, (0.0, 0.0, z), (r * 0.62, r * 0.62, 0.42), 130 + k, noise=0.25, lat=6, mat=LEAF)
+        # D2: dense core of small separate leaves instead of a closed spheroid.
+        core = (r * 0.62, r * 0.62, 0.42)
+        add_mesh(
+            bm,
+            leaf_cluster_mesh(
+                (0.0, 0.0, z),
+                core,
+                130 + k,
+                leaves=int(60 + 260 * r * r),
+                leaf_len=0.085,
+                leaf_w=0.05,
+                shell=0.25,
+            ),
+            mat_idx=LEAF,
+        )
         subs = 3 if r > 0.45 else 2
         for s in range(subs):
             a = 2.0 * math.pi * (s + hash01(k, 5)) / subs

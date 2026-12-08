@@ -1380,7 +1380,34 @@ def _build_parser() -> argparse.ArgumentParser:
     p_kit.add_argument(
         "--prune", action="store_true", help="Remove generated entries the kits no longer produce."
     )
+    p_new = sub.add_parser(
+        "new-scene",
+        help="Start a scene from an environment-kit preset (kit-expand + shot_spec drafts).",
+    )
+    p_new.add_argument("scene_id", help="folder name under scenes/ (a-z, 0-9, _)")
+    p_new.add_argument("--title", required=True)
+    p_new.add_argument("--preset", required=True, help="schoolyard | classroom | hillside_street")
+    p_new.add_argument("--art-direction", default=None)
+    p_new.add_argument("--time-of-day", default=None)
     return parser
+
+
+def run_new_scene(args: argparse.Namespace) -> int:
+    from tools.new_scene import PRESETS, create_scene
+
+    res = create_scene(
+        args.scene_id,
+        args.title,
+        args.preset,
+        art_direction=args.art_direction,
+        time_of_day=args.time_of_day,
+    )
+    print(f"[NEW-SCENE] {res['scene_dir']} from preset {args.preset!r} ({PRESETS[args.preset][1]})")
+    print(f"  assets: {res['assets']} (build.py written: {res['build_files']})")
+    for cam, n in res["cameras"].items():
+        print(f"  {cam}: shot_spec draft with {n} element(s)")
+    print(f"  next: {res['scene_dir'] / 'NEXT_STEPS.md'}")
+    return 0
 
 
 def run_kit_expand(manifest_path: Path, *, write: bool, prune: bool) -> int:
@@ -1605,6 +1632,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  [CORRUPT] {item}", file=sys.stderr)
         return 0 if cov["passed"] else 1
 
+    if args.command == "new-scene":
+        return run_new_scene(args)
     if args.command == "kit-expand":
         return run_kit_expand(args.manifest, write=args.write, prune=args.prune)
 

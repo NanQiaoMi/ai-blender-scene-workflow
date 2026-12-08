@@ -41,26 +41,74 @@ import numpy as np
 
 #: Keyword fallback for names no lookdev family is known for (Gate 3 runs per asset).
 GEOMETRY_GROUP_KEYWORDS: dict[str, tuple[str, ...]] = {
-    "masonry": ("brick", "stone", "tile", "terrazzo", "cobble", "masonry", "roof", "plinth"),
+    # Checked in order: ``SLOT_ROOF_TILE`` is a roof before it is a (floor) tile.
+    "roof": ("roof", "shingle", "thatch"),
+    "masonry": ("brick", "stone", "tile", "terrazzo", "cobble", "masonry", "plinth"),
     "wood": ("wood", "timber", "plank", "oak", "pine", "bamboo"),
     "metal": ("metal", "iron", "steel", "brass", "copper", "zinc", "chrome", "alumin"),
     "fabric": ("fabric", "cloth", "canvas", "curtain", "textile", "leather"),
     "glass": ("glass", "glazing", "window_pane"),
     "plaster": ("plaster", "stucco", "paint", "concrete", "cement", "render"),
-    "foliage": ("leaf", "foliage", "grass", "ivy", "hedge", "bark", "moss"),
+    "bark": ("bark", "trunk"),
+    "foliage": ("leaf", "foliage", "grass", "ivy", "hedge", "moss"),
 }
 
 #: Gate 3 rules per geometry group (merged on top of the tier budget for faces of that group).
+#:
+#: ``relief_m`` is the group's characteristic relief (brick joint recess, tile overlap, plank
+#: gap, cloth fold). The relief rules (``min_faces_per_m2``, ``min_parts_per_m2``,
+#: ``max_plain_area_ratio``) only apply when that relief is at least
+#: ``relief_geometry_min_m`` (2 px at the closest camera, `screen_budget`): nearer, it must be
+#: modelled; farther, a normal map carries it. ``displacement_satisfies`` lets a displacement
+#: modifier/shader stand in for modelled units. ``requirement`` is the craft rule quoted in the
+#: finding (docs/DETAIL_BUDGET.md, "v3 matrix").
 GEOMETRY_RULES: dict[str, dict[str, Any]] = {
-    # Brick/stone/tile/roof read as flat wallpaper without modelled courses or displacement.
-    "masonry": {"min_faces_per_m2": 6.0, "displacement_satisfies": True},
-    # Joinery and furniture edges are always eased; raw 90 deg wood corners look like CG boxes.
-    "wood": {"max_sharp_edge_ratio": 0.3},
-    "metal": {},
-    "fabric": {"max_sharp_edge_ratio": 0.15},
-    "glass": {},
-    "plaster": {},
-    "foliage": {},
+    "masonry": {
+        "relief_m": 0.006,
+        "min_faces_per_m2": 6.0,
+        "min_parts_per_m2": 4.0,
+        "max_plain_area_ratio": 0.3,
+        "displacement_satisfies": True,
+        "requirement": "individual bricks/stones, joints recessed >= 5 mm, per-unit offsets",
+    },
+    "roof": {
+        "relief_m": 0.015,
+        "min_faces_per_m2": 6.0,
+        "min_parts_per_m2": 4.0,
+        "displacement_satisfies": True,
+        "requirement": "per-tile courses with overlap, uneven rows, chipped or missing tiles",
+    },
+    "wood": {
+        "relief_m": 0.003,
+        "max_sharp_edge_ratio": 0.3,
+        "max_plain_area_ratio": 0.5,
+        "requirement": "boards split into planks with gaps, eased edges, end grain",
+    },
+    "metal": {
+        "requirement": "rolled/eased edges, seams, bolts or welds",
+    },
+    "fabric": {
+        "relief_m": 0.02,
+        "max_sharp_edge_ratio": 0.15,
+        "max_plain_area_ratio": 0.2,
+        "requirement": "sag under its own weight, folds and creases",
+    },
+    "glass": {
+        "max_open_area_ratio": 0.5,
+        "requirement": "pane with real thickness, seated in a frame",
+    },
+    "plaster": {
+        "relief_m": 0.004,
+        "requirement": "cracks, patches, drips and an uneven skim over the substrate",
+    },
+    "bark": {
+        "requirement": "tapered, forked limbs with root flare",
+    },
+    "foliage": {
+        "relief_m": 0.05,
+        "max_part_area_m2": 1.5,
+        "requirement": "leaf-level clusters on twigs, never one smooth blob",
+    },
 }
 
 # --------------------------------------------------------------------------- family standards
@@ -168,7 +216,7 @@ STANDARDS: dict[str, dict[str, Any]] = {
         "relief": True,
     },
     "clay_tile": {
-        "group": "masonry",
+        "group": "roof",
         "albedo_srgb": (35, 165),
         "max_saturation": 0.8,
         "roughness": (0.55, 0.97),
@@ -192,7 +240,7 @@ STANDARDS: dict[str, dict[str, Any]] = {
         "relief": False,
     },
     "bark": {
-        "group": "foliage",
+        "group": "bark",
         "albedo_srgb": (30, 165),
         "max_saturation": 0.7,
         "roughness": (0.7, 1.0),

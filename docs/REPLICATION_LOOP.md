@@ -44,6 +44,14 @@ uv run python -m tools.replicate match-camera scenes/vintage_old_school/scene_ma
 # 跑一轮：重建过期资产 + 总装 + 探针 + 粘土渲染 + 打分 + 记台账
 uv run python -m tools.replicate run scenes/vintage_old_school/scene_manifest.json --camera Cam_01_ClassroomHero --note "加密课桌到 12 张"
 
+# 自动驱动（D6）：跑一轮 → 打分 → 能自动修的自动修（相机反求）→ 再跑；需要改模型时停下并列出修改单
+uv run python -m tools.replicate auto scenes/vintage_old_school/scene_manifest.json --camera Cam_01_ClassroomHero --max-iter 6 [--rollback] [--stop-before-lookdev]
+
+# 全机位看板（D7）：每个机位的阶段、最好分数和下一步卡在哪里；--md 另存成表格
+uv run python -m tools.replicate board scenes/vintage_old_school/scene_manifest.json scenes/demo_cozy_corner_v4/scene_manifest.json scenes/hillside_approach/scene_manifest.json
+# 批量：对每个有 shot_spec + 参考图的机位依次跑 auto；某个机位要改模型不影响其他机位
+uv run python -m tools.replicate auto-all scenes/vintage_old_school/scene_manifest.json --max-iter 6 --stop-before-lookdev
+
 # 给已有成片打分（不跑 Blender，只看图；元素项会标为 unverified）
 uv run python -m tools.replicate score scenes/vintage_old_school/scene_manifest.json --camera Cam_04_ExteriorFacadeWide --render scenes/vintage_old_school/renders/cam04.png --mode lookdev
 
@@ -56,7 +64,9 @@ uv run python -m tools.replicate review scenes/vintage_old_school/scene_manifest
 
 Blender 查找顺序：`--blender` → 环境变量 `BLENDER_BIN` → macOS `/Applications/Blender.app/...` → Windows `D:\Blender 5.1\blender.exe` → `PATH` 上的 `blender`。
 
-每轮产物在 `scenes/<scene>/qa/replication/<cam>/iter_NNN/`（不进 git）：`render.png`、`probe.json`、`scorecard.json`、`report.md`、`diagnostic.png`（参考图 | 渲染图+元素框 | 细节热力图）、`blender.log`。台账 `scenes/<scene>/replication/<cam>.ledger.jsonl` **要提交**，它记录每轮的分数、改了哪些文件、git 版本和判定。
+每轮产物在 `scenes/<scene>/qa/replication/<cam>/iter_NNN/`（不进 git）：`render.png`、`probe.json`、`scorecard.json`、`report.md`、`diagnostic.png`（参考图 | 渲染图+元素框 | 细节热力图）、`element_crops.png`（逐元素：参考裁切 | 渲染裁切 + 四项指标）、`fixes.json`（结构化修复单）、`blender.log`。
+
+材质、光影两个阶段不必再先手工做一个 lookdev `.blend`：不传 `--blend` 时，探针用 `--mode preview` 渲染——总装后保留真实材质，灯光与粘土图相同（天光 + 太阳灯 + 自动曝光），用 EEVEE 出图。传了 `--blend` 时，照旧按原样渲染该文件。台账 `scenes/<scene>/replication/<cam>.ledger.jsonl` **要提交**，它记录每轮的分数、改了哪些文件、git 版本和判定。
 
 ## 3. 分项指标（`blender_lib/shot_fidelity.py`，纯 numpy）
 
@@ -98,6 +108,67 @@ v1 线（clay 0.40 / 0.60 / 0.65，lookdev 0.70 / 0.50 / 0.70 / 0.60 / 0.72）�
 | 两张无关参考图互比 | 0.36–0.53 | 下限：随便两张图 |
 
 `structure` 是区分度最高的一项：同图 0.85–0.88，现有成片 0.08–0.11，无关图 ≤ 0.07。也就是说，现有成片在线条布局上和随便一张图差不多，这正是要修的东西。
+
+### 元素级裁切比对（D6，`blender_lib/element_compare.py`）
+
+整帧分数只能说明"画面不像"。元素比对要回答的是"哪个元素不像、哪里不像"。
+
+做法：每个在画面里且位置正确（`ok` / `too_few`）、写了 `region` 的元素，按两个框各裁一块：
+- 从参考图按 `region` 裁，也就是它**应在**的位置；
+- 从渲染图按探针 bbox 裁，也就是它**实际**的位置。
+
+两块缩放到同一尺寸后比较以下几项：
+
+| 指标 | 看什么 | 线 |
+| --- | --- | --- |
+| `edges` | 4 方向模糊边缘图的相关系数，按整体均值归一（粘土对纹理也成立） | 0.40 |
+| `orient` | 8 档边缘方向直方图的重合度（坡顶 vs 平顶、竖条 vs 面板） | 0.85 |
+| `detail` | 裁切内 渲染/参考 的边缘能量比 ÷ 整帧的同一比值（这个元素是否和画面其他部分一样"忙"；原始比值记为 `detail_abs`） | 粘土 0.45 / lookdev 0.60 |
+| `color` | 去掉亮度偏移后的 CIELAB ΔE 中位数（仅 lookdev） | 0.60 |
+
+标定（2026-12，三个场景共 93 个带 region 的元素）：
+- 参考裁切与"模糊 + 提亮 + 平移 0.6%"副本比：`edges` p5 0.50，`orient` p5 0.93，`detail` p5 0.84；
+- 两个**不同**元素的裁切比：`edges` p95 0.34，中位 0.07。
+
+不在画面里、被挡、错位、白模占位的元素不做比对，因为它们已有更靠前的修复：先把元素放到位，再评它的外形。
+
+元素比对的结果用法：
+- 写进 scorecard 的 `element_match` 和 `element_match_score`，**只作参考，不计入 overall，也不卡线**。要等它在真实渲染上多标定几轮，再决定是否作为门禁。
+- 不达标的指标会变成修复：
+  - `detail` 不达标 → `element_detail`。这一条优先：没有边缘的裁切无法比外形，`edges` 必然接近 0。
+  - 否则 `edges` / `orient` 不达标 → `element_shape`；`color` 不达标 → `element_color`。
+  - `framing` 不过线时，不出 `element_shape`：相机不对，裁切对不上，外形无从判断。
+- `detail` 用相对值的原因：Cam_01 首轮实跑（2026-12，EEVEE 粘土，iter 7）时，粘土图整体发灰（D5 处理这个问题），所有元素的原始比值都在 0.04–0.35。改成相对整帧后，只剩黑板和墙上地图被标出。这两样在粘土图里确实是平板，参考图里却有画框、粉笔字和印刷内容。
+- 白模阶段不出外形、细节修复；中形之前不出细节修复。
+
+### 结构化修复单
+
+每条修复在原有 `kind` / `priority` / `target` / `action` 之外，增加以下字段（`structured_fix`）：
+
+| 字段 | 含义 |
+| --- | --- |
+| `fix_target` | `{type, ids}`，`type` 为 asset / manifest / camera / light / material / shot_spec |
+| `param` | 要改的东西，例如 `build.py geometry`、`instances[].location`、`location / rotation / lens` |
+| `direction` | 改的方向，例如 `shift on screen right/up`、`add structure parts` |
+| `amount` | 幅度，例如错位给 `{dx, dy, scale}`（画面比例），数量不够给 `{instances: n}`，外形和细节给裁切指标 |
+| `auto` | 可以自动执行的求解器：`camera`（`camera_match` 反求）或 `lighting`（探针每次渲染都会重新求曝光）。为 `null` 时需要人改 |
+| `handoff` | 几何修复单独验收用的命令，即 D4 资产闭环：`tools.asset_loop run <manifest> --asset <id>` |
+
+### 自动驱动：`replicate auto`
+
+每轮先跑 `run`（预检 → 渲染 → 打分 → 台账），然后按下表处理：
+
+| 情况 | 动作 | 退出码 |
+| --- | --- | --- |
+| 全部阶段过线 | 交用户终审 | 0 |
+| 本阶段过线 | 进入下一阶段继续跑（加 `--stop-before-lookdev` 则在材质阶段前停下） | — |
+| 有 `auto=camera` 的修复，且本次还没解过 | 用 `camera_match` 反求相机，rms ≤ 12 px 才写回清单，然后再跑一轮 | — |
+| 只剩需要人改的修复 | 按目标分组打印修改单，每组附 `handoff` 命令 | 4 |
+| 退步（比最佳轮低 0.02 以上） | 把差异存成 `regressed.patch`；加 `--rollback` 且最佳轮是在干净 commit 上测的，才 `git restore` 场景文件，否则只提示 | 6 |
+| 连续 3 轮不动 | 升级处理：补特写参考（R 任务）、拆资产（D3 `split_of`），或报告用户 | 5 |
+| 跑满 `--max-iter` | 停下 | 3 |
+
+预检不过时退出码为 1。
 
 ## 4. 怎么写 `shot_spec`
 
@@ -235,6 +306,8 @@ uv run python -m tools.replicate preflight scenes/<scene>/scene_manifest.json --
 | light | `LIGHTING_PLAN` | error | 排光检查不过（正面平光、阳光照不到主体、外景太阳过高等），附建议的太阳偏转角 |
 
 ## 6. 与其他闸门的关系
+
+- **资产级闭环（D4）**：镜头里某个元素差，先把对应资产交给 [`tools.asset_loop`](ASSET_LOOP.md)，在单个资产上快速迭代过线，再回到镜头。
 
 - Gate 3 细节预算（[DETAIL_BUDGET.md](DETAIL_BUDGET.md)）管**单个资产**够不够精细；复刻闭环管**这一镜**像不像参考图。两者都要过。
 - 在渲染机上首次验证探针与建立基线的步骤见 [RENDER_MACHINE_TESTING.md](RENDER_MACHINE_TESTING.md) 的 R3（镜头复刻迭代）。

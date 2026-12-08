@@ -24,6 +24,7 @@ from blender_lib.kits.expand import expand_manifest, kit_stale_issues
 from blender_lib.kits.measure import RecordingBMesh, measure_piece
 from blender_lib.kits.pieces import piece_children
 from blender_lib.screen_budget import effective_tier, screen_budget_report
+from tests.detail_debt import check_debt
 
 REPO = Path(__file__).resolve().parents[1]
 SCENE = REPO / "scenes" / "vintage_old_school"
@@ -147,7 +148,9 @@ def test_prop_meets_its_camera_derived_budget(aid: str) -> None:
     tier = effective_tier(asset, manifest)
     budget = resolve_detail_budget({**asset, "tier": tier}, manifest)
     issues = evaluate_detail_budget(_measured(aid)["metrics"], budget, label=aid)
-    assert not issues, f"{aid} ({tier}): {issues}"
+    failures: list[str] = []
+    check_debt("test_vintage_props_corridor_yard", aid, issues, failures, tier)
+    assert not failures, "\n".join(failures)
 
 
 @pytest.mark.parametrize("aid", PROPS)

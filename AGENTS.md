@@ -34,7 +34,8 @@
 │   ├── replicate.py                  # 复刻闭环 CLI：spec-check / match-camera / run / score / status / review / target-jobs / candidates / pick-ref
 │   ├── lookdev.py                    # [P3] 通用 lookdev：plan（纯 Python）/ Blender 内总装+材质+成片，见 docs/LOOKDEV.md
 │   ├── blender_shot_probe.py         # （Blender 内运行）总装 + 相机射线探针 + 粘土渲染
-│   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage、detail-budget 与 kit-expand
+│   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage、detail-budget、kit-expand 与 new-scene
+│   ├── new_scene.py                  # [D7] 从环境套件预设起一个新场景（资产 + shot_spec 草稿 + NEXT_STEPS.md）
 │   ├── detail_budget.py              # Gate 3 贴图像素密度（px/m）检查 + 细节审计报告汇总
 │   ├── blender_detail_audit.py       # （Blender 内运行）逐资产 build() 后按 tier×材质预算量化细节
 │   ├── image_gen.py                  # gpt-image API 封装（透明底/mask/fidelity、SHA-256 缓存、400探测）
@@ -106,6 +107,8 @@ uv run python -m tools.manifest_tool screen-budget scenes/<scene>/scene_manifest
 
 # 环境套件（见 docs/ENV_KITS.md）：environments[] → 资产 + 生成的 build.py（默认预览，--write 写入）
 uv run python -m tools.manifest_tool kit-expand scenes/<scene>/scene_manifest.json --write
+# D7 新场景：从环境套件预设起步（schoolyard / classroom / hillside_street），一次生成资产 + build.py + 各机位 shot_spec 草稿 + NEXT_STEPS.md
+uv run python -m tools.manifest_tool new-scene <scene_id> --title "<标题>" --preset hillside_street
 
 # Gate 2.5 一键验收（覆盖率 + PBR 反照率 + 参考图内容审查 + 盘点；--strict-content 时后两项也拦截）
 uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --strict-content
@@ -133,7 +136,15 @@ uv run python -m tools.scene_qa compare-lighting ref.png render.png [ref2.png re
 uv run python -m tools.replicate spec-check scenes/<scene>/scene_manifest.json
 uv run python -m tools.replicate match-camera scenes/<scene>/scene_manifest.json --camera <Cam_ID> --overlay match.png [--write]
 uv run python -m tools.replicate run scenes/<scene>/scene_manifest.json --camera <Cam_ID> --note "<本轮改了什么>"
+uv run python -m tools.replicate auto scenes/<scene>/scene_manifest.json --camera <Cam_ID> --max-iter 6   # D6：自动迭代到需要改模型为止
 uv run python -m tools.replicate status scenes/<scene>/scene_manifest.json
+# D7 全机位看板 / 批量自动驱动（每个可跑的机位依次 auto，需要改模型的不阻塞其他机位）
+uv run python -m tools.replicate board scenes/vintage_old_school/scene_manifest.json scenes/demo_cozy_corner_v4/scene_manifest.json scenes/hillside_approach/scene_manifest.json
+uv run python -m tools.replicate auto-all scenes/<scene>/scene_manifest.json --max-iter 6 --stop-before-lookdev
+
+# D4 资产级闭环（见 docs/ASSET_LOOP.md）：一个资产对自己的参考包迭代，Mac EEVEE 一轮约 10 秒
+uv run python -m tools.asset_loop run scenes/<scene>/scene_manifest.json --asset <id> --note "<本轮改了什么>"
+uv run python -m tools.asset_loop status scenes/<scene>/scene_manifest.json
 
 # 机位目标图（粘土图定构图 + 旧参考图定风格，每机位 N 张候选 → 自动初筛对比卡 → 用户选一张）
 uv run python -m tools.replicate target-jobs scenes/<scene>/scene_manifest.json [--camera <Cam_ID>] [--new-version] --write
@@ -162,6 +173,7 @@ uv run python -m tools.fidelity silhouette view_front.png clay_front.png --view 
    - Gate 2：空间白模占位（Blockout）+ 相机透视叠图对齐 + `fidelity compare` 结构线对齐
    - Gate 2.5：`scene_qa gate25`（100% 参考图覆盖率 + PBR 反照率校准 + 参考图内容审查 + `inventory` 复刻盘点）
    - Gate 3：`asset_qa.audit_standalone_asset(..., detail_budget=...)` + `blender_detail_audit.py` / `manifest_tool detail-budget --strict`（tier×材质细节预算、反方块拼装、贴图 px/m，见 [docs/DETAIL_BUDGET.md](docs/DETAIL_BUDGET.md)；建模用 `blender_lib/craft_kit.py`，`run_build_and_save` 构建后自动打印 `[detail]` 结论）+ 粘土四视图对比验收 + `fidelity silhouette` 剪影 IoU
+   - 资产闭环：有参考包的资产先经 `tools.asset_loop run` 过线（正交视图剪影 IoU ≥ 0.80、`breakdown` 构件齐全、细节矩阵全过），再进总装（见 [docs/ASSET_LOOP.md](docs/ASSET_LOOP.md)）
    - 复刻闭环：写了 `shot_spec` 的镜头须经 `tools.replicate run` 迭代到分数过线且 P0/P1 元素全 ok，再交用户终审（见 [docs/REPLICATION_LOOP.md](docs/REPLICATION_LOOP.md)）
    - Gate 4：`asset_qa.audit_assembled_scene()` + `asset_qa.audit_large_scene_fidelity()`（大场景反火柴盒/反光板/防悬空/显存） + `asset_qa.audit_v8_urban_integrity()`（路网无阻断/树屋零穿模/建筑材质多样性） + `asset_qa.audit_v9_arch_detail_fidelity()`（LOD0 精雕面数与窗口/灯箱 `[0, 1]` 图集 UV） + `asset_qa.audit_v10_environment_craft()`（镇边/陡坡植被覆盖、家具与围墙防穿模、片场黑旗/辅助光去穿帮、双面招牌防镜像） + `scene_qa check-render --squint-out --ref` + Cycles 成片终审
 5. **生图质量优先与缓存纪律**（2026-12 起不限生图数量，一切以最终质量为准）：同一目标可出多张候选（`variants`），经自动初筛后由用户从对比卡里选定；`tools/image_gen.py` 的提示词+参考图哈希缓存始终开启，**已选定的图永不覆盖**（要换就出新版本 `t<v+1>`，旧版保留）；生图只在渲染机上跑；严禁硬编码或提交任何 API Key。
