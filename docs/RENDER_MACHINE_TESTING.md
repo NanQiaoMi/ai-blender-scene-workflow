@@ -20,6 +20,7 @@
 | R10 | 户外套件（facade + yard）：示范校园 23 个生成资产的 Blender 构建与细节审计（见第 14 节） | **未跑** | 15–30 分钟 |
 | R11 | 户外套件（street + terrain）：示范校园 40 个资产构建、细节审计与粘土预览（见第 15 节） | **未跑** | 30–60 分钟 |
 | R12 | v4 茶亭迁到通用管线：套件资产 + 程序化茶罐构建、lookdev 钩子出图、Cam_01 复刻打分（见第 16 节） | **未跑** | 1–2 小时 |
+| R13 | 新户外场景「山脚石阶参道小镇」：**在渲染机上生 4 张参考图**、起草 3 个 shot_spec、新构件构建与细节审计、lookdev 出图（见第 17 节） | **未跑** | 1–2 小时 |
 
 本轮改了什么（看图时心里有数）：
 
@@ -473,4 +474,77 @@ uv run python -m tools.replicate score scenes/demo_cozy_corner_v4/scene_manifest
 
 ```text
 R12：kit-expand 一致=是/否；build PASS …/4；detail FAIL：…；Cam_01 blockout overall=…（未 ok：…）；lookdev errors=… none_slots=… warnings=…；lookdev 分 旧=… 新=…
+```
+
+## 17. R13 新户外场景「山脚石阶参道小镇」（P6b，分支 `feat/outdoor-scene`）
+
+> 叠在 P6a 上，先做完 R12 再做 R13。新场景 `scenes/hillside_approach` 几乎全由套件拼成：参道街道、两侧 4 栋町屋、
+> 新的 `hillside` 套件（石阶 18 级、两侧挡土墙、牌坊、石灯笼、参道石板路），以及山林地形（地形按石阶顶自动抬出平台）。
+> 共 75 个生成资产、134 个实例、3 台相机，全部 `tier: auto`。
+> **参考图由渲染机生成**：开发机不调用生图接口，`refs/` 里目前只有任务单 `visual_bible_jobs.json`（4 张：1 张主概念 + 3 张按机位改图，
+> 1536×1024，quality high）。生图要用你自己的 API Key，**只写在本机 `.env` 里，不要提交，不要贴进回报**。
+> 开发机上已过：清单校验、kit-expand 幂等、`screen-budget --strict`（under=0）、75 个资产按机位 tier 的离线细节预算、
+> `lookdev plan --strict`（0 错误 0 警告）、`tests/test_hillside_kit.py`（21 项）。
+
+```powershell
+# R13a：纯 Python 基线
+uv run pytest tests/test_hillside_kit.py -q
+uv run python -m tools.manifest_tool validate scenes/hillside_approach/scene_manifest.json
+uv run python -m tools.manifest_tool kit-expand scenes/hillside_approach/scene_manifest.json
+uv run python -m tools.manifest_tool screen-budget scenes/hillside_approach/scene_manifest.json --strict
+uv run python -m tools.lookdev plan scenes/hillside_approach/scene_manifest.json --strict
+
+# R13b：生成参考图（共 4 次接口调用；先确认 .env 里有 OPENAI_API_KEY，需要时再设 OPENAI_BASE_URL / OPENAI_IMAGE_MODEL）
+#   单并发按顺序跑：先出主概念 00，再以它为参考改出 01/02/03。中途失败重跑同一命令即可，已出的图会命中缓存，不会重复计费。
+uv run python -m tools.batch_image_gen run scenes/hillside_approach/refs/visual_bible_jobs.json --workers 1
+Get-ChildItem scenes/hillside_approach/refs/*.png | Select-Object Name, Length
+
+# R13c：按机位起草 shot_spec（只写草稿文件 replication/<相机>.shot_spec.draft.json，不加 --write，不改清单）
+uv run python -m tools.replicate init scenes/hillside_approach/scene_manifest.json --camera Cam_01_StairsUp
+uv run python -m tools.replicate init scenes/hillside_approach/scene_manifest.json --camera Cam_02_LandingDown
+uv run python -m tools.replicate init scenes/hillside_approach/scene_manifest.json --camera Cam_03_Overview
+
+# R13d：新构件单独构建
+blender -b --factory-startup --python scenes/hillside_approach/assets/hill_stairs/build.py
+blender -b --factory-startup --python scenes/hillside_approach/assets/hill_wall/build.py
+blender -b --factory-startup --python scenes/hillside_approach/assets/hill_paifang/build.py
+blender -b --factory-startup --python scenes/hillside_approach/assets/hill_lantern/build.py
+blender -b --factory-startup --python scenes/hillside_approach/assets/hill_walk/build.py
+blender -b --factory-startup --python scenes/hillside_approach/assets/land_ground/build.py
+
+# R13e：全场景细节审计
+blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/hillside_approach/scene_manifest.json --out scenes/hillside_approach/qa/detail_budget_r13.json
+
+# R13f：通用入口出图（Cycles，按 lookdev.json；渲染 active 相机 Cam_01_StairsUp）
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- scenes/hillside_approach/scene_manifest.json
+```
+
+**通过标准**：
+
+- R13a：全部退出码 0；`kit-expand` 预览说清单和 `build.py` 已与套件一致。
+- R13b：`refs/` 下出现 `00_master_concept.png`、`01_stairs_up.png`、`02_landing_down.png`、`03_overview.png`，都是 1536×1024。
+  逐张目视：
+  - 00：街道尽头一段石阶通向牌坊，两侧挡土墙，背后山林，傍晚西南侧阳光；
+  - 01：站在街道上仰看石阶和牌坊；
+  - 02：站在石阶上半段平台往回俯看整条街道；
+  - 03：从东南方高处俯瞰全镇和山脚。
+  - 四张都不能有人、车、可读文字或水印。哪张明显不对（机位方向反了、多出套件做不出的大件，比如宝塔或桥），记下来，**不要自己改提示词重刷**，回报给开发机处理。
+- R13c：3 个草稿文件都生成，每个至少有 4 个元素，且包含 `hill_stairs`、`hill_paifang` 之一。草稿不用手改，开发机会对照参考图审改后再 `--write`。
+- R13d：6 个 `build.py` 各生成 `asset.blend`，打印 `[detail] … -> PASS`；石阶、挡土墙、牌坊原点在底面中心，没有悬空。
+- R13e：75 个资产全部能建出来；记下所有 `FAIL` 的资产 id 和原因。
+- R13f：退出码 0、无 `Traceback`；`renders/lookdev_report.json` 中 `errors` 为空、`none_slots` 为空。画面检查：
+  - 石阶顶接平台，没有台阶陷进地形或悬在半空；
+  - 挡土墙前的地面平整，墙背后被填平；
+  - 森林没有长进街道、町屋、石阶和平台；
+  - 牌坊在石阶顶正中。
+  另用 `tools.compare_sheet side-by-side` 把成片和 `refs/01_stairs_up.png` 拼一张对照图。
+
+**收尾**：
+
+- **要提交**：4 张参考图 `scenes/hillside_approach/refs/*.png`，以及 3 个草稿 `scenes/hillside_approach/replication/*.shot_spec.draft.json`。按路径逐个 `git add`，提交到 `feat/outdoor-scene` 并推送。
+- **不要提交**：`.env`、`asset.blend`、`scene_master.blend`、`renders/`、`qa/`、对照图。
+- 回报时在第 7 节模板末尾加一行：
+
+```text
+R13：基线 通过/失败；生图 4/4 张（不对的：…）；草稿 3/3（元素数 …/…/…）；build PASS …/6；detail FAIL：…；lookdev errors=… none_slots=…；画面问题：…
 ```

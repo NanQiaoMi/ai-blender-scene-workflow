@@ -57,6 +57,11 @@ DEFAULT_SLOTS: dict[str, str] = {
     "needle": "SLOT_CONIFER_FOLIAGE",
     "meadow": "SLOT_GRASS_MEADOW",
     "rock": "SLOT_STONE_OUTCROP",
+    # outdoor kits (hillside)
+    "step": "SLOT_STONE_STEP",
+    "coping": "SLOT_STONE_COPING",
+    "core": "SLOT_STONE_RUBBLE",
+    "plaque": "SLOT_WOOD_PLAQUE",
 }
 
 TIER_RANK = {"small": 0, "mid": 1, "hero": 2}

@@ -53,13 +53,56 @@ def _inside(x: float, y: float, r: Rect, eps: float = 0.0) -> bool:
     return r[0] - eps <= x <= r[2] + eps and r[1] - eps <= y <= r[3] + eps
 
 
+RAISE_EDGE = 0.05  # the hard front edge of a raised terrace drops to the base over this run
+
+
+def _raise_at(x: float, y: float, r: Mapping[str, Any]) -> float | None:
+    """Height of one raised terrace at ``(x, y)``: ``z`` on the rect, ``None`` off its influence.
+
+    The ``front`` side is held by a retaining wall: in front of that edge, across ``hard``
+    (the wall's extent along the edge), nothing is raised. Elsewhere the terrace eases down to
+    the base ground over ``band`` metres (embankments round the wall ends and the back)."""
+    x0, y0, x1, y1 = (float(v) for v in r["rect"])
+    z, band = float(r["z"]), max(0.1, float(r.get("band", 6.0)))
+    if x0 <= x <= x1 and y0 <= y <= y1:
+        return z
+    front = str(r.get("front", "south"))
+    h0, h1 = (
+        float(v) for v in r.get("hard") or ((x0, x1) if front in ("south", "north") else (y0, y1))
+    )
+    along, ahead = {
+        "south": (x, y < y0),
+        "north": (x, y > y1),
+        "west": (y, x < x0),
+        "east": (y, x > x1),
+    }[front]
+    if ahead and h0 <= along <= h1:
+        return None
+    d = _rect_dist(x, y, (x0, y0, x1, y1))
+    if d >= band:
+        return None
+    return z * (1.0 - _smooth(d / band))
+
+
 def terrain_height(x: float, y: float, p: Mapping[str, Any]) -> float:
     """Ground height (terrain frame) at ``(x, y)``: flat pad, smooth rise into ridged hills on the
-    ``rise`` sides, carved below the other environments' ground cover."""
-    pad: Rect = tuple(p["pad"])  # type: ignore[assignment]
+    ``rise`` sides, raised terraces (``raise``: flat on their rect, embankments round it),
+    carved below the other environments' ground cover."""
     for c in p.get("carve") or []:
         if _inside(x, y, tuple(c), -CARVE_BAND):
             return CARVE_Z
+    h = _base_height(x, y, p)
+    for r in p.get("raise") or []:
+        rz = _raise_at(x, y, r)
+        if rz is None:
+            continue
+        x0, y0, x1, y1 = (float(v) for v in r["rect"])
+        h = rz if x0 <= x <= x1 and y0 <= y <= y1 else max(h, rz)
+    return h
+
+
+def _base_height(x: float, y: float, p: Mapping[str, Any]) -> float:
+    pad: Rect = tuple(p["pad"])  # type: ignore[assignment]
     hills = p.get("hills") or {}
     amp = float(hills.get("amplitude", 12.0))
     trans = float(hills.get("transition", 14.0))
@@ -89,7 +132,7 @@ def terrain_height(x: float, y: float, p: Mapping[str, Any]) -> float:
 
 
 def terrain_grid(p: Mapping[str, Any]) -> tuple[list[float], list[float]]:
-    """Grid lines: uniform ``step`` plus every pad / carve edge (and its carve band)."""
+    """Grid lines: uniform ``step`` plus every pad / carve / terrace edge (and carve bands)."""
     W, D, step = float(p["width"]), float(p["depth"]), float(p.get("step", 1.0))
 
     def axis(lo: float, hi: float, extra: Sequence[float]) -> list[float]:
@@ -110,6 +153,21 @@ def terrain_grid(p: Mapping[str, Any]) -> tuple[list[float], list[float]]:
     pad = p["pad"]
     ex += [pad[0], pad[2]]
     ey += [pad[1], pad[3]]
+    for r in p.get("raise") or []:  # terrace edges + the run its hard front edge drops over
+        x0, y0, x1, y1 = (float(v) for v in r["rect"])
+        ex += [x0, x1]
+        ey += [y0, y1]
+        front = str(r.get("front", "south"))
+        if front == "south":
+            ey.append(y0 - RAISE_EDGE)
+        elif front == "north":
+            ey.append(y1 + RAISE_EDGE)
+        elif front == "west":
+            ex.append(x0 - RAISE_EDGE)
+        else:
+            ex.append(x1 + RAISE_EDGE)
+        ex += [float(v) for v in r.get("hard") or ()] if front in ("south", "north") else []
+        ey += [float(v) for v in r.get("hard") or ()] if front in ("west", "east") else []
     return axis(-W / 2, W / 2, ex), axis(-D / 2, D / 2, ey)
 
 

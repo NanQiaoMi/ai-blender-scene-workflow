@@ -12,7 +12,13 @@ from typing import Any
 
 from blender_lib.kits.enclosure import plan_corridor, plan_room
 from blender_lib.kits.facade import facade_footprints, plan_facade
-from blender_lib.kits.model import KitIssue, KitPlan, from_world, to_world
+from blender_lib.kits.hillside import (
+    hillside_cover,
+    hillside_footprints,
+    hillside_raise,
+    plan_hillside,
+)
+from blender_lib.kits.model import KitIssue, KitPlan, from_world, rot_z, to_world
 from blender_lib.kits.planting import plan_planting
 from blender_lib.kits.street import plan_street, street_footprints
 from blender_lib.kits.terrain import plan_terrain
@@ -26,12 +32,14 @@ KITS: dict[str, Callable[[Mapping[str, Any]], KitPlan]] = {
     "street": plan_street,
     "terrain": plan_terrain,
     "planting": plan_planting,
+    "hillside": plan_hillside,
 }
 # Solid ground footprints (environment frame) of the outdoor kits, for KIT_ENV_OVERLAP.
 FOOTPRINTS: dict[str, Callable[[Mapping[str, Any]], list[list[tuple[float, float]]]]] = {
     "facade": facade_footprints,
     "yard": yard_footprints,
     "street": street_footprints,
+    "hillside": hillside_footprints,
 }
 # Ground each outdoor kit covers (environment frame): a terrain is carved below it and keeps its
 # forest away from it.
@@ -39,7 +47,13 @@ COVERS: dict[str, Callable[[Mapping[str, Any]], list[list[tuple[float, float]]]]
     "facade": facade_footprints,
     "yard": yard_cover,
     "street": street_footprints,
+    "hillside": hillside_cover,
 }
+# Terraces an outdoor kit stands on (environment frame): the terrain raises its heightfield there.
+RAISES: dict[str, Callable[[Mapping[str, Any]], list[dict[str, Any]]]] = {
+    "hillside": hillside_raise,
+}
+SIDE_VEC = {"south": (0.0, -1.0), "north": (0.0, 1.0), "west": (-1.0, 0.0), "east": (1.0, 0.0)}
 OVERLAP_EPS = 0.01  # metres of interpenetration tolerated (touching is fine)
 
 
@@ -102,6 +116,54 @@ def _covers_in(terrain: Mapping[str, Any], envs: list[Mapping[str, Any]]) -> lis
     return rects
 
 
+def _rect_in(terrain: Mapping[str, Any], env: Mapping[str, Any], r) -> tuple[float, ...]:
+    pts = [
+        from_world(terrain, to_world(env, (x, y, 0.0), 0.0)[0])
+        for x, y in ((r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3]))
+    ]
+    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+    return (round(min(xs), 4), round(min(ys), 4), round(max(xs), 4), round(max(ys), 4))
+
+
+def _raises_in(terrain: Mapping[str, Any], envs: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Every other environment's terraces in the terrain frame (rotations: multiples of 90 deg)."""
+    out = []
+    for e in envs:
+        fn = RAISES.get(str(e.get("kit", "")))
+        if fn is None or e is terrain:
+            continue
+        oz = float((e.get("origin_m") or (0.0, 0.0, 0.0))[2]) - float(
+            (terrain.get("origin_m") or (0.0, 0.0, 0.0))[2]
+        )
+        turn = float(e.get("rotation_deg_z", 0.0)) - float(terrain.get("rotation_deg_z", 0.0))
+        for r in fn(e):
+            fx, fy, _ = rot_z((*SIDE_VEC[r.get("front", "south")], 0.0), turn)
+            front = min(
+                SIDE_VEC, key=lambda k: (SIDE_VEC[k][0] - fx) ** 2 + (SIDE_VEC[k][1] - fy) ** 2
+            )
+            # the hard span runs along the front edge; carry it through as a thin rect
+            a0, a1 = r["hard"]
+            fr = r["rect"]
+            hard_env = (
+                (a0, fr[1], a1, fr[1])
+                if r.get("front", "south") in ("south", "north")
+                else (fr[0], a0, fr[0], a1)
+            )
+            hr = _rect_in(terrain, e, hard_env)
+            hard = [hr[0], hr[2]] if front in ("south", "north") else [hr[1], hr[3]]
+            out.append(
+                {
+                    "rect": list(_rect_in(terrain, e, r["rect"])),
+                    "z": round(float(r["z"]) + oz, 4),
+                    "band": r.get("band", 6.0),
+                    "front": front,
+                    "hard": hard,
+                    "clear": [list(_rect_in(terrain, e, c)) for c in r.get("clear") or ()],
+                }
+            )
+    return out
+
+
 def plan_environment(env: Mapping[str, Any]) -> KitPlan:
     env_id = str(env.get("id", ""))
     kit = str(env.get("kit", ""))
@@ -130,7 +192,7 @@ def plan_environments(manifest: Mapping[str, Any]) -> list[KitPlan]:
         seen.add(env_id)
         if str(env.get("kit", "")) == "terrain":
             all_envs = list(manifest.get("environments") or [])
-            plans.append(plan_terrain(env, _covers_in(env, all_envs)))
+            plans.append(plan_terrain(env, _covers_in(env, all_envs), _raises_in(env, all_envs)))
             continue
         plans.append(plan_environment(env))
     by_id = {p.environment: p for p in plans}
@@ -149,6 +211,7 @@ __all__ = [
     "COVERS",
     "FOOTPRINTS",
     "KITS",
+    "RAISES",
     "KitIssue",
     "KitPlan",
     "env_overlap_issues",

@@ -1,0 +1,160 @@
+{
+  "version": "1.0",
+  "rebuild_assets": "stale",
+  "materials": {
+    "SLOT_EXT_RENDER": {
+      "family": "aged_plaster",
+      "kind": "solid",
+      "base_color": "#D6CDBB",
+      "roughness": 0.82,
+      "metallic": 0.0,
+      "grunge": 0.2,
+      "grunge_scale": 0.55
+    },
+    "SLOT_GLASS_CLEAR": {
+      "family": "glass",
+      "kind": "glass",
+      "roughness": 0.03
+    },
+    "SLOT_METAL_IRON": {
+      "family": "painted_metal",
+      "kind": "solid",
+      "base_color": "#2F3336",
+      "roughness": 0.55,
+      "metallic": 0.0
+    },
+    "SLOT_METAL_WROUGHT_IRON": {
+      "family": "painted_metal",
+      "kind": "solid",
+      "base_color": "#26292B",
+      "roughness": 0.6,
+      "metallic": 0.0
+    },
+    "SLOT_ROAD_ASPHALT": {
+      "family": "wet_asphalt",
+      "kind": "solid",
+      "base_color": "#4A4844",
+      "roughness": 0.78,
+      "metallic": 0.0,
+      "grunge": 0.2
+    },
+    "SLOT_ROAD_PAINT": {
+      "family": "aged_plaster",
+      "kind": "solid",
+      "base_color": "#D9D4C6",
+      "roughness": 0.7,
+      "metallic": 0.0
+    },
+    "SLOT_ROOF_TILE": {
+      "family": "clay_tile",
+      "kind": "solid",
+      "base_color": "#5E5A55",
+      "roughness": 0.74,
+      "metallic": 0.0,
+      "grunge": 0.14
+    },
+    "SLOT_STONE_COPING": {
+      "family": "concrete_aged",
+      "kind": "solid",
+      "base_color": "#8F8A80",
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "grunge": 0.24,
+      "grunge_scale": 0.6,
+      "bevel_m": 0.012
+    },
+    "SLOT_STONE_DRESSED": {
+      "family": "concrete_aged",
+      "kind": "solid",
+      "base_color": "#A8A296",
+      "roughness": 0.84,
+      "metallic": 0.0,
+      "grunge": 0.18,
+      "grunge_scale": 0.6,
+      "bevel_m": 0.012
+    },
+    "SLOT_STONE_KERB": {
+      "family": "concrete_aged",
+      "kind": "solid",
+      "base_color": "#958F84",
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "grunge": 0.2
+    },
+    "SLOT_STONE_OUTCROP": {
+      "family": "concrete_aged",
+      "kind": "solid",
+      "base_color": "#86806F",
+      "roughness": 0.9,
+      "metallic": 0.0,
+      "grunge": 0.26
+    },
+    "SLOT_STONE_PAVING": {
+      "family": "concrete_aged",
+      "kind": "solid",
+      "base_color": "#A39D92",
+      "roughness": 0.82,
+      "metallic": 0.0,
+      "grunge": 0.2,
+      "grunge_scale": 0.5
+    },
+    "SLOT_STONE_RUBBLE": {
+      "family": "concrete_aged",
+      "kind": "solid",
+      "base_color": "#7C766C",
+      "roughness": 0.92,
+      "metallic": 0.0,
+      "grunge": 0.28
+    },
+    "SLOT_STONE_STEP": {
+      "family": "concrete_aged",
+      "kind": "solid",
+      "base_color": "#9C978C",
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "grunge": 0.22,
+      "grunge_scale": 0.6,
+      "bevel_m": 0.012
+    },
+    "SLOT_WOOD_DOOR": {
+      "family": "bare_wood",
+      "kind": "solid",
+      "base_color": "#5F4130",
+      "roughness": 0.68,
+      "metallic": 0.0,
+      "grunge": 0.12
+    },
+    "SLOT_WOOD_PLAQUE": {
+      "family": "painted_wood",
+      "kind": "solid",
+      "base_color": "#3A2A20",
+      "roughness": 0.55,
+      "metallic": 0.0
+    },
+    "SLOT_WOOD_TRIM": {
+      "family": "bare_wood",
+      "kind": "solid",
+      "base_color": "#6E4C33",
+      "roughness": 0.7,
+      "metallic": 0.0,
+      "grunge": 0.12
+    }
+  },
+  "bevel": {
+    "enabled": true,
+    "include_prefixes": [
+      "hill_",
+      "shop",
+      "sando_"
+    ],
+    "exclude_contains": [
+      "glass",
+      "lamp"
+    ],
+    "width_m": "auto",
+    "min_width_m": 0.004,
+    "max_width_m": 0.02,
+    "segments": 2,
+    "angle_deg": 32.0
+  }
+}

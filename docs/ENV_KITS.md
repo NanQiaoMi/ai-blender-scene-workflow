@@ -139,6 +139,35 @@
 
 树干按 `grown_placement` 精确落在 `at` 上并略微下沉（`sink`，缺省树 0.05 m、石头 0.12 m）。
 
+### 2.6.2 hillside 参数（山脚石阶 + 挡土墙 + 牌坊，P6b）
+
+街道尽头爬上山的参道入口。环境原点在**第一级踏步前沿的地面、石阶中线**，石阶朝环境 **+Y** 上升；`rotation_deg_z` 只能是 90° 的倍数。
+
+| 参数 | 缺省 | 含义 |
+| --- | --- | --- |
+| `stairs` | 宽 3.2 m、18 级、每级高 0.16 / 深 0.36 m、每 9 级一个 1.4 m 平台、两侧颊墙 0.45 × 0.55 m | 石阶（`stair_flight`）：花岗岩踏步、平台、颊墙、端头鼓石 |
+| `walls` | 左右各 10 m、厚 0.9 m、收分 0.08、扶壁间距 4 m | 挡土墙（`retaining_wall`）：收分面层的错缝条石、压顶、扶壁、泄水管；墙顶外沿正好接最后一级踏步，洞口宽等于石阶总宽；`false` 不做墙 |
+| `terrace` | 深 14 m、过渡带 7 m | 墙后平台，不是本套件的几何，见下面的 `raise` |
+| `paifang` | 离墙顶 4.5 m、3 开间、明间 3.6 m、次间 2.5 m、高 6.2 m | 石牌坊：柱础、额枋雀替、匾额（`plaque` 角色）、每开间一个小屋顶；`false` 不做 |
+| `walk` | 宽 2.4 m | 平台上的参道石板路（`sando_walk`）：错缝花岗岩板 + 两侧路缘石 |
+| `lanterns` | 离墙顶 `at: [2.0]`、偏离中线 2.3 m、高 1.9 m | 石灯笼（成对，`stone_lantern`） |
+| `seed` | 3 | 随机种子 |
+
+**地形 `raise`**：同一清单里有 terrain 时，hillside 把平台交给地形抬起来——在平台矩形内高度恒等于石阶顶高 `H`，
+矩形外在 `band` 内缓降并与原地形取高；**墙面前方整段墙长不抬**，所以墙脚的地面保持在平台（pad）高度，墙两端外侧是自然的护坡。
+`carve`（挖低）仍然优先。平台、石阶和墙所在的矩形也会进地形的禁种区，森林不会长上去。
+
+**摆放规则**：
+- hillside 自身要落在 terrain 的 `pad` 上（否则 `KIT_TERRAIN_PAD`）；
+- 和街道首尾相接时，让街道的端点停在第一级踏步前，不要和石阶重叠（`KIT_ENV_OVERLAP`）；
+- 两侧 facade 的入口台阶会伸出墙面约 3 m，算进占地。
+
+规划检查：每级高度不在 0.12–0.20 m 报 `KIT_STEP_RISE`；以下情况报 `KIT_PARAM`：
+- 踏步深不在 0.26–0.60 m、级数不在 2–60、宽不在 1–12 m；
+- 墙厚放不下收分后至少 0.25 m 的墙顶；
+- 收分 > 0.25；
+- 转角不是直角。
+
 ### 2.7 规划检查（展开前就报错，不会写文件）
 
 | 代码 | 含义 |
@@ -242,6 +271,7 @@ uv run python -m tools.manifest_tool kit-expand scenes/<scene>/scene_manifest.js
 | `blender_lib/kits/street.py` / `streetscape.py` | street 规划器 / 街道构件（路段、鹅颈路灯、树池篦子、护柱） |
 | `blender_lib/kits/terrain.py` / `nature.py` | terrain 规划器 / 自然构件（高度场、阔叶树、针叶树、灌木、石头）和落地换算 |
 | `blender_lib/kits/planting.py` | planting 规划器（单独摆放的树、灌木、石头） |
+| `blender_lib/kits/hillside.py` / `approach.py` | hillside 规划器和地形 `raise` / 参道构件（石阶、挡土墙、牌坊、石灯笼、参道石板路） |
 | `blender_lib/kits/pieces.py` | 构件几何（墙、地面、顶棚、窗扇、门扇），只用 `craft_kit` 的放样 / 扫掠 |
 | `blender_lib/kits/plaster.py` | 抹灰墙语法（从老校园提炼） |
 | `blender_lib/kits/measure.py` | 离线记录式 bmesh、`measure_piece` |
@@ -249,10 +279,11 @@ uv run python -m tools.manifest_tool kit-expand scenes/<scene>/scene_manifest.js
 | `blender_lib/kits/harness.py` | Blender 内的构建入口（生成的 `build.py` 调它） |
 | `scenes/kit_demo_classroom/` | 示范场景：教室 + 外廊共用一堵墙，3 个机位 |
 | `scenes/demo_cozy_corner_v4/` | 迁移示例：地形山林、北向大道、庭院主树换成套件（`asset_ids` 保留旧 id），其余街区和特殊材质在 `lookdev_hooks.py` |
+| `scenes/hillside_approach/` | 新户外场景「山脚石阶参道小镇」：参道街道 + 4 栋町屋 + hillside + 山林（75 个资产、134 个实例，tier 全部 auto），3 个机位；参考图由渲染机按 `refs/visual_bible_jobs.json` 生成 |
 | `scenes/kit_demo_schoolyard/` | 示范场景：两层教学楼 + 前院 + 门前街道 + 山地森林（40 个资产、161 个实例，tier 全部 auto），5 个机位 |
 
 ## 6. 已知限制（P6 再做）
 
-- 街道只做直线段（没有路口、弯道），地形没有山脚石阶、牌坊、挡土墙。facade 只做矩形平面的独栋楼（没有 L 形、没有女儿墙平屋顶）。
+- 街道只做直线段（没有路口、弯道）。hillside 只做一段直上的石阶（不拐弯）。facade 只做矩形平面的独栋楼（没有 L 形、没有女儿墙平屋顶）。
 - 老校园场景还没有切到套件（P6）。
 - 小气窗（1140 × 540）面数达不到 hero 预算，设计上就是 mid 级：在清单里把它的 `tier` 设为 `mid`。
