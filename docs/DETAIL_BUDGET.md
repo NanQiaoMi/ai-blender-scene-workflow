@@ -24,7 +24,7 @@ uv run python -m tools.manifest_tool detail-budget scenes/<scene>/scene_manifest
 [detail] furn_teacher_lectern tier=hero polys=7395 parts=34 raw_box_area=0.00 cuboid_share=0.12 sharp=0.06 -> PASS
 ```
 
-默认只提示、不阻断。设置 `DETAIL_AUDIT_STRICT=1` 后，未达标时以非零码退出；度量本身出错时只打印 `audit skipped`，不会丢掉已存盘的 `.blend`。
+**v3 起默认阻断**：未达标时先存盘，再以非零码退出。只想看结论不想被拦时，设置 `DETAIL_AUDIT_STRICT=0`（也接受 `false` / `no`）。度量本身出错时只打印 `audit skipped`，不会丢掉已存盘的 `.blend`。总装（`scene_assembler.rebuild_stale_assets`）直接调 `build()`，不受影响。
 
 ## 指标
 
@@ -37,6 +37,13 @@ uv run python -m tools.manifest_tool detail-budget scenes/<scene>/scene_manifest
 | `sharp_edge_ratio` | 特征边（二面角 > 30°）中未倒角硬边（> 75°）所占的比例。真实物体的边缘都有倒角，会形成高光 | `DETAIL_HARD_EDGES` |
 | 材质族 `faces_per_m2` | 砖、石、瓦、水磨石、勒脚等每平方米的面数。没有建出砌缝也没有置换时，看上去就像贴了一张平面壁纸 | `DETAIL_FLAT_MASONRY` |
 | 材质族 `sharp_edge_ratio` | 木作（≤ 30%）和织物（≤ 15%）各自的硬边比例 | `DETAIL_HARD_EDGES_WOOD` / `_FABRIC` |
+| `cuboid_area_ratio`（v3） | 长方体构件（倒没倒角都算）的**面积**占比。按个数算时，18 根轮辐就能把 3 个大方块稀释掉；按面积算，整栋方块楼是 0.98–1.00 | `DETAIL_CUBOID_AREA` |
+| `bevel_profile`（v3） | 在 1/2/3/5/8/12/20/30/50 mm 各档下，"倒角宽度不足该档"的转折边长度占比。倒角宽度按相邻窄条面的实际宽度换算，不再只看角度，0.5 mm 的倒角不再算合格。比 2 倍档位还薄的板（4 mm 铁皮、玻璃）不要求倒角。叶片、织物面上的边不计入 | `DETAIL_THIN_BEVEL`（与 `min_bevel_m` 配合，见下） |
+| `plain_area_ratio`（v3） | 竖直面里"大块无打断平板"的面积占比。共面（≤ 2°）的面连成一块，特征宽度 2×面积÷周长 > 0.6 m 且面积 ≥ 0.5 m² 才算平板。真正挖出的洞口、线脚、凹缝会打断平板；贴在墙面上的窗框薄片打断不了。缓曲面（地形、拱顶）和地面不算 | `DETAIL_PLAIN_PANELS` |
+| `silhouette`（v3） | 正面（XZ）与侧面（YZ）轮廓复杂度 = 像素周长 ÷ 包围盒周长 + (1 − 填充率)。矩形 = 1.0，坡屋顶房子约 1.2，有出檐、山墙、烟囱、退台、阳台时更高 | `DETAIL_FLAT_OUTLINE` |
+| `part_size_spread`（v3） | 构件面积 log10 的标准差。全是同尺寸的块说明缺少大小搭配（大板 + 细线脚 + 五金） | `DETAIL_UNIFORM_PARTS` |
+| `non_orthogonal_ratio`（v3） | 法线不沿坐标轴（偏 > 10°）的面积占比：坡面、倾斜、下垂、车削件。默认不设门槛，可在覆盖里启用 | `DETAIL_ALL_RIGHT_ANGLES` |
+| 材质族 `parts_per_m2` / `plain_area_ratio` / `max_part_area_m2` / `open_area_ratio`（v3） | 每个材质族各自的单元密度、平板占比、最大单块面积、单面薄片占比 | `DETAIL_MONOLITHIC_*` / `DETAIL_PLAIN_*` / `DETAIL_BLOB_*` / `DETAIL_PAPER_*` |
 | 贴图 `px_per_m` | 贴图短边像素数 ÷ `real_world_tile_m`（或 `tile_size_m`），按使用该贴图的最严格资产档位判定 | `TEXEL_DENSITY_LOW` |
 
 材质族（几何组）优先按场景 lookdev 计划里该槽位的材质族判定（`lookdev.json` 的 `family`、清单贴图的 `material_preset`，或槽位名关键字，见 [LOOKDEV.md](LOOKDEV.md) 第 4 节），例如声明为 `painted_wood` 的 `SLOT_DADO_GREEN` 按木作规则判；没有几何组的材质族（slate、沥青、陶瓷）和不在计划里的材质名，才退回材质名关键字（`brick`、`stone`、`tile`、`roof` → masonry，`wood` → wood，`fabric` / `cloth` → fabric，详见 `material_standards.GEOMETRY_GROUP_KEYWORDS`）。`blender_detail_audit.py` 和老校园的构建后检查会自动带上这张对照表；自己调用时给 `resolve_detail_budget(..., scene_dir=...)` 或 `family_map=...`。只要材质节点的 Displacement 输入已连接，或者物体带有 Displace / GN / Multires 修改器，就认为已有浮雕，满足砖石规则。metal / glass / plaster 三组目前没有几何规则，等渲染机上标定后再补（P6）。
@@ -50,11 +57,24 @@ uv run python -m tools.manifest_tool detail-budget scenes/<scene>/scene_manifest
 | small | 300 | 3 | 0.70 | 0.80 | 0.50 | 512 |
 | foliage | 600 | — | 0.20 | — | — | 256 |
 
+v3 新增键（`—` 表示不检查）：
+
+| tier | max_cuboid_area_ratio | max_crisp_edge_ratio | min_part_size_spread |
+|---|---|---|---|
+| hero | 0.85 | 0.50 | 0.15 |
+| mid | 0.90 | 0.70 | — |
+| small / foliage | — | — | — |
+
+`max_plain_area_ratio`、`min_silhouette_complexity`、`min_non_orthogonal_ratio` 的 tier 默认值都是 `—`，只由集合调整或资产覆盖打开。
+
 集合级调整在 tier 默认值和场景 `tiers` 之后生效：
 
-- `01_Architecture`：`max_box_area_ratio` 放宽到 0.85，并关闭 `max_cuboid_part_ratio`。墙板、砖块本身就是长方体，改由砖石浮雕规则判定；但仍要求至少 15% 的面积是线脚、拱券、圆柱等非裸方块构件。
-- `04_Foliage`：不论 tier，`min_polys` 都取 300，并取消子部件数、长方体占比和硬边检查，`max_box_area_ratio` 取 0.2。
-- `07_Horizon`：从几十米外观看，只看剪影和贴图，因此取消子部件、方块、长方体占比、硬边检查和全部材质族规则。
+- `01_Architecture`：`max_box_area_ratio` 放宽到 0.85，并关闭按**个数**的 `max_cuboid_part_ratio`（墙板、砖块本身就是长方体）。**v3 起不再豁免方块检查**：
+  - `max_cuboid_area_ratio` 0.95：整栋楼几乎全是方块面积时拦下；
+  - `max_plain_area_ratio` 0.6：大块空白墙板必须用洞口、勒脚、腰线、壁柱或建模浮雕打断。物体带置换时跳过；
+  - `min_silhouette_complexity` 1.8：只对高 ≥ 5 m 且宽 ≥ 3 m 的资产生效（`silhouette_min_height_m` / `silhouette_min_width_m`），即整栋建筑；壁柱、落水管、墙角柱不受影响。
+- `04_Foliage`：不论 tier，`min_polys` 都取 300，并取消子部件数、长方体占比、硬边、倒角宽度、平板与构件尺寸检查，`max_box_area_ratio` 取 0.2。树冠由材质族规则 `DETAIL_BLOB_FOLIAGE`（单块叶团 ≤ 1.5 m²）把关。
+- `07_Horizon`：从几十米外观看，只看剪影和贴图，因此取消子部件、方块、长方体占比（含面积）、硬边、倒角宽度、平板、构件尺寸检查和全部材质族规则。
 
 ## 相机驱动档位：`screen-budget`（P1）
 
@@ -83,6 +103,45 @@ uv run python -m tools.manifest_tool screen-budget scenes/<scene>/scene_manifest
 - 标了 `sprawl` 的资产占地超过 20 m（例如一整排电线杆），包围盒会高估单个部件的屏幕尺寸，应拆成实例。
 
 **`"tier": "auto"`**：资产直接写 `auto`，细节审计、清单校验和生图任务单都改用派生档位（silhouette 或所有相机都看不到 → small；清单没有相机 → mid），并把贴图密度要求换成屏幕推算值（上限 2508 px/m），预算结果里附带 `min_bevel_m` 与 `relief_geometry_min_m`。新场景建议默认用 `auto`。
+
+## v3 细节矩阵：材质族 × 屏幕解析度（D1）
+
+清单有相机、资产有 `dimensions_m` 时，**所有 tier**（不只 `auto`）都按最近机位的每米像素数得到两条具体要求（`blender_lib/screen_budget.py`）：
+
+- `min_bevel_m` = 1.5 px 对应的米数。`max_crisp_edge_ratio` 限制"倒角比它窄"的转折边占比。`min_bevel_m` 超过 12 mm（`BEVEL_FAR_M`）时说明资产离镜头很远，硬边会被抗锯齿抹掉，这条规则跳过。
+- `relief_geometry_min_m` = 2 px 对应的米数。材质族规则的 `relief_m`（该材质真实浮雕深度）**小于**它时，浮雕在镜头里不足 2 px，交给法线贴图即可；建模单元、平板、面密度三条规则不再约束。
+
+材质族规则（`blender_lib/material_standards.GEOMETRY_RULES`），发现时会附上 `requirement` 提示：
+
+| 几何组 | relief_m | 规则 | 要求 |
+|---|---|---|---|
+| masonry（砖、石、水磨石） | 6 mm | 面密度 ≥ 6/m²、单元 ≥ 4/m²、平板 ≤ 30%；置换可代替 | 逐块砖，灰缝 ≥ 5 mm |
+| roof（瓦、屋面） | 15 mm | 面密度 ≥ 6/m²、单元 ≥ 4/m²；置换可代替 | 逐片瓦、错缝、缺瓦 |
+| wood | 3 mm | 硬边 ≤ 30%、平板 ≤ 50% | 拆板、留缝、倒圆、端面 |
+| metal | — | — | 倒边、接缝、螺栓/焊缝 |
+| fabric | 20 mm | 硬边 ≤ 15%、平板 ≤ 20% | 下垂与褶皱 |
+| glass | — | 单面薄片 ≤ 50% | 有厚度、有框 |
+| plaster | 4 mm | — | 裂缝、补丁 |
+| bark | — | — | 锥形、分叉枝干 |
+| foliage | 50 mm | 单块叶团 ≤ 1.5 m² | 叶簇，不许整团一颗球 |
+
+`roof` / `bark` 是 v3 新拆出来的组：瓦屋面不再按 masonry 判，树皮不再按 foliage 判。
+
+### v3 标定（三个场景 238 个 bpy_script 资产，Blender 4.5.13 headless，2026-12-08）
+
+- 13 个 `add_box` 方块楼：`cuboid_area_ratio` 0.98–1.00，轮廓 1.39–1.76。6 栋 env_town_* 和公寓楼同时触发 `DETAIL_CUBOID_AREA` + `DETAIL_FLAT_OUTLINE`；报刊亭、公交站亭触发 `DETAIL_CUBOID_AREA`。
+- craft_kit 墙体、窗扇、门：`cuboid_area_ratio` 0.48–0.94，有洞口的立面轮廓 2.0–3.0。只有空白的北墙、东墙被 `DETAIL_PLAIN_PANELS` 拦下。
+- 新默认下 238 个资产里 156 个全过。其余红灯主要是 `DETAIL_THIN_BEVEL`（36 个，近景倒角太窄）和 `DETAIL_BLOB_FOLIAGE`（17 个，球形树冠），由 D2 / D4 逐步清掉。
+- `07_Horizon` 的远景方块屋顶 `context_distant_town_roofs_3d` 因集合豁免仍然通过，留给 D3 拆分。
+
+### 已知欠账清单（只减不增）
+
+v3 之前已经通过的资产，在新门禁下的发现记录在 [`tests/detail_v3_debt.json`](../tests/detail_v3_debt.json)（按测试文件 → 资产 id → 发现代码）。各套件和资产的预算测试通过 `tests/detail_debt.check_debt` 比对：
+
+- 出现清单里**没有**的发现代码 → 测试失败（不许新增欠账，也防退化）；
+- 清单里的代码**不再出现** → 测试也失败，提示把那条删掉。所以清单只会越来越短，D2 / D4 / D7 修一个删一个。
+
+有意改动规则或资产后，用 `DETAIL_DEBT_RECORD=1 uv run pytest <相关测试文件>` 重新记录，并在 PR 里说明增减。
 
 ## 覆盖
 

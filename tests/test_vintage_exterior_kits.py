@@ -19,6 +19,7 @@ from blender_lib.kits.measure import measure_piece
 from blender_lib.kits.model import resolve_slots, rot_z
 from blender_lib.lookdev_plan import plan_from_manifest_path
 from blender_lib.screen_budget import effective_tier, screen_budget_report
+from tests.detail_debt import check_debt
 from tools.manifest_tool import validate_manifest
 
 REPO = Path(__file__).resolve().parents[1]
@@ -238,8 +239,7 @@ def test_vintage_exterior_assets_meet_their_camera_derived_budget() -> None:
                 cache[key] = measure_piece(part.piece, part.params, part.roles, slots)
             budget = resolve_detail_budget({**assets[aid], "tier": tier}, manifest)
             issues = evaluate_detail_budget(cache[key]["metrics"], budget, label=aid)
-            if issues:
-                failures.append(f"{aid} ({tier}): {issues}")
+            check_debt("test_vintage_exterior_kits", aid, issues, failures, tier)
     assert not failures, "\n".join(failures)
 
 

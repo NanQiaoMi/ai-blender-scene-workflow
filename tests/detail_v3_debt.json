@@ -1,0 +1,286 @@
+{
+  "test_env_kits": {
+    "cls_wall_east": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "cls_wall_north": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "cls_wall_south": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "cor_floor": [
+      "DETAIL_CUBOID_AREA",
+      "DETAIL_MONOLITHIC_MASONRY"
+    ]
+  },
+  "test_env_kits_outdoor": {
+    "land_broadleaf_1": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_broadleaf_2": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_conifer_1": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_conifer_2": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_shrub_1": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_shrub_2": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "sch_corner_pier": [
+      "DETAIL_MONOLITHIC_MASONRY",
+      "DETAIL_UNIFORM_PARTS"
+    ],
+    "sch_pilaster": [
+      "DETAIL_UNIFORM_PARTS"
+    ],
+    "sch_roof": [
+      "DETAIL_MONOLITHIC_ROOF"
+    ],
+    "sch_sash_1440x1740": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "sch_steps": [
+      "DETAIL_CUBOID_AREA"
+    ],
+    "sch_wall_east": [
+      "DETAIL_MONOLITHIC_MASONRY",
+      "DETAIL_THIN_BEVEL"
+    ],
+    "sch_wall_south": [
+      "DETAIL_MONOLITHIC_MASONRY",
+      "DETAIL_THIN_BEVEL"
+    ],
+    "sch_wall_west": [
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "street_tree": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "yard_lawn": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "yard_path_900x180": [
+      "DETAIL_UNIFORM_PARTS"
+    ],
+    "yard_wall_south": [
+      "DETAIL_MONOLITHIC_MASONRY"
+    ]
+  },
+  "test_hillside_kit": {
+    "hill_stairs": [
+      "DETAIL_MONOLITHIC_MASONRY"
+    ],
+    "land_broadleaf_1": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_broadleaf_2": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_conifer_1": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_conifer_2": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_shrub_1": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_shrub_2": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "shop1_steps": [
+      "DETAIL_CUBOID_AREA"
+    ],
+    "shop1_wall_north": [
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop2_steps": [
+      "DETAIL_CUBOID_AREA"
+    ],
+    "shop2_wall_north": [
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop3_steps": [
+      "DETAIL_CUBOID_AREA"
+    ],
+    "shop3_wall_north": [
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop4_steps": [
+      "DETAIL_CUBOID_AREA"
+    ],
+    "shop4_wall_north": [
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ]
+  },
+  "test_v4_kit_migration": {
+    "courtyard_tree_v4": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_broadleaf_1": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_broadleaf_2": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_conifer_1": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_conifer_2": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_shrub_1": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "land_shrub_2": [
+      "DETAIL_BLOB_FOLIAGE"
+    ]
+  },
+  "test_v4_kit_migration.jar": {
+    "ceramic_tea_jar_hero": [
+      "DETAIL_THIN_BEVEL"
+    ]
+  },
+  "test_vintage_exterior_kits": {
+    "ext_corner_pier": [
+      "DETAIL_UNIFORM_PARTS"
+    ],
+    "ext_entrance_portico_canopy": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "ext_entrance_stone_steps": [
+      "DETAIL_CUBOID_AREA"
+    ],
+    "ext_facade_corner_pilaster": [
+      "DETAIL_UNIFORM_PARTS"
+    ],
+    "ext_facade_east_l2_wall": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "ext_facade_wall_bay_l1": [
+      "DETAIL_MONOLITHIC_MASONRY",
+      "DETAIL_PLAIN_MASONRY",
+      "DETAIL_THIN_BEVEL"
+    ],
+    "ext_wall_east": [
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "ext_window_green_casement": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "site_flowerbed_border": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "site_stone_walkway": [
+      "DETAIL_UNIFORM_PARTS"
+    ],
+    "wing_pilaster": [
+      "DETAIL_UNIFORM_PARTS"
+    ],
+    "yd_bed_240x360": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "yd_path_1255x300": [
+      "DETAIL_UNIFORM_PARTS"
+    ]
+  },
+  "test_vintage_foliage_landmarks": {
+    "env_county_landmarks_tower": [
+      "DETAIL_FLAT_OUTLINE"
+    ],
+    "env_county_smokestack_boiler": [
+      "DETAIL_FLAT_OUTLINE"
+    ],
+    "tree_cypress_perimeter": [
+      "DETAIL_BLOB_FOLIAGE"
+    ]
+  },
+  "test_vintage_props_corridor_yard": {
+    "arch_staircase_flight": [
+      "DETAIL_CUBOID_AREA",
+      "DETAIL_FLAT_OUTLINE"
+    ],
+    "prop_corridor_cage_lamp": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "prop_fire_extinguisher_box": [
+      "DETAIL_CUBOID_AREA"
+    ]
+  },
+  "test_vintage_props_street": {
+    "env_corner_tuck_shop": [
+      "DETAIL_MONOLITHIC_ROOF"
+    ],
+    "env_street_newspaper_kiosk": [
+      "DETAIL_CUBOID_AREA"
+    ],
+    "env_street_utility_poles": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "prop_street_bulletin_signpost": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "prop_vintage_standing_fan": [
+      "DETAIL_THIN_BEVEL"
+    ]
+  },
+  "test_vintage_shell_kits": {
+    "arch_casement_window_sash": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "arch_casement_window_sash_open": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "arch_ceiling_beam_bay": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "arch_classroom_door_leaf": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "arch_corridor_ceiling_slab": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "arch_corridor_floor_terrazzo": [
+      "DETAIL_CUBOID_AREA",
+      "DETAIL_MONOLITHIC_MASONRY",
+      "DETAIL_THIN_BEVEL"
+    ],
+    "arch_corridor_outer_window_wall": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "arch_corridor_transom_wall": [
+      "DETAIL_PLAIN_PANELS",
+      "DETAIL_THIN_BEVEL"
+    ],
+    "arch_transom_hopper_window": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "arch_wall_back_solid": [
+      "DETAIL_PLAIN_PANELS",
+      "DETAIL_THIN_BEVEL"
+    ],
+    "arch_wall_front_blackboard": [
+      "DETAIL_PLAIN_PANELS",
+      "DETAIL_THIN_BEVEL"
+    ],
+    "arch_wall_window_bay_frame": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "cor_sash_1740x1740": [
+      "DETAIL_THIN_BEVEL"
+    ]
+  }
+}

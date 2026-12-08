@@ -24,6 +24,7 @@ import pytest
 
 from blender_lib.detail_metrics import evaluate_detail_budget, resolve_detail_budget
 from blender_lib.screen_budget import effective_tier, screen_budget_report
+from tests.detail_debt import check_debt
 
 REPO = Path(__file__).resolve().parents[1]
 SCENE = REPO / "scenes" / "vintage_old_school"
@@ -125,7 +126,9 @@ def test_meets_its_camera_derived_budget(aid: str) -> None:
     tier = effective_tier(asset, manifest)
     budget = resolve_detail_budget({**asset, "tier": tier}, manifest)
     issues = evaluate_detail_budget(_measured(aid)["metrics"], budget, label=aid)
-    assert not issues, f"{aid} ({tier}): {issues}"
+    failures: list[str] = []
+    check_debt("test_vintage_foliage_landmarks", aid, issues, failures, tier)
+    assert not failures, "\n".join(failures)
 
 
 def test_no_vintage_asset_is_under_its_camera_derived_tier() -> None:

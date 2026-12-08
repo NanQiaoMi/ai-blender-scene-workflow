@@ -259,7 +259,7 @@ uv run python -m tools.manifest_tool kit-expand scenes/<scene>/scene_manifest.js
 ## 4. 和其他环节的衔接
 
 - **Gate 3 细节审计**：`blender_detail_audit.py` 照常对生成的 `build.py` 调 `build()`。单独运行某个 `build.py` 时，
-  会存 `asset.blend` 并打印 `[detail] … PASS/FAIL`（`DETAIL_AUDIT_STRICT=1` 时不过即退出）。
+  会存 `asset.blend` 并打印 `[detail] … PASS/FAIL`，不过时以非零码退出（v3 起默认严格；设 `DETAIL_AUDIT_STRICT=0` 只打印）。
 - **复刻闭环预检**：只要清单里有 `environments[]`，`replicate` 的预检在 blockout 阶段就会检查展开是否最新。
   清单或 `build.py` 和规划不一致会报 `KIT_STALE`（error），提示先运行 `kit-expand --write`。
 - **lookdev**：材质槽按角色取默认值（`SLOT_WALL_PLASTER`、`SLOT_DADO_PAINT`、`SLOT_WOOD_TRIM` …），也可以用 `slots` 覆盖，
