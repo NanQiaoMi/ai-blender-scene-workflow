@@ -31,7 +31,7 @@ from typing import Any
 
 from blender_lib.kits import plan_environments
 from blender_lib.kits.measure import measure_piece
-from blender_lib.kits.model import KitIssue, KitPart, resolve_slots, to_world
+from blender_lib.kits.model import KitIssue, KitPart, capped_tier, resolve_slots, to_world
 
 KIT_FIELDS = (
     "name",
@@ -250,7 +250,92 @@ def piece_subparts(part: KitPart, slots: list[str]) -> list[dict[str, str]]:
             sp("glazed_panel", "glass", "上部玻璃与压条"),
             sp("hardware", "metal", "合页、执手、锁舌板、推板与踢脚板"),
         ]
+    outdoor = _outdoor_subparts(part, sp)
+    if outdoor is not None:
+        return outdoor
     return [sp(part.piece, part.roles[0] if part.roles else "", part.piece)]
+
+
+def _outdoor_subparts(part: KitPart, sp) -> list[dict[str, str]] | None:
+    """Sub-assemblies of the facade / yard pieces (None for other pieces)."""
+    p = part.params
+    piece = part.piece
+    if piece == "facade_wall":
+        out = [sp("wall_body", "render", "外墙抹灰墙体（微起伏），窗洞带进深侧板")]
+        if float(p.get("floor_z", 0.45)) > 0.15 and p.get("plinth", True):
+            out.append(sp("plinth", "stone", "石砌勒脚与泛水"))
+        if p.get("string_courses") or p.get("frieze_z"):
+            out.append(sp("courses_frieze", "stone", "腰线与檐下饰带（线脚截面扫掠）"))
+        if p.get("openings"):
+            out.append(sp("window_surrounds", "stone", "窗套、窗台石、门套与门罩"))
+        return out
+    if piece == "pilaster":
+        if p.get("corner"):
+            return [
+                sp("rusticated_shaft", "stone", "隅石分层墩身"),
+                sp("base_cap", "stone", "墩座与墩帽"),
+            ]
+        return [
+            sp("pilaster_shaft", "stone", "壁柱柱身"),
+            sp("base_capital", "stone", "柱础与柱头"),
+        ]
+    if piece == "roof":
+        return [
+            sp("tile_field", "roof_tile", f"{p.get('kind', 'hip')} 屋面筒瓦（逐行错缝）"),
+            sp("ridges_hips", "roof_tile", "屋脊与戗脊脊瓦"),
+            sp("fascia_soffit", "trim", "封檐板与檐底板"),
+        ]
+    if piece == "gutter":
+        return [
+            sp("trough", "metal", "半圆檐沟与堵头"),
+            sp("hangers", "metal", "吊卡与螺钉"),
+            sp("outlets", "metal", "落水口"),
+        ]
+    if piece == "downspout":
+        return [
+            sp("pipe", "metal", "落水管、弯头与承插节"),
+            sp("brackets_shoe", "metal", "管卡与出水靴"),
+        ]
+    if piece == "portico":
+        return [
+            sp("columns", "stone", "门廊圆柱（柱础 / 柱身 / 柱头）"),
+            sp("entablature", "stone", "额枋、齿饰与檐口"),
+            sp("pediment_roof", "render", "山花与门廊顶"),
+        ]
+    if piece == "steps":
+        return [sp("treads_risers", "stone", "踏步石与平台"), sp("cheek_walls", "stone", "侧挡墙")]
+    if piece == "lawn":
+        return [
+            sp("turf_surface", "grass", "微起伏草坪面"),
+            sp("rolled_edge", "grass", "边缘下卷 15 mm 收口"),
+        ]
+    if piece == "path":
+        return [sp("flags", "paving", "错缝石板（8 mm 缝）"), sp("kerbs", "kerb", "两侧路缘石")]
+    if piece == "flowerbed":
+        return [
+            sp("kerb_ring", "kerb", "花坛石沿与角石"),
+            sp("soil_mound", "soil", "隆起土面"),
+            sp("plant_clumps", "soil", "花丛团块"),
+        ]
+    if piece == "yard_wall":
+        out = [
+            sp("wall_body", "render", "抹灰围墙墙身"),
+            sp("plinth_coping", "stone", "石勒脚、腰带与双坡压顶"),
+            sp("piers", "stone", "墙墩与墩帽"),
+        ]
+        if p.get("opening"):
+            out.append(sp("gate_piers", "stone", "大门门墩与球形顶饰"))
+        return out
+    if piece == "gate":
+        return [
+            sp("leaf_frames", "iron", "门扇方钢框与横档"),
+            sp("pickets_finials", "iron", "圆钢栅条与矛头"),
+            sp("scrolls_dogbars", "iron", "C 形卷花与下部密栅"),
+            sp("hardware", "iron", "合页套、插销与门环"),
+        ]
+    if piece == "drain":
+        return [sp("grate", "metal", "铸铁箅子与角钢框"), sp("surround", "stone", "石砌井圈")]
+    return None
 
 
 def _r3(v: float) -> float:
@@ -309,7 +394,7 @@ def plan_entries(
             asset: dict[str, Any] = {
                 "id": aid,
                 "name": part.name,
-                "tier": tier,
+                "tier": capped_tier(tier, part.tier_cap),
                 "collection": part.collection,
                 "source": "bpy_script",
                 "dimensions_m": {

@@ -1292,7 +1292,24 @@ PIECES: dict[str, Callable[..., None]] = {
 UV_SCALE = {"wall": 0.6, "floor": 0.65, "ceiling": 0.6, "sash": 1.0, "door_leaf": 1.0}
 
 
+_OUTDOOR_REGISTERED = False
+
+
+def _register_outdoor() -> None:
+    """Outdoor kits import helpers from this module, so they register lazily on first use."""
+    global _OUTDOOR_REGISTERED
+    if _OUTDOOR_REGISTERED:
+        return
+    _OUTDOOR_REGISTERED = True
+    from blender_lib.kits import exterior, grounds
+
+    for mod in (exterior, grounds):
+        PIECES.update(mod.PIECES)
+        UV_SCALE.update(mod.UV_SCALE)
+
+
 def build_piece(bm: Any, piece: str, params: Mapping[str, Any], roles: Sequence[str]) -> None:
+    _register_outdoor()
     if piece not in PIECES:
         raise KeyError(f"unknown kit piece {piece!r} (known: {sorted(PIECES)})")
     PIECES[piece](bm, params, {r: i for i, r in enumerate(roles)})

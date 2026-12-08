@@ -17,6 +17,7 @@
 | R3 | 复刻闭环：Cam_01 / Cam_04 用反解相机各跑一轮并打分 | **未跑** | 每镜 5–15 分钟 |
 | R4 | Cycles 成片 + lookdev 打分 + 受影响镜头（Cam_02 / Cam_05）复看 | **未跑** | 1–3 小时 |
 | R9 | 环境套件：示范场景 13 个生成资产的 Blender 构建与细节审计（见第 13 节） | **未跑** | 10–20 分钟 |
+| R10 | 户外套件（facade + yard）：示范校园 23 个生成资产的 Blender 构建与细节审计（见第 14 节） | **未跑** | 15–30 分钟 |
 
 本轮改了什么（看图时心里有数）：
 
@@ -348,4 +349,36 @@ uv run python -m tools.replicate run scenes/kit_demo_classroom/scene_manifest.js
 
 ```text
 R9：kit-expand 一致=是/否；建出 …/13；detail FAIL：…；尺寸超差：…；粘土预览问题：…
+```
+
+## 14. R10 户外套件：外立面 + 院子（P4b-1，分支 `feat/env-kits-outdoor`）
+
+> 叠在 P4a 上，先做完 R9 再做 R10。开发机上已跑过纯 Python 部分（规划、离线测量、按机位推算的 tier 预算、
+> 展开幂等、`screen-budget` 无欠账、`lookdev plan` 无错误）；渲染机上要确认的是：生成的 `build.py`
+> 在真 Blender 里能建出来、尺寸和清单一致、细节预算达标。说明见 [ENV_KITS.md](ENV_KITS.md) 第 2.3–2.6 节。
+
+```powershell
+uv run pytest tests/test_env_kits_outdoor.py -q
+uv run python -m tools.manifest_tool kit-expand scenes/kit_demo_schoolyard/scene_manifest.json
+uv run python -m tools.manifest_tool screen-budget scenes/kit_demo_schoolyard/scene_manifest.json --strict
+blender -b --factory-startup --python scenes/kit_demo_schoolyard/assets/sch_wall_south/build.py
+blender -b --factory-startup --python scenes/kit_demo_schoolyard/assets/yard_gate/build.py
+blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/kit_demo_schoolyard/scene_manifest.json --out scenes/kit_demo_schoolyard/qa/detail_budget_r10.json
+# 可选：总装粘土预览
+uv run python -m tools.replicate run scenes/kit_demo_schoolyard/scene_manifest.json --camera Cam_01_FacadeWide --note "R10 outdoor kit smoke"
+```
+
+**通过标准**：
+
+- `kit-expand` 预览输出说清单和 `build.py` 已与套件一致；`screen-budget --strict` 退出码 0（under=0）。
+- 单独跑 `sch_wall_south/build.py`、`yard_gate/build.py`：各生成 `asset.blend`，打印 `[kit] …` 和 `[detail] … -> PASS`。
+- 细节审计：23 个资产全部能建出来并 PASS（tier 全是 `auto`，审计按机位推算出的 tier 判定）。
+- 尺寸：每个资产的 Blender 包围盒与清单 `dimensions_m` 相差不超过 2 cm；几何原点在底面中心（包围盒 XY 中心偏离原点 < 5 cm，最低点 z ≈ 0）。
+- 单个构件耗时：最慢的（南外墙、屋顶）建模不超过 30 秒。
+- 可选的粘土预览：院墙不压进台阶和楼身；院门落在门墩之间；落水管贴着檐沟和墙面；石板路从院门直通入口台阶。
+
+**回报**：在第 7 节模板末尾加一行：
+
+```text
+R10：kit-expand 一致=是/否；screen-budget under=…；建出 …/23；detail FAIL：…；尺寸超差：…；最慢构件 … 秒；粘土预览问题：…
 ```

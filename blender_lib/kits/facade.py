@@ -1,0 +1,454 @@
+"""``facade`` kit planner: a rectangular masonry building seen from outside.
+
+Pure Python. The environment frame has its origin at the centre of the building footprint on
+the ground; ``length`` runs along X, ``depth`` along Y. Each side is a ``facade_wall`` rotated
+like an enclosure wall (local +Y outward), with regular window bays on every floor, rusticated
+corner piers and bay pilasters, a hip / gable tiled roof, eaves gutters with downspouts, and an
+optional entrance (double door, portico, stone steps). See ``docs/ENV_KITS.md``.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping
+from typing import Any
+
+from blender_lib.kits.enclosure import (
+    DOOR_T,
+    LEAF_GAP,
+    LINING,
+    SASH_DEPTH,
+    SIDE_ROT,
+    SIDES,
+    _add_repeat,
+    _issue,
+    _place,
+    check_openings,
+)
+from blender_lib.kits.exterior import (
+    EAVES_DROP,
+    FASCIA_H,
+    GUTTER_R,
+    PIER_COVER,
+    PIER_IN,
+    PIER_PROUD,
+    PIER_W,
+    PILASTER_BACK,
+    PILASTER_PROUD,
+    PILASTER_W,
+    PIPE_R,
+    STRAP_OUT,
+    gutter_rim,
+)
+from blender_lib.kits.model import ASSET_ID_MAX, KitIssue, KitPart, KitPlan, fmt_mm, num, rot_z
+from blender_lib.kits.pieces import ARCH_W
+
+DEFAULT_WINDOW = {"width": 1.50, "sill": 0.90, "head": 2.70}  # relative to each floor level
+DEFAULT_ENTRANCE = {"width": 1.80, "head": 2.80}
+ROOF_KINDS = ("hip", "gable")
+STEP_RISE = (0.12, 0.20)  # comfortable outdoor riser range (KIT_STEP_RISE)
+STEP_TREAD = 0.30
+PIPE_STANDOFF = 0.11  # downspout centre in front of the wall face (clears the plinth)
+
+
+def _side_spec(params: Mapping[str, Any], side: str) -> dict[str, Any] | None:
+    """Window bays of one side; ``"blank"`` / ``false`` = a plain wall."""
+    spec = (params.get("sides") or {}).get(side, {})
+    if spec in ("blank", False):
+        return None
+    return dict(spec or {})
+
+
+def plan_facade(env: Mapping[str, Any]) -> KitPlan:
+    env_id = str(env.get("id", ""))
+    p = env.get("params") or {}
+    issues: list[KitIssue] = []
+    L, D = num(p, "length", 20.0), num(p, "depth", 10.0)
+    t = num(p, "thickness", 0.40)
+    floors = int(p.get("floors", 2))
+    floor_h = num(p, "floor_h", 3.5)
+    floor_z = num(p, "floor_z", 0.45)
+    H = round(floor_z + floors * floor_h, 4)
+    if L < 4.0 or D < 4.0 or floors < 1:
+        _issue(issues, env_id, "KIT_PARAM", "facade needs length/depth >= 4 m and floors >= 1")
+        return KitPlan(env_id, "facade", [], issues)
+    win = {**DEFAULT_WINDOW, **(p.get("window") or {})}
+    use_pilasters = bool(p.get("pilasters", True))
+
+    ent = p.get("entrance")
+    ent = {**DEFAULT_ENTRANCE, **ent} if isinstance(ent, Mapping) else None
+    if ent is not None and ent.get("side", "south") not in SIDES:
+        _issue(issues, env_id, "KIT_PARAM", f"entrance.side must be one of {SIDES}")
+        ent = None
+
+    parts: list[KitPart] = []
+    sashes: dict[tuple, KitPart] = {}
+    leaves: dict[tuple, KitPart] = {}
+    pil_store: dict[tuple, KitPart] = {}
+    strings = [round(floor_z + k * floor_h, 4) for k in range(1, floors)]
+
+    for side in SIDES:
+        spec = _side_spec(p, side)
+        rot = SIDE_ROT[side]
+        ns = side in ("north", "south")
+        ext = L if ns else D  # exterior length of this side
+        wall_len = L if ns else D - 2 * t
+        sgn = 1.0 if side in ("north", "east") else -1.0
+        center = (0.0, sgn * (D / 2 - t / 2)) if ns else (sgn * (L / 2 - t / 2), 0.0)
+        half_span = ext / 2 - PIER_COVER
+        ops_all: list[dict[str, Any]] = []
+        bay_pos: list[float] = []
+        if spec is not None:
+            sw = {**win, **(spec.get("window") or {})}
+            n = int(spec.get("bays", max(1, round(2 * half_span / 3.0))))
+            bay = 2 * half_span / max(1, n)
+            bay_pos = [-half_span + bay * (k + 0.5) for k in range(n)]
+            clear = bay / 2 - (PILASTER_W / 2 + 0.05 if use_pilasters and n > 1 else 0.0)
+            if sw["width"] / 2 + ARCH_W + 0.06 > clear + 1e-6:
+                _issue(
+                    issues,
+                    env_id,
+                    "KIT_PIER",
+                    f"{side}: window {sw['width']:.2f} m does not fit a {bay:.2f} m bay "
+                    "between its pilasters",
+                )
+            door_x = None
+            if ent is not None and ent.get("side", "south") == side:
+                door_x = -float(ent.get("at", 0.0))  # `at` is seen from outside
+            for f in range(floors):
+                base = floor_z + f * floor_h
+                rel: list[dict[str, Any]] = []
+                for x in bay_pos:
+                    if (
+                        f == 0
+                        and door_x is not None
+                        and abs(x - door_x) < (ent["width"] / 2 + sw["width"] / 2 + 0.2)
+                    ):
+                        continue
+                    rel.append(
+                        {
+                            "kind": "window",
+                            "at": round(x, 4),
+                            "width": sw["width"],
+                            "sill": sw["sill"],
+                            "head": sw["head"],
+                        }
+                    )
+                if f == 0 and door_x is not None:
+                    rel.append(
+                        {
+                            "kind": "door",
+                            "at": round(door_x, 4),
+                            "width": ent["width"],
+                            "sill": 0.0,
+                            "head": ent["head"],
+                        }
+                    )
+                rel.sort(key=lambda o: o["at"])
+                check_openings(
+                    rel, (-half_span, half_span), floor_h, f"{side} floor {f + 1}", env_id, issues
+                )
+                for o in rel:
+                    o = dict(o, sill=round(base + o["sill"], 4), head=round(base + o["head"], 4))
+                    if o["kind"] == "door":
+                        o["portico"] = bool(ent.get("portico", True))
+                    ops_all.append(o)
+        parts.append(
+            KitPart(
+                part=f"wall_{side}",
+                piece="facade_wall",
+                name=f"{side} facade wall",
+                params={
+                    "length": round(wall_len, 4),
+                    "height": H,
+                    "thickness": t,
+                    "floor_z": floor_z,
+                    "openings": ops_all,
+                    "string_courses": strings,
+                    "frieze_z": round(H - 0.30, 4),
+                    "seed": SIDES.index(side) + 11,
+                    # a blank wall carries its detail in a finer render relief
+                    **({} if ops_all and wall_len * H > 100.0 else {"relief_step": 0.18}),
+                },
+                roles=["render", "stone", "trim"],
+                size=(round(wall_len, 4), t, H),
+                location=(round(center[0], 4), round(center[1], 4), 0.0),
+                rot_z=rot,
+            )
+        )
+        for o in ops_all:
+            if o["kind"] == "window":
+                cw, ch = o["width"] - 2 * LINING, o["head"] - o["sill"] - 2 * LINING
+                local = (o["at"], t / 2 - 0.02 - SASH_DEPTH / 2, o["sill"] + LINING)
+                _add_repeat(
+                    sashes,
+                    (round(cw, 3), round(ch, 3)),
+                    lambda cw=cw, ch=ch: KitPart(
+                        part=f"sash_{fmt_mm(cw)}x{fmt_mm(ch)}",
+                        piece="sash",
+                        name=f"casement window {cw:.2f} x {ch:.2f} m",
+                        params={"width": round(cw, 4), "height": round(ch, 4)},
+                        roles=["trim", "glass", "metal"],
+                        size=(round(cw, 4), SASH_DEPTH, round(ch, 4)),
+                        location=(0.0, 0.0, 0.0),
+                    ),
+                    _place(center, rot, local),
+                    rot,
+                )
+            else:  # double door: two leaves hung on the outer jambs
+                lw = (o["width"] - 2 * LINING - 3 * LEAF_GAP) / 2
+                lh = o["head"] - o["sill"] - LINING - 2 * LEAF_GAP
+                for hinge, sx in (("left", -1), ("right", 1)):
+                    local = (o["at"] + sx * (lw / 2 + LEAF_GAP / 2), 0.0, o["sill"] + LEAF_GAP)
+                    _add_repeat(
+                        leaves,
+                        (round(lw, 3), round(lh, 3), hinge),
+                        lambda lw=lw, lh=lh, hinge=hinge: KitPart(
+                            part=f"door_{fmt_mm(lw)}x{fmt_mm(lh)}_{hinge[0]}",
+                            piece="door_leaf",
+                            name=f"entrance door leaf {lw:.2f} x {lh:.2f} m ({hinge} hinge)",
+                            params={
+                                "width": round(lw, 4),
+                                "height": round(lh, 4),
+                                "thickness": DOOR_T,
+                                "hinge": hinge,
+                                "glazed": True,
+                            },
+                            roles=["door", "glass", "metal"],
+                            size=(round(lw, 4), DOOR_T, round(lh, 4)),
+                            location=(0.0, 0.0, 0.0),
+                        ),
+                        _place(center, rot, local),
+                        rot,
+                    )
+        if use_pilasters and len(bay_pos) > 1:  # bay pilasters between the window bays
+            bay = bay_pos[1] - bay_pos[0]
+            d = PILASTER_BACK + PILASTER_PROUD
+            y_loc = t / 2 - PILASTER_BACK + d / 2
+            for k in range(1, len(bay_pos)):
+                x = bay_pos[0] + bay * (k - 0.5)
+                _add_repeat(
+                    pil_store,
+                    ("pilaster",),
+                    lambda d=d: KitPart(
+                        part="pilaster",
+                        piece="pilaster",
+                        name="rusticated bay pilaster",
+                        params={"width": PILASTER_W, "depth": d, "height": round(H - 0.10, 4)},
+                        roles=["stone"],
+                        size=(PILASTER_W, d, round(H - 0.10, 4)),
+                        location=(0.0, 0.0, 0.0),
+                        tier_cap="mid",
+                    ),
+                    _place(center, rot, (round(x, 4), round(y_loc, 4), 0.0)),
+                    rot,
+                )
+    parts.extend(sashes.values())
+    parts.extend(leaves.values())
+    parts.extend(pil_store.values())
+
+    # Corner piers: square, standing PIER_PROUD proud of both faces.
+    pier = KitPart(
+        part="corner_pier",
+        piece="pilaster",
+        name="rusticated corner pier",
+        params={"width": PIER_W, "depth": PIER_W, "height": round(H - 0.10, 4), "corner": True},
+        roles=["stone"],
+        size=(PIER_W, PIER_W, round(H - 0.10, 4)),
+        location=(round(L / 2 - PIER_IN, 4), round(D / 2 - PIER_IN, 4), 0.0),
+        tier_cap="mid",
+    )
+    for sx, sy in ((-1, 1), (-1, -1), (1, -1)):
+        pier.extra.append(
+            ((round(sx * (L / 2 - PIER_IN), 4), round(sy * (D / 2 - PIER_IN), 4), 0.0), 0.0)
+        )
+    parts.append(pier)
+
+    # Roof.
+    roof = dict(p.get("roof") or {})
+    kind = str(roof.get("kind", "hip"))
+    if kind not in ROOF_KINDS:
+        _issue(issues, env_id, "KIT_PARAM", f"roof.kind {kind!r} not in {ROOF_KINDS}")
+        kind = "hip"
+    o = num(roof, "overhang", 0.6)
+    pitch = num(roof, "pitch_deg", 28.0)
+    if not 15.0 <= pitch <= 50.0:
+        _issue(issues, env_id, "KIT_PARAM", f"roof.pitch_deg {pitch} outside 15..50")
+    ex, ey = round(L + 2 * o, 4), round(D + 2 * o, 4)
+    roof_z = round(H - EAVES_DROP, 4)
+    parts.append(
+        KitPart(
+            part="roof",
+            piece="roof",
+            name=f"{kind} roof, barrel tiles",
+            params={
+                "eaves_x": ex,
+                "eaves_y": ey,
+                "wall_x": L,
+                "wall_y": D,
+                "kind": kind,
+                "pitch_deg": pitch,
+            },
+            roles=["roof_tile", "trim", "render"],
+            size=(ex, ey, round(math.tan(math.radians(pitch)) * ey / 2, 4)),
+            location=(0.0, 0.0, roof_z),
+        )
+    )
+
+    # Gutters along the eaves (long sides; the hip ends too), downspouts near the corners.
+    if p.get("gutters", True):
+        down = bool(p.get("downspouts", True))
+        xs = round(L / 2 - PIER_COVER - 0.12, 4)
+        outlets = [-xs, xs] if down else []
+        rim = gutter_rim(bool(outlets))
+        gz = round(roof_z + FASCIA_H - 0.04 - rim, 4)
+        gy = GUTTER_R + STRAP_OUT
+        g = KitPart(
+            part="gutter_long",
+            piece="gutter",
+            name="half-round eaves gutter",
+            params={"length": ex, "outlets": outlets},
+            roles=["metal"],
+            size=(ex, 2 * gy, rim),
+            location=(0.0, round(ey / 2 + gy, 4), gz),
+            tier_cap="mid",
+        )
+        g.extra.append(((0.0, round(-ey / 2 - gy, 4), gz), 180.0))
+        parts.append(g)
+        if kind == "hip":
+            ge = KitPart(
+                part="gutter_end",
+                piece="gutter",
+                name="half-round eaves gutter (hip end)",
+                params={"length": ey, "outlets": []},
+                roles=["metal"],
+                size=(ey, 2 * gy, gutter_rim(False)),
+                location=(
+                    round(ex / 2 + gy, 4),
+                    0.0,
+                    round(roof_z + FASCIA_H - 0.04 - gutter_rim(False), 4),
+                ),
+                rot_z=-90.0,
+                tier_cap="mid",
+            )
+            ge.extra.append(((round(-ex / 2 - gy, 4), 0.0, ge.location[2]), 90.0))
+            parts.append(ge)
+        if down:
+            y_pipe = D / 2 + PIPE_STANDOFF
+            off = round(ey / 2 + gy - y_pipe, 4)
+            hgt = round(gz + 0.03, 4)
+            ds = KitPart(
+                part="downspout",
+                piece="downspout",
+                name="cast-iron downspout",
+                params={"height": hgt, "offset": off},
+                roles=["metal", "stone"],
+                size=(2 * PIPE_R, off + 2 * PIPE_R, hgt),
+                location=(xs, round(y_pipe + off / 2, 4), 0.0),
+                tier_cap="mid",
+            )
+            for sx, sy in ((-1, 1), (1, -1), (-1, -1)):
+                ds.extra.append(
+                    ((sx * xs, round(sy * (y_pipe + off / 2), 4), 0.0), 0.0 if sy > 0 else 180.0)
+                )
+            parts.append(ds)
+
+    # Entrance: portico on the landing, stone steps down to the ground.
+    if ent is not None:
+        side = ent.get("side", "south")
+        rot = SIDE_ROT[side]
+        ns = side in ("north", "south")
+        face = (D if ns else L) / 2  # exterior wall face from the centre
+        at = -float(ent.get("at", 0.0))
+        por = ent.get("portico", {})
+        por = None if por is False else {"width": 3.2, "depth": 2.2, **(por or {})}
+        landing = num(ent, "landing", (por["depth"] + 0.25) if por else 1.2)
+        risers = int(ent.get("risers", max(1, round(floor_z / 0.15))))
+        rise = floor_z / max(1, risers)
+        if not STEP_RISE[0] - 1e-6 <= rise <= STEP_RISE[1] + 1e-6:
+            _issue(
+                issues,
+                env_id,
+                "KIT_STEP_RISE",
+                f"entrance steps: riser {rise:.3f} m outside {STEP_RISE[0]}..{STEP_RISE[1]} m "
+                f"({risers} risers for {floor_z:.2f} m)",
+            )
+        sw = round((por["width"] if por else ent["width"] + 0.8) + 0.4, 4)
+        sdepth = round(landing + (risers - 1) * STEP_TREAD, 4)
+        cen = (0.0, 0.0)
+        parts.append(
+            KitPart(
+                part="steps",
+                piece="steps",
+                name="stone entrance steps",
+                params={
+                    "width": sw,
+                    "rise": floor_z,
+                    "risers": risers,
+                    "landing": landing,
+                    "tread": STEP_TREAD,
+                },
+                roles=["stone"],
+                size=(sw + 0.48, sdepth, floor_z),
+                location=_place(cen, rot, (at, face + sdepth / 2, 0.0)),
+                rot_z=rot,
+                tier_cap="mid",
+            )
+        )
+        if por:
+            pw, pd = float(por["width"]), float(por["depth"])
+            ch = round(ent["head"] + 0.40, 4)
+            if ch + floor_z > floor_z + floor_h - 0.2:
+                _issue(issues, env_id, "KIT_PARAM", "portico taller than the ground floor")
+            parts.append(
+                KitPart(
+                    part="portico",
+                    piece="portico",
+                    name="Tuscan entrance portico",
+                    params={"width": pw, "depth": pd, "height": ch},
+                    roles=["stone", "render"],
+                    size=(pw, pd, ch + 0.64),
+                    location=_place(cen, rot, (at, face + pd / 2, floor_z)),
+                    rot_z=rot,
+                )
+            )
+
+    for part in parts:
+        if len(f"{env_id}_{part.part}") > ASSET_ID_MAX:
+            _issue(
+                issues,
+                env_id,
+                "KIT_ID_LENGTH",
+                f"asset id {env_id}_{part.part} is longer than {ASSET_ID_MAX} characters",
+            )
+    return KitPlan(environment=env_id, kit="facade", parts=parts, issues=issues)
+
+
+def facade_footprints(env: Mapping[str, Any]) -> list[list[tuple[float, float]]]:
+    """Environment-frame ground rectangles (corner lists): the building incl. its piers, and the
+    entrance steps. Used by KIT_ENV_OVERLAP."""
+    p = env.get("params") or {}
+    L, D = num(p, "length", 20.0), num(p, "depth", 10.0)
+    g = PIER_PROUD
+    rects = [
+        [
+            (-L / 2 - g, -D / 2 - g),
+            (L / 2 + g, -D / 2 - g),
+            (L / 2 + g, D / 2 + g),
+            (-L / 2 - g, D / 2 + g),
+        ]
+    ]
+    for part in plan_facade(env).parts:
+        if part.piece == "steps":
+            w, d = part.size[0] / 2, part.size[1] / 2
+            corners = [(-w, -d, 0.0), (w, -d, 0.0), (w, d, 0.0), (-w, d, 0.0)]
+            rects.append(
+                [
+                    (part.location[0] + c[0], part.location[1] + c[1])
+                    for c in (rot_z(q, part.rot_z) for q in corners)
+                ]
+            )
+    return rects
+
+
+__all__ = ["DEFAULT_WINDOW", "facade_footprints", "plan_facade"]
