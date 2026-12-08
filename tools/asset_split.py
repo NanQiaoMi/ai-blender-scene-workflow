@@ -30,6 +30,8 @@ from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
+from blender_lib.kits.town_buildings import split_parts, street_life_part
+
 # --------------------------------------------------------------------------- spec helpers
 
 Placement = tuple  # (x, y, z, rz) or (x, y, z, rz, (sx, sy, sz))
@@ -192,81 +194,10 @@ SPLITS: dict[str, dict[str, list[dict[str, Any]]]] = {
                 [(6.8, 5.5, 2.52, 180.0)],
             ),
         ],
+        # Rebuilt (D4/D7 PR1): parts, dims and placements come from the building spec.
         "env_town_two_story_shophouse": [
-            _part(
-                "window_unit",
-                "window",
-                "骑楼木格窗",
-                "green-framed mullioned window with concrete sill on brick",
-                (1.54, 0.16, 1.43),
-                ("DADO_GREEN", "CHALKBOARD", "CONCRETE"),
-                _row((-2.6, 0.0, 2.6), -3.8, 4.12)
-                + _row((-2.6, 0.0, 2.6), 3.8, 0.99, 180.0)
-                + _row((-2.6, 0.0, 2.6), 3.8, 4.12, 180.0),
-            ),
-            _part(
-                "shopfront",
-                "shopfront",
-                "面馆铺面",
-                "recessed noodle-shop counter front with glazing, mullions and a sill",
-                (3.45, 0.2, 1.9),
-                ("WOOD", "DADO_GREEN", "CHALKBOARD"),
-                [(-1.65, -3.8, 0.82, 0.0)],
-            ),
-            _part(
-                "door_unit",
-                "door",
-                "木板门",
-                "timber plank shutter door with frame, couplets and threshold",
-                (1.4, 0.2, 2.3),
-                ("WOOD",),
-                [(1.95, -3.8, 0.35, 0.0)],
-            ),
-            _part(
-                "awning",
-                "awning",
-                "条纹雨棚",
-                "sloped striped canvas awning with a hanging warm bulb",
-                (8.4, 1.15, 0.4),
-                ("FABRIC", "IRON"),
-                [(0.0, -4.36, 2.66, 0.0)],
-            ),
-            _part(
-                "balcony",
-                "balcony",
-                "二楼木栏挑台",
-                "projecting timber-railed second-floor balcony slab with balusters",
-                (7.6, 0.96, 1.0),
-                ("PLASTER", "WOOD"),
-                [(0.0, -4.28, 3.42, 0.0)],
-            ),
-            _part(
-                "roof",
-                "roof",
-                "骑楼瓦屋顶",
-                "double-pitched corrugated clay-tile roof with ribs, ridge and brick chimney",
-                (10.25, 8.5, 1.75),
-                ("ROOF", "BRICK"),
-                [(0.0, 0.0, 6.15, 0.0)],
-            ),
-            _part(
-                "gutter",
-                "gutter",
-                "檐口天沟",
-                "galvanised eaves gutter with brackets and a downpipe",
-                (10.25, 0.2, 0.2),
-                ("IRON",),
-                _eaves(10.25, 4.24, 6.0),
-            ),
-            _part(
-                "sign",
-                "sign",
-                "骑楼招牌",
-                "painted timber shop signboard above the shopfront",
-                (5.2, 0.09, 0.82),
-                ("WOOD",),
-                [(0.0, -4.78, 3.48, 0.0)],
-            ),
+            *split_parts("env_town_two_story_shophouse"),
+            street_life_part("env_town_two_story_shophouse"),
         ],
         "env_town_supply_coop": [
             _part(
@@ -836,6 +767,7 @@ KIND_SUBPARTS: dict[str, tuple[str, ...]] = {
     "awning": ("canopy sheet", "struts and brackets"),
     "showcase": ("cabinet frame", "glass front", "poster panel"),
     "fixture": ("body", "legs and supports"),
+    "props": ("pavement furniture", "laundry and pole", "balcony clutter"),
 }
 SPLIT_VIEWS = ["isolated_color", "clay_turnaround_4view", "detail_closeup"]
 
@@ -948,7 +880,9 @@ def split_manifest(
                 "source": "bpy_script",
                 "dimensions_m": {"width_x": w, "depth_y": d, "height_z": h},
                 "transform": world[0][2],
-                "material_slots": _pick_slots(slots, part["slot_keys"]),
+                "material_slots": list(part["slots"])
+                if part.get("slots")
+                else _pick_slots(slots, part["slot_keys"]),
                 "views_required": list(SPLIT_VIEWS),
                 "subparts": [{"name": n} for n in KIND_SUBPARTS[part["kind"]]],
                 "status": "planned",
@@ -958,9 +892,12 @@ def split_manifest(
             if sub["zone"] is None:
                 sub.pop("zone")
             prev = previous.get(sid)
+            fixed = {"transform", "split_of", "split_kind", "collection", "zone"}
+            if part.get("slots"):  # spec-built part: the spec owns what it measures
+                fixed |= {"name", "description", "dimensions_m", "material_slots"}
             if prev:  # keep hand-added fields (detail_regions, breakdown, status after rebuild)
                 for key, val in prev.items():
-                    if key not in ("transform", "split_of", "split_kind", "collection", "zone"):
+                    if key not in fixed:
                         sub[key] = val
             assets.append(sub)
             for pid, k, tf in world[1:]:

@@ -233,8 +233,9 @@ def test_split_is_applied_and_idempotent(scene: str) -> None:
         )
         for part, sid in zip(parts, subs, strict=True):
             sub = by_id[sid]
-            assert sub["split_of"] == parent and sub["status"] == "planned"
-            assert is_unbuilt_split_part(sub)
+            assert sub["split_of"] == parent
+            # "planned" = scaffold only; any later status = rebuilt (D4/D7) and active.
+            assert is_unbuilt_split_part(sub) == (sub["status"] == "planned")
             assert len(sub["subparts"]) >= 2
             n_inst = sum(1 for i in m["instances"] if i["asset_id"] == sid)
             assert n_inst == n_parent * len(part["placements"]) - 1
@@ -245,8 +246,13 @@ def test_split_is_applied_and_idempotent(scene: str) -> None:
 def test_active_manifest_hides_unbuilt_parts() -> None:
     m = _load("vintage_old_school")
     act = active_manifest(m)
-    assert not any(a.get("split_of") for a in act["assets"])
-    assert not any(i.get("split_of") for i in act["instances"])
+    unbuilt = {a["id"] for a in m["assets"] if is_unbuilt_split_part(a)}
+    assert unbuilt, "some split parts are still scaffolds"
+    assert not unbuilt & {a["id"] for a in act["assets"]}
+    assert not any(i["asset_id"] in unbuilt for i in act["instances"])
+    # Rebuilt parts (any status after "planned") are placed like any other asset.
+    rebuilt = {a["id"] for a in m["assets"] if a.get("split_of") and a["id"] not in unbuilt}
+    assert rebuilt <= {a["id"] for a in act["assets"]}
     assert "env_vintage_apartment_block" in {a["id"] for a in act["assets"]}
     built = {
         **m,

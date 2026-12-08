@@ -17,6 +17,15 @@
     "env_town_cinema_hall",
     "env_town_post_clinic",
     "env_town_two_story_shophouse",
+    "env_town_two_story_shophouse_window_unit",
+    "env_town_two_story_shophouse_shopfront",
+    "env_town_two_story_shophouse_door_unit",
+    "env_town_two_story_shophouse_awning",
+    "env_town_two_story_shophouse_balcony",
+    "env_town_two_story_shophouse_roof",
+    "env_town_two_story_shophouse_gutter",
+    "env_town_two_story_shophouse_sign",
+    "env_town_two_story_shophouse_street_life",
     "env_town_courtyard_compound",
     "prop_town_bus_stop_kiosk",
     "prop_vintage_standing_fan",
@@ -1322,12 +1331,6 @@
       "roughness": 0.64
     },
     {
-      "match": "env_town_two_story_shophouse_Sign",
-      "image": "town_shophouse_sign_decal.png",
-      "axis": "XZ",
-      "roughness": 0.72
-    },
-    {
       "match": "prop_street_bulletin_signpost_Sign",
       "image": "street_sign_decal.png",
       "axis": "XZ",
@@ -1338,6 +1341,12 @@
       "image": "street_bulletin_decal.png",
       "axis": "XZ",
       "roughness": 0.84
+    },
+    {
+      "match": "env_town_two_story_shophouse_sign_Face",
+      "image": "town_shophouse_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.72
     }
   ],
   "assign": [
@@ -1674,85 +1683,59 @@
       ]
     },
     {
-      "match": "env_town_two_story_shophouse",
-      "index": 3,
-      "material": "HeroMat_ArchReflectiveGlass",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_two_story_shophouse_street_life",
+      "slot": "SLOT_FABRIC_CURTAIN",
+      "material": "Accent_LaundrySkyBlue"
     },
     {
-      "match": "env_town_two_story_shophouse",
-      "index": 4,
-      "material": "HeroMat_ClayRoofTiles",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_two_story_shophouse_street_life",
+      "slot": "SLOT_FOLIAGE_LEAF",
+      "material": "Accent_BalconyFoliage"
     },
     {
-      "match": "env_town_two_story_shophouse",
-      "index": 8,
-      "material": "Accent_DarkRoomInterior",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_two_story_shophouse_street_life",
+      "slot": "SLOT_CHALKBOARD",
+      "material": "Accent_CoupletRed"
     },
     {
-      "match": "env_town_two_story_shophouse",
-      "index": 9,
-      "material": "Accent_WarmLitRoom",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_two_story_shophouse_window_unit",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
     },
     {
-      "match": "env_town_two_story_shophouse",
-      "index": 10,
-      "material": "Accent_PorchWarmBulb",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_two_story_shophouse_window_unit",
+      "slot": "SLOT_CHALKBOARD",
+      "material": "Accent_DarkRoomInterior"
     },
     {
-      "match": "env_town_two_story_shophouse",
-      "index": 11,
-      "material": "Accent_CoupletRed",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_two_story_shophouse_shopfront",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
     },
     {
-      "match": "env_town_two_story_shophouse",
-      "index": 12,
-      "material": "Accent_EnamelGreenLamp",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_two_story_shophouse_shopfront",
+      "slot": "SLOT_WALL_PLASTER",
+      "material": "Accent_WarmLitRoom"
     },
     {
-      "match": "env_town_two_story_shophouse",
-      "index": 13,
-      "material": "Accent_LaundrySkyBlue",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_two_story_shophouse_door_unit",
+      "slot": "SLOT_CHALKBOARD",
+      "material": "Accent_CoupletRed"
     },
     {
-      "match": "env_town_two_story_shophouse",
-      "index": 14,
-      "material": "Accent_BalconyFoliage",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_two_story_shophouse_awning",
+      "slot": "SLOT_CURTAIN_FABRIC",
+      "material": "Accent_EnamelGreenLamp"
+    },
+    {
+      "match": "env_town_two_story_shophouse_awning",
+      "slot": "SLOT_WALL_PLASTER",
+      "material": "Accent_PorchWarmBulb"
+    },
+    {
+      "match": "env_town_two_story_shophouse_roof",
+      "slot": "SLOT_ROOF_TILE",
+      "material": "HeroMat_ClayRoofTiles"
     },
     {
       "match": "env_town_courtyard_compound",
