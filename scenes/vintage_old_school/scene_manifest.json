@@ -843,7 +843,288 @@
         -1.0,
         0.0,
         0.0
-      ]
+      ],
+      "shot_spec": {
+        "environment": "interior_classroom",
+        "summary": "从教室内穿过敞开的绿漆木窗望向庭院：左侧逆光白纱帘，窗外大法桐树冠压顶，中景红砖翼楼与升旗杆，远处山峦。",
+        "design_notes": [
+          "两扇窗扇向内大角度敞开，左扇贴在画面 x≈0.25–0.34，右扇占右侧 x≈0.8–1.0，框条可见厚度与多格分隔",
+          "左侧白纱帘被逆光照透，下垂并向内鼓起，下摆超过窗台",
+          "窗台板厚且外挑，下方绿漆墙面 + 铸铁暖气片（画面底边）",
+          "窗外：近处法桐粗干 + 树冠占上半画面；红砖两层翼楼在中左，四坡瓦顶",
+          "升旗杆在画面中右（x≈0.655），红旗在顶端，旗杆后是围墙与山",
+          "地面是浅色铺地 + 低矮砖砌花坛"
+        ],
+        "elements": [
+          {
+            "id": "open_casement",
+            "label": "向内敞开的两扇绿漆木窗扇",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "arch_casement_window_sash_open",
+              "arch_casement_window_sash"
+            ],
+            "region": [
+              0.245,
+              0.0,
+              1.0,
+              0.84
+            ],
+            "material": "wood",
+            "distance": "close",
+            "craft": [
+              "窗框与窗格条有截面厚度与企口线脚",
+              "窗扇大角度内开（≥35°），露出侧边",
+              "铰链与插销等五金可见",
+              "绿漆边角磨白、斑驳"
+            ]
+          },
+          {
+            "id": "sheer_curtain",
+            "label": "逆光白纱帘",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "furn_curtain_rod_sheer"
+            ],
+            "region": [
+              0.0,
+              0.0,
+              0.26,
+              0.88
+            ],
+            "material": "fabric",
+            "distance": "close",
+            "craft": [
+              "布料有竖向褶皱与鼓起形体（物理烘焙），不是平板",
+              "下摆超出窗台、略飘起",
+              "半透明，逆光透出暖光"
+            ]
+          },
+          {
+            "id": "courtyard_sycamore",
+            "label": "窗外法桐大树（粗干 + 树冠）",
+            "priority": "P0",
+            "kind": "cluster",
+            "assets": [
+              "tree_sycamore_hero_a",
+              "tree_sycamore_hero_b"
+            ],
+            "region": [
+              0.3,
+              0.0,
+              1.0,
+              0.7
+            ],
+            "material": "foliage",
+            "distance": "mid",
+            "craft": [
+              "树干有分叉与斑驳树皮（法桐迷彩皮）",
+              "树冠由成簇叶卡组成，有缝隙透天",
+              "不是球形土豆树"
+            ]
+          },
+          {
+            "id": "red_brick_wing",
+            "label": "庭院对面的两层红砖翼楼",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "ext_adjacent_school_wing",
+              "wing_wall_west",
+              "wing_wall_north",
+              "wing_roof"
+            ],
+            "region": [
+              0.34,
+              0.32,
+              0.6,
+              0.68
+            ],
+            "material": "brick",
+            "distance": "mid",
+            "craft": [
+              "两层窗户成排，窗洞有进深",
+              "四坡瓦屋顶，檐口出挑",
+              "浅色壁柱/腰线分格"
+            ]
+          },
+          {
+            "id": "flagpole",
+            "label": "升旗杆与红旗",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "yard_flagpole_and_flag"
+            ],
+            "region": [
+              0.645,
+              0.15,
+              0.725,
+              0.7
+            ],
+            "material": "metal",
+            "distance": "mid",
+            "craft": [
+              "细高旗杆有顶球",
+              "旗面有布料起伏，不是平板"
+            ]
+          },
+          {
+            "id": "window_sill_wall",
+            "label": "窗台板与下方绿漆墙",
+            "priority": "P1",
+            "kind": "surface",
+            "assets": [
+              "arch_wall_window_bay_frame"
+            ],
+            "region": [
+              0.0,
+              0.76,
+              1.0,
+              1.0
+            ],
+            "material": "plaster",
+            "distance": "close",
+            "craft": [
+              "窗台板厚 ≥4cm、外挑，边缘倒圆",
+              "窗洞侧壁可见墙厚",
+              "绿漆墙面有斑驳"
+            ]
+          },
+          {
+            "id": "radiator",
+            "label": "窗下铸铁暖气片",
+            "priority": "P1",
+            "kind": "object",
+            "assets": [
+              "arch_cast_iron_radiator"
+            ],
+            "region": [
+              0.05,
+              0.9,
+              0.56,
+              1.0
+            ],
+            "material": "metal",
+            "distance": "close",
+            "craft": [
+              "多柱片竖向排列",
+              "进出水管与阀门"
+            ]
+          },
+          {
+            "id": "courtyard_paving",
+            "label": "庭院铺地",
+            "priority": "P1",
+            "kind": "surface",
+            "assets": [
+              "site_courtyard_terrain",
+              "site_stone_walkway",
+              "land_ground"
+            ],
+            "region": [
+              0.26,
+              0.68,
+              0.82,
+              0.8
+            ],
+            "material": "stone",
+            "distance": "mid",
+            "craft": [
+              "铺地有分缝与色差，不是均一平面",
+              "树影斑驳落在地面"
+            ]
+          },
+          {
+            "id": "flowerbeds",
+            "label": "砖砌花坛与灌木",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "site_flowerbed_border",
+              "foliage_flowerbed_shrubs"
+            ],
+            "region": [
+              0.34,
+              0.66,
+              0.66,
+              0.76
+            ],
+            "material": "brick",
+            "distance": "mid",
+            "craft": [
+              "花坛砖砌矮边有压顶",
+              "灌木成团、高低错落"
+            ]
+          },
+          {
+            "id": "perimeter_wall",
+            "label": "远处围墙",
+            "priority": "P2",
+            "kind": "surface",
+            "assets": [
+              "site_perimeter_brick_wall",
+              "yd_wall_north",
+              "yd_wall_east"
+            ],
+            "region": [
+              0.6,
+              0.6,
+              0.95,
+              0.69
+            ],
+            "material": "brick",
+            "distance": "far",
+            "craft": []
+          },
+          {
+            "id": "distant_hills",
+            "label": "远山",
+            "priority": "P2",
+            "kind": "surface",
+            "assets": [
+              "context_distant_hills_3d"
+            ],
+            "region": [
+              0.6,
+              0.27,
+              0.82,
+              0.45
+            ],
+            "distance": "far",
+            "craft": []
+          },
+          {
+            "id": "distant_treeline",
+            "label": "远处林带",
+            "priority": "P2",
+            "kind": "surface",
+            "assets": [
+              "context_distant_treeline_3d"
+            ],
+            "region": [
+              0.55,
+              0.35,
+              0.95,
+              0.62
+            ],
+            "distance": "far",
+            "craft": []
+          }
+        ],
+        "lighting_targets": {
+          "key_direction": "窗外逆光，低角度暖阳从画面深处照向镜头",
+          "key_color": "暖金 ~3300K",
+          "mood": "午后黄金时刻，室内偏暗、窗外明亮，纱帘被照透",
+          "must_have": [
+            "纱帘透光发亮",
+            "窗台与窗框上有树影斑驳",
+            "窗外远景有轻微空气透视"
+          ]
+        }
+      }
     },
     {
       "id": "Cam_03_CorridorTracking",
@@ -868,7 +1149,306 @@
       "clip_end": 1000.0,
       "dof_focus_distance_m": 7.5,
       "reference_image": "refs/03_corridor_stairwell.png",
-      "is_interior": true
+      "is_interior": true,
+      "shot_spec": {
+        "environment": "interior_corridor",
+        "summary": "沿水磨石走廊一点透视纵深：左墙是开着的教室门、电铃、展示柜、长窗与白瓷洗手槽，右侧开敞栏杆，走廊尽头是上行楼梯。",
+        "design_notes": [
+          "左墙：绿漆墙裙（约 1.1m）+ 米白灰泥上墙，墙面有水渍斑驳",
+          "最近处教室门敞开（x≈0.05–0.31），门内可见教室课桌与标语",
+          "门右上方墙上挂铁电铃，门边有门牌 302（当前无对应资产，暂记 design note）",
+          "长窗（绿漆多格）下方是白瓷长条洗手槽与铜龙头",
+          "尽头：水磨石双跑楼梯上行，旁有一扇小窗",
+          "右侧为开敞外廊，矮栏杆 + 方柱，阳光斜射在地面",
+          "吊顶有横梁，两盏墨绿搪瓷吊灯"
+        ],
+        "elements": [
+          {
+            "id": "classroom_door",
+            "label": "敞开的教室门（玻璃上亮）",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "arch_classroom_door_leaf",
+              "arch_transom_hopper_window"
+            ],
+            "region": [
+              0.04,
+              0.0,
+              0.31,
+              0.97
+            ],
+            "material": "wood",
+            "distance": "close",
+            "craft": [
+              "门框有截面线脚，门扇镶板 + 上部玻璃",
+              "门扇敞开露出厚度",
+              "门把手与铰链"
+            ]
+          },
+          {
+            "id": "inner_wall",
+            "label": "左侧内墙：绿墙裙 + 灰泥",
+            "priority": "P0",
+            "kind": "surface",
+            "assets": [
+              "arch_corridor_transom_wall"
+            ],
+            "region": [
+              0.0,
+              0.0,
+              0.73,
+              0.88
+            ],
+            "material": "plaster",
+            "distance": "mid",
+            "craft": [
+              "墙裙与灰泥交界有凸出压条",
+              "墙根踢脚线",
+              "墙面水渍斑驳（材质）"
+            ]
+          },
+          {
+            "id": "terrazzo_floor",
+            "label": "水磨石地面",
+            "priority": "P0",
+            "kind": "surface",
+            "assets": [
+              "arch_corridor_floor_terrazzo"
+            ],
+            "region": [
+              0.0,
+              0.62,
+              1.0,
+              1.0
+            ],
+            "material": "terrazzo",
+            "distance": "close",
+            "craft": [
+              "细碎石子纹理 + 分格铜条",
+              "微反光，能映出窗光"
+            ]
+          },
+          {
+            "id": "wash_trough",
+            "label": "白瓷长条洗手槽",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "prop_ceramic_wash_trough"
+            ],
+            "region": [
+              0.51,
+              0.52,
+              0.69,
+              0.77
+            ],
+            "material": "ceramic",
+            "distance": "mid",
+            "craft": [
+              "槽体有壁厚与倒圆口沿",
+              "两条砖砌/水泥支腿",
+              "墙上一排铜龙头"
+            ]
+          },
+          {
+            "id": "stairwell",
+            "label": "尽头上行楼梯",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "arch_staircase_flight",
+              "arch_stair_wood_handrail"
+            ],
+            "region": [
+              0.82,
+              0.42,
+              0.96,
+              0.6
+            ],
+            "material": "terrazzo",
+            "distance": "far",
+            "craft": [
+              "踏步前缘倒圆、有防滑条",
+              "侧面扶手与立杆"
+            ]
+          },
+          {
+            "id": "corridor_windows",
+            "label": "绿漆多格长窗",
+            "priority": "P1",
+            "kind": "object",
+            "assets": [
+              "cor_sash_1740x1740"
+            ],
+            "region": [
+              0.5,
+              0.04,
+              0.66,
+              0.52
+            ],
+            "material": "wood",
+            "distance": "mid",
+            "craft": [
+              "窗格条有厚度",
+              "窗洞有进深与窗台板"
+            ]
+          },
+          {
+            "id": "notice_cabinet",
+            "label": "木框玻璃展示柜",
+            "priority": "P1",
+            "kind": "object",
+            "assets": [
+              "prop_trophy_notice_cabinet"
+            ],
+            "region": [
+              0.36,
+              0.25,
+              0.51,
+              0.6
+            ],
+            "material": "wood",
+            "distance": "mid",
+            "craft": [
+              "弧形顶框",
+              "玻璃门内有奖状纸张",
+              "柜框有厚度"
+            ]
+          },
+          {
+            "id": "school_bell",
+            "label": "挂墙电铃",
+            "priority": "P1",
+            "kind": "object",
+            "assets": [
+              "prop_vintage_school_bell"
+            ],
+            "region": [
+              0.37,
+              0.05,
+              0.45,
+              0.21
+            ],
+            "material": "metal",
+            "distance": "mid",
+            "craft": [
+              "铃碗 + 铃锤",
+              "铁支架从墙面伸出"
+            ]
+          },
+          {
+            "id": "pendant_lamps",
+            "label": "墨绿搪瓷吊灯",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "furn_pendant_enamel_lamp",
+              "prop_corridor_cage_lamp"
+            ],
+            "region": [
+              0.73,
+              0.0,
+              0.89,
+              0.29
+            ],
+            "min_count": 2,
+            "material": "metal",
+            "distance": "mid",
+            "craft": [
+              "灯罩有厚度与外翻口沿",
+              "吊杆/吊线",
+              "灯泡可见"
+            ]
+          },
+          {
+            "id": "ceiling",
+            "label": "带梁吊顶",
+            "priority": "P1",
+            "kind": "surface",
+            "assets": [
+              "arch_corridor_ceiling_slab",
+              "arch_ceiling_beam_bay"
+            ],
+            "region": [
+              0.55,
+              0.0,
+              1.0,
+              0.32
+            ],
+            "material": "plaster",
+            "distance": "mid",
+            "craft": [
+              "横梁凸出顶板",
+              "梁底有阴影"
+            ]
+          },
+          {
+            "id": "outer_railing",
+            "label": "右侧开敞外廊栏杆与方柱",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [
+              "arch_corridor_outer_window_wall",
+              "ext_balcony_railing_l2"
+            ],
+            "region": [
+              0.94,
+              0.0,
+              1.0,
+              0.75
+            ],
+            "material": "plaster",
+            "distance": "close",
+            "craft": []
+          },
+          {
+            "id": "far_doors",
+            "label": "远处教室门",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [
+              "arch_classroom_door_leaf"
+            ],
+            "region": [
+              0.71,
+              0.3,
+              0.8,
+              0.65
+            ],
+            "material": "wood",
+            "distance": "far",
+            "craft": []
+          },
+          {
+            "id": "couplet",
+            "label": "红色竖幅",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [
+              "prop_window_couplet"
+            ],
+            "region": [
+              0.67,
+              0.3,
+              0.7,
+              0.48
+            ],
+            "distance": "far",
+            "craft": []
+          }
+        ],
+        "lighting_targets": {
+          "key_direction": "右侧外廊低角度暖阳斜射，窗格影子投在地面与左墙",
+          "key_color": "暖金 ~3400K",
+          "mood": "午后放学前的安静走廊，暖光与绿墙裙冷暖对比",
+          "must_have": [
+            "地面上斜向的窗格/树叶光斑",
+            "水磨石地面反光",
+            "尽头楼梯处略暗，形成纵深"
+          ]
+        }
+      }
     },
     {
       "id": "Cam_04_ExteriorFacadeWide",
@@ -1518,7 +2098,295 @@
       "clip_end": 1000.0,
       "dof_focus_distance_m": 22.0,
       "reference_image": "refs/05_courtyard_main_gate.png",
-      "sun_rotation_override_deg": 305.7
+      "sun_rotation_override_deg": 305.7,
+      "shot_spec": {
+        "environment": "exterior_courtyard",
+        "summary": "人眼高度平视校园庭院：中间升旗台与旗杆，后方红砖围墙 + 铁艺大门敞开，左侧自行车棚和篮球架，右侧宣传栏、长椅与花坛，法桐树冠压顶。",
+        "design_notes": [
+          "参考图是人眼高度（约 1.6m）平视；当前 Cam_05 机位高 9.2m 俯视，第一轮前需用 match-camera 或手调机位",
+          "升旗台三级台阶在画面中下（x≈0.37–0.56），旗杆细高到画面顶",
+          "后方围墙：红砖墩 + 铁栏杆，大门两扇铁门向内敞开，门墩带石球顶",
+          "左侧波纹铁皮顶自行车棚内停满二八大杠，前面一个木篮板篮球架",
+          "右侧带小坡顶的木框宣传栏，下方砖砌花坛开着粉花，近处一张铸铁脚木条长椅",
+          "地面是浅色水泥/石板铺地，带篮球场白线"
+        ],
+        "elements": [
+          {
+            "id": "flag_platform",
+            "label": "升旗台、旗杆与红旗",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "yard_flagpole_and_flag"
+            ],
+            "region": [
+              0.37,
+              0.02,
+              0.56,
+              0.62
+            ],
+            "material": "concrete",
+            "distance": "mid",
+            "craft": [
+              "三级台阶，踏步前缘倒圆",
+              "细高旗杆有顶球",
+              "旗面有布料起伏"
+            ]
+          },
+          {
+            "id": "main_gate",
+            "label": "铁艺大门与砖门墩",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "site_main_iron_gate"
+            ],
+            "region": [
+              0.57,
+              0.28,
+              0.83,
+              0.62
+            ],
+            "material": "metal",
+            "distance": "mid",
+            "craft": [
+              "铁门竖杆 + 横档 + 尖顶",
+              "门扇向内敞开露出厚度",
+              "砖门墩带压顶与石球"
+            ]
+          },
+          {
+            "id": "perimeter_wall",
+            "label": "红砖围墙 + 铁栏杆",
+            "priority": "P0",
+            "kind": "surface",
+            "assets": [
+              "site_perimeter_brick_wall",
+              "yd_wall_north",
+              "yd_wall_east"
+            ],
+            "region": [
+              0.3,
+              0.38,
+              0.83,
+              0.62
+            ],
+            "material": "brick",
+            "distance": "mid",
+            "craft": [
+              "砖墩等距，带压顶",
+              "墩间矮砖墙 + 铁栏杆",
+              "砖缝凹进"
+            ]
+          },
+          {
+            "id": "sycamore_canopy",
+            "label": "法桐树冠与树干",
+            "priority": "P0",
+            "kind": "cluster",
+            "assets": [
+              "tree_sycamore_hero_a",
+              "tree_sycamore_hero_b",
+              "tree_locust_old_courtyard"
+            ],
+            "region": [
+              0.0,
+              0.0,
+              1.0,
+              0.42
+            ],
+            "min_count": 2,
+            "material": "foliage",
+            "distance": "mid",
+            "craft": [
+              "树冠由成簇叶卡组成，有缝隙透天",
+              "右侧粗干分叉、斑驳树皮",
+              "不是球形土豆树"
+            ]
+          },
+          {
+            "id": "bicycle_shed",
+            "label": "自行车棚与二八自行车",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "yard_bicycle_shed",
+              "yard_vintage_bicycle"
+            ],
+            "region": [
+              0.0,
+              0.4,
+              0.32,
+              0.61
+            ],
+            "material": "metal",
+            "distance": "mid",
+            "craft": [
+              "波纹铁皮顶有起伏与檐口",
+              "木/铁立柱",
+              "棚下成排自行车"
+            ]
+          },
+          {
+            "id": "basketball_hoop",
+            "label": "木篮板篮球架",
+            "priority": "P1",
+            "kind": "object",
+            "assets": [
+              "yard_basketball_hoop"
+            ],
+            "region": [
+              0.0,
+              0.24,
+              0.14,
+              0.66
+            ],
+            "material": "wood",
+            "distance": "mid",
+            "craft": [
+              "木篮板有框",
+              "篮圈 + 网",
+              "立柱与斜撑"
+            ]
+          },
+          {
+            "id": "notice_kiosk",
+            "label": "小坡顶宣传栏",
+            "priority": "P1",
+            "kind": "object",
+            "assets": [
+              "yard_notice_kiosk"
+            ],
+            "region": [
+              0.8,
+              0.36,
+              0.98,
+              0.65
+            ],
+            "material": "wood",
+            "distance": "mid",
+            "craft": [
+              "小坡顶出挑",
+              "玻璃板内有张贴物",
+              "两根立柱落地"
+            ]
+          },
+          {
+            "id": "bench",
+            "label": "铸铁脚木条长椅",
+            "priority": "P1",
+            "kind": "object",
+            "assets": [
+              "yard_wooden_bench"
+            ],
+            "region": [
+              0.62,
+              0.76,
+              0.77,
+              0.96
+            ],
+            "material": "wood",
+            "distance": "close",
+            "craft": [
+              "木条有间隙",
+              "铸铁弯脚",
+              "靠背与座面成角"
+            ]
+          },
+          {
+            "id": "flowerbed",
+            "label": "砖砌花坛与开花灌木",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "site_flowerbed_border",
+              "foliage_flowerbed_shrubs"
+            ],
+            "region": [
+              0.73,
+              0.64,
+              1.0,
+              1.0
+            ],
+            "material": "brick",
+            "distance": "close",
+            "craft": [
+              "花坛砖砌矮墙有压顶",
+              "灌木成团，带粉色花朵"
+            ]
+          },
+          {
+            "id": "courtyard_paving",
+            "label": "庭院铺地与篮球场线",
+            "priority": "P1",
+            "kind": "surface",
+            "assets": [
+              "site_courtyard_terrain",
+              "site_stone_walkway",
+              "yd_path_1255x300"
+            ],
+            "region": [
+              0.0,
+              0.6,
+              0.85,
+              1.0
+            ],
+            "material": "concrete",
+            "distance": "close",
+            "craft": [
+              "水泥/石板分缝与色差",
+              "篮球场白线",
+              "树影斑驳"
+            ]
+          },
+          {
+            "id": "school_building",
+            "label": "树后红砖教学楼",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [
+              "ext_adjacent_school_wing",
+              "ext_facade_wall_bay_l1"
+            ],
+            "region": [
+              0.0,
+              0.15,
+              0.33,
+              0.4
+            ],
+            "material": "brick",
+            "distance": "far",
+            "craft": []
+          },
+          {
+            "id": "distant_hills",
+            "label": "远山",
+            "priority": "P2",
+            "kind": "surface",
+            "assets": [
+              "context_distant_hills_3d"
+            ],
+            "region": [
+              0.6,
+              0.22,
+              0.82,
+              0.33
+            ],
+            "distance": "far",
+            "craft": []
+          }
+        ],
+        "lighting_targets": {
+          "key_direction": "画面后方偏右的低角度暖阳，半逆光，影子朝镜头方向拉长",
+          "key_color": "暖金 ~3400K",
+          "mood": "午后黄金时刻，空无一人的庭院",
+          "must_have": [
+            "地面上大片树影斑驳",
+            "旗杆与升旗台的长投影",
+            "远山有空气透视发蓝"
+          ]
+        }
+      }
     },
     {
       "id": "Cam_06_NeighborhoodStreet",

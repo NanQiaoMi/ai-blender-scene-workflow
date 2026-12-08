@@ -1,0 +1,26 @@
+{
+  "defaults": {"quality": "high", "size": "1536x1024", "input_fidelity": "high"},
+  "jobs": [
+    {
+      "id": "09_neighborhood_street",
+      "mode": "edit",
+      "refs": ["_layout/Cam_06_NeighborhoodStreet_clay.png", "05_courtyard_main_gate.png"],
+      "out": "09_neighborhood_street.png",
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every building, pole, tree and prop exactly where they are. The second attached image is the strict style, palette and golden-hour lighting anchor. Turn the clay render into a finished cinematic 3D film frame of a 1980s-1990s small Chinese county-town street just outside an old school gate: a corner tuck shop with a faded hand-painted sign and awning on the left, weathered 4-5 storey brick-and-plaster residential blocks with balconies and laundry racks, concrete utility poles with sagging power lines across the sky, a vendor pushcart, a coal stove with honeycomb briquettes, a public payphone booth, a street repair stall, a red-brick school boundary wall with iron railings and the iron gate on the right, plane trees, a distant boiler-house smokestack and soft hills. Warm low late-afternoon sun, long shadows, zero people, zero readable modern text, no watermarks."
+    },
+    {
+      "id": "10_county_basin_overview",
+      "mode": "edit",
+      "refs": ["_layout/Cam_07_CountyBasinOverview_clay.png", "05_courtyard_main_gate.png"],
+      "out": "10_county_basin_overview.png",
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every building, landmark tower and hill exactly where they are. The second attached image is the strict style, palette and golden-hour lighting anchor. Turn the clay render into a finished cinematic high aerial establishing frame of a small 1980s-1990s Chinese county town in a mountain basin: the red-brick two-storey school with hip tiled roofs and its courtyard near the centre, dense old streets, courtyard houses with grey tiled roofs and low residential blocks around it, three skyline landmarks (an octagonal red-brick water tower with a concrete tank, a tall brick boiler-house smokestack with a thin smoke plume, a red-and-white lattice TV relay tower), and layered green hills enclosing the town fading into blue haze. Warm low sun with rim light on the ridges, zero people, no text, no watermarks."
+    },
+    {
+      "id": "11_street_details_closeup",
+      "mode": "edit",
+      "refs": ["_layout/Cam_08_StreetDetailsCloseup_clay.png", "05_courtyard_main_gate.png"],
+      "out": "11_street_details_closeup.png",
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every prop, wall and tree exactly where they are. The second attached image is the strict style, palette and golden-hour lighting anchor. Turn the clay render into a finished cinematic low eye-level close-up film frame of street life outside an old 1980s-1990s Chinese school gate: an ice-lolly vendor pushcart with an insulated box, a corner tuck shop counter with glass jars, a green newspaper kiosk with a round-topped post box, a public payphone booth, a wooden cargo tricycle, a bicycle repair stall, the red-brick school wall with iron railings, an old locust tree and plane trees, a distant smokestack. Warm low summer-afternoon sun with dappled leaf shadows on the props, shallow depth of field, zero people, zero readable modern text, no watermarks."
+    }
+  ]
+}
