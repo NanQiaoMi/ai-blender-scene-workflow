@@ -133,6 +133,10 @@ uv run python -m tools.replicate match-camera scenes/<scene>/scene_manifest.json
 uv run python -m tools.replicate run scenes/<scene>/scene_manifest.json --camera <Cam_ID> --note "<本轮改了什么>"
 uv run python -m tools.replicate status scenes/<scene>/scene_manifest.json
 
+# D4 资产级闭环（见 docs/ASSET_LOOP.md）：一个资产对自己的参考包迭代，Mac EEVEE 一轮约 10 秒
+uv run python -m tools.asset_loop run scenes/<scene>/scene_manifest.json --asset <id> --note "<本轮改了什么>"
+uv run python -m tools.asset_loop status scenes/<scene>/scene_manifest.json
+
 # 机位目标图（粘土图定构图 + 旧参考图定风格，每机位 N 张候选 → 自动初筛对比卡 → 用户选一张）
 uv run python -m tools.replicate target-jobs scenes/<scene>/scene_manifest.json [--camera <Cam_ID>] [--new-version] --write
 uv run python -m tools.batch_image_gen run scenes/<scene>/refs/target_jobs.json --dry-run
@@ -160,6 +164,7 @@ uv run python -m tools.fidelity silhouette view_front.png clay_front.png --view 
    - Gate 2：空间白模占位（Blockout）+ 相机透视叠图对齐 + `fidelity compare` 结构线对齐
    - Gate 2.5：`scene_qa gate25`（100% 参考图覆盖率 + PBR 反照率校准 + 参考图内容审查 + `inventory` 复刻盘点）
    - Gate 3：`asset_qa.audit_standalone_asset(..., detail_budget=...)` + `blender_detail_audit.py` / `manifest_tool detail-budget --strict`（tier×材质细节预算、反方块拼装、贴图 px/m，见 [docs/DETAIL_BUDGET.md](docs/DETAIL_BUDGET.md)；建模用 `blender_lib/craft_kit.py`，`run_build_and_save` 构建后自动打印 `[detail]` 结论）+ 粘土四视图对比验收 + `fidelity silhouette` 剪影 IoU
+   - 资产闭环：有参考包的资产先经 `tools.asset_loop run` 过线（正交视图剪影 IoU ≥ 0.80、`breakdown` 构件齐全、细节矩阵全过），再进总装（见 [docs/ASSET_LOOP.md](docs/ASSET_LOOP.md)）
    - 复刻闭环：写了 `shot_spec` 的镜头须经 `tools.replicate run` 迭代到分数过线且 P0/P1 元素全 ok，再交用户终审（见 [docs/REPLICATION_LOOP.md](docs/REPLICATION_LOOP.md)）
    - Gate 4：`asset_qa.audit_assembled_scene()` + `asset_qa.audit_large_scene_fidelity()`（大场景反火柴盒/反光板/防悬空/显存） + `asset_qa.audit_v8_urban_integrity()`（路网无阻断/树屋零穿模/建筑材质多样性） + `asset_qa.audit_v9_arch_detail_fidelity()`（LOD0 精雕面数与窗口/灯箱 `[0, 1]` 图集 UV） + `asset_qa.audit_v10_environment_craft()`（镇边/陡坡植被覆盖、家具与围墙防穿模、片场黑旗/辅助光去穿帮、双面招牌防镜像） + `scene_qa check-render --squint-out --ref` + Cycles 成片终审
 5. **生图质量优先与缓存纪律**（2026-12 起不限生图数量，一切以最终质量为准）：同一目标可出多张候选（`variants`），经自动初筛后由用户从对比卡里选定；`tools/image_gen.py` 的提示词+参考图哈希缓存始终开启，**已选定的图永不覆盖**（要换就出新版本 `t<v+1>`，旧版保留）；生图只在渲染机上跑；严禁硬编码或提交任何 API Key。
