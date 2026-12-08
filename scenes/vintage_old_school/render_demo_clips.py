@@ -312,8 +312,11 @@ def _add_chimney_smoke(num_frames: int) -> None:
     nt.links.new(falloff.outputs["Result"], vol.inputs["Density"])
     nt.links.new(vol.outputs["Volume"], out.inputs["Volume"])
 
-    tower = bpy.data.objects.get("env_county_landmarks_tower") or bpy.data.objects.get(
-        "env_county_landmarks_tower_ROOT"
+    # Asset roots are "<id>_root" (tools/lookdev.py) or "<id>_ROOT" (old lookdev_and_render.py).
+    tower = (
+        bpy.data.objects.get("env_county_landmarks_tower")
+        or bpy.data.objects.get("env_county_landmarks_tower_root")
+        or bpy.data.objects.get("env_county_landmarks_tower_ROOT")
     )
     if tower is not None:
         stack_top = tower.matrix_world @ Vector((4.5, 2.5, 28.8))
@@ -464,6 +467,10 @@ def _setup_environment_motion(num_frames: int) -> None:
                 "tree_sycamore_hero_b_ROOT",
                 "tree_locust_old_courtyard_ROOT",
                 "tree_cypress_perimeter_ROOT",
+                "tree_sycamore_hero_a_root",
+                "tree_sycamore_hero_b_root",
+                "tree_locust_old_courtyard_root",
+                "tree_cypress_perimeter_root",
                 "inst_street_tree_",
                 "inst_sycamore_",
                 "inst_cypress_",

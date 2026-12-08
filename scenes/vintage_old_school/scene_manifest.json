@@ -2968,7 +2968,7 @@
       "transform": {
         "location_m": [
           -0.62,
-          4.62,
+          4.565,
           1.12
         ],
         "rotation_deg": [
@@ -3626,7 +3626,7 @@
       "transform": {
         "location_m": [
           -0.92,
-          4.65,
+          4.595,
           2.7
         ],
         "rotation_deg": [
@@ -3668,7 +3668,7 @@
       "transform": {
         "location_m": [
           1.62,
-          4.66,
+          4.605,
           1.35
         ],
         "rotation_deg": [
@@ -12925,22 +12925,13 @@
         "rotation_deg": [
           0.0,
           0.0,
-          0.0
+          36.0
         ],
         "scale": [
           1.0,
           1.0,
           1.0
         ]
-      },
-      "overrides": {
-        "pivot_rotations_deg": {
-          "PIVOT_WINDOW_SASH_L": [
-            0.0,
-            0.0,
-            52.0
-          ]
-        }
       }
     },
     {

@@ -47,6 +47,7 @@ _MATERIAL_PASSTHROUGH = (
     "base_color",
     "tint",
     "translucency_tint",
+    "transparency_tint",
     "emission",
     "image",
     "axis",
@@ -209,7 +210,28 @@ def resolve_material(
     kind = str(spec.get("kind") or params["kind"])
 
     stem = spec.get("tex_stem") or tex_id
-    files = _texture_files(tex, str(stem) if stem else None, scene_dir, texture_dir)
+    if spec.get("files"):
+        # Explicit file names (relative to texture_dir) replace stem/manifest resolution.
+        files = dict.fromkeys(_TEXTURE_KEYS)
+        for key, fname in dict(spec["files"]).items():
+            path = texture_dir / str(fname)
+            if path.is_file():
+                files[key] = (
+                    path.relative_to(scene_dir).as_posix()
+                    if path.is_relative_to(scene_dir)
+                    else str(path)
+                )
+            else:
+                issues.append(
+                    _issue(
+                        "warning",
+                        "texture_missing",
+                        f"{name}: files.{key} {fname!r} not found under {texture_dir.name}",
+                    )
+                )
+        stem = stem or next(iter(dict(spec["files"]).values()), None)
+    else:
+        files = _texture_files(tex, str(stem) if stem else None, scene_dir, texture_dir)
     tile = _tile_m(tex)
     if tile:
         uv_scale = 1.0 / tile
@@ -345,6 +367,7 @@ def _resolve_shots(
                 "samples": int(shot.get("samples", samples)),
                 "start_ev": shot.get("start_ev"),
                 "exposure_ev": shot.get("exposure_ev"),
+                "apply_sun": bool(shot.get("apply_sun", True)),
             }
         )
     shots.sort(key=lambda s: MOOD_ORDER.index(s["mood"]))
@@ -386,6 +409,9 @@ def resolve_lookdev_plan(
             ),
         }
         rule = {"match": decal["match"], "material": mat_name, "source": "decal"}
+        for key in ("exclude", "min_slots"):
+            if key in decal:
+                rule[key] = decal[key]
         if "slot" in decal:
             rule["slot"] = decal["slot"]
         else:
@@ -440,6 +466,21 @@ def resolve_lookdev_plan(
     shots, shot_issues = _resolve_shots(render, manifest)
     issues.extend(shot_issues)
 
+    rebuild = config.get("rebuild_assets", "none")
+    if isinstance(rebuild, list):
+        script_ids = {
+            str(a["id"]) for a in manifest.get("assets") or [] if a.get("source") == "bpy_script"
+        }
+        for aid in rebuild:
+            if aid not in script_ids:
+                issues.append(
+                    _issue(
+                        "error",
+                        "unknown_rebuild_asset",
+                        f"rebuild_assets: {aid!r} is not an asset with a bpy_script",
+                    )
+                )
+
     hooks = config.get("hooks")
     if hooks and not (scene_dir / str(hooks)).is_file():
         issues.append(_issue("error", "hooks_missing", f"hooks module {hooks!r} not found"))
@@ -454,6 +495,7 @@ def resolve_lookdev_plan(
         if texture_dir.is_relative_to(scene_dir)
         else str(texture_dir),
         "hooks": hooks,
+        "rebuild_assets": rebuild,
         "materials": materials,
         "assign": assign,
         "bevel": bevel,
@@ -516,6 +558,8 @@ def assign_rule_indices(
     if not obj_name.startswith(str(rule["match"])):
         return []
     if any(tok in obj_name for tok in rule.get("exclude") or []):
+        return []
+    if len(original_slots) < int(rule.get("min_slots", 0)):
         return []
     if "slot" in rule:
         idx = [i for i, s in enumerate(original_slots) if normalize_slot(s) == rule["slot"]]

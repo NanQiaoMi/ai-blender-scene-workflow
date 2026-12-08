@@ -5,6 +5,10 @@ Check the plan anywhere (pure Python, seconds)::
     uv run python -m tools.lookdev plan scenes/<scene>/scene_manifest.json \
         [--json out.json] [--strict]
 
+Compare two render folders (e.g. old hand-written script vs this tool), per same-named PNG::
+
+    uv run python -m tools.lookdev compare renders/_old renders [--min 0.98] [--json out.json]
+
 Render on the render machine (Blender 4.x / 5.1)::
 
     blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- \
@@ -63,6 +67,63 @@ def _cmd_plan(args: argparse.Namespace) -> int:
     return 0
 
 
+COMPARE_METRICS = ("layout", "structure", "color")
+
+
+def compare_images(old: Path, new: Path) -> dict[str, Any]:
+    """Similarity of two renders of the same shot (1.0 = same picture), via shot_fidelity."""
+    import numpy as np
+    from PIL import Image
+
+    from blender_lib.shot_fidelity import (
+        color_similarity,
+        layout_similarity,
+        prepare_pair,
+        structure_similarity,
+    )
+
+    def _load(path: Path) -> np.ndarray:
+        return np.asarray(Image.open(path).convert("RGB"), dtype=np.float32) / 255.0
+
+    a, b = _load(old), _load(new)
+    ra, rb, info = prepare_pair(a, b)
+    return {
+        "layout": round(layout_similarity(ra, rb), 4),
+        "structure": structure_similarity(ra, rb)["score"],
+        "color": color_similarity(ra, rb)["score"],
+        "mean_abs_diff": round(float(np.abs(ra - rb).mean()), 4),
+        "size_match": info["ref_size"] == info["render_size"],
+    }
+
+
+def _cmd_compare(args: argparse.Namespace) -> int:
+    old_dir, new_dir = Path(args.old_dir), Path(args.new_dir)
+    names = sorted(p.name for p in old_dir.glob("*.png") if (new_dir / p.name).is_file())
+    missing = sorted(p.name for p in old_dir.glob("*.png") if not (new_dir / p.name).is_file())
+    rows: dict[str, Any] = {}
+    failed = False
+    print(f"[compare] {len(names)} shots, pass line {args.min:.2f} on {', '.join(COMPARE_METRICS)}")
+    for name in names:
+        res = compare_images(old_dir / name, new_dir / name)
+        res["pass"] = res["size_match"] and all(res[k] >= args.min for k in COMPARE_METRICS)
+        failed = failed or not res["pass"]
+        rows[name] = res
+        print(
+            f"  {'OK  ' if res['pass'] else 'FAIL'} {name:<44} "
+            + " ".join(f"{k}={res[k]:.3f}" for k in COMPARE_METRICS)
+            + f" mad={res['mean_abs_diff']:.3f}"
+            + ("" if res["size_match"] else " SIZE MISMATCH")
+        )
+    for name in missing:
+        print(f"  MISS {name} (only in {old_dir.name})")
+    if args.json:
+        out = Path(args.json)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        payload = {"min": args.min, "shots": rows, "missing": missing}
+        out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return 1 if failed or missing or not names else 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="tools.lookdev", description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -71,6 +132,12 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", help="Write the full plan as JSON")
     p.add_argument("--strict", action="store_true", help="Exit 1 on warnings too")
     p.set_defaults(func=_cmd_plan)
+    c = sub.add_parser("compare", help="Compare same-named PNG renders in two folders")
+    c.add_argument("old_dir")
+    c.add_argument("new_dir")
+    c.add_argument("--min", type=float, default=0.98, help="Pass line per metric (0..1)")
+    c.add_argument("--json", help="Write the per-shot table as JSON")
+    c.set_defaults(func=_cmd_compare)
     return parser
 
 

@@ -217,6 +217,7 @@ def test_single_camera_manifest_gets_one_shot(tmp_path: Path) -> None:
             "samples": 96,
             "start_ev": None,
             "exposure_ev": None,
+            "apply_sun": True,
         }
     ]
 
@@ -378,3 +379,118 @@ def test_runtime_module_only_uses_plan_and_compat_helpers() -> None:
         "blender_lib.lighting_env",
         "blender_lib.lighting_rig",
     }
+
+
+# --- P3b: vintage migration features ----------------------------------------------------------
+
+
+def test_explicit_files_and_transparency_tint(tmp_path: Path) -> None:
+    tex = tmp_path / "refs" / "textures"
+    tex.mkdir(parents=True)
+    (tex / "sprig_albedo.png").write_bytes(b"")
+    config = {
+        "materials": {
+            "SLOT_BRICK": {
+                "kind": "foliage",
+                "files": {"albedo": "sprig_albedo.png", "alpha": "sprig_alpha.png"},
+                "transparency_tint": [1.0, 0.96, 0.88],
+            }
+        }
+    }
+    plan = _plan(tmp_path, config)
+    rec = plan["materials"]["SLOT_BRICK"]
+    assert rec["files"]["albedo"] == "refs/textures/sprig_albedo.png"
+    assert rec["files"]["alpha"] is None
+    assert rec["transparency_tint"] == [1.0, 0.96, 0.88]
+    missing = [
+        i["message"]
+        for i in plan["issues"]
+        if i["code"] == "texture_missing" and i["message"].startswith("SLOT_BRICK")
+    ]
+    assert len(missing) == 1 and "files.alpha" in missing[0]
+
+
+def test_assign_min_slots_and_decal_guards_pass_through(tmp_path: Path) -> None:
+    (tmp_path / "refs" / "textures").mkdir(parents=True)
+    (tmp_path / "refs" / "textures" / "sign.png").write_bytes(b"")
+    config = {
+        "decals": [
+            {"match": "sign_board", "image": "sign.png", "exclude": ["_Leg"], "min_slots": 2}
+        ]
+    }
+    rule = _plan(tmp_path, config)["assign"][0]
+    assert rule["exclude"] == ["_Leg"] and rule["min_slots"] == 2
+    slots = ["SLOT_SIGNBOARD"]
+    assert assign_rule_indices(rule, "sign_board_Face", slots, [False]) == []
+    assert assign_rule_indices(rule, "sign_board_Face", slots * 2, [False, False]) == [0]
+    assert assign_rule_indices(rule, "sign_board_Leg", slots * 2, [False, False]) == []
+
+
+def test_apply_sun_defaults_true_and_can_be_disabled(tmp_path: Path) -> None:
+    config = {
+        "render": {
+            "shots": [
+                {"camera": "Cam_01"},
+                {"camera": "Cam_01", "mood": "dusk", "apply_sun": False},
+            ]
+        }
+    }
+    shots = _plan(tmp_path, config)["shots"]
+    assert [(s["mood"], s["apply_sun"]) for s in shots] == [("day", True), ("dusk", False)]
+
+
+def test_rebuild_assets_must_be_script_assets(tmp_path: Path) -> None:
+    assets = _manifest()["assets"]
+    assets[0]["source"] = "bpy_script"
+    ok = _plan(tmp_path, {"rebuild_assets": ["wall_a"]}, assets=assets)
+    assert ok["rebuild_assets"] == ["wall_a"] and ok["summary"]["errors"] == 0
+    bad = _plan(tmp_path, {"rebuild_assets": ["sign_board"]}, assets=assets)
+    assert any(i["code"] == "unknown_rebuild_asset" for i in bad["issues"])
+
+
+def test_vintage_lookdev_config_is_clean_and_complete() -> None:
+    plan = plan_from_manifest_path(VINTAGE)
+    assert plan["config_path"] is not None
+    assert plan["summary"]["errors"] == 0 and plan["summary"]["warnings"] == 0, plan["issues"]
+    assert plan["summary"]["flat_fallback"] == 0
+    assert len(plan["rebuild_assets"]) == 77
+    outputs = {s["output"]: s for s in plan["shots"]}
+    assert len(outputs) == 9
+    dusk = outputs["05_final_cam01_dusk_mood.png"]
+    assert dusk["mood"] == "dusk" and dusk["exposure_ev"] == -0.5 and dusk["apply_sun"] is False
+    assert all(s["apply_sun"] for s in plan["shots"] if s["mood"] == "day")
+    # Decals keep the old "longest prefix wins" order: later (longer) rules override earlier.
+    decal_matches = [r["match"] for r in plan["assign"] if r["source"] == "decal"]
+    assert [len(m) for m in decal_matches] == sorted(len(m) for m in decal_matches)
+
+
+def test_vintage_placement_nudges_live_in_the_manifest() -> None:
+    manifest = json.loads(VINTAGE.read_text(encoding="utf-8"))
+    script = (VINTAGE.parent / "lookdev_and_render.py").read_text(encoding="utf-8")
+    assert "loc[1] -= 0.055" not in script and "ovr_window_sash_open_mid" not in script
+    sash = next(o for o in manifest["override_instances"] if o["id"] == "ovr_window_sash_open_mid")
+    assert sash["transform"]["rotation_deg"] == [0.0, 0.0, 36.0]
+
+
+def test_compare_renders_cli(tmp_path: Path, capsys) -> None:
+    import numpy as np
+    from PIL import Image
+
+    rng = np.random.default_rng(0)
+    base = (rng.random((120, 180, 3)) * 255).astype(np.uint8)
+    old, new = tmp_path / "old", tmp_path / "new"
+    old.mkdir()
+    new.mkdir()
+    Image.fromarray(base).save(old / "a.png")
+    Image.fromarray(base).save(new / "a.png")
+    assert (
+        lookdev_cli.main(["compare", str(old), str(new), "--json", str(tmp_path / "c.json")]) == 0
+    )
+    data = json.loads((tmp_path / "c.json").read_text(encoding="utf-8"))
+    assert data["shots"]["a.png"]["structure"] >= 0.99 and data["missing"] == []
+
+    Image.fromarray(base[:, ::-1].copy()).save(new / "a.png")
+    Image.fromarray(base).save(old / "b.png")
+    assert lookdev_cli.main(["compare", str(old), str(new)]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL a.png" in out and "MISS b.png" in out
