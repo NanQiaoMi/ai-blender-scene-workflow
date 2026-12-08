@@ -817,6 +817,7 @@ def _apply_hero_storytelling_overrides() -> None:
     decal_map: list[tuple[str, str, str, float]] = [
         ("prop_slogan_banner", slogan_file, "XZ", 0.78),
         ("prop_china_wall_map", "china_map_decal.png", "XZ", 0.80),
+        ("prop_window_couplet_Paper", "window_couplet_decal.png", "XZ", 0.82),
         ("ext_school_nameplate_sign_Face", "school_plaque_decal.png", "YZ", 0.52),
         ("prop_fire_extinguisher_box_Sign", "fire_hydrant_decal.png", "YZ", 0.42),
         ("env_corner_tuck_shop_Sign", "tuck_shop_sign_decal.png", "XZ", 0.62),

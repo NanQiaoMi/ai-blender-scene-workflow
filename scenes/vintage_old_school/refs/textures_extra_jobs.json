@@ -16,6 +16,14 @@
       "mode": "generate",
       "out": "textures/foliage_leaf_sprig_cutout.png",
       "prompt": "Clean flat orthographic botanical studio cutout of a single lush golden-green Chinese sycamore (Platanus) tree twig branch with 12-16 overlapping hand-painted lobed maple-like leaves in warm olive-green, sunlit lime, and autumn-gold tones, centered on a 100% pure solid flat white (#FFFFFF) background, crisp sharp leaf edges with generous white margin around the entire cluster, zero drop shadow, Ghibli stylized semi-realistic texture sprite."
+    },
+    {
+      "id": "window_couplet_decal",
+      "mode": "edit",
+      "size": "1024x1536",
+      "refs": ["01_classroom_golden_hour.png"],
+      "out": "textures/window_couplet_decal.png",
+      "prompt": "Flat front-facing orthographic vintage 1980s Chinese classroom hanging scroll filling the entire tall narrow frame: aged warm off-white rice paper with a thin crimson border and one vertical column of bold red brush calligraphy reading exactly '好好学习 天天向上' from top to bottom, evenly spaced, subtle age foxing, flat even diffuse lighting, zero perspective distortion, no rollers, no wall, no background."
     }
   ]
 }

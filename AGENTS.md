@@ -29,7 +29,7 @@
 ├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板 + 00c 复刻盘点读图模板
 ├── schemas/                          # JSON Schema 契约（兼容 v1.0 / v2.0 / v3.0）
 ├── tools/
-│   ├── replicate.py                  # 复刻闭环 CLI：spec-check / run / score / status / review
+│   ├── replicate.py                  # 复刻闭环 CLI：spec-check / match-camera / run / score / status / review
 │   ├── blender_shot_probe.py         # （Blender 内运行）总装 + 相机射线探针 + 粘土渲染
 │   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage 与 detail-budget
 │   ├── detail_budget.py              # Gate 3 贴图像素密度（px/m）检查 + 细节审计报告汇总
@@ -63,6 +63,7 @@
 │   ├── tone_stats.py                 # [Q4] 纯 numpy 影调指纹（中间调/暗部深度/受光占比/色温/局部对比）与成片-参考对比
 │   ├── scene_assembler.py            # 自动重导过期资产、SLOT_* 绑定与分层总装
 │   ├── shot_fidelity.py              # 纯 numpy 镜头保真度评分卡（layout/structure/detail/elements/tone/color）+ 修复清单排序
+│   ├── camera_match.py               # 纯 numpy 相机反求：标注点（含命名未知量）→ 位置/朝向/焦距，回投到平面
 │   ├── detail_metrics.py             # 纯 numpy 细节度量：子部件、裸方块面积比、硬边比、材质族浮雕密度 + 分级预算
 │   └── asset_qa.py                   # 3D/材质/视锥对焦/米制UV/贴地BVH/360°围合/v7反方块/v8路网/v9精雕/v10环境 8 重硬门禁
 ├── scenes/                           # 具体场景实例目录（每个场景独立目录与资产库）
@@ -116,6 +117,7 @@ uv run python -m tools.scene_qa compare-lighting ref.png render.png [ref2.png re
 
 # 镜头复刻闭环（见 docs/REPLICATION_LOOP.md）：一轮 = 重建 + 总装 + 探针 + 粘土渲染 + 打分 + 台账
 uv run python -m tools.replicate spec-check scenes/<scene>/scene_manifest.json
+uv run python -m tools.replicate match-camera scenes/<scene>/scene_manifest.json --camera <Cam_ID> --overlay match.png [--write]
 uv run python -m tools.replicate run scenes/<scene>/scene_manifest.json --camera <Cam_ID> --note "<本轮改了什么>"
 uv run python -m tools.replicate status scenes/<scene>/scene_manifest.json
 

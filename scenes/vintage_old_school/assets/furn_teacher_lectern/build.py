@@ -1,13 +1,13 @@
-"""Standalone asset builder: furn_teacher_lectern (1.20 x 0.68 x 1.04 m).
+"""Standalone asset builder: furn_teacher_lectern (2.00 x 0.68 x 1.04 m).
 
 Gate 3 exemplar (docs/DETAIL_BUDGET.md): a panelled joiner's lectern, not stacked boxes —
 moulded plinth, mitred ogee skirting, frame-and-panel carcass (ovolo-stuck frames round
 raised fielded panels) on all four sides, engaged turned columns at the front corners, an
-astragal under a thumbnail-edged top, an ovolo book-stop with turned finials, and a moulded
-drawer with turned pulls.
+astragal under a thumbnail-edged top, an ovolo book-stop with turned finials, and two moulded
+drawers with turned pulls. The 2 m width matches the long teacher's bench in refs/01 (Cam_01).
 
-Drawer and its pivot follow the manifest: PIVOT_DRAWER_LECTERN at (0, -0.25, 0.86), drawer
-front on the -Y face.
+Drawers and pivot follow the manifest: PIVOT_DRAWER_LECTERN at (0, -0.25, 0.86) is the drawer
+row's centre; drawer fronts are on the -Y face.
 """
 
 from __future__ import annotations
@@ -44,8 +44,9 @@ ASSET_ID = "furn_teacher_lectern"
 OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
 
 WOOD = 0
-WX, DY, HZ = 1.20, 0.68, 1.04
-BODY_W, BODY_D = 1.10, 0.58
+WX, DY, HZ = 2.00, 0.68, 1.04
+BODY_W, BODY_D = 1.90, 0.58
+DRAWER_XS = (-0.46, 0.46)  # drawer centres along the front frieze
 PLINTH_H = 0.08
 TOP_Z, TOP_T = 0.962, 0.040
 FRAME_W, FRAME_T = 0.065, 0.018
@@ -95,6 +96,47 @@ def _framed_face(bm, origin, a, b, n, width: float, height: float, fw: float = F
 def _ring_path(w: float, d: float, z: float) -> list[tuple[float, float, float]]:
     """Counter-clockwise (seen from above) so profile depth s points out of the carcass."""
     return [(-w / 2, -d / 2, z), (w / 2, -d / 2, z), (w / 2, d / 2, z), (-w / 2, d / 2, z)]
+
+
+def _drawer(bm, cx: float, hy: float, dw: float, dh: float, dz: float, pull) -> None:
+    """One drawer front centred at x = cx: cock-bead surround, eased front, two turned pulls."""
+    xs, up = (1, 0, 0), (0.0, 0.0, 1.0)
+    add_profiled_frame(
+        bm,
+        (cx - dw / 2 - 0.012, -hy, dz - dh / 2 - 0.012),
+        xs,
+        up,
+        dw + 0.024,
+        dh + 0.024,
+        molding_profile("bead", 0.012, 0.010, samples=6),
+        mat_idx=WOOD,
+    )
+    add_oriented_box(
+        bm,
+        (cx, -hy - 0.010, dz),
+        (xs, (0, 1, 0), up),
+        (dw, 0.020, dh),
+        bevel=0.005,
+        bevel_segments=3,
+        mat_idx=WOOD,
+    )
+    for px in (-0.18, 0.18):
+        add_lathe_axis(
+            bm,
+            pull,
+            origin=(cx + px, -hy - 0.020, dz),
+            axis=(0.0, -1.0, 0.0),
+            segments=20,
+            mat_idx=WOOD,
+        )
+        add_lathe_axis(
+            bm,
+            dome_profile(0.0035, 0.002, samples=3),
+            origin=(cx + px, -hy - 0.054, dz),
+            axis=(0.0, -1.0, 0.0),
+            segments=12,
+            mat_idx=WOOD,
+        )
 
 
 def build() -> bpy.types.Object:
@@ -160,40 +202,11 @@ def build() -> bpy.types.Object:
     _framed_face(bm, (-hx, hy - 0.05, fz0), (0, -1, 0), up, (-1, 0, 0), side_w, ffh, fw=0.035)
     _framed_face(bm, (hx - 0.05, hy, fz0), (-1, 0, 0), up, (0, 1, 0), BODY_W - 0.10, ffh, fw=0.035)
 
-    # --- Drawer on the -Y face: moulded front, cock-bead surround, two turned pulls -------
+    # --- Drawers on the -Y face: moulded fronts, cock-bead surrounds, turned pulls -------
     dw, dh, dz = 0.66, 0.13, 0.86
-    add_profiled_frame(
-        bm,
-        (-dw / 2 - 0.012, -hy, dz - dh / 2 - 0.012),
-        xs,
-        up,
-        dw + 0.024,
-        dh + 0.024,
-        molding_profile("bead", 0.012, 0.010, samples=6),
-        mat_idx=WOOD,
-    )
-    add_oriented_box(
-        bm,
-        (0.0, -hy - 0.010, dz),
-        (xs, (0, 1, 0), up),
-        (dw, 0.020, dh),
-        bevel=0.005,
-        bevel_segments=3,
-        mat_idx=WOOD,
-    )
     pull = turned_profile(0.034, 0.017, 0.007, beads=(), samples=16, end_r_frac=0.6)
-    for px in (-0.18, 0.18):
-        add_lathe_axis(
-            bm, pull, origin=(px, -hy - 0.020, dz), axis=(0.0, -1.0, 0.0), segments=20, mat_idx=WOOD
-        )
-        add_lathe_axis(
-            bm,
-            dome_profile(0.0035, 0.002, samples=3),
-            origin=(px, -hy - 0.054, dz),
-            axis=(0.0, -1.0, 0.0),
-            segments=12,
-            mat_idx=WOOD,
-        )
+    for cx in DRAWER_XS:
+        _drawer(bm, cx, hy, dw, dh, dz, pull)
 
     # --- Engaged turned columns at the four corners ----------------------------------------
     col_h = TOP_Z - PLINTH_H - 0.095
