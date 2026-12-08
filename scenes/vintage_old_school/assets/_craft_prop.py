@@ -296,3 +296,98 @@ def spoked_wheel(
         p0 = tuple(c[i] + ax[i] * side + 0.026 * (u[i] * cs + v[i] * sn) for i in range(3))
         p1 = tuple(c[i] + (r_rim - 0.006) * (u[i] * cs + v[i] * sn) for i in range(3))
         rod(bm, p0, p1, 0.0025, seg=4, mat=rim_mat)
+
+
+# --------------------------------------------------------------------------- foliage (P6c-5)
+
+
+def _v_norm(v):
+    import math
+
+    n = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+    return (v[0] / n, v[1] / n, v[2] / n) if n > 1e-9 else (0.0, 0.0, 1.0)
+
+
+def _v_cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def leaf_card(bm, pos, normal, half, spin, *, bow=0.18, mat=0) -> None:
+    """One bowed two-quad alpha-cutout sprig card with its own ``[0, 1]`` UVs.
+
+    The UVs are written only on a real ``bmesh`` (``build_mesh_object`` keeps pre-authored UVs
+    and box-projects the rest); offline the recording mesh just takes the geometry.
+    """
+    import math
+
+    nrm = _v_norm(normal)
+    ref = (0.0, 0.0, 1.0) if abs(nrm[2]) < 0.85 else (1.0, 0.0, 0.0)
+    u = _v_norm(_v_cross(nrm, ref))
+    v = _v_cross(u, nrm)
+    cs, sn = math.cos(spin), math.sin(spin)
+    ax = tuple(u[i] * cs + v[i] * sn for i in range(3))
+    ay = tuple(-u[i] * sn + v[i] * cs for i in range(3))
+    b = tuple(nrm[i] * half * bow for i in range(3))
+
+    def p(sx, sy, lift):
+        return tuple(pos[i] + ax[i] * half * sx + ay[i] * half * sy + b[i] * lift for i in range(3))
+
+    vs = [
+        bm.verts.new(c)
+        for c in (p(-1, -1, 0), p(0, -1, 1), p(1, -1, 0), p(-1, 1, 0), p(0, 1, 1), p(1, 1, 0))
+    ]
+    quads = (
+        ((0, 1, 4, 3), ((0.0, 0.0), (0.5, 0.0), (0.5, 1.0), (0.0, 1.0))),
+        ((1, 2, 5, 4), ((0.5, 0.0), (1.0, 0.0), (1.0, 1.0), (0.5, 1.0))),
+    )
+    layer = bm.loops.layers.uv.verify() if hasattr(bm, "loops") else None
+    for idx, uvs in quads:
+        f = bm.faces.new([vs[i] for i in idx])
+        f.material_index = mat
+        if layer is not None:
+            for loop, uv in zip(f.loops, uvs, strict=True):
+                loop[layer].uv = uv
+
+
+def leaf_cluster(bm, center, radii, seed, *, cards=26, size=0.5, mat=0, shell=0.42) -> None:
+    """Feathery clump of outward-facing sprig cards on a golden-angle spheroid shell."""
+    import math
+
+    for k in range(cards):
+        t = (k + 0.5) / cards
+        phi = k * 2.39996323 + seed * 0.71
+        zu = 1.0 - 2.0 * t
+        rxy = math.sqrt(max(0.0, 1.0 - zu * zu))
+        s = shell + (1.0 - shell) * hash01(seed * 31 + k, 1)
+        off = (
+            math.cos(phi) * rxy * radii[0] * s,
+            math.sin(phi) * rxy * radii[1] * s,
+            zu * radii[2] * s,
+        )
+        pos = tuple(center[i] + off[i] for i in range(3))
+        half = size * (0.4 + 0.22 * hash01(seed + k, 2))
+        leaf_card(bm, pos, off, half, 2.0 * math.pi * hash01(seed, k + 3), mat=mat)
+
+
+def blob(bm, center, radii, seed, *, noise=0.2, lon=10, lat=7, flat=0.3, mat=0) -> None:
+    """Lumpy closed spheroid (dense foliage core, hedge body, rock) - loft of latitude rings."""
+    from blender_lib.kits.nature import _blob
+
+    _blob(
+        bm,
+        tuple(center),
+        tuple(radii),
+        float(seed),
+        noise=noise,
+        lon=lon,
+        lat=lat,
+        flat=flat,
+        mat=mat,
+    )
+
+
+def limb(bm, pts, radii, *, segs=8, n=8, mat=0, bark=0.0) -> None:
+    """Tapered limb / vine / trunk along a smooth curve through ``pts`` (capped loft)."""
+    from blender_lib.kits.nature import _tube
+
+    _tube(bm, [tuple(p) for p in pts], list(radii), segs=segs, n=n, mat=mat, bark=bark)

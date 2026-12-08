@@ -6839,16 +6839,16 @@
       "name": "围墙边常青柏树",
       "description": "围墙边常青柏树",
       "zone": "zone_05_foliage_context",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "04_Foliage",
       "source": "bpy_script",
       "views_required": [
         "none"
       ],
       "dimensions_m": {
-        "width_x": 2.2,
-        "depth_y": 2.2,
-        "height_z": 5.4
+        "width_x": 2.104,
+        "depth_y": 2.108,
+        "height_z": 5.353
       },
       "transform": {
         "location_m": [
@@ -6882,16 +6882,16 @@
       "name": "庭院修剪冬青灌木篱",
       "description": "庭院修剪冬青灌木篱",
       "zone": "zone_05_foliage_context",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "04_Foliage",
       "source": "bpy_script",
       "views_required": [
         "none"
       ],
       "dimensions_m": {
-        "width_x": 0.75,
-        "depth_y": 4.2,
-        "height_z": 0.95
+        "width_x": 0.784,
+        "depth_y": 4.286,
+        "height_z": 0.939
       },
       "transform": {
         "location_m": [
@@ -6914,7 +6914,8 @@
         "shrub_foliage_cards"
       ],
       "material_slots": [
-        "SLOT_FOLIAGE_LEAF"
+        "SLOT_FOLIAGE_LEAF",
+        "SLOT_BARK_TREE"
       ],
       "status": "planned"
     },
@@ -6923,16 +6924,16 @@
       "name": "教学楼红砖外墙爬山虎",
       "description": "教学楼红砖外墙爬山虎",
       "zone": "zone_05_foliage_context",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "04_Foliage",
       "source": "bpy_script",
       "views_required": [
         "none"
       ],
       "dimensions_m": {
-        "width_x": 0.28,
-        "depth_y": 3.2,
-        "height_z": 5.2
+        "width_x": 0.235,
+        "depth_y": 3.228,
+        "height_z": 5.114
       },
       "transform": {
         "location_m": [
@@ -6955,7 +6956,8 @@
         "shrub_foliage_cards"
       ],
       "material_slots": [
-        "SLOT_FOLIAGE_LEAF"
+        "SLOT_FOLIAGE_LEAF",
+        "SLOT_BARK_TREE"
       ],
       "status": "planned"
     },
@@ -6964,16 +6966,16 @@
       "name": "花坛灌木与野花丛组合",
       "description": "花坛灌木与野花丛组合",
       "zone": "zone_05_foliage_context",
-      "tier": "small",
+      "tier": "auto",
       "collection": "04_Foliage",
       "source": "bpy_script",
       "views_required": [
         "none"
       ],
       "dimensions_m": {
-        "width_x": 3.2,
-        "depth_y": 1.9,
-        "height_z": 0.85
+        "width_x": 3.234,
+        "depth_y": 1.728,
+        "height_z": 0.87
       },
       "transform": {
         "location_m": [
@@ -6996,7 +6998,8 @@
         "shrub_foliage_cards"
       ],
       "material_slots": [
-        "SLOT_FOLIAGE_LEAF"
+        "SLOT_FOLIAGE_LEAF",
+        "SLOT_BARK_TREE"
       ],
       "status": "planned"
     },
@@ -7005,16 +7008,16 @@
       "name": "墙根与砖缝三叶草/杂草簇",
       "description": "墙根与砖缝三叶草/杂草簇",
       "zone": "zone_05_foliage_context",
-      "tier": "small",
+      "tier": "auto",
       "collection": "04_Foliage",
       "source": "bpy_script",
       "views_required": [
         "none"
       ],
       "dimensions_m": {
-        "width_x": 0.45,
-        "depth_y": 0.45,
-        "height_z": 0.24
+        "width_x": 0.551,
+        "depth_y": 0.532,
+        "height_z": 0.216
       },
       "transform": {
         "location_m": [
@@ -7396,13 +7399,13 @@
       "id": "env_alley_courtyard_house",
       "name": "校外胡同红砖平房居民院落",
       "zone": "zone_05_foliage_context",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 12.0,
-        "depth_y": 9.4,
-        "height_z": 5.65
+        "width_x": 13.015,
+        "depth_y": 10.26,
+        "height_z": 6.898
       },
       "transform": {
         "location_m": [
@@ -7426,7 +7429,12 @@
         "SLOT_CONCRETE_AGED",
         "SLOT_DADO_GREEN",
         "SLOT_CHALKBOARD",
-        "SLOT_WOOD_DESK"
+        "SLOT_ROOF_TILE",
+        "SLOT_WOOD_DESK",
+        "SLOT_WALL_PLASTER",
+        "SLOT_METAL_IRON",
+        "SLOT_FABRIC_CURTAIN",
+        "SLOT_FOLIAGE_LEAF"
       ]
     },
     {
@@ -7771,24 +7779,70 @@
     },
     {
       "id": "env_county_landmarks_tower",
-      "name": "山区小县城标志地标群(县自来水塔、红砖厂房大烟囱与电视转播铁塔)",
+      "name": "山区小县城标志地标：县自来水塔",
       "description": "1980s mountain-basin county skyline landmark cluster: octagonal brick-and-concrete water tower, tapered brick factory smokestack with boiler workshop, and lattice steel TV relay tower.",
       "zone": "zone_05_foliage_context",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "views_required": [
         "none"
       ],
       "dimensions_m": {
-        "width_x": 48.0,
-        "depth_y": 26.0,
-        "height_z": 35.6
+        "width_x": 7.44,
+        "depth_y": 7.44,
+        "height_z": 23.6
       },
       "transform": {
         "location_m": [
           -78.0,
-          -24.0,
+          -40.0,
+          -0.35
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "materials": [
+        "facade_red_brick",
+        "concrete_courtyard"
+      ],
+      "material_slots": [
+        "SLOT_BRICK_RED",
+        "SLOT_CONCRETE_AGED",
+        "SLOT_WALL_PLASTER",
+        "SLOT_METAL_IRON",
+        "SLOT_CHALKBOARD"
+      ],
+      "status": "textured"
+    },
+    {
+      "id": "env_county_smokestack_boiler",
+      "name": "山区小县城标志地标：红砖厂房大烟囱与锅炉房",
+      "description": "1980s mountain-basin county skyline landmark cluster: octagonal brick-and-concrete water tower, tapered brick factory smokestack with boiler workshop, and lattice steel TV relay tower.",
+      "zone": "zone_05_foliage_context",
+      "tier": "auto",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "views_required": [
+        "none"
+      ],
+      "dimensions_m": {
+        "width_x": 16.1,
+        "depth_y": 10.19,
+        "height_z": 29.6
+      },
+      "transform": {
+        "location_m": [
+          -80.5,
+          -19.5,
           -0.35
         ],
         "rotation_deg": [
@@ -7814,6 +7868,50 @@
         "SLOT_METAL_IRON",
         "SLOT_ROOF_TILE",
         "SLOT_CHALKBOARD"
+      ],
+      "status": "textured"
+    },
+    {
+      "id": "env_county_tv_relay_tower",
+      "name": "山区小县城标志地标：电视转播铁塔",
+      "description": "1980s mountain-basin county skyline landmark cluster: octagonal brick-and-concrete water tower, tapered brick factory smokestack with boiler workshop, and lattice steel TV relay tower.",
+      "zone": "zone_05_foliage_context",
+      "tier": "auto",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "views_required": [
+        "none"
+      ],
+      "dimensions_m": {
+        "width_x": 6.0,
+        "depth_y": 6.0,
+        "height_z": 35.6
+      },
+      "transform": {
+        "location_m": [
+          -69.5,
+          -28.0,
+          -0.35
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "materials": [
+        "concrete_courtyard"
+      ],
+      "material_slots": [
+        "SLOT_BRICK_RED",
+        "SLOT_CONCRETE_AGED",
+        "SLOT_WALL_PLASTER",
+        "SLOT_METAL_IRON"
       ],
       "status": "textured"
     },

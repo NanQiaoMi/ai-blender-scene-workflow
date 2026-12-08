@@ -86,6 +86,8 @@ REBUILD_ASSETS = (
     "env_vintage_payphone_booth",
     "env_street_repair_stall",
     "env_county_landmarks_tower",
+    "env_county_smokestack_boiler",
+    "env_county_tv_relay_tower",
     "env_town_supply_coop",
     "env_town_cinema_hall",
     "env_town_post_clinic",
@@ -1395,9 +1397,11 @@ def _apply_hero_storytelling_overrides() -> None:
             and len(obj.data.materials) > 3
         ):
             obj.data.materials[3] = roof_tile_mat
+        elif name.startswith("env_county_landmarks_tower") and len(obj.data.materials) > 4:
+            obj.data.materials[4] = distant_glass_mat
         elif (
             roof_tile_mat is not None
-            and name.startswith("env_county_landmarks_tower")
+            and name.startswith("env_county_smokestack_boiler")
             and len(obj.data.materials) > 5
         ):
             obj.data.materials[4] = roof_tile_mat
@@ -1511,6 +1515,8 @@ def _soften_exterior_silhouettes_and_scatter_weeds() -> None:
             or "flag" in obj.name
             or "bicycle" in obj.name
             or "landmarks_tower" in obj.name
+            or "county_smokestack" in obj.name
+            or "tv_relay_tower" in obj.name
             or "repair_stall" in obj.name
             or "payphone_booth" in obj.name
             or obj.name.endswith(("_Sign", "_Menu", "_Board", "_Glass"))
