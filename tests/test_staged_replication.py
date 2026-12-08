@@ -429,10 +429,11 @@ def test_init_cli_draft_then_write_keeps_hand_edits(tmp_path: Path) -> None:
 def test_draft_for_real_scene_is_schema_valid(tmp_path: Path) -> None:
     v4 = Path(__file__).resolve().parent.parent / "scenes" / "demo_cozy_corner_v4"
     manifest = json.loads((v4 / "scene_manifest.json").read_text(encoding="utf-8"))
-    draft = draft_shot_spec(manifest, "camera")
+    draft = draft_shot_spec(manifest, "Cam_01_Kiosk")
     p0 = [e for e in draft["shot_spec"]["elements"] if e["priority"] == "P0"]
     assert 1 <= len(p0) <= 5
-    manifest["camera"]["shot_spec"] = draft["shot_spec"]
+    cam = next(c for c in manifest["cameras"] if c["id"] == "Cam_01_Kiosk")
+    cam["shot_spec"] = draft["shot_spec"]
     path = tmp_path / "scene_manifest.json"
     path.write_text(json.dumps(manifest), encoding="utf-8")
     assert not validate_manifest(path)

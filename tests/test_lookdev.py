@@ -346,10 +346,16 @@ def test_real_scenes_plan_without_errors() -> None:
 def test_cli_exit_codes(tmp_path: Path, capsys) -> None:
     out = tmp_path / "plan.json"
     assert lookdev_cli.main(["plan", str(V4), "--json", str(out)]) == 0
-    assert json.loads(out.read_text(encoding="utf-8"))["summary"]["slots"] == 18
+    assert json.loads(out.read_text(encoding="utf-8"))["summary"]["slots"] == 30
     assert "SLOT_WET_ASPHALT" in capsys.readouterr().out
-    # v4 has textures with no files on disk yet: --strict turns those warnings into a failure.
-    assert lookdev_cli.main(["plan", str(V4), "--strict"]) == 1
+    # v4's own lookdev.json is clean under --strict ...
+    assert lookdev_cli.main(["plan", str(V4), "--strict"]) == 0
+    # ... but the same manifest away from its textures and lookdev.json warns, and --strict fails.
+    bare = tmp_path / "bare"
+    bare.mkdir()
+    (bare / "scene_manifest.json").write_text(V4.read_text(encoding="utf-8"), encoding="utf-8")
+    assert lookdev_cli.main(["plan", str(bare / "scene_manifest.json")]) == 0
+    assert lookdev_cli.main(["plan", str(bare / "scene_manifest.json"), "--strict"]) == 1
     bad = tmp_path / "scene"
     bad.mkdir()
     (bad / "scene_manifest.json").write_text(json.dumps(_manifest()), encoding="utf-8")

@@ -18,6 +18,8 @@
 | R4 | Cycles 成片 + lookdev 打分 + 受影响镜头（Cam_02 / Cam_05）复看 | **未跑** | 1–3 小时 |
 | R9 | 环境套件：示范场景 13 个生成资产的 Blender 构建与细节审计（见第 13 节） | **未跑** | 10–20 分钟 |
 | R10 | 户外套件（facade + yard）：示范校园 23 个生成资产的 Blender 构建与细节审计（见第 14 节） | **未跑** | 15–30 分钟 |
+| R11 | 户外套件（street + terrain）：示范校园 40 个资产构建、细节审计与粘土预览（见第 15 节） | **未跑** | 30–60 分钟 |
+| R12 | v4 茶亭迁到通用管线：套件资产 + 程序化茶罐构建、lookdev 钩子出图、Cam_01 复刻打分（见第 16 节） | **未跑** | 1–2 小时 |
 
 本轮改了什么（看图时心里有数）：
 
@@ -418,4 +420,57 @@ uv run python -m tools.replicate run scenes/kit_demo_schoolyard/scene_manifest.j
 
 ```text
 R11：kit-expand 一致=是/否；screen-budget under=…；建出 …/40；detail FAIL：…；尺寸超差：…；最慢构件 … 秒；粘土预览问题（Cam_04 / Cam_05）：…
+```
+
+## 16. R12 v4 茶亭迁到通用管线（P6a，分支 `feat/v4-validation`）
+
+> 叠在 P4b-2 上，先做完 R11 再做 R12。v4 场景的地形山林、北向大道和庭院主树换成了套件（庭院树通过 `asset_ids` 保留旧 id
+> `courtyard_tree_v4`），茶罐改为纯程序化（不再需要 AI 网格和投影贴图），街区、院墙、山脚牌坊、藤蔓、落叶、贴花和特殊材质
+> 都搬进了 `lookdev_hooks.py`，由通用入口 `tools/lookdev.py` 驱动。旧脚本 `assemble_and_render.py` 保留作对照。
+> **画面允许和旧版不同**（山林、大道换了构件），按复刻分数判断好坏。参考图 `refs/00_master_concept.png` 和全部贴图已在 git 里，不用另外拷贝。
+> 开发机上已过：清单校验、kit-expand 幂等、`screen-budget --strict`（under=0）、全部套件资产按机位 tier 的离线细节预算、
+> 茶罐离线尺寸与细节预算、`lookdev plan`（0 错误 0 警告）、`replicate spec-check` / `preflight`（0 错误）。
+
+```powershell
+uv run pytest tests/test_v4_kit_migration.py -q
+uv run python -m tools.manifest_tool validate scenes/demo_cozy_corner_v4/scene_manifest.json
+uv run python -m tools.manifest_tool kit-expand scenes/demo_cozy_corner_v4/scene_manifest.json
+uv run python -m tools.manifest_tool screen-budget scenes/demo_cozy_corner_v4/scene_manifest.json --strict
+uv run python -m tools.lookdev plan scenes/demo_cozy_corner_v4/scene_manifest.json --strict
+uv run python -m tools.replicate spec-check scenes/demo_cozy_corner_v4/scene_manifest.json
+
+# R12a：新构件单独构建
+blender -b --factory-startup --python scenes/demo_cozy_corner_v4/assets/ceramic_tea_jar_hero/build.py
+blender -b --factory-startup --python scenes/demo_cozy_corner_v4/assets/courtyard_tree_v4/build.py
+blender -b --factory-startup --python scenes/demo_cozy_corner_v4/assets/land_ground/build.py
+blender -b --factory-startup --python scenes/demo_cozy_corner_v4/assets/ave_bay/build.py
+# R12b：全场景细节审计
+blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/demo_cozy_corner_v4/scene_manifest.json --out scenes/demo_cozy_corner_v4/qa/detail_budget_r12.json
+# R12c：复刻闭环 blockout 一轮（粘土）
+uv run python -m tools.replicate run scenes/demo_cozy_corner_v4/scene_manifest.json --camera Cam_01_Kiosk --note "R12 P6a migration blockout"
+# R12d：旧脚本出图（对照），结果挪到 _p6a_old
+blender -b --factory-startup --python-exit-code 1 --python scenes/demo_cozy_corner_v4/assemble_and_render.py
+New-Item -ItemType Directory -Force scenes/demo_cozy_corner_v4/renders/_p6a_old | Out-Null
+Copy-Item scenes/demo_cozy_corner_v4/renders/04_final_cycles_v10.png scenes/demo_cozy_corner_v4/renders/_p6a_old/
+# R12e：通用入口出图（renders/05_final_cam01_kiosk_dusk.png）
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- scenes/demo_cozy_corner_v4/scene_manifest.json
+# R12f：新旧两张各打一次 lookdev 分（--no-record 不写台账）
+uv run python -m tools.replicate score scenes/demo_cozy_corner_v4/scene_manifest.json --camera Cam_01_Kiosk --render scenes/demo_cozy_corner_v4/renders/_p6a_old/04_final_cycles_v10.png --mode lookdev --no-record
+uv run python -m tools.replicate score scenes/demo_cozy_corner_v4/scene_manifest.json --camera Cam_01_Kiosk --render scenes/demo_cozy_corner_v4/renders/05_final_cam01_kiosk_dusk.png --mode lookdev --no-record
+```
+
+**通过标准**：
+
+- 上面的纯 Python 命令都退出码 0；`kit-expand` 预览说清单和 `build.py` 已与套件一致。
+- R12a：4 个 `build.py` 各生成 `asset.blend`，打印 `[detail] … -> PASS`；茶罐包围盒不超过 0.25 × 0.25 × 0.30 m，原点在底面中心。
+- R12b：全部资产能建出来；`courtyard_tree_v4`、`land_ground`、`land_conifer_1`（机位推算为 hero）PASS。
+- R12c：粘土图里茶亭、灯笼、庭院树、石板地都在，树和山林没有悬空或埋进地里，森林没长进街区和山脚牌坊；记下 `overall` 和未 ok 的 P0/P1 元素。
+- R12e：退出码 0、无 `Traceback`；`renders/lookdev_report.json` 中 `errors` 为空、`none_slots` 为空；`hooks` 里有 `after_assembly`、`after_lookdev`、`before_mood`；
+  `warnings` 里若有“贴花文件缺失”，记下文件名。画面：暮色天光、灯笼与窗内暖光、湿地面倒影、景深对焦在吧台。
+- R12f：新入口的 `overall` 比旧脚本低不超过 **0.03**；低得更多时贴出两张图的 `compare_sheet side-by-side`。
+
+**收尾**：`_p6a_old/`、新成片、`lookdev_report.json`、`scene_master.blend`、`qa/` 都**不要提交**；R12c 新增的台账行可以提交。回报时在第 7 节模板末尾加一行：
+
+```text
+R12：kit-expand 一致=是/否；build PASS …/4；detail FAIL：…；Cam_01 blockout overall=…（未 ok：…）；lookdev errors=… none_slots=… warnings=…；lookdev 分 旧=… 新=…
 ```

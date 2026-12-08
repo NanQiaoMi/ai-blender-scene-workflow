@@ -23,13 +23,14 @@
 "environments": [
   {
     "id": "cls",                       // 2–25 字符，作为生成资产 id 的前缀
-    "kit": "room",                     // room | corridor | facade | yard | street | terrain
+    "kit": "room",                     // room | corridor | facade | yard | street | terrain | planting
     "zone": "zone_classroom",          // 可选，会写进每个生成资产
     "origin_m": [0, 0, 0],             // 地面中心在场景中的位置
     "rotation_deg_z": 0,
     "tier": "hero",                    // 生成资产的默认 tier（缺省 auto，见 2.8）
     "params": { ... },                 // 见下
-    "slots": { "dado": "SLOT_DADO_GREEN" }   // 按"角色"覆盖材质槽
+    "slots": { "dado": "SLOT_DADO_GREEN" },  // 按"角色"覆盖材质槽
+    "asset_ids": { "tree": "courtyard_tree_v4" }  // 可选：构件 → 已有资产 id（见 3.4）
   }
 ]
 ```
@@ -114,7 +115,8 @@
 | `width` / `depth` / `step` | 高度场 X / Y 尺寸 20–400 m、网格步长 0.5–4 m |
 | `pad` | `[x0, y0, x1, y1]`（地形坐标）平台范围；缺省 = 其他户外环境的外包框向外扩 3 m |
 | `hills` | `{amplitude, transition, rise: [north, east, …], ridge_freq}`：山高、平台到山坡的过渡距离、哪几面起山（缺省四面）、山脊频率 |
-| `scatter` | `{max_instances, count, min_spacing, min_altitude, max_slope, mix: {broadleaf, conifer, shrub, boulder}, seed}`，或 `false`（只要地形） |
+| `scatter` | `{max_instances, count, min_spacing, min_altitude, max_slope, mix: {broadleaf, conifer, shrub, boulder}, exclude, seed}`，或 `false`（只要地形） |
+| `scatter.exclude` | `[[x0, y0, x1, y1], …]`（地形坐标）额外的禁种矩形，比如手工搭的街区、钩子里建的院墙所在的地方；格式不对报 `KIT_PARAM` |
 | `seed` | 随机种子 |
 
 和其他环境的衔接：同一清单里的 `facade`、`yard`、`street` 会被换算到地形坐标（"覆盖区"）。高度场在覆盖区下面**挖低**，
@@ -123,6 +125,19 @@
 每个树种有两个变体（不同高度 / 大小），每个变体一个资产；其余的树是实例，带随机朝向和 0.85–1.2 的整体缩放（`transform.scale`
 三个分量相同；`screen-budget` 会按缩放后的尺寸算屏占比）。树干按缩放后的位置精确落在地面上，略微下沉。
 实例总数默认上限 80，最多可调到 300；超过会报 `KIT_SCATTER_LIMIT` 并截断。
+
+### 2.6.1 planting 参数（单独摆放的植物，P6a）
+
+庭院主树、门边一对灌木、路边一块石头这类**点名摆放**的植物，用和 terrain 森林同一套自然构件生成。环境原点就是植物所站的地面。
+
+| 参数 | 含义 |
+| --- | --- |
+| `items` | 必填，每项 `{piece, at: [x, y], height \| size, seed, yaw_deg, scale, sink, id, name}` |
+| `piece` | `tree_broadleaf`（`height` 2.5–20 m）、`tree_conifer`（2.5–25 m）、`shrub`（`size` 0.4–4 m）、`boulder`（0.3–5 m） |
+| `scale` | 0.3–3；构件和参数都相同的植物只生成一个资产，后面的写成实例，**只有实例可以缩放**（第一棵要变大就改 `height` / `size`） |
+| `id` / `name` | 构件名（缺省 `<piece>_<n>`，小写字母开头 ≤ 24 字符）/ 资产显示名 |
+
+树干按 `grown_placement` 精确落在 `at` 上并略微下沉（`sink`，缺省树 0.05 m、石头 0.12 m）。
 
 ### 2.7 规划检查（展开前就报错，不会写文件）
 
@@ -134,7 +149,7 @@
 | `KIT_OPENING_RANGE` | 窗台低于地面，或洞顶离顶棚不足 0.15 m |
 | `KIT_DOOR_SILL` | 门洞没落地 |
 | `KIT_PIER` / `KIT_OPENING_OVERLAP` | 洞口离墙角或彼此不足 0.20 m / 洞口重叠 |
-| `KIT_ID_LENGTH` / `KIT_ID_INVALID` | 生成的资产 id 超长或不合法（缩短 environment id） |
+| `KIT_ID_LENGTH` / `KIT_ID_INVALID` | 生成的资产 id 超长或不合法（缩短 environment id）；`asset_ids` 里写了套件没有的构件，或两个构件映射到同一个 id |
 | `KIT_ID_CONFLICT` | 已有同名的手工资产，套件不会覆盖它 |
 | `KIT_STEP_RISE` | facade 入口台阶每级高度不在 0.12–0.20 m（改 `floor_z` 或 `entrance.risers`） |
 | `KIT_PATH` | yard 的路不沿坐标轴、短于 0.9 m、出了院子、压到花坛，或在门洞以外穿墙 |
@@ -195,6 +210,17 @@ uv run python -m tools.manifest_tool kit-expand scenes/<scene>/scene_manifest.js
 规划里已经没有、但清单里仍带 `generated_by` 的条目（比如把 `ceiling` 改成 `false`）会报 `KIT_ORPHAN`。
 默认只报告；加 `--prune` 才会从清单删除。对应的 `assets/<id>/` 目录需要手动删除。
 
+### 3.4 `asset_ids`：让套件接管已有的手工资产
+
+老场景迁移到套件时，镜头的 `shot_spec`、`lookdev.json`、台账都引用着旧资产 id。在环境上写
+`"asset_ids": {"<构件>": "<旧 id>"}`，生成的资产就沿用旧 id，而不是 `<environment>_<part>`：
+
+- 清单里那条手工条目会被套件**接管**：套件字段（见 3.1）按规划重写，`tier`、`status`、`description` 等用户字段保留，打印一条接管警告；
+- 它的 `build.py` 没有 `kit-hash` 行也会在 `--write` 时被替换成套件入口（只有映射过的 id 会这样，其他手写 `build.py` 照旧不碰）；
+- 没写进 `asset_ids` 的同名手工资产仍然报 `KIT_ID_CONFLICT`。
+
+注意接管后 `tier` 仍是旧值；想让机位推算，就改成 `auto`（`screen-budget --strict` 会把不够的报出来）。
+
 ## 4. 和其他环节的衔接
 
 - **Gate 3 细节审计**：`blender_detail_audit.py` 照常对生成的 `build.py` 调 `build()`。单独运行某个 `build.py` 时，
@@ -215,12 +241,14 @@ uv run python -m tools.manifest_tool kit-expand scenes/<scene>/scene_manifest.js
 | `blender_lib/kits/yard.py` / `grounds.py` | yard 规划器 / 院子构件（草坪、石板路、花坛、院墙、院门、排水篦子） |
 | `blender_lib/kits/street.py` / `streetscape.py` | street 规划器 / 街道构件（路段、鹅颈路灯、树池篦子、护柱） |
 | `blender_lib/kits/terrain.py` / `nature.py` | terrain 规划器 / 自然构件（高度场、阔叶树、针叶树、灌木、石头）和落地换算 |
+| `blender_lib/kits/planting.py` | planting 规划器（单独摆放的树、灌木、石头） |
 | `blender_lib/kits/pieces.py` | 构件几何（墙、地面、顶棚、窗扇、门扇），只用 `craft_kit` 的放样 / 扫掠 |
 | `blender_lib/kits/plaster.py` | 抹灰墙语法（从老校园提炼） |
 | `blender_lib/kits/measure.py` | 离线记录式 bmesh、`measure_piece` |
 | `blender_lib/kits/expand.py` | 展开、合并、哈希、过期 / 孤儿检测 |
 | `blender_lib/kits/harness.py` | Blender 内的构建入口（生成的 `build.py` 调它） |
 | `scenes/kit_demo_classroom/` | 示范场景：教室 + 外廊共用一堵墙，3 个机位 |
+| `scenes/demo_cozy_corner_v4/` | 迁移示例：地形山林、北向大道、庭院主树换成套件（`asset_ids` 保留旧 id），其余街区和特殊材质在 `lookdev_hooks.py` |
 | `scenes/kit_demo_schoolyard/` | 示范场景：两层教学楼 + 前院 + 门前街道 + 山地森林（40 个资产、161 个实例，tier 全部 auto），5 个机位 |
 
 ## 6. 已知限制（P6 再做）
