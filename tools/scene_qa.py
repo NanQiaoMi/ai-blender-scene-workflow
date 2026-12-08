@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -203,7 +204,7 @@ def audit_pbr_albedo_textures(
 
 
 _SINGLE_SUBJECT_REFS = {"isolated_color"}
-_MULTI_PANEL_REFS = {"clay_ortho", "subpart_exploded"}
+_MULTI_PANEL_REFS = {"clay_ortho", "clay_turnaround", "subpart_exploded"}
 
 
 def audit_reference_content(manifest_path: Path) -> dict[str, Any]:
@@ -230,7 +231,7 @@ def audit_reference_content(manifest_path: Path) -> dict[str, Any]:
         if not path.is_file():
             continue
         aid = rel.parts[0]
-        stem = path.stem
+        stem = re.sub(r"__t\d+$", "", path.stem)  # D3 packs: `<kind>__t<v>.png` (Q0 naming)
         view: str | None = None
         if len(rel.parts) >= 3 and rel.parts[1] == "views" and stem.startswith("view_"):
             view = stem[len("view_") :]

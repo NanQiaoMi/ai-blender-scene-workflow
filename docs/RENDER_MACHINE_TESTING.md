@@ -1324,3 +1324,94 @@ uv run python -m tools.scene_qa compare-lighting `
 
 - **要提交**：`qa/r25/lighting_qa.json` 和 3 个 `.probe.json`。提交到 `feat/lighting-sky-tone-solver` 并推送。
 - **不提交**：渲染图和 `.blend`。粘土图和成片发到群里给用户看。
+
+## 29. R23 D3：分区风格图 + 逐资产参考图包（分支 `feat/d3-asset-ref-packs`）
+
+> 用户嫌模型像「方块拼的」，根因之一是**每个资产都没有自己的参考图**：老校园 `refs/assets/` 是空的、`visual_bible` 一张都没有、也没有任何细节特写。这一轮在渲染机上把参考图补齐，D4 的逐资产建模闭环拿它们当剪影和细节的标准。
+> - **提示词**全部由 `prompts/` 里的正式模板编译（00b 分区氛围图 / 材质风化板、01 去遮挡彩图与四视图粘土转台、02 细节特写），再拼上清单里的真实尺寸、材质槽、子部件、所在分区的画风与色板。不再是代码里的一句话。
+> - **分区风格图** `refs/zones/<分区>/`：每个分区一张氛围图、一张材质风化板、1–3 张典型构件特写。
+> - **逐资产参考图包** `refs/assets/<资产>/`：hero / mid 档（清单写的或按机位推算的）以及任一机位里屏幕占比 ≥ 5% 的资产，每个出去遮挡彩图（纯色背景）、四视图粘土转台、2–4 张细节特写、材质板。占地超过 20 m 的地形 / 街道 / 长墙不出（它的包围盒占比是虚高的），清单里明确写 hero / mid 的除外。
+> - **13 栋方块楼已拆成小部件**：原 id 留作墙体外壳，窗 / 门单元、铺面、屋顶、天沟、招牌、阳台、雨棚等是新 id（`split_of` 指回原楼，`status: "planned"`，按原楼每个摆放位置用 `instances[]` 摆好）。拆出来的部件**每个都有自己的参考图包**。这些部件还没有几何（只有占位 `build.py`），总装和过期重建会跳过它们，所以**这一轮渲染画面不会变**；几何在 D4 / D7 重建。
+> - 每条任务出 **4 张候选**。初筛（`ref_packs prescreen`）按图的类型打分：发糊、彩图变灰、粘土图带颜色、去遮挡彩图背景不干净的直接淘汰；剩下的**自动选分最高的一张**（用户 2026-12-08 定的：参考图包量大，不再逐张手选），每个分区拼一张对比卡给用户扫一眼，看不顺眼的在开发机上用 `ref_packs pick` 换。4 张全被淘汰的不自动选，对比卡上标 `REVIEW`。
+> - 已选定的图（`<类型>__t<v>.png`）**永远不覆盖**：任务单会跳过它；要换就出新版本 `--new-version`（`t2`）。
+>
+> **调用量上限**（每张候选算一次，开发机起草的数字）：
+>
+> | 场景 | 分区风格图 | 资产参考图包 | 合计 |
+> | --- | --- | --- | --- |
+> | `vintage_old_school`（6 个分区，201 个资产，其中 67 个是拆出来的部件） | 108 | 5016 | 5124 |
+> | `demo_cozy_corner_v4`（无分区 → 1 个整场景分区，19 个资产） | 20 | 508 | 528 |
+> | `hillside_approach`（4 个分区，69 个资产）——**只在 R13 / R22c 的 4 张参考图在渲染机磁盘上时才跑** | 68 | 1752 | 1820 |
+> | **合计上限** | | | **7472** |
+>
+> 渲染机上重新起草后，`--dry-run` 的 `to_call` **不得超过**上表对应的数（R23b 用 `--max-calls` 硬卡，超了直接退出码 2、一张都不生）。比上表少是正常的（已选定的图跳过）。
+> 单并发约 20–40 秒一张，7472 张约 2–3 天；可以分几次跑，每张候选独立缓存，中断后重跑同一条命令只补缺的，不重复计费。建议顺序：先 cozy_v4 全部（最小，用来检查效果）→ 老校园分区风格图 → 老校园资产包 → hillside。
+> 开发机上已过：`tests/test_ref_packs_d3.py`（18 项）、全部 pytest、3 个场景清单校验、`split-assets` 已是最新、两个场景任务单 `batch_image_gen --dry-run` 加载通过。**没有调过图像接口，也没有在 Blender 里跑过**。
+> 前置：R22 做完（用户选过机位目标图更好，资产包会用选定后的目标图当风格锚点；不做也能跑，用旧参考图当锚点）。
+
+```powershell
+# R23a：纯 Python 检查
+git switch feat/d3-asset-ref-packs
+git pull
+uv run pytest tests/test_ref_packs_d3.py tests/test_ref_targets.py -q
+foreach ($s in "vintage_old_school","demo_cozy_corner_v4","hillside_approach") {
+  uv run python -m tools.manifest_tool validate scenes/$s/scene_manifest.json
+  uv run python -m tools.manifest_tool split-assets scenes/$s/scene_manifest.json   # 必须打印 [OK] up to date
+}
+
+# R23b：在渲染机上重新起草（锚点图以这台机器磁盘上的为准），再干跑卡上限
+# 上限按 R23 表格：场景|分区风格图|资产参考图包
+$caps = @("demo_cozy_corner_v4|20|508", "vintage_old_school|108|5016", "hillside_approach|68|1752")
+foreach ($c in $caps) {
+  $s, $zc, $ac = $c.Split("|")
+  $m = "scenes/$s/scene_manifest.json"
+  uv run python -m tools.ref_packs jobs $m --write
+  uv run python -m tools.batch_image_gen run scenes/$s/refs/zone_plate_jobs.json --dry-run --max-calls $zc
+  uv run python -m tools.batch_image_gen run scenes/$s/refs/asset_pack_jobs.json --dry-run --max-calls $ac
+}
+
+# R23c：生图（先确认 .env 里有 OPENAI_API_KEY）。每个场景先分区风格图、再资产包
+foreach ($c in $caps) {
+  $s, $zc, $ac = $c.Split("|")
+  uv run python -m tools.batch_image_gen run scenes/$s/refs/zone_plate_jobs.json --workers 1 --max-calls $zc
+  uv run python -m tools.batch_image_gen run scenes/$s/refs/asset_pack_jobs.json --workers 1 --max-calls $ac
+}
+
+# R23d：初筛 + 自动选图 + 每个分区一张对比卡（refs/_review/packs/<分区>_sheet.png）
+foreach ($s in "demo_cozy_corner_v4","vintage_old_school","hillside_approach") {
+  uv run python -m tools.ref_packs prescreen scenes/$s/scene_manifest.json
+}
+```
+
+**通过标准**：
+
+- R23a：全部退出码 0；三个场景的 `split-assets` 都打印 `[OK] up to date`。
+- R23b：
+  - 每条干跑退出码 0。退出码 **2** = 超过上限，**停下来不要生图**，把打印的 `to_call` 数回报给开发机。退出码 **1** = 有 `[MISSING-REF]`（锚点图不在磁盘上）：把缺的路径回报，不要生图。
+  - `ref_packs jobs` 打印的 `no anchor image on disk (skipped)` 列表：老校园和 cozy_v4 应该为空；hillside 不为空说明 R13 / R22c 的参考图不在这台机器上，**跳过 hillside**（把它从 `$caps` 里删掉）并在回报里写明。
+- R23c：中断或报错就重跑同一条命令，已出的命中缓存。某条任务反复失败（内容审核拒绝等），记下任务 id 回报，不要改提示词。
+- R23d：打印 `[PRESCREEN] picked_auto=… needs_review=… no_candidates=…`，`no_candidates` 应为 0（R23c 跑完的场景）。逐张打开分区对比卡大致看：
+  - 去遮挡彩图是**单个物体、纯色背景**，不是整栋楼或整条街（拆出来的窗 / 门 / 屋顶单元只画这一个单元）；
+  - 粘土转台是灰色、四个视角、比例一致；
+  - 细节特写是左粘土右彩色两栏，不是整体图；
+  - 没有人、没有可读的现代文字和水印。
+  - **不用换图**，换图由用户在开发机上做；看到明显不对的（比如把窗单元画成了整面墙），在回报里写任务 id。
+
+**收尾**：
+
+- **要提交**（提交到 `feat/d3-asset-ref-packs` 并推送）：
+  - 每个场景的 `refs/zone_plate_jobs.json`、`refs/asset_pack_jobs.json`（渲染机重新起草的版本）；
+  - 选中的图 `refs/zones/**/*__t*.png`、`refs/assets/**/*__t*.png`；
+  - `refs/_review/packs/` 下的对比卡、`prescreen.json`、`picks.json`。
+  - 候选 `*__t*__v*.png` 已被 `.gitignore` 挡住，**不会**被加进去，所以直接 `git add scenes/*/refs` 是安全的。加完用 `git status --short | Select-String "__v"` 再确认一遍，应为空。
+- **不要提交**：`.env`、`asset.blend`、`scene_master.blend`、`renders/`、`qa/`、任何候选图。候选图留在渲染机上，用户要换图时开发机会来要。
+- 回报行（每个场景一段）：
+
+```text
+R23：检查 通过/失败；<场景>：干跑 to_call 分区…/上限… 资产…/上限…；生图 …/… 张；
+  自动选中 …，待人工 REVIEW …（任务 id：…）；对比卡 … 张；目视问题：…
+```
+
+开发机拿到对比卡后，按分区发给用户扫一遍；用户点名要换的，用
+`uv run python -m tools.ref_packs pick <清单> --job <任务 id> --variant <N>`（换别的候选要渲染机先把那张候选传过来）。
+之后（下一个 PR）按选定的参考图包写每个资产的 `breakdown`（部件尺寸 / 材质族 / 数量、必须有的特征、风化位置），D4 逐资产建模闭环用它验收。

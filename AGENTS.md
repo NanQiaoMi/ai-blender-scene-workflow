@@ -34,7 +34,9 @@
 │   ├── replicate.py                  # 复刻闭环 CLI：spec-check / match-camera / run / score / status / review / target-jobs / candidates / pick-ref
 │   ├── lookdev.py                    # [P3] 通用 lookdev：plan（纯 Python）/ Blender 内总装+材质+成片，见 docs/LOOKDEV.md
 │   ├── blender_shot_probe.py         # （Blender 内运行）总装 + 相机射线探针 + 粘土渲染
-│   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage、detail-budget、kit-expand 与 new-scene
+│   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage、detail-budget、kit-expand、new-scene 与 split-assets
+│   ├── ref_packs.py                  # [D3] prompts/ 模板编译：分区风格图 + 逐资产参考图包（4 候选、自动初筛选图、每分区对比卡、pick 换图）
+│   ├── asset_split.py                # [D3] 方块楼拆成小部件：原 id 留外壳，窗/门/屋顶/天沟/招牌/阳台/雨棚新 id（planned）+ instances[]
 │   ├── new_scene.py                  # [D7] 从环境套件预设起一个新场景（资产 + shot_spec 草稿 + NEXT_STEPS.md）
 │   ├── detail_budget.py              # Gate 3 贴图像素密度（px/m）检查 + 细节审计报告汇总
 │   ├── blender_detail_audit.py       # （Blender 内运行）逐资产 build() 后按 tier×材质预算量化细节
@@ -151,6 +153,13 @@ uv run python -m tools.replicate target-jobs scenes/<scene>/scene_manifest.json 
 uv run python -m tools.batch_image_gen run scenes/<scene>/refs/target_jobs.json --dry-run
 uv run python -m tools.replicate candidates scenes/<scene>/scene_manifest.json --camera <Cam_ID>
 uv run python -m tools.replicate pick-ref scenes/<scene>/scene_manifest.json --camera <Cam_ID> --variant <N>
+
+# D3 参考图包（R23）：方块楼拆部件、起草分区风格图 + 资产参考图包、渲染机生图后初筛自动选图、换图
+uv run python -m tools.manifest_tool split-assets scenes/<scene>/scene_manifest.json [--write]
+uv run python -m tools.ref_packs jobs scenes/<scene>/scene_manifest.json [--list] [--new-version] --write
+uv run python -m tools.batch_image_gen run scenes/<scene>/refs/asset_pack_jobs.json --dry-run --max-calls <N>
+uv run python -m tools.ref_packs prescreen scenes/<scene>/scene_manifest.json
+uv run python -m tools.ref_packs pick scenes/<scene>/scene_manifest.json --job <id> --variant <N>
 
 # 通用 lookdev（见 docs/LOOKDEV.md）：先在任意电脑查计划，再在渲染机出成片
 uv run python -m tools.lookdev plan scenes/<scene>/scene_manifest.json --strict

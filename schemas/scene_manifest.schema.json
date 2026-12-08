@@ -780,6 +780,16 @@
             "type": "string",
             "enum": ["planned", "blockout", "refs_ready", "clay_verified", "textured", "assembled"]
           },
+          "split_of": {
+            "type": "string",
+            "description": "Parent asset this part was split out of (tools/asset_split.py). Parts with status `planned` stay out of assembly until built.",
+            "pattern": "^[a-z][a-z0-9_]{1,48}$"
+          },
+          "split_kind": {
+            "type": "string",
+            "enum": ["window", "door", "shopfront", "roof", "gutter", "sign", "balcony", "awning", "showcase", "fixture"]
+          },
+          "breakdown": { "$ref": "#/$defs/breakdown" },
           "generated_by": { "$ref": "#/$defs/generated_by" }
         }
       }
@@ -796,6 +806,11 @@
           "collection": { "type": "string" },
           "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
           "transform": { "$ref": "#/$defs/transform" },
+          "split_of": {
+            "type": "string",
+            "description": "Set by tools/asset_split.py: placement of a split part, owned (rewritten) by `manifest_tool split-assets`.",
+            "pattern": "^[a-z][a-z0-9_]{1,48}$"
+          },
           "generated_by": { "$ref": "#/$defs/generated_by" }
         }
       }
@@ -931,6 +946,57 @@
     }
   },
   "$defs": {
+    "breakdown": {
+      "type": "object",
+      "description": "Construction breakdown read from the asset's reference pack (refs/assets/<id>/): what must be modelled, at what size and in which material family, and where it weathers. Filled after the pack is generated (docs/RENDER_MACHINE_TESTING.md R23).",
+      "additionalProperties": false,
+      "properties": {
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "dims_m": { "$ref": "#/$defs/vec3" },
+              "material_family": { "type": "string", "minLength": 1 },
+              "count": { "type": "integer", "minimum": 1 },
+              "asset_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+              "notes": { "type": "string" }
+            }
+          }
+        },
+        "must_have": {
+          "type": "array",
+          "description": "Features the model must show (checked by the D4 asset loop).",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "weathering": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["location"],
+            "properties": {
+              "location": { "type": "string", "minLength": 1 },
+              "kind": { "type": "string" },
+              "notes": { "type": "string" }
+            }
+          }
+        },
+        "sub_assets": {
+          "type": "array",
+          "description": "Parts split out into their own assets (tools/asset_split.py).",
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" }
+        },
+        "refs": {
+          "type": "array",
+          "description": "Scene-relative reference images the breakdown was read from.",
+          "items": { "type": "string" }
+        }
+      }
+    },
     "generated_by": {
       "type": "object",
       "description": "Set by `manifest_tool kit-expand`: the entry is owned by an environment kit; kit-owned fields are rewritten on every expand (docs/ENV_KITS.md).",

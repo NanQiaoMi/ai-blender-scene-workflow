@@ -375,6 +375,13 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="List the jobs (and which are already cached on disk) without calling the API.",
     )
+    p_run.add_argument(
+        "--max-calls",
+        type=int,
+        default=None,
+        help="Refuse to run (exit 2) when more than N images would be drawn; with --dry-run, "
+        "fail the same way so the ceiling can be checked before spending.",
+    )
     return parser
 
 
@@ -390,13 +397,32 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[ERROR] Failed to load batch jobs: {exc}", file=sys.stderr)
         return 1
 
+    have = sum(1 for j in jobs if j.output_path.is_file())
+    to_call = len(jobs) - have
+    missing_refs = sorted(
+        {
+            str(r)
+            for j in jobs
+            if not j.output_path.is_file()
+            for r in j.ref_images
+            if not r.is_file()
+        }
+    )
     if args.dry_run:
-        have = sum(1 for j in jobs if j.output_path.is_file())
         for j in jobs:
             mark = "exists" if j.output_path.is_file() else "new"
             print(f"[{mark}] {j.job_id} ({j.mode}, refs={len(j.ref_images)}) -> {j.output_path}")
-        print(f"[DRY-RUN] jobs={len(jobs)} on_disk={have} to_call<={len(jobs) - have}")
-        return 0
+        for ref in missing_refs:
+            print(f"[MISSING-REF] {ref}", file=sys.stderr)
+        print(f"[DRY-RUN] jobs={len(jobs)} on_disk={have} to_call<={to_call}")
+    if args.max_calls is not None and to_call > args.max_calls:
+        print(
+            f"[CEILING] {to_call} image calls > --max-calls {args.max_calls}; nothing run",
+            file=sys.stderr,
+        )
+        return 2
+    if args.dry_run:
+        return 1 if missing_refs else 0
 
     def _print_progress(done: int, total: int, outcome: BatchJobOutcome) -> None:
         tag = outcome.status.upper()

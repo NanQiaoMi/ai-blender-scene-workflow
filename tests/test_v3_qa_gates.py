@@ -209,6 +209,14 @@ def test_scene_qa_pbr_albedo_and_gate25(tmp_path: Path) -> None:
     assert any("brick" in v for v in alb_fail["violations"])
     assert qa_main(["gate25", str(mpath)]) == 1
 
+    # D3: the hero kiosk needs its zone plates + reference pack before coverage can pass
+    from tools.manifest_tool import generate_image_jobs
+
+    for out in generate_image_jobs(mpath)["expected_outputs"]:
+        if not out.is_file():
+            out.parent.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (512, 512), (120, 100, 80)).save(out)
+
     # Calibrated sidecar file fixes violation -> Gate 2.5 passes!
     Image.new("RGB", (512, 512), (140, 75, 55)).save(tex_dir / "brick_albedo_calibrated.png")
     g25_pass = run_gate25_audit(mpath, min_resolution=512)

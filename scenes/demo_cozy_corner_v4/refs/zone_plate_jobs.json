@@ -1,0 +1,73 @@
+{
+  "defaults": {
+    "quality": "high",
+    "input_fidelity": "high"
+  },
+  "jobs": [
+    {
+      "id": "zone__scene__mood",
+      "mode": "edit",
+      "refs": [
+        "00_master_concept.png"
+      ],
+      "out": "zones/scene/mood__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "scene",
+      "kind": "mood",
+      "prompt": "Using the attached master concept art strictly as the architectural style, material patina, and lighting anchor, render a clear 3D-modeling-ready 暮色雨后暖光街角小茶亭 (v4 次世代游戏级 CG 样板) view showing 暮色雨后暖光街角小茶亭 (v4 次世代游戏级 CG 样板): 360° 街角十字马路、退台院门砖墙、町屋邻楼与远景天际线; terrain heightfield; 次世代木构雕檐茶亭主体; 吧台茶具托盘、A字茶单牌与伞筒; 暮色庭院悬垂乔木; 雨后湿润街角石板台基; 八角和纸灯笼柱; 次世代木构雕檐茶亭主体 · 茶亭瓦屋顶.\n\nArchitectural & Environmental Continuity:\n- Maintain 100% consistent building materials, window reveal depths, roof tile profiles, color palette, and era-accurate proportions with the anchor image.\n- Show complete 360-degree architectural enclosure: finished gables, rear facades, plinths, curbs, rain gutters, utility poles/wires, foliage clusters, and distant 3D tree-covered terrain ridges (zero empty void ground planes or flat 2D backdrop cutouts).\n- Frame clearly with a natural 40.0mm cinema lens, crisp architectural readability, zero people, zero text labels or watermarks.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: Next-gen semi-realistic cinematic game CG (The Last of Us / Blender Studio Charge look): richly weathered damp twilight street corner tea kiosk with physical wood/plaster/moss PBR, 3D interlocking roof tiles, depth-parallax warm interior window, cloth-draped noren curtains, puddle reflections, and cinematic lighting..\n- Time and weather: twilight, after rain damp clear dusk."
+    },
+    {
+      "id": "zone__scene__material_board",
+      "mode": "edit",
+      "refs": [
+        "00_master_concept.png"
+      ],
+      "out": "zones/scene/material_board__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "scene",
+      "kind": "material_board",
+      "prompt": "Using the attached master concept art strictly as the brushwork, color palette, and era patina anchor, create a clean 2x3 studio material & weathering reference swatch board (six equal square flat swatches separated by thin dark dividers, zero text labels):\n(1) painted iron with rust bloom at joints\n(2) rough granite / bluestone with chipped arrises\n(3) aged cedar\n(4) leafy green foliage\n(5) tree bark\n(6) fired clay roof tiles with lichen and soot streaks\n\nTechnical Rules:\n- Even shadowless diffuse studio lighting showing authentic physical roughness variation, subtle edge wear, micro-scratches, mortar recesses, and weather patina.\n- Physically calibrated albedo luminance (no pure 0 black shadows baked in, no pure 255 blown white highlights).\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: Next-gen semi-realistic cinematic game CG (The Last of Us / Blender Studio Charge look): richly weathered damp twilight street corner tea kiosk with physical wood/plaster/moss PBR, 3D interlocking roof tiles, depth-parallax warm interior window, cloth-draped noren curtains, puddle reflections, and cinematic lighting..\n- Time and weather: twilight, after rain damp clear dusk."
+    },
+    {
+      "id": "zone__scene__component_01",
+      "mode": "edit",
+      "refs": [
+        "00_master_concept.png"
+      ],
+      "out": "zones/scene/component_01_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "scene",
+      "kind": "component_01_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of 次世代木构雕檐茶亭主体 (Timber-frame tea kiosk with stone plinth, 3mm shadow gaps, 18cm window reveal, 3D interlocking clay roof tiles, cloth-baked noren curtains, interior parallax window, and chained signboard).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 2.45 m wide x 1.85 m deep x 2.95 m tall; front faces the viewer (-Y).\n- Materials: aged cedar; aged lime plaster with hairline cracks and damp stains; fired clay roof tiles with lichen and soot streaks; rough granite / bluestone with chipped arrises; signboard; interior window.\n- Construction parts: TimberFrameAndPlaster, InterlockingTileRoof, ParallaxWindowAndNoren.\n- Era and style: Next-gen semi-realistic cinematic game CG (The Last of Us / Blender Studio Charge look): richly weathered damp twilight street corner tea kiosk with physical wood/plaster/moss PBR, 3D interlocking roof tiles, depth-parallax warm interior window, cloth-draped noren curtains, puddle reflections, and cinematic lighting..\n- Palette anchors: #1B2845, #FFB266, #D9CBB8, #61422C, #3D5A3B, #2B343B.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__scene__component_02",
+      "mode": "edit",
+      "refs": [
+        "00_master_concept.png"
+      ],
+      "out": "zones/scene/component_02_primary_joints_and_fasteners__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "scene",
+      "kind": "component_02_primary_joints_and_fasteners",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the primary joints and fasteners of 吧台茶具托盘、A字茶单牌与伞筒 (Storytelling cluster: wooden tray, ceramic teapot and twin teacups, timber A-frame menu board, and porcelain umbrella stand).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 3.8 m wide x 2.2 m deep x 1.4 m tall; front faces the viewer (-Y).\n- Materials: aged cedar; aged lime plaster with hairline cracks and damp stains; painted iron with rust bloom at joints; dark slate / unlit glass surface.\n- Construction parts: aframe_menu_board, umbrella_stand, tea_crate.\n- Era and style: Next-gen semi-realistic cinematic game CG (The Last of Us / Blender Studio Charge look): richly weathered damp twilight street corner tea kiosk with physical wood/plaster/moss PBR, 3D interlocking roof tiles, depth-parallax warm interior window, cloth-draped noren curtains, puddle reflections, and cinematic lighting..\n- Palette anchors: #1B2845, #FFB266, #D9CBB8, #61422C, #3D5A3B, #2B343B.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__scene__component_03",
+      "mode": "edit",
+      "refs": [
+        "00_master_concept.png"
+      ],
+      "out": "zones/scene/component_03_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "scene",
+      "kind": "component_03_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of 雨后湿润街角石板台基 (High-density beveled cobblestone corner platform with granite curb, recessed iron drain grate, and puddle displacement topology).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 5.6 m wide x 4.8 m deep x 0.18 m tall; front faces the viewer (-Y).\n- Materials: mossy cobble; painted iron with rust bloom at joints.\n- Construction parts: CobbleDeck, DrainGrate.\n- Era and style: Next-gen semi-realistic cinematic game CG (The Last of Us / Blender Studio Charge look): richly weathered damp twilight street corner tea kiosk with physical wood/plaster/moss PBR, 3D interlocking roof tiles, depth-parallax warm interior window, cloth-draped noren curtains, puddle reflections, and cinematic lighting..\n- Palette anchors: #1B2845, #FFB266, #D9CBB8, #61422C, #3D5A3B, #2B343B.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    }
+  ]
+}
