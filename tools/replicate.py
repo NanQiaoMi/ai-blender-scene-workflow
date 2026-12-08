@@ -376,6 +376,9 @@ def report_markdown(
     for k, v in card["scores"].items():
         thr = card["acceptance"].get(k)
         lines.append(f"| {k} | {'—' if v is None else f'{v:.3f}'} | {'' if thr is None else thr} |")
+    if card.get("p2_ok_rate") is not None:
+        p2_min = card["acceptance"].get("p2_ok_rate", "")
+        lines.append(f"| P2 ok rate | {card['p2_ok_rate']:.3f} | {p2_min} |")
     if card["failures"]:
         lines += ["", "## Failures", *[f"- {f}" for f in card["failures"]]]
     if advice:

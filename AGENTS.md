@@ -65,6 +65,7 @@
 │   ├── shot_fidelity.py              # 纯 numpy 镜头保真度评分卡（layout/structure/detail/elements/tone/color）+ 修复清单排序
 │   ├── camera_match.py               # 纯 numpy 相机反求：标注点（含命名未知量）→ 位置/朝向/焦距，回投到平面
 │   ├── detail_metrics.py             # 纯 numpy 细节度量：子部件、裸方块面积比、硬边比、材质族浮雕密度 + 分级预算
+│   ├── screen_budget.py              # [P1] 纯 numpy 相机驱动档位：屏幕占比 → hero/mid/small、最小倒角、浮雕建模阈值、贴图 px/m 与平铺上限、tier "auto"
 │   └── asset_qa.py                   # 3D/材质/视锥对焦/米制UV/贴地BVH/360°围合/v7反方块/v8路网/v9精雕/v10环境 8 重硬门禁
 ├── scenes/                           # 具体场景实例目录（每个场景独立目录与资产库）
 ├── tests/                            # 单元测试、清单契约与文档断链守卫测试
@@ -92,6 +93,7 @@ uv run python -m tools.manifest_tool coverage scenes/<scene>/scene_manifest.json
 uv run python -m tools.manifest_tool inventory scenes/<scene>/scene_manifest.json   # 复刻盘点：道具数量与表面材质缺口
 blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/<scene>/scene_manifest.json
 uv run python -m tools.manifest_tool detail-budget scenes/<scene>/scene_manifest.json --strict
+uv run python -m tools.manifest_tool screen-budget scenes/<scene>/scene_manifest.json   # 相机推算档位/倒角/贴图密度，列出手填档位不符
 
 # Gate 2.5 一键验收（覆盖率 + PBR 反照率 + 参考图内容审查 + 盘点；--strict-content 时后两项也拦截）
 uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --strict-content

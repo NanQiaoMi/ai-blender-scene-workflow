@@ -56,15 +56,18 @@ SUBSCORE_WEIGHTS = {
 # v1 calibration (vintage_old_school, see docs/REPLICATION_LOOP.md §Calibration): a reference
 # vs. a cropped/rescaled/brightened copy of itself scores layout >= 0.96, structure >= 0.85;
 # the shipped v10 finals score layout 0.11-0.43, structure 0.08-0.11; unrelated refs score
-# structure <= 0.07. Thresholds sit in between and leave room for clay-vs-paint differences.
+# structure <= 0.07. v2 (2026-12) raises every line so "roughly the same blocks in roughly the
+# right place" no longer passes; the same-image ceiling (0.94-0.96 overall) still leaves room.
+# ``p2_ok_rate`` is the share of P2 elements whose status is ``ok`` (P0/P1 must all be ok).
 DEFAULT_ACCEPTANCE: dict[str, dict[str, float]] = {
-    "clay": {"structure": 0.40, "detail": 0.60, "overall": 0.65},
+    "clay": {"structure": 0.50, "detail": 0.70, "overall": 0.75, "p2_ok_rate": 0.80},
     "lookdev": {
-        "layout": 0.70,
-        "structure": 0.50,
-        "detail": 0.70,
-        "color": 0.60,
-        "overall": 0.72,
+        "layout": 0.80,
+        "structure": 0.60,
+        "detail": 0.80,
+        "color": 0.70,
+        "overall": 0.82,
+        "p2_ok_rate": 0.80,
     },
 }
 
@@ -415,10 +418,15 @@ def evaluate_elements(
     blocking = [
         r["id"] for r in results if r["priority"] in ("P0", "P1") and r["status"] not in ("ok",)
     ]
+    p2 = [r for r in results if r["priority"] == "P2"]
+    p2_ok = [r for r in p2 if r["status"] == "ok"]
+    p2_rate = (len(p2_ok) / len(p2)) if (p2 and verified) else None
     return {
         "score": None if score is None else round(score, 4),
         "elements": results,
         "blocking": blocking,
+        "p2_ok_rate": None if p2_rate is None else round(p2_rate, 4),
+        "p2_not_ok": [r["id"] for r in p2 if r["status"] != "ok"],
     }
 
 
@@ -659,6 +667,11 @@ def score_shot(
         failures.append(f"overall={overall:.3f} < {acceptance['overall']:.2f}")
     if el["blocking"]:
         failures.append(f"P0/P1 elements not ok: {', '.join(el['blocking'])}")
+    p2_rate, p2_min = el.get("p2_ok_rate"), acceptance.get("p2_ok_rate", 0)
+    if p2_rate is not None and p2_rate < p2_min:
+        failures.append(
+            f"P2 elements ok {p2_rate:.0%} < {p2_min:.0%}: {', '.join(el['p2_not_ok'])}"
+        )
     if probe is None and spec.get("elements"):
         failures.append("no probe: element checks unverified")
     if mode == "lookdev" and sub.get("tone_issues"):
@@ -671,6 +684,7 @@ def score_shot(
         "mode": mode,
         "overall": round(overall, 4),
         "scores": {k: sub.get(k) for k in MODE_SUBSCORES[mode] if k in sub},
+        "p2_ok_rate": el.get("p2_ok_rate"),
         "info": {"layout": sub["layout"]} if mode == "clay" else {},
         "acceptance": acceptance,
         "passed": not failures,

@@ -618,7 +618,8 @@
           },
           "tier": {
             "type": "string",
-            "enum": ["hero", "mid", "small", "foliage"]
+            "description": "Detail tier. `auto` derives hero/mid/small from the cameras (manifest_tool screen-budget): >=25% of frame height hero, 5-25% mid, otherwise small.",
+            "enum": ["hero", "mid", "small", "foliage", "auto"]
           },
           "collection": {
             "type": "string",

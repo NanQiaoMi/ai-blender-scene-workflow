@@ -12,6 +12,8 @@ from typing import Any
 
 import jsonschema
 
+from blender_lib.screen_budget import effective_tier
+
 DEFAULT_SCHEMA_PATH = (
     Path(__file__).resolve().parent.parent / "schemas" / "scene_manifest.schema.json"
 )
@@ -251,7 +253,7 @@ def validate_manifest(
             seen_pivots.add(pname)
 
         if is_v3 and asset.get("source") == "bpy_script":
-            tier = asset.get("tier")
+            tier = effective_tier(asset, manifest)
             views = set(asset.get("views_required") or [])
             if not asset.get("material_slots"):
                 errors.append(
@@ -736,7 +738,7 @@ def generate_image_jobs(
         if asset.get("source") != "bpy_script":
             continue
         aid = asset["id"]
-        tier = asset["tier"]
+        tier = effective_tier(asset, manifest)
         views = list(asset.get("views_required") or [])
         if views == ["none"]:
             continue
@@ -1347,7 +1349,56 @@ def _build_parser() -> argparse.ArgumentParser:
     p_det.add_argument(
         "--strict", action="store_true", help="Exit 1 on any mesh or texel-density finding."
     )
+    p_scr = sub.add_parser(
+        "screen-budget",
+        help="Project every asset through every camera: derived tier, bevel, px/m, tile size.",
+    )
+    p_scr.add_argument("manifest", type=Path, help="Path to scene_manifest.json")
+    p_scr.add_argument("--json", type=Path, default=None, help="Write the full report here.")
+    p_scr.add_argument(
+        "--all", action="store_true", help="List every asset, not only tier mismatches."
+    )
+    p_scr.add_argument(
+        "--strict",
+        action="store_true",
+        help="Exit 1 when a declared tier is below the derived one (under-budgeted).",
+    )
     return parser
+
+
+def format_screen_budget(rep: dict[str, Any], show_all: bool = False) -> str:
+    """Markdown-ish table of the screen budget (mismatches first)."""
+    rows = rep["assets"]
+    lines = [
+        f"[SCREEN-BUDGET] cameras={len(rep['cameras'])} assets={len(rows)} "
+        f"under={len(rep['under'])} over={len(rep['over'])} unseen={len(rep['unseen'])}"
+    ]
+    if not rep["cameras"]:
+        lines.append("  no cameras with location_m/target_m: nothing to project")
+        return "\n".join(lines)
+    order = {"under": 0, "over": 1, None: 2}
+    pick = [r for r in rows if show_all or r["mismatch"]]
+    pick.sort(key=lambda r: (order[r["mismatch"]], -(r.get("max_share") or 0)))
+    if pick:
+        lines.append(
+            "  flag  | asset | declared → derived | share | camera | near m | bevel mm "
+            "| relief mm | px/m | max tile m"
+        )
+    for r in pick:
+        if r.get("derived_tier") is None:
+            lines.append(f"  unseen | {r['id']} | {r['declared_tier']} → – |")
+            continue
+        flag = {"under": "UNDER", "over": "over"}.get(r["mismatch"], "")
+        note = " (sprawl: split into instances)" if r.get("sprawl") else ""
+        lines.append(
+            f"  {flag:6s}| {r['id']}{note} | {r['declared_tier']} → {r['derived_tier']} "
+            f"| {r['max_share']:.3f} | {r['max_share_camera']} | {r['near_m']:.2f} "
+            f"| {r['min_bevel_m'] * 1000:.1f} | {r['relief_geometry_min_m'] * 1000:.1f} "
+            f"| {r['texel_px_per_m']} | {r['max_tile_m']:.2f} |"
+        )
+    if rep["unseen"] and not show_all:
+        lines.append(f"  unseen by every camera: {', '.join(rep['unseen'])}")
+    return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1397,6 +1448,16 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(report['skipped_files'])} skipped."
         )
         return 0
+
+    if args.command == "screen-budget":
+        from blender_lib.screen_budget import screen_budget_report
+
+        rep = screen_budget_report(load_manifest(args.manifest))
+        print(format_screen_budget(rep, show_all=args.all))
+        if args.json:
+            args.json.parent.mkdir(parents=True, exist_ok=True)
+            args.json.write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
+        return 1 if (args.strict and rep["under"]) else 0
 
     if args.command == "detail-budget":
         from tools.detail_budget import (
