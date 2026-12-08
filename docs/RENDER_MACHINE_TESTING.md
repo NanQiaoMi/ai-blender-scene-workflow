@@ -1252,6 +1252,79 @@ uv run python -m tools.replicate board scenes/vintage_old_school/scene_manifest.
 R24：看板 …/12 可跑；<机位>：EEVEE overall=… / Cycles overall=… Δ=…（structure Δ… detail Δ… color Δ…）通过/偏差；预览材质问题：无/…
 ```
 
+## 28. R25 D5 光影：补光默认关、云天空、粘土天光、调色求解（分支 `feat/lighting-sky-tone-solver`）
+
+> 用户反馈：光影发平，场景像粗糙的方块世界。开发机查到 4 个原因，本轮一起改：
+> - 4 块反光板叠在 8 次漫反射反弹之上，阴影被抬了两次；
+> - 32 盏实用灯白天也开着；
+> - 粘土图用均匀天光罩，太阳又被挡住，背阴的粘土像蒙了一层雾；
+> - 自动测光只对中间调。
+> 改动：
+> - 反光板默认关，机位要用必须在 `shot_spec` 里写名字和理由；
+> - 实用灯白天自动关；
+> - 天空加程序云；粘土图换成有方向的天光 + 按天光照度标定的 SUN 灯，并打开 EEVEE 光追；
+> - 雾只在机位要求空气透视时才有；
+> - 树影改用真树几何（找不到树时退回叶片卡）；
+> - 新增多参数调色求解（曝光 / 天光 / 太阳强度与高度 / 色温 / Look）；
+> - `hillside_approach` 补上灯光块和 lookdev 渲染设置。
+> 开发机已过：ruff、全部 pytest、3 个清单校验、`tests/test_d5_lighting.py`。在 Blender 4.5 EEVEE 上用粘土预览跑了 Cam_01/04/05 的前后对比，数字见 PR。
+> **没有验证过**：
+> - Cycles 成片（云层、真树树影、Nishita 下的求解器）；
+> - Blender 5.1；
+> - 云层在 Cycles 里的噪点。
+> 前置：R22 不依赖本轮。粘土图约 10 分钟，3 张 Cycles 成片约 30–60 分钟。
+
+```powershell
+# R25a：纯 Python 检查
+git switch feat/lighting-sky-tone-solver
+git pull
+uv run pytest tests/test_d5_lighting.py tests/test_q4_lighting.py -q
+uv run python -m tools.manifest_tool validate scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.manifest_tool validate scenes/hillside_approach/scene_manifest.json
+uv run python -m tools.lookdev plan scenes/hillside_approach/scene_manifest.json --strict
+
+# R25b：粘土探针（EEVEE），Cam_01 / 04 / 05，Blender 4.5 和 5.1 各跑一次
+$cams = "Cam_01_ClassroomHero","Cam_04_ExteriorFacadeWide","Cam_05_CourtyardOrbit"
+$m = "scenes/vintage_old_school/scene_manifest.json"
+New-Item -ItemType Directory -Force qa/r25 | Out-Null
+foreach ($c in $cams) {
+  blender -b --factory-startup --python-exit-code 1 --python tools/blender_shot_probe.py -- --manifest $m --camera $c --out qa/r25/$c.probe.json --assemble --render qa/r25/${c}_clay.png --mode clay --res 1024
+}
+
+# R25c：Cycles 抽检（只渲 3 个机位，日景）
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- $m --cams Cam_01_ClassroomHero,Cam_04_ExteriorFacadeWide,Cam_05_CourtyardOrbit
+uv run python -m tools.scene_qa compare-lighting `
+  scenes/vintage_old_school/refs/01_classroom_golden_hour.png scenes/vintage_old_school/renders/05_final_cam01_classroom_golden.png `
+  scenes/vintage_old_school/refs/04_exterior_facade_wide.png scenes/vintage_old_school/renders/05_final_cam04_exterior_facade.png `
+  scenes/vintage_old_school/refs/05_courtyard_main_gate.png scenes/vintage_old_school/renders/05_final_cam05_courtyard_orbit.png `
+  --json qa/r25/lighting_qa.json
+```
+
+**通过标准**：
+
+- R25a：全部退出码 0。
+- R25b：
+  - 3 张粘土图都没有灰雾感，墙角、檐下、桌下有暗部。
+  - Cam_04、Cam_05 画面上有清楚的太阳方向和投影。
+  - 探针 JSON：
+    - `render.lighting` 是 `rig+clay_skylight+sun_lamp`；
+    - `render.exposure.mode` 是 `solve_tone`；
+    - `render.sun_reach.chosen.lit_share` 在 Cam_04 上 ≥ 0.12。
+  - Cam_01 打印 `SUN_BLOCKED` 是已知问题：窗帘、窗扇和窗外大树挡住了 16.5° 的太阳。照实回报，不算失败。
+  - 4.5 和 5.1 的粘土图应基本一致；5.1 上报错或整张发黑就是失败。
+- R25c：
+  - 3 张成片都渲出来，日志里没有 Python 报错；
+  - `lookdev_report.json` 里每张图的 `exposure.mode` 是 `solve_tone`，并有 `history`；
+  - 天空能看到云，太阳周围没有云；
+  - 树影来自真树（日志里没有 `using the ellipse gobo`）；
+  - `compare-lighting` 和 v1 成片比，`shadows` 和 `localC` 两项明显更接近参考。不要求全部 PASS，把 3 行汇总原样回报。
+  - 求解历史里如果某个参数一路撞到上下限（例如 `sun_strength` 每轮都 ×2），也照实回报。
+
+**收尾**：
+
+- **要提交**：`qa/r25/lighting_qa.json` 和 3 个 `.probe.json`。提交到 `feat/lighting-sky-tone-solver` 并推送。
+- **不提交**：渲染图和 `.blend`。粘土图和成片发到群里给用户看。
+
 ## 29. R23 D3：分区风格图 + 逐资产参考图包（分支 `feat/d3-asset-ref-packs`）
 
 > 用户嫌模型像「方块拼的」，根因之一是**每个资产都没有自己的参考图**：老校园 `refs/assets/` 是空的、`visual_bible` 一张都没有、也没有任何细节特写。这一轮在渲染机上把参考图补齐，D4 的逐资产建模闭环拿它们当剪影和细节的标准。

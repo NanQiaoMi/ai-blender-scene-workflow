@@ -816,6 +816,7 @@ def run_lookdev(
                     reference_image=scene_dir / ref if ref else None,
                     start_ev=shot["start_ev"],
                     exposure_cfg=rig["exposure"],
+                    rig_info=rig,
                 )
                 src = str(exp.get("target_source", ""))
                 if src and src != "target_p50":

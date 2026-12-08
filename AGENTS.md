@@ -66,8 +66,10 @@
 │   ├── stylized_shader.py            # 5.1 Raycast风化、水洼、多室/店招双图集、实例换色与扭曲岩层地形着色
 │   ├── lighting_env.py               # 5.1 多散射/双阶暮色流云、去穿帮黑旗与辅助光、Gobo、IES、Halation、距离雾与VFX校色
 │   ├── lighting_plan.py              # [Q4] 纯 Python：太阳-镜头夹角分级、正面平光/阳光入窗检查、分镜头偷光建议、测光步进
-│   ├── lighting_rig.py               # [Q4] 清单驱动灯光装置（天光日盘/反光板/实用灯按日暮缩放/树影 gobo）+ 参考图自动测光
+│   ├── lighting_rig.py               # [Q4/D5] 清单驱动灯光装置（天光日盘+云/补光默认关/实用灯白天自动关/真树树影）+ 分镜头光照计划 + 调色求解
 │   ├── tone_stats.py                 # [Q4] 纯 numpy 影调指纹（中间调/暗部深度/受光占比/色温/局部对比）与成片-参考对比
+│   ├── tone_solver.py                # [D5] 纯 Python 调色求解：影调差距 → 曝光/天光/太阳强度与高度/色温/AgX Look 的阻尼步进
+│   ├── sky_clouds.py                 # [D5] 程序云层 + 粘土探针方向性解析天光（太阳灯按天光照度标定）
 │   ├── scene_assembler.py            # 自动重导过期资产、SLOT_* 绑定与分层总装
 │   ├── material_families.py          # [P3] 纯 Python 材质族默认值与槽位名关键字
 │   ├── lookdev_plan.py               # [P3] 纯 Python：lookdev.json × 清单 → 材质/贴花/分配/倒角/镜头计划

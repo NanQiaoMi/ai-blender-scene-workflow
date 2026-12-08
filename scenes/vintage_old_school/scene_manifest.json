@@ -811,7 +811,9 @@
             "纱帘透光发亮",
             "空气中可见光束/尘埃",
             "吊灯灯泡微亮"
-          ]
+          ],
+          "sun_search_deg": 90.0,
+          "min_sun_lit_share": 0.04
         }
       }
     },
@@ -1122,7 +1124,9 @@
             "纱帘透光发亮",
             "窗台与窗框上有树影斑驳",
             "窗外远景有轻微空气透视"
-          ]
+          ],
+          "sun_search_deg": 90.0,
+          "min_sun_lit_share": 0.04
         },
         "camera_match": {
           "fix_lens": true,
@@ -1499,7 +1503,9 @@
             "地面上斜向的窗格/树叶光斑",
             "水磨石地面反光",
             "尽头楼梯处略暗，形成纵深"
-          ]
+          ],
+          "sun_search_deg": 90.0,
+          "min_sun_lit_share": 0.04
         },
         "camera_match": {
           "fix_lens": true,
@@ -1976,7 +1982,9 @@
             "树叶斑驳光影（gobo）落在地面和立面",
             "门廊下有深阴影",
             "天空蓝 + 白云"
-          ]
+          ],
+          "sun_search_deg": 90.0,
+          "min_sun_lit_share": 0.12
         },
         "camera_match": {
           "fix_lens": true,
@@ -2514,7 +2522,9 @@
             "地面上大片树影斑驳",
             "旗杆与升旗台的长投影",
             "远山有空气透视发蓝"
-          ]
+          ],
+          "sun_search_deg": 90.0,
+          "min_sun_lit_share": 0.12
         },
         "camera_match": {
           "fix_lens": true,
@@ -4017,7 +4027,10 @@
         "strength": 1.1,
         "air_density": 1.45,
         "dust_density": 2.15,
-        "ozone_density": 1.65
+        "ozone_density": 1.65,
+        "clouds": {
+          "coverage": 0.3
+        }
       },
       "practicals_day_scale": 0.3,
       "practicals_dusk_scale": 1.0,
@@ -4038,7 +4051,8 @@
           "energy": 28.0,
           "size_m": 4.6,
           "color_hex": "#FFE8C0",
-          "sun_driven": true
+          "sun_driven": true,
+          "note": "Off by default (D5); a shot lights it only via shot_spec.lighting_targets.fill_lights with a reason."
         },
         {
           "name": "Classroom_Floor_Bounce",
@@ -4055,7 +4069,8 @@
           "energy": 36.0,
           "size_m": 4.0,
           "color_hex": "#FFC890",
-          "sun_driven": true
+          "sun_driven": true,
+          "note": "Off by default (D5); a shot lights it only via shot_spec.lighting_targets.fill_lights with a reason."
         },
         {
           "name": "Classroom_Cool_Corridor_Fill",
@@ -4071,7 +4086,8 @@
           ],
           "energy": 16.0,
           "size_m": 4.5,
-          "color_hex": "#DCEEFF"
+          "color_hex": "#DCEEFF",
+          "note": "Off by default (D5); a shot lights it only via shot_spec.lighting_targets.fill_lights with a reason."
         },
         {
           "name": "Corridor_Sky_Bounce",
@@ -4087,7 +4103,8 @@
           ],
           "energy": 32.0,
           "size_m": 5.5,
-          "color_hex": "#EFF7FF"
+          "color_hex": "#EFF7FF",
+          "note": "Off by default (D5); a shot lights it only via shot_spec.lighting_targets.fill_lights with a reason."
         }
       ],
       "gobos": [
@@ -4101,7 +4118,8 @@
           "distance_m": 6.0,
           "size_m": 5.0,
           "density": 0.5,
-          "seed": 1988
+          "seed": 1988,
+          "tree_asset": "tree_sycamore_hero_a"
         },
         {
           "name": "Gobo_Facade_PlaneTree_Dapple",
@@ -4113,11 +4131,12 @@
           "distance_m": 9.0,
           "size_m": 10.0,
           "density": 0.5,
-          "seed": 2004
+          "seed": 2004,
+          "tree_asset": "tree_sycamore_hero_b"
         }
       ],
       "exposure": {
-        "mode": "match_reference",
+        "mode": "solve_tone",
         "fallback_ev": -1.0,
         "target_p50": 0.14,
         "preview_scale": 0.25,
@@ -4135,7 +4154,8 @@
           "strength": 0.3,
           "sun_intensity": 0.45
         }
-      }
+      },
+      "foliage_shadows": "geometry"
     }
   },
   "textures": [
