@@ -274,6 +274,11 @@
             "$ref": "#/$defs/vec3",
             "description": "Q4: outward normal of the window/facade that must catch direct sun."
           },
+          "shadow_cheat_no_cast": {
+            "type": "array",
+            "description": "Q4: per-shot shadow cheat — object/instance name prefixes that cast no shadow in this shot.",
+            "items": { "type": "string", "minLength": 1 }
+          },
           "shot_spec": { "$ref": "#/$defs/shot_spec" }
         }
       }

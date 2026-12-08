@@ -263,3 +263,15 @@ def test_clay_sun_energy_matches_zone1_setup_and_scales_with_dome() -> None:
     e = clay_sun_energy(CLAY_DOME_RGB, CLAY_DOME_STRENGTH, 10.0)
     assert clay_sun_energy(CLAY_DOME_RGB, CLAY_DOME_STRENGTH * 2, 10.0) == pytest.approx(2 * e)
     assert clay_sun_energy((1.0, 1.0, 1.0), 1.0, 1.0) == pytest.approx(math.pi)
+
+
+def test_shadow_cheat_targets_match_name_prefixes() -> None:
+    from blender_lib.lighting_rig import shadow_cheat_targets
+
+    names = ["ext_adjacent_school_wing", "inst_wing_north_annex", "ext_facade_wall_bay_l1", "Sun"]
+    assert shadow_cheat_targets(names, ["ext_adjacent_school_wing", "inst_wing_"]) == [
+        "ext_adjacent_school_wing",
+        "inst_wing_north_annex",
+    ]
+    assert shadow_cheat_targets(names, None) == []
+    assert shadow_cheat_targets(names, [""]) == []

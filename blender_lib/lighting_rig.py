@@ -341,9 +341,48 @@ def build_lighting_rig(
     }
 
 
-def apply_shot_sun(scene: Any, rig_info: dict[str, Any], camera_cfg: dict[str, Any]) -> float:
-    """Apply a camera's ``sun_rotation_override_deg`` (or restore the rig sun); move gobos."""
+def shadow_cheat_targets(object_names: list[str], prefixes: Any) -> list[str]:
+    """Objects whose name starts with one of ``prefixes`` (a shot's ``shadow_cheat_no_cast``)."""
+    pre = tuple(str(p) for p in (prefixes or []) if str(p))
+    if not pre:
+        return []
+    return [n for n in object_names if n.startswith(pre)]
+
+
+def _apply_shadow_cheat(camera_cfg: dict[str, Any]) -> list[str]:
+    """Stop the shot's ``shadow_cheat_no_cast`` objects casting shadows; restore the last shot's.
+
+    A collection-instance empty passes its shadow visibility on to the instanced meshes, so
+    naming an instance id works as well as naming a real object.
+    """
     import bpy
+
+    for obj in bpy.data.objects:
+        if obj.get("shadow_cheat"):
+            obj.visible_shadow = True
+            del obj["shadow_cheat"]
+    names = shadow_cheat_targets(
+        [o.name for o in bpy.data.objects], camera_cfg.get("shadow_cheat_no_cast")
+    )
+    hidden: list[str] = []
+    for name in names:
+        obj = bpy.data.objects[name]
+        if getattr(obj, "visible_shadow", False):
+            obj.visible_shadow = False
+            obj["shadow_cheat"] = True
+            hidden.append(name)
+    return hidden
+
+
+def apply_shot_sun(scene: Any, rig_info: dict[str, Any], camera_cfg: dict[str, Any]) -> float:
+    """Apply a camera's ``sun_rotation_override_deg`` (or restore the rig sun); move gobos.
+
+    Also applies the shot's ``shadow_cheat_no_cast`` list (objects that must not throw their
+    shadow into this frame, e.g. a wing standing on the sun ray in front of a hero facade).
+    """
+    import bpy
+
+    _apply_shadow_cheat(camera_cfg)
 
     sun = rig_info["sun"]
     rot = float(camera_cfg.get("sun_rotation_override_deg", sun["rotation_deg"]))
