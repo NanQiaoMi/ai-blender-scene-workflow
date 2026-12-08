@@ -1,0 +1,627 @@
+{
+  "camera": "Cam_08_StreetDetailsCloseup",
+  "grid": [
+    192,
+    128
+  ],
+  "resolution": [
+    1280,
+    854
+  ],
+  "sky_fraction": 0.0491,
+  "assets": {
+    "env_vintage_apartment_block": {
+      "visible_fraction": 0.184408,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        0.6016
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "env_vintage_apartment_block",
+        "env_vintage_apartment_block.001",
+        "env_vintage_apartment_block_Sign"
+      ],
+      "instances_visible": 3
+    },
+    "env_street_power_lines_span": {
+      "visible_fraction": 0.001709,
+      "bbox": [
+        0.2812,
+        0.0,
+        0.9271,
+        0.3281
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "env_street_power_lines_span.001",
+        "env_street_power_lines_span"
+      ],
+      "instances_visible": 5
+    },
+    "env_street_utility_poles": {
+      "visible_fraction": 0.044596,
+      "bbox": [
+        0.2604,
+        0.0,
+        1.0,
+        0.7578
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "env_street_utility_poles.001",
+        "env_street_utility_poles"
+      ],
+      "instances_visible": 7
+    },
+    "env_county_tv_relay_tower": {
+      "visible_fraction": 0.002238,
+      "bbox": [
+        0.5208,
+        0.0,
+        0.5625,
+        0.1719
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "env_county_tv_relay_tower"
+      ],
+      "instances_visible": 1
+    },
+    "context_distant_treeline_3d": {
+      "visible_fraction": 0.038696,
+      "bbox": [
+        0.6667,
+        0.0,
+        1.0,
+        0.3516
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "context_distant_treeline_3d"
+      ],
+      "instances_visible": 1
+    },
+    "env_county_smokestack_boiler": {
+      "visible_fraction": 0.001343,
+      "bbox": [
+        0.6146,
+        0.0781,
+        0.6875,
+        0.5
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "env_county_smokestack_boiler"
+      ],
+      "instances_visible": 1
+    },
+    "tree_locust_old_courtyard": {
+      "visible_fraction": 0.049235,
+      "bbox": [
+        0.2604,
+        0.0859,
+        0.5469,
+        0.5938
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "tree_locust_old_courtyard.001"
+      ],
+      "instances_visible": 1
+    },
+    "tree_sycamore_hero_a": {
+      "visible_fraction": 0.05013,
+      "bbox": [
+        0.5469,
+        0.1328,
+        0.8646,
+        0.5547
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "tree_sycamore_hero_a.001"
+      ],
+      "instances_visible": 2
+    },
+    "context_distant_hills_3d": {
+      "visible_fraction": 0.017375,
+      "bbox": [
+        0.25,
+        0.1562,
+        1.0,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "context_distant_hills_3d"
+      ],
+      "instances_visible": 1
+    },
+    "env_corner_tuck_shop": {
+      "visible_fraction": 0.10555,
+      "bbox": [
+        0.0,
+        0.2188,
+        0.3125,
+        0.8125
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "env_corner_tuck_shop",
+        "env_corner_tuck_shop_Sign",
+        "env_corner_tuck_shop_Menu"
+      ],
+      "instances_visible": 1
+    },
+    "tree_cypress_perimeter": {
+      "visible_fraction": 0.010376,
+      "bbox": [
+        0.7865,
+        0.2891,
+        1.0,
+        0.4531
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "tree_cypress_perimeter.001",
+        "tree_cypress_perimeter"
+      ],
+      "instances_visible": 3
+    },
+    "tree_sycamore_hero_b": {
+      "visible_fraction": 0.006022,
+      "bbox": [
+        0.5365,
+        0.2969,
+        0.7135,
+        0.5312
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "tree_sycamore_hero_b.001"
+      ],
+      "instances_visible": 1
+    },
+    "env_alley_courtyard_house": {
+      "visible_fraction": 0.010132,
+      "bbox": [
+        0.6823,
+        0.2969,
+        0.9583,
+        0.4609
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "env_alley_courtyard_house.001"
+      ],
+      "instances_visible": 1
+    },
+    "yard_vintage_lamppost": {
+      "visible_fraction": 0.000488,
+      "bbox": [
+        0.9375,
+        0.3125,
+        0.9583,
+        0.4375
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yard_vintage_lamppost.001"
+      ],
+      "instances_visible": 1
+    },
+    "site_main_iron_gate": {
+      "visible_fraction": 0.006022,
+      "bbox": [
+        0.8802,
+        0.3203,
+        1.0,
+        0.6094
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "site_main_iron_gate",
+        "site_main_iron_gate_Sign"
+      ],
+      "instances_visible": 1
+    },
+    "context_distant_town_roofs_3d": {
+      "visible_fraction": 0.000203,
+      "bbox": [
+        0.7448,
+        0.3281,
+        0.7604,
+        0.3516
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "context_distant_town_roofs_3d.001"
+      ],
+      "instances_visible": 1
+    },
+    "yard_basketball_hoop": {
+      "visible_fraction": 0.00057,
+      "bbox": [
+        0.8698,
+        0.375,
+        0.9167,
+        0.4375
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yard_basketball_hoop"
+      ],
+      "instances_visible": 1
+    },
+    "site_perimeter_brick_wall": {
+      "visible_fraction": 0.016113,
+      "bbox": [
+        0.776,
+        0.3906,
+        0.8958,
+        0.6094
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "site_perimeter_brick_wall"
+      ],
+      "instances_visible": 1
+    },
+    "env_street_newspaper_kiosk": {
+      "visible_fraction": 0.011027,
+      "bbox": [
+        0.6771,
+        0.4297,
+        0.7917,
+        0.5938
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "env_street_newspaper_kiosk",
+        "env_street_newspaper_kiosk_Sign"
+      ],
+      "instances_visible": 1
+    },
+    "env_vintage_payphone_booth": {
+      "visible_fraction": 0.022502,
+      "bbox": [
+        0.4271,
+        0.4297,
+        1.0,
+        0.7109
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "env_vintage_payphone_booth",
+        "env_vintage_payphone_booth.001",
+        "env_vintage_payphone_booth_Sign"
+      ],
+      "instances_visible": 2
+    },
+    "env_street_repair_stall": {
+      "visible_fraction": 0.003459,
+      "bbox": [
+        0.224,
+        0.4453,
+        0.3385,
+        0.6328
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "env_street_repair_stall",
+        "env_street_repair_stall_Sign"
+      ],
+      "instances_visible": 1
+    },
+    "prop_street_bulletin_signpost": {
+      "visible_fraction": 0.000163,
+      "bbox": [
+        0.4323,
+        0.4531,
+        0.4531,
+        0.4609
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "prop_street_bulletin_signpost.001"
+      ],
+      "instances_visible": 1
+    },
+    "yard_playground_swing": {
+      "visible_fraction": 8.1e-05,
+      "bbox": [
+        0.9427,
+        0.4609,
+        0.9583,
+        0.4688
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yard_playground_swing"
+      ],
+      "instances_visible": 1
+    },
+    "yd_wall_east": {
+      "visible_fraction": 4.1e-05,
+      "bbox": [
+        0.9479,
+        0.4609,
+        0.9531,
+        0.4688
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yd_wall_east.001"
+      ],
+      "instances_visible": 1
+    },
+    "prop_street_vendor_pushcart": {
+      "visible_fraction": 0.035482,
+      "bbox": [
+        0.0,
+        0.4766,
+        0.6979,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "prop_street_vendor_pushcart",
+        "prop_street_vendor_pushcart_Sign",
+        "prop_street_vendor_pushcart.001"
+      ],
+      "instances_visible": 2
+    },
+    "land_ground": {
+      "visible_fraction": 0.003866,
+      "bbox": [
+        0.0365,
+        0.5,
+        0.6875,
+        0.8281
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_ground"
+      ],
+      "instances_visible": 1
+    },
+    "prop_vintage_cargo_tricycle": {
+      "visible_fraction": 0.0118,
+      "bbox": [
+        0.4167,
+        0.5234,
+        0.7969,
+        0.8203
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "prop_vintage_cargo_tricycle",
+        "prop_vintage_cargo_tricycle.001"
+      ],
+      "instances_visible": 2
+    },
+    "st_bay": {
+      "visible_fraction": 0.312703,
+      "bbox": [
+        0.0365,
+        0.5234,
+        1.0,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "st_bay.001",
+        "st_bay"
+      ],
+      "instances_visible": 4
+    },
+    "prop_street_coal_stove_set": {
+      "visible_fraction": 0.000163,
+      "bbox": [
+        0.3958,
+        0.5312,
+        0.401,
+        0.5625
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "prop_street_coal_stove_set.001"
+      ],
+      "instances_visible": 1
+    },
+    "yard_vintage_bicycle": {
+      "visible_fraction": 0.001831,
+      "bbox": [
+        0.2656,
+        0.5625,
+        0.3073,
+        0.6562
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yard_vintage_bicycle.001"
+      ],
+      "instances_visible": 2
+    },
+    "st_gully": {
+      "visible_fraction": 0.000488,
+      "bbox": [
+        0.4115,
+        0.5703,
+        0.849,
+        0.7188
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "st_gully.001"
+      ],
+      "instances_visible": 4
+    },
+    "prop_vintage_standing_fan": {
+      "visible_fraction": 0.001953,
+      "bbox": [
+        0.0677,
+        0.5781,
+        0.1042,
+        0.7812
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "prop_vintage_standing_fan",
+        "prop_vintage_standing_fan_Rotor"
+      ],
+      "instances_visible": 1
+    },
+    "site_courtyard_terrain": {
+      "visible_fraction": 0.000122,
+      "bbox": [
+        0.8229,
+        0.5859,
+        0.8906,
+        0.6172
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "site_courtyard_terrain"
+      ],
+      "instances_visible": 1
+    },
+    "env_town_courtyard_compound": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "yd_path_1255x300": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_cinema_hall": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_two_story_shophouse": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_county_landmarks_tower": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    }
+  },
+  "seconds": 5.91,
+  "assembly": {
+    "rebuilt": [],
+    "assembled": 149,
+    "missing_proxies": []
+  },
+  "blender_version": "5.1.2",
+  "render": {
+    "mode": "clay",
+    "clay_slots": 782,
+    "lighting": "rig+clay_dome+sun_lamp",
+    "sun_rotation_deg": 228.0,
+    "sun_lamp": {
+      "elevation_deg": 16.5,
+      "rotation_deg": 228.0,
+      "energy": 5.471533298492432
+    },
+    "clay_dome": {
+      "dome_rgb": [
+        0.72,
+        0.8,
+        0.92
+      ],
+      "dome_strength": 0.22
+    },
+    "muted_practicals": [
+      "Practical_Classroom_Lamp_L",
+      "Practical_Classroom_Lamp_R",
+      "Practical_Corridor_CageLamp",
+      "Practical_UnderStair_Bulb",
+      "Practical_TrophyCabinet_Glow",
+      "Practical_Stairwell_Landing",
+      "Practical_Portico_Lamp",
+      "Practical_School_L2_InteriorGlow",
+      "Practical_BikeShed_Lamp_N",
+      "Practical_BikeShed_Lamp_S",
+      "Practical_NoticeKiosk_Light",
+      "Practical_GuardBooth_Light",
+      "Practical_TuckShop_WarmGlow",
+      "Practical_TuckShop_PorchLamp",
+      "Practical_Newsstand_Lamp",
+      "Practical_Payphone_Light",
+      "Practical_RepairStall_Lamp",
+      "Practical_WestApt_EntryLamp",
+      "Practical_WestApt_Shop_N",
+      "Practical_WestApt_Shop_S",
+      "Practical_SouthApt_EntryLamp",
+      "Practical_SouthApt_ShopLamp",
+      "Practical_Streetlamp_W",
+      "Practical_Streetlamp_M",
+      "Practical_Streetlamp_E",
+      "Practical_Town_Coop_Portico",
+      "Practical_Town_Cinema_Marquee",
+      "Practical_Town_PostClinic_Porch",
+      "Practical_Town_Shophouse_Awning",
+      "Practical_Town_BusStop_East",
+      "Practical_Town_BusStop_West"
+    ],
+    "exposure": {
+      "mode": "match_reference",
+      "ev": 0.832,
+      "target_p50": 0.14,
+      "target_source": "target_p50",
+      "iterations": 2,
+      "history": [
+        {
+          "ev": 0.0,
+          "p50": 0.07103
+        },
+        {
+          "ev": 0.832,
+          "p50": 0.13848
+        }
+      ]
+    }
+  }
+}
