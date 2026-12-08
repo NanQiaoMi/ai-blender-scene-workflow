@@ -63,3 +63,6 @@ scenes/**/qa/detail_budget.json
 
 # Replication loop per-iteration artifacts (renders, probes, diagnostics); ledger under scenes/*/replication/ stays tracked
 scenes/**/qa/replication/
+
+# D4 asset loop per-iteration renders/reports; ledger under scenes/*/asset_loop/ stays tracked
+scenes/**/qa/asset_loop/

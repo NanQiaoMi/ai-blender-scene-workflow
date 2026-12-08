@@ -328,8 +328,9 @@ def run_build_and_save(
 
     After saving, the asset is measured against its manifest detail budget
     (docs/DETAIL_BUDGET.md) and the findings are printed, so a box-assembly regression shows
-    up the moment the build script runs instead of at the final Gate 3 audit. Advisory by
-    default; set ``DETAIL_AUDIT_STRICT=1`` to exit non-zero when the budget is missed.
+    up the moment the build script runs instead of at the final Gate 3 audit. Strict by
+    default (exit non-zero when the budget is missed, after the save); set
+    ``DETAIL_AUDIT_STRICT=0`` to only print the findings.
     """
     reset_empty_scene()
     root_obj = builder_fn()
@@ -344,10 +345,9 @@ MANIFEST_PATH = Path(__file__).resolve().parents[1] / "scene_manifest.json"
 def report_detail_budget(asset_id: str, manifest_path: Path = MANIFEST_PATH) -> list[str]:
     """Print the detail-budget verdict for the meshes now in the scene; return the findings."""
     import json
-    import os
 
     from blender_lib.asset_qa import audit_asset_detail_budget
-    from blender_lib.detail_metrics import resolve_detail_budget
+    from blender_lib.detail_metrics import detail_audit_strict, resolve_detail_budget
 
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -366,10 +366,13 @@ def report_detail_budget(asset_id: str, manifest_path: Path = MANIFEST_PATH) -> 
         f"[detail] {asset_id} tier={budget.get('tier')} polys={m['polys']} "
         f"parts={m['subparts']} raw_box_area={m['box_area_ratio']:.2f} "
         f"cuboid_share={m['cuboid_part_ratio']:.2f} sharp={m['sharp_edge_ratio']:.2f} "
+        f"cuboid_area={m.get('cuboid_area_ratio', 0.0):.2f} "
+        f"plain={m.get('plain_area_ratio', 0.0):.2f} "
+        f"outline={max((m.get('silhouette') or {'-': 0.0}).values()):.2f} "
         f"-> {'PASS' if result['passed'] else 'FAIL'}"
     )
     for issue in result["issues"]:
         print(f"[detail]   {issue}")
-    if result["issues"] and os.environ.get("DETAIL_AUDIT_STRICT") == "1":
+    if result["issues"] and detail_audit_strict():
         raise SystemExit(f"{asset_id}: detail budget not met ({len(result['issues'])} findings)")
     return list(result["issues"])

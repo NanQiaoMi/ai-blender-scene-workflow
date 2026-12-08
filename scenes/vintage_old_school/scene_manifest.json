@@ -2591,7 +2591,364 @@
       ],
       "dof_fstop": 5.6,
       "dof_focus_distance_m": 18.0,
-      "clip_end": 1000.0
+      "clip_end": 1000.0,
+      "reference_image": "refs/09_neighborhood_street.png",
+      "shot_spec": {
+        "environment": "street",
+        "summary": "校门外老街全景：街角小卖部与居民楼沿街排开，电线杆与电线横跨天空，街上推车、煤炉、公告牌，远处烟囱与山。",
+        "design_notes": [
+          "主体是校门外的老街，小卖部在画面左侧前景，居民楼占上半画面",
+          "电线杆成排、电线在天空中下垂交错，是街景的识别特征",
+          "校门与围墙在画面右侧，作为与校园的衔接",
+          "D7（2026-12）：元素框按 R19 参考图实际位置标定（不是投影框）；min_count 按参考图里真正看得见的数量下调。"
+        ],
+        "elements": [
+          {
+            "id": "env_corner_tuck_shop",
+            "label": "街角小卖部",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "env_corner_tuck_shop"
+            ],
+            "region": [
+              0.0,
+              0.26,
+              0.38,
+              0.82
+            ],
+            "craft": [
+              "门脸带招牌与雨棚",
+              "柜台/货架可见",
+              "窗洞有进深"
+            ]
+          },
+          {
+            "id": "env_vintage_apartment_block",
+            "label": "沿街老居民楼",
+            "priority": "P0",
+            "kind": "cluster",
+            "assets": [
+              "env_vintage_apartment_block"
+            ],
+            "region": [
+              0.03,
+              0.0,
+              0.88,
+              0.6
+            ],
+            "craft": [
+              "阳台与晾衣架",
+              "外墙水渍斑驳",
+              "窗户有进深与窗框"
+            ],
+            "min_count": 2
+          },
+          {
+            "id": "st_bay",
+            "label": "老街路面与人行道",
+            "priority": "P0",
+            "kind": "cluster",
+            "assets": [
+              "st_bay"
+            ],
+            "region": [
+              0.0,
+              0.58,
+              1.0,
+              1.0
+            ],
+            "craft": [
+              "路缘石与排水沟",
+              "路面补丁与裂缝",
+              "人行道铺砖"
+            ],
+            "min_count": 4
+          },
+          {
+            "id": "site_perimeter_brick_wall",
+            "label": "校园围墙",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "site_perimeter_brick_wall"
+            ],
+            "region": [
+              0.62,
+              0.44,
+              1.0,
+              0.8
+            ],
+            "craft": [
+              "砖墩等距带压顶",
+              "墩间铁栏杆"
+            ]
+          },
+          {
+            "id": "env_street_power_lines_span",
+            "label": "横跨街道的电线",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "env_street_power_lines_span"
+            ],
+            "region": [
+              0.0,
+              0.0,
+              1.0,
+              0.43
+            ],
+            "craft": [
+              "电线自然下垂（悬链线）",
+              "多根电线交错"
+            ],
+            "min_count": 3
+          },
+          {
+            "id": "env_street_utility_poles",
+            "label": "水泥电线杆",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "env_street_utility_poles"
+            ],
+            "region": [
+              0.08,
+              0.0,
+              0.78,
+              0.8
+            ],
+            "craft": [
+              "横担与瓷瓶",
+              "杆身有锥度"
+            ],
+            "min_count": 3
+          },
+          {
+            "id": "prop_street_vendor_pushcart",
+            "label": "街边推车",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "prop_street_vendor_pushcart"
+            ],
+            "region": [
+              0.13,
+              0.66,
+              0.32,
+              0.86
+            ],
+            "craft": [
+              "车轮与车把",
+              "车斗有厚度"
+            ]
+          },
+          {
+            "id": "prop_street_coal_stove_set",
+            "label": "门口煤炉与蜂窝煤",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "prop_street_coal_stove_set"
+            ],
+            "region": [
+              0.0,
+              0.72,
+              0.21,
+              1.0
+            ],
+            "craft": [
+              "炉体圆筒带烟管",
+              "蜂窝煤堆叠"
+            ]
+          },
+          {
+            "id": "prop_street_bulletin_signpost",
+            "label": "街边公告牌",
+            "priority": "P2",
+            "kind": "cluster",
+            "assets": [
+              "prop_street_bulletin_signpost"
+            ],
+            "region": [
+              0.394,
+              0.518,
+              0.927,
+              0.901
+            ],
+            "craft": [
+              "牌面有边框",
+              "立柱落地"
+            ]
+          },
+          {
+            "id": "tree_sycamore_hero_b",
+            "label": "行道法桐",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "tree_sycamore_hero_b"
+            ],
+            "region": [
+              0.53,
+              0.0,
+              1.0,
+              0.82
+            ],
+            "craft": [
+              "树干分叉与斑驳树皮",
+              "树冠由叶卡簇组成"
+            ],
+            "min_count": 2
+          },
+          {
+            "id": "env_vintage_payphone_booth",
+            "label": "公用电话亭",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "env_vintage_payphone_booth"
+            ],
+            "region": [
+              0.59,
+              0.53,
+              0.66,
+              0.65
+            ],
+            "craft": [
+              "亭顶出挑",
+              "话机与玻璃侧板"
+            ]
+          },
+          {
+            "id": "env_county_smokestack_boiler",
+            "label": "远处锅炉房烟囱",
+            "priority": "P1",
+            "kind": "object",
+            "assets": [
+              "env_county_smokestack_boiler"
+            ],
+            "region": [
+              0.53,
+              0.18,
+              0.57,
+              0.33
+            ],
+            "craft": [
+              "烟囱有收分与箍环",
+              "顶部有冒烟"
+            ]
+          },
+          {
+            "id": "site_main_iron_gate",
+            "label": "校门",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [
+              "site_main_iron_gate"
+            ],
+            "region": [
+              0.69,
+              0.46,
+              0.79,
+              0.7
+            ],
+            "craft": []
+          },
+          {
+            "id": "env_street_repair_stall",
+            "label": "修车摊",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [
+              "env_street_repair_stall"
+            ],
+            "region": [
+              0.264,
+              0.558,
+              0.352,
+              0.696
+            ],
+            "craft": []
+          },
+          {
+            "id": "env_county_tv_relay_tower",
+            "label": "电视转播铁塔",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [
+              "env_county_tv_relay_tower"
+            ],
+            "region": [
+              0.455,
+              0.06,
+              0.51,
+              0.31
+            ],
+            "craft": []
+          },
+          {
+            "id": "env_county_landmarks_tower",
+            "label": "水塔",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [
+              "env_county_landmarks_tower"
+            ],
+            "region": [
+              0.348,
+              0.252,
+              0.417,
+              0.55
+            ],
+            "craft": []
+          },
+          {
+            "id": "context_distant_hills_3d",
+            "label": "远山",
+            "priority": "P2",
+            "kind": "surface",
+            "assets": [
+              "context_distant_hills_3d"
+            ],
+            "region": [
+              0.48,
+              0.18,
+              0.8,
+              0.45
+            ],
+            "craft": []
+          },
+          {
+            "id": "context_distant_town_roofs_3d",
+            "label": "远处老城屋顶",
+            "priority": "P2",
+            "kind": "surface",
+            "assets": [
+              "context_distant_town_roofs_3d"
+            ],
+            "region": [
+              0.0,
+              0.003,
+              0.855,
+              0.646
+            ],
+            "craft": [],
+            "min_count": 2
+          }
+        ],
+        "lighting_targets": {
+          "key_direction": "街道纵深方向的低角度暖阳侧光",
+          "key_color": "暖金 ~3500K",
+          "mood": "傍晚放学时分，烟火气",
+          "must_have": [
+            "电线在天空中形成剪影",
+            "店面招牌与橱窗透出暖光",
+            "街面上有长投影"
+          ]
+        },
+        "regions_reviewed_for": "refs/09_neighborhood_street.png"
+      }
     },
     {
       "id": "Cam_07_CountyBasinOverview",
@@ -2614,7 +2971,310 @@
       "dof_fstop": 8.0,
       "dof_focus_distance_m": 85.0,
       "clip_start": 0.2,
-      "clip_end": 1000.0
+      "clip_end": 1000.0,
+      "reference_image": "refs/10_county_basin_overview.png",
+      "shot_spec": {
+        "environment": "landscape",
+        "summary": "高空鸟瞰山间洼地小县城：校园居中，四周老街与四合院、居民楼铺开，水塔、烟囱、电视塔三座地标立在天际线，群山环抱。",
+        "design_notes": [
+          "校园（主楼四坡瓦顶 + 庭院）是视觉中心，周围街区密度要高",
+          "三座地标（水塔、烟囱、电视塔）在画面左侧中部，高度错落，是天际线识别点",
+          "群山环抱县城，山体层层后退、有空气透视",
+          "D7（2026-12）：元素框按 R19 参考图实际位置标定（不是投影框）；min_count 按参考图里真正看得见的数量下调。参考图里水塔、烟囱、电视塔整体比清单相机投影高约 0.2 画面：机位俯仰与参考不同，第一轮会报 framing；可靠地标只有 3 个，暂不写 camera_match。"
+        ],
+        "elements": [
+          {
+            "id": "ext_pitched_roof_main",
+            "label": "教学楼四坡瓦屋顶",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "ext_pitched_roof_main"
+            ],
+            "region": [
+              0.566,
+              0.376,
+              0.76,
+              0.473
+            ],
+            "craft": [
+              "四坡形体",
+              "瓦垄起伏",
+              "檐口出挑"
+            ]
+          },
+          {
+            "id": "site_courtyard_terrain",
+            "label": "校园庭院",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "site_courtyard_terrain"
+            ],
+            "region": [
+              0.432,
+              0.443,
+              0.814,
+              0.613
+            ],
+            "craft": [
+              "地面分区（铺地/草地）清晰",
+              "花坛与树木点缀"
+            ]
+          },
+          {
+            "id": "env_vintage_apartment_block",
+            "label": "县城居民楼群",
+            "priority": "P0",
+            "kind": "cluster",
+            "assets": [
+              "env_vintage_apartment_block"
+            ],
+            "region": [
+              0.0,
+              0.33,
+              1.0,
+              1.0
+            ],
+            "craft": [
+              "楼体高低错落",
+              "屋顶有水箱/女儿墙"
+            ],
+            "min_count": 6
+          },
+          {
+            "id": "env_alley_courtyard_house",
+            "label": "老城四合院群",
+            "priority": "P0",
+            "kind": "cluster",
+            "assets": [
+              "env_alley_courtyard_house"
+            ],
+            "region": [
+              0.08,
+              0.55,
+              0.45,
+              1.0
+            ],
+            "craft": [
+              "坡屋顶院落形制",
+              "院墙围合"
+            ],
+            "min_count": 4
+          },
+          {
+            "id": "env_county_smokestack_boiler",
+            "label": "锅炉房烟囱",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "env_county_smokestack_boiler"
+            ],
+            "region": [
+              0.305,
+              0.23,
+              0.335,
+              0.4
+            ],
+            "craft": [
+              "烟囱收分与箍环",
+              "锅炉房坡顶"
+            ]
+          },
+          {
+            "id": "env_county_landmarks_tower",
+            "label": "县自来水塔",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "env_county_landmarks_tower"
+            ],
+            "region": [
+              0.165,
+              0.25,
+              0.21,
+              0.42
+            ],
+            "craft": [
+              "塔身八角收分",
+              "水箱有肋与挑台"
+            ]
+          },
+          {
+            "id": "env_county_tv_relay_tower",
+            "label": "电视转播铁塔",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "env_county_tv_relay_tower"
+            ],
+            "region": [
+              0.265,
+              0.15,
+              0.3,
+              0.33
+            ],
+            "craft": [
+              "格构塔身红白分段",
+              "平台与天线"
+            ]
+          },
+          {
+            "id": "context_distant_hills_3d",
+            "label": "环抱群山",
+            "priority": "P1",
+            "kind": "surface",
+            "assets": [
+              "context_distant_hills_3d"
+            ],
+            "region": [
+              0.0,
+              0.04,
+              1.0,
+              0.4
+            ],
+            "craft": [
+              "山脊起伏有层次",
+              "坡面有植被纹理"
+            ]
+          },
+          {
+            "id": "st_bay",
+            "label": "老街路网",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "st_bay"
+            ],
+            "region": [
+              0.33,
+              0.55,
+              0.6,
+              1.0
+            ],
+            "craft": [
+              "道路连续不断头",
+              "街道宽度有主次"
+            ],
+            "min_count": 3
+          },
+          {
+            "id": "env_street_power_lines_span",
+            "label": "街道电线",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "env_street_power_lines_span"
+            ],
+            "region": [
+              0.372,
+              0.366,
+              1.0,
+              0.8
+            ],
+            "craft": [
+              "沿街连续"
+            ],
+            "min_count": 4
+          },
+          {
+            "id": "tree_sycamore_hero_a",
+            "label": "校园法桐",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "tree_sycamore_hero_a"
+            ],
+            "region": [
+              0.359,
+              0.359,
+              0.703,
+              0.68
+            ],
+            "craft": [
+              "树冠成簇，不是球"
+            ],
+            "min_count": 3
+          },
+          {
+            "id": "env_town_cinema_hall",
+            "label": "县电影院",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [
+              "env_town_cinema_hall"
+            ],
+            "region": [
+              0.452,
+              0.308,
+              0.554,
+              0.397
+            ],
+            "craft": []
+          },
+          {
+            "id": "env_town_courtyard_compound",
+            "label": "大院",
+            "priority": "P2",
+            "kind": "cluster",
+            "assets": [
+              "env_town_courtyard_compound"
+            ],
+            "region": [
+              0.06,
+              0.348,
+              1.0,
+              0.539
+            ],
+            "craft": [],
+            "min_count": 3
+          },
+          {
+            "id": "context_distant_town_roofs_3d",
+            "label": "远处屋顶群",
+            "priority": "P2",
+            "kind": "surface",
+            "assets": [
+              "context_distant_town_roofs_3d"
+            ],
+            "region": [
+              0.0,
+              0.22,
+              1.0,
+              0.5
+            ],
+            "craft": [],
+            "min_count": 3
+          },
+          {
+            "id": "context_distant_treeline_3d",
+            "label": "林带",
+            "priority": "P2",
+            "kind": "surface",
+            "assets": [
+              "context_distant_treeline_3d"
+            ],
+            "region": [
+              0.0,
+              0.1,
+              1.0,
+              0.6
+            ],
+            "craft": []
+          }
+        ],
+        "lighting_targets": {
+          "key_direction": "侧逆光的低角度暖阳，山脊有轮廓光",
+          "key_color": "暖金 ~3500K",
+          "mood": "黄昏前的全景，薄雾笼罩远山",
+          "must_have": [
+            "远山逐层变淡变蓝",
+            "屋顶受光面与背光面对比明显",
+            "烟囱顶有烟"
+          ]
+        },
+        "regions_reviewed_for": "refs/10_county_basin_overview.png"
+      }
     },
     {
       "id": "Cam_08_StreetDetailsCloseup",
@@ -2637,7 +3297,306 @@
       "dof_fstop": 5.6,
       "dof_focus_distance_m": 11.5,
       "clip_start": 0.1,
-      "clip_end": 1000.0
+      "clip_end": 1000.0,
+      "reference_image": "refs/11_street_details_closeup.png",
+      "shot_spec": {
+        "environment": "street",
+        "summary": "校门老街市井细节特写：冰棍推车、小卖部、报刊亭、电话亭、三轮板车挤在人行道上，围墙与法桐作背景。",
+        "design_notes": [
+          "镜头低、近，道具是主角，每件都要经得起近看",
+          "冰棍推车在前景中间，小卖部在左，报刊亭与电话亭在中景右侧",
+          "背景是校园围墙与法桐，远处可见烟囱和电视塔",
+          "D7（2026-12）：元素框按 R19 参考图实际位置标定（不是投影框）；min_count 按参考图里真正看得见的数量下调。"
+        ],
+        "elements": [
+          {
+            "id": "prop_street_vendor_pushcart",
+            "label": "冰棍推车",
+            "priority": "P0",
+            "kind": "cluster",
+            "assets": [
+              "prop_street_vendor_pushcart"
+            ],
+            "region": [
+              0.0,
+              0.59,
+              0.22,
+              0.95
+            ],
+            "craft": [
+              "保温箱有厚度与盖子",
+              "车轮带辐条",
+              "车把与支架"
+            ]
+          },
+          {
+            "id": "env_corner_tuck_shop",
+            "label": "小卖部门脸",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "env_corner_tuck_shop"
+            ],
+            "region": [
+              0.0,
+              0.14,
+              0.36,
+              0.7
+            ],
+            "craft": [
+              "招牌与雨棚",
+              "柜台玻璃与货品",
+              "门框线脚"
+            ]
+          },
+          {
+            "id": "env_street_newspaper_kiosk",
+            "label": "报刊亭与邮筒",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "env_street_newspaper_kiosk"
+            ],
+            "region": [
+              0.3,
+              0.38,
+              0.46,
+              0.66
+            ],
+            "craft": [
+              "亭顶出挑",
+              "报刊架与杂志",
+              "邮筒圆顶与投信口"
+            ]
+          },
+          {
+            "id": "env_vintage_payphone_booth",
+            "label": "公用电话亭",
+            "priority": "P0",
+            "kind": "cluster",
+            "assets": [
+              "env_vintage_payphone_booth"
+            ],
+            "region": [
+              0.72,
+              0.39,
+              0.82,
+              0.62
+            ],
+            "craft": [
+              "亭顶出挑",
+              "话机与玻璃侧板"
+            ]
+          },
+          {
+            "id": "prop_vintage_cargo_tricycle",
+            "label": "三轮板车",
+            "priority": "P0",
+            "kind": "cluster",
+            "assets": [
+              "prop_vintage_cargo_tricycle"
+            ],
+            "region": [
+              0.74,
+              0.64,
+              1.0,
+              1.0
+            ],
+            "craft": [
+              "车斗木板有缝",
+              "链条与车轮",
+              "车把与座"
+            ]
+          },
+          {
+            "id": "st_bay",
+            "label": "人行道与路面",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "st_bay"
+            ],
+            "region": [
+              0.0,
+              0.56,
+              1.0,
+              1.0
+            ],
+            "craft": [
+              "路缘石",
+              "铺砖与裂缝"
+            ],
+            "min_count": 4
+          },
+          {
+            "id": "site_perimeter_brick_wall",
+            "label": "校园围墙",
+            "priority": "P1",
+            "kind": "object",
+            "assets": [
+              "site_perimeter_brick_wall"
+            ],
+            "region": [
+              0.42,
+              0.29,
+              1.0,
+              0.58
+            ],
+            "craft": [
+              "砖墩带压顶",
+              "墩间铁栏杆"
+            ]
+          },
+          {
+            "id": "tree_locust_old_courtyard",
+            "label": "老国槐",
+            "priority": "P1",
+            "kind": "object",
+            "assets": [
+              "tree_locust_old_courtyard"
+            ],
+            "region": [
+              0.15,
+              0.0,
+              0.45,
+              0.4
+            ],
+            "craft": [
+              "树皮纵裂",
+              "树冠成簇"
+            ]
+          },
+          {
+            "id": "env_street_repair_stall",
+            "label": "修车摊",
+            "priority": "P1",
+            "kind": "object",
+            "assets": [
+              "env_street_repair_stall"
+            ],
+            "region": [
+              0.81,
+              0.32,
+              0.98,
+              0.66
+            ],
+            "craft": [
+              "工具箱与打气筒",
+              "遮阳伞"
+            ]
+          },
+          {
+            "id": "env_street_utility_poles",
+            "label": "电线杆",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "env_street_utility_poles"
+            ],
+            "region": [
+              0.73,
+              0.0,
+              0.77,
+              0.62
+            ],
+            "craft": [
+              "横担与瓷瓶"
+            ],
+            "min_count": 2
+          },
+          {
+            "id": "env_vintage_apartment_block",
+            "label": "背景居民楼",
+            "priority": "P2",
+            "kind": "cluster",
+            "assets": [
+              "env_vintage_apartment_block"
+            ],
+            "region": [
+              0.0,
+              0.08,
+              0.3,
+              0.32
+            ],
+            "craft": []
+          },
+          {
+            "id": "tree_sycamore_hero_b",
+            "label": "行道法桐",
+            "priority": "P2",
+            "kind": "cluster",
+            "assets": [
+              "tree_sycamore_hero_b"
+            ],
+            "region": [
+              0.66,
+              0.0,
+              1.0,
+              0.5
+            ],
+            "craft": []
+          },
+          {
+            "id": "site_main_iron_gate",
+            "label": "校门",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [
+              "site_main_iron_gate"
+            ],
+            "region": [
+              0.46,
+              0.36,
+              0.62,
+              0.52
+            ],
+            "craft": []
+          },
+          {
+            "id": "env_county_smokestack_boiler",
+            "label": "远处烟囱",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [
+              "env_county_smokestack_boiler"
+            ],
+            "region": [
+              0.605,
+              0.06,
+              0.635,
+              0.17
+            ],
+            "craft": []
+          },
+          {
+            "id": "env_county_tv_relay_tower",
+            "label": "远处电视塔",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [
+              "env_county_tv_relay_tower"
+            ],
+            "region": [
+              0.52,
+              0.0,
+              0.56,
+              0.14
+            ],
+            "craft": []
+          }
+        ],
+        "lighting_targets": {
+          "key_direction": "侧面低角度暖阳，树影落在道具上",
+          "key_color": "暖金 ~3500K",
+          "mood": "夏日午后的市井一角",
+          "must_have": [
+            "推车与报刊亭上有树影斑驳",
+            "金属与玻璃有高光",
+            "背景略虚（景深）"
+          ]
+        },
+        "regions_reviewed_for": "refs/11_street_details_closeup.png"
+      }
     }
   ],
   "lighting": {
@@ -6522,7 +7481,7 @@
       ],
       "dimensions_m": {
         "width_x": 4.08,
-        "depth_y": 2.779,
+        "depth_y": 2.775,
         "height_z": 0.46
       },
       "transform": {
@@ -8077,7 +9036,7 @@
       "dimensions_m": {
         "width_x": 2.104,
         "depth_y": 2.108,
-        "height_z": 5.353
+        "height_z": 5.329
       },
       "transform": {
         "location_m": [

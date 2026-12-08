@@ -258,8 +258,22 @@ uv run python -m tools.manifest_tool kit-expand scenes/<scene>/scene_manifest.js
 
 ## 4. 和其他环节的衔接
 
+**新场景从套件预设起步（D7）**：
+
+```bash
+uv run python -m tools.manifest_tool new-scene <scene_id> --title "<标题>" --preset schoolyard|classroom|hillside_street
+```
+
+这条命令依次完成：
+1. 复制预设场景的 `environments` / `zones` / `lighting` / `style` / 机位。预设自己的参考图、`shot_spec` 和太阳角覆盖都不复制。
+2. 跑 `kit-expand`，生成全部资产和 build.py。
+3. 给每个机位起草 `shot_spec`，写到 `replication/<cam>.shot_spec.draft.json`。
+4. 写出 `NEXT_STEPS.md`，按顺序列出后续步骤：改布局、渲染机生概念图和风格图、机位目标图、定稿 shot_spec、资产参考包与拆解表、D4 资产闭环、D6 镜头闭环、终审。
+
+目标文件夹已存在、id 不合法、套件报错时都会拒绝，半成品文件夹会被删掉。
+
 - **Gate 3 细节审计**：`blender_detail_audit.py` 照常对生成的 `build.py` 调 `build()`。单独运行某个 `build.py` 时，
-  会存 `asset.blend` 并打印 `[detail] … PASS/FAIL`（`DETAIL_AUDIT_STRICT=1` 时不过即退出）。
+  会存 `asset.blend` 并打印 `[detail] … PASS/FAIL`，不过时以非零码退出（v3 起默认严格；设 `DETAIL_AUDIT_STRICT=0` 只打印）。
 - **复刻闭环预检**：只要清单里有 `environments[]`，`replicate` 的预检在 blockout 阶段就会检查展开是否最新。
   清单或 `build.py` 和规划不一致会报 `KIT_STALE`（error），提示先运行 `kit-expand --write`。
 - **lookdev**：材质槽按角色取默认值（`SLOT_WALL_PLASTER`、`SLOT_DADO_PAINT`、`SLOT_WOOD_TRIM` …），也可以用 `slots` 覆盖，

@@ -74,7 +74,18 @@ def test_every_default_passes_its_own_standard(tmp_path: Path) -> None:
 
 
 def test_standard_table_is_well_formed() -> None:
-    groups = {None, "masonry", "wood", "metal", "fabric", "glass", "plaster", "foliage"}
+    groups = {
+        None,
+        "masonry",
+        "roof",
+        "wood",
+        "metal",
+        "fabric",
+        "glass",
+        "plaster",
+        "bark",
+        "foliage",
+    }
     for family, std in STANDARDS.items():
         assert family in FAMILY_DEFAULTS, family
         assert std["group"] in groups

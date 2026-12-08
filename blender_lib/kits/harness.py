@@ -9,7 +9,6 @@ shim: its ``build()`` calls :func:`build_kit_asset` (create the mesh in the curr
 from __future__ import annotations
 
 import json
-import os
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -54,7 +53,7 @@ def report_detail_budget(asset_id: str, manifest_path: Path) -> list[str]:
     import bpy
 
     from blender_lib.asset_qa import audit_asset_detail_budget
-    from blender_lib.detail_metrics import resolve_detail_budget
+    from blender_lib.detail_metrics import detail_audit_strict, resolve_detail_budget
 
     try:
         manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
@@ -73,11 +72,14 @@ def report_detail_budget(asset_id: str, manifest_path: Path) -> list[str]:
         f"[detail] {asset_id} tier={budget.get('tier')} polys={m['polys']} "
         f"parts={m['subparts']} raw_box_area={m['box_area_ratio']:.2f} "
         f"cuboid_share={m['cuboid_part_ratio']:.2f} sharp={m['sharp_edge_ratio']:.2f} "
+        f"cuboid_area={m.get('cuboid_area_ratio', 0.0):.2f} "
+        f"plain={m.get('plain_area_ratio', 0.0):.2f} "
+        f"outline={max((m.get('silhouette') or {'-': 0.0}).values()):.2f} "
         f"-> {'PASS' if result['passed'] else 'FAIL'}"
     )
     for issue in result["issues"]:
         print(f"[detail]   {issue}")
-    if result["issues"] and os.environ.get("DETAIL_AUDIT_STRICT") == "1":
+    if result["issues"] and detail_audit_strict():
         raise SystemExit(f"{asset_id}: detail budget not met ({len(result['issues'])} findings)")
     return list(result["issues"])
 

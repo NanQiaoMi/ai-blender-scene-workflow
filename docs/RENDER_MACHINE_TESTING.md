@@ -1220,7 +1220,39 @@ R22：检查 通过/失败；粘土图 …/12（不对的：…）；hillside �
 - 没有 `shot_spec` 的机位（Cam_06/07/08、hillside 三个）用 `replicate init` 按新目标图起草 `shot_spec`。
 之后进入 Q2（单个资产的细节参考图）。
 
-## 27. R23 D3：分区风格图 + 逐资产参考图包（分支 `feat/d3-asset-ref-packs`）
+## 27. R24 D7 全机位：EEVEE 预览与 Cycles 分数差标定（分支 `feat/twelve-cameras`）
+
+D6 / D7 之后，所有迭代都在 Mac 上用 EEVEE 预览跑，渲染机只做 Cycles 终审。R24 要回答的问题是：**同一个提交、同一个机位，EEVEE 预览和 Cycles 成片打出来的分数差多少？** 计划里的容差是 ±0.05。差得更多，就说明 Mac 上的过线判定不可信，需要调整预览设置或线。
+
+前提：分支 `feat/twelve-cameras` 已拉取并 `uv sync --extra dev`；R22 已跑完（12 个机位的目标图已选定）更好，没跑完也可以先测。
+
+- **R24a 看板**：
+
+```powershell
+uv run python -m tools.replicate board scenes/vintage_old_school/scene_manifest.json scenes/demo_cozy_corner_v4/scene_manifest.json scenes/hillside_approach/scene_manifest.json --md qa/board_r24.md
+```
+
+  回报 `qa/board_r24.md` 的内容（这个文件不提交）。
+
+- **R24b 同一机位，两种渲染**：从看板里有台账的机位中任选 3 个，至少包括 1 个室内机位（如 Cam_01）和 1 个街景机位（如 Cam_06）。每个机位：
+  1. EEVEE 预览：`uv run python -m tools.replicate run scenes/vintage_old_school/scene_manifest.json --camera <机位> --stage material --force --skip-preflight --note "R24 EEVEE preview"`（不传 `--blend`，即走 preview 模式；记下打印的 iter 目录）；
+  2. Cycles：先按 R6 的方式用 `lookdev_and_render.py` 出该机位成片，再 `uv run python -m tools.replicate score scenes/vintage_old_school/scene_manifest.json --camera <机位> --render <成片.png> --probe <上一步 iter 目录>/probe.json --stage material --force --note "R24 Cycles"`（同一个探针，元素检查和裁切比对才可比）；
+  3. 记下两轮各自的 overall、structure、detail、color 和 `element_match`。
+
+- **判定**：
+  - 每个机位 |overall(EEVEE) − overall(Cycles)| ≤ 0.05 记为通过，否则记为偏差，并回报差得最多的分项；
+  - 对比两轮的 `element_crops.png`，看 EEVEE 预览是否有明显的材质缺失（粉色、全黑）或透明问题（玻璃、叶片）。
+
+- **要提交**：这 6 轮的台账行（`scenes/*/replication/*.ledger.jsonl`）。
+- **不要提交**：`qa/`、`renders/`、`.env`、`asset.blend`。
+
+- 回报行：
+
+```text
+R24：看板 …/12 可跑；<机位>：EEVEE overall=… / Cycles overall=… Δ=…（structure Δ… detail Δ… color Δ…）通过/偏差；预览材质问题：无/…
+```
+
+## 29. R23 D3：分区风格图 + 逐资产参考图包（分支 `feat/d3-asset-ref-packs`）
 
 > 用户嫌模型像「方块拼的」，根因之一是**每个资产都没有自己的参考图**：老校园 `refs/assets/` 是空的、`visual_bible` 一张都没有、也没有任何细节特写。这一轮在渲染机上把参考图补齐，D4 的逐资产建模闭环拿它们当剪影和细节的标准。
 > - **提示词**全部由 `prompts/` 里的正式模板编译（00b 分区氛围图 / 材质风化板、01 去遮挡彩图与四视图粘土转台、02 细节特写），再拼上清单里的真实尺寸、材质槽、子部件、所在分区的画风与色板。不再是代码里的一句话。

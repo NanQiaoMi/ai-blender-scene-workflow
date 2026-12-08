@@ -24,7 +24,6 @@ from blender_lib.craft_kit import (
     add_lathe_axis,
     add_loft,
     add_profiled_frame,
-    add_rod,
     add_rounded_box,
     add_screw_head,
     add_sweep,
@@ -32,7 +31,9 @@ from blender_lib.craft_kit import (
     molding_profile,
     rect_path,
     rounded_rect_profile,
+    stone_joints,
     subtract_rects,
+    worn_tread_rings,
 )
 from blender_lib.kits.pieces import (
     ARCH_W,
@@ -946,24 +947,24 @@ def build_steps(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         top = rise_total - k * rise
         front = y0 + landing + k * tread
         hb = top if k == n - 1 else rise + 0.004  # the bottom step reaches the ground
-        add_rounded_box(
-            bm,
-            (0.0, (y0 + front + 0.025) / 2, top - hb / 2),
-            AXES_XYZ,
-            (w, front + 0.025 - y0, hb),
-            radius=0.012,
-            segments=3,
-            mat_idx=stone,
-        )
-        add_rod(  # bullnose on the tread edge
-            bm,
-            (-w / 2 + 0.01, front + 0.012, top - 0.018),
-            (w / 2 - 0.01, front + 0.012, top - 0.018),
-            0.018,
-            segments=10,
-            end_ease=0.004,
-            mat_idx=stone,
-        )
+        # D2: one worn stone block per step - bullnosed, dished by foot traffic (deeper on the
+        # treads people actually use than on the landing), never a crisp new box.
+        seed = float(p.get("seed", 1)) * 7 + k
+        for u0, u1 in stone_joints(w, seed=seed):  # laid stones with 6 mm joints
+            add_loft(
+                bm,
+                worn_tread_rings(
+                    -w / 2 + u0 + (0.003 if u0 > 0 else 0.0),
+                    -w / 2 + u1 - (0.003 if u1 < w - 1e-6 else 0.0),
+                    y0,
+                    front,
+                    top - hb,
+                    top,
+                    wear=0.004 if k == 0 else 0.009,
+                    seed=seed + u0,
+                ),
+                mat_idx=stone,
+            )
     cw, bev = 0.25, 0.012
     y1 = depth / 2
     prof = [

@@ -14,6 +14,7 @@ from blender_lib.kits.expand import kit_stale_issues
 from blender_lib.kits.measure import measure_piece
 from blender_lib.kits.model import capped_tier, resolve_slots
 from blender_lib.screen_budget import effective_tier, screen_budget_report
+from tests.detail_debt import check_debt
 from tools.manifest_tool import validate_manifest
 
 REPO = Path(__file__).resolve().parents[1]
@@ -142,8 +143,7 @@ def test_demo_assets_meet_their_camera_derived_budget(measured) -> None:
         tier = effective_tier(asset, manifest)
         budget = resolve_detail_budget({**asset, "tier": tier}, manifest)
         issues = evaluate_detail_budget(m["metrics"], budget, label=aid)
-        if issues:
-            failures.append(f"{aid} ({tier}): {issues}")
+        check_debt("test_env_kits_outdoor", aid, issues, failures, tier)
     assert not failures, "\n".join(failures)
 
 
