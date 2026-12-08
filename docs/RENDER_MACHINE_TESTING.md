@@ -871,3 +871,66 @@ blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/vi
 ```text
 R18：Cam_01 clay=… lookdev=…，Cam_04 clay=… lookdev=…（基准见 R14）；compare 成片 OK …/8、粘土 OK …/8（低于线的：…）；build PASS …/9；detail FAIL：…；screen-budget under=…；地标位置 / 烟：正常 / 问题（…）；植物 alpha：正常 / 问题（…）；贴地 / 穿插问题：…；已知风险出现了哪些：…
 ```
+
+## 23. R19 老校园 6 个机位补 shot_spec + 3 张街景参考图（分支 `feat/vintage-shot-specs`）
+
+> 叠在 P6c-5 上（基分支 `feat/vintage-foliage-landmarks`），先做完 R18 再做 R19。复刻闭环原来只覆盖 Cam_01、Cam_04，现在补齐：
+> - **Cam_02 / Cam_03 / Cam_05**：开发机已对照参考图 02 / 03 / 05 手工审定 shot_spec，写进清单（每个 12–13 个元素、4–5 个 P0、灯光目标）。
+>   `spec-check` 0 错误 0 设计缺口；`preflight` 从 blockout 到 light 各阶段 0 错误。R19 第一次给它们跑 `replicate run`，记下基线分。
+>   注意 Cam_05：参考图是人眼高度平视，当前机位高 9.2 m 俯视，**第一轮 layout 分低是预期的**，开发机看了结果再调机位。
+> - **Cam_06 / Cam_07 / Cam_08**：还没有参考图，所以 shot_spec 只放草稿 `replication/<相机>.shot_spec.draft.json`（已按镜头主题审定优先级和工艺清单）。
+>   R19 先从这 3 个机位各渲一张粘土布局图，再用它做改图输入生成参考图（任务单 `refs/shot_refs_jobs.json`，3 次接口调用，1536×1024，quality high，
+>   input_fidelity high），这样参考图的构图和我们的 3D 布局对得上。生图用你自己的 API Key，**只写在本机 `.env` 里，不要提交，不要贴进回报**。
+> 开发机上已过：清单校验、`spec-check`、`preflight`、任务单解析、`tests/test_vintage_shot_specs.py`（12 项）和全部 pytest。粘土图 + 3 个机位 `run` 约 30–60 分钟。
+
+```powershell
+# R19a：纯 Python 检查
+git switch feat/vintage-shot-specs
+git pull
+uv run pytest tests/test_vintage_shot_specs.py tests/test_replication_loop.py -q
+uv run python -m tools.manifest_tool validate scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.replicate spec-check scenes/vintage_old_school/scene_manifest.json
+
+# R19b：Cam_02 / 03 / 05 第一轮复刻（blockout 阶段，粘土）
+uv run python -m tools.replicate run scenes/vintage_old_school/scene_manifest.json --camera Cam_02_WindowToCourtyard --note "R19 first baseline"
+uv run python -m tools.replicate run scenes/vintage_old_school/scene_manifest.json --camera Cam_03_CorridorTracking --note "R19 first baseline"
+uv run python -m tools.replicate run scenes/vintage_old_school/scene_manifest.json --camera Cam_05_CourtyardOrbit --note "R19 first baseline"
+uv run python -m tools.replicate status scenes/vintage_old_school/scene_manifest.json
+
+# R19c：Cam_06 / 07 / 08 粘土布局图（1536 宽，生图的构图输入）+ 探针
+New-Item -ItemType Directory -Force scenes/vintage_old_school/refs/_layout | Out-Null
+foreach ($c in "Cam_06_NeighborhoodStreet","Cam_07_CountyBasinOverview","Cam_08_StreetDetailsCloseup") {
+  blender -b --factory-startup --python tools/blender_shot_probe.py -- --manifest scenes/vintage_old_school/scene_manifest.json --camera $c --out scenes/vintage_old_school/refs/_layout/$c.probe.json --assemble --render scenes/vintage_old_school/refs/_layout/${c}_clay.png --mode clay --res 1536
+}
+
+# R19d：生成 3 张参考图（先确认 .env 里有 OPENAI_API_KEY；单并发，失败重跑同一命令，已出的图命中缓存不重复计费）
+uv run python -m tools.batch_image_gen run scenes/vintage_old_school/refs/shot_refs_jobs.json --workers 1
+Get-ChildItem scenes/vintage_old_school/refs/09_*.png, scenes/vintage_old_school/refs/10_*.png, scenes/vintage_old_school/refs/11_*.png | Select-Object Name, Length
+```
+
+**通过标准**：
+
+- R19a：全部退出码 0；`spec-check` 报 `errors=0 design_gaps=0`（只允许 3 条 `NO_CAMERA_MATCH` 警告）。
+- R19b：3 个机位都跑完、没有 `Traceback`，各自在 `replication/<相机>.ledger.jsonl` 里多一行。**分数不设门槛**，这是第一轮基线；记下 `overall` 和各分项，以及报告里排前 3 的修复项。
+  目视粘土图：Cam_02 要能看到窗框和窗外；Cam_03 要是走廊纵深；Cam_05 只要场景在画面里就行（机位高度问题已知）。
+- R19c：3 张 `_clay.png` 和 3 个 `.probe.json` 都生成，图片宽 1536。目视：Cam_06 是校门外街道，Cam_07 是县城鸟瞰（三座地标可见），Cam_08 是街边道具近景。
+  如果某张粘土图里几乎什么都没有（机位对着空地或穿进墙里），**先不要生图**，回报给开发机调机位。
+- R19d：`refs/` 下出现 `09_neighborhood_street.png`、`10_county_basin_overview.png`、`11_street_details_closeup.png`，都是 1536×1024。逐张目视：
+  - 构图和对应粘土图一致（楼、杆、树、道具大致在同样位置），没有多出 3D 里没有的大件（比如高楼、桥、河）；
+  - 不能有人、车流、可读文字或水印。
+  哪张明显不对，记下来，**不要自己改提示词重刷**，回报给开发机处理。
+
+**收尾**：
+
+- **要提交**（按路径逐个 `git add`，提交到 `feat/vintage-shot-specs` 并推送）：
+  - 3 张参考图 `refs/09_*.png`、`refs/10_*.png`、`refs/11_*.png`；
+  - 3 张布局图和探针 `refs/_layout/*_clay.png`、`refs/_layout/*.probe.json`（开发机要用探针收紧草稿里的元素框）；
+  - `replication/Cam_02_*.ledger.jsonl`、`Cam_03_*`、`Cam_05_*` 的台账（只含相对路径）。
+- **不要提交**：`.env`、`asset.blend`、`scene_master.blend`、`renders/`、`qa/`。
+- 回报行：
+
+```text
+R19：基线 通过/失败；Cam_02 overall=… Cam_03 overall=… Cam_05 overall=…（各自前 3 修复项：…）；布局图 3/3（有问题的：…）；生图 3/3（不对的：…）
+```
+
+开发机拿到参考图后：给 Cam_06/07/08 设 `reference_image`，按新图收紧草稿元素框，`replicate init --camera <相机> --write` 写进清单，下一轮再跑它们的 `replicate run`。

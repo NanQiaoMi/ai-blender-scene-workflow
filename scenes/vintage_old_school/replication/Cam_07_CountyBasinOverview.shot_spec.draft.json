@@ -1,0 +1,308 @@
+{
+  "camera": "Cam_07_CountyBasinOverview",
+  "notes": [
+    "Curated by priority from the projected draft; NOT in the manifest yet because the camera has no reference image (scoring compares against it).",
+    "R19 (Windows): render a clay layout frame from this camera, generate the reference from it (refs/shot_refs_jobs.json), then set camera.reference_image, tighten the regions against the new image and run `replicate init --camera <cam> --write`.",
+    "Regions are projected bounding boxes that ignore occlusion."
+  ],
+  "shot_spec": {
+    "environment": "landscape",
+    "summary": "高空鸟瞰山间洼地小县城：校园居中，四周老街与四合院、居民楼铺开，水塔、烟囱、电视塔三座地标立在天际线，群山环抱。",
+    "design_notes": [
+      "校园（主楼四坡瓦顶 + 庭院）是视觉中心，周围街区密度要高",
+      "三座地标（水塔、烟囱、电视塔）在画面左侧中部，高度错落，是天际线识别点",
+      "群山环抱县城，山体层层后退、有空气透视"
+    ],
+    "elements": [
+      {
+        "id": "ext_pitched_roof_main",
+        "label": "教学楼四坡瓦屋顶",
+        "priority": "P0",
+        "kind": "object",
+        "assets": [
+          "ext_pitched_roof_main"
+        ],
+        "region": [
+          0.566,
+          0.576,
+          0.76,
+          0.673
+        ],
+        "craft": [
+          "四坡形体",
+          "瓦垄起伏",
+          "檐口出挑"
+        ]
+      },
+      {
+        "id": "site_courtyard_terrain",
+        "label": "校园庭院",
+        "priority": "P0",
+        "kind": "object",
+        "assets": [
+          "site_courtyard_terrain"
+        ],
+        "region": [
+          0.432,
+          0.643,
+          0.814,
+          0.813
+        ],
+        "craft": [
+          "地面分区（铺地/草地）清晰",
+          "花坛与树木点缀"
+        ]
+      },
+      {
+        "id": "env_vintage_apartment_block",
+        "label": "县城居民楼群",
+        "priority": "P0",
+        "kind": "cluster",
+        "assets": [
+          "env_vintage_apartment_block"
+        ],
+        "region": [
+          0.072,
+          0.497,
+          1.0,
+          1.0
+        ],
+        "craft": [
+          "楼体高低错落",
+          "屋顶有水箱/女儿墙"
+        ],
+        "min_count": 12
+      },
+      {
+        "id": "env_alley_courtyard_house",
+        "label": "老城四合院群",
+        "priority": "P0",
+        "kind": "cluster",
+        "assets": [
+          "env_alley_courtyard_house"
+        ],
+        "region": [
+          0.076,
+          0.554,
+          1.0,
+          0.966
+        ],
+        "craft": [
+          "坡屋顶院落形制",
+          "院墙围合"
+        ],
+        "min_count": 10
+      },
+      {
+        "id": "env_county_smokestack_boiler",
+        "label": "锅炉房烟囱",
+        "priority": "P0",
+        "kind": "object",
+        "assets": [
+          "env_county_smokestack_boiler"
+        ],
+        "region": [
+          0.268,
+          0.39,
+          0.362,
+          0.614
+        ],
+        "craft": [
+          "烟囱收分与箍环",
+          "锅炉房坡顶"
+        ]
+      },
+      {
+        "id": "env_county_landmarks_tower",
+        "label": "县自来水塔",
+        "priority": "P0",
+        "kind": "object",
+        "assets": [
+          "env_county_landmarks_tower"
+        ],
+        "region": [
+          0.187,
+          0.436,
+          0.241,
+          0.629
+        ],
+        "craft": [
+          "塔身八角收分",
+          "水箱有肋与挑台"
+        ]
+      },
+      {
+        "id": "env_county_tv_relay_tower",
+        "label": "电视转播铁塔",
+        "priority": "P0",
+        "kind": "object",
+        "assets": [
+          "env_county_tv_relay_tower"
+        ],
+        "region": [
+          0.266,
+          0.338,
+          0.312,
+          0.628
+        ],
+        "craft": [
+          "格构塔身红白分段",
+          "平台与天线"
+        ]
+      },
+      {
+        "id": "context_distant_hills_3d",
+        "label": "环抱群山",
+        "priority": "P1",
+        "kind": "surface",
+        "assets": [
+          "context_distant_hills_3d"
+        ],
+        "region": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "craft": [
+          "山脊起伏有层次",
+          "坡面有植被纹理"
+        ]
+      },
+      {
+        "id": "st_bay",
+        "label": "老街路网",
+        "priority": "P1",
+        "kind": "cluster",
+        "assets": [
+          "st_bay"
+        ],
+        "region": [
+          0.314,
+          0.656,
+          0.925,
+          1.0
+        ],
+        "craft": [
+          "道路连续不断头",
+          "街道宽度有主次"
+        ],
+        "min_count": 7
+      },
+      {
+        "id": "env_street_power_lines_span",
+        "label": "街道电线",
+        "priority": "P1",
+        "kind": "cluster",
+        "assets": [
+          "env_street_power_lines_span"
+        ],
+        "region": [
+          0.372,
+          0.566,
+          1.0,
+          1.0
+        ],
+        "craft": [
+          "沿街连续"
+        ],
+        "min_count": 14
+      },
+      {
+        "id": "tree_sycamore_hero_a",
+        "label": "校园法桐",
+        "priority": "P1",
+        "kind": "cluster",
+        "assets": [
+          "tree_sycamore_hero_a"
+        ],
+        "region": [
+          0.359,
+          0.559,
+          0.703,
+          0.88
+        ],
+        "craft": [
+          "树冠成簇，不是球"
+        ],
+        "min_count": 6
+      },
+      {
+        "id": "env_town_cinema_hall",
+        "label": "县电影院",
+        "priority": "P2",
+        "kind": "object",
+        "assets": [
+          "env_town_cinema_hall"
+        ],
+        "region": [
+          0.452,
+          0.508,
+          0.554,
+          0.597
+        ],
+        "craft": []
+      },
+      {
+        "id": "env_town_courtyard_compound",
+        "label": "大院",
+        "priority": "P2",
+        "kind": "cluster",
+        "assets": [
+          "env_town_courtyard_compound"
+        ],
+        "region": [
+          0.06,
+          0.548,
+          1.0,
+          0.739
+        ],
+        "craft": [],
+        "min_count": 3
+      },
+      {
+        "id": "context_distant_town_roofs_3d",
+        "label": "远处屋顶群",
+        "priority": "P2",
+        "kind": "surface",
+        "assets": [
+          "context_distant_town_roofs_3d"
+        ],
+        "region": [
+          0.078,
+          0.459,
+          1.0,
+          0.744
+        ],
+        "craft": [],
+        "min_count": 3
+      },
+      {
+        "id": "context_distant_treeline_3d",
+        "label": "林带",
+        "priority": "P2",
+        "kind": "surface",
+        "assets": [
+          "context_distant_treeline_3d"
+        ],
+        "region": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "craft": []
+      }
+    ],
+    "lighting_targets": {
+      "key_direction": "侧逆光的低角度暖阳，山脊有轮廓光",
+      "key_color": "暖金 ~3500K",
+      "mood": "黄昏前的全景，薄雾笼罩远山",
+      "must_have": [
+        "远山逐层变淡变蓝",
+        "屋顶受光面与背光面对比明显",
+        "烟囱顶有烟"
+      ]
+    }
+  }
+}
