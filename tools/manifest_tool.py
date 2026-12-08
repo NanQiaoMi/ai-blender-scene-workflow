@@ -12,6 +12,8 @@ from typing import Any
 
 import jsonschema
 
+from blender_lib.screen_budget import effective_tier
+
 DEFAULT_SCHEMA_PATH = (
     Path(__file__).resolve().parent.parent / "schemas" / "scene_manifest.schema.json"
 )
@@ -251,14 +253,18 @@ def validate_manifest(
             seen_pivots.add(pname)
 
         if is_v3 and asset.get("source") == "bpy_script":
-            tier = asset.get("tier")
+            tier = effective_tier(asset, manifest)
             views = set(asset.get("views_required") or [])
             if not asset.get("material_slots"):
                 errors.append(
                     f"v3 Asset `{aid}` uses `bpy_script` and must declare "
                     "non-empty `material_slots`"
                 )
-            if tier in {"hero", "mid"}:
+            # Kit-generated pieces (docs/ENV_KITS.md) are reference-free procedural parts: their
+            # fidelity is judged by the detail budget + the replication loop, not by per-asset
+            # concept views, so they keep views_required ["none"] and never trigger image jobs.
+            kit_owned = isinstance(asset.get("generated_by"), dict)
+            if tier in {"hero", "mid"} and not kit_owned:
                 if not views or views == {"none"}:
                     errors.append(
                         f"v3 {tier} asset `{aid}` must declare non-empty `views_required` "
@@ -736,7 +742,7 @@ def generate_image_jobs(
         if asset.get("source") != "bpy_script":
             continue
         aid = asset["id"]
-        tier = asset["tier"]
+        tier = effective_tier(asset, manifest)
         views = list(asset.get("views_required") or [])
         if views == ["none"]:
             continue
@@ -1347,7 +1353,149 @@ def _build_parser() -> argparse.ArgumentParser:
     p_det.add_argument(
         "--strict", action="store_true", help="Exit 1 on any mesh or texel-density finding."
     )
+    p_scr = sub.add_parser(
+        "screen-budget",
+        help="Project every asset through every camera: derived tier, bevel, px/m, tile size.",
+    )
+    p_scr.add_argument("manifest", type=Path, help="Path to scene_manifest.json")
+    p_scr.add_argument("--json", type=Path, default=None, help="Write the full report here.")
+    p_scr.add_argument(
+        "--all", action="store_true", help="List every asset, not only tier mismatches."
+    )
+    p_scr.add_argument(
+        "--strict",
+        action="store_true",
+        help="Exit 1 when a declared tier is below the derived one (under-budgeted).",
+    )
+    p_kit = sub.add_parser(
+        "kit-expand",
+        help="Expand environments[] (room/corridor kits) into assets + generated build.py.",
+    )
+    p_kit.add_argument("manifest", type=Path, help="Path to scene_manifest.json")
+    p_kit.add_argument(
+        "--write",
+        action="store_true",
+        help="Write the manifest and build.py files (default: dry-run).",
+    )
+    p_kit.add_argument(
+        "--prune", action="store_true", help="Remove generated entries the kits no longer produce."
+    )
+    p_new = sub.add_parser(
+        "new-scene",
+        help="Start a scene from an environment-kit preset (kit-expand + shot_spec drafts).",
+    )
+    p_new.add_argument("scene_id", help="folder name under scenes/ (a-z, 0-9, _)")
+    p_new.add_argument("--title", required=True)
+    p_new.add_argument("--preset", required=True, help="schoolyard | classroom | hillside_street")
+    p_new.add_argument("--art-direction", default=None)
+    p_new.add_argument("--time-of-day", default=None)
     return parser
+
+
+def run_new_scene(args: argparse.Namespace) -> int:
+    from tools.new_scene import PRESETS, create_scene
+
+    res = create_scene(
+        args.scene_id,
+        args.title,
+        args.preset,
+        art_direction=args.art_direction,
+        time_of_day=args.time_of_day,
+    )
+    print(f"[NEW-SCENE] {res['scene_dir']} from preset {args.preset!r} ({PRESETS[args.preset][1]})")
+    print(f"  assets: {res['assets']} (build.py written: {res['build_files']})")
+    for cam, n in res["cameras"].items():
+        print(f"  {cam}: shot_spec draft with {n} element(s)")
+    print(f"  next: {res['scene_dir'] / 'NEXT_STEPS.md'}")
+    return 0
+
+
+def run_kit_expand(manifest_path: Path, *, write: bool, prune: bool) -> int:
+    """`kit-expand`: print the plan diff; with ``write`` apply it. Exit 1 on KIT_* errors."""
+    from blender_lib.kits.expand import expand_manifest, write_expansion
+
+    manifest = load_manifest(manifest_path)
+    scene_dir = manifest_path.resolve().parent
+    res = expand_manifest(manifest, scene_dir, prune=prune)
+    mode = "WRITE" if write else "DRY-RUN"
+    n_env = len(manifest.get("environments") or [])
+    print(
+        f"[KIT-EXPAND {mode}] environments={n_env} added={len(res.added)} "
+        f"updated={len(res.updated)} orphans={len(res.orphans)} pruned={len(res.pruned)}"
+    )
+    for aid in res.added:
+        print(f"  + {aid}")
+    for aid, fields in res.updated.items():
+        print(f"  ~ {aid} ({', '.join(fields)})")
+    for aid in res.pruned:
+        print(f"  - {aid}")
+    for aid, action in sorted(res.files.items()):
+        if action != "unchanged":
+            print(f"  build.py {aid}: {action}")
+    for w in res.warnings:
+        print(f"[WARN] {w}")
+    errors = res.errors()
+    for issue in res.issues:
+        print(f"[{'ERROR' if issue in errors else 'WARN'}] {issue}")
+    if errors:
+        print("[FAIL] fix the KIT_* errors above; nothing written", file=sys.stderr)
+        return 1
+    if not write:
+        if res.changed:
+            print("[DRY-RUN] re-run with --write to apply")
+        else:
+            print("[OK] manifest and build.py files match the kits")
+        return 0
+    if res.added or res.updated or res.pruned:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = Path(tmp) / "scene_manifest.json"
+            probe.write_text(json.dumps(res.manifest, ensure_ascii=False), encoding="utf-8")
+            bad = validate_manifest(probe)
+        for err in bad:
+            print(f"[ERROR] {err}", file=sys.stderr)
+        if bad:
+            print("[FAIL] expanded manifest does not validate; nothing written", file=sys.stderr)
+            return 1
+    written = write_expansion(res, manifest_path)
+    print(f"[OK] wrote {len(written)} file(s)")
+    return 0
+
+
+def format_screen_budget(rep: dict[str, Any], show_all: bool = False) -> str:
+    """Markdown-ish table of the screen budget (mismatches first)."""
+    rows = rep["assets"]
+    lines = [
+        f"[SCREEN-BUDGET] cameras={len(rep['cameras'])} assets={len(rows)} "
+        f"under={len(rep['under'])} over={len(rep['over'])} unseen={len(rep['unseen'])}"
+    ]
+    if not rep["cameras"]:
+        lines.append("  no cameras with location_m/target_m: nothing to project")
+        return "\n".join(lines)
+    order = {"under": 0, "over": 1, None: 2}
+    pick = [r for r in rows if show_all or r["mismatch"]]
+    pick.sort(key=lambda r: (order[r["mismatch"]], -(r.get("max_share") or 0)))
+    if pick:
+        lines.append(
+            "  flag  | asset | declared → derived | share | camera | near m | bevel mm "
+            "| relief mm | px/m | max tile m"
+        )
+    for r in pick:
+        if r.get("derived_tier") is None:
+            lines.append(f"  unseen | {r['id']} | {r['declared_tier']} → – |")
+            continue
+        flag = {"under": "UNDER", "over": "over"}.get(r["mismatch"], "")
+        note = " (sprawl: split into instances)" if r.get("sprawl") else ""
+        lines.append(
+            f"  {flag:6s}| {r['id']}{note} | {r['declared_tier']} → {r['derived_tier']} "
+            f"| {r['max_share']:.3f} | {r['max_share_camera']} | {r['near_m']:.2f} "
+            f"| {r['min_bevel_m'] * 1000:.1f} | {r['relief_geometry_min_m'] * 1000:.1f} "
+            f"| {r['texel_px_per_m']} | {r['max_tile_m']:.2f} |"
+        )
+    if rep["unseen"] and not show_all:
+        lines.append(f"  unseen by every camera: {', '.join(rep['unseen'])}")
+    return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1397,6 +1545,16 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(report['skipped_files'])} skipped."
         )
         return 0
+
+    if args.command == "screen-budget":
+        from blender_lib.screen_budget import screen_budget_report
+
+        rep = screen_budget_report(load_manifest(args.manifest))
+        print(format_screen_budget(rep, show_all=args.all))
+        if args.json:
+            args.json.parent.mkdir(parents=True, exist_ok=True)
+            args.json.write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
+        return 1 if (args.strict and rep["under"]) else 0
 
     if args.command == "detail-budget":
         from tools.detail_budget import (
@@ -1473,6 +1631,11 @@ def main(argv: list[str] | None = None) -> int:
         for item in cov["corrupt"]:
             print(f"  [CORRUPT] {item}", file=sys.stderr)
         return 0 if cov["passed"] else 1
+
+    if args.command == "new-scene":
+        return run_new_scene(args)
+    if args.command == "kit-expand":
+        return run_kit_expand(args.manifest, write=args.write, prune=args.prune)
 
     return 1
 

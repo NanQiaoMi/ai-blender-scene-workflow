@@ -1,4 +1,10 @@
-"""Standalone asset builder: prop_vintage_school_bell (0.22 x 0.14 x 0.26 m)."""
+"""Standalone asset builder: prop_vintage_school_bell (0.22 x 0.14 x 0.26 m), craft_kit.
+
+Wall-mounted electric school bell: a screwed back plate on the -X wall, a cast arm with a
+diagonal brace, a coil housing with a terminal block, the spun gong dome with a rolled lip
+and a centre nut, and the striker arm with its hammer ball. Origin bottom-centre.
+Slot 0 = iron.
+"""
 
 from __future__ import annotations
 
@@ -9,52 +15,81 @@ ROOT = Path(__file__).resolve().parents[4]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import bmesh  # noqa: E402
-import bpy  # noqa: E402
-
-from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
-    add_box_bottom,
-    add_cylinder,
-    add_lathe,
-    add_sphere,
-    build_mesh_object,
-    run_build_and_save,
+from scenes.vintage_old_school.assets._craft_prop import (  # noqa: E402
+    Part,
+    cbox,
+    lathe,
+    ring,
+    rod,
+    run,
+    screw,
 )
 
 ASSET_ID = "prop_vintage_school_bell"
 OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
+SLOTS = ["SLOT_METAL_IRON"]
+BX = 0.045  # bell axis x
 
 
-def build() -> bpy.types.Object:
-    bm = bmesh.new()
+def _mount(bm) -> None:
+    cbox(bm, (-0.095, 0.0, 0.17), (0.018, 0.06, 0.18), r=0.005)
+    for z in (0.1, 0.24):
+        screw(bm, (-0.086, 0.0, z), (1.0, 0.0, 0.0), 0.006)
+    rod(bm, (-0.088, 0.0, 0.236), (BX, 0.0, 0.236), 0.009, seg=10, ease=0.004)
+    rod(bm, (-0.088, 0.0, 0.12), (-0.005, 0.0, 0.232), 0.006, seg=8, ease=0.003)
+    # coil housing with terminal block under the arm
+    lathe(
+        bm,
+        [(0.018, 0.0), (0.022, 0.006), (0.022, 0.05), (0.016, 0.058)],
+        (-0.055, 0.0, 0.13),
+        seg=14,
+    )
+    cbox(bm, (-0.074, 0.0, 0.112), (0.02, 0.034, 0.02), r=0.004)
 
-    # Wall mounting bracket plate & cantilevered iron arm (-X wall to +X bell)
-    add_box_bottom(bm, -0.095, 0.0, 0.08, 0.018, 0.055, 0.18, bevel=0.003, mat_idx=0)
-    add_box_bottom(bm, -0.01, 0.0, 0.225, 0.17, 0.022, 0.022, bevel=0.003, mat_idx=0)
-    add_box_bottom(bm, -0.04, 0.0, 0.15, 0.12, 0.016, 0.018, rot_deg=(0.0, -38.0, 0.0), mat_idx=0)
 
-    # Flared spun brass bell dome hanging at x = +0.045 (z = 0.05 .. 0.22)
-    add_lathe(
+def _gong(bm) -> None:
+    lathe(
         bm,
         [
-            (0.068, 0.055),
-            (0.064, 0.068),
-            (0.048, 0.115),
-            (0.036, 0.165),
-            (0.026, 0.200),
-            (0.014, 0.220),
+            (0.004, 0.226),
+            (0.014, 0.222),
+            (0.026, 0.202),
+            (0.037, 0.168),
+            (0.049, 0.118),
+            (0.062, 0.074),
+            (0.066, 0.062),
+            (0.063, 0.056),
+            (0.054, 0.058),
+            (0.004, 0.06),
         ],
-        segments=24,
-        center=(0.045, 0.0, 0.0),
-        close_top=True,
-        mat_idx=0,
+        (BX, 0.0, 0.0),
+        seg=28,
     )
-    # Hanging clapper rod & ball
-    add_cylinder(bm, (0.045, 0.0, 0.07), 0.005, 0.005, 0.10, segments=8, mat_idx=0)
-    add_sphere(bm, (0.045, 0.0, 0.024), 0.016, u_segments=12, v_segments=8, mat_idx=0)
+    ring(bm, 0.064, 0.006, (BX, 0.0, 0.059), seg=28)
+    lathe(
+        bm, [(0.008, 0.0), (0.011, 0.004), (0.011, 0.01), (0.004, 0.014)], (BX, 0.0, 0.222), seg=6
+    )
 
-    return build_mesh_object(ASSET_ID, bm, ["SLOT_METAL_IRON"], uv_scale=4.0, smooth_angle_deg=35.0)
+
+def _striker(bm) -> None:
+    rod(bm, (BX, 0.0, 0.07), (BX, 0.0, 0.036), 0.004, seg=8)
+    rod(bm, (-0.055, 0.0, 0.135), (BX - 0.01, 0.0, 0.03), 0.004, seg=8, ease=0.002)
+    lathe(
+        bm,
+        [(0.003, 0.0), (0.011, 0.004), (0.016, 0.016), (0.011, 0.028), (0.003, 0.032)],
+        (BX, 0.0, 0.0),
+        seg=12,
+    )
+
+
+PARTS = [Part("", SLOTS, (_mount, _gong, _striker), uv_scale=4.0, sharp_deg=35.0)]
+
+
+def build():
+    from scenes.vintage_old_school.assets._craft_prop import build_parts
+
+    return build_parts(ASSET_ID, PARTS)
 
 
 if __name__ == "__main__":
-    run_build_and_save(ASSET_ID, build, OUT_BLEND)
+    run(ASSET_ID, PARTS, OUT_BLEND)

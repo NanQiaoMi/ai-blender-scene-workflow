@@ -62,7 +62,9 @@ def test_v5_manifest_slots_and_hero_projection_bake() -> None:
     by_id = {a["id"]: a for a in manifest["assets"]}
     assert "ceramic_tea_jar_hero" in by_id
     jar = by_id["ceramic_tea_jar_hero"]
-    assert jar["source"] == "ai_3d_mesh"
+    # P6a: the jar is pure procedural now; the projection bake stays as the reference.
+    assert jar["source"] == "bpy_script"
+    assert (V4_DIR / "assets" / "ceramic_tea_jar_hero" / "build.py").is_file()
     assert "SLOT_CERAMIC_JAR_HERO" in jar["material_slots"]
 
     baked_albedo = V4_DIR / "refs" / "assets" / "ceramic_tea_jar_hero" / "projected_albedo.png"

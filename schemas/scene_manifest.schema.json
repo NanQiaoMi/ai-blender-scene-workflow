@@ -261,6 +261,23 @@
             "type": "string",
             "description": "Q4: reference frame (relative to the scene dir) for auto exposure and compare-lighting."
           },
+          "style_reference_image": {
+            "type": "string",
+            "description": "Style/palette anchor (scene-relative) kept when reference_image becomes a clay-conditioned target (tools/ref_targets.py)."
+          },
+          "reference_pick": {
+            "type": "object",
+            "description": "Which candidate became reference_image; written by `replicate pick-ref`.",
+            "required": ["target_version", "variant"],
+            "properties": {
+              "target_version": { "type": "integer", "minimum": 1 },
+              "variant": { "type": "integer", "minimum": 1 },
+              "candidates": { "type": "integer", "minimum": 1 },
+              "structure": { "type": "number" },
+              "previous_reference": { "type": ["string", "null"] },
+              "cropped": { "type": "boolean" }
+            }
+          },
           "lighting_intent": {
             "type": "string",
             "description": "Q4: required sun/camera relation; exteriors default to not_front.",
@@ -373,7 +390,8 @@
               "properties": {
                 "elevation_deg": { "type": "number", "minimum": -10, "maximum": 90 },
                 "rotation_deg": { "type": "number" },
-                "size_deg": { "type": "number", "exclusiveMinimum": 0 }
+                "size_deg": { "type": "number", "exclusiveMinimum": 0 },
+                "kelvin": { "type": "number", "minimum": 1500, "maximum": 15000 }
               }
             },
             "sky": {
@@ -383,7 +401,60 @@
                 "strength": { "type": "number", "minimum": 0 },
                 "air_density": { "type": "number", "minimum": 0 },
                 "dust_density": { "type": "number", "minimum": 0 },
-                "ozone_density": { "type": "number", "minimum": 0 }
+                "ozone_density": { "type": "number", "minimum": 0 },
+                "kelvin": { "type": "number", "minimum": 1500, "maximum": 15000 },
+                "clouds": {
+                  "type": "object",
+                  "description": "D5 procedural cloud layer (blender_lib/sky_clouds.py); coverage 0 disables it.",
+                  "properties": {
+                    "coverage": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "scale": { "type": "number", "exclusiveMinimum": 0 },
+                    "softness": { "type": "number", "exclusiveMinimum": 0 },
+                    "detail": { "type": "number", "minimum": 0 },
+                    "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "brightness": { "type": "number", "minimum": 0 },
+                    "tint_rgb": { "$ref": "#/$defs/vec3" },
+                    "seed": { "type": "number" },
+                    "sun_clear_deg": { "type": "number", "minimum": 0 }
+                  }
+                }
+              }
+            },
+            "foliage_shadows": {
+              "type": "string",
+              "enum": ["geometry", "gobo", "off"],
+              "description": "D5: gobos[] cast shadows from a camera-invisible real tree instance (geometry, default) or the procedural ellipse card (gobo fallback)."
+            },
+            "aerial_mist_strength": { "type": "number", "minimum": 0, "maximum": 1 },
+            "clay": {
+              "type": "object",
+              "description": "D5 EEVEE clay skylight (blender_lib/sky_clouds.py DEFAULT_CLAY_SKY).",
+              "properties": {
+                "zenith_rgb": { "$ref": "#/$defs/vec3" },
+                "horizon_rgb": { "$ref": "#/$defs/vec3" },
+                "ground_rgb": { "$ref": "#/$defs/vec3" },
+                "strength": { "type": "number", "exclusiveMinimum": 0 },
+                "glow": { "type": "number", "minimum": 0 },
+                "glow_power": { "type": "number", "exclusiveMinimum": 0 },
+                "gradient_power": { "type": "number", "exclusiveMinimum": 0 },
+                "sun_to_sky_ratio": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            },
+            "tone_solver": {
+              "type": "object",
+              "description": "D5 multi-parameter tone solver (blender_lib/tone_solver.py DEFAULT_SOLVER).",
+              "properties": {
+                "iterations": { "type": "integer", "minimum": 1, "maximum": 8 },
+                "preview_scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                "preview_samples": { "type": "integer", "minimum": 1 },
+                "converge_fraction": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                "gains": { "type": "object", "additionalProperties": { "type": "number" } },
+                "strength_range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                "elevation_range_deg": { "type": "number", "minimum": 0 },
+                "kelvin_range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                "max_ev_step": { "type": "number", "exclusiveMinimum": 0 },
+                "max_strength_factor": { "type": "number", "minimum": 1 },
+                "max_kelvin_step": { "type": "number", "exclusiveMinimum": 0 }
               }
             },
             "practicals_day_scale": { "type": "number", "minimum": 0 },
@@ -401,7 +472,8 @@
                   "energy": { "type": "number", "minimum": 0 },
                   "size_m": { "type": "number", "exclusiveMinimum": 0 },
                   "color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
-                  "sun_driven": { "type": "boolean" }
+                  "sun_driven": { "type": "boolean" },
+                  "note": { "type": "string" }
                 }
               }
             },
@@ -417,14 +489,16 @@
                   "size_m": { "type": "number", "exclusiveMinimum": 0 },
                   "density": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
                   "seed": { "type": "integer" },
-                  "resolution_px": { "type": "integer", "minimum": 64 }
+                  "resolution_px": { "type": "integer", "minimum": 64 },
+                  "tree_asset": { "type": "string", "description": "D5: manifest tree asset cast as the shadow (default: first tree_* asset)." },
+                  "scale": { "type": "number", "exclusiveMinimum": 0 }
                 }
               }
             },
             "exposure": {
               "type": "object",
               "properties": {
-                "mode": { "type": "string", "enum": ["match_reference", "target", "fixed"] },
+                "mode": { "type": "string", "enum": ["solve_tone", "match_reference", "target", "fixed"] },
                 "fallback_ev": { "type": "number", "minimum": -10, "maximum": 10 },
                 "target_p50": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
                 "preview_scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
@@ -503,6 +577,8 @@
               "concrete_aged",
               "wet_asphalt",
               "bare_wood",
+              "painted_metal",
+              "rusted_metal",
               "custom"
             ]
           },
@@ -618,7 +694,8 @@
           },
           "tier": {
             "type": "string",
-            "enum": ["hero", "mid", "small", "foliage"]
+            "description": "Detail tier. `auto` derives hero/mid/small from the cameras (manifest_tool screen-budget): >=25% of frame height hero, 5-25% mid, otherwise small.",
+            "enum": ["hero", "mid", "small", "foliage", "auto"]
           },
           "collection": {
             "type": "string",
@@ -702,7 +779,8 @@
           "status": {
             "type": "string",
             "enum": ["planned", "blockout", "refs_ready", "clay_verified", "textured", "assembled"]
-          }
+          },
+          "generated_by": { "$ref": "#/$defs/generated_by" }
         }
       }
     },
@@ -717,7 +795,35 @@
           "asset_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
           "collection": { "type": "string" },
           "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
-          "transform": { "$ref": "#/$defs/transform" }
+          "transform": { "$ref": "#/$defs/transform" },
+          "generated_by": { "$ref": "#/$defs/generated_by" }
+        }
+      }
+    },
+    "environments": {
+      "type": "array",
+      "description": "Optional P4 environment kits (docs/ENV_KITS.md). `manifest_tool kit-expand` turns each into ordinary assets + generated build.py files.",
+      "items": {
+        "type": "object",
+        "required": ["id", "kit"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,24}$" },
+          "kit": { "type": "string", "enum": ["room", "corridor", "facade", "yard", "street", "terrain", "planting", "hillside"] },
+          "name": { "type": "string" },
+          "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "origin_m": { "$ref": "#/$defs/vec3" },
+          "rotation_deg_z": { "type": "number" },
+          "tier": { "type": "string", "enum": ["hero", "mid", "small", "foliage", "auto"] },
+          "params": { "type": "object" },
+          "slots": {
+            "type": "object",
+            "additionalProperties": { "type": "string", "pattern": "^SLOT_[A-Z0-9_]+$" }
+          },
+          "asset_ids": {
+            "type": "object",
+            "description": "Kit part → asset id. Maps generated parts onto existing (hand-made) asset ids, which the kit then takes over (docs/ENV_KITS.md).",
+            "additionalProperties": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" }
+          }
         }
       }
     },
@@ -748,6 +854,10 @@
           }
         }
       }
+    },
+    "lookdev_config": {
+      "type": "string",
+      "description": "Path (relative to the scene) of the lookdev config read by tools/lookdev.py; see schemas/lookdev.schema.json. Default lookdev.json when that file exists."
     },
     "scatter_systems": {
       "type": "array",
@@ -821,6 +931,18 @@
     }
   },
   "$defs": {
+    "generated_by": {
+      "type": "object",
+      "description": "Set by `manifest_tool kit-expand`: the entry is owned by an environment kit; kit-owned fields are rewritten on every expand (docs/ENV_KITS.md).",
+      "required": ["environment", "kit", "part", "piece"],
+      "properties": {
+        "environment": { "type": "string" },
+        "kit": { "type": "string" },
+        "part": { "type": "string" },
+        "piece": { "type": "string" },
+        "repeat": { "type": "integer", "minimum": 2 }
+      }
+    },
     "norm_box": {
       "type": "array",
       "description": "Normalised frame box [x0, y0, x1, y1], origin top-left, 0..1.",
@@ -889,7 +1011,66 @@
             "key_direction": { "type": "string" },
             "key_color": { "type": "string" },
             "mood": { "type": "string" },
-            "must_have": { "type": "array", "items": { "type": "string" } }
+            "must_have": { "type": "array", "items": { "type": "string" } },
+            "sun_elevation_deg": {
+              "type": "number",
+              "minimum": -10,
+              "maximum": 90,
+              "description": "D5: per-shot sun elevation cheat (day mood); rotation stays sun_rotation_override_deg."
+            },
+            "sun_size_deg": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 20,
+              "description": "D5: sun disc angle (shadow softness) for this shot."
+            },
+            "sun_search_deg": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 180,
+              "description": "D5: clay probe may move the sun up to this many degrees when the planned sun reaches less than min_sun_lit_share of the frame."
+            },
+            "min_sun_lit_share": { "type": "number", "minimum": 0, "maximum": 1 },
+            "cloud_coverage": { "type": "number", "minimum": 0, "maximum": 1 },
+            "fill_lights": {
+              "type": "array",
+              "description": "D5: bounce cards (lighting.rig.bounce_cards names) lit for this shot only; each needs a written reason. Fill is off by default.",
+              "items": {
+                "type": "object",
+                "required": ["name", "reason"],
+                "additionalProperties": false,
+                "properties": {
+                  "name": { "type": "string", "minLength": 1 },
+                  "reason": { "type": "string", "minLength": 8 }
+                }
+              }
+            },
+            "practicals": {
+              "type": "object",
+              "description": "D5: practical lights. auto = off in daylight sun setups, on otherwise; on in daylight needs a reason.",
+              "additionalProperties": false,
+              "properties": {
+                "mode": { "type": "string", "enum": ["auto", "on", "off"] },
+                "reason": { "type": "string" }
+              },
+              "if": { "properties": { "mode": { "const": "on" } }, "required": ["mode"] },
+              "then": { "required": ["reason"] }
+            },
+            "aerial_perspective": {
+              "description": "D5: distance haze. Absent = none for this shot (clay and lookdev).",
+              "oneOf": [
+                { "type": "boolean" },
+                {
+                  "type": "object",
+                  "required": ["reason"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "strength": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "reason": { "type": "string", "minLength": 8 }
+                  }
+                }
+              ]
+            }
           }
         },
         "camera_match": {
@@ -925,13 +1106,28 @@
             }
           }
         },
+        "camera_match_previous": {
+          "type": "object",
+          "description": "camera_match annotated on the previous reference_image; moved here by `replicate pick-ref`."
+        },
+        "regions_reviewed_for": {
+          "type": "string",
+          "description": "reference_image the element regions were last checked against (spec-check REGIONS_UNREVIEWED)."
+        },
         "tone_tolerances": { "type": "object", "additionalProperties": { "type": "number" } },
         "acceptance": {
           "type": "object",
+          "description": "Per-shot pass-line overrides: by scoring mode (clay/lookdev, whole-shot lines) or by build stage (blockout..light, see docs/REPLICATION_LOOP.md).",
           "additionalProperties": false,
           "properties": {
             "clay": { "type": "object", "additionalProperties": { "type": "number" } },
-            "lookdev": { "type": "object", "additionalProperties": { "type": "number" } }
+            "lookdev": { "type": "object", "additionalProperties": { "type": "number" } },
+            "blockout": { "type": "object", "additionalProperties": { "type": "number" } },
+            "primary": { "type": "object", "additionalProperties": { "type": "number" } },
+            "secondary": { "type": "object", "additionalProperties": { "type": "number" } },
+            "tertiary": { "type": "object", "additionalProperties": { "type": "number" } },
+            "material": { "type": "object", "additionalProperties": { "type": "number" } },
+            "light": { "type": "object", "additionalProperties": { "type": "number" } }
           }
         }
       }

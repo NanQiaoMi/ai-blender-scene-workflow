@@ -1,0 +1,3132 @@
+{
+  "version": "1.0",
+  "texture_dir": "refs/textures",
+  "rebuild_assets": [
+    "env_corner_tuck_shop",
+    "env_vintage_apartment_block",
+    "env_street_utility_poles",
+    "env_street_power_lines_span",
+    "env_street_newspaper_kiosk",
+    "env_alley_courtyard_house",
+    "env_vintage_payphone_booth",
+    "env_street_repair_stall",
+    "env_county_landmarks_tower",
+    "env_county_smokestack_boiler",
+    "env_county_tv_relay_tower",
+    "env_town_supply_coop",
+    "env_town_cinema_hall",
+    "env_town_post_clinic",
+    "env_town_two_story_shophouse",
+    "env_town_courtyard_compound",
+    "prop_town_bus_stop_kiosk",
+    "prop_vintage_standing_fan",
+    "prop_street_vendor_pushcart",
+    "prop_vintage_cargo_tricycle",
+    "prop_street_bulletin_signpost",
+    "prop_street_coal_stove_set",
+    "furn_curtain_rod_sheer",
+    "furn_student_chair_vintage",
+    "furn_back_storage_locker",
+    "furn_wall_clock_vintage",
+    "furn_chalkboard_framed",
+    "arch_corridor_ceiling_slab",
+    "arch_wall_front_blackboard",
+    "arch_staircase_flight",
+    "ext_facade_east_l2_wall",
+    "ext_facade_north_south_ends",
+    "ext_facade_corner_pilaster",
+    "ext_window_green_casement",
+    "ext_entrance_door",
+    "ext_entrance_portico_canopy",
+    "ext_entrance_stone_steps",
+    "ext_school_nameplate_sign",
+    "ext_pitched_roof_main",
+    "ext_rain_gutter_downspout",
+    "ext_adjacent_school_wing",
+    "site_courtyard_terrain",
+    "site_perimeter_brick_wall",
+    "site_main_iron_gate",
+    "yard_guard_booth_small",
+    "yard_notice_kiosk",
+    "yard_flagpole_and_flag",
+    "yard_outdoor_faucet_post",
+    "yard_pingpong_table_concrete",
+    "yard_basketball_hoop",
+    "yard_vintage_bicycle",
+    "yard_trash_bin_vintage",
+    "yard_wooden_bench",
+    "yard_playground_swing",
+    "yard_bicycle_shed",
+    "prop_ceramic_wash_trough",
+    "prop_trophy_notice_cabinet",
+    "prop_chalk_box_eraser",
+    "prop_tin_pencil_case",
+    "prop_open_textbook",
+    "prop_enamel_thermos_mug",
+    "prop_vintage_globe",
+    "prop_fire_extinguisher_box",
+    "prop_corridor_coat_hooks",
+    "prop_book_stack_set",
+    "prop_wall_speaker_pa",
+    "prop_cleaning_corner_set",
+    "context_distant_hills_3d",
+    "context_distant_treeline_3d",
+    "context_distant_town_roofs_3d",
+    "foliage_climbing_wall_ivy",
+    "tree_sycamore_hero_a",
+    "tree_sycamore_hero_b",
+    "tree_locust_old_courtyard",
+    "tree_cypress_perimeter",
+    "foliage_courtyard_hedge",
+    "foliage_flowerbed_shrubs"
+  ],
+  "hooks": "lookdev_hooks.py",
+  "standards": {
+    "exceptions": {}
+  },
+  "materials": {
+    "SLOT_WOOD_DESK": {
+      "kind": "textured",
+      "texture": "desk_aged_wood",
+      "tex_stem": "wood_desk_aged",
+      "uv_scale": 1.2,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.14,
+      "normal": 0.75,
+      "ao": 0.34,
+      "bevel_m": 0.015,
+      "grunge_scale": 0.55,
+      "grunge": 0.16,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_WOOD_FLOOR": {
+      "kind": "textured",
+      "texture": "classroom_wood_floor",
+      "tex_stem": "wood_floor_planks",
+      "uv_scale": 0.55,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.16,
+      "normal": 0.85,
+      "ao": 0.3,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_WALL_PLASTER": {
+      "kind": "textured",
+      "texture": "wall_plaster_aged",
+      "tex_stem": "wall_plaster_aged",
+      "uv_scale": 0.45,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.15,
+      "normal": 0.7,
+      "ao": 0.36,
+      "bevel_m": 0.015,
+      "grunge_scale": 0.55,
+      "grunge": 0.16,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_DADO_GREEN": {
+      "kind": "textured",
+      "texture": "dado_green_paint",
+      "tex_stem": "wall_dado_green",
+      "uv_scale": 0.55,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.12,
+      "normal": 0.65,
+      "ao": 0.32,
+      "bevel_m": 0.015,
+      "grunge_scale": 0.55,
+      "grunge": 0.16,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_CHALKBOARD": {
+      "kind": "textured",
+      "texture": "chalkboard_slate",
+      "tex_stem": "chalkboard_slate",
+      "uv_scale": 0.35,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.08,
+      "normal": 0.45,
+      "ao": 0.2,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_TERRAZZO_FLOOR": {
+      "kind": "textured",
+      "texture": "corridor_terrazzo",
+      "tex_stem": "terrazzo_corridor",
+      "uv_scale": 0.6,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.08,
+      "normal": 0.5,
+      "ao": 0.22,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_BRICK_RED": {
+      "kind": "textured",
+      "texture": "facade_red_brick",
+      "tex_stem": "brick_red_weathered",
+      "uv_scale": 0.95,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.24,
+      "normal": 1.18,
+      "ao": 0.38,
+      "bevel_m": 0.018,
+      "grunge_scale": 0.35,
+      "grunge": 0.26,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_STUCCO_EXTERIOR": {
+      "kind": "textured",
+      "texture": "exterior_stucco_wash",
+      "tex_stem": "wall_plaster_aged",
+      "uv_scale": 0.4,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.18,
+      "normal": 0.8,
+      "ao": 0.35,
+      "bevel_m": 0.015,
+      "grunge_scale": 0.55,
+      "grunge": 0.16,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_CONCRETE_AGED": {
+      "kind": "textured",
+      "texture": "concrete_courtyard",
+      "tex_stem": "concrete_aged",
+      "uv_scale": 0.35,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.2,
+      "normal": 0.95,
+      "ao": 0.36,
+      "bevel_m": 0.018,
+      "grunge_scale": 0.35,
+      "grunge": 0.26,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_METAL_IRON": {
+      "kind": "textured",
+      "texture": "metal_cast_iron",
+      "tex_stem": "metal_iron_aged",
+      "uv_scale": 1.2,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.14,
+      "normal": 0.65,
+      "ao": 0.3,
+      "bevel_m": 0.015,
+      "grunge_scale": 0.55,
+      "grunge": 0.16,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_METAL_BRASS": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.82,
+        0.62,
+        0.22
+      ],
+      "roughness": 0.38,
+      "metallic": 0.88,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_BARK_TREE": {
+      "kind": "textured",
+      "texture": "sycamore_bark",
+      "tex_stem": "bark_sycamore",
+      "uv_scale": 0.65,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.25,
+      "normal": 1.15,
+      "ao": 0.35,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_ROOF_TILE": {
+      "kind": "textured",
+      "texture": "roof_clay_tiles",
+      "tex_stem": "roof_tiles_clay",
+      "uv_scale": 1.0,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.25,
+      "normal": 1.25,
+      "ao": 0.4,
+      "bevel_m": 0.025,
+      "grunge_scale": 0.35,
+      "grunge": 0.26,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_FABRIC_CURTAIN": {
+      "kind": "textured",
+      "texture": "curtain_sheer_voile",
+      "tex_stem": "curtain_linen_sheer",
+      "uv_scale": 1.0,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.14,
+      "normal": 0.65,
+      "ao": 0.15,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.56,
+      "transparency": 0.2,
+      "emission_strength": 0.0,
+      "transparency_tint": [
+        1.0,
+        0.96,
+        0.88
+      ]
+    },
+    "SLOT_FOLIAGE_LEAF": {
+      "kind": "foliage",
+      "files": {
+        "albedo": "foliage_leaf_sprig_cutout.png",
+        "alpha": "foliage_leaf_sprig_cutout_alpha.png"
+      },
+      "translucency": 0.45,
+      "translucency_tint": "#B5BD3A",
+      "roughness": 0.58,
+      "ao": 0.28
+    },
+    "SLOT_GLASS_CLEAR": {
+      "kind": "glass",
+      "glass_tint": [
+        0.9,
+        0.96,
+        0.95
+      ],
+      "min_refl": 0.14,
+      "max_refl": 0.88,
+      "roughness": 0.028,
+      "waviness": 0.012
+    },
+    "HeroMat_ClayRoofTiles": {
+      "kind": "textured",
+      "texture": "roof_clay_tiles",
+      "tex_stem": "roof_tiles_clay",
+      "uv_scale": 1.0,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.25,
+      "normal": 1.25,
+      "ao": 0.4,
+      "bevel_m": 0.025,
+      "grunge_scale": 0.35,
+      "grunge": 0.26,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "HeroMat_WindowGreenWood": {
+      "kind": "textured",
+      "texture": "window_green_paint_wood",
+      "tex_stem": "wall_dado_green",
+      "uv_scale": 1.0,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.18,
+      "normal": 0.85,
+      "ao": 0.36,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "HeroMat_MeadowGrassGround": {
+      "kind": "textured",
+      "tex_stem": "foliage_sycamore_leaf",
+      "uv_scale": 0.25,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.2,
+      "normal": 0.75,
+      "ao": 0.3,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "HeroMat_MountainBasinRidges": {
+      "kind": "hook"
+    },
+    "Accent_OliveCanvas": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.24,
+        0.27,
+        0.16
+      ],
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_VintageGreenTin": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.14,
+        0.28,
+        0.18
+      ],
+      "roughness": 0.36,
+      "metallic": 0.65,
+      "coat": 0.25,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_AgedPaper": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.86,
+        0.81,
+        0.68
+      ],
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_CreamEnamel": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.9,
+        0.88,
+        0.82
+      ],
+      "roughness": 0.18,
+      "metallic": 0.0,
+      "coat": 0.65,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_DarkLeather": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.14,
+        0.06,
+        0.03
+      ],
+      "roughness": 0.42,
+      "metallic": 0.0,
+      "coat": 0.25,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_ChromeBright": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.84,
+        0.86,
+        0.88
+      ],
+      "roughness": 0.14,
+      "metallic": 0.95,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_CoupletRed": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.64,
+        0.04,
+        0.03
+      ],
+      "roughness": 0.68,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_EmberGlow": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.95,
+        0.28,
+        0.04
+      ],
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 4.5,
+      "emission": [
+        1,
+        0.36,
+        0.06
+      ]
+    },
+    "Accent_RedFlagCloth": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.62,
+        0.03,
+        0.03
+      ],
+      "roughness": 0.8,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.18,
+      "transparency": 0.0,
+      "emission_strength": 0.0,
+      "translucency_tint": [
+        0.62,
+        0.03,
+        0.03
+      ]
+    },
+    "Accent_EnamelGreenLamp": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.1,
+        0.24,
+        0.16
+      ],
+      "roughness": 0.22,
+      "metallic": 0.35,
+      "coat": 0.55,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_VintageMintFan": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.48,
+        0.62,
+        0.56
+      ],
+      "roughness": 0.34,
+      "metallic": 0.45,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_AgedPorcelain": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.84,
+        0.82,
+        0.76
+      ],
+      "roughness": 0.22,
+      "metallic": 0.0,
+      "coat": 0.55,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_FireRedEnamel": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.52,
+        0.055,
+        0.045
+      ],
+      "roughness": 0.34,
+      "metallic": 0.4,
+      "coat": 0.35,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_BrassGold": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.82,
+        0.62,
+        0.22
+      ],
+      "roughness": 0.26,
+      "metallic": 0.88,
+      "coat": 0.2,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_BasketballOrange": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.72,
+        0.22,
+        0.05
+      ],
+      "roughness": 0.62,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_EnamelBlueRim": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.06,
+        0.14,
+        0.36
+      ],
+      "roughness": 0.22,
+      "metallic": 0.0,
+      "coat": 0.55,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_ChalkYellow": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.94,
+        0.8,
+        0.28
+      ],
+      "roughness": 0.92,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_DarkRubber": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.04,
+        0.04,
+        0.045
+      ],
+      "roughness": 0.68,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_NavyCottonJacket": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.09,
+        0.14,
+        0.24
+      ],
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_WovenStrawCoir": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.68,
+        0.54,
+        0.3
+      ],
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_TextbookCrimson": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.48,
+        0.1,
+        0.08
+      ],
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_TextbookSlateBlue": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.12,
+        0.22,
+        0.36
+      ],
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_SpeakerCloth": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.34,
+        0.29,
+        0.22
+      ],
+      "roughness": 0.92,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_PorchWarmBulb": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        1,
+        0.86,
+        0.6
+      ],
+      "roughness": 0.18,
+      "metallic": 0.0,
+      "coat": 0.45,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 1.6,
+      "emission": [
+        1,
+        0.78,
+        0.42
+      ]
+    },
+    "Accent_LaundrySkyBlue": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.36,
+        0.56,
+        0.74
+      ],
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.16,
+      "transparency": 0.0,
+      "emission_strength": 0.0,
+      "translucency_tint": [
+        0.36,
+        0.56,
+        0.74
+      ]
+    },
+    "Accent_LaundryFloralCoral": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.76,
+        0.24,
+        0.22
+      ],
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.14,
+      "transparency": 0.0,
+      "emission_strength": 0.0,
+      "translucency_tint": [
+        0.76,
+        0.24,
+        0.22
+      ]
+    },
+    "Accent_LaundryCreamLinen": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.92,
+        0.88,
+        0.78
+      ],
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.2,
+      "transparency": 0.0,
+      "emission_strength": 0.0,
+      "translucency_tint": [
+        0.92,
+        0.88,
+        0.78
+      ]
+    },
+    "Accent_LaundryIndigo": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.11,
+        0.17,
+        0.3
+      ],
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_TerracottaPot": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.54,
+        0.24,
+        0.14
+      ],
+      "roughness": 0.76,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_BalconyFoliage": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.16,
+        0.34,
+        0.14
+      ],
+      "roughness": 0.68,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.22,
+      "transparency": 0.0,
+      "emission_strength": 0.0,
+      "translucency_tint": [
+        0.16,
+        0.34,
+        0.14
+      ]
+    },
+    "Accent_BlossomGoldRed": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.84,
+        0.18,
+        0.1
+      ],
+      "roughness": 0.62,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "HeroMat_DistantReflectiveGlass": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.04,
+        0.08,
+        0.11
+      ],
+      "roughness": 0.04,
+      "metallic": 0.15,
+      "coat": 0.88,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_DarkRoomInterior": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.035,
+        0.04,
+        0.05
+      ],
+      "roughness": 0.94,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "Accent_WarmLitRoom": {
+      "kind": "solid",
+      "family": "custom",
+      "base_color": [
+        0.86,
+        0.72,
+        0.5
+      ],
+      "roughness": 0.9,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.65,
+      "emission": [
+        1,
+        0.76,
+        0.42
+      ]
+    },
+    "HeroMat_ArchReflectiveGlass": {
+      "kind": "glass",
+      "glass_tint": [
+        0.3,
+        0.38,
+        0.42
+      ],
+      "min_refl": 0.24,
+      "max_refl": 0.92,
+      "roughness": 0.032,
+      "waviness": 0.018
+    },
+    "HeroMat_ClearDisplayGlass": {
+      "kind": "glass",
+      "glass_tint": [
+        0.95,
+        0.97,
+        0.96
+      ],
+      "min_refl": 0.05,
+      "max_refl": 0.42,
+      "roughness": 0.022,
+      "waviness": 0.008
+    },
+    "HeroDecal_VintageGlobeMap": {
+      "kind": "image_sphere",
+      "image": "globe_world_map_decal.png",
+      "roughness": 0.28,
+      "coat": 0.45
+    },
+    "HeroDecal_Chalkboard": {
+      "kind": "decal",
+      "image": "chalkboard_slate_albedo.png",
+      "axis": "XZ",
+      "roughness": 0.88
+    },
+    "HeroDecal_ClockDial": {
+      "kind": "decal",
+      "image": "clock_dial_decal.png",
+      "axis": "XZ",
+      "roughness": 0.55
+    },
+    "Foliage_DeepPineGreen": {
+      "kind": "foliage",
+      "files": {
+        "albedo": "foliage_leaf_sprig_cutout.png",
+        "alpha": "foliage_leaf_sprig_cutout_alpha.png"
+      },
+      "tint": [
+        0.24,
+        0.56,
+        0.3
+      ],
+      "translucency": 0.42,
+      "translucency_tint": "#204A28",
+      "roughness": 0.58,
+      "ao": 0.28
+    },
+    "Foliage_ForestJadeGreen": {
+      "kind": "foliage",
+      "files": {
+        "albedo": "foliage_leaf_sprig_cutout.png",
+        "alpha": "foliage_leaf_sprig_cutout_alpha.png"
+      },
+      "tint": [
+        0.38,
+        0.72,
+        0.34
+      ],
+      "translucency": 0.42,
+      "translucency_tint": "#35682A",
+      "roughness": 0.58,
+      "ao": 0.28
+    },
+    "Foliage_AutumnAmber": {
+      "kind": "foliage",
+      "files": {
+        "albedo": "foliage_leaf_sprig_cutout.png",
+        "alpha": "foliage_leaf_sprig_cutout_alpha.png"
+      },
+      "tint": [
+        1.22,
+        0.72,
+        0.24
+      ],
+      "translucency": 0.42,
+      "translucency_tint": "#B56A1E",
+      "roughness": 0.58,
+      "ao": 0.28
+    },
+    "SLOT_GRASS_MEADOW": {
+      "texture": "grass_clover_cards",
+      "kind": "textured",
+      "tex_stem": "foliage_sycamore_leaf",
+      "uv_scale": 0.25,
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "coat": 0.0,
+      "bump": 0.2,
+      "normal": 0.75,
+      "ao": 0.3,
+      "bevel_m": 0.0,
+      "grunge_scale": 0.55,
+      "grunge": 0.0,
+      "translucency": 0.0,
+      "transparency": 0.0,
+      "emission_strength": 0.0
+    },
+    "SLOT_ROAD_PAINT": {
+      "family": "aged_plaster",
+      "kind": "solid",
+      "base_color": "#D9D4C6",
+      "roughness": 0.7,
+      "metallic": 0.0
+    }
+  },
+  "decals": [
+    {
+      "match": "prop_slogan_banner",
+      "image": "slogan_banner_decal_cropped.png",
+      "axis": "XZ",
+      "roughness": 0.78
+    },
+    {
+      "match": "prop_china_wall_map",
+      "image": "china_map_decal.png",
+      "axis": "XZ",
+      "roughness": 0.8
+    },
+    {
+      "match": "yard_notice_kiosk_Board",
+      "image": "notice_kiosk_decal.png",
+      "axis": "XZ",
+      "roughness": 0.84,
+      "emission_strength": 0.3
+    },
+    {
+      "match": "site_main_iron_gate_Sign",
+      "image": "gate_arch_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.55,
+      "flip_x": true
+    },
+    {
+      "match": "env_corner_tuck_shop_Sign",
+      "image": "tuck_shop_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.62,
+      "flip_x": true
+    },
+    {
+      "match": "env_corner_tuck_shop_Menu",
+      "image": "tuck_shop_menu_decal.png",
+      "axis": "XZ",
+      "roughness": 0.84,
+      "flip_x": true
+    },
+    {
+      "match": "env_town_supply_coop_Sign",
+      "image": "town_coop_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.55
+    },
+    {
+      "match": "env_town_cinema_hall_Sign",
+      "image": "town_cinema_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.58
+    },
+    {
+      "match": "env_town_post_clinic_Sign",
+      "image": "town_post_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.55
+    },
+    {
+      "match": "yard_flagpole_and_flag_Flag",
+      "image": "red_flag_fabric.png",
+      "axis": "XZ",
+      "roughness": 0.78,
+      "translucency": 0.22
+    },
+    {
+      "match": "yard_notice_kiosk_BoardBack",
+      "image": "notice_kiosk_decal.png",
+      "axis": "XZ",
+      "roughness": 0.84,
+      "flip_x": true,
+      "emission_strength": 0.3
+    },
+    {
+      "match": "env_street_repair_stall_Sign",
+      "image": "repair_stall_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.72
+    },
+    {
+      "match": "site_main_iron_gate_SignBack",
+      "image": "gate_arch_sign_back_decal.png",
+      "axis": "XZ",
+      "roughness": 0.55
+    },
+    {
+      "match": "prop_town_bus_stop_kiosk_Sign",
+      "image": "town_bus_stop_decal.png",
+      "axis": "XZ",
+      "roughness": 0.65
+    },
+    {
+      "match": "ext_school_nameplate_sign_Face",
+      "image": "school_plaque_decal.png",
+      "axis": "YZ",
+      "roughness": 0.52,
+      "flip_x": true
+    },
+    {
+      "match": "prop_fire_extinguisher_box_Sign",
+      "image": "fire_hydrant_decal.png",
+      "axis": "YZ",
+      "roughness": 0.42,
+      "flip_x": true
+    },
+    {
+      "match": "env_street_newspaper_kiosk_Sign",
+      "image": "newspaper_kiosk_decal.png",
+      "axis": "XZ",
+      "roughness": 0.56,
+      "flip_x": true
+    },
+    {
+      "match": "env_vintage_payphone_booth_Sign",
+      "image": "payphone_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.48
+    },
+    {
+      "match": "env_vintage_apartment_block_Sign",
+      "image": "shopfront_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.58,
+      "flip_x": true
+    },
+    {
+      "match": "prop_street_vendor_pushcart_Sign",
+      "image": "pushcart_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.64
+    },
+    {
+      "match": "env_town_two_story_shophouse_Sign",
+      "image": "town_shophouse_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.72
+    },
+    {
+      "match": "prop_street_bulletin_signpost_Sign",
+      "image": "street_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.34
+    },
+    {
+      "match": "prop_street_bulletin_signpost_Board",
+      "image": "street_bulletin_decal.png",
+      "axis": "XZ",
+      "roughness": 0.84
+    }
+  ],
+  "assign": [
+    {
+      "match": "furn_chalkboard_framed",
+      "index": 1,
+      "material": "HeroDecal_Chalkboard",
+      "min_slots": 2
+    },
+    {
+      "match": "furn_chalkboard_framed",
+      "index": 2,
+      "material": "Accent_BrassGold",
+      "min_slots": 6
+    },
+    {
+      "match": "furn_chalkboard_framed",
+      "index": 3,
+      "material": "Accent_AgedPaper",
+      "min_slots": 6
+    },
+    {
+      "match": "furn_chalkboard_framed",
+      "index": 4,
+      "material": "Accent_ChalkYellow",
+      "min_slots": 6
+    },
+    {
+      "match": "furn_chalkboard_framed",
+      "index": 5,
+      "material": "Accent_RedFlagCloth",
+      "min_slots": 6
+    },
+    {
+      "match": "furn_wall_clock_vintage",
+      "index": 1,
+      "material": "HeroDecal_ClockDial",
+      "min_slots": 2
+    },
+    {
+      "match": "furn_wall_clock_vintage",
+      "index": 3,
+      "material": "Accent_BrassGold",
+      "min_slots": 5
+    },
+    {
+      "match": "furn_wall_clock_vintage",
+      "index": 4,
+      "material": "Accent_RedFlagCloth",
+      "min_slots": 5
+    },
+    {
+      "match": "ext_pitched_roof_main",
+      "index": 0,
+      "material": "HeroMat_ClayRoofTiles"
+    },
+    {
+      "match": "context_distant_town_roofs_3d",
+      "index": 1,
+      "material": "HeroMat_ClayRoofTiles",
+      "min_slots": 2
+    },
+    {
+      "match": "context_distant_town_roofs_3d",
+      "index": 3,
+      "material": "HeroMat_DistantReflectiveGlass",
+      "min_slots": 4
+    },
+    {
+      "match": "context_distant_town_roofs_3d",
+      "index": 6,
+      "material": "Accent_LaundryFloralCoral",
+      "min_slots": 9
+    },
+    {
+      "match": "context_distant_town_roofs_3d",
+      "index": 7,
+      "material": "Accent_LaundrySkyBlue",
+      "min_slots": 9
+    },
+    {
+      "match": "context_distant_town_roofs_3d",
+      "index": 8,
+      "material": "Accent_BalconyFoliage",
+      "min_slots": 9
+    },
+    {
+      "match": "context_distant_town_roofs_3d",
+      "index": 9,
+      "material": "Accent_WarmLitRoom",
+      "min_slots": 10
+    },
+    {
+      "match": "env_town_supply_coop",
+      "index": 3,
+      "material": "HeroMat_ArchReflectiveGlass",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_supply_coop",
+      "index": 4,
+      "material": "HeroMat_ClayRoofTiles",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_supply_coop",
+      "index": 8,
+      "material": "Accent_DarkRoomInterior",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_supply_coop",
+      "index": 9,
+      "material": "Accent_WarmLitRoom",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_supply_coop",
+      "index": 10,
+      "material": "Accent_PorchWarmBulb",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_supply_coop",
+      "index": 11,
+      "material": "Accent_CoupletRed",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_supply_coop",
+      "index": 12,
+      "material": "Accent_EnamelGreenLamp",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_supply_coop",
+      "index": 13,
+      "material": "Accent_LaundrySkyBlue",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_supply_coop",
+      "index": 14,
+      "material": "Accent_BalconyFoliage",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_cinema_hall",
+      "index": 3,
+      "material": "HeroMat_ArchReflectiveGlass",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_cinema_hall",
+      "index": 4,
+      "material": "HeroMat_ClayRoofTiles",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_cinema_hall",
+      "index": 8,
+      "material": "Accent_DarkRoomInterior",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_cinema_hall",
+      "index": 9,
+      "material": "Accent_WarmLitRoom",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_cinema_hall",
+      "index": 10,
+      "material": "Accent_PorchWarmBulb",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_cinema_hall",
+      "index": 11,
+      "material": "Accent_CoupletRed",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_cinema_hall",
+      "index": 12,
+      "material": "Accent_EnamelGreenLamp",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_cinema_hall",
+      "index": 13,
+      "material": "Accent_LaundrySkyBlue",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_cinema_hall",
+      "index": 14,
+      "material": "Accent_BalconyFoliage",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_post_clinic",
+      "index": 3,
+      "material": "HeroMat_ArchReflectiveGlass",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_post_clinic",
+      "index": 4,
+      "material": "HeroMat_ClayRoofTiles",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_post_clinic",
+      "index": 8,
+      "material": "Accent_DarkRoomInterior",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_post_clinic",
+      "index": 9,
+      "material": "Accent_WarmLitRoom",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_post_clinic",
+      "index": 10,
+      "material": "Accent_PorchWarmBulb",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_post_clinic",
+      "index": 11,
+      "material": "Accent_CoupletRed",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_post_clinic",
+      "index": 12,
+      "material": "Accent_EnamelGreenLamp",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_post_clinic",
+      "index": 13,
+      "material": "Accent_LaundrySkyBlue",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_post_clinic",
+      "index": 14,
+      "material": "Accent_BalconyFoliage",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_two_story_shophouse",
+      "index": 3,
+      "material": "HeroMat_ArchReflectiveGlass",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_two_story_shophouse",
+      "index": 4,
+      "material": "HeroMat_ClayRoofTiles",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_two_story_shophouse",
+      "index": 8,
+      "material": "Accent_DarkRoomInterior",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_two_story_shophouse",
+      "index": 9,
+      "material": "Accent_WarmLitRoom",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_two_story_shophouse",
+      "index": 10,
+      "material": "Accent_PorchWarmBulb",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_two_story_shophouse",
+      "index": 11,
+      "material": "Accent_CoupletRed",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_two_story_shophouse",
+      "index": 12,
+      "material": "Accent_EnamelGreenLamp",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_two_story_shophouse",
+      "index": 13,
+      "material": "Accent_LaundrySkyBlue",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_two_story_shophouse",
+      "index": 14,
+      "material": "Accent_BalconyFoliage",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_courtyard_compound",
+      "index": 3,
+      "material": "HeroMat_ArchReflectiveGlass",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_courtyard_compound",
+      "index": 4,
+      "material": "HeroMat_ClayRoofTiles",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_courtyard_compound",
+      "index": 8,
+      "material": "Accent_DarkRoomInterior",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_courtyard_compound",
+      "index": 9,
+      "material": "Accent_WarmLitRoom",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_courtyard_compound",
+      "index": 10,
+      "material": "Accent_PorchWarmBulb",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_courtyard_compound",
+      "index": 11,
+      "material": "Accent_CoupletRed",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_courtyard_compound",
+      "index": 12,
+      "material": "Accent_EnamelGreenLamp",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_courtyard_compound",
+      "index": 13,
+      "material": "Accent_LaundrySkyBlue",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_town_courtyard_compound",
+      "index": 14,
+      "material": "Accent_BalconyFoliage",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "prop_town_bus_stop_kiosk",
+      "index": 3,
+      "material": "HeroMat_ArchReflectiveGlass",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "prop_town_bus_stop_kiosk",
+      "index": 4,
+      "material": "HeroMat_ClayRoofTiles",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "prop_town_bus_stop_kiosk",
+      "index": 8,
+      "material": "Accent_DarkRoomInterior",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "prop_town_bus_stop_kiosk",
+      "index": 9,
+      "material": "Accent_WarmLitRoom",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "prop_town_bus_stop_kiosk",
+      "index": 10,
+      "material": "Accent_PorchWarmBulb",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "prop_town_bus_stop_kiosk",
+      "index": 11,
+      "material": "Accent_CoupletRed",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "prop_town_bus_stop_kiosk",
+      "index": 12,
+      "material": "Accent_EnamelGreenLamp",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "prop_town_bus_stop_kiosk",
+      "index": 13,
+      "material": "Accent_LaundrySkyBlue",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "prop_town_bus_stop_kiosk",
+      "index": 14,
+      "material": "Accent_BalconyFoliage",
+      "min_slots": 15,
+      "exclude": [
+        "_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_apartment_block",
+      "index": 4,
+      "material": "HeroMat_ArchReflectiveGlass",
+      "min_slots": 7,
+      "exclude": [
+        "env_vintage_apartment_block_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_apartment_block",
+      "index": 6,
+      "material": "HeroMat_ClayRoofTiles",
+      "min_slots": 7,
+      "exclude": [
+        "env_vintage_apartment_block_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_apartment_block",
+      "index": 7,
+      "material": "Accent_LaundrySkyBlue",
+      "min_slots": 14,
+      "exclude": [
+        "env_vintage_apartment_block_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_apartment_block",
+      "index": 8,
+      "material": "Accent_LaundryFloralCoral",
+      "min_slots": 14,
+      "exclude": [
+        "env_vintage_apartment_block_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_apartment_block",
+      "index": 9,
+      "material": "Accent_LaundryCreamLinen",
+      "min_slots": 14,
+      "exclude": [
+        "env_vintage_apartment_block_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_apartment_block",
+      "index": 10,
+      "material": "Accent_LaundryIndigo",
+      "min_slots": 14,
+      "exclude": [
+        "env_vintage_apartment_block_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_apartment_block",
+      "index": 11,
+      "material": "Accent_TerracottaPot",
+      "min_slots": 14,
+      "exclude": [
+        "env_vintage_apartment_block_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_apartment_block",
+      "index": 12,
+      "material": "Accent_BalconyFoliage",
+      "min_slots": 14,
+      "exclude": [
+        "env_vintage_apartment_block_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_apartment_block",
+      "index": 13,
+      "material": "Accent_BlossomGoldRed",
+      "min_slots": 14,
+      "exclude": [
+        "env_vintage_apartment_block_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_apartment_block",
+      "index": 15,
+      "material": "Accent_DarkRoomInterior",
+      "min_slots": 17,
+      "exclude": [
+        "env_vintage_apartment_block_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_apartment_block",
+      "index": 16,
+      "material": "Accent_WarmLitRoom",
+      "min_slots": 17,
+      "exclude": [
+        "env_vintage_apartment_block_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_apartment_block",
+      "index": 17,
+      "material": "Accent_PorchWarmBulb",
+      "min_slots": 18,
+      "exclude": [
+        "env_vintage_apartment_block_Sign"
+      ]
+    },
+    {
+      "match": "env_corner_tuck_shop",
+      "index": 6,
+      "material": "HeroMat_ClayRoofTiles",
+      "min_slots": 7,
+      "exclude": [
+        "env_corner_tuck_shop_Sign",
+        "env_corner_tuck_shop_Menu"
+      ]
+    },
+    {
+      "match": "env_corner_tuck_shop",
+      "index": 7,
+      "material": "HeroMat_ArchReflectiveGlass",
+      "min_slots": 10,
+      "exclude": [
+        "env_corner_tuck_shop_Sign",
+        "env_corner_tuck_shop_Menu"
+      ]
+    },
+    {
+      "match": "env_corner_tuck_shop",
+      "index": 8,
+      "material": "Accent_DarkRoomInterior",
+      "min_slots": 10,
+      "exclude": [
+        "env_corner_tuck_shop_Sign",
+        "env_corner_tuck_shop_Menu"
+      ]
+    },
+    {
+      "match": "env_corner_tuck_shop",
+      "index": 9,
+      "material": "Accent_WarmLitRoom",
+      "min_slots": 10,
+      "exclude": [
+        "env_corner_tuck_shop_Sign",
+        "env_corner_tuck_shop_Menu"
+      ]
+    },
+    {
+      "match": "yard_notice_kiosk",
+      "index": 1,
+      "material": "HeroMat_ClearDisplayGlass",
+      "min_slots": 5,
+      "exclude": [
+        "yard_notice_kiosk_Board"
+      ]
+    },
+    {
+      "match": "yard_notice_kiosk",
+      "index": 3,
+      "material": "HeroMat_ClayRoofTiles",
+      "min_slots": 5,
+      "exclude": [
+        "yard_notice_kiosk_Board"
+      ]
+    },
+    {
+      "match": "yard_notice_kiosk",
+      "index": 4,
+      "material": "Accent_BrassGold",
+      "min_slots": 5,
+      "exclude": [
+        "yard_notice_kiosk_Board"
+      ]
+    },
+    {
+      "match": "env_alley_courtyard_house",
+      "index": 3,
+      "material": "HeroMat_ArchReflectiveGlass",
+      "min_slots": 5
+    },
+    {
+      "match": "env_alley_courtyard_house",
+      "index": 4,
+      "material": "HeroMat_ClayRoofTiles",
+      "min_slots": 5
+    },
+    {
+      "match": "env_alley_courtyard_house",
+      "index": 8,
+      "material": "Accent_LaundrySkyBlue",
+      "min_slots": 16
+    },
+    {
+      "match": "env_alley_courtyard_house",
+      "index": 9,
+      "material": "Accent_LaundryFloralCoral",
+      "min_slots": 16
+    },
+    {
+      "match": "env_alley_courtyard_house",
+      "index": 10,
+      "material": "Accent_LaundryCreamLinen",
+      "min_slots": 16
+    },
+    {
+      "match": "env_alley_courtyard_house",
+      "index": 11,
+      "material": "Accent_TerracottaPot",
+      "min_slots": 16
+    },
+    {
+      "match": "env_alley_courtyard_house",
+      "index": 12,
+      "material": "Accent_BalconyFoliage",
+      "min_slots": 16
+    },
+    {
+      "match": "env_alley_courtyard_house",
+      "index": 13,
+      "material": "Accent_BlossomGoldRed",
+      "min_slots": 16
+    },
+    {
+      "match": "env_alley_courtyard_house",
+      "index": 14,
+      "material": "Accent_DarkRoomInterior",
+      "min_slots": 16
+    },
+    {
+      "match": "env_alley_courtyard_house",
+      "index": 15,
+      "material": "Accent_WarmLitRoom",
+      "min_slots": 16
+    },
+    {
+      "match": "env_alley_courtyard_house",
+      "index": 16,
+      "material": "Accent_PorchWarmBulb",
+      "min_slots": 17
+    },
+    {
+      "match": "env_alley_courtyard_house",
+      "index": 17,
+      "material": "Accent_BrassGold",
+      "min_slots": 19
+    },
+    {
+      "match": "env_alley_courtyard_house",
+      "index": 18,
+      "material": "Accent_CoupletRed",
+      "min_slots": 19
+    },
+    {
+      "match": "yard_guard_booth_small",
+      "index": 3,
+      "material": "HeroMat_ArchReflectiveGlass",
+      "min_slots": 6
+    },
+    {
+      "match": "yard_guard_booth_small",
+      "index": 5,
+      "material": "HeroMat_ClayRoofTiles",
+      "min_slots": 6
+    },
+    {
+      "match": "yard_guard_booth_small",
+      "index": 7,
+      "material": "Accent_WarmLitRoom",
+      "min_slots": 10
+    },
+    {
+      "match": "yard_guard_booth_small",
+      "index": 8,
+      "material": "Accent_LaundryCreamLinen",
+      "min_slots": 10
+    },
+    {
+      "match": "yard_guard_booth_small",
+      "index": 9,
+      "material": "Accent_PorchWarmBulb",
+      "min_slots": 10
+    },
+    {
+      "match": "prop_canvas_schoolbag",
+      "index": 0,
+      "material": "Accent_OliveCanvas"
+    },
+    {
+      "match": "prop_tin_pencil_case",
+      "index": 0,
+      "material": "Accent_VintageGreenTin"
+    },
+    {
+      "match": "prop_tin_pencil_case",
+      "index": 2,
+      "material": "Accent_BrassGold",
+      "min_slots": 3
+    },
+    {
+      "match": "prop_tin_pencil_case",
+      "index": 4,
+      "material": "Accent_AgedPaper",
+      "min_slots": 5
+    },
+    {
+      "match": "prop_open_textbook",
+      "index": 0,
+      "material": "Accent_AgedPaper"
+    },
+    {
+      "match": "prop_open_textbook",
+      "index": 3,
+      "material": "Accent_RedFlagCloth",
+      "min_slots": 4
+    },
+    {
+      "match": "prop_book_stack_set",
+      "index": 0,
+      "material": "Accent_AgedPaper"
+    },
+    {
+      "match": "prop_book_stack_set",
+      "index": 1,
+      "material": "Accent_TextbookCrimson",
+      "min_slots": 4
+    },
+    {
+      "match": "prop_book_stack_set",
+      "index": 2,
+      "material": "Accent_TextbookSlateBlue",
+      "min_slots": 4
+    },
+    {
+      "match": "prop_book_stack_set",
+      "index": 3,
+      "material": "Accent_OliveCanvas",
+      "min_slots": 4
+    },
+    {
+      "match": "prop_wall_speaker_pa",
+      "index": 1,
+      "material": "Accent_SpeakerCloth",
+      "min_slots": 3
+    },
+    {
+      "match": "prop_wall_speaker_pa",
+      "index": 2,
+      "material": "Accent_BrassGold",
+      "min_slots": 3
+    },
+    {
+      "match": "prop_cleaning_corner_set",
+      "index": 2,
+      "material": "Accent_WovenStrawCoir",
+      "min_slots": 5
+    },
+    {
+      "match": "prop_cleaning_corner_set",
+      "index": 3,
+      "material": "Accent_CreamEnamel",
+      "min_slots": 5
+    },
+    {
+      "match": "prop_cleaning_corner_set",
+      "index": 4,
+      "material": "Accent_RedFlagCloth",
+      "min_slots": 5
+    },
+    {
+      "match": "prop_corridor_coat_hooks",
+      "index": 1,
+      "material": "Accent_BrassGold",
+      "min_slots": 6
+    },
+    {
+      "match": "prop_corridor_coat_hooks",
+      "index": 2,
+      "material": "Accent_OliveCanvas",
+      "min_slots": 6
+    },
+    {
+      "match": "prop_corridor_coat_hooks",
+      "index": 3,
+      "material": "Accent_NavyCottonJacket",
+      "min_slots": 6
+    },
+    {
+      "match": "prop_corridor_coat_hooks",
+      "index": 4,
+      "material": "Accent_RedFlagCloth",
+      "min_slots": 6
+    },
+    {
+      "match": "prop_corridor_coat_hooks",
+      "index": 5,
+      "material": "Accent_WovenStrawCoir",
+      "min_slots": 6
+    },
+    {
+      "match": "ext_school_nameplate_sign",
+      "index": 1,
+      "material": "Accent_BrassGold",
+      "min_slots": 2,
+      "exclude": [
+        "ext_school_nameplate_sign_Face"
+      ]
+    },
+    {
+      "match": "yard_trash_bin_vintage",
+      "index": 2,
+      "material": "Accent_EnamelGreenLamp",
+      "min_slots": 4
+    },
+    {
+      "match": "yard_trash_bin_vintage",
+      "index": 3,
+      "material": "Accent_AgedPaper",
+      "min_slots": 4
+    },
+    {
+      "match": "yard_wooden_bench",
+      "index": 2,
+      "material": "Accent_BrassGold",
+      "min_slots": 3
+    },
+    {
+      "match": "prop_chalk_box_eraser",
+      "index": 1,
+      "material": "Accent_AgedPaper",
+      "min_slots": 3
+    },
+    {
+      "match": "prop_chalk_box_eraser",
+      "index": 2,
+      "material": "Accent_ChalkYellow",
+      "min_slots": 3
+    },
+    {
+      "match": "prop_enamel_thermos_mug",
+      "index": 0,
+      "material": "Accent_CreamEnamel"
+    },
+    {
+      "match": "prop_enamel_thermos_mug",
+      "index": 1,
+      "material": "Accent_EnamelBlueRim",
+      "min_slots": 2
+    },
+    {
+      "match": "prop_enamel_thermos_mug",
+      "index": 3,
+      "material": "Accent_FireRedEnamel",
+      "min_slots": 4
+    },
+    {
+      "match": "yard_basketball_hoop",
+      "index": 3,
+      "material": "Accent_BasketballOrange",
+      "min_slots": 4
+    },
+    {
+      "match": "prop_vintage_globe",
+      "index": 1,
+      "material": "Accent_BrassGold",
+      "min_slots": 2
+    },
+    {
+      "match": "prop_vintage_globe_Sphere",
+      "index": 0,
+      "material": "HeroDecal_VintageGlobeMap"
+    },
+    {
+      "match": "yard_vintage_bicycle",
+      "index": 1,
+      "material": "Accent_DarkLeather",
+      "min_slots": 4
+    },
+    {
+      "match": "yard_vintage_bicycle",
+      "index": 2,
+      "material": "Accent_ChromeBright",
+      "min_slots": 4
+    },
+    {
+      "match": "yard_vintage_bicycle",
+      "index": 3,
+      "material": "Accent_OliveCanvas",
+      "min_slots": 4
+    },
+    {
+      "match": "yard_flagpole_and_flag",
+      "index": 2,
+      "material": "Accent_BrassGold",
+      "min_slots": 3,
+      "exclude": [
+        "yard_flagpole_and_flag_Flag"
+      ]
+    },
+    {
+      "match": "arch_casement_window_sash",
+      "index": 0,
+      "material": "HeroMat_WindowGreenWood"
+    },
+    {
+      "match": "arch_transom_hopper_window",
+      "index": 0,
+      "material": "HeroMat_WindowGreenWood"
+    },
+    {
+      "match": "cor_sash_1740x1740",
+      "index": 0,
+      "material": "HeroMat_WindowGreenWood"
+    },
+    {
+      "match": "furn_pendant_enamel_lamp",
+      "index": 0,
+      "material": "Accent_EnamelGreenLamp"
+    },
+    {
+      "match": "furn_ceiling_fan_vintage",
+      "index": 0,
+      "material": "Accent_VintageMintFan"
+    },
+    {
+      "match": "prop_vintage_standing_fan",
+      "index": 0,
+      "material": "Accent_VintageMintFan"
+    },
+    {
+      "match": "prop_vintage_standing_fan",
+      "index": 2,
+      "material": "Accent_CreamEnamel",
+      "min_slots": 3
+    },
+    {
+      "match": "prop_vintage_standing_fan",
+      "index": 3,
+      "material": "Accent_DarkRubber",
+      "min_slots": 4
+    },
+    {
+      "match": "env_street_newspaper_kiosk",
+      "index": 2,
+      "material": "HeroMat_ArchReflectiveGlass",
+      "min_slots": 5,
+      "exclude": [
+        "env_street_newspaper_kiosk_Sign"
+      ]
+    },
+    {
+      "match": "env_street_newspaper_kiosk",
+      "index": 4,
+      "material": "Accent_RedFlagCloth",
+      "min_slots": 5,
+      "exclude": [
+        "env_street_newspaper_kiosk_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_payphone_booth",
+      "index": 0,
+      "material": "Accent_EnamelGreenLamp",
+      "min_slots": 5,
+      "exclude": [
+        "env_vintage_payphone_booth_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_payphone_booth",
+      "index": 1,
+      "material": "HeroMat_ArchReflectiveGlass",
+      "min_slots": 5,
+      "exclude": [
+        "env_vintage_payphone_booth_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_payphone_booth",
+      "index": 3,
+      "material": "Accent_FireRedEnamel",
+      "min_slots": 5,
+      "exclude": [
+        "env_vintage_payphone_booth_Sign"
+      ]
+    },
+    {
+      "match": "env_vintage_payphone_booth",
+      "index": 4,
+      "material": "Accent_PorchWarmBulb",
+      "min_slots": 5,
+      "exclude": [
+        "env_vintage_payphone_booth_Sign"
+      ]
+    },
+    {
+      "match": "env_street_repair_stall",
+      "index": 2,
+      "material": "Accent_DarkRubber",
+      "min_slots": 6,
+      "exclude": [
+        "env_street_repair_stall_Sign"
+      ]
+    },
+    {
+      "match": "env_street_repair_stall",
+      "index": 3,
+      "material": "Accent_TextbookSlateBlue",
+      "min_slots": 6,
+      "exclude": [
+        "env_street_repair_stall_Sign"
+      ]
+    },
+    {
+      "match": "env_street_repair_stall",
+      "index": 4,
+      "material": "Accent_CreamEnamel",
+      "min_slots": 6,
+      "exclude": [
+        "env_street_repair_stall_Sign"
+      ]
+    },
+    {
+      "match": "env_street_repair_stall",
+      "index": 5,
+      "material": "Accent_FireRedEnamel",
+      "min_slots": 6,
+      "exclude": [
+        "env_street_repair_stall_Sign"
+      ]
+    },
+    {
+      "match": "env_street_repair_stall",
+      "index": 6,
+      "material": "Accent_PorchWarmBulb",
+      "min_slots": 7,
+      "exclude": [
+        "env_street_repair_stall_Sign"
+      ]
+    },
+    {
+      "match": "env_street_utility_poles",
+      "index": 3,
+      "material": "Accent_PorchWarmBulb",
+      "min_slots": 4
+    },
+    {
+      "match": "prop_street_vendor_pushcart",
+      "index": 2,
+      "material": "Accent_CreamEnamel",
+      "min_slots": 6,
+      "exclude": [
+        "prop_street_vendor_pushcart_Sign"
+      ]
+    },
+    {
+      "match": "prop_street_vendor_pushcart",
+      "index": 3,
+      "material": "Accent_DarkRubber",
+      "min_slots": 6,
+      "exclude": [
+        "prop_street_vendor_pushcart_Sign"
+      ]
+    },
+    {
+      "match": "prop_street_vendor_pushcart",
+      "index": 4,
+      "material": "Accent_EnamelGreenLamp",
+      "min_slots": 6,
+      "exclude": [
+        "prop_street_vendor_pushcart_Sign"
+      ]
+    },
+    {
+      "match": "prop_street_vendor_pushcart",
+      "index": 5,
+      "material": "Accent_RedFlagCloth",
+      "min_slots": 6,
+      "exclude": [
+        "prop_street_vendor_pushcart_Sign"
+      ]
+    },
+    {
+      "match": "prop_vintage_cargo_tricycle",
+      "index": 2,
+      "material": "Accent_DarkRubber",
+      "min_slots": 5
+    },
+    {
+      "match": "prop_vintage_cargo_tricycle",
+      "index": 3,
+      "material": "Accent_WovenStrawCoir",
+      "min_slots": 5
+    },
+    {
+      "match": "prop_vintage_cargo_tricycle",
+      "index": 4,
+      "material": "Accent_VintageGreenTin",
+      "min_slots": 5
+    },
+    {
+      "match": "prop_street_coal_stove_set",
+      "index": 1,
+      "material": "Accent_DarkRubber",
+      "min_slots": 4
+    },
+    {
+      "match": "prop_street_coal_stove_set",
+      "index": 3,
+      "material": "Accent_CreamEnamel",
+      "min_slots": 4
+    },
+    {
+      "match": "prop_street_coal_stove_set",
+      "index": 5,
+      "material": "Accent_EmberGlow",
+      "min_slots": 6
+    },
+    {
+      "match": "prop_street_bulletin_signpost",
+      "index": 3,
+      "material": "HeroMat_ClayRoofTiles",
+      "min_slots": 4,
+      "exclude": [
+        "prop_street_bulletin_signpost_Board",
+        "prop_street_bulletin_signpost_Sign"
+      ]
+    },
+    {
+      "match": "env_county_landmarks_tower",
+      "index": 4,
+      "material": "HeroMat_DistantReflectiveGlass",
+      "min_slots": 5
+    },
+    {
+      "match": "env_county_smokestack_boiler",
+      "index": 4,
+      "material": "HeroMat_ClayRoofTiles",
+      "min_slots": 6
+    },
+    {
+      "match": "env_county_smokestack_boiler",
+      "index": 5,
+      "material": "HeroMat_DistantReflectiveGlass",
+      "min_slots": 6
+    },
+    {
+      "match": "context_distant_hills_3d",
+      "index": 0,
+      "material": "HeroMat_MountainBasinRidges"
+    },
+    {
+      "match": "context_distant_treeline_3d",
+      "index": 2,
+      "material": "Foliage_ForestJadeGreen",
+      "min_slots": 5
+    },
+    {
+      "match": "context_distant_treeline_3d",
+      "index": 3,
+      "material": "Foliage_AutumnAmber",
+      "min_slots": 5
+    },
+    {
+      "match": "context_distant_treeline_3d",
+      "index": 4,
+      "material": "Foliage_DeepPineGreen",
+      "min_slots": 5
+    },
+    {
+      "match": "prop_ceramic_wash_trough",
+      "index": 0,
+      "material": "Accent_AgedPorcelain"
+    },
+    {
+      "match": "prop_ceramic_wash_trough",
+      "index": 3,
+      "material": "Accent_EnamelGreenLamp",
+      "min_slots": 5
+    },
+    {
+      "match": "prop_ceramic_wash_trough",
+      "index": 4,
+      "material": "Accent_RedFlagCloth",
+      "min_slots": 5
+    },
+    {
+      "match": "yard_bicycle_shed",
+      "index": 3,
+      "material": "Accent_EnamelGreenLamp",
+      "min_slots": 4
+    },
+    {
+      "match": "yard_bicycle_shed",
+      "index": 5,
+      "material": "Accent_PorchWarmBulb",
+      "min_slots": 6
+    },
+    {
+      "match": "prop_fire_extinguisher_box",
+      "index": 0,
+      "material": "Accent_FireRedEnamel",
+      "exclude": [
+        "prop_fire_extinguisher_box_Sign",
+        "prop_fire_extinguisher_box_Glass"
+      ]
+    },
+    {
+      "match": "prop_fire_extinguisher_box",
+      "index": 2,
+      "material": "Accent_BrassGold",
+      "min_slots": 5,
+      "exclude": [
+        "prop_fire_extinguisher_box_Sign",
+        "prop_fire_extinguisher_box_Glass"
+      ]
+    },
+    {
+      "match": "prop_fire_extinguisher_box",
+      "index": 3,
+      "material": "Accent_DarkRubber",
+      "min_slots": 5,
+      "exclude": [
+        "prop_fire_extinguisher_box_Sign",
+        "prop_fire_extinguisher_box_Glass"
+      ]
+    },
+    {
+      "match": "prop_fire_extinguisher_box",
+      "index": 4,
+      "material": "Accent_CreamEnamel",
+      "min_slots": 5,
+      "exclude": [
+        "prop_fire_extinguisher_box_Sign",
+        "prop_fire_extinguisher_box_Glass"
+      ]
+    },
+    {
+      "match": "prop_trophy_notice_cabinet",
+      "index": 2,
+      "material": "Accent_BrassGold",
+      "min_slots": 5
+    },
+    {
+      "match": "prop_trophy_notice_cabinet",
+      "index": 3,
+      "material": "Accent_RedFlagCloth",
+      "min_slots": 5
+    },
+    {
+      "match": "prop_trophy_notice_cabinet",
+      "index": 4,
+      "material": "Accent_AgedPaper",
+      "min_slots": 5
+    },
+    {
+      "match": "tree_",
+      "index": 0,
+      "material": "SLOT_BARK_TREE",
+      "only_if_empty": true
+    },
+    {
+      "match": "tree_cypress_perimeter",
+      "index": 1,
+      "material": "Foliage_DeepPineGreen",
+      "min_slots": 2
+    },
+    {
+      "match": "tree_locust_old_courtyard",
+      "index": 1,
+      "material": "Foliage_ForestJadeGreen",
+      "min_slots": 2
+    },
+    {
+      "match": "tree_sycamore_hero_b",
+      "index": 1,
+      "material": "Foliage_ForestJadeGreen",
+      "min_slots": 2
+    },
+    {
+      "match": "ext_window_green_casement",
+      "index": 1,
+      "material": "HeroMat_ArchReflectiveGlass"
+    },
+    {
+      "match": "ext_entrance_door",
+      "index": 1,
+      "material": "HeroMat_ArchReflectiveGlass"
+    }
+  ],
+  "bevel": {
+    "enabled": true,
+    "include_prefixes": [
+      "ext_",
+      "env_",
+      "site_",
+      "yard_"
+    ],
+    "exclude_contains": [
+      "terrain",
+      "flag",
+      "bicycle",
+      "landmarks_tower",
+      "county_smokestack",
+      "tv_relay_tower",
+      "repair_stall",
+      "payphone_booth"
+    ],
+    "exclude_suffixes": [
+      "_Sign",
+      "_Menu",
+      "_Board",
+      "_Glass"
+    ],
+    "width_m": 0.016,
+    "segments": 2,
+    "angle_deg": 32.0
+  },
+  "atmosphere": {
+    "instance_scatter_systems": false,
+    "volumes": [
+      {
+        "name": "Classroom_Tyndall_Volume",
+        "min_m": [
+          -3.4,
+          -4.5,
+          0.08
+        ],
+        "max_m": [
+          3.4,
+          4.5,
+          3.18
+        ],
+        "color": [
+          1.0,
+          0.9,
+          0.72
+        ],
+        "density": 0.011,
+        "anisotropy": 0.8
+      }
+    ],
+    "motes": [
+      {
+        "name": "Sunlit_Dust_Motes",
+        "min_m": [
+          -3.1,
+          -2.2,
+          0.95
+        ],
+        "max_m": [
+          -0.4,
+          2.8,
+          2.45
+        ],
+        "count": 95,
+        "radius_m": [
+          0.0012,
+          0.0022
+        ],
+        "color": [
+          1.0,
+          0.88,
+          0.58
+        ],
+        "emission_strength": 1.15,
+        "seed": 1988
+      }
+    ],
+    "lights": [
+      {
+        "name": "Dusk_Lamp_L",
+        "type": "SPOT",
+        "location_m": [
+          -1.55,
+          2.25,
+          2.5
+        ],
+        "energy": 340.0,
+        "color": [
+          1.0,
+          0.62,
+          0.24
+        ],
+        "spot_size_deg": 115.0,
+        "spot_blend": 0.45,
+        "radius_m": 0.12,
+        "moods": [
+          "dusk"
+        ]
+      },
+      {
+        "name": "Dusk_Lamp_R",
+        "type": "SPOT",
+        "location_m": [
+          1.65,
+          2.25,
+          2.5
+        ],
+        "energy": 340.0,
+        "color": [
+          1.0,
+          0.62,
+          0.24
+        ],
+        "spot_size_deg": 115.0,
+        "spot_blend": 0.45,
+        "radius_m": 0.12,
+        "moods": [
+          "dusk"
+        ]
+      },
+      {
+        "name": "Dusk_Lamp_Center",
+        "type": "SPOT",
+        "location_m": [
+          0.0,
+          -0.8,
+          2.55
+        ],
+        "energy": 180.0,
+        "color": [
+          1.0,
+          0.62,
+          0.24
+        ],
+        "spot_size_deg": 115.0,
+        "spot_blend": 0.45,
+        "radius_m": 0.12,
+        "moods": [
+          "dusk"
+        ]
+      },
+      {
+        "name": "Dusk_FrontWall_Glow",
+        "type": "POINT",
+        "location_m": [
+          0.2,
+          3.55,
+          2.45
+        ],
+        "energy": 55.0,
+        "color": [
+          1.0,
+          0.72,
+          0.36
+        ],
+        "radius_m": 0.35,
+        "moods": [
+          "dusk"
+        ]
+      },
+      {
+        "name": "Dusk_Window_BlueHour",
+        "type": "AREA",
+        "location_m": [
+          -3.3,
+          1.0,
+          2.0
+        ],
+        "rotation_deg": [
+          0.0,
+          -90.0,
+          0.0
+        ],
+        "energy": 22.0,
+        "color": [
+          0.26,
+          0.48,
+          1.0
+        ],
+        "size_m": 3.8,
+        "moods": [
+          "dusk"
+        ]
+      }
+    ]
+  },
+  "render": {
+    "cycles": {
+      "samples": 96,
+      "glare_threshold": 2.0,
+      "glare_strength": 0.18,
+      "enable_gpu": true,
+      "max_bounces": 10,
+      "transparent_max_bounces": 24,
+      "volume_bounces": 1,
+      "enable_mist_pass": true,
+      "mist_start_m": 24.0,
+      "mist_depth_m": 260.0,
+      "color_balance": [
+        [
+          0.985,
+          0.996,
+          1.018
+        ],
+        [
+          1.012,
+          1.0,
+          0.985
+        ],
+        [
+          1.035,
+          1.008,
+          0.955
+        ]
+      ]
+    },
+    "diffuse_bounces": 8,
+    "save_master_blend": true,
+    "shots": [
+      {
+        "camera": "Cam_01_ClassroomHero",
+        "output": "05_final_cam01_classroom_golden.png",
+        "resolution": [
+          1536,
+          1024
+        ],
+        "samples": 96,
+        "start_ev": 0.15,
+        "mood": "day"
+      },
+      {
+        "camera": "Cam_02_WindowToCourtyard",
+        "output": "05_final_cam02_window_courtyard.png",
+        "resolution": [
+          1280,
+          854
+        ],
+        "samples": 72,
+        "start_ev": -0.95,
+        "mood": "day"
+      },
+      {
+        "camera": "Cam_03_CorridorTracking",
+        "output": "05_final_cam03_corridor_golden.png",
+        "resolution": [
+          1280,
+          854
+        ],
+        "samples": 72,
+        "start_ev": 0.1,
+        "mood": "day"
+      },
+      {
+        "camera": "Cam_04_ExteriorFacadeWide",
+        "output": "05_final_cam04_exterior_facade.png",
+        "resolution": [
+          1280,
+          854
+        ],
+        "samples": 72,
+        "start_ev": -2.15,
+        "mood": "day"
+      },
+      {
+        "camera": "Cam_05_CourtyardOrbit",
+        "output": "05_final_cam05_courtyard_orbit.png",
+        "resolution": [
+          1280,
+          854
+        ],
+        "samples": 72,
+        "start_ev": -2.15,
+        "mood": "day"
+      },
+      {
+        "camera": "Cam_06_NeighborhoodStreet",
+        "output": "05_final_cam06_neighborhood_street.png",
+        "resolution": [
+          1280,
+          854
+        ],
+        "samples": 72,
+        "start_ev": -2.05,
+        "mood": "day"
+      },
+      {
+        "camera": "Cam_07_CountyBasinOverview",
+        "output": "05_final_cam07_county_basin_overview.png",
+        "resolution": [
+          1280,
+          854
+        ],
+        "samples": 72,
+        "start_ev": -2.15,
+        "mood": "day"
+      },
+      {
+        "camera": "Cam_08_StreetDetailsCloseup",
+        "output": "05_final_cam08_street_details_closeup.png",
+        "resolution": [
+          1280,
+          854
+        ],
+        "samples": 72,
+        "start_ev": -2.0,
+        "mood": "day"
+      },
+      {
+        "camera": "Cam_01_ClassroomHero",
+        "output": "05_final_cam01_dusk_mood.png",
+        "resolution": [
+          1280,
+          854
+        ],
+        "samples": 72,
+        "exposure_ev": -0.5,
+        "apply_sun": false,
+        "mood": "dusk"
+      }
+    ]
+  }
+}

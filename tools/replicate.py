@@ -11,13 +11,27 @@ Subcommands::
     # Static checks on camera.shot_spec (asset ids exist, regions valid, refs on disk)
     python -m tools.replicate spec-check scenes/<scene>/scene_manifest.json
 
-    # One full iteration: Blender probe + quick clay render, then score + ledger
-    python -m tools.replicate run scenes/<scene>/scene_manifest.json --camera Cam_01 \\
-        --note "desk: added stretchers + book box"
+    # Draft a shot_spec for any camera from the manifest (then edit it, then --write)
+    python -m tools.replicate init scenes/<scene>/scene_manifest.json --camera Cam_01 [--write]
 
+    # Static checks for the camera's current (or a given) build stage; run does this first
+    python -m tools.replicate preflight scenes/<scene>/scene_manifest.json --camera Cam_01
+
+    # One full iteration at the camera's current stage (blockout -> primary -> secondary ->
+    # tertiary -> material -> light; a pass moves the camera on to the next stage)
+    python -m tools.replicate run scenes/<scene>/scene_manifest.json --camera Cam_01 \\
+        --note "desk: added stretchers + book box" [--stage primary] [--force]
+
+    # Drive it: run -> score -> apply auto fixes (camera solve) -> run ... until a person must
+    # edit geometry (prints a per-asset edit sheet), a stall, a regression or a pass
+    python -m tools.replicate auto scenes/<scene>/scene_manifest.json --camera Cam_01 \\
+        --max-iter 6 [--rollback] [--stop-before-lookdev]
+    # Every camera at a glance / auto for all runnable cameras (D7)
+    python -m tools.replicate board scenes/a/scene_manifest.json scenes/b/scene_manifest.json
+    python -m tools.replicate auto-all scenes/a/scene_manifest.json --max-iter 6
     # Score an existing render (e.g. a Cycles final from another machine)
     python -m tools.replicate score scenes/<scene>/scene_manifest.json --camera Cam_01 \\
-        --render path.png [--probe probe.json] --mode lookdev --note "..."
+        --render path.png [--probe probe.json] --stage light --note "..."
 
     # Solve location/aim/lens from shot_spec.camera_match point pairs (dry run, then --write)
     python -m tools.replicate match-camera scenes/<scene>/scene_manifest.json --camera Cam_01 \\
@@ -58,7 +72,14 @@ from blender_lib.camera_match import (
     solve_camera,
     solved_world,
 )
-from blender_lib.shot_fidelity import DEFAULT_ACCEPTANCE, score_shot
+from blender_lib.shot_fidelity import (
+    DEFAULT_ACCEPTANCE,
+    STAGE_MODE,
+    STAGES,
+    next_stage,
+    score_shot,
+)
+from tools.replicate_stages import draft_shot_spec, find_camera, preflight
 
 ROOT = Path(__file__).resolve().parents[1]
 REGRESSION_TOLERANCE = 0.02
@@ -91,14 +112,20 @@ def load_manifest(path: Path) -> dict[str, Any]:
 
 
 def camera_cfg(manifest: dict[str, Any], cam_id: str) -> dict[str, Any]:
-    for cam in manifest.get("cameras", []):
-        if cam.get("id") == cam_id:
-            return cam
-    raise SystemExit(f"camera {cam_id!r} not in manifest")
+    """``cameras[id]``, or the single ``camera`` (id ``"camera"``); edits write back."""
+    return find_camera(manifest, cam_id)
+
+
+def all_cameras(manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every camera with an id: the ``cameras`` list, else the single ``camera`` as "camera"."""
+    cams = list(manifest.get("cameras") or [])
+    if not cams and manifest.get("camera"):
+        cams = [{"id": "camera", **manifest["camera"]}]
+    return [c for c in cams if c.get("id")]
 
 
 def spec_cameras(manifest: dict[str, Any]) -> list[dict[str, Any]]:
-    return [c for c in manifest.get("cameras", []) if c.get("shot_spec")]
+    return [c for c in all_cameras(manifest) if c.get("shot_spec")]
 
 
 def check_shot_specs(manifest: dict[str, Any], scene_dir: Path) -> list[dict[str, Any]]:
@@ -153,6 +180,14 @@ def check_shot_specs(manifest: dict[str, Any], scene_dir: Path) -> list[dict[str
             add(cid, "warn", "NO_CAMERA_MATCH", "no camera_match points: framing is hand-tuned")
         if prios["P0"] == 0:
             add(cid, "warn", "NO_P0", "no P0 element: composition anchors are undefined")
+        if cam.get("reference_pick") and spec.get("regions_reviewed_for") != ref:
+            add(
+                cid,
+                "warn",
+                "REGIONS_UNREVIEWED",
+                f"reference changed to {ref}: re-check element regions, then set "
+                "shot_spec.regions_reviewed_for to it",
+            )
     return findings
 
 
@@ -200,9 +235,7 @@ def portable_path(path: Path | str) -> str:
     p = Path(path)
     posix = p.as_posix()
     if not p.is_absolute():
-        if posix.startswith("/"):
-            return f"<external>/{p.name}"
-        return posix
+        return f"<external>/{p.name}" if posix.startswith("/") else posix
     try:
         return p.resolve().relative_to(ROOT).as_posix()
     except ValueError:
@@ -241,17 +274,19 @@ def instrument_version() -> str:
 
 
 def judge_iteration(history: list[dict[str, Any]], entry: dict[str, Any]) -> dict[str, Any]:
-    """Compare ``entry`` with the best earlier iteration of the same mode and instrument.
+    """Compare ``entry`` with the best earlier iteration of the same stage, mode and instrument.
 
-    When the instrument changed, the entry becomes a new baseline (``instrument_changed``).
+    Stages have different pass lines and fix lists, so a ``primary`` score is never judged
+    against a ``tertiary`` one. When the instrument changed, the entry becomes a new baseline
+    (``instrument_changed``).
     """
-    same = [
-        h
-        for h in history
-        if h.get("mode") == entry["mode"] and h.get("instrument") == entry.get("instrument")
-    ]
+
+    def comparable(h: dict[str, Any]) -> bool:
+        return h.get("mode") == entry["mode"] and h.get("stage") == entry.get("stage")
+
+    same = [h for h in history if comparable(h) and h.get("instrument") == entry.get("instrument")]
     if not same:
-        changed = any(h.get("mode") == entry["mode"] for h in history)
+        changed = any(comparable(h) for h in history)
         return {
             "verdict": "baseline",
             "best_iter": None,
@@ -281,6 +316,45 @@ def judge_iteration(history: list[dict[str, Any]], entry: dict[str, Any]) -> dic
         "delta_vs_prev": round(delta_prev, 4),
         "stalled": stalled,
     }
+
+
+def current_stage(history: list[dict[str, Any]]) -> str:
+    """Stage the camera is at: the last staged entry's stage, or the next one if it passed.
+
+    Entries without ``stage`` (ledgers from before staging) are ignored, so such cameras
+    start at ``blockout``. A passed ``light`` stays at ``light`` (ready for human review).
+    """
+    staged = [h for h in history if h.get("stage") in STAGES]
+    if not staged:
+        return STAGES[0]
+    last = staged[-1]
+    if last.get("passed"):
+        return next_stage(last["stage"]) or last["stage"]
+    return last["stage"]
+
+
+def resolve_stage(
+    history: list[dict[str, Any]], requested: str | None, *, force: bool = False
+) -> tuple[str, bool]:
+    """``(stage, forced)``. Going back is always allowed; skipping ahead needs ``force``."""
+    auto = current_stage(history)
+    if requested is None or requested == auto:
+        return auto, False
+    if STAGES.index(requested) < STAGES.index(auto):
+        return requested, False
+    if not force:
+        raise SystemExit(
+            f"camera is at stage {auto!r}; skipping ahead to {requested!r} needs --force "
+            "(the skipped stages' checks are then never run)"
+        )
+    return requested, True
+
+
+def resolve_mode(stage: str, mode: str | None) -> str:
+    want = STAGE_MODE[stage]
+    if mode is not None and mode != want:
+        raise SystemExit(f"stage {stage!r} is scored in {want!r} mode, not {mode!r}")
+    return want
 
 
 def advice_for(judgement: dict[str, Any], history: list[dict[str, Any]]) -> list[str]:
@@ -362,11 +436,66 @@ def diagnostic_sheet(
     sheet.save(out)
 
 
+def element_crop_sheet(
+    ref_path: Path, render_path: Path, card: dict[str, Any], out: Path, *, limit: int = 8
+) -> Path | None:
+    """Per compared element: reference crop | render crop, failing elements first."""
+    rows = sorted(card.get("element_match") or [], key=lambda r: (not r["failing"], r["id"]))
+    rows = rows[:limit]
+    if not rows:
+        return None
+    ref, ren = Image.open(ref_path).convert("RGB"), Image.open(render_path).convert("RGB")
+    ren = ren.resize(ref.size)
+    cell, pad, head = 256, 8, 22
+    thumbs = []
+    for r in rows:
+        pair = []
+        for img, box in ((ref, r["ref_box"]), (ren, r["render_box"])):
+            w, h = img.size
+            crop = img.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)))
+            crop.thumbnail((cell, cell))
+            pair.append(crop)
+        thumbs.append(pair)
+    heights = [max(t.height for t in pair) + head + pad for pair in thumbs]
+    sheet = Image.new("RGB", (2 * cell + 3 * pad, sum(heights)), (24, 26, 30))
+    d = ImageDraw.Draw(sheet)
+    y = 0
+    for r, pair, rh in zip(rows, thumbs, heights, strict=True):
+        col = (230, 80, 70) if r["failing"] else (90, 200, 110)
+        metrics = " ".join(f"{k}={v:.2f}" for k, v in r["metrics"].items())
+        d.text((pad, y + 4), f"{r['id']} [{r['priority']}] {metrics}", fill=col)
+        for j, crop in enumerate(pair):
+            sheet.paste(crop, (pad + j * (cell + pad), y + head))
+        y += rh
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out)
+    return out
+
+
+def _fix_struct_line(f: dict[str, Any]) -> str:
+    tgt = f.get("fix_target") or {}
+    bits = [f"{tgt.get('type', '?')}:{','.join(tgt.get('ids', []))}", str(f.get("param", ""))]
+    bits.append(str(f.get("direction", "")))
+    if f.get("amount") is not None:
+        bits.append(f"amount={json.dumps(f['amount'], ensure_ascii=False)}")
+    if f.get("auto"):
+        bits.append(f"auto={f['auto']}")
+    line = "   ↳ " + " · ".join(b for b in bits if b)
+    if f.get("handoff"):
+        line += f"  \n   ↳ verify alone: `{f['handoff']}`"
+    return line
+
+
 def report_markdown(
     cam_id: str, entry: dict[str, Any], card: dict[str, Any], advice: list[str]
 ) -> str:
-    lines = [f"# {cam_id} — iteration {entry['iter']} ({card['mode']})", ""]
+    stage = f"{entry['stage']} · " if entry.get("stage") else ""
+    lines = [f"# {cam_id} — iteration {entry['iter']} ({stage}{card['mode']})", ""]
     lines.append(f"- overall **{card['overall']:.3f}** · passed: **{card['passed']}**")
+    if entry.get("advance_to"):
+        lines.append(f"- stage passed → next run is **{entry['advance_to']}**")
+    if entry.get("stage_forced"):
+        lines.append("- stage was forced (earlier stages skipped)")
     j = entry["judgement"]
     if j["verdict"] != "baseline":
         lines.append(
@@ -379,6 +508,9 @@ def report_markdown(
     for k, v in card["scores"].items():
         thr = card["acceptance"].get(k)
         lines.append(f"| {k} | {'—' if v is None else f'{v:.3f}'} | {'' if thr is None else thr} |")
+    if card.get("p2_ok_rate") is not None:
+        p2_min = card["acceptance"].get("p2_ok_rate", "")
+        lines.append(f"| P2 ok rate | {card['p2_ok_rate']:.3f} | {p2_min} |")
     if card["failures"]:
         lines += ["", "## Failures", *[f"- {f}" for f in card["failures"]]]
     if advice:
@@ -389,6 +521,8 @@ def report_markdown(
             f"{f['rank']}. **[{f['priority']}] {f['kind']}** → `{', '.join(f['target'])}` — "
             f"{f['evidence']}  \n   {f['action']}"
         )
+        if f.get("fix_target"):
+            lines.append(_fix_struct_line(f))
         for item in f.get("craft", []):
             lines.append(f"   - [ ] {item}")
     lines += ["", "## Elements", "| id | prio | status | visible | iou |", "|---|---|---|---|---|"]
@@ -397,6 +531,19 @@ def report_markdown(
             f"| {e['id']} | {e['priority']} | {e['status']} | {e.get('visible_fraction', '')} "
             f"| {e.get('region_iou', '')} |"
         )
+    if card.get("element_match"):
+        lines += [
+            "",
+            f"## Element crops (score {card.get('element_match_score')}, see element_crops.png)",
+            "| id | prio | edges | orient | detail | color | failing |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for r in card["element_match"]:
+            m = r["metrics"]
+            lines.append(
+                f"| {r['id']} | {r['priority']} | {m['edges']} | {m['orient']} | {m['detail']} "
+                f"| {m.get('color', '')} | {', '.join(r['failing'])} |"
+            )
     return "\n".join(lines) + "\n"
 
 
@@ -408,12 +555,15 @@ def score_and_record(
     cam_id: str,
     render: Path,
     *,
-    mode: str,
+    mode: str | None = None,
+    stage: str | None = None,
+    force: bool = False,
     probe_path: Path | None = None,
     note: str = "",
     iter_dir: Path | None = None,
     record: bool = True,
 ) -> dict[str, Any]:
+    """Score ``render`` at ``stage`` (default: the camera's current stage) and log it."""
     manifest = load_manifest(manifest_path)
     scene_dir = manifest_path.parent
     cam = camera_cfg(manifest, cam_id)
@@ -424,6 +574,19 @@ def score_and_record(
     ref_path = scene_dir / ref_rel
     probe = json.loads(probe_path.read_text(encoding="utf-8")) if probe_path else None
     asset_ids = {a["id"] for a in manifest.get("assets", [])}
+    lpath = ledger_path(scene_dir, cam_id)
+    history = read_ledger(lpath)
+    if (
+        not record
+        and stage is None
+        and mode is not None
+        and (STAGE_MODE[current_stage(history)] != mode)
+    ):
+        # One-off check (e.g. comparing two renders): score at the mode's final lines.
+        forced = False
+    else:
+        stage, forced = resolve_stage(history, stage, force=force)
+        mode = resolve_mode(stage, mode)
 
     card = score_shot(
         _load_rgb(ref_path),
@@ -432,10 +595,9 @@ def score_and_record(
         mode=mode,
         probe=probe,
         manifest_asset_ids=asset_ids,
+        stage=stage,
     )
 
-    lpath = ledger_path(scene_dir, cam_id)
-    history = read_ledger(lpath)
     if iter_dir is not None:
         n = int(iter_dir.name[5:]) if iter_dir.name[5:].isdigit() else 0
     elif record:
@@ -452,15 +614,22 @@ def score_and_record(
         "iter": n,
         "time": _dt.datetime.now().isoformat(timespec="seconds"),
         "mode": mode,
+        "stage": stage,
         "instrument": instrument_version(),
         "overall": card["overall"],
         "scores": card["scores"],
         "passed": card["passed"],
         "failures": card["failures"],
         "top_fixes": [
-            {"kind": f["kind"], "target": f["target"], "priority": f["priority"]}
+            {
+                "kind": f["kind"],
+                "target": f["target"],
+                "priority": f["priority"],
+                **{k: f[k] for k in ("param", "direction", "auto") if f.get(k)},
+            }
             for f in card["fixes"][:6]
         ],
+        "element_match": card.get("element_match_score"),
         "note": note,
         "git_head": _git("rev-parse", "HEAD"),
         "changed_files": _changed_files(),
@@ -469,9 +638,15 @@ def score_and_record(
         if iter_dir.is_relative_to(scene_dir)
         else portable_path(iter_dir),
     }
+    if forced:
+        entry["stage_forced"] = True
     entry["judgement"] = judge_iteration(history, entry)
-    if card["passed"]:
-        entry["status"] = "ready_for_human_review"
+    if card["passed"] and stage is not None:
+        nxt = next_stage(stage)
+        if nxt is None:
+            entry["status"] = "ready_for_human_review"
+        else:
+            entry["advance_to"] = nxt
     advice = advice_for(entry["judgement"], history)
 
     (iter_dir / "scorecard.json").write_text(
@@ -481,6 +656,10 @@ def score_and_record(
         report_markdown(cam_id, entry, card, advice), encoding="utf-8"
     )
     diagnostic_sheet(ref_path, render, card, spec, iter_dir / "diagnostic.png")
+    element_crop_sheet(ref_path, render, card, iter_dir / "element_crops.png")
+    (iter_dir / "fixes.json").write_text(
+        json.dumps(card["fixes"], indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     if record:
         lpath.parent.mkdir(parents=True, exist_ok=True)
         with lpath.open("a", encoding="utf-8") as fh:
@@ -556,8 +735,15 @@ def run_probe(
 def _print_result(cam_id: str, res: dict[str, Any]) -> None:
     card, entry = res["card"], res["entry"]
     scores = " ".join(f"{k}={v:.3f}" for k, v in card["scores"].items() if v is not None)
-    print(f"[{cam_id}] iter {entry['iter']} {card['mode']} overall={card['overall']:.3f} {scores}")
+    print(
+        f"[{cam_id}] iter {entry['iter']} {entry.get('stage')}/{card['mode']} "
+        f"overall={card['overall']:.3f} {scores}"
+    )
     print(f"  verdict: {entry['judgement']['verdict']}  passed={card['passed']}")
+    if entry.get("advance_to"):
+        print(f"  stage passed -> next run: {entry['advance_to']}")
+    elif entry.get("status") == "ready_for_human_review":
+        print("  all stages passed -> ready for human review (replicate review ...)")
     for f in card["failures"]:
         print(f"  ✗ {f}")
     for a in res["advice"]:
@@ -581,12 +767,102 @@ def cmd_spec_check(args: argparse.Namespace) -> int:
     return 1 if errors or (args.strict and findings) else 0
 
 
+def _write_manifest(path: Path, manifest: dict[str, Any]) -> None:
+    path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def cmd_target_jobs(args: argparse.Namespace) -> int:
+    """Draft refs/target_jobs.json (clay + style edit jobs, N variants each) and summarise it."""
+    from tools import ref_targets as rt
+
+    manifest = load_manifest(args.manifest)
+    scene_dir = args.manifest.parent
+    out = scene_dir / "refs" / rt.JOBS_NAME
+    existing = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else None
+    res = rt.draft_target_jobs(
+        manifest,
+        scene_dir,
+        cameras=args.camera or None,
+        new_version=args.new_version,
+        variants=args.variants,
+        existing=existing,
+    )
+    print(f"{manifest.get('scene_id', scene_dir.name)}: target jobs")
+    for line in rt.summarize(res["cameras"]):
+        print(line)
+    if not args.write:
+        print(f"  (dry run: --write to save {portable_path(out)})")
+        return 0
+    out.write_text(json.dumps(res["doc"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"  written {portable_path(out)} ({len(res['doc']['jobs'])} job(s))")
+    return 0
+
+
+def cmd_candidates(args: argparse.Namespace) -> int:
+    """Prescreen the candidates of one camera's target and write the contact sheet."""
+    from tools import ref_targets as rt
+
+    manifest = load_manifest(args.manifest)
+    scene_dir = args.manifest.parent
+    cam = camera_cfg(manifest, args.camera)
+    version = args.version or rt.latest_candidate_version(scene_dir, args.camera) or 1
+    res = rt.prescreen_candidates(scene_dir, cam, manifest, version=version, keep=args.keep)
+    print(f"{args.camera} t{version}: {len(res['candidates'])} candidate(s), kept {res['kept']}")
+    for r in sorted(res["candidates"], key=lambda r: r.get("rank", 99)):
+        tag = (
+            f"#{r['rank']}"
+            if "rank" in r
+            else ("reject " + ",".join(r["flags"]) if r["flags"] else "drop")
+        )
+        print(
+            f"  v{r['variant']:<3} {tag:<16} struct={r['structure']:.3f} "
+            f"weak={r['weak_cells']:.2f} tone_issues={len(r['tone_issues'])}"
+        )
+    print(f"  sheet: {res['sheet']}")
+    return 0 if res["kept"] else 1
+
+
+def cmd_pick_ref(args: argparse.Namespace) -> int:
+    """Make the chosen candidate the camera's reference_image (old ref -> style_reference_image)."""
+    from tools import ref_targets as rt
+
+    manifest = load_manifest(args.manifest)
+    scene_dir = args.manifest.parent
+    camera_cfg(manifest, args.camera)  # fail early on an unknown camera
+    version = args.version or rt.latest_candidate_version(scene_dir, args.camera)
+    if version is None:
+        print(f"  not picked: no candidates for {args.camera} in refs/targets/")
+        return 1
+    pre_file = scene_dir / rt.REVIEW_DIR / f"{args.camera}__t{version}_prescreen.json"
+    pre = json.loads(pre_file.read_text(encoding="utf-8")) if pre_file.is_file() else None
+    try:
+        res = rt.pick_reference(
+            manifest,
+            scene_dir,
+            args.camera,
+            variant=args.variant,
+            version=version,
+            force=args.force,
+            prescreen=pre,
+        )
+    except (FileExistsError, FileNotFoundError) as exc:
+        print(f"  not picked: {exc}")
+        return 1
+    _write_manifest(args.manifest, manifest)
+    print(f"{args.camera}: reference_image -> {res['target']} (v{args.variant}, t{version})")
+    for n in res["notes"]:
+        print(f"  - {n}")
+    return 0
+
+
 def cmd_score(args: argparse.Namespace) -> int:
     res = score_and_record(
         args.manifest,
         args.camera,
         args.render,
         mode=args.mode,
+        stage=args.stage,
+        force=args.force,
         probe_path=args.probe,
         note=args.note,
         record=not args.no_record,
@@ -595,61 +871,346 @@ def cmd_score(args: argparse.Namespace) -> int:
     return 0 if res["card"]["passed"] else 3
 
 
-def cmd_run(args: argparse.Namespace) -> int:
-    manifest_path = args.manifest.resolve()
-    scene_dir = manifest_path.parent
-    blender = find_blender(args.blender)
-    _, iter_dir = reserve_iteration(scene_dir, args.camera)
-    render_mode = "asis" if args.blend else "clay"
-    mode = args.mode or ("lookdev" if args.blend else "clay")
-    probe, render = run_probe(
-        blender,
-        manifest_path,
-        args.camera,
-        iter_dir,
-        blend=args.blend,
-        render_mode=render_mode,
-        res=args.res,
-        timeout=args.timeout,
-        rebuild_stale=not args.no_rebuild,
+def _print_preflight(res: dict[str, Any]) -> None:
+    print(
+        f"[{res['camera']}] preflight {res['stage']}: errors={res['errors']} "
+        f"warnings={res['warnings']}"
     )
-    res = score_and_record(
+    for f in res["findings"]:
+        print(f"  [{f['level']}] ({f['gate']}) {f['code']}: {f['message']}")
+
+
+def cmd_preflight(args: argparse.Namespace) -> int:
+    manifest = load_manifest(args.manifest)
+    scene_dir = args.manifest.parent
+    camera_cfg(manifest, args.camera)
+    stage = args.stage or current_stage(read_ledger(ledger_path(scene_dir, args.camera)))
+    res = preflight(manifest, scene_dir, args.camera, stage)
+    _print_preflight(res)
+    return 0 if res["passed"] else 1
+
+
+def draft_path(scene_dir: Path, cam_id: str) -> Path:
+    return scene_dir / "replication" / f"{cam_id}.shot_spec.draft.json"
+
+
+def cmd_init(args: argparse.Namespace) -> int:
+    """Write a draft (never over an existing one unless --regen); --write applies the draft.
+
+    The draft is meant to be edited by hand, so ``--write`` reads the file on disk and only
+    generates one first when none exists yet.
+    """
+    manifest = load_manifest(args.manifest)
+    scene_dir = args.manifest.parent
+    cam = camera_cfg(manifest, args.camera)
+    out = draft_path(scene_dir, args.camera)
+    if out.is_file() and not args.regen:
+        print(f"{args.camera}: using existing draft {portable_path(out)} (--regen to redo)")
+    else:
+        draft = draft_shot_spec(
+            manifest, args.camera, min_share=args.min_share, max_elements=args.max_elements
+        )
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(draft, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        els = draft["shot_spec"]["elements"]
+        counts = {p: sum(1 for e in els if e["priority"] == p) for p in ("P0", "P1", "P2")}
+        print(f"{args.camera}: {len(els)} element(s) {counts} -> {portable_path(out)}")
+        for n in draft["notes"]:
+            print(f"  - {n}")
+    if not args.write:
+        return 0
+    if cam.get("shot_spec") and not args.force:
+        print("  not written: camera already has a shot_spec (use --force to replace it)")
+        return 1
+    cam["shot_spec"] = json.loads(out.read_text(encoding="utf-8"))["shot_spec"]
+    args.manifest.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(f"  shot_spec written to {args.manifest.name} (from {out.name})")
+    return 0
+
+
+def run_iteration(
+    manifest_path: Path,
+    cam_id: str,
+    *,
+    stage: str | None = None,
+    force: bool = False,
+    mode: str | None = None,
+    blend: Path | None = None,
+    skip_preflight: bool = False,
+    blender: str | None = None,
+    res: int = 768,
+    timeout: int = 1800,
+    note: str = "",
+    rebuild: bool = True,
+) -> dict[str, Any] | None:
+    """One loop round: preflight -> Blender probe + render -> score -> ledger. ``None`` when
+    preflight fails. Clay stages render clay; lookdev stages render ``blend`` as-is, or an
+    EEVEE *preview* of the assembled scene with its real materials when no ``blend`` is given."""
+    manifest_path = manifest_path.resolve()
+    scene_dir = manifest_path.parent
+    history = read_ledger(ledger_path(scene_dir, cam_id))
+    stage, _ = resolve_stage(history, stage, force=force)
+    mode = resolve_mode(stage, mode)
+    if mode == "clay" and blend:
+        raise SystemExit(f"stage {stage!r} scores a clay render: drop --blend")
+    if not skip_preflight:
+        pf = preflight(load_manifest(manifest_path), scene_dir, cam_id, stage)
+        _print_preflight(pf)
+        if not pf["passed"]:
+            print("  preflight failed: fix the errors above (or --skip-preflight) before Blender")
+            return None
+    exe = find_blender(blender)
+    _, iter_dir = reserve_iteration(scene_dir, cam_id)
+    render_mode = "asis" if blend else ("clay" if mode == "clay" else "preview")
+    print(f"[{cam_id}] EEVEE {render_mode} render ({stage}) in Blender ...", flush=True)
+    probe, render = run_probe(
+        exe,
         manifest_path,
-        args.camera,
+        cam_id,
+        iter_dir,
+        blend=blend,
+        render_mode=render_mode,
+        res=res,
+        timeout=timeout,
+        rebuild_stale=rebuild,
+    )
+    return score_and_record(
+        manifest_path,
+        cam_id,
         render,
         mode=mode,
+        stage=stage,
+        force=force,
         probe_path=probe,
-        note=args.note,
+        note=note,
         iter_dir=iter_dir,
     )
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    res = run_iteration(
+        args.manifest,
+        args.camera,
+        stage=args.stage,
+        force=args.force,
+        mode=args.mode,
+        blend=args.blend,
+        skip_preflight=args.skip_preflight,
+        blender=args.blender,
+        res=args.res,
+        timeout=args.timeout,
+        note=args.note,
+        rebuild=not args.no_rebuild,
+    )
+    if res is None:
+        return 1
     _print_result(args.camera, res)
     return 0 if res["card"]["passed"] else 3
+
+
+# --------------------------------------------------------------------------- auto driver (D6)
+
+AUTO_EXIT = {
+    "ready": 0,
+    "preflight": 1,
+    "max_iter": 3,
+    "needs_edits": 4,
+    "stalled": 5,
+    "regressed": 6,
+}
+
+
+def solve_camera_fix(manifest_path: Path, cam_id: str) -> dict[str, Any] | None:
+    """Apply a ``framing`` fix: re-solve the camera from ``shot_spec.camera_match`` and write it
+    to the manifest when the fit is good (rms <= MATCH_WARN_RMS_PX, nothing behind the camera).
+    Returns what changed, or ``None`` when there is nothing (good) to apply."""
+    manifest = load_manifest(manifest_path)
+    cam = camera_cfg(manifest, cam_id)
+    pts = (cam.get("shot_spec") or {}).get("camera_match", {}).get("points") or []
+    if len(pts) < MIN_MATCH_POINTS:
+        return None
+    result = solve_camera(cam)
+    if result.behind_camera or result.rms_px > MATCH_WARN_RMS_PX:
+        print(f"  camera solve rejected: rms={result.rms_px:.1f}px behind={result.behind_camera}")
+        return None
+    fields = apply_to_config(cam, result)
+    changed = {k: v for k, v in fields.items() if cam.get(k) != v}
+    if not changed:
+        return None
+    cam.update(fields)
+    _write_manifest(manifest_path, manifest)
+    return {"rms_px": round(result.rms_px, 2), "fields": sorted(changed)}
+
+
+def auto_actions(card: dict[str, Any]) -> list[str]:
+    """The solver kinds a driver can apply for this card's fixes (``camera`` only for now:
+    lighting is re-solved inside every probe render, so a lighting fix that survives a render
+    needs ``lookdev.json`` / ``lighting_targets`` edits)."""
+    return sorted({f["auto"] for f in card["fixes"] if f.get("auto") == "camera"})
+
+
+def edit_sheet(card: dict[str, Any], unsolved: frozenset[str] = frozenset()) -> list[str]:
+    """Fixes a person must make, grouped per target, each with its standalone check.
+    ``unsolved``: auto kinds whose solver did not apply (e.g. a rejected camera solve) -
+    those fixes are listed too, since nobody else will make them."""
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for f in card["fixes"]:
+        if f.get("auto") and f["auto"] not in unsolved:
+            continue
+        tgt = f.get("fix_target") or {}
+        key = f"{tgt.get('type', '?')}:{','.join(tgt.get('ids', [])) or '-'}"
+        groups.setdefault(key, []).append(f)
+    lines = []
+    for key, fs in groups.items():
+        lines.append(f"  - {key}")
+        for f in fs[:4]:
+            amt = f" ({json.dumps(f['amount'], ensure_ascii=False)})" if f.get("amount") else ""
+            lines.append(f"      [{f['priority']}] {f['kind']}: {f.get('direction', '')}{amt}")
+        hand = next((f["handoff"] for f in fs if f.get("handoff")), None)
+        if hand:
+            lines.append(f"      verify alone: {hand}")
+    return lines
+
+
+def rollback_files(scene_dir: Path, best: dict[str, Any]) -> tuple[list[str], str | None]:
+    """Scene files that differ from the best iteration's commit, and why a rollback is not
+    safe (``None`` when it is): only when the best round was measured on a clean commit can
+    ``git restore --source <sha>`` reproduce it exactly."""
+    sha = best.get("git_head")
+    if not sha:
+        return [], "the best iteration has no git_head"
+    scene_rel = portable_path(scene_dir)
+    dirty = [f for f in best.get("changed_files", []) if f.startswith(scene_rel)]
+    files = [
+        f
+        for f in _git("diff", "--name-only", sha, "--", scene_rel).splitlines()
+        if f and "/qa/" not in f and "/replication/" not in f and "/asset_loop/" not in f
+    ]
+    if dirty:
+        return files, f"iteration {best['iter']} had uncommitted scene edits ({dirty[:3]})"
+    return files, None
+
+
+def cmd_auto(args: argparse.Namespace) -> int:
+    """Drive the loop: render -> score -> apply auto fixes -> repeat; stop when a person must
+    edit geometry (prints the edit sheet), on a stall, on a regression, or when ready."""
+    manifest_path = args.manifest.resolve()
+    scene_dir = manifest_path.parent
+    solved_camera = False
+    for i in range(1, args.max_iter + 1):
+        note = f"auto {i}/{args.max_iter}" + (f": {args.note}" if args.note and i == 1 else "")
+        res = run_iteration(
+            manifest_path,
+            args.camera,
+            stage=args.stage if i == 1 else None,
+            force=args.force and i == 1,
+            blend=args.blend,
+            blender=args.blender,
+            res=args.res,
+            timeout=args.timeout,
+            note=note,
+        )
+        if res is None:
+            return AUTO_EXIT["preflight"]
+        _print_result(args.camera, res)
+        entry, card = res["entry"], res["card"]
+        if entry.get("status") == "ready_for_human_review":
+            print("[auto] every stage passed: hand the shot to the user for final review")
+            return AUTO_EXIT["ready"]
+        if card["passed"]:
+            nxt = entry.get("advance_to")
+            if nxt and STAGE_MODE[nxt] == "lookdev" and args.stop_before_lookdev:
+                print(f"[auto] clay stages done; next stage {nxt!r} needs materials/lighting")
+                return AUTO_EXIT["ready"]
+            print(f"[auto] stage passed -> {nxt}")
+            continue
+        verdict = entry["judgement"]
+        if verdict["verdict"] == "regressed":
+            history = read_ledger(ledger_path(scene_dir, args.camera))
+            best = next(h for h in history if h["iter"] == verdict["best_iter"])
+            files, unsafe = rollback_files(scene_dir, best)
+            print(f"[auto] REGRESSED vs iter {best['iter']} ({verdict['delta_vs_best']:+.3f})")
+            patch = res["iter_dir"] / "regressed.patch"
+            if files:
+                patch.write_text(
+                    _git("diff", best["git_head"], "--", *files) + "\n", encoding="utf-8"
+                )
+                print(f"  changed since then: {files}  (diff saved to {patch})")
+            if args.rollback and files and unsafe is None:
+                subprocess.run(
+                    ["git", "restore", "--source", best["git_head"], "--", *files],
+                    cwd=ROOT,
+                    check=True,
+                )
+                print(f"  restored {len(files)} file(s) from {best['git_head'][:10]}")
+            elif files:
+                why = unsafe or "pass --rollback to restore them"
+                print(f"  not restored: {why}")
+            return AUTO_EXIT["regressed"]
+        if verdict.get("stalled"):
+            stuck = [f"{f['kind']}:{','.join(f['target'])}" for f in card["fixes"][:5]]
+            print(f"[auto] STALLED for {STALL_WINDOW} rounds. Stuck on: {stuck}")
+            print(
+                "  escalate: (1) a close-up reference for the stuck element (gpt-image, R-task),"
+                " (2) split the asset into sub-assets (D3 split_of), (3) report to the user"
+            )
+            return AUTO_EXIT["stalled"]
+        applied, unsolved = [], set()
+        if "camera" in auto_actions(card):
+            change = None
+            if not solved_camera:
+                solved_camera = True
+                change = solve_camera_fix(manifest_path, args.camera)
+            if change:
+                applied.append(f"camera re-solved ({change})")
+            else:
+                unsolved.add("camera")
+        if applied:
+            print(f"[auto] applied: {applied}")
+            continue
+        print("[auto] needs edits a solver cannot make. Do these, then rerun `replicate auto`:")
+        if "camera" in unsolved:
+            print(
+                "  camera: the solve did not apply (no points / rms too high / already tried):"
+                " check shot_spec.camera_match annotations (`replicate match-camera --overlay`)"
+            )
+        for line in edit_sheet(card, frozenset(unsolved)):
+            print(line)
+        print(f"  full list: {res['iter_dir'] / 'fixes.json'}")
+        return AUTO_EXIT["needs_edits"]
+    print(f"[auto] stopped after {args.max_iter} iteration(s)")
+    return AUTO_EXIT["max_iter"]
 
 
 def cmd_status(args: argparse.Namespace) -> int:
     manifest = load_manifest(args.manifest)
     scene_dir = args.manifest.parent
-    for cam in manifest.get("cameras", []):
+    for cam in all_cameras(manifest):
         hist = read_ledger(ledger_path(scene_dir, cam["id"]))
         if not hist and not cam.get("shot_spec"):
             continue
-        print(f"{cam['id']}: {len(hist)} iteration(s)")
+        print(f"{cam['id']}: {len(hist)} iteration(s), current stage: {current_stage(hist)}")
         for h in hist[-args.last :]:
             j = h.get("judgement", {})
             rv = h.get("review", {})
             print(
-                f"  #{h['iter']:>3} {h['time']} {h['mode']:<7} overall={h['overall']:.3f} "
+                f"  #{h['iter']:>3} {h['time']} {h.get('stage') or '-':<9} {h['mode']:<7} "
+                f"overall={h['overall']:.3f} "
                 f"{j.get('verdict', ''):<9} passed={h['passed']} "
                 f"{('review=' + rv.get('verdict', '')) if rv else ''} {h.get('note', '')[:60]}"
             )
         current = instrument_version()
-        for mode in ("clay", "lookdev"):
-            comparable = [h for h in hist if h["mode"] == mode and h.get("instrument") == current]
+        for stage in STAGES:
+            comparable = [
+                h for h in hist if h.get("stage") == stage and h.get("instrument") == current
+            ]
             if comparable:
                 best = max(comparable, key=lambda h: h["overall"])
                 print(
-                    f"  best {mode} (current instrument {current}): "
-                    f"#{best['iter']} overall={best['overall']:.3f}"
+                    f"  best {stage} (current instrument {current}): "
+                    f"#{best['iter']} overall={best['overall']:.3f} passed={best['passed']}"
                 )
     return 0
 
@@ -733,6 +1294,127 @@ def cmd_match_camera(args: argparse.Namespace) -> int:
     return 0
 
 
+# --------------------------------------------------------------------------- board (D7)
+
+
+def camera_board(manifest_path: Path) -> list[dict[str, Any]]:
+    """Where every camera of a scene stands, and the one thing that blocks it next."""
+    manifest = load_manifest(manifest_path)
+    scene_dir = manifest_path.parent
+    rows = []
+    for cam in all_cameras(manifest):
+        cid = cam["id"]
+        spec = cam.get("shot_spec") or {}
+        ref = cam.get("reference_image")
+        ref_ok = bool(ref) and (scene_dir / ref).is_file()
+        hist = read_ledger(ledger_path(scene_dir, cid))
+        staged = [h for h in hist if h.get("stage") in STAGES]
+        stage = current_stage(hist) if staged else None
+        last = staged[-1] if staged else {}
+        same = [h for h in staged if h.get("stage") == stage]
+        best = max((h["overall"] for h in same), default=None)
+        if not spec.get("elements"):
+            has_draft = draft_path(scene_dir, cid).is_file()
+            nxt = "write the shot_spec" + (
+                " (draft ready: replicate init --write)" if has_draft else ""
+            )
+            if not ref_ok:
+                nxt += "; no reference image yet (render machine)"
+        elif not ref_ok:
+            nxt = "no reference image: clay layout -> target-jobs -> pick-ref (render machine)"
+        elif not staged:
+            nxt = "not run yet: replicate auto"
+        elif last.get("status") == "ready_for_human_review":
+            nxt = "ready for the user's final review"
+        elif last.get("top_fixes"):
+            f = last["top_fixes"][0]
+            nxt = f"{f['kind']} -> {', '.join(f['target'][:2])}"
+        else:
+            nxt = "rerun: replicate auto"
+        rows.append(
+            {
+                "scene": manifest.get("scene_id", scene_dir.name),
+                "camera": cid,
+                "spec": len(spec.get("elements", [])),
+                "ref": ref_ok,
+                "match": len((spec.get("camera_match") or {}).get("points", [])),
+                "stage": stage,
+                "iters": len(hist),
+                "best": best,
+                "last": last.get("overall"),
+                "verdict": (last.get("judgement") or {}).get("verdict"),
+                "passed": bool(last.get("passed")),
+                "next": nxt,
+            }
+        )
+    return rows
+
+
+def board_markdown(rows: list[dict[str, Any]]) -> str:
+    def fmt(v: Any) -> str:
+        return "—" if v is None else (f"{v:.3f}" if isinstance(v, float) else str(v))
+
+    lines = [
+        "| scene | camera | elements | ref | match pts | stage | iters | best | last | next |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        lines.append(
+            f"| {r['scene']} | {r['camera']} | {r['spec']} | {'yes' if r['ref'] else 'no'} "
+            f"| {r['match']} | {fmt(r['stage'])} | {r['iters']} | {fmt(r['best'])} "
+            f"| {fmt(r['last'])} | {r['next']} |"
+        )
+    ready = sum(1 for r in rows if r["next"].startswith("ready"))
+    runnable = sum(1 for r in rows if r["spec"] and r["ref"])
+    lines += ["", f"{len(rows)} camera(s): {runnable} runnable, {ready} ready for final review."]
+    return "\n".join(lines) + "\n"
+
+
+def cmd_board(args: argparse.Namespace) -> int:
+    rows = [r for m in args.manifests for r in camera_board(m.resolve())]
+    text = board_markdown(rows)
+    print(text, end="")
+    if args.md:
+        args.md.parent.mkdir(parents=True, exist_ok=True)
+        args.md.write_text(text, encoding="utf-8")
+        print(f"written: {args.md}")
+    return 0
+
+
+def cmd_auto_all(args: argparse.Namespace) -> int:
+    """``auto`` for every runnable camera (shot_spec + reference) of the given scenes, one at a
+    time; prints why each stopped. Cameras that need edits do not stop the batch."""
+    names = {v: k for k, v in AUTO_EXIT.items()}
+    results = []
+    for m in args.manifests:
+        for row in camera_board(m.resolve()):
+            if not (row["spec"] and row["ref"]):
+                results.append((row["camera"], "skipped", row["next"]))
+                continue
+            if args.cameras and row["camera"] not in args.cameras:
+                continue
+            ns = argparse.Namespace(
+                manifest=m,
+                camera=row["camera"],
+                max_iter=args.max_iter,
+                stage=None,
+                force=False,
+                blend=None,
+                rollback=False,
+                stop_before_lookdev=args.stop_before_lookdev,
+                res=args.res,
+                blender=args.blender,
+                timeout=args.timeout,
+                note=args.note,
+            )
+            code = cmd_auto(ns)
+            results.append((row["camera"], names.get(code, str(code)), ""))
+    print("\n[auto-all]")
+    for cam, why, note in results:
+        print(f"  {cam:32} {why}{'  ' + note if note else ''}")
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="replicate", description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -747,7 +1429,14 @@ def _build_parser() -> argparse.ArgumentParser:
     s.add_argument("--camera", required=True)
     s.add_argument("--render", required=True, type=Path)
     s.add_argument("--probe", type=Path, default=None)
-    s.add_argument("--mode", choices=sorted(DEFAULT_ACCEPTANCE), default="clay")
+    s.add_argument(
+        "--mode",
+        choices=sorted(DEFAULT_ACCEPTANCE),
+        default=None,
+        help="optional check: must match the stage's mode",
+    )
+    s.add_argument("--stage", choices=STAGES, default=None, help="default: current stage")
+    s.add_argument("--force", action="store_true", help="allow skipping ahead of the stage")
     s.add_argument("--note", default="", help="what changed since the last iteration")
     s.add_argument("--no-record", action="store_true", help="do not append to the ledger")
     s.set_defaults(func=cmd_score)
@@ -757,6 +1446,11 @@ def _build_parser() -> argparse.ArgumentParser:
     r.add_argument("--camera", required=True)
     r.add_argument("--blend", type=Path, default=None, help="lookdev'd .blend to render as-is")
     r.add_argument("--mode", choices=sorted(DEFAULT_ACCEPTANCE), default=None)
+    r.add_argument("--stage", choices=STAGES, default=None, help="default: current stage")
+    r.add_argument("--force", action="store_true", help="allow skipping ahead of the stage")
+    r.add_argument(
+        "--skip-preflight", action="store_true", help="render even if preflight has errors"
+    )
     r.add_argument("--res", type=int, default=768)
     r.add_argument("--blender", default=None)
     r.add_argument("--timeout", type=int, default=1800)
@@ -765,6 +1459,61 @@ def _build_parser() -> argparse.ArgumentParser:
         "--no-rebuild", action="store_true", help="skip rebuilding stale asset.blend files"
     )
     r.set_defaults(func=cmd_run)
+
+    au = sub.add_parser(
+        "auto", help="Loop run -> score -> auto fixes until edits are needed, a stall or a pass."
+    )
+    au.add_argument("manifest", type=Path)
+    au.add_argument("--camera", required=True)
+    au.add_argument("--max-iter", type=int, default=6)
+    au.add_argument("--stage", choices=STAGES, default=None)
+    au.add_argument("--force", action="store_true")
+    au.add_argument("--blend", type=Path, default=None, help="lookdev'd .blend to render as-is")
+    au.add_argument(
+        "--rollback",
+        action="store_true",
+        help="on a regression, git-restore the scene files of the best (clean) iteration",
+    )
+    au.add_argument(
+        "--stop-before-lookdev", action="store_true", help="stop once the clay stages pass"
+    )
+    au.add_argument("--res", type=int, default=768)
+    au.add_argument("--blender", default=None)
+    au.add_argument("--timeout", type=int, default=1800)
+    au.add_argument("--note", default="")
+    au.set_defaults(func=cmd_auto)
+
+    bd = sub.add_parser("board", help="Where every camera of the given scenes stands, and why.")
+    bd.add_argument("manifests", type=Path, nargs="+")
+    bd.add_argument("--md", type=Path, default=None, help="also write the table to this file")
+    bd.set_defaults(func=cmd_board)
+
+    aa = sub.add_parser("auto-all", help="`auto` for every runnable camera, one after another.")
+    aa.add_argument("manifests", type=Path, nargs="+")
+    aa.add_argument("--cameras", nargs="*", default=None, help="only these camera ids")
+    aa.add_argument("--max-iter", type=int, default=6)
+    aa.add_argument("--stop-before-lookdev", action="store_true")
+    aa.add_argument("--res", type=int, default=768)
+    aa.add_argument("--blender", default=None)
+    aa.add_argument("--timeout", type=int, default=1800)
+    aa.add_argument("--note", default="")
+    aa.set_defaults(func=cmd_auto_all)
+
+    pf = sub.add_parser("preflight", help="Static checks for a camera's build stage.")
+    pf.add_argument("manifest", type=Path)
+    pf.add_argument("--camera", required=True)
+    pf.add_argument("--stage", choices=STAGES, default=None, help="default: current stage")
+    pf.set_defaults(func=cmd_preflight)
+
+    it = sub.add_parser("init", help="Draft a shot_spec for a camera from the manifest.")
+    it.add_argument("manifest", type=Path)
+    it.add_argument("--camera", required=True)
+    it.add_argument("--min-share", type=float, default=0.02, help="drop smaller assets")
+    it.add_argument("--max-elements", type=int, default=30, help="keep the largest N")
+    it.add_argument("--regen", action="store_true", help="overwrite an existing draft")
+    it.add_argument("--write", action="store_true", help="put the draft into the manifest")
+    it.add_argument("--force", action="store_true", help="replace an existing shot_spec")
+    it.set_defaults(func=cmd_init)
 
     mc = sub.add_parser("match-camera", help="Solve the camera from camera_match points.")
     mc.add_argument("manifest", type=Path)
@@ -787,6 +1536,29 @@ def _build_parser() -> argparse.ArgumentParser:
     rv.add_argument("--verdict", required=True, choices=("approve", "reject"))
     rv.add_argument("--note", default="")
     rv.set_defaults(func=cmd_review)
+
+    tj = sub.add_parser("target-jobs", help="Draft clay-conditioned target jobs (N variants).")
+    tj.add_argument("manifest", type=Path)
+    tj.add_argument("--camera", action="append", default=[], help="repeatable; default all")
+    tj.add_argument("--variants", type=int, default=6, help="candidates per target")
+    tj.add_argument("--new-version", action="store_true", help="draft t<picked+1>")
+    tj.add_argument("--write", action="store_true", help="save refs/target_jobs.json")
+    tj.set_defaults(func=cmd_target_jobs)
+
+    cd = sub.add_parser("candidates", help="Prescreen target candidates + contact sheet.")
+    cd.add_argument("manifest", type=Path)
+    cd.add_argument("--camera", required=True)
+    cd.add_argument("--version", type=int, default=None, help="default: newest on disk")
+    cd.add_argument("--keep", type=float, default=0.5, help="share of candidates on the sheet")
+    cd.set_defaults(func=cmd_candidates)
+
+    pk = sub.add_parser("pick-ref", help="Make a chosen candidate the camera's reference.")
+    pk.add_argument("manifest", type=Path)
+    pk.add_argument("--camera", required=True)
+    pk.add_argument("--variant", required=True, type=int)
+    pk.add_argument("--version", type=int, default=None, help="default: newest on disk")
+    pk.add_argument("--force", action="store_true", help="overwrite an existing picked target")
+    pk.set_defaults(func=cmd_pick_ref)
     return p
 
 

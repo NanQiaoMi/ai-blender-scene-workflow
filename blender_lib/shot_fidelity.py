@@ -37,6 +37,9 @@ import numpy as np
 from blender_lib.tone_stats import compare_lighting_stats, tone_stats
 
 ANALYSIS_WIDTH = 256
+# Element crops (D6) need more pixels than the whole-frame grid: a 5%-wide element is 13 px at
+# 256 but 38 px here.
+ELEMENT_ANALYSIS_WIDTH = 768
 GRID_COLS = 8
 _EPS = 1e-6
 
@@ -56,15 +59,18 @@ SUBSCORE_WEIGHTS = {
 # v1 calibration (vintage_old_school, see docs/REPLICATION_LOOP.md §Calibration): a reference
 # vs. a cropped/rescaled/brightened copy of itself scores layout >= 0.96, structure >= 0.85;
 # the shipped v10 finals score layout 0.11-0.43, structure 0.08-0.11; unrelated refs score
-# structure <= 0.07. Thresholds sit in between and leave room for clay-vs-paint differences.
+# structure <= 0.07. v2 (2026-12) raises every line so "roughly the same blocks in roughly the
+# right place" no longer passes; the same-image ceiling (0.94-0.96 overall) still leaves room.
+# ``p2_ok_rate`` is the share of P2 elements whose status is ``ok`` (P0/P1 must all be ok).
 DEFAULT_ACCEPTANCE: dict[str, dict[str, float]] = {
-    "clay": {"structure": 0.40, "detail": 0.60, "overall": 0.65},
+    "clay": {"structure": 0.50, "detail": 0.70, "overall": 0.75, "p2_ok_rate": 0.80},
     "lookdev": {
-        "layout": 0.70,
-        "structure": 0.50,
-        "detail": 0.70,
-        "color": 0.60,
-        "overall": 0.72,
+        "layout": 0.80,
+        "structure": 0.60,
+        "detail": 0.80,
+        "color": 0.70,
+        "overall": 0.82,
+        "p2_ok_rate": 0.80,
     },
 }
 
@@ -73,6 +79,98 @@ MODE_SUBSCORES = {
     "clay": ("structure", "detail", "elements"),
     "lookdev": ("layout", "structure", "detail", "elements", "tone", "color"),
 }
+
+# --------------------------------------------------------------------------- stages (P5)
+# A shot is built like a real modelling job: each stage has its own pass line and only the
+# fixes that belong to it, so a blockout is not failed for missing mouldings and a material
+# pass is not failed for light that has not been set yet. Clay has no albedo, so ``layout``
+# is never scored before the lookdev stages; the blockout therefore gates on line structure
+# plus every P0 element present (an untouched proxy box counts).
+STAGES = ("blockout", "primary", "secondary", "tertiary", "material", "light")
+STAGE_MODE = {
+    "blockout": "clay",
+    "primary": "clay",
+    "secondary": "clay",
+    "tertiary": "clay",
+    "material": "lookdev",
+    "light": "lookdev",
+}
+STAGE_ACCEPTANCE: dict[str, dict[str, float]] = {
+    "blockout": {"structure": 0.30},
+    "primary": {"structure": 0.40},
+    "secondary": {"structure": 0.45, "detail": 0.55},
+    "tertiary": dict(DEFAULT_ACCEPTANCE["clay"]),
+    "material": {"color": 0.70, "detail": 0.80},
+    "light": dict(DEFAULT_ACCEPTANCE["lookdev"]),
+}
+# Stages whose defaults are the full mode lines: ``shot_spec.acceptance[<mode>]`` applies too.
+_STAGE_INHERITS_MODE = {"tertiary": "clay", "light": "lookdev"}
+_LATE_FIXES = (
+    "detail_deficit",
+    "detail_deficit_unassigned",
+    "element_detail",
+    "element_color",
+    "lighting",
+    "color",
+)
+STAGE_RULES: dict[str, dict[str, Any]] = {
+    "blockout": {
+        "blocking_priorities": ("P0",),
+        "ok_statuses": ("ok", "blockout_proxy"),
+        "drop_fixes": ("element_blockout_proxy", "element_shape", *_LATE_FIXES),
+        "tone_gate": False,
+    },
+    "primary": {
+        "blocking_priorities": ("P0", "P1"),
+        "ok_statuses": ("ok",),
+        "drop_fixes": _LATE_FIXES,
+        "tone_gate": False,
+    },
+    "secondary": {
+        "blocking_priorities": ("P0", "P1"),
+        "ok_statuses": ("ok",),
+        "drop_fixes": ("lighting", "color", "element_color"),
+        "tone_gate": False,
+    },
+    "tertiary": {
+        "blocking_priorities": ("P0", "P1"),
+        "ok_statuses": ("ok",),
+        "drop_fixes": ("lighting", "color", "element_color"),
+        "tone_gate": False,
+    },
+    "material": {
+        "blocking_priorities": ("P0", "P1"),
+        "ok_statuses": ("ok",),
+        "drop_fixes": ("lighting",),
+        "tone_gate": False,
+    },
+    "light": {
+        "blocking_priorities": ("P0", "P1"),
+        "ok_statuses": ("ok",),
+        "drop_fixes": (),
+        "tone_gate": True,
+    },
+}
+
+
+def next_stage(stage: str) -> str | None:
+    """The stage after ``stage`` (``None`` after ``light``)."""
+    i = STAGES.index(stage)
+    return STAGES[i + 1] if i + 1 < len(STAGES) else None
+
+
+def stage_acceptance(stage: str, shot_spec: dict[str, Any] | None = None) -> dict[str, float]:
+    """Stage defaults, then ``acceptance[<mode>]`` (tertiary/light only), then ``[<stage>]``."""
+    if stage not in STAGE_ACCEPTANCE:
+        raise ValueError(f"stage must be one of {list(STAGES)}, got {stage!r}")
+    spec_acc = (shot_spec or {}).get("acceptance") or {}
+    acc = dict(STAGE_ACCEPTANCE[stage])
+    inherit = _STAGE_INHERITS_MODE.get(stage)
+    if inherit:
+        acc.update(spec_acc.get(inherit, {}))
+    acc.update(spec_acc.get(stage, {}))
+    return acc
+
 
 # A reference cell counts as "detailed" above this quantile of reference cell energy, and as
 # a deficit when the render reaches less than this share of it.
@@ -415,10 +513,15 @@ def evaluate_elements(
     blocking = [
         r["id"] for r in results if r["priority"] in ("P0", "P1") and r["status"] not in ("ok",)
     ]
+    p2 = [r for r in results if r["priority"] == "P2"]
+    p2_ok = [r for r in p2 if r["status"] == "ok"]
+    p2_rate = (len(p2_ok) / len(p2)) if (p2 and verified) else None
     return {
         "score": None if score is None else round(score, 4),
         "elements": results,
         "blocking": blocking,
+        "p2_ok_rate": None if p2_rate is None else round(p2_rate, 4),
+        "p2_not_ok": [r["id"] for r in p2 if r["status"] != "ok"],
     }
 
 
@@ -448,6 +551,10 @@ def build_fix_list(
 ) -> list[dict[str, Any]]:
     fixes: list[dict[str, Any]] = []
     spec_els = _element_by_id(shot_spec)
+    lay, stru = sub.get("layout"), sub.get("structure")
+    framing_bad = (lay is not None and lay < acceptance.get("layout", 0)) or (
+        stru is not None and stru < acceptance.get("structure", 0)
+    )
     el_res = (sub.get("elements_detail") or {}).get("elements", [])
 
     for rec in sorted(
@@ -495,10 +602,7 @@ def build_fix_list(
             }
         )
 
-    lay, stru = sub.get("layout"), sub.get("structure")
-    if (lay is not None and lay < acceptance.get("layout", 0)) or (
-        stru is not None and stru < acceptance.get("structure", 0)
-    ):
+    if framing_bad:
         fixes.append(
             {
                 "kind": "framing",
@@ -509,6 +613,41 @@ def build_fix_list(
                     "构图/主线方向与参考不一致：先用 compare_sheet overlay 叠图核对机位、焦距、"
                     "目标点和地平线高度，再改模型。机位不对时其他分数都不可信"
                 ),
+            }
+        )
+
+    for row in sub.get("element_match") or []:
+        # While the camera is off, crops cannot line up: shape verdicts wait for framing.
+        if not row["failing"] or (framing_bad and row["fix_kind"] == "element_shape"):
+            continue
+        spec = spec_els.get(row["id"], {})
+        worst = row["failing"][0]
+        m = row["metrics"]
+        if row["fix_kind"] == "element_shape":
+            action = (
+                "元素轮廓/主线与参考不符（"
+                + ", ".join(f"{k}={m[k]}" for k in row["failing"])
+                + "）：对照 diagnostic 裁切图改外形、开洞、坡度，到资产闭环里验收"
+            )
+        elif row["fix_kind"] == "element_detail":
+            action = (
+                f"元素内部细节只有参考的 {m['detail']:.0%}：按 craft 清单补分件/线脚/倒角，"
+                "到资产闭环里验收"
+            )
+        else:
+            action = (
+                f"元素颜色差 (color={m.get('color')})：先校该资产 SLOT_* 的 Albedo，再看主光色温"
+            )
+        fixes.append(
+            {
+                "kind": row["fix_kind"],
+                "priority": row["priority"],
+                "target": row["assets"] or [row["id"]],
+                "element": row["id"],
+                "evidence": f"crop {worst}={m[worst]} ({', '.join(row['failing'])} below line)",
+                "action": action,
+                "craft": spec.get("craft", []),
+                "metrics": m,
             }
         )
 
@@ -591,16 +730,144 @@ def build_fix_list(
         "element_occluded": 3,
         "element_misplaced": 4,
         "element_too_few": 4,
-        "detail_deficit": 5,
-        "lighting": 6,
-        "element_unverified": 7,
-        "color": 8,
-        "detail_deficit_unassigned": 9,
+        "element_shape": 5,
+        "element_detail": 5,
+        "detail_deficit": 6,
+        "element_color": 7,
+        "lighting": 7,
+        "element_unverified": 8,
+        "color": 9,
+        "detail_deficit_unassigned": 10,
     }
-    fixes.sort(key=lambda f: (prio_rank.get(f["priority"], 3), kind_rank.get(f["kind"], 10)))
+    fixes.sort(key=lambda f: (prio_rank.get(f["priority"], 3), kind_rank.get(f["kind"], 11)))
+    el_by_id = {r["id"]: r for r in el_res}
     for i, f in enumerate(fixes, 1):
         f["rank"] = i
+        f.update(structured_fix(f, el_by_id.get(f.get("element", "")), shot_spec))
     return fixes
+
+
+# --------------------------------------------------------------------------- structured fixes
+
+# Fix kinds a driver may apply without touching geometry (see ``tools/replicate.py auto``):
+# ``camera`` = re-solve from ``shot_spec.camera_match``; ``lighting`` = the probe's exposure /
+# tone solve, re-run every render. Everything else needs a ``build.py`` / manifest edit.
+AUTO_FIX_KINDS = {"framing": "camera", "lighting": "lighting"}
+ASSET_LOOP_CMD = "uv run python -m tools.asset_loop run <manifest> --asset {aid}"
+
+
+def _screen_shift(box: list[float], region: list[float]) -> dict[str, float]:
+    """Where the element must move on screen, as a share of frame width/height."""
+    dx = (region[0] + region[2]) / 2 - (box[0] + box[2]) / 2
+    dy = (region[1] + region[3]) / 2 - (box[1] + box[3]) / 2
+    scale = math.sqrt(
+        max(_EPS, (region[2] - region[0]) * (region[3] - region[1]))
+        / max(_EPS, (box[2] - box[0]) * (box[3] - box[1]))
+    )
+    return {"dx": round(dx, 3), "dy": round(dy, 3), "scale": round(scale, 3)}
+
+
+def structured_fix(
+    fix: dict[str, Any], el_rec: dict[str, Any] | None, shot_spec: dict[str, Any]
+) -> dict[str, Any]:
+    """Machine-readable form of one fix: ``{fix_target: {type, ids}, param, direction, amount,
+    auto, handoff}``. ``auto`` names the solver that can apply it (``camera`` / ``lighting``)
+    or is ``None`` (a person edits ``build.py`` or the manifest); ``handoff`` is the command
+    that verifies a geometry fix on its own (the D4 asset loop) before the next shot round."""
+    kind = fix["kind"]
+    ids = [t for t in fix.get("target", []) if isinstance(t, str)]
+    rec = el_rec or {}
+    spec_el = _element_by_id(shot_spec).get(fix.get("element", ""), {})
+    out: dict[str, Any] = {"auto": AUTO_FIX_KINDS.get(kind), "handoff": None, "amount": None}
+
+    def asset_handoff() -> str | None:
+        return ASSET_LOOP_CMD.format(aid=ids[0]) if ids else None
+
+    if kind == "element_asset_missing":
+        out.update(
+            fix_target={"type": "manifest", "ids": ids},
+            param="assets[]",
+            direction="add the asset (dimensions, SLOT_*, placement) and its build.py",
+        )
+    elif kind == "element_blockout_proxy":
+        out.update(
+            fix_target={"type": "asset", "ids": ids},
+            param="build.py",
+            direction="model the asset (the frame shows its proxy box)",
+            handoff=asset_handoff(),
+        )
+    elif kind in ("element_missing", "element_occluded"):
+        out.update(
+            fix_target={"type": "asset", "ids": ids},
+            param="instances[].location",
+            direction="move into frame"
+            if kind == "element_missing"
+            else "clear the line of sight (occluder or depth)",
+        )
+    elif kind == "element_misplaced":
+        shift = (
+            _screen_shift(rec["bbox"], spec_el["region"])
+            if rec.get("bbox") and spec_el.get("region")
+            else None
+        )
+        horiz = "right" if shift and shift["dx"] > 0 else "left"
+        vert = "down" if shift and shift["dy"] > 0 else "up"
+        out.update(
+            fix_target={"type": "asset", "ids": ids},
+            param="instances[].location (or the camera, if framing also fails)",
+            direction=f"shift on screen {horiz}/{vert}" if shift else "align with the region",
+            amount=shift,
+        )
+    elif kind == "element_too_few":
+        need = int(rec.get("min_count") or 0) - int(rec.get("instances_visible") or 0)
+        out.update(
+            fix_target={"type": "manifest", "ids": ids},
+            param="instances[]",
+            direction="add instances at the reference spacing",
+            amount={"instances": max(need, 1)},
+        )
+    elif kind == "framing":
+        has_match = bool((shot_spec.get("camera_match") or {}).get("points"))
+        out.update(
+            fix_target={"type": "camera", "ids": ["camera"]},
+            param="location / rotation / lens",
+            direction="re-solve from camera_match points"
+            if has_match
+            else "annotate shot_spec.camera_match points, then re-solve",
+            auto="camera" if has_match else None,
+        )
+    elif kind in ("element_shape", "element_detail", "detail_deficit"):
+        m = fix.get("metrics") or {}
+        out.update(
+            fix_target={"type": "asset", "ids": ids},
+            param="build.py geometry",
+            direction={
+                "element_shape": "rework outline / openings / roof pitch",
+                "element_detail": "add structure parts (mouldings, bevels, split pieces)",
+                "detail_deficit": "add structure parts (mouldings, bevels, split pieces)",
+            }[kind],
+            amount={k: v for k, v in m.items()} or None,
+            handoff=asset_handoff(),
+        )
+    elif kind in ("element_color", "color"):
+        out.update(
+            fix_target={"type": "material", "ids": ids},
+            param="SLOT_* albedo",
+            direction="calibrate albedo to the reference, then the key light colour",
+        )
+    elif kind == "lighting":
+        out.update(
+            fix_target={"type": "light", "ids": ["lighting"]},
+            param="exposure / sun / sky / look",
+            direction=fix.get("action", ""),
+        )
+    else:
+        out.update(
+            fix_target={"type": "shot_spec", "ids": ids},
+            param="elements[]",
+            direction="register the uncovered busy cells as elements",
+        )
+    return out
 
 
 # --------------------------------------------------------------------------- entry point
@@ -614,13 +881,30 @@ def score_shot(
     mode: str = "clay",
     probe: dict[str, Any] | None = None,
     manifest_asset_ids: set[str] | None = None,
+    stage: str | None = None,
 ) -> dict[str, Any]:
-    """Score ``render`` against ``ref`` and return sub-scores, verdict and a ranked fix list."""
+    """Score ``render`` against ``ref`` and return sub-scores, verdict and a ranked fix list.
+
+    With ``stage`` (one of :data:`STAGES`) the pass line, the blocking elements and the fix
+    list follow that stage, and ``mode`` must match :data:`STAGE_MODE`. Without it the
+    behaviour is the original whole-shot check for ``mode``.
+    """
     if mode not in DEFAULT_ACCEPTANCE:
         raise ValueError(f"mode must be one of {sorted(DEFAULT_ACCEPTANCE)}, got {mode!r}")
     spec = shot_spec or {}
-    acceptance = dict(DEFAULT_ACCEPTANCE[mode])
-    acceptance.update((spec.get("acceptance") or {}).get(mode, {}))
+    rules: dict[str, Any] | None = None
+    if stage is not None:
+        if stage not in STAGE_MODE:
+            raise ValueError(f"stage must be one of {list(STAGES)}, got {stage!r}")
+        if STAGE_MODE[stage] != mode:
+            raise ValueError(
+                f"stage {stage!r} is scored in {STAGE_MODE[stage]!r} mode, not {mode!r}"
+            )
+        rules = STAGE_RULES[stage]
+        acceptance = stage_acceptance(stage, spec)
+    else:
+        acceptance = dict(DEFAULT_ACCEPTANCE[mode])
+        acceptance.update((spec.get("acceptance") or {}).get(mode, {}))
 
     ref_s, ren_s, info = prepare_pair(ref, render)
     sub: dict[str, Any] = {}
@@ -631,8 +915,19 @@ def score_shot(
     sub["detail"] = det["score"]
     sub["detail_detail"] = det
     el = evaluate_elements(spec, probe, manifest_asset_ids)
+    if rules is not None:
+        el["blocking"] = [
+            r["id"]
+            for r in el["elements"]
+            if r["priority"] in rules["blocking_priorities"]
+            and r["status"] not in rules["ok_statuses"]
+        ]
     sub["elements"] = el["score"]
     sub["elements_detail"] = el
+    from blender_lib.element_compare import compare_elements, element_score
+
+    ref_e, ren_e, _ = prepare_pair(ref, render, width=ELEMENT_ANALYSIS_WIDTH)
+    sub["element_match"] = compare_elements(ref_e, ren_e, spec, el["elements"], mode=mode)
 
     if mode == "lookdev":
         cmp = compare_lighting_stats(
@@ -658,19 +953,38 @@ def score_shot(
     if overall < acceptance.get("overall", 0):
         failures.append(f"overall={overall:.3f} < {acceptance['overall']:.2f}")
     if el["blocking"]:
-        failures.append(f"P0/P1 elements not ok: {', '.join(el['blocking'])}")
+        prios = "/".join(rules["blocking_priorities"]) if rules else "P0/P1"
+        failures.append(f"{prios} elements not ok: {', '.join(el['blocking'])}")
+    p2_rate, p2_min = el.get("p2_ok_rate"), acceptance.get("p2_ok_rate", 0)
+    if p2_rate is not None and p2_rate < p2_min:
+        failures.append(
+            f"P2 elements ok {p2_rate:.0%} < {p2_min:.0%}: {', '.join(el['p2_not_ok'])}"
+        )
     if probe is None and spec.get("elements"):
         failures.append("no probe: element checks unverified")
-    if mode == "lookdev" and sub.get("tone_issues"):
+    tone_gate = rules["tone_gate"] if rules else mode == "lookdev"
+    if tone_gate and sub.get("tone_issues"):
         failures.append(f"tone: {len(sub['tone_issues'])} issue(s)")
     if info["aspect_mismatch"]:
         failures.append(f"aspect mismatch ref={info['ref_size']} render={info['render_size']}")
 
     fixes = build_fix_list(spec, sub, acceptance, mode)
+    if rules is not None:
+        drop = set(rules["drop_fixes"])
+        ok_statuses = set(rules["ok_statuses"])
+        fixes = [
+            f
+            for f in fixes
+            if f["kind"] not in drop and f["kind"].removeprefix("element_") not in ok_statuses
+        ]
+        for i, f in enumerate(fixes, 1):
+            f["rank"] = i
     return {
         "mode": mode,
+        "stage": stage,
         "overall": round(overall, 4),
         "scores": {k: sub.get(k) for k in MODE_SUBSCORES[mode] if k in sub},
+        "p2_ok_rate": el.get("p2_ok_rate"),
         "info": {"layout": sub["layout"]} if mode == "clay" else {},
         "acceptance": acceptance,
         "passed": not failures,
@@ -679,6 +993,8 @@ def score_shot(
         "detail": det,
         "structure_cells": st["cells"],
         "elements": el["elements"],
+        "element_match": sub["element_match"],
+        "element_match_score": element_score(sub["element_match"]),
         "tone": {k: sub[k] for k in ("tone_issues", "tone_deltas") if k in sub},
         "image_info": info,
     }
