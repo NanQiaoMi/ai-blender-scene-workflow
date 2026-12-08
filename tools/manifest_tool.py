@@ -90,6 +90,11 @@ def build_asset() -> object:
     return obj
 
 
+def build() -> object:
+    """Entry point used by assembly and `blender_detail_audit.py`."""
+    return build_asset()
+
+
 def main() -> None:
     """Build the asset and save standalone `asset.blend` next to this script."""
     import bpy

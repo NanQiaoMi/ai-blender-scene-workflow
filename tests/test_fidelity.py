@@ -438,7 +438,7 @@ def test_old_school_inventory_is_valid_and_fully_dressed() -> None:
 def test_gate25_content_is_advisory_unless_strict(tmp_path: Path) -> None:
     scene = tmp_path / "scene"
     path = _write(scene / "scene_manifest.json", _mini_manifest(scene))
-    iso = scene / "refs" / "assets" / "desk" / "isolated_color.png"
+    iso = scene / "refs" / "assets" / "desk" / "isolated_color__t1.png"  # D3 Q0 pack name
     iso.parent.mkdir(parents=True)
     noise = np.random.default_rng(3).integers(0, 255, size=(512, 512, 3), dtype=np.uint8)
     Image.fromarray(noise).save(iso)

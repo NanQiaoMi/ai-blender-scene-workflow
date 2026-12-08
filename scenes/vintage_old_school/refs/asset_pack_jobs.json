@@ -1041,6 +1041,20 @@
       "asset": "furn_student_desk_double"
     },
     {
+      "id": "furn_student_desk_double__detail_04",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "assets/furn_student_desk_double/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 80年代双人老木课桌(带桌兜与挂钩) (80年代双人老木课桌(带桌兜与挂钩)).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 1.14 m wide x 0.5 m deep x 0.75 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges; painted iron with rust bloom at joints.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "furn_student_desk_double"
+    },
+    {
       "id": "furn_student_desk_double__material_board",
       "mode": "edit",
       "refs": [
@@ -1122,6 +1136,20 @@
       "zone": "zone_01_classroom",
       "kind": "detail_03_base_and_feet",
       "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the base and feet of 老式双榫木质学生椅 (老式双榫木质学生椅).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.4 m wide x 0.42 m deep x 0.78 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "furn_student_chair_vintage"
+    },
+    {
+      "id": "furn_student_chair_vintage__detail_04",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "assets/furn_student_chair_vintage/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 老式双榫木质学生椅 (老式双榫木质学生椅).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.4 m wide x 0.42 m deep x 0.78 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
       "asset": "furn_student_chair_vintage"
     },
     {
@@ -1209,6 +1237,20 @@
       "asset": "furn_teacher_lectern"
     },
     {
+      "id": "furn_teacher_lectern__detail_04",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "assets/furn_teacher_lectern/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 镶板老木教师讲台 (镶板老木教师讲台).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 2 m wide x 0.68 m deep x 1.04 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "furn_teacher_lectern"
+    },
+    {
       "id": "furn_teacher_lectern__material_board",
       "mode": "edit",
       "refs": [
@@ -1293,6 +1335,20 @@
       "asset": "furn_chalkboard_framed"
     },
     {
+      "id": "furn_chalkboard_framed__detail_04",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "assets/furn_chalkboard_framed/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 磨损木框深绿大黑板(带粉笔槽) (磨损木框深绿大黑板(带粉笔槽)).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 3.8 m wide x 0.14 m deep x 1.28 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges; dark slate / unlit glass surface.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "furn_chalkboard_framed"
+    },
+    {
       "id": "furn_chalkboard_framed__material_board",
       "mode": "edit",
       "refs": [
@@ -1374,6 +1430,20 @@
       "zone": "zone_01_classroom",
       "kind": "detail_03_base_and_feet",
       "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the base and feet of 复古圆木框教室挂钟(三针可动) (复古圆木框教室挂钟(三针可动)).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.54 m wide x 0.09 m deep x 0.54 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges; painted iron with rust bloom at joints.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "furn_wall_clock_vintage"
+    },
+    {
+      "id": "furn_wall_clock_vintage__detail_04",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "assets/furn_wall_clock_vintage/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 复古圆木框教室挂钟(三针可动) (复古圆木框教室挂钟(三针可动)).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.54 m wide x 0.09 m deep x 0.54 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges; painted iron with rust bloom at joints.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
       "asset": "furn_wall_clock_vintage"
     },
     {
@@ -1629,6 +1699,20 @@
       "asset": "furn_ceiling_fan_vintage"
     },
     {
+      "id": "furn_ceiling_fan_vintage__detail_04",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "assets/furn_ceiling_fan_vintage/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 老式薄荷绿三叶金属吊扇 (老式薄荷绿三叶金属吊扇).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 1.36 m wide x 1.36 m deep x 0.58 m tall; front faces the viewer (-Y).\n- Materials: painted iron with rust bloom at joints.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "furn_ceiling_fan_vintage"
+    },
+    {
       "id": "furn_ceiling_fan_vintage__material_board",
       "mode": "edit",
       "refs": [
@@ -1797,6 +1881,20 @@
       "asset": "furn_curtain_rod_sheer"
     },
     {
+      "id": "furn_curtain_rod_sheer__detail_04",
+      "mode": "edit",
+      "refs": [
+        "02_window_to_courtyard.png"
+      ],
+      "out": "assets/furn_curtain_rod_sheer/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 教室高窗轨道与物理风动白纱帘 (教室高窗轨道与物理风动白纱帘).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.6 m wide x 2.2 m deep x 2.25 m tall; front faces the viewer (-Y).\n- Materials: sun-faded cotton canvas with soft folds; painted iron with rust bloom at joints.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "furn_curtain_rod_sheer"
+    },
+    {
       "id": "furn_curtain_rod_sheer__material_board",
       "mode": "edit",
       "refs": [
@@ -1878,6 +1976,20 @@
       "zone": "zone_01_classroom",
       "kind": "detail_03_base_and_feet",
       "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the base and feet of 黄铜经纬圈复古地球仪 (黄铜经纬圈复古地球仪).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.36 m wide x 0.36 m deep x 0.48 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "prop_vintage_globe"
+    },
+    {
+      "id": "prop_vintage_globe__detail_04",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "assets/prop_vintage_globe/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 黄铜经纬圈复古地球仪 (黄铜经纬圈复古地球仪).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.36 m wide x 0.36 m deep x 0.48 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
       "asset": "prop_vintage_globe"
     },
     {
@@ -2217,6 +2329,20 @@
       "asset": "prop_canvas_schoolbag"
     },
     {
+      "id": "prop_canvas_schoolbag__detail_04",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "assets/prop_canvas_schoolbag/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 80年代军绿帆布双扣书包 (80年代军绿帆布双扣书包).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.14 m wide x 0.28 m deep x 0.36 m tall; front faces the viewer (-Y).\n- Materials: sun-faded cotton canvas with soft folds.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "prop_canvas_schoolbag"
+    },
+    {
       "id": "prop_canvas_schoolbag__material_board",
       "mode": "edit",
       "refs": [
@@ -2298,6 +2424,20 @@
       "zone": "zone_01_classroom",
       "kind": "detail_03_base_and_feet",
       "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the base and feet of 团结紧张严肃活泼红字标语牌 (团结紧张严肃活泼红字标语牌).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 2.65 m wide x 0.04 m deep x 0.42 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "prop_slogan_banner"
+    },
+    {
+      "id": "prop_slogan_banner__detail_04",
+      "mode": "edit",
+      "refs": [
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "assets/prop_slogan_banner/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 团结紧张严肃活泼红字标语牌 (团结紧张严肃活泼红字标语牌).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 2.65 m wide x 0.04 m deep x 0.42 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
       "asset": "prop_slogan_banner"
     },
     {
@@ -2466,6 +2606,20 @@
       "zone": "zone_01_classroom",
       "kind": "detail_03_base_and_feet",
       "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the base and feet of 窗间墙红字竖幅书法挂轴 (窗间墙上的白底红字竖幅书法挂轴（上下木轴、挂绳与墙钉），对应 Cam_01 参考图 window_couplet).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.26 m wide x 0.03 m deep x 0.92 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges; sun-faded cotton canvas with soft folds.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "prop_window_couplet"
+    },
+    {
+      "id": "prop_window_couplet__detail_04",
+      "mode": "edit",
+      "refs": [
+        "02_window_to_courtyard.png"
+      ],
+      "out": "assets/prop_window_couplet/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_01_classroom",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 窗间墙红字竖幅书法挂轴 (窗间墙上的白底红字竖幅书法挂轴（上下木轴、挂绳与墙钉），对应 Cam_01 参考图 window_couplet).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.26 m wide x 0.03 m deep x 0.92 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges; sun-faded cotton canvas with soft folds.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
       "asset": "prop_window_couplet"
     },
     {
@@ -3463,6 +3617,20 @@
       "asset": "prop_trophy_notice_cabinet"
     },
     {
+      "id": "prop_trophy_notice_cabinet__detail_04",
+      "mode": "edit",
+      "refs": [
+        "03_corridor_stairwell.png"
+      ],
+      "out": "assets/prop_trophy_notice_cabinet/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_02_corridor",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 走廊玻璃门荣誉奖状展示柜 (走廊玻璃门荣誉奖状展示柜).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.306 m wide x 1.662 m deep x 1.335 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges; clear glass with dust film and putty beads; painted iron with rust bloom at joints; sun-faded cotton canvas with soft folds; aged lime plaster with hairline cracks and damp stains.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "prop_trophy_notice_cabinet"
+    },
+    {
       "id": "prop_trophy_notice_cabinet__material_board",
       "mode": "edit",
       "refs": [
@@ -3712,6 +3880,20 @@
       "zone": "zone_02_corridor",
       "kind": "detail_03_base_and_feet",
       "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the base and feet of 走廊红色消防箱 (走廊红色消防箱).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.286 m wide x 0.56 m deep x 0.72 m tall; front faces the viewer (-Y).\n- Materials: painted iron with rust bloom at joints; clear glass with dust film and putty beads; weathered painted timber with grain and worn edges; aged cast concrete with formwork marks and rain streaks; aged lime plaster with hairline cracks and damp stains.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "prop_fire_extinguisher_box"
+    },
+    {
+      "id": "prop_fire_extinguisher_box__detail_04",
+      "mode": "edit",
+      "refs": [
+        "03_corridor_stairwell.png"
+      ],
+      "out": "assets/prop_fire_extinguisher_box/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_02_corridor",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 走廊红色消防箱 (走廊红色消防箱).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.286 m wide x 0.56 m deep x 0.72 m tall; front faces the viewer (-Y).\n- Materials: painted iron with rust bloom at joints; clear glass with dust film and putty beads; weathered painted timber with grain and worn edges; aged cast concrete with formwork marks and rain streaks; aged lime plaster with hairline cracks and damp stains.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
       "asset": "prop_fire_extinguisher_box"
     },
     {
@@ -5143,6 +5325,20 @@
       "asset": "site_main_iron_gate"
     },
     {
+      "id": "site_main_iron_gate__detail_04",
+      "mode": "edit",
+      "refs": [
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "assets/site_main_iron_gate/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_04_courtyard",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of wrought-iron double gate with overhead sign arch (双开老式锻铁校大门(带红砖门柱)).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 5.53 m wide x 0.09 m deep x 4.105 m tall; front faces the viewer (-Y).\n- Materials: painted iron with rust bloom at joints.\n- Construction parts: leaf_frames, pickets_finials, scrolls_dogbars, hardware, sign_arch.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "site_main_iron_gate"
+    },
+    {
       "id": "site_main_iron_gate__material_board",
       "mode": "edit",
       "refs": [
@@ -5227,6 +5423,20 @@
       "asset": "site_flowerbed_border"
     },
     {
+      "id": "site_flowerbed_border__detail_04",
+      "mode": "edit",
+      "refs": [
+        "02_window_to_courtyard.png"
+      ],
+      "out": "assets/site_flowerbed_border/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_04_courtyard",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of raised flowerbed (红砖砌筑庭院花坛围边).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 2.4 m wide x 3.8 m deep x 0.398 m tall; front faces the viewer (-Y).\n- Materials: aged cast concrete with formwork marks and rain streaks; grass meadow.\n- Construction parts: kerb_ring, soil_mound, plant_clumps.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "site_flowerbed_border"
+    },
+    {
       "id": "site_flowerbed_border__material_board",
       "mode": "edit",
       "refs": [
@@ -5308,6 +5518,20 @@
       "zone": "zone_04_courtyard",
       "kind": "detail_03_base_and_feet",
       "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the base and feet of 三级升旗台、高杆与物理布料校旗 (三级升旗台、高杆与物理布料校旗).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 3.139 m wide x 2.83 m deep x 9.212 m tall; front faces the viewer (-Y).\n- Materials: aged cast concrete with formwork marks and rain streaks; painted iron with rust bloom at joints; aged lime plaster with hairline cracks and damp stains; sun-faded cotton canvas with soft folds.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "yard_flagpole_and_flag"
+    },
+    {
+      "id": "yard_flagpole_and_flag__detail_04",
+      "mode": "edit",
+      "refs": [
+        "04_exterior_facade_wide.png"
+      ],
+      "out": "assets/yard_flagpole_and_flag/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_04_courtyard",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 三级升旗台、高杆与物理布料校旗 (三级升旗台、高杆与物理布料校旗).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 3.139 m wide x 2.83 m deep x 9.212 m tall; front faces the viewer (-Y).\n- Materials: aged cast concrete with formwork marks and rain streaks; painted iron with rust bloom at joints; aged lime plaster with hairline cracks and damp stains; sun-faded cotton canvas with soft folds.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
       "asset": "yard_flagpole_and_flag"
     },
     {
@@ -5644,6 +5868,20 @@
       "zone": "zone_04_courtyard",
       "kind": "detail_03_base_and_feet",
       "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the base and feet of 带小坡顶玻璃校园宣传栏 (带小坡顶玻璃校园宣传栏).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 2.57 m wide x 1.071 m deep x 2.354 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges; clear glass with dust film and putty beads; aged cast concrete with formwork marks and rain streaks; fired clay roof tiles with lichen and soot streaks; painted iron with rust bloom at joints; dark slate / unlit glass surface.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "yard_notice_kiosk"
+    },
+    {
+      "id": "yard_notice_kiosk__detail_04",
+      "mode": "edit",
+      "refs": [
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "assets/yard_notice_kiosk/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_04_courtyard",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 带小坡顶玻璃校园宣传栏 (带小坡顶玻璃校园宣传栏).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 2.57 m wide x 1.071 m deep x 2.354 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges; clear glass with dust film and putty beads; aged cast concrete with formwork marks and rain streaks; fired clay roof tiles with lichen and soot streaks; painted iron with rust bloom at joints; dark slate / unlit glass surface.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
       "asset": "yard_notice_kiosk"
     },
     {
@@ -8671,6 +8909,20 @@
       "asset": "env_street_utility_poles"
     },
     {
+      "id": "env_street_utility_poles__detail_04",
+      "mode": "edit",
+      "refs": [
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "assets/env_street_utility_poles/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_04_courtyard",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 校门外林荫街混凝土电线杆与架空线 (03_Props, 0.707 m wide x 2.02 m deep x 8.3 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.707 m wide x 2.02 m deep x 8.3 m tall; front faces the viewer (-Y).\n- Materials: aged cast concrete with formwork marks and rain streaks; painted iron with rust bloom at joints; aged lime plaster with hairline cracks and damp stains.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "env_street_utility_poles"
+    },
+    {
       "id": "env_street_utility_poles__material_board",
       "mode": "edit",
       "refs": [
@@ -8752,6 +9004,20 @@
       "zone": "zone_04_courtyard",
       "kind": "detail_03_base_and_feet",
       "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the base and feet of 校门外林荫街架空电线（一跨 11 m） (03_Props, 11.003 m wide x 1.169 m deep x 1.141 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 11.003 m wide x 1.169 m deep x 1.141 m tall; front faces the viewer (-Y).\n- Materials: painted iron with rust bloom at joints.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "env_street_power_lines_span"
+    },
+    {
+      "id": "env_street_power_lines_span__detail_04",
+      "mode": "edit",
+      "refs": [
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "assets/env_street_power_lines_span/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_04_courtyard",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 校门外林荫街架空电线（一跨 11 m） (03_Props, 11.003 m wide x 1.169 m deep x 1.141 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 11.003 m wide x 1.169 m deep x 1.141 m tall; front faces the viewer (-Y).\n- Materials: painted iron with rust bloom at joints.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
       "asset": "env_street_power_lines_span"
     },
     {
@@ -9861,6 +10127,20 @@
       "asset": "prop_street_vendor_pushcart"
     },
     {
+      "id": "prop_street_vendor_pushcart__detail_04",
+      "mode": "edit",
+      "refs": [
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "assets/prop_street_vendor_pushcart/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_04_courtyard",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 街头老式冰棍汽水手推车(带条纹遮阳伞与招牌) (1980s Chinese street vendor pushcart with spoked bicycle wheels, white insulated ice-lolly chest, soda bottle crate, bamboo snack basket, striped market umbrella, and signboard.).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 1.853 m wide x 1.858 m deep x 2.19 m tall; front faces the viewer (-Y).\n- Materials: weathered painted timber with grain and worn edges; painted iron with rust bloom at joints; aged lime plaster with hairline cracks and damp stains; dark slate / unlit glass surface; green enamel paint on steel/timber with chipped edges; weathered red brick with recessed lime mortar joints.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "prop_street_vendor_pushcart"
+    },
+    {
       "id": "prop_street_vendor_pushcart__material_board",
       "mode": "edit",
       "refs": [
@@ -10194,6 +10474,20 @@
       "zone": "zone_04_courtyard",
       "kind": "detail_03_base_and_feet",
       "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the base and feet of 红星街道宣传栏、蓝白搪瓷红星路牌与铸铁井盖 (1980s neighborhood brick propaganda bulletin kiosk with clay-tile eaves, classic blue-and-white enamel street nameplate pole, and cast-iron road manhole cover.).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 3.507 m wide x 1.359 m deep x 2.95 m tall; front faces the viewer (-Y).\n- Materials: weathered red brick with recessed lime mortar joints; aged cast concrete with formwork marks and rain streaks; weathered painted timber with grain and worn edges; fired clay roof tiles with lichen and soot streaks; painted iron with rust bloom at joints; dark slate / unlit glass surface.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "prop_street_bulletin_signpost"
+    },
+    {
+      "id": "prop_street_bulletin_signpost__detail_04",
+      "mode": "edit",
+      "refs": [
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "assets/prop_street_bulletin_signpost/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_04_courtyard",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 红星街道宣传栏、蓝白搪瓷红星路牌与铸铁井盖 (1980s neighborhood brick propaganda bulletin kiosk with clay-tile eaves, classic blue-and-white enamel street nameplate pole, and cast-iron road manhole cover.).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 3.507 m wide x 1.359 m deep x 2.95 m tall; front faces the viewer (-Y).\n- Materials: weathered red brick with recessed lime mortar joints; aged cast concrete with formwork marks and rain streaks; weathered painted timber with grain and worn edges; fired clay roof tiles with lichen and soot streaks; painted iron with rust bloom at joints; dark slate / unlit glass surface.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
       "asset": "prop_street_bulletin_signpost"
     },
     {
@@ -14100,6 +14394,20 @@
       "zone": "zone_05_foliage_context",
       "kind": "detail_03_base_and_feet",
       "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the base and feet of 红星小学站公交候车亭 (03_Props, 4.8 m wide x 1.75 m deep x 2.85 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 4.8 m wide x 1.75 m deep x 2.85 m tall; front faces the viewer (-Y).\n- Materials: weathered red brick with recessed lime mortar joints; aged cast concrete with formwork marks and rain streaks; green enamel paint on steel/timber with chipped edges; clear glass with dust film and putty beads; fired clay roof tiles with lichen and soot streaks; weathered painted timber with grain and worn edges.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "prop_town_bus_stop_kiosk"
+    },
+    {
+      "id": "prop_town_bus_stop_kiosk__detail_04",
+      "mode": "edit",
+      "refs": [
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "assets/prop_town_bus_stop_kiosk/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_05_foliage_context",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 红星小学站公交候车亭 (03_Props, 4.8 m wide x 1.75 m deep x 2.85 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 4.8 m wide x 1.75 m deep x 2.85 m tall; front faces the viewer (-Y).\n- Materials: weathered red brick with recessed lime mortar joints; aged cast concrete with formwork marks and rain streaks; green enamel paint on steel/timber with chipped edges; clear glass with dust film and putty beads; fired clay roof tiles with lichen and soot streaks; weathered painted timber with grain and worn edges.\n- Era and style: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic.\n- Palette anchors: #F5B461, #6D8768, #B35D43, #E8D7BC, #344C3F, #6B7FA8.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
       "asset": "prop_town_bus_stop_kiosk"
     },
     {

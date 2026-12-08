@@ -747,6 +747,20 @@
       "asset": "wooden_bench_v4"
     },
     {
+      "id": "wooden_bench_v4__detail_04",
+      "mode": "edit",
+      "refs": [
+        "00_master_concept.png"
+      ],
+      "out": "assets/wooden_bench_v4/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "scene",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 曲木铸铁榫卯长椅 (Contoured slatted cedar bench with wrought-iron scroll armrests and joinery bolts).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 1.38 m wide x 0.56 m deep x 0.84 m tall; front faces the viewer (-Y).\n- Materials: aged cedar; painted iron with rust bloom at joints.\n- Construction parts: SlattedCedarSeat, ScrollArmrests.\n- Era and style: Next-gen semi-realistic cinematic game CG (The Last of Us / Blender Studio Charge look): richly weathered damp twilight street corner tea kiosk with physical wood/plaster/moss PBR, 3D interlocking roof tiles, depth-parallax warm interior window, cloth-draped noren curtains, puddle reflections, and cinematic lighting..\n- Palette anchors: #1B2845, #FFB266, #D9CBB8, #61422C, #3D5A3B, #2B343B.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "wooden_bench_v4"
+    },
+    {
       "id": "wooden_bench_v4__material_board",
       "mode": "edit",
       "refs": [
@@ -828,6 +842,20 @@
       "zone": "scene",
       "kind": "detail_03_base_and_feet",
       "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the base and feet of 八角和纸灯笼柱 (Carved granite base, chamfered timber post, scroll-iron bracket, and octagonal wooden lattice lantern with glowing washi core).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.62 m wide x 0.58 m deep x 2.38 m tall; front faces the viewer (-Y).\n- Materials: aged cedar; painted iron with rust bloom at joints; lantern washi; rough granite / bluestone with chipped arrises.\n- Construction parts: GraniteBaseAndPost, WashiLanternCage.\n- Era and style: Next-gen semi-realistic cinematic game CG (The Last of Us / Blender Studio Charge look): richly weathered damp twilight street corner tea kiosk with physical wood/plaster/moss PBR, 3D interlocking roof tiles, depth-parallax warm interior window, cloth-draped noren curtains, puddle reflections, and cinematic lighting..\n- Palette anchors: #1B2845, #FFB266, #D9CBB8, #61422C, #3D5A3B, #2B343B.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "hanging_lantern_post_v4"
+    },
+    {
+      "id": "hanging_lantern_post_v4__detail_04",
+      "mode": "edit",
+      "refs": [
+        "00_master_concept.png"
+      ],
+      "out": "assets/hanging_lantern_post_v4/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "scene",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 八角和纸灯笼柱 (Carved granite base, chamfered timber post, scroll-iron bracket, and octagonal wooden lattice lantern with glowing washi core).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.62 m wide x 0.58 m deep x 2.38 m tall; front faces the viewer (-Y).\n- Materials: aged cedar; painted iron with rust bloom at joints; lantern washi; rough granite / bluestone with chipped arrises.\n- Construction parts: GraniteBaseAndPost, WashiLanternCage.\n- Era and style: Next-gen semi-realistic cinematic game CG (The Last of Us / Blender Studio Charge look): richly weathered damp twilight street corner tea kiosk with physical wood/plaster/moss PBR, 3D interlocking roof tiles, depth-parallax warm interior window, cloth-draped noren curtains, puddle reflections, and cinematic lighting..\n- Palette anchors: #1B2845, #FFB266, #D9CBB8, #61422C, #3D5A3B, #2B343B.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
       "asset": "hanging_lantern_post_v4"
     },
     {
@@ -1108,6 +1136,20 @@
       "zone": "scene",
       "kind": "detail_03_base_and_feet",
       "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the base and feet of 吧台茶具托盘、A字茶单牌与伞筒 (Storytelling cluster: wooden tray, ceramic teapot and twin teacups, timber A-frame menu board, and porcelain umbrella stand).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 3.8 m wide x 2.2 m deep x 1.4 m tall; front faces the viewer (-Y).\n- Materials: aged cedar; aged lime plaster with hairline cracks and damp stains; painted iron with rust bloom at joints; dark slate / unlit glass surface.\n- Construction parts: aframe_menu_board, umbrella_stand, tea_crate.\n- Era and style: Next-gen semi-realistic cinematic game CG (The Last of Us / Blender Studio Charge look): richly weathered damp twilight street corner tea kiosk with physical wood/plaster/moss PBR, 3D interlocking roof tiles, depth-parallax warm interior window, cloth-draped noren curtains, puddle reflections, and cinematic lighting..\n- Palette anchors: #1B2845, #FFB266, #D9CBB8, #61422C, #3D5A3B, #2B343B.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
+      "asset": "tea_story_props_v4"
+    },
+    {
+      "id": "tea_story_props_v4__detail_04",
+      "mode": "edit",
+      "refs": [
+        "00_master_concept.png"
+      ],
+      "out": "assets/tea_story_props_v4/detail_04_material_transitions_and_seams__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "scene",
+      "kind": "detail_04_material_transitions_and_seams",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the material transitions and seams of 吧台茶具托盘、A字茶单牌与伞筒 (Storytelling cluster: wooden tray, ceramic teapot and twin teacups, timber A-frame menu board, and porcelain umbrella stand).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 3.8 m wide x 2.2 m deep x 1.4 m tall; front faces the viewer (-Y).\n- Materials: aged cedar; aged lime plaster with hairline cracks and damp stains; painted iron with rust bloom at joints; dark slate / unlit glass surface.\n- Construction parts: aframe_menu_board, umbrella_stand, tea_crate.\n- Era and style: Next-gen semi-realistic cinematic game CG (The Last of Us / Blender Studio Charge look): richly weathered damp twilight street corner tea kiosk with physical wood/plaster/moss PBR, 3D interlocking roof tiles, depth-parallax warm interior window, cloth-draped noren curtains, puddle reflections, and cinematic lighting..\n- Palette anchors: #1B2845, #FFB266, #D9CBB8, #61422C, #3D5A3B, #2B343B.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear.",
       "asset": "tea_story_props_v4"
     },
     {

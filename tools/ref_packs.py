@@ -226,7 +226,12 @@ def detail_regions(asset: dict[str, Any], tier: str) -> list[str]:
     regions = list(asset.get("detail_regions") or [])
     regions += list(KIND_REGIONS.get(str(asset.get("split_kind")), ()))
     regions += list(COLLECTION_REGIONS.get(str(asset.get("collection")), ()))
-    regions += ["primary_joints_and_fasteners", "edge_wear_and_surface_finish"]
+    regions += [
+        "primary_joints_and_fasteners",
+        "edge_wear_and_surface_finish",
+        "material_transitions_and_seams",
+        "base_and_ground_contact",
+    ]
     return list(dict.fromkeys(regions))[:n]
 
 
@@ -349,6 +354,8 @@ def select_pack_assets(
             continue  # >20 m footprint (terrain, street, wall runs): bbox share overstates it
         if asset.get("split_of"):
             reason = f"split part of {asset['split_of']}"
+        elif asset.get("closeup_visible"):
+            reason = "closeup_visible"
         elif tier in ("hero", "mid"):
             reason = f"tier {tier}" + (" (derived)" if tier == derived != declared else "")
         elif share >= min_share:
@@ -451,7 +458,14 @@ def draft_zone_jobs(
     budget: dict[str, Any],
     anchors: dict[str, dict[str, Any]],
     d: _Drafter,
+    packed: set[str] | None = None,
 ) -> None:
+    """Mood + material board per zone, close-ups of up to 3 packed typical components.
+
+    A scene where no asset gets a pack gets no zone plates either (they serve the packs).
+    """
+    if packed is not None and not packed:
+        return
     style = manifest.get("style") or {}
     cams = {c["id"]: c for c in manifest.get("cameras") or []}
     for spec in zone_plate_specs(manifest, budget):
@@ -493,7 +507,10 @@ def draft_zone_jobs(
             prompt=compile_prompt("00b.D", {f"swatch_{i}": s for i, s in enumerate(sw, 1)}, facts),
         )
         typical = [
-            a for a in members if a.get("collection") in ("01_Architecture", "02_Hero", "03_Props")
+            a
+            for a in members
+            if a.get("collection") in ("01_Architecture", "02_Hero", "03_Props")
+            and (packed is None or a["id"] in packed)
         ][:3]
         for i, a in enumerate(typical, 1):
             region = detail_regions(a, "mid")[0]
@@ -579,6 +596,22 @@ def draft_asset_jobs(
                 ),
                 **common,
             )
+        subs = [sp["name"] for sp in a.get("subparts") or [] if sp.get("name")]
+        if "subpart_exploded" in (a.get("views_required") or []) and subs:
+            d.add(
+                kind="subpart_exploded",
+                jid=f"{aid}__subpart_exploded",
+                size="1536x1024",
+                prompt=compile_prompt(
+                    "01b.C",
+                    {
+                        "asset_name": a["name"],
+                        "subparts_bullet_list": "\n".join(f"- {s}" for s in subs),
+                    },
+                    facts,
+                ),
+                **common,
+            )
         sw = swatches(list(a.get("material_slots") or []))
         d.add(
             kind="material_board",
@@ -602,8 +635,9 @@ def draft_pack_jobs(
     """Return ``{"zone_doc", "asset_doc", "rows", "selected", "calls"}`` (jobs files + summary)."""
     budget = budget or screen_budget_report(manifest)
     anchors = zone_anchors(manifest, scene_dir, budget)
+    packed = {s["asset"]["id"] for s in select_pack_assets(manifest, budget, min_share=min_share)}
     dz = _Drafter(scene_dir, variants, new_version)
-    draft_zone_jobs(manifest, scene_dir, budget, anchors, dz)
+    draft_zone_jobs(manifest, scene_dir, budget, anchors, dz, packed)
     da = _Drafter(scene_dir, variants, new_version)
     selected = draft_asset_jobs(manifest, scene_dir, budget, anchors, da, min_share=min_share)
     rows = dz.rows + da.rows
@@ -661,7 +695,7 @@ def score_pack_candidate(img: np.ndarray, kind: str) -> dict[str, Any]:
     flags: list[str] = []
     if lap < BLUR_MIN_LAPLACIAN:
         flags.append("BLURRY")
-    clay = kind == "clay_turnaround"
+    clay = kind in ("clay_turnaround", "subpart_exploded")
     if clay and spread > CLAY_MAX_SPREAD:
         flags.append("COLOURED_CLAY")
     if not clay and spread < GREY_SPREAD:
