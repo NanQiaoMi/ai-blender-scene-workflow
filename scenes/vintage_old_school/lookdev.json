@@ -11,6 +11,8 @@
     "env_vintage_payphone_booth",
     "env_street_repair_stall",
     "env_county_landmarks_tower",
+    "env_county_smokestack_boiler",
+    "env_county_tv_relay_tower",
     "env_town_supply_coop",
     "env_town_cinema_hall",
     "env_town_post_clinic",
@@ -2645,11 +2647,17 @@
     {
       "match": "env_county_landmarks_tower",
       "index": 4,
+      "material": "HeroMat_DistantReflectiveGlass",
+      "min_slots": 5
+    },
+    {
+      "match": "env_county_smokestack_boiler",
+      "index": 4,
       "material": "HeroMat_ClayRoofTiles",
       "min_slots": 6
     },
     {
-      "match": "env_county_landmarks_tower",
+      "match": "env_county_smokestack_boiler",
       "index": 5,
       "material": "HeroMat_DistantReflectiveGlass",
       "min_slots": 6
@@ -2811,6 +2819,8 @@
       "flag",
       "bicycle",
       "landmarks_tower",
+      "county_smokestack",
+      "tv_relay_tower",
       "repair_stall",
       "payphone_booth"
     ],

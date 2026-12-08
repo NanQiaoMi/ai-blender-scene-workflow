@@ -1,4 +1,11 @@
-"""Standalone asset builder: tree_cypress_perimeter (2.20 x 2.20 x 5.40 m)."""
+"""Standalone asset builder: tree_cypress_perimeter, craft_kit (P6c-5).
+
+Columnar Chinese arborvitae / cypress (侧柏) planted along the campus wall: a flared, ridged
+trunk with ascending branch limbs, and a dense flame-shaped crown built from lumpy foliage
+cores wrapped in outward-facing alpha sprig cards (each card keeps its own [0, 1] UVs).
+
+Slots (lookdev assigns by index): 0 bark, 1 leaf.
+"""
 
 from __future__ import annotations
 
@@ -10,67 +17,81 @@ ROOT = Path(__file__).resolve().parents[4]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import bmesh  # noqa: E402
-import bpy  # noqa: E402
-from mathutils import Vector  # noqa: E402
-
-from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
-    add_cylinder,
-    run_build_and_save,
-)
-from scenes.vintage_old_school.assets.tree_sycamore_hero_a.build import (  # noqa: E402
-    _add_leaf_cluster,
-    _finalize_tree_mesh,
+from scenes.vintage_old_school.assets._craft_prop import (  # noqa: E402
+    Part,
+    blob,
+    hash01,
+    leaf_cluster,
+    limb,
+    run,
 )
 
 ASSET_ID = "tree_cypress_perimeter"
 OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
+SLOTS = ["SLOT_BARK_TREE", "SLOT_FOLIAGE_LEAF"]
+BARK, LEAF = range(2)
+
+H = 5.4
+TOP = 4.95  # top of the leader
 
 
-def build() -> bpy.types.Object:
-    bm = bmesh.new()
+def crown_r(z: float) -> float:
+    """Flame silhouette: swells to ~1.1 m at 1.8 m, tapers to a point at the top."""
+    rise = min(1.0, max(0.0, (z - 0.55) / 1.1))
+    fall = max(0.0, 1.0 - max(0.0, z - 1.8) / (H - 1.8)) ** 0.85
+    return 1.14 * rise**0.6 * fall
 
-    # Tapered cypress trunk (SLOT_BARK_TREE = 0)
-    add_cylinder(bm, (0.0, 0.0, 1.60), 0.14, 0.06, 3.20, segments=10, mat_idx=0)
 
-    # Tall conical evergreen cypress tiers (SLOT_FOLIAGE_LEAF = 1)
-    tiers = [
-        (1.45, 0.92, 0.82),
-        (2.35, 0.82, 0.78),
-        (3.25, 0.68, 0.74),
-        (4.10, 0.50, 0.68),
-        (4.85, 0.30, 0.56),
-    ]
-    for idx, (tz, r_xy, r_z) in enumerate(tiers):
-        _add_leaf_cluster(
-            bm,
-            Vector((0.0, 0.0, tz)),
-            r_xy,
-            r_xy,
-            r_z,
-            130 + idx,
-            mat_idx=1,
-            num_cards=32,
-            card_scale=0.72,
-            max_card_size=0.62,
-        )
-        for sub in range(3):
-            ang = math.radians(sub * 120.0 + idx * 45.0)
-            _add_leaf_cluster(
-                bm,
-                Vector((r_xy * 0.38 * math.cos(ang), r_xy * 0.38 * math.sin(ang), tz - 0.15)),
-                r_xy * 0.55,
-                r_xy * 0.55,
-                r_z * 0.65,
-                160 + idx * 5 + sub,
-                mat_idx=1,
-                num_cards=32,
-                card_scale=0.72,
-                max_card_size=0.62,
-            )
+def _trunk(bm) -> None:
+    limb(
+        bm,
+        [
+            (0.0, 0.0, 0.0),
+            (0.0, 0.0, 0.35),
+            (0.0, 0.0, 0.7),
+            (0.02, 0.01, 1.6),
+            (-0.01, 0.02, 3.4),
+            (0.0, 0.0, TOP),
+        ],
+        [0.17, 0.13, 0.115, 0.1, 0.06, 0.012],
+        segs=12,
+        n=14,
+        mat=BARK,
+        bark=0.08,
+    )
+    for k in range(14):  # ascending limbs feeding the crown
+        z = 0.75 + k * 0.27
+        a = k * 2.39996 + 0.4
+        reach = crown_r(z + 0.5) * 0.7
+        tip = (reach * math.cos(a), reach * math.sin(a), z + 0.75)
+        mid = (tip[0] * 0.45, tip[1] * 0.45, z + 0.3)
+        limb(bm, [(0.0, 0.0, z), mid, tip], [0.035, 0.022, 0.008], segs=6, n=5, mat=BARK)
 
-    return _finalize_tree_mesh(ASSET_ID, bm, ["SLOT_BARK_TREE", "SLOT_FOLIAGE_LEAF"])
+
+def _crown(bm) -> None:
+    z, k = 0.85, 0
+    while z < H - 0.35:
+        r = crown_r(z)
+        blob(bm, (0.0, 0.0, z), (r * 0.62, r * 0.62, 0.42), 130 + k, noise=0.25, lat=6, mat=LEAF)
+        subs = 3 if r > 0.45 else 2
+        for s in range(subs):
+            a = 2.0 * math.pi * (s + hash01(k, 5)) / subs
+            c = (r * 0.42 * math.cos(a), r * 0.42 * math.sin(a), z + 0.12 * hash01(k, s))
+            rr = max(0.18, r * 0.58)
+            leaf_cluster(bm, c, (rr, rr, 0.4), 160 + k * 5 + s, cards=24, size=0.44, mat=LEAF)
+        z += 0.36
+        k += 1
+    leaf_cluster(bm, (0.0, 0.0, H - 0.3), (0.12, 0.12, 0.26), 199, cards=10, size=0.3, mat=LEAF)
+
+
+PARTS = [Part("", SLOTS, (_trunk, _crown), uv_scale=1.0, sharp_deg=60.0)]
+
+
+def build():
+    from scenes.vintage_old_school.assets._craft_prop import build_parts
+
+    return build_parts(ASSET_ID, PARTS)
 
 
 if __name__ == "__main__":
-    run_build_and_save(ASSET_ID, build, OUT_BLEND)
+    run(ASSET_ID, PARTS, OUT_BLEND)

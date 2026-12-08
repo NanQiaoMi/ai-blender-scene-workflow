@@ -813,3 +813,61 @@ blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/vi
 ```text
 R17：Cam_01 clay=… lookdev=…，Cam_04 clay=… lookdev=…（基准见 R14）；compare 成片 OK …/8、粘土 OK …/8（低于线的：…）；build PASS …/12；detail FAIL：…；电线搭杆：正常 / 问题（…）；贴地 / 穿插问题：…；已知风险出现了哪些：…
 ```
+
+## 22. R18 老校园植物 / 小院 / 县城地标重建 + 地标拆分（P6c-5，分支 `feat/vintage-foliage-landmarks`）
+
+> 叠在 P6c-4 上（基分支 `feat/vintage-props-street`）。`screen-budget` 剩下的 7 个低于机位 tier 的资产全部改为纯 `craft_kit` 构建，全部 `tier: auto`：
+> 围墙柏树、院内绿篱、墙面爬山虎、花坛灌木、草丛（叶片仍是带 alpha 的叶卡），巷子里的红砖瓦房小院（**保留旧的 19 个材质槽顺序**，lookdev 按槽号上色的规则不用改），以及县城地标。
+> **地标拆了**：旧 `env_county_landmarks_tower` 是一整块 48 m 宽、三座地标拼在一起的网格，现在只剩**自来水塔**（原 id，原点在塔轴线）；
+> 烟囱 + 锅炉房成新资产 `env_county_smokestack_boiler`（原点在烟囱轴线），电视转播铁塔成新资产 `env_county_tv_relay_tower`。
+> 三者都按它们在旧网格里的位置摆放（旋转 90°、z = −0.35 不变），`render_demo_clips.py` 的烟从新烟囱顶 `(0, 0, 28.85)` 冒出。
+> 新资产已加进 `lookdev.json` 的 `rebuild_assets`、倒角排除列表和 `lookdev_and_render.py`（共 77 个）；水塔槽 4 是远景玻璃，烟囱槽 4 / 5 是瓦和玻璃。
+> 尺寸按新几何同步进清单（变化较大的：小院 12×9.4×5.65 → 13.0×10.3×6.9，因为加了门廊、煤棚、晾衣杆和烟囱、天线）。
+> 开发机上已过：清单校验、kit-expand、`lookdev plan --strict`（0 错误 0 警告）、9 个资产按机位 tier 的离线尺寸 / 原点 / 细节预算、
+> 地标拆分后的摆位（等于旧网格里的位置）、`tests/test_vintage_foliage_landmarks.py` 和全部 pytest；**`screen-budget` 的 under 从 7 降到 0**。
+> 对比基准仍用 `_p6c_base/`。完整出图 1–3 小时。
+
+```powershell
+# R18a：纯 Python 检查
+git switch feat/vintage-foliage-landmarks
+git pull
+uv run pytest tests/test_vintage_foliage_landmarks.py tests/test_vintage_props_street.py tests/test_lookdev.py -q
+uv run python -m tools.manifest_tool validate scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.manifest_tool kit-expand scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.manifest_tool screen-budget scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.lookdev plan scenes/vintage_old_school/scene_manifest.json --strict
+
+# R18b：9 个资产单独构建 + 全场景细节审计
+$assets = "tree_cypress_perimeter","foliage_courtyard_hedge","foliage_climbing_wall_ivy","foliage_flowerbed_shrubs","foliage_grass_tuft_cluster","env_alley_courtyard_house","env_county_landmarks_tower","env_county_smokestack_boiler","env_county_tv_relay_tower"
+foreach ($a in $assets) {
+  blender -b --factory-startup --python-exit-code 1 --python scenes/vintage_old_school/assets/$a/build.py
+}
+blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/vintage_old_school/scene_manifest.json --out scenes/vintage_old_school/qa/detail_budget_r18.json
+
+# R18c：出图，步骤同 R15c，目录换成 _p6c5
+# R18d：逐镜对比，同 R15d，把 _p6c2 换成 _p6c5（仍对比 _p6c_base）
+```
+
+**通过标准**：
+
+- R18a：全部退出码 0；`screen-budget` 报 **`under=0`**；plan 0 错误 0 警告。
+- R18b：9 个 `build.py` 都打印 `[detail] … -> PASS`，无 `Traceback`；审计里这 9 个没有 `FAIL`。
+- R18c：同 R15c；Cam_01、Cam_04 的 clay 和 lookdev `overall` 都**不低于 R14a 基准 − 0.02**，P0 元素仍然 ok。
+- R18d：所有镜头 `layout` ≥ 0.85；Cam_02、Cam_06、Cam_07、Cam_08 的 `structure` 不低于 R17 结果 − 0.03。
+- 画面检查（重点 Cam_01、Cam_02、Cam_06、Cam_07、Cam_08 的粘土图和成片）：
+  - **植物**：柏树、绿篱、花坛、草丛的叶片在成片里是镂空叶形（alpha 正常），不是方片；都贴地，不悬空、不陷进花坛沿。
+  - **爬山虎**：贴在墙面上（叶片在墙前 0–0.2 m），没有穿进墙里或飘在墙外；藤根落在地上。
+  - **地标**（Cam_07 远景）：水塔、烟囱 + 锅炉房、电视铁塔三者分开站，位置和旧图一致，彼此不穿插、都不悬空；烟从烟囱顶冒出（不是从空中或塔身中间）；铁塔红白分段，塔顶警示灯红色。
+  - **小院**：红砖墙、瓦屋顶、门廊、对联、晾晒的被子和衣服都在；小院变大了约 1 m，重点看它和巷子两边的墙 / 路沿有没有穿插；门朝巷子（+Y）。
+- **已知风险，出现了请截图回报，不算失败**：
+  - 小院加大后若压到邻近道具或院墙：回报位置，开发机挪。
+  - 爬山虎若和它攀附的墙之间有缝或穿插：回报镜头和位置，开发机调摆放。
+  - 铁塔面数约 5.4 万、小院约 6.5 万，若审计报超出预算上限，回报数值。
+
+**失败时**：贴出两份 compare json，以及 FAIL 镜头基准 / 新图的 `compare_sheet side-by-side`；不要在渲染机上改清单。
+
+**收尾**：同 R15；`_p6c5/`、compare json、`qa/`、`asset.blend`、`scene_master.blend` 都**不要提交**。回报行：
+
+```text
+R18：Cam_01 clay=… lookdev=…，Cam_04 clay=… lookdev=…（基准见 R14）；compare 成片 OK …/8、粘土 OK …/8（低于线的：…）；build PASS …/9；detail FAIL：…；screen-budget under=…；地标位置 / 烟：正常 / 问题（…）；植物 alpha：正常 / 问题（…）；贴地 / 穿插问题：…；已知风险出现了哪些：…
+```
