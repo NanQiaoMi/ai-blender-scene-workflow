@@ -218,8 +218,9 @@ def portable_path(path: Path | str) -> str:
     user name and are meaningless on the render machine anyway.
     """
     p = Path(path)
+    posix = p.as_posix()
     if not p.is_absolute():
-        return p.as_posix()
+        return f"<external>/{p.name}" if posix.startswith("/") else posix
     try:
         return p.resolve().relative_to(ROOT).as_posix()
     except ValueError:
