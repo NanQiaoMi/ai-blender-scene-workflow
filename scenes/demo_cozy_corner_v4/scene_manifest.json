@@ -752,7 +752,273 @@
         "noren_cloth_v5",
         "glass_ripple_v4",
         "wrought_iron_v4"
-      ]
+      ],
+      "breakdown": {
+        "sub_assets": [
+          "tea_kiosk_v4_roof",
+          "tea_kiosk_v4_window_unit",
+          "tea_kiosk_v4_shopfront",
+          "tea_kiosk_v4_sign",
+          "tea_kiosk_v4_gutter"
+        ]
+      }
+    },
+    {
+      "id": "tea_kiosk_v4_roof",
+      "name": "次世代木构雕檐茶亭主体 · 茶亭瓦屋顶",
+      "description": "3D interlocking clay-tile pitched kiosk roof with ridge and eaves (part of 次世代木构雕檐茶亭主体)",
+      "tier": "auto",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 2.8,
+        "depth_y": 2.2,
+        "height_z": 0.65
+      },
+      "transform": {
+        "location_m": [
+          0.0,
+          0.45,
+          2.48
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_ROOF_TILE"
+      ],
+      "views_required": [
+        "isolated_color",
+        "clay_turnaround_4view",
+        "detail_closeup"
+      ],
+      "subparts": [
+        {
+          "name": "tile field and ribs"
+        },
+        {
+          "name": "ridge roll"
+        },
+        {
+          "name": "eaves and verge trim"
+        }
+      ],
+      "status": "planned",
+      "split_of": "tea_kiosk_v4",
+      "split_kind": "roof"
+    },
+    {
+      "id": "tea_kiosk_v4_window_unit",
+      "name": "次世代木构雕檐茶亭主体 · 茶亭视差暖窗",
+      "description": "timber window bay with a warm interior-mapped parallax pane (part of 次世代木构雕檐茶亭主体)",
+      "tier": "auto",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 0.9,
+        "depth_y": 0.12,
+        "height_z": 1.0
+      },
+      "transform": {
+        "location_m": [
+          0.6,
+          -0.48,
+          1.13
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_GLASS_WINDOW"
+      ],
+      "views_required": [
+        "isolated_color",
+        "clay_turnaround_4view",
+        "detail_closeup"
+      ],
+      "subparts": [
+        {
+          "name": "frame and mullions"
+        },
+        {
+          "name": "glazing / sash"
+        },
+        {
+          "name": "sill and lintel"
+        }
+      ],
+      "status": "planned",
+      "split_of": "tea_kiosk_v4",
+      "split_kind": "window"
+    },
+    {
+      "id": "tea_kiosk_v4_shopfront",
+      "name": "次世代木构雕檐茶亭主体 · 茶亭售卖柜台",
+      "description": "open service counter with tea set and a noren cloth curtain (part of 次世代木构雕檐茶亭主体)",
+      "tier": "auto",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.2,
+        "depth_y": 0.45,
+        "height_z": 1.25
+      },
+      "transform": {
+        "location_m": [
+          -0.45,
+          -0.48,
+          0.98
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_NOREN_FABRIC"
+      ],
+      "views_required": [
+        "isolated_color",
+        "clay_turnaround_4view",
+        "detail_closeup"
+      ],
+      "subparts": [
+        {
+          "name": "frame and fascia"
+        },
+        {
+          "name": "glazing or shutters"
+        },
+        {
+          "name": "counter / stall riser"
+        }
+      ],
+      "status": "planned",
+      "split_of": "tea_kiosk_v4",
+      "split_kind": "shopfront"
+    },
+    {
+      "id": "tea_kiosk_v4_sign",
+      "name": "次世代木构雕檐茶亭主体 · 茶亭双面招牌",
+      "description": "double-sided timber name signboard (part of 次世代木构雕檐茶亭主体)",
+      "tier": "auto",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.6,
+        "depth_y": 0.06,
+        "height_z": 0.35
+      },
+      "transform": {
+        "location_m": [
+          0.0,
+          -0.55,
+          2.33
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_AGED_CEDAR"
+      ],
+      "views_required": [
+        "isolated_color",
+        "clay_turnaround_4view",
+        "detail_closeup"
+      ],
+      "subparts": [
+        {
+          "name": "sign board"
+        },
+        {
+          "name": "frame and mounting"
+        }
+      ],
+      "status": "planned",
+      "split_of": "tea_kiosk_v4",
+      "split_kind": "sign"
+    },
+    {
+      "id": "tea_kiosk_v4_gutter",
+      "name": "次世代木构雕檐茶亭主体 · 檐口天沟",
+      "description": "front eaves gutter with a chain downpipe (part of 次世代木构雕檐茶亭主体)",
+      "tier": "auto",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 2.8,
+        "depth_y": 0.12,
+        "height_z": 0.12
+      },
+      "transform": {
+        "location_m": [
+          0.0,
+          -0.65,
+          2.43
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_WROUGHT_IRON"
+      ],
+      "views_required": [
+        "isolated_color",
+        "clay_turnaround_4view",
+        "detail_closeup"
+      ],
+      "subparts": [
+        {
+          "name": "gutter channel"
+        },
+        {
+          "name": "brackets"
+        },
+        {
+          "name": "downpipe"
+        }
+      ],
+      "status": "planned",
+      "split_of": "tea_kiosk_v4",
+      "split_kind": "gutter"
     },
     {
       "id": "wooden_bench_v4",

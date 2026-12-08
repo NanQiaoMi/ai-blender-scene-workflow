@@ -1380,7 +1380,53 @@ def _build_parser() -> argparse.ArgumentParser:
     p_kit.add_argument(
         "--prune", action="store_true", help="Remove generated entries the kits no longer produce."
     )
+    p_split = sub.add_parser(
+        "split-assets",
+        help="Split box buildings (tools/asset_split.py) into planned sub-assets + instances.",
+    )
+    p_split.add_argument("manifest", type=Path, help="Path to scene_manifest.json")
+    p_split.add_argument(
+        "--write",
+        action="store_true",
+        help="Write the manifest and scaffold build.py files (default: dry-run).",
+    )
     return parser
+
+
+def run_split_assets(manifest_path: Path, *, write: bool) -> int:
+    """`split-assets`: apply tools/asset_split.SPLITS; dry-run prints the parts."""
+    import tempfile
+
+    from tools.asset_split import scaffold_sub_assets, split_manifest
+
+    manifest = load_manifest(manifest_path)
+    new, rep = split_manifest(manifest)
+    mode = "WRITE" if write else "DRY-RUN"
+    print(
+        f"[SPLIT {mode}] parents={len(rep['parents'])} sub_assets={len(rep['sub_assets'])} "
+        f"instances={rep['instances']}"
+    )
+    for sub_rec in rep["sub_assets"]:
+        print(f"  {sub_rec['id']:<50} {sub_rec['kind']:<9} x{sub_rec['placements']}")
+    with tempfile.TemporaryDirectory() as tmp:
+        probe = Path(tmp) / "scene_manifest.json"
+        probe.write_text(json.dumps(new, ensure_ascii=False), encoding="utf-8")
+        bad = validate_manifest(probe)
+    for err in bad:
+        print(f"[ERROR] {err}", file=sys.stderr)
+    if bad:
+        print("[FAIL] split manifest does not validate; nothing written", file=sys.stderr)
+        return 1
+    if not write:
+        print("[DRY-RUN] re-run with --write to apply" if new != manifest else "[OK] up to date")
+        return 0
+    if new != manifest:
+        manifest_path.write_text(
+            json.dumps(new, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+    created = scaffold_sub_assets(new, manifest_path.resolve().parent)
+    print(f"[OK] manifest {'written' if new != manifest else 'unchanged'}, {len(created)} build.py")
+    return 0
 
 
 def run_kit_expand(manifest_path: Path, *, write: bool, prune: bool) -> int:
@@ -1607,6 +1653,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "kit-expand":
         return run_kit_expand(args.manifest, write=args.write, prune=args.prune)
+
+    if args.command == "split-assets":
+        return run_split_assets(args.manifest, write=args.write)
 
     return 1
 

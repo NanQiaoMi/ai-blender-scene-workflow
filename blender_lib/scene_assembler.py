@@ -155,7 +155,34 @@ def find_unbound_material_slots(
     return unbound
 
 
+def is_unbuilt_split_part(asset: dict[str, Any]) -> bool:
+    """A part split out of a box building (tools/asset_split.py) whose geometry is not built yet."""
+    return bool(asset.get("split_of")) and asset.get("status") == "planned"
+
+
+def active_manifest(manifest: dict[str, Any]) -> dict[str, Any]:
+    """``manifest`` without unbuilt split parts and their placements (shallow copy).
+
+    The parent shell still carries those parts until its D4/D7 rebuild; placing the scaffold
+    boxes on top would double them, so assembly and stale rebuilds skip them.
+    """
+    skip = {a["id"] for a in manifest.get("assets", []) if is_unbuilt_split_part(a)}
+    if not skip:
+        return manifest
+    out = dict(manifest)
+    out["assets"] = [a for a in manifest.get("assets", []) if a["id"] not in skip]
+    for key in ("instances", "override_instances"):
+        if key in manifest:
+            out[key] = [i for i in manifest.get(key) or [] if i.get("asset_id") not in skip]
+    return out
+
+
 def _load_manifest_safe(manifest_path: Path, *, validate: bool = True) -> dict[str, Any]:
+    """Load manifest (minus unbuilt split parts) with schema validation when available."""
+    return active_manifest(_load_manifest_raw(manifest_path, validate=validate))
+
+
+def _load_manifest_raw(manifest_path: Path, *, validate: bool = True) -> dict[str, Any]:
     """Load manifest and run full schema validation when `jsonschema` is available."""
     try:
         from tools.manifest_tool import load_manifest, validate_manifest

@@ -56,6 +56,9 @@ def audit_scene(manifest_path: Path, only: set[str] | None = None) -> dict:
             continue
         if asset.get("source") != "bpy_script":
             continue
+        if asset.get("split_of") and asset.get("status") == "planned":
+            results[aid] = {"status": "planned_split_part"}  # scaffold only until D4/D7
+            continue
         build_py = scene_dir / "assets" / aid / "build.py"
         if not build_py.is_file():
             results[aid] = {"status": "missing_build"}
