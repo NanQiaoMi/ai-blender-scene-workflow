@@ -25,7 +25,8 @@
 │   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-021）
 │   ├── REPLICATION_LOOP.md           # 镜头复刻闭环：shot_spec、保真度评分卡、迭代台账与标定
 │   ├── LOOKDEV.md                    # [P3] 通用 lookdev：lookdev.json 各段、默认行为与执行顺序
-│   ├── RENDER_MACHINE_TESTING.md     # 渲染机测试清单：本轮（R0–R5）测什么、怎么跑、通过标准与回传模板
+│   ├── ENV_KITS.md                   # [P4] 环境套件：environments[] 参数、kit-expand 展开与字段归属规则
+│   ├── RENDER_MACHINE_TESTING.md     # 渲染机测试清单：本轮（R0–R9）测什么、怎么跑、通过标准与回传模板
 │   └── WORKFLOW_SOP.md               # 端到端实操手册（v10）与 5 阶段 / 9 重硬门禁检查表
 ├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板 + 00c 复刻盘点读图模板
 ├── schemas/                          # JSON Schema 契约（兼容 v1.0 / v2.0 / v3.0）
@@ -33,7 +34,7 @@
 │   ├── replicate.py                  # 复刻闭环 CLI：spec-check / match-camera / run / score / status / review
 │   ├── lookdev.py                    # [P3] 通用 lookdev：plan（纯 Python）/ Blender 内总装+材质+成片，见 docs/LOOKDEV.md
 │   ├── blender_shot_probe.py         # （Blender 内运行）总装 + 相机射线探针 + 粘土渲染
-│   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage 与 detail-budget
+│   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage、detail-budget 与 kit-expand
 │   ├── detail_budget.py              # Gate 3 贴图像素密度（px/m）检查 + 细节审计报告汇总
 │   ├── blender_detail_audit.py       # （Blender 内运行）逐资产 build() 后按 tier×材质预算量化细节
 │   ├── image_gen.py                  # gpt-image API 封装（透明底/mask/fidelity、SHA-256 缓存、400探测）
@@ -46,6 +47,7 @@
 ├── blender_lib/
 │   ├── _compat.py                    # Blender 4.x / 5.x 跨版本兼容层
 │   ├── geo_primitives.py             # 高工艺建筑/硬表面积木（窗洞/阴影缝/防反顶屋顶/双面牌/悬链线）
+│   ├── kits/                         # [P4] 环境套件：room / corridor 规划器、构件几何、kit-expand 展开与 bpy 构建入口
 │   ├── geonodes_craft.py             # 3D 交错瓦片、贴面藤蔓与 RTX 4060 8GB 安全自适应微置换
 │   ├── physics_bake.py               # 无头布料悬垂与刚体落位静态烘焙
 │   ├── decal_system.py               # 2mm 射线贴合与无阴影透明贴花
@@ -99,6 +101,9 @@ uv run python -m tools.manifest_tool inventory scenes/<scene>/scene_manifest.jso
 blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/<scene>/scene_manifest.json
 uv run python -m tools.manifest_tool detail-budget scenes/<scene>/scene_manifest.json --strict
 uv run python -m tools.manifest_tool screen-budget scenes/<scene>/scene_manifest.json   # 相机推算档位/倒角/贴图密度，列出手填档位不符
+
+# 环境套件（见 docs/ENV_KITS.md）：environments[] → 资产 + 生成的 build.py（默认预览，--write 写入）
+uv run python -m tools.manifest_tool kit-expand scenes/<scene>/scene_manifest.json --write
 
 # Gate 2.5 一键验收（覆盖率 + PBR 反照率 + 参考图内容审查 + 盘点；--strict-content 时后两项也拦截）
 uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --strict-content

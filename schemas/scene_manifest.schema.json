@@ -705,7 +705,8 @@
           "status": {
             "type": "string",
             "enum": ["planned", "blockout", "refs_ready", "clay_verified", "textured", "assembled"]
-          }
+          },
+          "generated_by": { "$ref": "#/$defs/generated_by" }
         }
       }
     },
@@ -720,7 +721,30 @@
           "asset_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
           "collection": { "type": "string" },
           "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
-          "transform": { "$ref": "#/$defs/transform" }
+          "transform": { "$ref": "#/$defs/transform" },
+          "generated_by": { "$ref": "#/$defs/generated_by" }
+        }
+      }
+    },
+    "environments": {
+      "type": "array",
+      "description": "Optional P4 environment kits (docs/ENV_KITS.md). `manifest_tool kit-expand` turns each into ordinary assets + generated build.py files.",
+      "items": {
+        "type": "object",
+        "required": ["id", "kit"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,24}$" },
+          "kit": { "type": "string", "enum": ["room", "corridor"] },
+          "name": { "type": "string" },
+          "zone": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+          "origin_m": { "$ref": "#/$defs/vec3" },
+          "rotation_deg_z": { "type": "number" },
+          "tier": { "type": "string", "enum": ["hero", "mid", "small", "foliage", "auto"] },
+          "params": { "type": "object" },
+          "slots": {
+            "type": "object",
+            "additionalProperties": { "type": "string", "pattern": "^SLOT_[A-Z0-9_]+$" }
+          }
         }
       }
     },
@@ -828,6 +852,18 @@
     }
   },
   "$defs": {
+    "generated_by": {
+      "type": "object",
+      "description": "Set by `manifest_tool kit-expand`: the entry is owned by an environment kit; kit-owned fields are rewritten on every expand (docs/ENV_KITS.md).",
+      "required": ["environment", "kit", "part", "piece"],
+      "properties": {
+        "environment": { "type": "string" },
+        "kit": { "type": "string" },
+        "part": { "type": "string" },
+        "piece": { "type": "string" },
+        "repeat": { "type": "integer", "minimum": 2 }
+      }
+    },
     "norm_box": {
       "type": "array",
       "description": "Normalised frame box [x0, y0, x1, y1], origin top-left, 0..1.",
