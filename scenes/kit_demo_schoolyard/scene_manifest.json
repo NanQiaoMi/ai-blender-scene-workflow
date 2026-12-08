@@ -1244,7 +1244,7 @@
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 4.08,
-        "depth_y": 3.079,
+        "depth_y": 3.075,
         "height_z": 0.61
       },
       "transform": {
@@ -2160,14 +2160,14 @@
       "collection": "04_Foliage",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 5.967,
-        "depth_y": 5.443,
-        "height_z": 8.387
+        "width_x": 5.709,
+        "depth_y": 5.264,
+        "height_z": 8.332
       },
       "transform": {
         "location_m": [
-          -27.9918,
-          -19.5826,
+          -27.8536,
+          -19.7141,
           -0.2563
         ],
         "rotation_deg": [
@@ -2497,14 +2497,14 @@
       "collection": "04_Foliage",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 5.931,
-        "depth_y": 5.751,
-        "height_z": 8.645
+        "width_x": 5.738,
+        "depth_y": 5.704,
+        "height_z": 8.636
       },
       "transform": {
         "location_m": [
-          -16.1054,
-          30.0856,
+          -16.1786,
+          29.9952,
           16.3382
         ],
         "rotation_deg": [
@@ -2553,14 +2553,14 @@
       "collection": "04_Foliage",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 6.475,
-        "depth_y": 5.891,
-        "height_z": 9.469
+        "width_x": 6.139,
+        "depth_y": 5.501,
+        "height_z": 9.289
       },
       "transform": {
         "location_m": [
-          58.2184,
-          1.9689,
+          58.1678,
+          2.0814,
           10.04
         ],
         "rotation_deg": [
@@ -2609,14 +2609,14 @@
       "collection": "04_Foliage",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 5.276,
-        "depth_y": 4.968,
-        "height_z": 9.359
+        "width_x": 4.672,
+        "depth_y": 4.854,
+        "height_z": 9.281
       },
       "transform": {
         "location_m": [
-          -1.6448,
-          -39.505,
+          -1.54,
+          -39.4297,
           0.2666
         ],
         "rotation_deg": [
@@ -2665,14 +2665,14 @@
       "collection": "04_Foliage",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 6.387,
-        "depth_y": 6.434,
-        "height_z": 11.391
+        "width_x": 5.324,
+        "depth_y": 5.958,
+        "height_z": 11.313
       },
       "transform": {
         "location_m": [
-          18.7555,
-          33.2902,
+          18.7227,
+          33.4579,
           14.4455
         ],
         "rotation_deg": [
@@ -2721,14 +2721,14 @@
       "collection": "04_Foliage",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 1.457,
-        "depth_y": 1.51,
-        "height_z": 1.107
+        "width_x": 1.35,
+        "depth_y": 1.344,
+        "height_z": 1.029
       },
       "transform": {
         "location_m": [
-          52.8288,
-          10.2461,
+          52.8315,
+          10.2558,
           12.9905
         ],
         "rotation_deg": [
@@ -2777,14 +2777,14 @@
       "collection": "04_Foliage",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 1.952,
-        "depth_y": 2.374,
-        "height_z": 1.487
+        "width_x": 1.771,
+        "depth_y": 2.187,
+        "height_z": 1.327
       },
       "transform": {
         "location_m": [
-          -45.6713,
-          -18.0929,
+          -45.6434,
+          -18.1157,
           1.4832
         ],
         "rotation_deg": [
@@ -5054,8 +5054,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -19.7996,
-          -19.4861,
+          -19.6214,
+          -19.4968,
           -0.2399
         ],
         "rotation_deg": [
@@ -5084,8 +5084,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -11.6692,
-          -19.2348,
+          -11.5414,
+          -19.0861,
           -0.2635
         ],
         "rotation_deg": [
@@ -5114,8 +5114,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          11.8706,
-          -18.9906,
+          11.704,
+          -18.932,
           -0.2373
         ],
         "rotation_deg": [
@@ -5144,8 +5144,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          19.7404,
-          -19.1152,
+          19.5714,
+          -19.1632,
           -0.2361
         ],
         "rotation_deg": [
@@ -5174,8 +5174,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          28.1583,
-          -19.5188,
+          28.3326,
+          -19.5608,
           -0.2409
         ],
         "rotation_deg": [
@@ -5984,8 +5984,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          32.6672,
-          41.4553,
+          32.7263,
+          41.3437,
           13.2302
         ],
         "rotation_deg": [
@@ -6014,8 +6014,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -62.1832,
-          -59.5889,
+          -62.3047,
+          -59.5535,
           1.6268
         ],
         "rotation_deg": [
@@ -6044,8 +6044,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          33.2021,
-          27.9303,
+          33.2522,
+          27.8307,
           14.2813
         ],
         "rotation_deg": [
@@ -6074,8 +6074,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -48.2535,
-          -52.4339,
+          -48.144,
+          -52.3689,
           1.5172
         ],
         "rotation_deg": [
@@ -6104,8 +6104,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -50.6593,
-          -32.7172,
+          -50.7737,
+          -32.6885,
           1.1035
         ],
         "rotation_deg": [
@@ -6134,8 +6134,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          4.3349,
-          -45.8054,
+          4.3187,
+          -45.7071,
           1.3864
         ],
         "rotation_deg": [
@@ -6164,8 +6164,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          54.538,
-          21.5601,
+          54.6613,
+          21.5095,
           15.9213
         ],
         "rotation_deg": [
@@ -6194,8 +6194,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          61.9372,
-          -41.004,
+          61.925,
+          -40.8705,
           11.3806
         ],
         "rotation_deg": [
@@ -6224,8 +6224,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -46.4837,
-          -48.3119,
+          -46.5919,
+          -48.3826,
           1.4688
         ],
         "rotation_deg": [
@@ -6254,8 +6254,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -37.8208,
-          -31.8468,
+          -37.8537,
+          -31.7358,
           0.1206
         ],
         "rotation_deg": [
@@ -6284,8 +6284,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -20.0599,
-          -52.1637,
+          -20.044,
+          -52.0405,
           1.2372
         ],
         "rotation_deg": [
@@ -6314,8 +6314,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -2.6823,
-          38.8324,
+          -2.711,
+          38.7214,
           15.7857
         ],
         "rotation_deg": [
@@ -6344,8 +6344,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -52.5193,
-          -37.1539,
+          -52.4395,
+          -37.0666,
           1.322
         ],
         "rotation_deg": [
@@ -6374,8 +6374,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -31.5131,
-          41.0914,
+          -31.6163,
+          41.0641,
           19.6075
         ],
         "rotation_deg": [
@@ -6404,8 +6404,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -0.7483,
-          -58.4516,
+          -0.7758,
+          -58.348,
           0.9992
         ],
         "rotation_deg": [
@@ -6434,8 +6434,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          58.1974,
-          -39.1612,
+          58.1472,
+          -39.0408,
           11.6904
         ],
         "rotation_deg": [
@@ -6464,8 +6464,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -54.0053,
-          -1.7622,
+          -54.0381,
+          -1.901,
           1.696
         ],
         "rotation_deg": [
@@ -6494,8 +6494,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -46.4962,
-          -27.4203,
+          -46.3647,
+          -27.4555,
           1.133
         ],
         "rotation_deg": [
@@ -6524,8 +6524,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -47.1835,
-          -12.2114,
+          -47.211,
+          -12.1002,
           1.3189
         ],
         "rotation_deg": [
@@ -6554,8 +6554,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          44.5412,
-          36.8487,
+          44.5844,
+          36.957,
           15.776
         ],
         "rotation_deg": [
@@ -6584,8 +6584,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -53.6062,
-          -42.4602,
+          -53.6963,
+          -42.5771,
           1.2779
         ],
         "rotation_deg": [
@@ -6614,8 +6614,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -5.6554,
-          -50.0891,
+          -5.5401,
+          -50.0447,
           0.8381
         ],
         "rotation_deg": [
@@ -6644,8 +6644,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          57.0774,
-          13.7363,
+          56.9648,
+          13.6502,
           14.6334
         ],
         "rotation_deg": [
@@ -6674,8 +6674,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          34.0455,
-          -37.9925,
+          34.1072,
+          -38.0845,
           0.1724
         ],
         "rotation_deg": [
@@ -6704,8 +6704,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -23.6796,
-          -57.0982,
+          -23.7032,
+          -56.9878,
           0.8882
         ],
         "rotation_deg": [
@@ -6734,8 +6734,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          34.42,
-          -61.8441,
+          34.3356,
+          -61.7733,
           1.9186
         ],
         "rotation_deg": [
@@ -6764,8 +6764,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          10.19,
-          38.8863,
+          10.0755,
+          38.8909,
           14.0076
         ],
         "rotation_deg": [
@@ -6794,8 +6794,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -0.6657,
-          -52.0105,
+          -0.7753,
+          -51.9236,
           0.8865
         ],
         "rotation_deg": [
@@ -6824,8 +6824,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -46.3126,
-          -38.7848,
+          -46.4263,
+          -38.7788,
           1.1062
         ],
         "rotation_deg": [
@@ -6854,8 +6854,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -56.5129,
-          -39.8867,
+          -56.6534,
+          -39.9386,
           1.2259
         ],
         "rotation_deg": [
@@ -6884,8 +6884,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -55.4594,
-          -62.4937,
+          -55.4485,
+          -62.3785,
           1.3237
         ],
         "rotation_deg": [
@@ -6914,8 +6914,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -59.2502,
-          11.5372,
+          -59.1776,
+          11.6719,
           2.4924
         ],
         "rotation_deg": [
@@ -6944,8 +6944,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          29.9315,
-          -53.6782,
+          30.009,
+          -53.5697,
           1.7116
         ],
         "rotation_deg": [
@@ -6974,8 +6974,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -57.2957,
-          -21.9185,
+          -57.3968,
+          -21.8586,
           0.8805
         ],
         "rotation_deg": [
@@ -7004,8 +7004,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -20.7911,
-          40.2799,
+          -20.9348,
+          40.2447,
           17.8031
         ],
         "rotation_deg": [
@@ -7034,8 +7034,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          5.0316,
-          13.3311,
+          5.1764,
+          13.3383,
           0.2931
         ],
         "rotation_deg": [
@@ -7064,8 +7064,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -41.8995,
-          -30.3512,
+          -42.0429,
+          -30.2872,
           0.639
         ],
         "rotation_deg": [
@@ -7094,8 +7094,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          2.831,
-          -49.8608,
+          2.699,
+          -49.724,
           1.0229
         ],
         "rotation_deg": [
@@ -7124,8 +7124,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -4.9341,
-          -56.335,
+          -5.1098,
+          -56.4205,
           0.6141
         ],
         "rotation_deg": [
@@ -7154,8 +7154,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          6.7864,
-          -53.7489,
+          6.6185,
+          -53.6389,
           1.0674
         ],
         "rotation_deg": [
@@ -7184,8 +7184,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          37.581,
-          -16.5187,
+          37.5418,
+          -16.3183,
           -0.2235
         ],
         "rotation_deg": [
@@ -7214,8 +7214,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -46.4577,
-          42.2116,
+          -46.4,
+          42.0747,
           18.7003
         ],
         "rotation_deg": [
@@ -7244,8 +7244,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          20.8063,
-          -46.6683,
+          20.927,
+          -46.5391,
           1.1803
         ],
         "rotation_deg": [
@@ -7274,8 +7274,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -47.542,
-          9.4775,
+          -47.7191,
+          9.5774,
           2.3385
         ],
         "rotation_deg": [
@@ -7304,8 +7304,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -36.0238,
-          29.7963,
+          -36.0647,
+          29.9462,
           19.0857
         ],
         "rotation_deg": [
@@ -7334,8 +7334,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -57.5981,
-          1.7829,
+          -57.6043,
+          1.7903,
           2.3251
         ],
         "rotation_deg": [
@@ -7364,8 +7364,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          5.6804,
-          -39.8594,
+          5.6871,
+          -39.8653,
           0.6161
         ],
         "rotation_deg": [
@@ -7394,8 +7394,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          20.8192,
-          41.8016,
+          20.8289,
+          41.8057,
           13.9145
         ],
         "rotation_deg": [
@@ -7424,8 +7424,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -16.1028,
-          -41.4042,
+          -16.0959,
+          -41.3965,
           0.8445
         ],
         "rotation_deg": [
@@ -7454,8 +7454,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          18.5857,
-          -38.4498,
+          18.5431,
+          -38.4481,
           0.4683
         ],
         "rotation_deg": [
@@ -7484,8 +7484,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -48.9448,
-          0.6286,
+          -48.9782,
+          0.6141,
           1.928
         ],
         "rotation_deg": [
@@ -7514,8 +7514,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -38.979,
-          -40.2273,
+          -38.9668,
+          -40.2604,
           1.0665
         ],
         "rotation_deg": [
@@ -7544,8 +7544,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -43.3083,
-          -12.5327,
+          -43.3255,
+          -12.5019,
           1.1428
         ],
         "rotation_deg": [
@@ -7574,8 +7574,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          54.4011,
-          -0.7875,
+          54.4309,
+          -0.796,
           9.9992
         ],
         "rotation_deg": [
@@ -7604,8 +7604,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          27.2763,
-          -38.851,
+          27.2531,
+          -38.8848,
           0.6494
         ],
         "rotation_deg": [
@@ -7634,8 +7634,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          38.5458,
-          29.4422,
+          38.5789,
+          29.4362,
           14.3452
         ],
         "rotation_deg": [

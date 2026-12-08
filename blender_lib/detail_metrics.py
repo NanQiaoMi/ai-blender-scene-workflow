@@ -729,6 +729,13 @@ def compute_mesh_detail_metrics(
         part_fam_area = np.zeros((n_parts, len(fam_list)))
         np.add.at(part_fam_area, (face_part, fam_id), areas)
         part_fam = part_fam_area.argmax(axis=1)
+        # Ground cover (a lawn slab, a soil/moss bed) is one big *flat* part by nature: it is
+        # judged by texture, not as a foliage "blob". Parts whose area-weighted |n_z| > 0.85
+        # stay out of ``max_part_area_m2``.
+        part_up = np.bincount(
+            face_part, weights=np.abs(table.normals[:, 2]) * areas, minlength=n_parts
+        ) / np.where(part_area > 0, part_area, 1.0)
+        massed = real & (part_up <= 0.85)
         for fam in fam_list:
             in_fam = fam_names == fam
             fam_area = float(areas[in_fam].sum())
@@ -737,7 +744,6 @@ def compute_mesh_detail_metrics(
             f_feat = float(lengths[feature & mask].sum()) if mask.size else 0.0
             f_sharp = float(lengths[sharp & mask].sum()) if mask.size else 0.0
             own = real & (part_fam == fam_index[fam])
-            own_area = part_area[own]
             families[fam] = {
                 "faces": n_faces,
                 "area_m2": round(fam_area, 4),
@@ -745,7 +751,9 @@ def compute_mesh_detail_metrics(
                 "sharp_edge_ratio": round(f_sharp / f_feat, 4) if f_feat > 0 else 0.0,
                 "parts": int(own.sum()),
                 "parts_per_m2": round(int(own.sum()) / fam_area, 3) if fam_area > 0 else 0.0,
-                "max_part_area_m2": round(float(own_area.max()), 4) if len(own_area) else 0.0,
+                "max_part_area_m2": (
+                    round(float(part_area[own & massed].max()), 4) if (own & massed).any() else 0.0
+                ),
                 "plain_area_ratio": (
                     round(float(areas[in_fam & plain].sum()) / fam_area, 4) if fam_area > 0 else 0.0
                 ),
