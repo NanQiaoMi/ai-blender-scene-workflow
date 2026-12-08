@@ -173,6 +173,14 @@ def check_shot_specs(manifest: dict[str, Any], scene_dir: Path) -> list[dict[str
             add(cid, "warn", "NO_CAMERA_MATCH", "no camera_match points: framing is hand-tuned")
         if prios["P0"] == 0:
             add(cid, "warn", "NO_P0", "no P0 element: composition anchors are undefined")
+        if cam.get("reference_pick") and spec.get("regions_reviewed_for") != ref:
+            add(
+                cid,
+                "warn",
+                "REGIONS_UNREVIEWED",
+                f"reference changed to {ref}: re-check element regions, then set "
+                "shot_spec.regions_reviewed_for to it",
+            )
     return findings
 
 
@@ -677,6 +685,94 @@ def cmd_spec_check(args: argparse.Namespace) -> int:
     return 1 if errors or (args.strict and findings) else 0
 
 
+def _write_manifest(path: Path, manifest: dict[str, Any]) -> None:
+    path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def cmd_target_jobs(args: argparse.Namespace) -> int:
+    """Draft refs/target_jobs.json (clay + style edit jobs, N variants each) and summarise it."""
+    from tools import ref_targets as rt
+
+    manifest = load_manifest(args.manifest)
+    scene_dir = args.manifest.parent
+    out = scene_dir / "refs" / rt.JOBS_NAME
+    existing = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else None
+    res = rt.draft_target_jobs(
+        manifest,
+        scene_dir,
+        cameras=args.camera or None,
+        new_version=args.new_version,
+        variants=args.variants,
+        existing=existing,
+    )
+    print(f"{manifest.get('scene_id', scene_dir.name)}: target jobs")
+    for line in rt.summarize(res["cameras"]):
+        print(line)
+    if not args.write:
+        print(f"  (dry run: --write to save {portable_path(out)})")
+        return 0
+    out.write_text(json.dumps(res["doc"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"  written {portable_path(out)} ({len(res['doc']['jobs'])} job(s))")
+    return 0
+
+
+def cmd_candidates(args: argparse.Namespace) -> int:
+    """Prescreen the candidates of one camera's target and write the contact sheet."""
+    from tools import ref_targets as rt
+
+    manifest = load_manifest(args.manifest)
+    scene_dir = args.manifest.parent
+    cam = camera_cfg(manifest, args.camera)
+    version = args.version or rt.latest_candidate_version(scene_dir, args.camera) or 1
+    res = rt.prescreen_candidates(scene_dir, cam, manifest, version=version, keep=args.keep)
+    print(f"{args.camera} t{version}: {len(res['candidates'])} candidate(s), kept {res['kept']}")
+    for r in sorted(res["candidates"], key=lambda r: r.get("rank", 99)):
+        tag = (
+            f"#{r['rank']}"
+            if "rank" in r
+            else ("reject " + ",".join(r["flags"]) if r["flags"] else "drop")
+        )
+        print(
+            f"  v{r['variant']:<3} {tag:<16} struct={r['structure']:.3f} "
+            f"weak={r['weak_cells']:.2f} tone_issues={len(r['tone_issues'])}"
+        )
+    print(f"  sheet: {res['sheet']}")
+    return 0 if res["kept"] else 1
+
+
+def cmd_pick_ref(args: argparse.Namespace) -> int:
+    """Make the chosen candidate the camera's reference_image (old ref -> style_reference_image)."""
+    from tools import ref_targets as rt
+
+    manifest = load_manifest(args.manifest)
+    scene_dir = args.manifest.parent
+    camera_cfg(manifest, args.camera)  # fail early on an unknown camera
+    version = args.version or rt.latest_candidate_version(scene_dir, args.camera)
+    if version is None:
+        print(f"  not picked: no candidates for {args.camera} in refs/targets/")
+        return 1
+    pre_file = scene_dir / rt.REVIEW_DIR / f"{args.camera}__t{version}_prescreen.json"
+    pre = json.loads(pre_file.read_text(encoding="utf-8")) if pre_file.is_file() else None
+    try:
+        res = rt.pick_reference(
+            manifest,
+            scene_dir,
+            args.camera,
+            variant=args.variant,
+            version=version,
+            force=args.force,
+            prescreen=pre,
+        )
+    except (FileExistsError, FileNotFoundError) as exc:
+        print(f"  not picked: {exc}")
+        return 1
+    _write_manifest(args.manifest, manifest)
+    print(f"{args.camera}: reference_image -> {res['target']} (v{args.variant}, t{version})")
+    for n in res["notes"]:
+        print(f"  - {n}")
+    return 0
+
+
 def cmd_score(args: argparse.Namespace) -> int:
     res = score_and_record(
         args.manifest,
@@ -989,6 +1085,29 @@ def _build_parser() -> argparse.ArgumentParser:
     rv.add_argument("--verdict", required=True, choices=("approve", "reject"))
     rv.add_argument("--note", default="")
     rv.set_defaults(func=cmd_review)
+
+    tj = sub.add_parser("target-jobs", help="Draft clay-conditioned target jobs (N variants).")
+    tj.add_argument("manifest", type=Path)
+    tj.add_argument("--camera", action="append", default=[], help="repeatable; default all")
+    tj.add_argument("--variants", type=int, default=6, help="candidates per target")
+    tj.add_argument("--new-version", action="store_true", help="draft t<picked+1>")
+    tj.add_argument("--write", action="store_true", help="save refs/target_jobs.json")
+    tj.set_defaults(func=cmd_target_jobs)
+
+    cd = sub.add_parser("candidates", help="Prescreen target candidates + contact sheet.")
+    cd.add_argument("manifest", type=Path)
+    cd.add_argument("--camera", required=True)
+    cd.add_argument("--version", type=int, default=None, help="default: newest on disk")
+    cd.add_argument("--keep", type=float, default=0.5, help="share of candidates on the sheet")
+    cd.set_defaults(func=cmd_candidates)
+
+    pk = sub.add_parser("pick-ref", help="Make a chosen candidate the camera's reference.")
+    pk.add_argument("manifest", type=Path)
+    pk.add_argument("--camera", required=True)
+    pk.add_argument("--variant", required=True, type=int)
+    pk.add_argument("--version", type=int, default=None, help="default: newest on disk")
+    pk.add_argument("--force", action="store_true", help="overwrite an existing picked target")
+    pk.set_defaults(func=cmd_pick_ref)
     return p
 
 

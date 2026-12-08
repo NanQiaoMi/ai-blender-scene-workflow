@@ -155,6 +155,28 @@ v1 线（clay 0.40 / 0.60 / 0.65，lookdev 0.70 / 0.50 / 0.70 / 0.60 / 0.72）�
 - 判定透明只看 `surface_render_method == "BLENDED"`（4.2+）或旧版 `blend_method == "BLEND"`；4.2+ 普通不透明材质的 `blend_method` 也会报 `HASHED`，不能拿来判断。
 - 灯光与成片脚本一致：`build_lighting_rig` → `apply_shot_sun`（镜头偷光角度）→ `auto_expose_camera` 按参考图中位亮度求曝光。不做曝光的粘土图会整体发白，细节分与布局分都会失真。
 
+### 机位目标图：候选 → 初筛 → 选定（`tools/ref_targets.py`）
+
+旧参考图（01–05）是概念图，构图与我们的 3D 场景对不齐，拿它打分会把「构图差」算到建模头上。所以每个机位改用**粘土图生成的目标图**打分：粘土图定构图（相机、地平线、每个物体的位置与轮廓），旧参考图只当风格锚点（色调、材质、光感）。最终成片仍是纯 3D 渲染，目标图只用来打分和指导建模。
+
+1. **渲染机出粘土图**：`blender_shot_probe.py ... --render refs/_layout/<Cam>_clay.png --mode clay --res 1536`。
+2. **起草任务单**（任意电脑，纯 Python）：`replicate target-jobs <manifest>` 先干跑，打印每个机位的候选数、已有张数、提示词来源和总调用上限；确认后加 `--write` 写 `refs/target_jobs.json`。
+   - 没有粘土图的机位跳过并列出来；已选定的机位跳过，要重出用 `--new-version`（生成 `t<v+1>`，旧版保留）。
+   - 提示词优先级：任务单里已有（手改过的）→ 其他 `refs/*_jobs.json` 里以同一张粘土图为首图的手写提示词（连同它的风格图）→ 按清单 `style`、`shot_spec` 摘要、P0/P1 元素与 `lighting_targets` 拼的模板。
+   - 风格图：`style_reference_image` → 复用提示词时它原来的风格图 → 不是目标图的 `reference_image` → `master_concept`。
+3. **渲染机生图**：`batch_image_gen run refs/target_jobs.json`（可先 `--dry-run`）。每条任务按 `variants`（默认 6）展开成 `refs/targets/<Cam>__t<v>__v<i>.png`，每张独立缓存，重跑只补缺的。
+4. **自动初筛**：`replicate candidates <manifest> --camera <Cam>`。每张候选先居中裁成机位画幅，再和粘土图比：
+   - 结构分 `structure_similarity`，以及结构分 < 0.25 的弱格占比；
+   - 与风格图的影调问题数（`compare_lighting_stats`）；
+   - 直接淘汰：画幅不符（`ASPECT`）、几乎无彩色（`GREY`）、中心区域发糊（`BLURRY`）；
+   - 排序分 = 结构分 − 0.25 × 弱格占比 − 0.05 × 影调问题数，保留前 `--keep`（默认一半）。
+   - 输出 `refs/targets/_review/<Cam>__t<v>_candidates.png`（粘土图 + 风格图 + 保留的候选，标签含排名和结构分）和同名 `_prescreen.json`。对比卡、JSON 和**保留下来的候选**一起提交带回开发机；被淘汰的候选不提交。
+5. **用户选定**：用户只看对比卡，说「Cam_xx 选 v3」。然后 `replicate pick-ref <manifest> --camera <Cam> --variant 3`：
+   - 把候选裁成机位画幅后存为 `refs/targets/<Cam>__t<v>.png`；该文件已存在时拒绝（除非 `--force`），所以选定的图不会被覆盖；
+   - `reference_image` 改指目标图，原参考图记进 `style_reference_image`（已有则不动），`reference_pick` 记版本、候选号、候选数、结构分与原参考图；
+   - `shot_spec.camera_match` 挪到 `camera_match_previous`（它的像素坐标属于旧参考图）。
+6. **复核元素框**：选定后 `spec-check` 会报 `REGIONS_UNREVIEWED`，直到在新目标图上核对过 `shot_spec.elements[].region`，并把 `shot_spec.regions_reviewed_for` 设为新目标图路径。
+
 ## 5. 分阶段建模（P5）：白模 → 大形 → 中形 → 小形 → 材质 → 光影
 
 真实建模不会一上来就追细节分。每个镜头按六个阶段推进，**每个阶段只看那一阶段该看的分数和修复项**，过线后自动升到下一阶段。

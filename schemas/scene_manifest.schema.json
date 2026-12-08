@@ -261,6 +261,23 @@
             "type": "string",
             "description": "Q4: reference frame (relative to the scene dir) for auto exposure and compare-lighting."
           },
+          "style_reference_image": {
+            "type": "string",
+            "description": "Style/palette anchor (scene-relative) kept when reference_image becomes a clay-conditioned target (tools/ref_targets.py)."
+          },
+          "reference_pick": {
+            "type": "object",
+            "description": "Which candidate became reference_image; written by `replicate pick-ref`.",
+            "required": ["target_version", "variant"],
+            "properties": {
+              "target_version": { "type": "integer", "minimum": 1 },
+              "variant": { "type": "integer", "minimum": 1 },
+              "candidates": { "type": "integer", "minimum": 1 },
+              "structure": { "type": "number" },
+              "previous_reference": { "type": ["string", "null"] },
+              "cropped": { "type": "boolean" }
+            }
+          },
           "lighting_intent": {
             "type": "string",
             "description": "Q4: required sun/camera relation; exteriors default to not_front.",
@@ -972,6 +989,14 @@
               }
             }
           }
+        },
+        "camera_match_previous": {
+          "type": "object",
+          "description": "camera_match annotated on the previous reference_image; moved here by `replicate pick-ref`."
+        },
+        "regions_reviewed_for": {
+          "type": "string",
+          "description": "reference_image the element regions were last checked against (spec-check REGIONS_UNREVIEWED)."
         },
         "tone_tolerances": { "type": "object", "additionalProperties": { "type": "number" } },
         "acceptance": {

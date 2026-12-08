@@ -89,14 +89,29 @@ def _resolve_path(raw: str, base_dir: Path) -> Path:
     return base_dir / p
 
 
+MAX_VARIANTS = 12
+
+
+def variant_path(path: Path, index: int) -> Path:
+    """`refs/x.png` -> `refs/x__v3.png`: where candidate ``index`` (1-based) of a job lands."""
+    return path.with_name(f"{path.stem}__v{index}{path.suffix}")
+
+
 def load_batch_jobs(
     jobs_path: Path,
     *,
     default_quality: str = "high",
     default_size: str | None = None,
     default_model: str | None = None,
+    default_variants: int | None = None,
 ) -> list[BatchJob]:
-    """Load a JSON batch job list (`[...]` or `{"jobs": [...], "defaults": {...}}`)."""
+    """Load a JSON batch job list (`[...]` or `{"jobs": [...], "defaults": {...}}`).
+
+    A job with ``variants: N`` (or ``defaults.variants``, or ``default_variants``) > 1 expands
+    into N independent candidates ``<id>__v1..vN`` written to ``<out stem>__v1..vN<suffix>``;
+    the plain ``out`` path is then never written. Each candidate caches on its own file, so a
+    re-run only fills in missing ones and never re-draws an existing candidate.
+    """
     raw = json.loads(jobs_path.read_text(encoding="utf-8"))
     defaults: dict[str, Any] = {}
     if isinstance(raw, list):
@@ -117,6 +132,7 @@ def load_batch_jobs(
     eff_default_bg = defaults.get("background")
     eff_default_fmt = defaults.get("output_format")
     eff_default_fid = defaults.get("input_fidelity")
+    eff_default_variants = defaults.get("variants", default_variants)
 
     jobs: list[BatchJob] = []
     seen_outputs: set[Path] = set()
@@ -161,23 +177,42 @@ def load_batch_jobs(
         raw_mask = entry.get("mask") or entry.get("mask_path")
         mask_path = _resolve_path(str(raw_mask), base_dir) if raw_mask else None
         job_id = str(entry.get("id") or f"{idx + 1:03d}_{output_path.stem}")
-        jobs.append(
-            BatchJob(
-                job_id=job_id,
-                mode=mode,
-                prompt=prompt,
-                output_path=output_path,
-                ref_images=ref_images,
-                size=entry.get("size") or eff_default_size,
-                quality=str(entry.get("quality") or eff_default_quality),
-                model=entry.get("model") or eff_default_model,
-                background=entry.get("background") or eff_default_bg,
-                output_format=entry.get("output_format") or eff_default_fmt,
-                mask_path=mask_path,
-                input_fidelity=entry.get("input_fidelity") or eff_default_fid,
-                force=bool(entry.get("force", False)),
-            )
+        raw_variants = entry.get("variants", eff_default_variants)
+        if raw_variants is None:
+            raw_variants = 1
+        # bool is an int subclass; "3" / 2.5 are typos, not counts.
+        if not isinstance(raw_variants, int) or isinstance(raw_variants, bool):
+            raise ValueError(f"Job at index {idx} has non-integer `variants`.")
+        variants = raw_variants
+        if not 1 <= variants <= MAX_VARIANTS:
+            raise ValueError(f"Job at index {idx}: `variants` must be 1..{MAX_VARIANTS}.")
+        targets = (
+            [(job_id, output_path)]
+            if variants == 1
+            else [(f"{job_id}__v{i}", variant_path(output_path, i)) for i in range(1, variants + 1)]
         )
+        for tid, tpath in targets:
+            resolved_t = tpath.resolve()
+            if tpath is not output_path and resolved_t in seen_outputs:
+                raise ValueError(f"Job at index {idx}: candidate `{tpath}` is another job's out.")
+            seen_outputs.add(resolved_t)
+            jobs.append(
+                BatchJob(
+                    job_id=tid,
+                    mode=mode,
+                    prompt=prompt,
+                    output_path=tpath,
+                    ref_images=ref_images,
+                    size=entry.get("size") or eff_default_size,
+                    quality=str(entry.get("quality") or eff_default_quality),
+                    model=entry.get("model") or eff_default_model,
+                    background=entry.get("background") or eff_default_bg,
+                    output_format=entry.get("output_format") or eff_default_fmt,
+                    mask_path=mask_path,
+                    input_fidelity=entry.get("input_fidelity") or eff_default_fid,
+                    force=bool(entry.get("force", False)),
+                )
+            )
     return jobs
 
 
@@ -329,6 +364,17 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_run.add_argument("--model", type=str, default=None, help="Override image model for all jobs.")
     p_run.add_argument("--force", action="store_true", help="Bypass cache for all jobs.")
+    p_run.add_argument(
+        "--variants",
+        type=int,
+        default=None,
+        help="Candidates per job when the job list does not say (writes <out>__v1..vN).",
+    )
+    p_run.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="List the jobs (and which are already cached on disk) without calling the API.",
+    )
     return parser
 
 
@@ -337,10 +383,20 @@ def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
     try:
-        jobs = load_batch_jobs(args.jobs, default_quality=args.quality or "high")
+        jobs = load_batch_jobs(
+            args.jobs, default_quality=args.quality or "high", default_variants=args.variants
+        )
     except Exception as exc:  # noqa: BLE001
         print(f"[ERROR] Failed to load batch jobs: {exc}", file=sys.stderr)
         return 1
+
+    if args.dry_run:
+        have = sum(1 for j in jobs if j.output_path.is_file())
+        for j in jobs:
+            mark = "exists" if j.output_path.is_file() else "new"
+            print(f"[{mark}] {j.job_id} ({j.mode}, refs={len(j.ref_images)}) -> {j.output_path}")
+        print(f"[DRY-RUN] jobs={len(jobs)} on_disk={have} to_call<={len(jobs) - have}")
+        return 0
 
     def _print_progress(done: int, total: int, outcome: BatchJobOutcome) -> None:
         tag = outcome.status.upper()
