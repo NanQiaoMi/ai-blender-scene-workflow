@@ -755,3 +755,61 @@ blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/vi
 ```text
 R16：Cam_01 clay=… lookdev=…，Cam_04 clay=… lookdev=…（基准见 R14）；compare 成片 OK …/8、粘土 OK …/8（低于线的：…）；build PASS …/26；detail FAIL：…；院门校牌朝向：正 / 镜像；贴地 / 穿插问题：…；已知风险出现了哪些：…
 ```
+
+## 21. R17 老校园街道 / 小镇道具重建 + 电线杆拆分（P6c-4，分支 `feat/vintage-props-street`）
+
+> 叠在 P6c-3 上（基分支 `feat/vintage-props-corridor-yard`）。11 个道具改为纯 `craft_kit` 构建（共用 `_craft_prop.py`，新增 `spoked_wheel` 辐条轮），
+> 全部 `tier: auto`，**沿用旧 id、子物体名、`PIVOT_FAN_BLADES_STAND` 和材质槽顺序**：
+> 小卖部、报刊亭、电话亭、修车摊、宣传栏路牌、蜂窝煤炉一角、落地扇、冰棍推车、三轮板车、教室清洁角，外加电线杆。
+> **电线杆拆了**：旧 `env_street_utility_poles` 是一整块 36 m 长、4 根杆带电线的网格，现在是**单根杆**（原点在杆脚），
+> 由清单 `instances` 摆出 7 排 × 4 根；电线单独成新资产 `env_street_power_lines_span`（一跨 11 m，4 根垂线 + 绑扎 + 防振锤），每排 3 跨，共 21 跨。
+> 新资产已加进 `lookdev.json` 的 `rebuild_assets` 和 `lookdev_and_render.py` 的 `REBUILD_ASSETS`（共 75 个）。
+> 尺寸按新几何同步进清单（变化较大的：小卖部 5.8×4.6 → 6.27×5.86，报刊亭 2.95×2.05 → 3.24×2.47，宣传栏进深 0.9 → 1.36，多了杆前的铸铁井盖）。
+> 开发机上已过：清单校验、`lookdev plan` 计数、12 个资产按机位 tier 的离线尺寸 / 原点 / 细节预算、
+> 杆与线的摆位一致性（每跨两端正好落在两根杆上）、`tests/test_vintage_props_street.py` 和全部 pytest；`screen-budget` 的 under 从 11 降到 7（剩下的是植物和两栋远景楼，P6c-5 处理）。
+> 对比基准仍用 `_p6c_base/`。完整出图 1–3 小时。
+
+```powershell
+# R17a：纯 Python 检查
+git switch feat/vintage-props-street
+git pull
+uv run pytest tests/test_vintage_props_street.py tests/test_vintage_props_corridor_yard.py tests/test_lookdev.py -q
+uv run python -m tools.manifest_tool validate scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.manifest_tool kit-expand scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.manifest_tool screen-budget scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.lookdev plan scenes/vintage_old_school/scene_manifest.json --strict
+
+# R17b：12 个资产单独构建 + 全场景细节审计
+$props = "env_corner_tuck_shop","env_street_utility_poles","env_street_power_lines_span","env_street_newspaper_kiosk","prop_vintage_standing_fan","prop_street_vendor_pushcart","prop_vintage_cargo_tricycle","env_vintage_payphone_booth","env_street_repair_stall","prop_street_bulletin_signpost","prop_street_coal_stove_set","prop_cleaning_corner_set"
+foreach ($a in $props) {
+  blender -b --factory-startup --python-exit-code 1 --python scenes/vintage_old_school/assets/$a/build.py
+}
+blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/vintage_old_school/scene_manifest.json --out scenes/vintage_old_school/qa/detail_budget_r17.json
+
+# R17c：出图，步骤同 R15c，目录换成 _p6c4
+# R17d：逐镜对比，同 R15d，把 _p6c2 换成 _p6c4（仍对比 _p6c_base）
+```
+
+**通过标准**：
+
+- R17a：全部退出码 0；`screen-budget` 报 `under=7`，列表里**没有**上面 12 个 id；plan 0 错误 0 警告。
+- R17b：12 个 `build.py` 都打印 `[detail] … -> PASS`，无 `Traceback`；`prop_vintage_standing_fan.blend` 里 `_Rotor` 挂在 `PIVOT_FAN_BLADES_STAND` 下；审计里这 12 个没有 `FAIL`。
+- R17c：同 R15c；Cam_01、Cam_04 的 clay 和 lookdev `overall` 都**不低于 R14a 基准 − 0.02**，P0 元素仍然 ok。
+- R17d：所有镜头 `layout` ≥ 0.85；Cam_06、Cam_08（老街）`structure` 不低于 R16 结果 − 0.03。
+- 画面检查（重点 Cam_06、Cam_07、Cam_08 的粘土图和成片）：
+  - **电线杆**：每排 4 根杆间距 11 m、都**贴地**、朝向和旧图一致；电线两端正好搭在横担瓷瓶上（没有断头、没有悬在杆外、没有穿过杆身）；路灯朝街（杆的 −Y）。
+  - 老街道具：小卖部、报刊亭、电话亭、修车摊、宣传栏、煤炉、推车、三轮车都贴地，彼此和墙不穿插；小卖部和报刊亭变大了，重点看它们和邻近墙 / 路沿有没有穿插。
+  - 贴花：小卖部招牌和菜单板、报刊亭招牌、电话亭顶牌、修车摊牌、宣传栏黑板、路名牌、推车牌都在正面，正字。
+  - 实用灯：电线杆路灯、修车摊吊灯亮暖光（槽 3 / 槽 6）；煤炉炉口有暖光。
+- **已知风险，出现了请截图回报，不算失败**：
+  - 宣传栏前的铸铁井盖（新加）若落在路沿或台阶上：回报位置，开发机挪。
+  - 电线跨中下垂 0.52 m，若在 Cam_06 里挡住招牌：回报，开发机调垂度。
+  - 修车摊面数约 1.3 万，若审计报超出预算上限，回报数值。
+
+**失败时**：贴出两份 compare json，以及 FAIL 镜头基准 / 新图的 `compare_sheet side-by-side`；不要在渲染机上改清单。
+
+**收尾**：同 R15；`_p6c4/`、compare json、`qa/`、`asset.blend`、`scene_master.blend` 都**不要提交**。回报行：
+
+```text
+R17：Cam_01 clay=… lookdev=…，Cam_04 clay=… lookdev=…（基准见 R14）；compare 成片 OK …/8、粘土 OK …/8（低于线的：…）；build PASS …/12；detail FAIL：…；电线搭杆：正常 / 问题（…）；贴地 / 穿插问题：…；已知风险出现了哪些：…
+```

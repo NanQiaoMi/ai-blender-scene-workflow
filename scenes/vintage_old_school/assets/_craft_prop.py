@@ -245,3 +245,54 @@ def plank_top(bm, x, y, z0, sx, sy, sz, *, mat=0, corner=0.01) -> None:
         ),
         mat_idx=mat,
     )
+
+
+def spoked_wheel(
+    bm, center, r, *, axis=X_AX, spokes=18, tire=0.04, tire_mat=0, rim_mat=0, hub_len=0.09
+) -> None:
+    """Bicycle-style wheel: rubber tyre, steel rim, turned hub, laced spokes to both flanges."""
+    import math
+
+    ax = tuple(axis)
+    ref = (0.0, 0.0, 1.0) if abs(ax[2]) < 0.9 else (1.0, 0.0, 0.0)
+    u = (
+        ax[1] * ref[2] - ax[2] * ref[1],
+        ax[2] * ref[0] - ax[0] * ref[2],
+        ax[0] * ref[1] - ax[1] * ref[0],
+    )
+    n = math.sqrt(sum(c * c for c in u))
+    u = tuple(c / n for c in u)
+    v = (
+        ax[1] * u[2] - ax[2] * u[1],
+        ax[2] * u[0] - ax[0] * u[2],
+        ax[0] * u[1] - ax[1] * u[0],
+    )
+    c = tuple(center)
+    ring(bm, r - tire * 0.5, tire, c, axis=ax, seg=32, tseg=2, mat=tire_mat)
+    r_rim = r - tire - 0.006
+    ring(bm, r_rim, 0.016, c, axis=ax, seg=32, tseg=1, mat=rim_mat)
+    h = hub_len * 0.5
+    lathe(
+        bm,
+        [
+            (0.004, -h),
+            (0.03, -h),
+            (0.03, -h + 0.008),
+            (0.016, -h + 0.02),
+            (0.016, h - 0.02),
+            (0.03, h - 0.008),
+            (0.03, h),
+            (0.004, h),
+        ],
+        c,
+        axis=ax,
+        seg=12,
+        mat=rim_mat,
+    )
+    for k in range(spokes):
+        a = 2.0 * math.pi * k / spokes
+        side = h - 0.006 if k % 2 == 0 else -(h - 0.006)
+        cs, sn = math.cos(a), math.sin(a)
+        p0 = tuple(c[i] + ax[i] * side + 0.026 * (u[i] * cs + v[i] * sn) for i in range(3))
+        p1 = tuple(c[i] + (r_rim - 0.006) * (u[i] * cs + v[i] * sn) for i in range(3))
+        rod(bm, p0, p1, 0.0025, seg=4, mat=rim_mat)

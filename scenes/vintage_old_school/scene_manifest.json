@@ -4005,16 +4005,16 @@
       "name": "扫帚、铁皮簸箕与搪瓷水桶",
       "description": "扫帚、铁皮簸箕与搪瓷水桶",
       "zone": "zone_01_classroom",
-      "tier": "small",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "none"
       ],
       "dimensions_m": {
-        "width_x": 0.55,
-        "depth_y": 0.4,
-        "height_z": 1.15
+        "width_x": 0.557,
+        "depth_y": 0.408,
+        "height_z": 1.132
       },
       "transform": {
         "location_m": [
@@ -4039,7 +4039,10 @@
       ],
       "material_slots": [
         "SLOT_WOOD_DESK",
-        "SLOT_METAL_IRON"
+        "SLOT_METAL_IRON",
+        "SLOT_WALL_PLASTER",
+        "SLOT_FABRIC_CURTAIN",
+        "SLOT_BRICK_RED"
       ],
       "status": "planned"
     },
@@ -7207,13 +7210,13 @@
       "id": "env_corner_tuck_shop",
       "name": "校门口阳光小卖部与文具店",
       "zone": "zone_04_courtyard",
-      "tier": "hero",
+      "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 5.8,
-        "depth_y": 4.6,
-        "height_z": 3.72
+        "width_x": 6.274,
+        "depth_y": 5.861,
+        "height_z": 3.789
       },
       "transform": {
         "location_m": [
@@ -7238,7 +7241,10 @@
         "SLOT_WOOD_DESK",
         "SLOT_DADO_GREEN",
         "SLOT_CONCRETE_AGED",
-        "SLOT_METAL_IRON"
+        "SLOT_METAL_IRON",
+        "SLOT_ROOF_TILE",
+        "SLOT_GLASS_CLEAR",
+        "SLOT_CHALKBOARD"
       ]
     },
     {
@@ -7284,33 +7290,67 @@
       "id": "env_street_utility_poles",
       "name": "校门外林荫街混凝土电线杆与架空线",
       "zone": "zone_04_courtyard",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 36.0,
-        "depth_y": 1.2,
-        "height_z": 8.4
+        "width_x": 0.707,
+        "depth_y": 2.02,
+        "height_z": 8.3
       },
       "transform": {
         "location_m": [
-          -8.0,
+          -24.5,
           -23.2,
           -0.3
         ],
         "rotation_deg": [
-          0,
-          0,
-          0
+          0.0,
+          0.0,
+          0.0
         ],
         "scale": [
-          1,
-          1,
-          1
+          1.0,
+          1.0,
+          1.0
         ]
       },
       "material_slots": [
         "SLOT_CONCRETE_AGED",
+        "SLOT_METAL_IRON",
+        "SLOT_WALL_PLASTER"
+      ]
+    },
+    {
+      "id": "env_street_power_lines_span",
+      "name": "校门外林荫街架空电线（一跨 11 m）",
+      "zone": "zone_04_courtyard",
+      "tier": "auto",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 11.003,
+        "depth_y": 1.169,
+        "height_z": 1.141
+      },
+      "transform": {
+        "location_m": [
+          -19.0,
+          -23.2,
+          6.502
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
         "SLOT_METAL_IRON"
       ]
     },
@@ -7318,13 +7358,13 @@
       "id": "env_street_newspaper_kiosk",
       "name": "校门外复古绿色报刊亭与邮筒",
       "zone": "zone_04_courtyard",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 2.95,
-        "depth_y": 2.05,
-        "height_z": 2.68
+        "width_x": 3.243,
+        "depth_y": 2.471,
+        "height_z": 2.741
       },
       "transform": {
         "location_m": [
@@ -7346,7 +7386,10 @@
       "material_slots": [
         "SLOT_DADO_GREEN",
         "SLOT_WOOD_DESK",
-        "SLOT_GLASS_CLEAR"
+        "SLOT_GLASS_CLEAR",
+        "SLOT_WALL_PLASTER",
+        "SLOT_BRICK_RED",
+        "SLOT_METAL_IRON"
       ]
     },
     {
@@ -7391,16 +7434,16 @@
       "name": "华生牌复古落地摇头电风扇(带旋转扇叶枢轴)",
       "description": "1980s mint-green cast-iron oscillating standing electric fan with piano speed buttons, multi-ring wire safety cage, and animated 3-blade rotor.",
       "zone": "zone_04_courtyard",
-      "tier": "hero",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 0.48,
-        "depth_y": 0.44,
-        "height_z": 1.24
+        "width_x": 0.467,
+        "depth_y": 0.454,
+        "height_z": 1.224
       },
       "transform": {
         "location_m": [
@@ -7448,16 +7491,16 @@
       "name": "街头老式冰棍汽水手推车(带条纹遮阳伞与招牌)",
       "description": "1980s Chinese street vendor pushcart with spoked bicycle wheels, white insulated ice-lolly chest, soda bottle crate, bamboo snack basket, striped market umbrella, and signboard.",
       "zone": "zone_04_courtyard",
-      "tier": "hero",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 1.58,
-        "depth_y": 1.92,
-        "height_z": 2.18
+        "width_x": 1.853,
+        "depth_y": 1.858,
+        "height_z": 2.19
       },
       "transform": {
         "location_m": [
@@ -7495,16 +7538,16 @@
       "name": "老式人力货运三轮板车(满载麻袋与蜂窝煤)",
       "description": "1980s Chinese 3-wheeled flatbed cargo tricycle with spoked wheels, handlebars, leather saddle, slatted wooden cargo bed, burlap grain sacks, crate, and stacked honeycomb coal briquettes.",
       "zone": "zone_04_courtyard",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 1.18,
-        "depth_y": 2.38,
-        "height_z": 1.15
+        "width_x": 1.16,
+        "depth_y": 2.349,
+        "height_z": 1.05
       },
       "transform": {
         "location_m": [
@@ -7541,16 +7584,16 @@
       "name": "绿色铁皮公用电话亭(带话机听筒与招牌)",
       "description": "Classic 1980s Chinese green steel-and-glass sidewalk public payphone booth with handset, coiled cord, directory, and header sign.",
       "zone": "zone_04_courtyard",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 1.12,
-        "depth_y": 1.06,
-        "height_z": 2.38
+        "width_x": 1.24,
+        "depth_y": 1.25,
+        "height_z": 2.381
       },
       "transform": {
         "location_m": [
@@ -7588,16 +7631,16 @@
       "name": "街边老张修车补胎摊(带条纹篷布、打气筒与挂胎)",
       "description": "1980s roadside bicycle repair stall with blue-cream striped tarpaulin awning, workbench, vise, upright iron hand air pump, hanging spare rubber tires, leak-test basin, and signboard.",
       "zone": "zone_04_courtyard",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 2.65,
-        "depth_y": 1.85,
-        "height_z": 2.45
+        "width_x": 2.677,
+        "depth_y": 1.913,
+        "height_z": 2.399
       },
       "transform": {
         "location_m": [
@@ -7635,15 +7678,15 @@
       "name": "红星街道宣传栏、蓝白搪瓷红星路牌与铸铁井盖",
       "description": "1980s neighborhood brick propaganda bulletin kiosk with clay-tile eaves, classic blue-and-white enamel street nameplate pole, and cast-iron road manhole cover.",
       "zone": "zone_04_courtyard",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 3.2,
-        "depth_y": 0.9,
+        "width_x": 3.507,
+        "depth_y": 1.359,
         "height_z": 2.95
       },
       "transform": {
@@ -7673,7 +7716,9 @@
         "SLOT_CONCRETE_AGED",
         "SLOT_WOOD_DESK",
         "SLOT_ROOF_TILE",
-        "SLOT_METAL_IRON"
+        "SLOT_METAL_IRON",
+        "SLOT_CHALKBOARD",
+        "SLOT_WALL_PLASTER"
       ],
       "status": "textured"
     },
@@ -7682,15 +7727,15 @@
       "name": "街边蜂窝煤炉、煤垛、咸菜坛与搪瓷脸盆架组",
       "description": "Authentic 1980s sidewalk domestic vignette with galvanized honeycomb coal stove, simmering kettle, stove chimney, stacked briquettes, glazed pickle jar, washbasin stand, and broom.",
       "zone": "zone_04_courtyard",
-      "tier": "small",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 1.85,
-        "depth_y": 1.05,
+        "width_x": 1.761,
+        "depth_y": 0.815,
         "height_z": 1.52
       },
       "transform": {
@@ -7719,7 +7764,8 @@
         "SLOT_CHALKBOARD",
         "SLOT_WOOD_DESK",
         "SLOT_WALL_PLASTER",
-        "SLOT_BRICK_RED"
+        "SLOT_BRICK_RED",
+        "SLOT_FABRIC_CURTAIN"
       ],
       "status": "textured"
     },
@@ -12265,13 +12311,128 @@
       }
     },
     {
-      "id": "inst_poles_south_side",
+      "id": "inst_poles_main_2",
       "asset_id": "env_street_utility_poles",
       "zone": "zone_04_courtyard",
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -1.6,
+          -13.5,
+          -23.2,
+          -0.3
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_main_3",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -2.5,
+          -23.2,
+          -0.3
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_main_4",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          8.5,
+          -23.2,
+          -0.3
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_main_2",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -8.0,
+          -23.2,
+          6.502
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_main_3",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          3.0,
+          -23.2,
+          6.502
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_south_side_1",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          14.9,
           -32.15,
           -0.295
         ],
@@ -12281,9 +12442,147 @@
           180.0
         ],
         "scale": [
-          1,
-          1,
-          1
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_south_side_2",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          3.9,
+          -32.15,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_south_side_3",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -7.1,
+          -32.15,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_south_side_4",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -18.1,
+          -32.15,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_south_side_1",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          9.4,
+          -32.15,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_south_side_2",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -1.6,
+          -32.15,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_south_side_3",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -12.6,
+          -32.15,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
         ]
       }
     },
@@ -13093,13 +13392,13 @@
       }
     },
     {
-      "id": "inst_poles_north_east",
+      "id": "inst_poles_north_east_1",
       "asset_id": "env_street_utility_poles",
       "zone": "zone_04_courtyard",
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          31.5,
+          15.0,
           -23.2,
           -0.295
         ],
@@ -13116,14 +13415,152 @@
       }
     },
     {
-      "id": "inst_poles_north_west",
+      "id": "inst_poles_north_east_2",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          26.0,
+          -23.2,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_north_east_3",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          37.0,
+          -23.2,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_north_east_4",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          48.0,
+          -23.2,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_north_east_1",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          20.5,
+          -23.2,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_north_east_2",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          31.5,
+          -23.2,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_north_east_3",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          42.5,
+          -23.2,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_north_west_1",
       "asset_id": "env_street_utility_poles",
       "zone": "zone_04_courtyard",
       "collection": "03_Props",
       "transform": {
         "location_m": [
           -35.8,
-          -4.0,
+          -20.5,
           -0.295
         ],
         "rotation_deg": [
@@ -13139,15 +13576,291 @@
       }
     },
     {
-      "id": "inst_poles_south_east",
+      "id": "inst_poles_north_west_2",
       "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -35.8,
+          -9.5,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_north_west_3",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -35.8,
+          1.5,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_north_west_4",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -35.8,
+          12.5,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_north_west_1",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -35.8,
+          -15.0,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_north_west_2",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -35.8,
+          -4.0,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_north_west_3",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -35.8,
+          7.0,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_south_east_1",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          57.0,
+          -32.15,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_south_east_2",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          46.0,
+          -32.15,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_south_east_3",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          35.0,
+          -32.15,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_south_east_4",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          24.0,
+          -32.15,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_south_east_1",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          51.5,
+          -32.15,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_south_east_2",
+      "asset_id": "env_street_power_lines_span",
       "zone": "zone_04_courtyard",
       "collection": "03_Props",
       "transform": {
         "location_m": [
           40.5,
           -32.15,
-          -0.295
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_south_east_3",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_04_courtyard",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          29.5,
+          -32.15,
+          6.507
         ],
         "rotation_deg": [
           0.0,
@@ -13645,13 +14358,13 @@
       }
     },
     {
-      "id": "inst_poles_far_east",
+      "id": "inst_poles_far_east_1",
       "asset_id": "env_street_utility_poles",
       "zone": "zone_05_foliage_context",
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          77.0,
+          60.5,
           -23.2,
           -0.295
         ],
@@ -13668,15 +14381,291 @@
       }
     },
     {
-      "id": "inst_poles_east_avenue",
+      "id": "inst_poles_far_east_2",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_05_foliage_context",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          71.5,
+          -23.2,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_far_east_3",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_05_foliage_context",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          82.5,
+          -23.2,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_far_east_4",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_05_foliage_context",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          93.5,
+          -23.2,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_far_east_1",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_05_foliage_context",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          66.0,
+          -23.2,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_far_east_2",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_05_foliage_context",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          77.0,
+          -23.2,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_far_east_3",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_05_foliage_context",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          88.0,
+          -23.2,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_east_avenue_1",
       "asset_id": "env_street_utility_poles",
       "zone": "zone_05_foliage_context",
       "collection": "03_Props",
       "transform": {
         "location_m": [
           60.6,
-          2.0,
+          -14.5,
           -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_east_avenue_2",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_05_foliage_context",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          60.6,
+          -3.5,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_east_avenue_3",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_05_foliage_context",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          60.6,
+          7.5,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_poles_east_avenue_4",
+      "asset_id": "env_street_utility_poles",
+      "zone": "zone_05_foliage_context",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          60.6,
+          18.5,
+          -0.295
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_east_avenue_1",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_05_foliage_context",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          60.6,
+          -9.0,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_east_avenue_2",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_05_foliage_context",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          60.6,
+          2.0,
+          6.507
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "inst_lines_east_avenue_3",
+      "asset_id": "env_street_power_lines_span",
+      "zone": "zone_05_foliage_context",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          60.6,
+          13.0,
+          6.507
         ],
         "rotation_deg": [
           0.0,

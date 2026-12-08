@@ -80,6 +80,7 @@ REBUILD_ASSETS = (
     "env_corner_tuck_shop",
     "env_vintage_apartment_block",
     "env_street_utility_poles",
+    "env_street_power_lines_span",
     "env_street_newspaper_kiosk",
     "env_alley_courtyard_house",
     "env_vintage_payphone_booth",
