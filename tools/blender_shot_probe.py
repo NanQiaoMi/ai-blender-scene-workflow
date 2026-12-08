@@ -11,6 +11,9 @@ Usage::
         --manifest scenes/<scene>/scene_manifest.json --camera Cam_01_ClassroomHero \\
         --out qa/probe.json --assemble [--render qa/clay.png --mode clay --res 768]
 
+    # Lookdev stages without a scene file: same assembly + light, real materials (EEVEE preview)
+    #   ... --assemble --render qa/preview.png --mode preview
+
     # Or probe an already lookdev'd scene file as-is:
     blender -b scenes/<scene>/scene_master.blend --python tools/blender_shot_probe.py -- \\
         --manifest ... --camera ... --out ... --render out.png --mode asis
@@ -53,7 +56,13 @@ def _args() -> argparse.Namespace:
     )
     p.add_argument("--grid", type=int, default=192, help="rays along the long edge")
     p.add_argument("--render", type=Path, default=None, help="also render this frame to PNG")
-    p.add_argument("--mode", choices=("clay", "asis"), default="clay")
+    p.add_argument(
+        "--mode",
+        choices=("clay", "preview", "asis"),
+        default="clay",
+        help="clay: clay material + probe light; preview: real materials + probe light (EEVEE"
+        " lookdev preview of an assembled scene); asis: render the opened .blend unchanged",
+    )
     p.add_argument("--res", type=int, default=768, help="render long edge in px")
     p.add_argument("--samples", type=int, default=16)
     p.add_argument(
@@ -331,11 +340,12 @@ def render_frame(
     scene.render.resolution_x = max(64, int(rx * scale))
     scene.render.resolution_y = max(64, int(ry * scale))
     scene.render.resolution_percentage = 100
-    if args.mode == "clay":
+    if args.mode in ("clay", "preview"):
         set_render_engine(scene, "eevee")
         with _suppress():
             scene.eevee.taa_render_samples = args.samples
-        info["clay_slots"] = _apply_clay(_clay_material())
+        if args.mode == "clay":
+            info["clay_slots"] = _apply_clay(_clay_material())
         has_light = any(o.type == "LIGHT" for o in scene.objects)
         if not has_light:
             info.update(_light_and_expose(scene, manifest, args, cam_cfg))

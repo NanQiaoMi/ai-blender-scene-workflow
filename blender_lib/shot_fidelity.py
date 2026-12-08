@@ -37,6 +37,9 @@ import numpy as np
 from blender_lib.tone_stats import compare_lighting_stats, tone_stats
 
 ANALYSIS_WIDTH = 256
+# Element crops (D6) need more pixels than the whole-frame grid: a 5%-wide element is 13 px at
+# 256 but 38 px here.
+ELEMENT_ANALYSIS_WIDTH = 768
 GRID_COLS = 8
 _EPS = 1e-6
 
@@ -102,12 +105,19 @@ STAGE_ACCEPTANCE: dict[str, dict[str, float]] = {
 }
 # Stages whose defaults are the full mode lines: ``shot_spec.acceptance[<mode>]`` applies too.
 _STAGE_INHERITS_MODE = {"tertiary": "clay", "light": "lookdev"}
-_LATE_FIXES = ("detail_deficit", "detail_deficit_unassigned", "lighting", "color")
+_LATE_FIXES = (
+    "detail_deficit",
+    "detail_deficit_unassigned",
+    "element_detail",
+    "element_color",
+    "lighting",
+    "color",
+)
 STAGE_RULES: dict[str, dict[str, Any]] = {
     "blockout": {
         "blocking_priorities": ("P0",),
         "ok_statuses": ("ok", "blockout_proxy"),
-        "drop_fixes": ("element_blockout_proxy", *_LATE_FIXES),
+        "drop_fixes": ("element_blockout_proxy", "element_shape", *_LATE_FIXES),
         "tone_gate": False,
     },
     "primary": {
@@ -119,13 +129,13 @@ STAGE_RULES: dict[str, dict[str, Any]] = {
     "secondary": {
         "blocking_priorities": ("P0", "P1"),
         "ok_statuses": ("ok",),
-        "drop_fixes": ("lighting", "color"),
+        "drop_fixes": ("lighting", "color", "element_color"),
         "tone_gate": False,
     },
     "tertiary": {
         "blocking_priorities": ("P0", "P1"),
         "ok_statuses": ("ok",),
-        "drop_fixes": ("lighting", "color"),
+        "drop_fixes": ("lighting", "color", "element_color"),
         "tone_gate": False,
     },
     "material": {
@@ -541,6 +551,10 @@ def build_fix_list(
 ) -> list[dict[str, Any]]:
     fixes: list[dict[str, Any]] = []
     spec_els = _element_by_id(shot_spec)
+    lay, stru = sub.get("layout"), sub.get("structure")
+    framing_bad = (lay is not None and lay < acceptance.get("layout", 0)) or (
+        stru is not None and stru < acceptance.get("structure", 0)
+    )
     el_res = (sub.get("elements_detail") or {}).get("elements", [])
 
     for rec in sorted(
@@ -588,10 +602,7 @@ def build_fix_list(
             }
         )
 
-    lay, stru = sub.get("layout"), sub.get("structure")
-    if (lay is not None and lay < acceptance.get("layout", 0)) or (
-        stru is not None and stru < acceptance.get("structure", 0)
-    ):
+    if framing_bad:
         fixes.append(
             {
                 "kind": "framing",
@@ -602,6 +613,41 @@ def build_fix_list(
                     "构图/主线方向与参考不一致：先用 compare_sheet overlay 叠图核对机位、焦距、"
                     "目标点和地平线高度，再改模型。机位不对时其他分数都不可信"
                 ),
+            }
+        )
+
+    for row in sub.get("element_match") or []:
+        # While the camera is off, crops cannot line up: shape verdicts wait for framing.
+        if not row["failing"] or (framing_bad and row["fix_kind"] == "element_shape"):
+            continue
+        spec = spec_els.get(row["id"], {})
+        worst = row["failing"][0]
+        m = row["metrics"]
+        if row["fix_kind"] == "element_shape":
+            action = (
+                "元素轮廓/主线与参考不符（"
+                + ", ".join(f"{k}={m[k]}" for k in row["failing"])
+                + "）：对照 diagnostic 裁切图改外形、开洞、坡度，到资产闭环里验收"
+            )
+        elif row["fix_kind"] == "element_detail":
+            action = (
+                f"元素内部细节只有参考的 {m['detail']:.0%}：按 craft 清单补分件/线脚/倒角，"
+                "到资产闭环里验收"
+            )
+        else:
+            action = (
+                f"元素颜色差 (color={m.get('color')})：先校该资产 SLOT_* 的 Albedo，再看主光色温"
+            )
+        fixes.append(
+            {
+                "kind": row["fix_kind"],
+                "priority": row["priority"],
+                "target": row["assets"] or [row["id"]],
+                "element": row["id"],
+                "evidence": f"crop {worst}={m[worst]} ({', '.join(row['failing'])} below line)",
+                "action": action,
+                "craft": spec.get("craft", []),
+                "metrics": m,
             }
         )
 
@@ -684,16 +730,144 @@ def build_fix_list(
         "element_occluded": 3,
         "element_misplaced": 4,
         "element_too_few": 4,
-        "detail_deficit": 5,
-        "lighting": 6,
-        "element_unverified": 7,
-        "color": 8,
-        "detail_deficit_unassigned": 9,
+        "element_shape": 5,
+        "element_detail": 5,
+        "detail_deficit": 6,
+        "element_color": 7,
+        "lighting": 7,
+        "element_unverified": 8,
+        "color": 9,
+        "detail_deficit_unassigned": 10,
     }
-    fixes.sort(key=lambda f: (prio_rank.get(f["priority"], 3), kind_rank.get(f["kind"], 10)))
+    fixes.sort(key=lambda f: (prio_rank.get(f["priority"], 3), kind_rank.get(f["kind"], 11)))
+    el_by_id = {r["id"]: r for r in el_res}
     for i, f in enumerate(fixes, 1):
         f["rank"] = i
+        f.update(structured_fix(f, el_by_id.get(f.get("element", "")), shot_spec))
     return fixes
+
+
+# --------------------------------------------------------------------------- structured fixes
+
+# Fix kinds a driver may apply without touching geometry (see ``tools/replicate.py auto``):
+# ``camera`` = re-solve from ``shot_spec.camera_match``; ``lighting`` = the probe's exposure /
+# tone solve, re-run every render. Everything else needs a ``build.py`` / manifest edit.
+AUTO_FIX_KINDS = {"framing": "camera", "lighting": "lighting"}
+ASSET_LOOP_CMD = "uv run python -m tools.asset_loop run <manifest> --asset {aid}"
+
+
+def _screen_shift(box: list[float], region: list[float]) -> dict[str, float]:
+    """Where the element must move on screen, as a share of frame width/height."""
+    dx = (region[0] + region[2]) / 2 - (box[0] + box[2]) / 2
+    dy = (region[1] + region[3]) / 2 - (box[1] + box[3]) / 2
+    scale = math.sqrt(
+        max(_EPS, (region[2] - region[0]) * (region[3] - region[1]))
+        / max(_EPS, (box[2] - box[0]) * (box[3] - box[1]))
+    )
+    return {"dx": round(dx, 3), "dy": round(dy, 3), "scale": round(scale, 3)}
+
+
+def structured_fix(
+    fix: dict[str, Any], el_rec: dict[str, Any] | None, shot_spec: dict[str, Any]
+) -> dict[str, Any]:
+    """Machine-readable form of one fix: ``{fix_target: {type, ids}, param, direction, amount,
+    auto, handoff}``. ``auto`` names the solver that can apply it (``camera`` / ``lighting``)
+    or is ``None`` (a person edits ``build.py`` or the manifest); ``handoff`` is the command
+    that verifies a geometry fix on its own (the D4 asset loop) before the next shot round."""
+    kind = fix["kind"]
+    ids = [t for t in fix.get("target", []) if isinstance(t, str)]
+    rec = el_rec or {}
+    spec_el = _element_by_id(shot_spec).get(fix.get("element", ""), {})
+    out: dict[str, Any] = {"auto": AUTO_FIX_KINDS.get(kind), "handoff": None, "amount": None}
+
+    def asset_handoff() -> str | None:
+        return ASSET_LOOP_CMD.format(aid=ids[0]) if ids else None
+
+    if kind == "element_asset_missing":
+        out.update(
+            fix_target={"type": "manifest", "ids": ids},
+            param="assets[]",
+            direction="add the asset (dimensions, SLOT_*, placement) and its build.py",
+        )
+    elif kind == "element_blockout_proxy":
+        out.update(
+            fix_target={"type": "asset", "ids": ids},
+            param="build.py",
+            direction="model the asset (the frame shows its proxy box)",
+            handoff=asset_handoff(),
+        )
+    elif kind in ("element_missing", "element_occluded"):
+        out.update(
+            fix_target={"type": "asset", "ids": ids},
+            param="instances[].location",
+            direction="move into frame"
+            if kind == "element_missing"
+            else "clear the line of sight (occluder or depth)",
+        )
+    elif kind == "element_misplaced":
+        shift = (
+            _screen_shift(rec["bbox"], spec_el["region"])
+            if rec.get("bbox") and spec_el.get("region")
+            else None
+        )
+        horiz = "right" if shift and shift["dx"] > 0 else "left"
+        vert = "down" if shift and shift["dy"] > 0 else "up"
+        out.update(
+            fix_target={"type": "asset", "ids": ids},
+            param="instances[].location (or the camera, if framing also fails)",
+            direction=f"shift on screen {horiz}/{vert}" if shift else "align with the region",
+            amount=shift,
+        )
+    elif kind == "element_too_few":
+        need = int(rec.get("min_count") or 0) - int(rec.get("instances_visible") or 0)
+        out.update(
+            fix_target={"type": "manifest", "ids": ids},
+            param="instances[]",
+            direction="add instances at the reference spacing",
+            amount={"instances": max(need, 1)},
+        )
+    elif kind == "framing":
+        has_match = bool((shot_spec.get("camera_match") or {}).get("points"))
+        out.update(
+            fix_target={"type": "camera", "ids": ["camera"]},
+            param="location / rotation / lens",
+            direction="re-solve from camera_match points"
+            if has_match
+            else "annotate shot_spec.camera_match points, then re-solve",
+            auto="camera" if has_match else None,
+        )
+    elif kind in ("element_shape", "element_detail", "detail_deficit"):
+        m = fix.get("metrics") or {}
+        out.update(
+            fix_target={"type": "asset", "ids": ids},
+            param="build.py geometry",
+            direction={
+                "element_shape": "rework outline / openings / roof pitch",
+                "element_detail": "add structure parts (mouldings, bevels, split pieces)",
+                "detail_deficit": "add structure parts (mouldings, bevels, split pieces)",
+            }[kind],
+            amount={k: v for k, v in m.items()} or None,
+            handoff=asset_handoff(),
+        )
+    elif kind in ("element_color", "color"):
+        out.update(
+            fix_target={"type": "material", "ids": ids},
+            param="SLOT_* albedo",
+            direction="calibrate albedo to the reference, then the key light colour",
+        )
+    elif kind == "lighting":
+        out.update(
+            fix_target={"type": "light", "ids": ["lighting"]},
+            param="exposure / sun / sky / look",
+            direction=fix.get("action", ""),
+        )
+    else:
+        out.update(
+            fix_target={"type": "shot_spec", "ids": ids},
+            param="elements[]",
+            direction="register the uncovered busy cells as elements",
+        )
+    return out
 
 
 # --------------------------------------------------------------------------- entry point
@@ -750,6 +924,10 @@ def score_shot(
         ]
     sub["elements"] = el["score"]
     sub["elements_detail"] = el
+    from blender_lib.element_compare import compare_elements, element_score
+
+    ref_e, ren_e, _ = prepare_pair(ref, render, width=ELEMENT_ANALYSIS_WIDTH)
+    sub["element_match"] = compare_elements(ref_e, ren_e, spec, el["elements"], mode=mode)
 
     if mode == "lookdev":
         cmp = compare_lighting_stats(
@@ -815,6 +993,8 @@ def score_shot(
         "detail": det,
         "structure_cells": st["cells"],
         "elements": el["elements"],
+        "element_match": sub["element_match"],
+        "element_match_score": element_score(sub["element_match"]),
         "tone": {k: sub[k] for k in ("tone_issues", "tone_deltas") if k in sub},
         "image_info": info,
     }

@@ -131,6 +131,7 @@ uv run python -m tools.scene_qa compare-lighting ref.png render.png [ref2.png re
 uv run python -m tools.replicate spec-check scenes/<scene>/scene_manifest.json
 uv run python -m tools.replicate match-camera scenes/<scene>/scene_manifest.json --camera <Cam_ID> --overlay match.png [--write]
 uv run python -m tools.replicate run scenes/<scene>/scene_manifest.json --camera <Cam_ID> --note "<本轮改了什么>"
+uv run python -m tools.replicate auto scenes/<scene>/scene_manifest.json --camera <Cam_ID> --max-iter 6   # D6：自动迭代到需要改模型为止
 uv run python -m tools.replicate status scenes/<scene>/scene_manifest.json
 
 # D4 资产级闭环（见 docs/ASSET_LOOP.md）：一个资产对自己的参考包迭代，Mac EEVEE 一轮约 10 秒
