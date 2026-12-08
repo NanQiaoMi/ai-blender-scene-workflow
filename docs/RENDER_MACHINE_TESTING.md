@@ -263,3 +263,36 @@ uv run python -m tools.replicate score scenes/vintage_old_school/scene_manifest.
 ```text
 R6：plan errors=… warnings=…；none_slots=…；compare OK …/13（FAIL：…）；Cam_01 overall 旧=… 新=…；Cam_04 overall 旧=… 新=…
 ```
+
+## 11. R7 分阶段复刻闭环冒烟（P5，分支 `feat/staged-replication-loop`）
+
+> 验证六阶段（白模 → 大形 → 中形 → 小形 → 材质 → 光影）、渲染前预检和 `replicate init` 在渲染机上能跑通。阶段与预检代码的含义见 [REPLICATION_LOOP.md](REPLICATION_LOOP.md) 第 5 节。本分支叠在 P3b 上，先做完 R6 再做 R7。
+
+```powershell
+uv run pytest tests/test_staged_replication.py tests/test_replication_loop.py -q
+
+# R7a：两个已有 shot_spec 的镜头，逐阶段预检（只看输出，不改文件）
+foreach ($st in "blockout","primary","secondary","tertiary","material","light") {
+  uv run python -m tools.replicate preflight scenes/vintage_old_school/scene_manifest.json --camera Cam_01_ClassroomHero --stage $st
+  uv run python -m tools.replicate preflight scenes/vintage_old_school/scene_manifest.json --camera Cam_04_ExteriorFacadeWide --stage $st
+}
+
+# R7b：给还没有 shot_spec 的镜头出草稿（只写 replication/<cam>.shot_spec.draft.json，不改清单）
+uv run python -m tools.replicate init scenes/vintage_old_school/scene_manifest.json --camera Cam_02_WindowToCourtyard
+
+# R7c：Cam_01 从白模阶段跑一轮粘土（老台账没有阶段，自动从 blockout 开始）
+uv run python -m tools.replicate run scenes/vintage_old_school/scene_manifest.json --camera Cam_01_ClassroomHero --note "P5 blockout smoke"
+uv run python -m tools.replicate status scenes/vintage_old_school/scene_manifest.json
+```
+
+**通过标准**：
+
+- R7a：blockout / primary 两个阶段 `errors=0`。开发机上已知 Cam_01 从 secondary 起有 2 条 `TIER_UNDER`（`arch_cast_iron_radiator` 声明 mid、按屏幕占比应为 hero；`prop_window_couplet` 声明 small、应为 mid），这是真实的资产问题，不算本次失败；记下其余新增的 error。
+- R7b：草稿元素 5–30 个、P0 不超过 5 个，`notes` 里有遮挡未考虑的提示；清单 `git diff` 为空。
+- R7c：Blender 退出码 0；`report.md` 标题里有 `blockout`；若过线，台账最后一行有 `"advance_to": "primary"`，`status` 显示当前阶段为 `primary`。因为评分器改过，这一轮判为新基线（`instrument_changed`）属正常。
+
+**收尾**：`replication/Cam_02_*.shot_spec.draft.json` 和 `qa/` 不要提交；Cam_01 台账新增的一行**要提交**（台账本来就进 git）。回报时在第 7 节模板末尾加一行：
+
+```text
+R7：preflight Cam_01 errors（各阶段）=…；Cam_04=…；init Cam_02 元素数=… P0=…；Cam_01 blockout overall=… passed=… advance_to=…
+```

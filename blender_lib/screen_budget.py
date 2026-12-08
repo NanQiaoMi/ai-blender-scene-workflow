@@ -162,6 +162,8 @@ def measure_points(world: np.ndarray, cam: Mapping[str, Any]) -> dict[str, float
         "screen_px": round(size, 1),
         "box_px": [round(bw, 1), round(bh, 1)],
         "share": round(size / h, 4),
+        # On-frame bounding box in normalised image coords (x0, y0, x1, y1; y down).
+        "box_norm": [round(cx0 / w, 4), round(cy0 / h, 4), round(cx1 / w, 4), round(cy1 / h, 4)],
         "near_m": round(near, 3),
         "m_per_px": near / scale,
     }

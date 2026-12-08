@@ -77,6 +77,91 @@ MODE_SUBSCORES = {
     "lookdev": ("layout", "structure", "detail", "elements", "tone", "color"),
 }
 
+# --------------------------------------------------------------------------- stages (P5)
+# A shot is built like a real modelling job: each stage has its own pass line and only the
+# fixes that belong to it, so a blockout is not failed for missing mouldings and a material
+# pass is not failed for light that has not been set yet. Clay has no albedo, so ``layout``
+# is never scored before the lookdev stages; the blockout therefore gates on line structure
+# plus every P0 element present (an untouched proxy box counts).
+STAGES = ("blockout", "primary", "secondary", "tertiary", "material", "light")
+STAGE_MODE = {
+    "blockout": "clay",
+    "primary": "clay",
+    "secondary": "clay",
+    "tertiary": "clay",
+    "material": "lookdev",
+    "light": "lookdev",
+}
+STAGE_ACCEPTANCE: dict[str, dict[str, float]] = {
+    "blockout": {"structure": 0.30},
+    "primary": {"structure": 0.40},
+    "secondary": {"structure": 0.45, "detail": 0.55},
+    "tertiary": dict(DEFAULT_ACCEPTANCE["clay"]),
+    "material": {"color": 0.70, "detail": 0.80},
+    "light": dict(DEFAULT_ACCEPTANCE["lookdev"]),
+}
+# Stages whose defaults are the full mode lines: ``shot_spec.acceptance[<mode>]`` applies too.
+_STAGE_INHERITS_MODE = {"tertiary": "clay", "light": "lookdev"}
+_LATE_FIXES = ("detail_deficit", "detail_deficit_unassigned", "lighting", "color")
+STAGE_RULES: dict[str, dict[str, Any]] = {
+    "blockout": {
+        "blocking_priorities": ("P0",),
+        "ok_statuses": ("ok", "blockout_proxy"),
+        "drop_fixes": ("element_blockout_proxy", *_LATE_FIXES),
+        "tone_gate": False,
+    },
+    "primary": {
+        "blocking_priorities": ("P0", "P1"),
+        "ok_statuses": ("ok",),
+        "drop_fixes": _LATE_FIXES,
+        "tone_gate": False,
+    },
+    "secondary": {
+        "blocking_priorities": ("P0", "P1"),
+        "ok_statuses": ("ok",),
+        "drop_fixes": ("lighting", "color"),
+        "tone_gate": False,
+    },
+    "tertiary": {
+        "blocking_priorities": ("P0", "P1"),
+        "ok_statuses": ("ok",),
+        "drop_fixes": ("lighting", "color"),
+        "tone_gate": False,
+    },
+    "material": {
+        "blocking_priorities": ("P0", "P1"),
+        "ok_statuses": ("ok",),
+        "drop_fixes": ("lighting",),
+        "tone_gate": False,
+    },
+    "light": {
+        "blocking_priorities": ("P0", "P1"),
+        "ok_statuses": ("ok",),
+        "drop_fixes": (),
+        "tone_gate": True,
+    },
+}
+
+
+def next_stage(stage: str) -> str | None:
+    """The stage after ``stage`` (``None`` after ``light``)."""
+    i = STAGES.index(stage)
+    return STAGES[i + 1] if i + 1 < len(STAGES) else None
+
+
+def stage_acceptance(stage: str, shot_spec: dict[str, Any] | None = None) -> dict[str, float]:
+    """Stage defaults, then ``acceptance[<mode>]`` (tertiary/light only), then ``[<stage>]``."""
+    if stage not in STAGE_ACCEPTANCE:
+        raise ValueError(f"stage must be one of {list(STAGES)}, got {stage!r}")
+    spec_acc = (shot_spec or {}).get("acceptance") or {}
+    acc = dict(STAGE_ACCEPTANCE[stage])
+    inherit = _STAGE_INHERITS_MODE.get(stage)
+    if inherit:
+        acc.update(spec_acc.get(inherit, {}))
+    acc.update(spec_acc.get(stage, {}))
+    return acc
+
+
 # A reference cell counts as "detailed" above this quantile of reference cell energy, and as
 # a deficit when the render reaches less than this share of it.
 DETAIL_REF_QUANTILE = 0.5
@@ -622,13 +707,30 @@ def score_shot(
     mode: str = "clay",
     probe: dict[str, Any] | None = None,
     manifest_asset_ids: set[str] | None = None,
+    stage: str | None = None,
 ) -> dict[str, Any]:
-    """Score ``render`` against ``ref`` and return sub-scores, verdict and a ranked fix list."""
+    """Score ``render`` against ``ref`` and return sub-scores, verdict and a ranked fix list.
+
+    With ``stage`` (one of :data:`STAGES`) the pass line, the blocking elements and the fix
+    list follow that stage, and ``mode`` must match :data:`STAGE_MODE`. Without it the
+    behaviour is the original whole-shot check for ``mode``.
+    """
     if mode not in DEFAULT_ACCEPTANCE:
         raise ValueError(f"mode must be one of {sorted(DEFAULT_ACCEPTANCE)}, got {mode!r}")
     spec = shot_spec or {}
-    acceptance = dict(DEFAULT_ACCEPTANCE[mode])
-    acceptance.update((spec.get("acceptance") or {}).get(mode, {}))
+    rules: dict[str, Any] | None = None
+    if stage is not None:
+        if stage not in STAGE_MODE:
+            raise ValueError(f"stage must be one of {list(STAGES)}, got {stage!r}")
+        if STAGE_MODE[stage] != mode:
+            raise ValueError(
+                f"stage {stage!r} is scored in {STAGE_MODE[stage]!r} mode, not {mode!r}"
+            )
+        rules = STAGE_RULES[stage]
+        acceptance = stage_acceptance(stage, spec)
+    else:
+        acceptance = dict(DEFAULT_ACCEPTANCE[mode])
+        acceptance.update((spec.get("acceptance") or {}).get(mode, {}))
 
     ref_s, ren_s, info = prepare_pair(ref, render)
     sub: dict[str, Any] = {}
@@ -639,6 +741,13 @@ def score_shot(
     sub["detail"] = det["score"]
     sub["detail_detail"] = det
     el = evaluate_elements(spec, probe, manifest_asset_ids)
+    if rules is not None:
+        el["blocking"] = [
+            r["id"]
+            for r in el["elements"]
+            if r["priority"] in rules["blocking_priorities"]
+            and r["status"] not in rules["ok_statuses"]
+        ]
     sub["elements"] = el["score"]
     sub["elements_detail"] = el
 
@@ -666,7 +775,8 @@ def score_shot(
     if overall < acceptance.get("overall", 0):
         failures.append(f"overall={overall:.3f} < {acceptance['overall']:.2f}")
     if el["blocking"]:
-        failures.append(f"P0/P1 elements not ok: {', '.join(el['blocking'])}")
+        prios = "/".join(rules["blocking_priorities"]) if rules else "P0/P1"
+        failures.append(f"{prios} elements not ok: {', '.join(el['blocking'])}")
     p2_rate, p2_min = el.get("p2_ok_rate"), acceptance.get("p2_ok_rate", 0)
     if p2_rate is not None and p2_rate < p2_min:
         failures.append(
@@ -674,14 +784,26 @@ def score_shot(
         )
     if probe is None and spec.get("elements"):
         failures.append("no probe: element checks unverified")
-    if mode == "lookdev" and sub.get("tone_issues"):
+    tone_gate = rules["tone_gate"] if rules else mode == "lookdev"
+    if tone_gate and sub.get("tone_issues"):
         failures.append(f"tone: {len(sub['tone_issues'])} issue(s)")
     if info["aspect_mismatch"]:
         failures.append(f"aspect mismatch ref={info['ref_size']} render={info['render_size']}")
 
     fixes = build_fix_list(spec, sub, acceptance, mode)
+    if rules is not None:
+        drop = set(rules["drop_fixes"])
+        ok_statuses = set(rules["ok_statuses"])
+        fixes = [
+            f
+            for f in fixes
+            if f["kind"] not in drop and f["kind"].removeprefix("element_") not in ok_statuses
+        ]
+        for i, f in enumerate(fixes, 1):
+            f["rank"] = i
     return {
         "mode": mode,
+        "stage": stage,
         "overall": round(overall, 4),
         "scores": {k: sub.get(k) for k in MODE_SUBSCORES[mode] if k in sub},
         "p2_ok_rate": el.get("p2_ok_rate"),
