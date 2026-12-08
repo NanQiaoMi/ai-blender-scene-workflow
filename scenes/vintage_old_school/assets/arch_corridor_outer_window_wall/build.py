@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: c72953a40090c23c
+# kit-hash: ac499452b6a636c0
 import sys
 from pathlib import Path
 
@@ -18,12 +18,12 @@ MANIFEST = HERE.parents[1] / "scene_manifest.json"
 ASSET_ID = "arch_corridor_outer_window_wall"
 PIECE = "wall"
 PARAMS = {
-    "length": 11.88,
+    "length": 16.68,
     "height": 3.6,
     "thickness": 0.24,
     "inner": [
-        -5.94,
-        5.94,
+        -8.34,
+        8.34,
     ],
     "openings": [
         {
@@ -61,6 +61,13 @@ PARAMS = {
             "sill": 0.85,
             "head": 2.65,
         },
+        {
+            "kind": "window",
+            "at": 7.26,
+            "width": 1.8,
+            "sill": 0.85,
+            "head": 2.65,
+        },
     ],
     "dado_h": 1.22,
     "trims": [
@@ -72,11 +79,15 @@ PARAMS = {
     "fixtures": {
         "vents": [
             {
-                "at": -2.92,
+                "at": -5.493,
                 "z": 3.27,
             },
             {
-                "at": 2.92,
+                "at": 0.0,
+                "z": 3.27,
+            },
+            {
+                "at": 5.493,
                 "z": 3.27,
             },
         ],
@@ -84,8 +95,8 @@ PARAMS = {
             "z": 3.13,
             "runs": [
                 [
-                    -5.84,
-                    5.84,
+                    -8.24,
+                    8.24,
                 ],
             ],
         },

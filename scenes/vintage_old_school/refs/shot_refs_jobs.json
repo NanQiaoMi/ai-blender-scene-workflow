@@ -21,6 +21,13 @@
       "refs": ["_layout/Cam_08_StreetDetailsCloseup_clay.png", "05_courtyard_main_gate.png"],
       "out": "11_street_details_closeup.png",
       "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every prop, wall and tree exactly where they are. The second attached image is the strict style, palette and golden-hour lighting anchor. Turn the clay render into a finished cinematic low eye-level close-up film frame of street life outside an old 1980s-1990s Chinese school gate: an ice-lolly vendor pushcart with an insulated box, a corner tuck shop counter with glass jars, a green newspaper kiosk with a round-topped post box, a public payphone booth, a wooden cargo tricycle, a bicycle repair stall, the red-brick school wall with iron railings, an old locust tree and plane trees, a distant smokestack. Warm low summer-afternoon sun with dappled leaf shadows on the props, shallow depth of field, zero people, zero readable modern text, no watermarks."
+    },
+    {
+      "id": "02b_window_to_courtyard_scene",
+      "mode": "edit",
+      "refs": ["_layout/Cam_02_WindowToCourtyard_clay.png", "02_window_to_courtyard.png"],
+      "out": "02b_window_to_courtyard_scene.png",
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of the window frame, both open sashes, the desks, the radiator, the trees and every building outside exactly where they are. The second attached image is the strict style, palette and golden-hour lighting anchor. Turn the clay render into a finished cinematic 3D film frame looking from inside an old 1980s-1990s Chinese classroom through a wide-open green-painted wooden casement window onto the school courtyard: a thick painted window sill with a cast-iron radiator below, a sheer white curtain glowing in backlight on the left, worn wooden desks in the foreground, plane trees with mottled bark and dense canopies outside, the red-brick two-storey school wing with a hip tiled roof at the right edge, a small notice kiosk and a bicycle shed in the courtyard, low brick flowerbeds, pale paving and soft distant hills. Warm low late-afternoon sun streaming in, dust motes, zero people, zero readable modern text, no watermarks."
     }
   ]
 }

@@ -199,7 +199,7 @@ def test_facade_glazing_lines_up_with_the_rooms_behind_it() -> None:
     ext = _sash_spots(envs["ext"], plans["ext"])
     inside = _sash_spots(envs["cls"], plans["cls"]) + _sash_spots(envs["cor"], plans["cor"])
     ground = [s for s in inside if s[2] < 1.5]
-    assert len(ground) == 9  # 4 classroom + 5 corridor ground-floor windows
+    assert len(ground) == 10  # 4 classroom + 6 corridor ground-floor windows (R20: +4.8 m)
     for x, y, z in ground:
         # the interior sash sits right behind a facade opening ...
         upper = [s for s in ext if abs(s[1] - y) < 0.05 and abs(s[0] - x) < 0.4 and s[2] > 3.0]
