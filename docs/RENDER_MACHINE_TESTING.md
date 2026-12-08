@@ -1065,7 +1065,8 @@ foreach ($f in "Cam_02_WindowToCourtyard","Cam_02_WindowToCourtyard_nocurtain") 
   uv run python -c "import json,sys; d=json.load(open(sys.argv[1],encoding='utf-8')); a=d['assets']; print(sys.argv[1], 'sky', d['sky_fraction'], 'hidden', d['assembly'].get('hidden'), 'target_source', d.get('render',{}).get('exposure',{}).get('target_source')); [print(' ', k, a.get(k,{}).get('visible_fraction',0)) for k in ('ext_adjacent_school_wing','tree_sycamore_hero_a','tree_sycamore_hero_b','yard_notice_kiosk','yard_bicycle_shed','furn_curtain_rod_sheer','arch_casement_window_sash_open')]" "$L/$f.probe.json"
 }
 
-# R21d：只有 A 通过时才生图（02b 用的是 A 的粘土图；09–11 命中缓存不重复计费）
+# R21d：已被 R22 取代，不要跑。Cam_02 改为在 R22 里出 6 张候选，由用户选定（见第 26 节）
+# 原命令（保留作记录）：只有 A 通过时才生图（02b 用的是 A 的粘土图；09–11 命中缓存不重复计费）
 uv run python -m tools.batch_image_gen run scenes/vintage_old_school/refs/shot_refs_jobs.json --workers 1
 ```
 
@@ -1075,7 +1076,7 @@ uv run python -m tools.batch_image_gen run scenes/vintage_old_school/refs/shot_r
   1. 两扇窗扇都向屋里开着，窗洞里能看到右侧红砖翼楼（探针 `ext_adjacent_school_wing` 的 `visible_fraction` > 0.01）和正前方法桐的树干、树冠（`tree_sycamore_hero_a` > 0.01）；
   2. 窗扇和窗帘没有互相穿插（看 2× 放大图里左扇和左片窗帘交界处）；
   3. 相机没有穿墙，画面不是整片墙面或整片黑。
-- **A 通过** → 保留窗帘，接着跑 R21d 生成 02b。
+- **A 通过** → 保留窗帘。**不跑 R21d**，直接做 R22（第 26 节），Cam_02 的目标图在 R22 里生成。
 - **A 不通过、B 通过** → **不要生图**，回报开发机。开发机去掉或改掉这扇窗的窗帘后，下一轮再生成 02b（02b 必须和清单一致）。
 - **A、B 都不通过** → 不要生图，回报两张粘土图和两份探针数据。
 - 开发机预测：A 大概率因为第 2 条（穿插）或翼楼被挡不通过，B 应该通过。预测不算数，以渲染结果为准。
@@ -1094,3 +1095,127 @@ uv run python -m tools.batch_image_gen run scenes/vintage_old_school/refs/shot_r
 ```text
 R21：检查 通过/失败；build PASS …/2；A：翼楼 vf=… 法桐 vf=… 窗帘 vf=… 穿插 有/无 → 通过/不通过；B：翼楼 vf=… 法桐 vf=… → 通过/不通过；02b 生图 OK/未生成/不对（…）；target_source=…
 ```
+
+## 26. R22 质量优先 Q1：12 个机位的粘土目标图候选（分支 `feat/image-candidates`）
+
+> 2026-12-08 起**不再限制生图数量，一切以最终质量为准**。最终成片仍是纯 3D 渲染，生图只用来做打分目标和建模参考。这一轮给所有场景的 12 个机位各生成一张新的打分目标：
+> - 每个机位先渲一张**粘土图**定构图。目标图的相机、地平线和每个物体的位置都跟粘土图走，所以和我们的 3D 场景对得上。
+> - 旧参考图只当**风格锚点**（色调、材质、光感），不再拿来比构图。
+> - 每个机位出 **6 张候选**，由 `replicate candidates` 自动初筛：画幅不符、还是灰色粘土、发糊的直接淘汰，剩下的按和粘土图的结构吻合度排序，保留前一半，拼成一张对比卡。
+> - **用户只看对比卡，从中选一张**。选图和写回清单（`pick-ref`）在开发机上做，渲染机不用选。
+> 机位清单：
+> - `vintage_old_school` 8 个：Cam_01–08。R21 判定 A 不通过时，这一轮去掉 Cam_02。
+>   所有机位都重渲粘土图：切到本分支后，仓库里的 Cam_02 粘土图会回到 R21 之前的旧版；Cam_06/07/08 是 R19 渲的，之后 #71 改了楼体和走廊。
+> - `demo_cozy_corner_v4` 1 个：Cam_01_Kiosk。
+> - `hillside_approach` 3 个：Cam_01–03。这个场景的风格图（R13 生成的 `refs/00_master_concept.png` 和 `refs/01–03_*.png`）**没有提交进仓库**。渲染机上有就直接用；没有就先跑 R22c 补出来（4 次调用，提示词是 P6b 定稿的）。
+> 提示词：
+> - Cam_02/06/07/08 自动沿用 02b/09/10/11 的手写提示词，连同它们各自的风格图。
+> - 其余 8 个机位用清单拼的模板：画风、时段、`shot_spec` 摘要、P0/P1 元素、灯光目标，外加「不增删物体、无人、无文字、无水印」。
+> 调用量：最多 12 × 6 = 72 次，hillside 补风格图再加 4 次。每张候选独立缓存，中断后重跑同一条命令只补缺的，已出的不重复计费。
+> 开发机上已过：`tests/test_ref_targets.py`（24 项）、全部 pytest（800 项）、3 个场景清单校验、vintage 的 `target-jobs` 干跑（4 个有粘土图的机位 → 24 次）和 `batch_image_gen --dry-run` 加载。
+> **没有在 Blender 里验证过**：探针此前只在老校园上跑过，cozy_v4 和 hillside 是第一次用它渲粘土图。
+> 前置：R21a–c 已做完并有判定。粘土图约 30–60 分钟，生图约 1–2 小时（单并发）。
+
+```powershell
+# R22a：纯 Python 检查
+git switch feat/image-candidates
+git pull
+uv run pytest tests/test_ref_targets.py tests/test_vintage_shot_specs.py -q
+foreach ($s in "vintage_old_school","demo_cozy_corner_v4","hillside_approach") {
+  uv run python -m tools.manifest_tool validate scenes/$s/scene_manifest.json
+}
+
+# 机位清单（R21 判定 A 不通过时，删掉 Cam_02 那一行）
+$cams = @(
+  "vintage_old_school|Cam_01_ClassroomHero",
+  "vintage_old_school|Cam_02_WindowToCourtyard",
+  "vintage_old_school|Cam_03_CorridorTracking",
+  "vintage_old_school|Cam_04_ExteriorFacadeWide",
+  "vintage_old_school|Cam_05_CourtyardOrbit",
+  "vintage_old_school|Cam_06_NeighborhoodStreet",
+  "vintage_old_school|Cam_07_CountyBasinOverview",
+  "vintage_old_school|Cam_08_StreetDetailsCloseup",
+  "demo_cozy_corner_v4|Cam_01_Kiosk",
+  "hillside_approach|Cam_01_StairsUp",
+  "hillside_approach|Cam_02_LandingDown",
+  "hillside_approach|Cam_03_Overview"
+)
+
+# R22b：粘土图 + 探针（1536 宽），12 个机位全部重渲
+foreach ($j in $cams) {
+  $s, $c = $j.Split("|")
+  $m = "scenes/$s/scene_manifest.json"
+  $L = "scenes/$s/refs/_layout"
+  New-Item -ItemType Directory -Force $L | Out-Null
+  blender -b --factory-startup --python tools/blender_shot_probe.py -- --manifest $m --camera $c --out $L/$c.probe.json --assemble --render $L/${c}_clay.png --mode clay --res 1536
+  if ($LASTEXITCODE -ne 0) { Write-Host "PROBE FAILED: $s $c" }
+}
+
+# R22c：hillside 风格图，只在缺图时跑（先确认 .env 里有 OPENAI_API_KEY）
+Get-ChildItem scenes/hillside_approach/refs/*.png -ErrorAction SilentlyContinue | Select-Object Name, Length
+uv run python -m tools.batch_image_gen run scenes/hillside_approach/refs/visual_bible_jobs.json --workers 1
+
+# R22d：起草目标任务单（先干跑看汇总，再 --write），然后生图
+foreach ($s in "vintage_old_school","demo_cozy_corner_v4","hillside_approach") {
+  $m = "scenes/$s/scene_manifest.json"
+  uv run python -m tools.replicate target-jobs $m
+  uv run python -m tools.replicate target-jobs $m --write
+  uv run python -m tools.batch_image_gen run scenes/$s/refs/target_jobs.json --dry-run
+}
+foreach ($s in "vintage_old_school","demo_cozy_corner_v4","hillside_approach") {
+  uv run python -m tools.batch_image_gen run scenes/$s/refs/target_jobs.json --workers 1
+}
+
+# R22e：自动初筛 + 对比卡（每个机位一张 refs/targets/_review/<机位>__t1_candidates.png）
+foreach ($j in $cams) {
+  $s, $c = $j.Split("|")
+  uv run python -m tools.replicate candidates scenes/$s/scene_manifest.json --camera $c
+}
+```
+
+**通过标准**：
+
+- R22a：全部退出码 0。
+- R22b：12 张 `_clay.png` 和 12 个 `.probe.json` 都生成，没有 `PROBE FAILED`，图片宽 1536。逐张目视：
+  - 画面是这个机位该拍的东西：教室、窗外、走廊、外立面、院子、街道、县城鸟瞰、街边道具、茶亭、上台阶、平台回望、山脚全景；
+  - 相机没有穿墙，画面不是整片墙、整片黑或整片天空。
+  - 哪张不对，**这个机位就不要生图**：从 `$cams` 里删掉它再跑 R22d/R22e，并在回报里写明是哪张、怎么不对。
+- R22c：缺图时补齐 `00_master_concept.png`、`01_stairs_up.png`、`02_landing_down.png`、`03_overview.png`，都是 1536×1024。
+- R22d：
+  - 干跑汇总里，每个要出图的机位都是 `variants=6`，`style=` 后面不能是 `-`。是 `-` 说明风格图不在磁盘上，先回到 R22c 补图，**不要在没有风格图的情况下生图**。
+  - `[skip] clay frame missing` 的机位要和 R22b 里删掉的机位一致。
+  - 生图失败或中断就重跑同一条命令，已出的命中缓存，不重复计费。
+- R22e：每个机位打印 `kept [...]`，退出码 0。退出码 1 表示 6 张全被淘汰：记下 `rejected` 的原因，**不要改提示词重刷**，回报给开发机。
+  打开每张对比卡大致看一眼：保留的候选构图要和左上角的粘土图一致，不能多出 3D 里没有的大件（高楼、桥、河、车），不能有人或可读文字。**不用选图**，选图由用户在开发机上做。
+
+**收尾**：
+
+- **要提交**（提交到 `feat/image-candidates` 并推送）：
+  - 3 个任务单 `scenes/*/refs/target_jobs.json`；
+  - 12 张粘土图和 12 个探针 `refs/_layout/<机位>_clay.png`、`.probe.json`；
+  - 对比卡、初筛 JSON，以及**只**保留下来的候选（被淘汰的不提交）。用下面这段按初筛 JSON 逐个加：
+
+```powershell
+Get-ChildItem scenes/*/refs/targets/_review/*_prescreen.json | ForEach-Object {
+  $d = Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+  $scene = $_.Directory.Parent.Parent.Parent.FullName
+  git add $_.FullName (Join-Path $scene $d.sheet)
+  foreach ($r in $d.candidates) { if ($d.kept -contains $r.variant) { git add (Join-Path $scene $r.path) } }
+}
+git status --short
+```
+
+  - R22c 补了图的话，再加 `scenes/hillside_approach/refs/` 下那 4 张 png。
+- **不要提交**：`.env`、`asset.blend`、`scene_master.blend`、`renders/`、`qa/`、被淘汰的候选。
+- 回报行（每个机位一段）：
+
+```text
+R22：检查 通过/失败；粘土图 …/12（不对的：…）；hillside 风格图 已有/补生成 4 张；生图 …/… 张；
+  <机位>：kept=[…] 第 1 名 v… struct=… ｜ 淘汰 v…(GREY/BLURRY/ASPECT) ｜ 目视问题：…
+```
+
+开发机拿到对比卡后，逐个场景发给用户选。选定后在开发机上：
+- `replicate pick-ref --camera <机位> --variant <N>`；
+- 在新目标图上复核元素框，并设 `shot_spec.regions_reviewed_for`；
+- 没有 `shot_spec` 的机位（Cam_06/07/08、hillside 三个）用 `replicate init` 按新目标图起草 `shot_spec`。
+之后进入 Q2（单个资产的细节参考图）。

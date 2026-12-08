@@ -31,14 +31,14 @@
 ├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板 + 00c 复刻盘点读图模板
 ├── schemas/                          # JSON Schema 契约（兼容 v1.0 / v2.0 / v3.0）
 ├── tools/
-│   ├── replicate.py                  # 复刻闭环 CLI：spec-check / match-camera / run / score / status / review
+│   ├── replicate.py                  # 复刻闭环 CLI：spec-check / match-camera / run / score / status / review / target-jobs / candidates / pick-ref
 │   ├── lookdev.py                    # [P3] 通用 lookdev：plan（纯 Python）/ Blender 内总装+材质+成片，见 docs/LOOKDEV.md
 │   ├── blender_shot_probe.py         # （Blender 内运行）总装 + 相机射线探针 + 粘土渲染
 │   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage、detail-budget 与 kit-expand
 │   ├── detail_budget.py              # Gate 3 贴图像素密度（px/m）检查 + 细节审计报告汇总
 │   ├── blender_detail_audit.py       # （Blender 内运行）逐资产 build() 后按 tier×材质预算量化细节
 │   ├── image_gen.py                  # gpt-image API 封装（透明底/mask/fidelity、SHA-256 缓存、400探测）
-│   ├── batch_image_gen.py            # 批量生图调度（本地回环自动单并发防 503）
+│   ├── batch_image_gen.py            # 批量生图调度（本地回环自动单并发防 503，`variants` 每条出 N 张候选，`--dry-run` 只列不调）
 │   ├── texture_maps.py               # 亮度保色 Albedo 校准 + 十字无缝 + Multiscale/DeepBump 法线
 │   ├── mesh_3d_adapter.py            # AI 图生 3D (.glb/.obj/.fbx) 导入与规整适配
 │   ├── compare_sheet.py              # 叠图 / 并排 / 6宫格2x roi-zoom / Squint 三联体检卡
@@ -133,6 +133,12 @@ uv run python -m tools.replicate match-camera scenes/<scene>/scene_manifest.json
 uv run python -m tools.replicate run scenes/<scene>/scene_manifest.json --camera <Cam_ID> --note "<本轮改了什么>"
 uv run python -m tools.replicate status scenes/<scene>/scene_manifest.json
 
+# 机位目标图（粘土图定构图 + 旧参考图定风格，每机位 N 张候选 → 自动初筛对比卡 → 用户选一张）
+uv run python -m tools.replicate target-jobs scenes/<scene>/scene_manifest.json [--camera <Cam_ID>] [--new-version] --write
+uv run python -m tools.batch_image_gen run scenes/<scene>/refs/target_jobs.json --dry-run
+uv run python -m tools.replicate candidates scenes/<scene>/scene_manifest.json --camera <Cam_ID>
+uv run python -m tools.replicate pick-ref scenes/<scene>/scene_manifest.json --camera <Cam_ID> --variant <N>
+
 # 通用 lookdev（见 docs/LOOKDEV.md）：先在任意电脑查计划，再在渲染机出成片
 uv run python -m tools.lookdev plan scenes/<scene>/scene_manifest.json --strict
 blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- scenes/<scene>/scene_manifest.json [--cams Cam_01] [--no-render]
@@ -156,6 +162,6 @@ uv run python -m tools.fidelity silhouette view_front.png clay_front.png --view 
    - Gate 3：`asset_qa.audit_standalone_asset(..., detail_budget=...)` + `blender_detail_audit.py` / `manifest_tool detail-budget --strict`（tier×材质细节预算、反方块拼装、贴图 px/m，见 [docs/DETAIL_BUDGET.md](docs/DETAIL_BUDGET.md)；建模用 `blender_lib/craft_kit.py`，`run_build_and_save` 构建后自动打印 `[detail]` 结论）+ 粘土四视图对比验收 + `fidelity silhouette` 剪影 IoU
    - 复刻闭环：写了 `shot_spec` 的镜头须经 `tools.replicate run` 迭代到分数过线且 P0/P1 元素全 ok，再交用户终审（见 [docs/REPLICATION_LOOP.md](docs/REPLICATION_LOOP.md)）
    - Gate 4：`asset_qa.audit_assembled_scene()` + `asset_qa.audit_large_scene_fidelity()`（大场景反火柴盒/反光板/防悬空/显存） + `asset_qa.audit_v8_urban_integrity()`（路网无阻断/树屋零穿模/建筑材质多样性） + `asset_qa.audit_v9_arch_detail_fidelity()`（LOD0 精雕面数与窗口/灯箱 `[0, 1]` 图集 UV） + `asset_qa.audit_v10_environment_craft()`（镇边/陡坡植被覆盖、家具与围墙防穿模、片场黑旗/辅助光去穿帮、双面招牌防镜像） + `scene_qa check-render --squint-out --ref` + Cycles 成片终审
-5. **API 成本与缓存纪律**：`tools/image_gen.py` 默认开启基于提示词+参考图哈希的本地缓存，禁止无故覆盖重刷已确认的拆解图；严禁硬编码或提交任何 API Key。
+5. **生图质量优先与缓存纪律**（2026-12 起不限生图数量，一切以最终质量为准）：同一目标可出多张候选（`variants`），经自动初筛后由用户从对比卡里选定；`tools/image_gen.py` 的提示词+参考图哈希缓存始终开启，**已选定的图永不覆盖**（要换就出新版本 `t<v+1>`，旧版保留）；生图只在渲染机上跑；严禁硬编码或提交任何 API Key。
 6. **Git 交付铁律**：禁止直推 `main` 分支，所有改动走标准命名分支 + 本地门禁全绿 + PR + 远端 CI 全绿，等待人工确认后合并。
 7. **防退化与跨版本铁律**：禁止把 `scenes/demo_cozy_corner/renders/*.png` 等本地临时渲染纳入提交；Blender 脚本必须兼容 Blender 4.x 与 5.1（如 `MULTIPLE_SCATTERING`、`aerosol_density`/`dust_density`、`compositing_node_group`、`copy=True` 存盘）。
