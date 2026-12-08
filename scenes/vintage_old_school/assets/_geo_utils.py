@@ -355,7 +355,7 @@ def report_detail_budget(asset_id: str, manifest_path: Path = MANIFEST_PATH) -> 
         if asset is None:
             print(f"[detail] {asset_id}: not in manifest, budget not checked")
             return []
-        budget = resolve_detail_budget(asset, manifest)
+        budget = resolve_detail_budget(asset, manifest, scene_dir=manifest_path.parent)
         meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
         result = audit_asset_detail_budget(meshes, budget, label=asset_id)
     except Exception as exc:  # advisory: never lose a saved build to a metrics failure

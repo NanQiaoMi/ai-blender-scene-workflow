@@ -49,6 +49,7 @@ blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- \
 | `bevel` | 渲染时给硬边加倒角修改器。`width_m: "auto"` 取该资产在最近镜头下 1.5 px 对应的最小倒角（P1 屏幕预算），夹在 `[min_width_m, max_width_m]` |
 | `atmosphere` | `volumes` 体积光盒、`motes` 浮尘、`lights` 额外灯（都可按 `moods` 只在白天/黄昏出现）、`instance_scatter_systems` |
 | `render` | `cycles` 原样传给 `configure_cycles_and_compositor`；`shots` 列表（相机、输出名、分辨率、采样、起始/固定曝光、`mood`、`apply_sun`：默认套用镜头太阳偏转，`false` 时保持该氛围灯光装置的原太阳）；`save_master_blend` |
+| `standards` | 材质族标准的例外（见第 4 节）：`{"exceptions": {"SLOT_X": {"codes": [...], "reason": "..."}}}`；`"enabled": false` 整体关闭（不推荐） |
 | `hooks` | 可选的场景 Python 模块，处理配置表达不了的事（如动画关键帧）。可定义 `after_assembly(ctx)`、`after_lookdev(ctx)`、`before_mood(ctx, mood)`、`after_mood(ctx, mood)`、`build_<名字>(ctx, spec)`。`ctx.rig` 是当前氛围的灯光装置，`ctx.report["exposure"]` 是已渲镜头的曝光记录 |
 
 ### 材质 `kind`
@@ -65,7 +66,56 @@ blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- \
 
 颜色可写 `#RRGGBB`（sRGB）或线性 `[r, g, b]` 列表。
 
-## 4. 执行顺序（Blender 端）
+## 4. 材质族标准（P2）
+
+`plan` 会把每个材质和它所属材质族的「真实范围」对一遍（[blender_lib/material_standards.py](../blender_lib/material_standards.py)），超出范围就是 **error**：`plan` 退出 1，复刻闭环 material 阶段的预检也会拦下（`LOOKDEV_std_*`）。
+
+| 检查 | 量什么 | 代码 |
+|---|---|---|
+| 反照率 | 有反照率贴图时取贴图的 sRGB 亮度中位数（植被只量 alpha 不透明的部分，有 `tint` 时按线性相乘折算）；没有贴图时取 `base_color` | `std_albedo_dark` / `std_albedo_bright` |
+| 饱和度 | 反照率贴图的 HSV 饱和度中位数（红砖 ≤ 0.8，抹灰 ≤ 0.6……） | `std_saturation` |
+| 粗糙度 | 有粗糙度贴图时取贴图中位数（此时着色器不用数值），否则取数值 | `std_roughness_low` / `_high` |
+| 金属度 | 非金属族 ≤ 0.1，裸金属族（`brushed_metal`）≥ 0.9。0.3–0.8 的「半金属」看起来像灰塑料 | `std_metallic` |
+| 浮雕 | 砖、混凝土、抹灰、原木、瓦、树皮、锈铁、沥青等 `textured` 材质必须有法线或凹凸贴图 | `std_relief_missing` |
+
+主要范围（反照率为 sRGB 0–255）：
+
+| 材质族 | 反照率 | 粗糙度 | 金属度 |
+|---|---|---|---|
+| brick_masonry | 55–170 | 0.60–0.97 | 非金属 |
+| concrete_aged | 80–205 | 0.60–0.97 | 非金属 |
+| aged_plaster | 110–236 | 0.55–0.97 | 非金属 |
+| painted_wood | 35–228 | 0.30–0.85 | 非金属 |
+| bare_wood | 45–185 | 0.35–0.88 | 非金属 |
+| brushed_metal | 110–245 | 0.12–0.65 | 金属 |
+| painted_metal（新） | 25–225 | 0.30–0.85 | 非金属（漆面铸铁、铁艺） |
+| rusted_metal（新） | 30–150 | 0.60–0.98 | 非金属 |
+| glazed_ceramic | 35–240 | 0.03–0.40 | 非金属 |
+| cotton_fabric / sheer_fabric | 30–236 / 130–246 | 0.65–1.0 / 0.55–1.0 | 非金属 |
+| wet_asphalt | 12–95 | 0.05–0.85 | 非金属 |
+| clay_tile / slate / polished_stone | 35–165 / 20–115 / 60–228 | 0.55–0.97 / 0.50–0.98 / 0.06–0.45 | 非金属 |
+| bark / foliage | 30–165 / 25–170 | 0.70–1.0 / 0.30–0.85 | 非金属 |
+| glass | — | 0–0.12 | — |
+
+`custom`、`decal`、`emissive` 以及 `kind` 为 `decal` / `image_sphere` / `hook` 的材质不检查。贴图在这台电脑上缺失或读不出时，相应的那一项不判（只留 `texture_missing` 警告），所以没有贴图的机器不会冒出假的违规。
+
+**例外**：确实需要偏离标准时，在 `lookdev.json` 里写明原因：
+
+```json
+"standards": {
+  "exceptions": {
+    "SLOT_METAL_IRON": {"codes": ["std_metallic"], "reason": "为 R6 等效验收暂留 0.55，P6 改为 painted_metal"}
+  }
+}
+```
+
+被豁免的违规降为 info，并在输出中附上原因。没写原因的例外是 error；不再触发的例外是 warning（`std_exception_unused`），提醒你把它删掉。
+
+**槽位名关键字**：`IRON` / `CAST` → `painted_metal`，`RUST` → `rusted_metal`，`METAL` / `STEEL` / `BRASS` / `COPPER` / `ALUMIN` → `brushed_metal`。`brushed_metal` 的默认值改成真正的金属（金属度 1.0、浅灰底色、粗糙度 0.38）；旧的 `stylized_shader.PHYSICAL_MATERIAL_PRESETS["brushed_metal"]` 金属度也由 0.82 改为 1.0（只影响 v4 旧版脚本 `assemble_and_render.py`）。
+
+**和 Gate 3 的关系**：每个材质族同时指定一个几何组（masonry / wood / metal / fabric / glass / plaster / foliage），`detail_metrics` 的分组细节规则按它判定，见 [DETAIL_BUDGET.md](DETAIL_BUDGET.md)。
+
+## 5. 执行顺序（Blender 端）
 
 1. 按 `rebuild_assets` 重建资产；清空文件，`assemble_scene` 总装（资产、实例、覆盖实例、相机），实例化散布；钩子 `after_assembly`。
 2. 逐个构建材质，绑定所有 `SLOT_*` 槽位（导入的占位材质被删除，库材质改回干净的槽位名）。
@@ -75,9 +125,9 @@ blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- \
 6. 按 `day` → `dusk` 逐个氛围：重建灯光装置、钩子 `before_mood`、切换按氛围显示的物体；逐个镜头：应用镜头太阳偏转（`apply_sun`）、自动（或固定）曝光、渲染；该氛围镜头全部渲完后调用钩子 `after_mood`（例如老校园的 4 帧动画小样）。
 7. 写 `lookdev_report.json`。
 
-## 5. 相关文件
+## 6. 相关文件
 
-- [blender_lib/material_families.py](../blender_lib/material_families.py)：材质族默认值与槽位名关键字（P2 会把它扩成完整的材质族标准）。
+- [blender_lib/material_families.py](../blender_lib/material_families.py)：材质族默认值与槽位名关键字；[blender_lib/material_standards.py](../blender_lib/material_standards.py)：材质族标准与几何组；[tests/test_material_standards.py](../tests/test_material_standards.py)。
 - [blender_lib/lookdev_plan.py](../blender_lib/lookdev_plan.py)：纯 Python 计划解析与物体级规则（可单测）。
 - [blender_lib/lookdev_runtime.py](../blender_lib/lookdev_runtime.py)：Blender 端执行器，只执行计划，不做任何解析。
 - [tests/test_lookdev.py](../tests/test_lookdev.py)：计划、规则、命令行退出码。

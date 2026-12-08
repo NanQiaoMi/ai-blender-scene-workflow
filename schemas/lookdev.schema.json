@@ -22,6 +22,37 @@
       "type": "string",
       "description": "Optional scene python module (relative path) for what config cannot express, e.g. animation keyframes. May define after_assembly(ctx), after_lookdev(ctx), before_mood(ctx, mood), after_mood(ctx, mood) (after that mood's shots) and material builders build_<name>(ctx, spec)."
     },
+    "standards": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Material-family standards (blender_lib/material_standards.py): albedo / saturation / roughness / metallic ranges and required relief maps per family. Violations are plan errors.",
+      "properties": {
+        "enabled": {"type": "boolean", "description": "false skips the check (default true)."},
+        "exceptions": {
+          "type": "object",
+          "description": "Material name → excused violation codes. Excused findings drop to info; an unused exception is a warning.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["codes", "reason"],
+            "properties": {
+              "codes": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "std_albedo_dark", "std_albedo_bright", "std_saturation", "std_roughness_low",
+                    "std_roughness_high", "std_metallic", "std_relief_missing", "*"
+                  ]
+                }
+              },
+              "reason": {"type": "string", "minLength": 8}
+            }
+          }
+        }
+      }
+    },
     "materials": {
       "type": "object",
       "description": "Material name → spec. Names starting with SLOT_ replace that slot everywhere; other names are accents used by `assign`.",
@@ -207,7 +238,8 @@
           "enum": [
             "brick_masonry", "painted_wood", "aged_plaster", "brushed_metal", "glazed_ceramic",
             "cotton_fabric", "concrete_aged", "wet_asphalt", "bare_wood", "custom", "clay_tile",
-            "slate", "polished_stone", "bark", "sheer_fabric", "glass", "foliage", "emissive", "decal"
+            "slate", "polished_stone", "bark", "sheer_fabric", "glass", "foliage", "emissive", "decal",
+            "painted_metal", "rusted_metal"
           ]
         },
         "kind": {"enum": ["textured", "solid", "glass", "foliage", "decal", "image_sphere", "hook"]},

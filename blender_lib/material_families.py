@@ -5,8 +5,9 @@ Every ``SLOT_*`` material in any scene resolves to one family. A family fixes th
 only overrides what it needs. The numbers are the ones the vintage campus was tuned with
 (PR 6 lookdev), so a migrated scene starts where the hand-written script left off.
 
-P2 grows this table into full material-family standards (roughness bands, albedo ranges, required
-detail per family); keep the keys stable.
+What values each family is *allowed* to have (albedo / roughness / metallic ranges, required
+relief maps, Gate 3 geometry group) lives in ``material_standards.py``; every default here must
+pass its own standard (tests check this). Keep the keys stable.
 """
 
 from __future__ import annotations
@@ -79,12 +80,14 @@ FAMILY_DEFAULTS: dict[str, dict[str, Any]] = {
         "ao": 0.34,
         **_FINE_WEATHER,
     },
+    # Bare metal is fully metallic with a light base colour (real steel/aluminium reflect
+    # 55-65 %); coated or corroded iron is a dielectric (painted_metal / rusted_metal).
     "brushed_metal": {
-        "base_color_hex": "#4A4A4C",
-        "roughness": 0.45,
-        "metallic": 0.55,
-        "bump": 0.14,
-        "normal": 0.65,
+        "base_color_hex": "#8E8D8A",
+        "roughness": 0.38,
+        "metallic": 1.0,
+        "bump": 0.10,
+        "normal": 0.55,
         "ao": 0.30,
         **_FINE_WEATHER,
     },
@@ -155,6 +158,22 @@ FAMILY_DEFAULTS: dict[str, dict[str, Any]] = {
         "translucency_tint_hex": "#FFF0C7",
         "transparency": 0.20,
     },
+    "painted_metal": {
+        "base_color_hex": "#3A3D3B",
+        "roughness": 0.55,
+        "bump": 0.12,
+        "normal": 0.65,
+        "ao": 0.30,
+        **_FINE_WEATHER,
+    },
+    "rusted_metal": {
+        "base_color_hex": "#6A4030",
+        "roughness": 0.82,
+        "bump": 0.22,
+        "normal": 1.0,
+        "ao": 0.34,
+        **_FINE_WEATHER,
+    },
     "glass": {
         "kind": "glass",
         "tint_hex": "#E6F5F2",
@@ -189,7 +208,9 @@ _KEYWORDS: tuple[tuple[str, str], ...] = (
     (r"ASPHALT|ROAD", "wet_asphalt"),
     (r"CONCRETE|COBBLE|STONE|PLINTH|PAVING|CURB", "concrete_aged"),
     (r"BARK|TRUNK", "bark"),
-    (r"IRON|METAL|STEEL|BRASS|COPPER|ALUMIN", "brushed_metal"),
+    (r"RUST|CORRODED", "rusted_metal"),
+    (r"IRON|CAST", "painted_metal"),
+    (r"METAL|STEEL|BRASS|COPPER|ALUMIN|CHROME|ZINC", "brushed_metal"),
     (r"CERAMIC|ENAMEL|PORCELAIN|JAR|GLAZE", "glazed_ceramic"),
     (r"FABRIC|CLOTH|CANVAS|NOREN|LINEN|COTTON", "cotton_fabric"),
     (r"PLASTER|STUCCO|WALL", "aged_plaster"),

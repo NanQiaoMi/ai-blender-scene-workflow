@@ -48,7 +48,10 @@ def format_plan(plan: dict[str, Any]) -> str:
         fam = f"{rec['family']} ({rec['family_source']})"
         lines.append(f"  {name:<24} | {fam:<32} | {rec['kind']:<8} | {rec['texture'] or '-'}")
     for issue in plan["issues"]:
-        lines.append(f"  {issue['level'].upper():<7} {issue['code']}: {issue['message']}")
+        line = f"  {issue['level'].upper():<7} {issue['code']}: {issue['message']}"
+        if issue.get("excepted"):
+            line += f" [excepted: {issue['excepted']}]"
+        lines.append(line)
     lines.append(f"  errors={s['errors']} warnings={s['warnings']}")
     return "\n".join(lines)
 

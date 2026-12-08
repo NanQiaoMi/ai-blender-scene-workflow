@@ -445,7 +445,10 @@ def audit_asset_detail_budget(
     """Measure construction detail of built Blender objects against a resolved budget."""
     data = collect_detail_mesh_data(objects)
     metrics = compute_mesh_detail_metrics(
-        data["verts"], data["faces"], face_materials=data["face_materials"]
+        data["verts"],
+        data["faces"],
+        face_materials=data["face_materials"],
+        family_map=budget.get("family_map"),
     )
     issues = evaluate_detail_budget(
         metrics, budget, has_displacement=data["has_displacement"], label=label
