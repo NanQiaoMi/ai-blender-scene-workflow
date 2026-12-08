@@ -34,7 +34,8 @@
 │   ├── replicate.py                  # 复刻闭环 CLI：spec-check / match-camera / run / score / status / review / target-jobs / candidates / pick-ref
 │   ├── lookdev.py                    # [P3] 通用 lookdev：plan（纯 Python）/ Blender 内总装+材质+成片，见 docs/LOOKDEV.md
 │   ├── blender_shot_probe.py         # （Blender 内运行）总装 + 相机射线探针 + 粘土渲染
-│   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage、detail-budget 与 kit-expand
+│   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage、detail-budget、kit-expand 与 new-scene
+│   ├── new_scene.py                  # [D7] 从环境套件预设起一个新场景（资产 + shot_spec 草稿 + NEXT_STEPS.md）
 │   ├── detail_budget.py              # Gate 3 贴图像素密度（px/m）检查 + 细节审计报告汇总
 │   ├── blender_detail_audit.py       # （Blender 内运行）逐资产 build() 后按 tier×材质预算量化细节
 │   ├── image_gen.py                  # gpt-image API 封装（透明底/mask/fidelity、SHA-256 缓存、400探测）
@@ -104,6 +105,8 @@ uv run python -m tools.manifest_tool screen-budget scenes/<scene>/scene_manifest
 
 # 环境套件（见 docs/ENV_KITS.md）：environments[] → 资产 + 生成的 build.py（默认预览，--write 写入）
 uv run python -m tools.manifest_tool kit-expand scenes/<scene>/scene_manifest.json --write
+# D7 新场景：从环境套件预设起步（schoolyard / classroom / hillside_street），一次生成资产 + build.py + 各机位 shot_spec 草稿 + NEXT_STEPS.md
+uv run python -m tools.manifest_tool new-scene <scene_id> --title "<标题>" --preset hillside_street
 
 # Gate 2.5 一键验收（覆盖率 + PBR 反照率 + 参考图内容审查 + 盘点；--strict-content 时后两项也拦截）
 uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --strict-content
@@ -133,6 +136,9 @@ uv run python -m tools.replicate match-camera scenes/<scene>/scene_manifest.json
 uv run python -m tools.replicate run scenes/<scene>/scene_manifest.json --camera <Cam_ID> --note "<本轮改了什么>"
 uv run python -m tools.replicate auto scenes/<scene>/scene_manifest.json --camera <Cam_ID> --max-iter 6   # D6：自动迭代到需要改模型为止
 uv run python -m tools.replicate status scenes/<scene>/scene_manifest.json
+# D7 全机位看板 / 批量自动驱动（每个可跑的机位依次 auto，需要改模型的不阻塞其他机位）
+uv run python -m tools.replicate board scenes/vintage_old_school/scene_manifest.json scenes/demo_cozy_corner_v4/scene_manifest.json scenes/hillside_approach/scene_manifest.json
+uv run python -m tools.replicate auto-all scenes/<scene>/scene_manifest.json --max-iter 6 --stop-before-lookdev
 
 # D4 资产级闭环（见 docs/ASSET_LOOP.md）：一个资产对自己的参考包迭代，Mac EEVEE 一轮约 10 秒
 uv run python -m tools.asset_loop run scenes/<scene>/scene_manifest.json --asset <id> --note "<本轮改了什么>"
