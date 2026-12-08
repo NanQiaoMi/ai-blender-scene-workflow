@@ -37,6 +37,7 @@ from blender_lib.lookdev_plan import (
     mote_points,
     normalize_slot,
     plan_from_manifest_path,
+    resolve_rebuild_ids,
     scatter_points,
 )
 from blender_lib.material_families import color_to_hex, color_to_rgba
@@ -682,6 +683,7 @@ def run_lookdev(
     from blender_lib.lighting_rig import apply_shot_sun, auto_expose_camera, build_lighting_rig
     from blender_lib.scene_assembler import (
         assemble_scene,
+        find_stale_assets,
         find_unbound_material_slots,
         rebuild_stale_assets,
     )
@@ -720,10 +722,11 @@ def run_lookdev(
     rebuild = plan.get("rebuild_assets", "none")
     if rebuild != "none":
         _reset_file()
+        stale_ids = [s["id"] for s in find_stale_assets(manifest_path)]
         report["rebuilt_assets"] = rebuild_stale_assets(
             manifest_path,
             force_all=rebuild == "all",
-            ids=list(rebuild) if isinstance(rebuild, list) else None,
+            ids=resolve_rebuild_ids(rebuild, stale_ids),
         )
         print(f"[lookdev] rebuilt {len(report['rebuilt_assets'])} assets")
     _reset_file()
