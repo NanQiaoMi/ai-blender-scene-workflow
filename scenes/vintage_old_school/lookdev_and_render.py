@@ -36,6 +36,7 @@ from blender_lib._compat import (  # noqa: E402
     find_node_by_type,
     get_socket,
 )
+from blender_lib.detail_metrics import texture_tile_m  # noqa: E402
 from blender_lib.lighting_env import configure_cycles_and_compositor  # noqa: E402
 from blender_lib.lighting_rig import (  # noqa: E402
     apply_shot_sun,
@@ -60,16 +61,33 @@ MANIFEST_PATH = SCENE_DIR / "scene_manifest.json"
 TEX_DIR = SCENE_DIR / "refs" / "textures"
 RENDERS_DIR = SCENE_DIR / "renders"
 
+
+def _manifest_uv(texture_id: str, fallback_scale: float) -> tuple[float, float]:
+    """Mapping scale for a manifest texture: ``1 / tile_size_m`` (1 UV = 1 m).
+
+    The manifest is the single source of truth for tiling, so the Gate 3 texel-density audit
+    measures what is actually rendered. ``fallback_scale`` only applies to textures that
+    declare no tile size.
+    """
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    tile = texture_tile_m(manifest, texture_id, default=None)
+    scale = 1.0 / tile if tile else float(fallback_scale)
+    return (scale, scale)
+
+
 # Assets whose geometry was upgraded for PR 6 close-up micro-detail & 360-deg world realism.
 REBUILD_ASSETS = (
     "env_corner_tuck_shop",
     "env_vintage_apartment_block",
     "env_street_utility_poles",
+    "env_street_power_lines_span",
     "env_street_newspaper_kiosk",
     "env_alley_courtyard_house",
     "env_vintage_payphone_booth",
     "env_street_repair_stall",
     "env_county_landmarks_tower",
+    "env_county_smokestack_boiler",
+    "env_county_tv_relay_tower",
     "env_town_supply_coop",
     "env_town_cinema_hall",
     "env_town_post_clinic",
@@ -89,14 +107,16 @@ REBUILD_ASSETS = (
     "arch_corridor_ceiling_slab",
     "arch_wall_front_blackboard",
     "arch_staircase_flight",
-    "ext_facade_wall_bay_l2",
     "ext_facade_east_l2_wall",
     "ext_facade_north_south_ends",
+    "ext_facade_corner_pilaster",
+    "ext_window_green_casement",
+    "ext_entrance_door",
     "ext_entrance_portico_canopy",
     "ext_entrance_stone_steps",
     "ext_school_nameplate_sign",
     "ext_pitched_roof_main",
-    "ext_roof_ridge_and_eaves",
+    "ext_rain_gutter_downspout",
     "ext_adjacent_school_wing",
     "site_courtyard_terrain",
     "site_perimeter_brick_wall",
@@ -482,23 +502,60 @@ def _build_tinted_sprig_foliage(
 
 def _build_material_library() -> dict[str, bpy.types.Material]:
     """Create all 11 physically-tuned `SLOT_*` PBR materials from generated seamless textures."""
-    specs: list[tuple[str, str, float, float, float, float, float]] = [
-        # (slot_name, tex_base, uv_scale, metallic, bump_str, normal_str, ao_str)
-        ("SLOT_WOOD_DESK", "wood_desk_aged", 1.2, 0.0, 0.14, 0.75, 0.34),
-        ("SLOT_WOOD_FLOOR", "wood_floor_planks", 0.55, 0.0, 0.16, 0.85, 0.30),
-        ("SLOT_WALL_PLASTER", "wall_plaster_aged", 0.45, 0.0, 0.15, 0.70, 0.36),
-        ("SLOT_DADO_GREEN", "wall_dado_green", 0.55, 0.0, 0.12, 0.65, 0.32),
-        ("SLOT_CHALKBOARD", "chalkboard_slate", 0.35, 0.0, 0.08, 0.45, 0.20),
-        ("SLOT_TERRAZZO_FLOOR", "terrazzo_corridor", 0.60, 0.0, 0.08, 0.50, 0.22),
-        ("SLOT_BRICK_RED", "brick_red_weathered", 0.95, 0.0, 0.24, 1.18, 0.38),
-        ("SLOT_STUCCO_EXTERIOR", "wall_plaster_aged", 0.40, 0.0, 0.18, 0.80, 0.35),
-        ("SLOT_CONCRETE_AGED", "concrete_aged", 0.35, 0.0, 0.20, 0.95, 0.36),
-        ("SLOT_METAL_IRON", "metal_iron_aged", 1.2, 0.55, 0.14, 0.65, 0.30),
-        ("SLOT_BARK_TREE", "bark_sycamore", 0.65, 0.0, 0.25, 1.15, 0.35),
+    specs: list[tuple[str, str, str, float, float, float, float, float]] = [
+        # (slot_name, manifest_texture_id, tex_base, fallback_uv_scale, metallic, bump_str,
+        #  normal_str, ao_str) -- tiling comes from the manifest's tile_size_m.
+        ("SLOT_WOOD_DESK", "desk_aged_wood", "wood_desk_aged", 1.2, 0.0, 0.14, 0.75, 0.34),
+        (
+            "SLOT_WOOD_FLOOR",
+            "classroom_wood_floor",
+            "wood_floor_planks",
+            0.55,
+            0.0,
+            0.16,
+            0.85,
+            0.30,
+        ),
+        (
+            "SLOT_WALL_PLASTER",
+            "wall_plaster_aged",
+            "wall_plaster_aged",
+            0.45,
+            0.0,
+            0.15,
+            0.70,
+            0.36,
+        ),
+        ("SLOT_DADO_GREEN", "dado_green_paint", "wall_dado_green", 0.55, 0.0, 0.12, 0.65, 0.32),
+        ("SLOT_CHALKBOARD", "chalkboard_slate", "chalkboard_slate", 0.35, 0.0, 0.08, 0.45, 0.20),
+        (
+            "SLOT_TERRAZZO_FLOOR",
+            "corridor_terrazzo",
+            "terrazzo_corridor",
+            0.60,
+            0.0,
+            0.08,
+            0.50,
+            0.22,
+        ),
+        ("SLOT_BRICK_RED", "facade_red_brick", "brick_red_weathered", 0.95, 0.0, 0.24, 1.18, 0.38),
+        (
+            "SLOT_STUCCO_EXTERIOR",
+            "exterior_stucco_wash",
+            "wall_plaster_aged",
+            0.40,
+            0.0,
+            0.18,
+            0.80,
+            0.35,
+        ),
+        ("SLOT_CONCRETE_AGED", "concrete_courtyard", "concrete_aged", 0.35, 0.0, 0.20, 0.95, 0.36),
+        ("SLOT_METAL_IRON", "metal_cast_iron", "metal_iron_aged", 1.2, 0.55, 0.14, 0.65, 0.30),
+        ("SLOT_BARK_TREE", "sycamore_bark", "bark_sycamore", 0.65, 0.0, 0.25, 1.15, 0.35),
     ]
 
     lib: dict[str, bpy.types.Material] = {}
-    for slot, base, uv_s, met, b_str, n_str, ao_s in specs:
+    for slot, tex_id, base, uv_fallback, met, b_str, n_str, ao_s in specs:
         albedo, normal, bump, rough = _tex_stem(base)
         mat = build_uv_handpainted_material(
             slot,
@@ -506,7 +563,7 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
             normal_path=normal,
             bump_path=bump,
             roughness_path=rough,
-            uv_scale=(uv_s, uv_s),
+            uv_scale=_manifest_uv(tex_id, uv_fallback),
             metallic=met,
             bump_strength=b_str,
             normal_strength=n_str,
@@ -538,7 +595,7 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
         normal_path=c_norm,
         bump_path=c_bump,
         roughness_path=c_rough,
-        uv_scale=(2.6, 2.6),
+        uv_scale=_manifest_uv("curtain_sheer_voile", 2.6),
         bump_strength=0.14,
         normal_strength=0.65,
         ao_strength=0.15,
@@ -611,7 +668,7 @@ def _build_material_library() -> dict[str, bpy.types.Material]:
                 normal_path=rt_norm,
                 bump_path=rt_bump,
                 roughness_path=rt_rough,
-                uv_scale=(0.55, 0.55),
+                uv_scale=_manifest_uv("roof_clay_tiles", 0.55),
                 bump_strength=0.25,
                 normal_strength=1.25,
                 ao_strength=0.40,
@@ -765,6 +822,7 @@ def _apply_hero_storytelling_overrides() -> None:
     decal_map: list[tuple[str, str, str, float]] = [
         ("prop_slogan_banner", slogan_file, "XZ", 0.78),
         ("prop_china_wall_map", "china_map_decal.png", "XZ", 0.80),
+        ("prop_window_couplet_Paper", "window_couplet_decal.png", "XZ", 0.82),
         ("ext_school_nameplate_sign_Face", "school_plaque_decal.png", "YZ", 0.52),
         ("prop_fire_extinguisher_box_Sign", "fire_hydrant_decal.png", "YZ", 0.42),
         ("env_corner_tuck_shop_Sign", "tuck_shop_sign_decal.png", "XZ", 0.62),
@@ -795,7 +853,9 @@ def _apply_hero_storytelling_overrides() -> None:
         "ext_school_nameplate_sign_Face",
         "prop_fire_extinguisher_box_Sign",
         "yard_notice_kiosk_BoardBack",
-        "site_main_iron_gate_SignBack",
+        # kit gate (P6c-3): rotated 180 deg with its wall, so the street board "Sign" sits on
+        # local +Y and reads mirrored in Generated X; the yard-facing "SignBack" reads true.
+        "site_main_iron_gate_Sign",
     }
     decal_mats: dict[str, bpy.types.Material] = {}
     for prefix, fname, axis, rough in decal_map:
@@ -840,7 +900,7 @@ def _apply_hero_storytelling_overrides() -> None:
                 normal_path=r_norm,
                 bump_path=r_bump,
                 roughness_path=r_rough,
-                uv_scale=(0.55, 0.55),
+                uv_scale=_manifest_uv("roof_clay_tiles", 0.55),
                 bump_strength=0.25,
                 normal_strength=1.25,
                 ao_strength=0.40,
@@ -861,7 +921,7 @@ def _apply_hero_storytelling_overrides() -> None:
         normal_path=g_norm,
         bump_path=g_bump,
         roughness_path=g_rough,
-        uv_scale=(1.4, 1.4),
+        uv_scale=_manifest_uv("window_green_paint_wood", 1.4),
         bump_strength=0.18,
         normal_strength=0.85,
         ao_strength=0.36,
@@ -1069,9 +1129,7 @@ def _apply_hero_storytelling_overrides() -> None:
                 obj.data.materials[3] = brass_gold_mat
                 obj.data.materials[4] = flag_red_mat
 
-        if roof_tile_mat is not None and name.startswith(
-            ("ext_pitched_roof_main", "ext_roof_ridge_and_eaves")
-        ):
+        if roof_tile_mat is not None and name.startswith("ext_pitched_roof_main"):
             obj.data.materials[0] = roof_tile_mat
         elif (
             roof_tile_mat is not None
@@ -1177,17 +1235,13 @@ def _apply_hero_storytelling_overrides() -> None:
                 obj.data.materials[6] = dark_room_mat
                 obj.data.materials[7] = warm_room_mat
                 obj.data.materials[8] = laundry_cream_linen_mat
-        elif name.startswith("ext_facade_north_south_ends") and len(obj.data.materials) > 6:
-            obj.data.materials[3] = arch_glass_mat
-            obj.data.materials[4] = dark_room_mat
-            obj.data.materials[5] = warm_room_mat
-            obj.data.materials[6] = laundry_cream_linen_mat
-        elif name.startswith("ext_facade_wall_bay_l2") and len(obj.data.materials) > 6:
-            obj.data.materials[2] = arch_glass_mat
-            obj.data.materials[4] = dark_room_mat
-            obj.data.materials[5] = warm_room_mat
-            obj.data.materials[6] = laundry_cream_linen_mat
-        elif name.startswith("ext_facade_east_l2_wall") and len(obj.data.materials) > 5:
+        elif name.startswith("ext_window_green_casement") and len(obj.data.materials) > 3:
+            obj.data.materials[1] = arch_glass_mat
+            obj.data.materials[3] = dark_room_mat
+        elif (
+            name.startswith(("ext_entrance_door", "ext_facade_east_l2_wall"))
+            and len(obj.data.materials) > 5
+        ):
             obj.data.materials[3] = arch_glass_mat
             obj.data.materials[5] = dark_room_mat
         elif (
@@ -1236,8 +1290,6 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[5] = straw_mat
         elif name.startswith("ext_entrance_stone_steps") and len(obj.data.materials) > 2:
             obj.data.materials[2] = straw_mat
-        elif name.startswith("ext_entrance_portico_canopy") and len(obj.data.materials) > 3:
-            obj.data.materials[3] = porch_bulb_glow_mat
         elif (
             name.startswith("ext_school_nameplate_sign")
             and not name.startswith("ext_school_nameplate_sign_Face")
@@ -1345,9 +1397,11 @@ def _apply_hero_storytelling_overrides() -> None:
             and len(obj.data.materials) > 3
         ):
             obj.data.materials[3] = roof_tile_mat
+        elif name.startswith("env_county_landmarks_tower") and len(obj.data.materials) > 4:
+            obj.data.materials[4] = distant_glass_mat
         elif (
             roof_tile_mat is not None
-            and name.startswith("env_county_landmarks_tower")
+            and name.startswith("env_county_smokestack_boiler")
             and len(obj.data.materials) > 5
         ):
             obj.data.materials[4] = roof_tile_mat
@@ -1416,11 +1470,8 @@ def _assemble_campus(manifest: dict[str, Any]) -> tuple[int, dict[str, Any]]:
             data_to.objects = list(data_from.objects)
 
         root_empty = bpy.data.objects.new(f"{item['id']}_ROOT", None)
-        loc = list(item["location_m"])
-        # Pull chalkboard & slogan 5.5 cm clear of front wall face (y=4.68) to prevent Z-fighting
-        if item["id"] in ("furn_chalkboard_framed", "prop_slogan_banner", "prop_china_wall_map"):
-            loc[1] -= 0.055
-        root_empty.location = tuple(loc)
+        # The 5.5 cm wall-clearance nudge now lives in scene_manifest.json (P3b).
+        root_empty.location = tuple(item["location_m"])
         root_empty.rotation_euler = item["rotation_rad"]
         root_empty.scale = item["scale"]
         col.objects.link(root_empty)
@@ -1446,9 +1497,6 @@ def _assemble_campus(manifest: dict[str, Any]) -> tuple[int, dict[str, Any]]:
             inst_empty.location = rec["location_m"]
             inst_empty.rotation_euler = rec["rotation_rad"]
             inst_empty.scale = rec["scale"]
-            # Swing the middle override window sash open 36 deg for authentic breeze & light!
-            if rec["id"] == "ovr_window_sash_open_mid":
-                inst_empty.rotation_euler = (0.0, 0.0, math.radians(36.0))
             col.objects.link(inst_empty)
 
     cameras = setup_all_cameras(manifest)
@@ -1467,6 +1515,8 @@ def _soften_exterior_silhouettes_and_scatter_weeds() -> None:
             or "flag" in obj.name
             or "bicycle" in obj.name
             or "landmarks_tower" in obj.name
+            or "county_smokestack" in obj.name
+            or "tv_relay_tower" in obj.name
             or "repair_stall" in obj.name
             or "payphone_booth" in obj.name
             or obj.name.endswith(("_Sign", "_Menu", "_Board", "_Glass"))
@@ -1775,6 +1825,7 @@ def main() -> None:
             reference_image=SCENE_DIR / ref if ref else None,
             start_ev=exp_ev,
             exposure_cfg=rig["exposure"],
+            rig_info=rig,
         )
         exposure_log[cam_id] = {"sun_rotation_deg": sun_rot, **exp}
         print(f"[EXPOSURE] {cam_id}: sun={sun_rot:.1f} ev={exp['ev']:+.2f} ({exp['mode']})")

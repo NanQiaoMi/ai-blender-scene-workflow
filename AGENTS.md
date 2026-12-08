@@ -22,27 +22,33 @@
 │   ├── MODELING_CRAFT_GUIDE.md       # [v10 工艺圣经] 物理光影、v7-v10 大环境构造与 2x 查错规范
 │   ├── ARCHITECTURE.md               # 六阶段系统架构（v10）、模块边界与数据流
 │   ├── ARCH_GRID.md                  # 建筑模数网格、PIVOT_* 枢轴、SLOT_* 材质槽与仿真契约
-│   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-020）
+│   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-021）
 │   ├── REPLICATION_LOOP.md           # 镜头复刻闭环：shot_spec、保真度评分卡、迭代台账与标定
-│   ├── RENDER_MACHINE_TESTING.md     # 渲染机测试清单：T0–T4 测什么、怎么跑、通过标准与回传模板
+│   ├── LOOKDEV.md                    # [P3] 通用 lookdev：lookdev.json 各段、默认行为与执行顺序
+│   ├── ENV_KITS.md                   # [P4] 环境套件：environments[] 参数、kit-expand 展开与字段归属规则
+│   ├── RENDER_MACHINE_TESTING.md     # 渲染机测试清单：本轮（R0–R9）测什么、怎么跑、通过标准与回传模板
 │   └── WORKFLOW_SOP.md               # 端到端实操手册（v10）与 5 阶段 / 9 重硬门禁检查表
-├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板库
+├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板 + 00c 复刻盘点读图模板
 ├── schemas/                          # JSON Schema 契约（兼容 v1.0 / v2.0 / v3.0）
 ├── tools/
-│   ├── replicate.py                  # 复刻闭环 CLI：spec-check / run / score / status / review
+│   ├── replicate.py                  # 复刻闭环 CLI：spec-check / match-camera / run / score / status / review / target-jobs / candidates / pick-ref
+│   ├── lookdev.py                    # [P3] 通用 lookdev：plan（纯 Python）/ Blender 内总装+材质+成片，见 docs/LOOKDEV.md
 │   ├── blender_shot_probe.py         # （Blender 内运行）总装 + 相机射线探针 + 粘土渲染
-│   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage 与 detail-budget
+│   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage、detail-budget、kit-expand 与 new-scene
+│   ├── new_scene.py                  # [D7] 从环境套件预设起一个新场景（资产 + shot_spec 草稿 + NEXT_STEPS.md）
 │   ├── detail_budget.py              # Gate 3 贴图像素密度（px/m）检查 + 细节审计报告汇总
 │   ├── blender_detail_audit.py       # （Blender 内运行）逐资产 build() 后按 tier×材质预算量化细节
 │   ├── image_gen.py                  # gpt-image API 封装（透明底/mask/fidelity、SHA-256 缓存、400探测）
-│   ├── batch_image_gen.py            # 批量生图调度（本地回环自动单并发防 503）
+│   ├── batch_image_gen.py            # 批量生图调度（本地回环自动单并发防 503，`variants` 每条出 N 张候选，`--dry-run` 只列不调）
 │   ├── texture_maps.py               # 亮度保色 Albedo 校准 + 十字无缝 + Multiscale/DeepBump 法线
 │   ├── mesh_3d_adapter.py            # AI 图生 3D (.glb/.obj/.fbx) 导入与规整适配
 │   ├── compare_sheet.py              # 叠图 / 并排 / 6宫格2x roi-zoom / Squint 三联体检卡
-│   └── scene_qa.py                   # Gate 2.5、曝光直方图、--check-sharpness 焦平面质检、Q4 plan-lighting / compare-lighting 光影门禁
+│   ├── fidelity.py                   # 量化复刻度：结构线对齐 F1、分区色差热力图、Squint 相关、剪影 IoU、参考图内容审查
+│   └── scene_qa.py                   # Gate 2.5（覆盖率/反照率/内容审查/盘点）、曝光直方图、--check-sharpness 与 --ref 相似度、Q4 plan-lighting / compare-lighting 光影门禁
 ├── blender_lib/
 │   ├── _compat.py                    # Blender 4.x / 5.x 跨版本兼容层
 │   ├── geo_primitives.py             # 高工艺建筑/硬表面积木（窗洞/阴影缝/防反顶屋顶/双面牌/悬链线）
+│   ├── kits/                         # [P4] 环境套件：room / corridor 规划器、构件几何、kit-expand 展开与 bpy 构建入口
 │   ├── geonodes_craft.py             # 3D 交错瓦片、贴面藤蔓与 RTX 4060 8GB 安全自适应微置换
 │   ├── physics_bake.py               # 无头布料悬垂与刚体落位静态烘焙
 │   ├── decal_system.py               # 2mm 射线贴合与无阴影透明贴花
@@ -58,11 +64,18 @@
 │   ├── stylized_shader.py            # 5.1 Raycast风化、水洼、多室/店招双图集、实例换色与扭曲岩层地形着色
 │   ├── lighting_env.py               # 5.1 多散射/双阶暮色流云、去穿帮黑旗与辅助光、Gobo、IES、Halation、距离雾与VFX校色
 │   ├── lighting_plan.py              # [Q4] 纯 Python：太阳-镜头夹角分级、正面平光/阳光入窗检查、分镜头偷光建议、测光步进
-│   ├── lighting_rig.py               # [Q4] 清单驱动灯光装置（天光日盘/反光板/实用灯按日暮缩放/树影 gobo）+ 参考图自动测光
+│   ├── lighting_rig.py               # [Q4/D5] 清单驱动灯光装置（天光日盘+云/补光默认关/实用灯白天自动关/真树树影）+ 分镜头光照计划 + 调色求解
 │   ├── tone_stats.py                 # [Q4] 纯 numpy 影调指纹（中间调/暗部深度/受光占比/色温/局部对比）与成片-参考对比
+│   ├── tone_solver.py                # [D5] 纯 Python 调色求解：影调差距 → 曝光/天光/太阳强度与高度/色温/AgX Look 的阻尼步进
+│   ├── sky_clouds.py                 # [D5] 程序云层 + 粘土探针方向性解析天光（太阳灯按天光照度标定）
 │   ├── scene_assembler.py            # 自动重导过期资产、SLOT_* 绑定与分层总装
+│   ├── material_families.py          # [P3] 纯 Python 材质族默认值与槽位名关键字
+│   ├── lookdev_plan.py               # [P3] 纯 Python：lookdev.json × 清单 → 材质/贴花/分配/倒角/镜头计划
+│   ├── lookdev_runtime.py            # [P3] Blender 端通用 lookdev 执行器（只执行计划）
 │   ├── shot_fidelity.py              # 纯 numpy 镜头保真度评分卡（layout/structure/detail/elements/tone/color）+ 修复清单排序
+│   ├── camera_match.py               # 纯 numpy 相机反求：标注点（含命名未知量）→ 位置/朝向/焦距，回投到平面
 │   ├── detail_metrics.py             # 纯 numpy 细节度量：子部件、裸方块面积比、硬边比、材质族浮雕密度 + 分级预算
+│   ├── screen_budget.py              # [P1] 纯 numpy 相机驱动档位：屏幕占比 → hero/mid/small、最小倒角、浮雕建模阈值、贴图 px/m 与平铺上限、tier "auto"
 │   └── asset_qa.py                   # 3D/材质/视锥对焦/米制UV/贴地BVH/360°围合/v7反方块/v8路网/v9精雕/v10环境 8 重硬门禁
 ├── scenes/                           # 具体场景实例目录（每个场景独立目录与资产库）
 ├── tests/                            # 单元测试、清单契约与文档断链守卫测试
@@ -87,11 +100,18 @@ uv run python -m tools.manifest_tool validate scenes/<scene>/scene_manifest.json
 uv run python -m tools.manifest_tool scaffold scenes/<scene>/scene_manifest.json
 uv run python -m tools.manifest_tool gen-jobs scenes/<scene>/scene_manifest.json
 uv run python -m tools.manifest_tool coverage scenes/<scene>/scene_manifest.json --min-res 512
+uv run python -m tools.manifest_tool inventory scenes/<scene>/scene_manifest.json   # 复刻盘点：道具数量与表面材质缺口
 blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/<scene>/scene_manifest.json
 uv run python -m tools.manifest_tool detail-budget scenes/<scene>/scene_manifest.json --strict
+uv run python -m tools.manifest_tool screen-budget scenes/<scene>/scene_manifest.json   # 相机推算档位/倒角/贴图密度，列出手填档位不符
 
-# Gate 2.5 一键验收（覆盖率 + PBR 反照率物理校准检查）
-uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json
+# 环境套件（见 docs/ENV_KITS.md）：environments[] → 资产 + 生成的 build.py（默认预览，--write 写入）
+uv run python -m tools.manifest_tool kit-expand scenes/<scene>/scene_manifest.json --write
+# D7 新场景：从环境套件预设起步（schoolyard / classroom / hillside_street），一次生成资产 + build.py + 各机位 shot_spec 草稿 + NEXT_STEPS.md
+uv run python -m tools.manifest_tool new-scene <scene_id> --title "<标题>" --preset hillside_street
+
+# Gate 2.5 一键验收（覆盖率 + PBR 反照率 + 参考图内容审查 + 盘点；--strict-content 时后两项也拦截）
+uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --strict-content
 
 # 批量生图（本地回环默认单并发防 503，默认 quality="high"，命中 SHA-256 缓存）
 uv run python -m tools.batch_image_gen run scenes/<scene>/refs/visual_bible_jobs.json
@@ -106,7 +126,7 @@ uv run python -m tools.compare_sheet overlay ref.png render.png out_overlay.png 
 uv run python -m tools.compare_sheet side-by-side ref.png render.png out_compare.png
 uv run python -m tools.compare_sheet roi-zoom ref.png render.png out_roi_2x.png --zoom 2.0
 uv run python -m tools.compare_sheet squint render.png out_squint.png --blur 6.0
-uv run python -m tools.scene_qa check-render render.png --squint-out out_squint.png --check-sharpness
+uv run python -m tools.scene_qa check-render render.png --squint-out out_squint.png --check-sharpness --ref ref.png
 
 # Q4 光影：渲染前排光（正面平光/阳光入窗）+ 成片与参考图影调对比
 uv run python -m tools.scene_qa plan-lighting scenes/<scene>/scene_manifest.json
@@ -114,8 +134,31 @@ uv run python -m tools.scene_qa compare-lighting ref.png render.png [ref2.png re
 
 # 镜头复刻闭环（见 docs/REPLICATION_LOOP.md）：一轮 = 重建 + 总装 + 探针 + 粘土渲染 + 打分 + 台账
 uv run python -m tools.replicate spec-check scenes/<scene>/scene_manifest.json
+uv run python -m tools.replicate match-camera scenes/<scene>/scene_manifest.json --camera <Cam_ID> --overlay match.png [--write]
 uv run python -m tools.replicate run scenes/<scene>/scene_manifest.json --camera <Cam_ID> --note "<本轮改了什么>"
+uv run python -m tools.replicate auto scenes/<scene>/scene_manifest.json --camera <Cam_ID> --max-iter 6   # D6：自动迭代到需要改模型为止
 uv run python -m tools.replicate status scenes/<scene>/scene_manifest.json
+# D7 全机位看板 / 批量自动驱动（每个可跑的机位依次 auto，需要改模型的不阻塞其他机位）
+uv run python -m tools.replicate board scenes/vintage_old_school/scene_manifest.json scenes/demo_cozy_corner_v4/scene_manifest.json scenes/hillside_approach/scene_manifest.json
+uv run python -m tools.replicate auto-all scenes/<scene>/scene_manifest.json --max-iter 6 --stop-before-lookdev
+
+# D4 资产级闭环（见 docs/ASSET_LOOP.md）：一个资产对自己的参考包迭代，Mac EEVEE 一轮约 10 秒
+uv run python -m tools.asset_loop run scenes/<scene>/scene_manifest.json --asset <id> --note "<本轮改了什么>"
+uv run python -m tools.asset_loop status scenes/<scene>/scene_manifest.json
+
+# 机位目标图（粘土图定构图 + 旧参考图定风格，每机位 N 张候选 → 自动初筛对比卡 → 用户选一张）
+uv run python -m tools.replicate target-jobs scenes/<scene>/scene_manifest.json [--camera <Cam_ID>] [--new-version] --write
+uv run python -m tools.batch_image_gen run scenes/<scene>/refs/target_jobs.json --dry-run
+uv run python -m tools.replicate candidates scenes/<scene>/scene_manifest.json --camera <Cam_ID>
+uv run python -m tools.replicate pick-ref scenes/<scene>/scene_manifest.json --camera <Cam_ID> --variant <N>
+
+# 通用 lookdev（见 docs/LOOKDEV.md）：先在任意电脑查计划，再在渲染机出成片
+uv run python -m tools.lookdev plan scenes/<scene>/scene_manifest.json --strict
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- scenes/<scene>/scene_manifest.json [--cams Cam_01] [--no-render]
+
+# 量化复刻度（渲染 vs 参考图）与单资产剪影比对
+uv run python -m tools.fidelity compare ref.png render.png --heatmap out_fidelity.png
+uv run python -m tools.fidelity silhouette view_front.png clay_front.png --view front --dims 1.2 0.6 0.75 --strict
 ```
 
 ## 4. 核心工程规范与禁忌事项
@@ -127,11 +170,12 @@ uv run python -m tools.replicate status scenes/<scene>/scene_manifest.json
 3. **强制视觉闭环与专业工艺标准**：所有建模、材质与布光必须遵守 [docs/MODELING_CRAFT_GUIDE.md](docs/MODELING_CRAFT_GUIDE.md)（严禁无进深齐平窗、V 型反屋顶、土豆球树、哑光假玻璃、纯黑/纯白 Albedo 及合成器 `GHOSTS` 白点节点）。
 4. **五大把关闸门与自动化硬门禁（不可跳过）**：
    - Gate 1：四圈层主概念图 + `scene_manifest.json` 细拆清单
-   - Gate 2：空间白模占位（Blockout）+ 相机透视叠图对齐
-   - Gate 2.5：`scene_qa gate25`（100% 参考图覆盖率 + PBR 反照率校准）
-   - Gate 3：`asset_qa.audit_standalone_asset(..., detail_budget=...)` + `blender_detail_audit.py` / `manifest_tool detail-budget --strict`（tier×材质细节预算、反方块拼装、贴图 px/m，见 [docs/DETAIL_BUDGET.md](docs/DETAIL_BUDGET.md)；建模用 `blender_lib/craft_kit.py`，`run_build_and_save` 构建后自动打印 `[detail]` 结论）+ 粘土四视图对比验收
+   - Gate 2：空间白模占位（Blockout）+ 相机透视叠图对齐 + `fidelity compare` 结构线对齐
+   - Gate 2.5：`scene_qa gate25`（100% 参考图覆盖率 + PBR 反照率校准 + 参考图内容审查 + `inventory` 复刻盘点）
+   - Gate 3：`asset_qa.audit_standalone_asset(..., detail_budget=...)` + `blender_detail_audit.py` / `manifest_tool detail-budget --strict`（tier×材质细节预算、反方块拼装、贴图 px/m，见 [docs/DETAIL_BUDGET.md](docs/DETAIL_BUDGET.md)；建模用 `blender_lib/craft_kit.py`，`run_build_and_save` 构建后自动打印 `[detail]` 结论）+ 粘土四视图对比验收 + `fidelity silhouette` 剪影 IoU
+   - 资产闭环：有参考包的资产先经 `tools.asset_loop run` 过线（正交视图剪影 IoU ≥ 0.80、`breakdown` 构件齐全、细节矩阵全过），再进总装（见 [docs/ASSET_LOOP.md](docs/ASSET_LOOP.md)）
    - 复刻闭环：写了 `shot_spec` 的镜头须经 `tools.replicate run` 迭代到分数过线且 P0/P1 元素全 ok，再交用户终审（见 [docs/REPLICATION_LOOP.md](docs/REPLICATION_LOOP.md)）
-   - Gate 4：`asset_qa.audit_assembled_scene()` + `asset_qa.audit_large_scene_fidelity()`（大场景反火柴盒/反光板/防悬空/显存） + `asset_qa.audit_v8_urban_integrity()`（路网无阻断/树屋零穿模/建筑材质多样性） + `asset_qa.audit_v9_arch_detail_fidelity()`（LOD0 精雕面数与窗口/灯箱 `[0, 1]` 图集 UV） + `asset_qa.audit_v10_environment_craft()`（镇边/陡坡植被覆盖、家具与围墙防穿模、片场黑旗/辅助光去穿帮、双面招牌防镜像） + `scene_qa check-render --squint-out` + Cycles 成片终审
-5. **API 成本与缓存纪律**：`tools/image_gen.py` 默认开启基于提示词+参考图哈希的本地缓存，禁止无故覆盖重刷已确认的拆解图；严禁硬编码或提交任何 API Key。
+   - Gate 4：`asset_qa.audit_assembled_scene()` + `asset_qa.audit_large_scene_fidelity()`（大场景反火柴盒/反光板/防悬空/显存） + `asset_qa.audit_v8_urban_integrity()`（路网无阻断/树屋零穿模/建筑材质多样性） + `asset_qa.audit_v9_arch_detail_fidelity()`（LOD0 精雕面数与窗口/灯箱 `[0, 1]` 图集 UV） + `asset_qa.audit_v10_environment_craft()`（镇边/陡坡植被覆盖、家具与围墙防穿模、片场黑旗/辅助光去穿帮、双面招牌防镜像） + `scene_qa check-render --squint-out --ref` + Cycles 成片终审
+5. **生图质量优先与缓存纪律**（2026-12 起不限生图数量，一切以最终质量为准）：同一目标可出多张候选（`variants`），经自动初筛后由用户从对比卡里选定；`tools/image_gen.py` 的提示词+参考图哈希缓存始终开启，**已选定的图永不覆盖**（要换就出新版本 `t<v+1>`，旧版保留）；生图只在渲染机上跑；严禁硬编码或提交任何 API Key。
 6. **Git 交付铁律**：禁止直推 `main` 分支，所有改动走标准命名分支 + 本地门禁全绿 + PR + 远端 CI 全绿，等待人工确认后合并。
 7. **防退化与跨版本铁律**：禁止把 `scenes/demo_cozy_corner/renders/*.png` 等本地临时渲染纳入提交；Blender 脚本必须兼容 Blender 4.x 与 5.1（如 `MULTIPLE_SCATTERING`、`aerosol_density`/`dust_density`、`compositing_node_group`、`copy=True` 存盘）。

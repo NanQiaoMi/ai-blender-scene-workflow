@@ -18,11 +18,11 @@ from typing import Any
 
 from PIL import Image
 
-from blender_lib.detail_metrics import resolve_detail_budget
+from blender_lib.detail_metrics import DEFAULT_TEXTURE_TILE_M, resolve_detail_budget, texture_tile_m
 
 # Same convention as `generate_image_jobs`: 1 UV unit = 1 m, the material Mapping node
 # scales by the tile size, so one texture repeat covers this many metres.
-DEFAULT_TILE_M = 1.0
+DEFAULT_TILE_M = DEFAULT_TEXTURE_TILE_M
 
 
 def _albedo_path(scene_dir: Path, tex: dict[str, Any]) -> Path | None:
@@ -63,7 +63,7 @@ def audit_texel_density(manifest: dict[str, Any], scene_dir: Path) -> dict[str, 
             continue
         with Image.open(path) as img:
             width, height = img.size
-        tile_m = float(tex.get("real_world_tile_m") or tex.get("tile_size_m") or DEFAULT_TILE_M)
+        tile_m = texture_tile_m(manifest, tid, DEFAULT_TILE_M)
         density = min(width, height) / tile_m
         need_asset, need = max(users[tid], key=lambda u: u[1])
         row = {

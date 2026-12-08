@@ -1,0 +1,1320 @@
+{
+  "schema_version": "3.0",
+  "scene_id": "kit_demo_classroom",
+  "title": "环境套件示范：教室 + 外廊",
+  "style": {
+    "art_direction": "Semi-realistic 1980s school interior built entirely from the room/corridor environment kits: painted plaster with a green dado, timber sashes and doors, beamed ceiling, terrazzo corridor.",
+    "palette": [
+      "#E8E1D2",
+      "#4F6B4A",
+      "#8A5A36",
+      "#C9C2B4",
+      "#2F3A3F"
+    ],
+    "texture_strategy": "hybrid_pbr_procedural",
+    "time_of_day": "late afternoon"
+  },
+  "camera": {
+    "resolution": [
+      1536,
+      1024
+    ],
+    "lens_mm": 28.0,
+    "location_m": [
+      -2.6,
+      -4.2,
+      1.45
+    ],
+    "target_m": [
+      1.8,
+      3.2,
+      1.5
+    ],
+    "dof_fstop": 5.6
+  },
+  "cameras": [
+    {
+      "id": "Cam_01_ClassroomWide",
+      "name": "教室全景（从西南角看向东北）",
+      "resolution": [
+        1536,
+        1024
+      ],
+      "lens_mm": 28.0,
+      "location_m": [
+        -2.6,
+        -4.2,
+        1.45
+      ],
+      "target_m": [
+        1.8,
+        3.2,
+        1.5
+      ],
+      "dof_fstop": 5.6,
+      "is_active": true,
+      "is_interior": true
+    },
+    {
+      "id": "Cam_02_Corridor",
+      "name": "外廊纵深（从南端看向北）",
+      "resolution": [
+        1536,
+        1024
+      ],
+      "lens_mm": 24.0,
+      "location_m": [
+        4.9,
+        -4.6,
+        1.55
+      ],
+      "target_m": [
+        4.6,
+        4.0,
+        1.4
+      ],
+      "dof_fstop": 5.6,
+      "is_interior": true
+    },
+    {
+      "id": "Cam_03_WestWindows",
+      "name": "西窗一侧（从东北看向西南）",
+      "resolution": [
+        1536,
+        1024
+      ],
+      "lens_mm": 24.0,
+      "location_m": [
+        2.9,
+        4.1,
+        1.5
+      ],
+      "target_m": [
+        -3.0,
+        -2.6,
+        1.4
+      ],
+      "dof_fstop": 5.6,
+      "is_interior": true
+    }
+  ],
+  "lighting": {
+    "world_mood": "warm late-afternoon sky through west windows",
+    "world_color_hex": "#9DB4CF",
+    "world_strength": 1.0,
+    "key_light": {
+      "type": "SUN",
+      "color_hex": "#FFD2A1",
+      "energy": 3.0,
+      "rotation_deg": [
+        62.0,
+        0.0,
+        -100.0
+      ],
+      "softness_deg_or_size": 2.0
+    },
+    "atmosphere": {
+      "volume_fog_density": 0.0,
+      "dust_motes_enabled": false
+    }
+  },
+  "zones": [
+    {
+      "id": "zone_classroom",
+      "name": "教室",
+      "bounds_min_m": [
+        -3.6,
+        -4.8,
+        0.0
+      ],
+      "bounds_max_m": [
+        3.6,
+        4.8,
+        3.6
+      ]
+    },
+    {
+      "id": "zone_corridor",
+      "name": "外廊",
+      "bounds_min_m": [
+        3.6,
+        -4.8,
+        0.0
+      ],
+      "bounds_max_m": [
+        6.0,
+        4.8,
+        3.6
+      ]
+    }
+  ],
+  "environments": [
+    {
+      "id": "cls",
+      "kit": "room",
+      "name": "教室",
+      "zone": "zone_classroom",
+      "origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg_z": 0.0,
+      "tier": "hero",
+      "params": {
+        "width": 7.2,
+        "depth": 9.6,
+        "height": 3.6,
+        "walls": {
+          "west": {
+            "windows": {
+              "count": 3
+            }
+          },
+          "east": {
+            "none": true
+          }
+        },
+        "ceiling": {
+          "kind": "beamed"
+        },
+        "floor": {
+          "kind": "plank"
+        }
+      }
+    },
+    {
+      "id": "cor",
+      "kit": "corridor",
+      "name": "外廊",
+      "zone": "zone_corridor",
+      "origin_m": [
+        4.8,
+        0.0,
+        0.0
+      ],
+      "rotation_deg_z": 0.0,
+      "tier": "hero",
+      "params": {
+        "length": 9.6,
+        "width": 2.4,
+        "height": 3.6,
+        "outer_side": "east",
+        "inner": {
+          "doors": [
+            {
+              "at": -3.0
+            }
+          ],
+          "transoms": true,
+          "back_finish": "interior"
+        },
+        "ceiling": {
+          "kind": "flat"
+        },
+        "floor": {
+          "kind": "terrazzo"
+        }
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "cls_wall_north",
+      "name": "north wall (0 openings)",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 7.441,
+        "depth_y": 0.281,
+        "height_z": 3.6
+      },
+      "transform": {
+        "location_m": [
+          0.0,
+          4.8,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_WALL_PLASTER",
+        "SLOT_DADO_PAINT",
+        "SLOT_WOOD_TRIM",
+        "SLOT_METAL_IRON"
+      ],
+      "subparts": [
+        {
+          "name": "wall_body",
+          "description": "抹灰墙体（微起伏），洞口带进深侧板",
+          "material_slot": "SLOT_WALL_PLASTER"
+        },
+        {
+          "name": "dado",
+          "description": "油漆墙裙皮层",
+          "material_slot": "SLOT_DADO_PAINT"
+        },
+        {
+          "name": "skirting",
+          "description": "踢脚线（线脚截面扫掠）",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "chair_rail",
+          "description": "护墙腰线（线脚截面扫掠）",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "picture_rail",
+          "description": "挂镜线（线脚截面扫掠）",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "wall_fixtures",
+          "description": "通风口、明线管、开关与插座",
+          "material_slot": "SLOT_METAL_IRON"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "cls",
+        "kit": "room",
+        "part": "wall_north",
+        "piece": "wall"
+      },
+      "zone": "zone_classroom"
+    },
+    {
+      "id": "cls_wall_south",
+      "name": "south wall (0 openings)",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 7.441,
+        "depth_y": 0.281,
+        "height_z": 3.6
+      },
+      "transform": {
+        "location_m": [
+          0.0,
+          -4.8,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_WALL_PLASTER",
+        "SLOT_DADO_PAINT",
+        "SLOT_WOOD_TRIM",
+        "SLOT_METAL_IRON"
+      ],
+      "subparts": [
+        {
+          "name": "wall_body",
+          "description": "抹灰墙体（微起伏），洞口带进深侧板",
+          "material_slot": "SLOT_WALL_PLASTER"
+        },
+        {
+          "name": "dado",
+          "description": "油漆墙裙皮层",
+          "material_slot": "SLOT_DADO_PAINT"
+        },
+        {
+          "name": "skirting",
+          "description": "踢脚线（线脚截面扫掠）",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "chair_rail",
+          "description": "护墙腰线（线脚截面扫掠）",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "picture_rail",
+          "description": "挂镜线（线脚截面扫掠）",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "wall_fixtures",
+          "description": "通风口、明线管、开关与插座",
+          "material_slot": "SLOT_METAL_IRON"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "cls",
+        "kit": "room",
+        "part": "wall_south",
+        "piece": "wall"
+      },
+      "zone": "zone_classroom"
+    },
+    {
+      "id": "cls_wall_west",
+      "name": "west wall (3 openings)",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 9.361,
+        "depth_y": 0.354,
+        "height_z": 3.6
+      },
+      "transform": {
+        "location_m": [
+          -3.6,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_WALL_PLASTER",
+        "SLOT_DADO_PAINT",
+        "SLOT_WOOD_TRIM",
+        "SLOT_METAL_IRON"
+      ],
+      "subparts": [
+        {
+          "name": "wall_body",
+          "description": "抹灰墙体（微起伏），洞口带进深侧板",
+          "material_slot": "SLOT_WALL_PLASTER"
+        },
+        {
+          "name": "dado",
+          "description": "油漆墙裙皮层",
+          "material_slot": "SLOT_DADO_PAINT"
+        },
+        {
+          "name": "skirting",
+          "description": "踢脚线（线脚截面扫掠）",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "chair_rail",
+          "description": "护墙腰线（线脚截面扫掠）",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "picture_rail",
+          "description": "挂镜线（线脚截面扫掠）",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "opening_joinery",
+          "description": "洞口贴脸、窗台板与门框",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "wall_fixtures",
+          "description": "通风口、明线管、开关与插座",
+          "material_slot": "SLOT_METAL_IRON"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "cls",
+        "kit": "room",
+        "part": "wall_west",
+        "piece": "wall"
+      },
+      "zone": "zone_classroom"
+    },
+    {
+      "id": "cls_sash_1740x1740",
+      "name": "casement window 1.74 x 1.74 m",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.74,
+        "depth_y": 0.061,
+        "height_z": 1.74
+      },
+      "transform": {
+        "location_m": [
+          -3.675,
+          -3.12,
+          0.88
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_WOOD_TRIM",
+        "SLOT_GLASS_CLEAR",
+        "SLOT_METAL_IRON"
+      ],
+      "subparts": [
+        {
+          "name": "sash_frame",
+          "description": "窗扇边梃与冒头",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "glazing",
+          "description": "玻璃与油灰",
+          "material_slot": "SLOT_GLASS_CLEAR"
+        },
+        {
+          "name": "ironmongery",
+          "description": "撑杆与螺钉",
+          "material_slot": "SLOT_METAL_IRON"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "cls",
+        "kit": "room",
+        "part": "sash_1740x1740",
+        "piece": "sash"
+      },
+      "zone": "zone_classroom"
+    },
+    {
+      "id": "cls_floor",
+      "name": "plank floor",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 7.2,
+        "depth_y": 9.6,
+        "height_z": 0.121
+      },
+      "transform": {
+        "location_m": [
+          0.0,
+          0.0,
+          -0.12
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_WOOD_FLOOR"
+      ],
+      "subparts": [
+        {
+          "name": "subfloor",
+          "description": "垫层（地面底板）",
+          "material_slot": "SLOT_WOOD_FLOOR"
+        },
+        {
+          "name": "plank_field",
+          "description": "plank 地面主体",
+          "material_slot": "SLOT_WOOD_FLOOR"
+        },
+        {
+          "name": "cut_nails",
+          "description": "板端钉头",
+          "material_slot": "SLOT_WOOD_FLOOR"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "cls",
+        "kit": "room",
+        "part": "floor",
+        "piece": "floor"
+      },
+      "zone": "zone_classroom"
+    },
+    {
+      "id": "cls_ceiling",
+      "name": "beamed ceiling",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 7.08,
+        "depth_y": 9.36,
+        "height_z": 0.54
+      },
+      "transform": {
+        "location_m": [
+          0.06,
+          0.0,
+          3.18
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_CEILING_PLASTER",
+        "SLOT_CEILING_PLASTER"
+      ],
+      "subparts": [
+        {
+          "name": "ceiling_slab",
+          "description": "顶棚板与分格线脚",
+          "material_slot": "SLOT_CEILING_PLASTER"
+        },
+        {
+          "name": "beams_corbels",
+          "description": "露明梁与梁托",
+          "material_slot": "SLOT_CEILING_PLASTER"
+        },
+        {
+          "name": "roses_hooks",
+          "description": "灯座花饰与吊钩",
+          "material_slot": "SLOT_CEILING_PLASTER"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "cls",
+        "kit": "room",
+        "part": "ceiling",
+        "piece": "ceiling"
+      },
+      "zone": "zone_classroom"
+    },
+    {
+      "id": "cor_wall_east",
+      "name": "east wall (4 openings)",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 9.601,
+        "depth_y": 0.354,
+        "height_z": 3.6
+      },
+      "transform": {
+        "location_m": [
+          6.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_WALL_PLASTER",
+        "SLOT_DADO_PAINT",
+        "SLOT_WOOD_TRIM",
+        "SLOT_METAL_IRON"
+      ],
+      "subparts": [
+        {
+          "name": "wall_body",
+          "description": "抹灰墙体（微起伏），洞口带进深侧板",
+          "material_slot": "SLOT_WALL_PLASTER"
+        },
+        {
+          "name": "dado",
+          "description": "油漆墙裙皮层",
+          "material_slot": "SLOT_DADO_PAINT"
+        },
+        {
+          "name": "skirting",
+          "description": "踢脚线（线脚截面扫掠）",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "chair_rail",
+          "description": "护墙腰线（线脚截面扫掠）",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "opening_joinery",
+          "description": "洞口贴脸、窗台板与门框",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "wall_fixtures",
+          "description": "通风口、明线管、开关与插座",
+          "material_slot": "SLOT_METAL_IRON"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "cor",
+        "kit": "corridor",
+        "part": "wall_east",
+        "piece": "wall"
+      },
+      "zone": "zone_corridor"
+    },
+    {
+      "id": "cor_wall_west",
+      "name": "west wall (4 openings)",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 9.601,
+        "depth_y": 0.334,
+        "height_z": 3.6
+      },
+      "transform": {
+        "location_m": [
+          3.6,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_WALL_PLASTER",
+        "SLOT_DADO_PAINT",
+        "SLOT_WOOD_TRIM",
+        "SLOT_METAL_IRON"
+      ],
+      "subparts": [
+        {
+          "name": "wall_body",
+          "description": "抹灰墙体（微起伏），洞口带进深侧板",
+          "material_slot": "SLOT_WALL_PLASTER"
+        },
+        {
+          "name": "dado",
+          "description": "油漆墙裙皮层",
+          "material_slot": "SLOT_DADO_PAINT"
+        },
+        {
+          "name": "skirting",
+          "description": "踢脚线（线脚截面扫掠）",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "chair_rail",
+          "description": "护墙腰线（线脚截面扫掠）",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "opening_joinery",
+          "description": "洞口贴脸、窗台板与门框",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "wall_fixtures",
+          "description": "通风口、明线管、开关与插座",
+          "material_slot": "SLOT_METAL_IRON"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "cor",
+        "kit": "corridor",
+        "part": "wall_west",
+        "piece": "wall"
+      },
+      "zone": "zone_corridor"
+    },
+    {
+      "id": "cor_sash_1740x1740",
+      "name": "casement window 1.74 x 1.74 m",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.74,
+        "depth_y": 0.061,
+        "height_z": 1.74
+      },
+      "transform": {
+        "location_m": [
+          6.075,
+          3.6,
+          0.88
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_WOOD_TRIM",
+        "SLOT_GLASS_CLEAR",
+        "SLOT_METAL_IRON"
+      ],
+      "subparts": [
+        {
+          "name": "sash_frame",
+          "description": "窗扇边梃与冒头",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "glazing",
+          "description": "玻璃与油灰",
+          "material_slot": "SLOT_GLASS_CLEAR"
+        },
+        {
+          "name": "ironmongery",
+          "description": "撑杆与螺钉",
+          "material_slot": "SLOT_METAL_IRON"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "cor",
+        "kit": "corridor",
+        "part": "sash_1740x1740",
+        "piece": "sash"
+      },
+      "zone": "zone_corridor"
+    },
+    {
+      "id": "cor_sash_1140x540",
+      "name": "casement window 1.14 x 0.54 m",
+      "tier": "mid",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.14,
+        "depth_y": 0.061,
+        "height_z": 0.54
+      },
+      "transform": {
+        "location_m": [
+          3.525,
+          -1.2,
+          2.33
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_WOOD_TRIM",
+        "SLOT_GLASS_CLEAR",
+        "SLOT_METAL_IRON"
+      ],
+      "subparts": [
+        {
+          "name": "sash_frame",
+          "description": "窗扇边梃与冒头",
+          "material_slot": "SLOT_WOOD_TRIM"
+        },
+        {
+          "name": "glazing",
+          "description": "玻璃与油灰",
+          "material_slot": "SLOT_GLASS_CLEAR"
+        },
+        {
+          "name": "ironmongery",
+          "description": "撑杆与螺钉",
+          "material_slot": "SLOT_METAL_IRON"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "cor",
+        "kit": "corridor",
+        "part": "sash_1140x540",
+        "piece": "sash"
+      },
+      "zone": "zone_corridor"
+    },
+    {
+      "id": "cor_door_892x2082_l",
+      "name": "panelled door leaf 0.89 x 2.08 m (left hinge)",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 0.902,
+        "depth_y": 0.178,
+        "height_z": 2.082
+      },
+      "transform": {
+        "location_m": [
+          3.6,
+          -3.0,
+          0.004
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_WOOD_DOOR",
+        "SLOT_GLASS_CLEAR",
+        "SLOT_METAL_IRON"
+      ],
+      "subparts": [
+        {
+          "name": "leaf_frame",
+          "description": "门扇边梃、冒头与凸起门芯",
+          "material_slot": "SLOT_WOOD_DOOR"
+        },
+        {
+          "name": "glazed_panel",
+          "description": "上部玻璃与压条",
+          "material_slot": "SLOT_GLASS_CLEAR"
+        },
+        {
+          "name": "hardware",
+          "description": "合页、执手、锁舌板、推板与踢脚板",
+          "material_slot": "SLOT_METAL_IRON"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "cor",
+        "kit": "corridor",
+        "part": "door_892x2082_l",
+        "piece": "door_leaf"
+      },
+      "zone": "zone_corridor"
+    },
+    {
+      "id": "cor_floor",
+      "name": "terrazzo floor",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 2.4,
+        "depth_y": 9.6,
+        "height_z": 0.14
+      },
+      "transform": {
+        "location_m": [
+          4.8,
+          0.0,
+          -0.14
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_TERRAZZO_FLOOR",
+        "SLOT_METAL_BRASS"
+      ],
+      "subparts": [
+        {
+          "name": "subfloor",
+          "description": "垫层（地面底板）",
+          "material_slot": "SLOT_TERRAZZO_FLOOR"
+        },
+        {
+          "name": "terrazzo_field",
+          "description": "terrazzo 地面主体",
+          "material_slot": "SLOT_TERRAZZO_FLOOR"
+        },
+        {
+          "name": "border_band",
+          "description": "水磨石边带",
+          "material_slot": "SLOT_TERRAZZO_FLOOR"
+        },
+        {
+          "name": "divider_strips",
+          "description": "铜分隔条",
+          "material_slot": "SLOT_METAL_BRASS"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "cor",
+        "kit": "corridor",
+        "part": "floor",
+        "piece": "floor"
+      },
+      "zone": "zone_corridor"
+    },
+    {
+      "id": "cor_ceiling",
+      "name": "flat ceiling",
+      "tier": "hero",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 2.16,
+        "depth_y": 9.6,
+        "height_z": 0.21
+      },
+      "transform": {
+        "location_m": [
+          4.8,
+          0.0,
+          3.51
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_CEILING_PLASTER"
+      ],
+      "subparts": [
+        {
+          "name": "ceiling_slab",
+          "description": "顶棚板与分格线脚",
+          "material_slot": "SLOT_CEILING_PLASTER"
+        },
+        {
+          "name": "roses_hooks",
+          "description": "灯座花饰与吊钩",
+          "material_slot": "SLOT_CEILING_PLASTER"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "cor",
+        "kit": "corridor",
+        "part": "ceiling",
+        "piece": "ceiling"
+      },
+      "zone": "zone_corridor"
+    }
+  ],
+  "instances": [
+    {
+      "id": "cls_sash_1740x1740_2",
+      "asset_id": "cls_sash_1740x1740",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.675,
+          0.0,
+          0.88
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "cls",
+        "kit": "room",
+        "part": "sash_1740x1740",
+        "piece": "sash",
+        "repeat": 2
+      },
+      "zone": "zone_classroom"
+    },
+    {
+      "id": "cls_sash_1740x1740_3",
+      "asset_id": "cls_sash_1740x1740",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -3.675,
+          3.12,
+          0.88
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "cls",
+        "kit": "room",
+        "part": "sash_1740x1740",
+        "piece": "sash",
+        "repeat": 3
+      },
+      "zone": "zone_classroom"
+    },
+    {
+      "id": "cor_sash_1740x1740_2",
+      "asset_id": "cor_sash_1740x1740",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.075,
+          1.2,
+          0.88
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "cor",
+        "kit": "corridor",
+        "part": "sash_1740x1740",
+        "piece": "sash",
+        "repeat": 2
+      },
+      "zone": "zone_corridor"
+    },
+    {
+      "id": "cor_sash_1740x1740_3",
+      "asset_id": "cor_sash_1740x1740",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.075,
+          -1.2,
+          0.88
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "cor",
+        "kit": "corridor",
+        "part": "sash_1740x1740",
+        "piece": "sash",
+        "repeat": 3
+      },
+      "zone": "zone_corridor"
+    },
+    {
+      "id": "cor_sash_1740x1740_4",
+      "asset_id": "cor_sash_1740x1740",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          6.075,
+          -3.6,
+          0.88
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "cor",
+        "kit": "corridor",
+        "part": "sash_1740x1740",
+        "piece": "sash",
+        "repeat": 4
+      },
+      "zone": "zone_corridor"
+    },
+    {
+      "id": "cor_sash_1140x540_2",
+      "asset_id": "cor_sash_1140x540",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          3.525,
+          1.2,
+          2.33
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "cor",
+        "kit": "corridor",
+        "part": "sash_1140x540",
+        "piece": "sash",
+        "repeat": 2
+      },
+      "zone": "zone_corridor"
+    },
+    {
+      "id": "cor_sash_1140x540_3",
+      "asset_id": "cor_sash_1140x540",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          3.525,
+          3.6,
+          2.33
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "cor",
+        "kit": "corridor",
+        "part": "sash_1140x540",
+        "piece": "sash",
+        "repeat": 3
+      },
+      "zone": "zone_corridor"
+    }
+  ]
+}

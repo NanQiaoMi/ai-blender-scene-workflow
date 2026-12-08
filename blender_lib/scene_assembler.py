@@ -70,21 +70,30 @@ def find_stale_assets(manifest_path: Path) -> list[dict[str, Any]]:
     return stale
 
 
-def rebuild_stale_assets(manifest_path: Path, *, force_all: bool = False) -> list[str]:
-    """Rebuild missing or stale `bpy_script` assets in Blender and save `asset.blend`."""
+def rebuild_stale_assets(
+    manifest_path: Path, *, force_all: bool = False, ids: Sequence[str] | None = None
+) -> list[str]:
+    """Rebuild `bpy_script` assets in Blender and save `asset.blend`.
+
+    Default: only missing or stale ones. ``force_all``: every one. ``ids``: exactly these
+    (in this order), stale or not.
+    """
     import bpy
 
-    if force_all:
+    if force_all or ids is not None:
         manifest = _load_manifest_safe(manifest_path, validate=False)
         scene_dir = manifest_path.parent
+        script_ids = [
+            a["id"] for a in manifest.get("assets", []) if a.get("source") == "bpy_script"
+        ]
+        wanted = [i for i in ids if i in set(script_ids)] if ids is not None else script_ids
         targets = [
             {
-                "id": a["id"],
-                "build_py": scene_dir / "assets" / a["id"] / "build.py",
-                "blend_path": resolve_asset_blend_path(scene_dir, a["id"]),
+                "id": aid,
+                "build_py": scene_dir / "assets" / aid / "build.py",
+                "blend_path": resolve_asset_blend_path(scene_dir, aid),
             }
-            for a in manifest.get("assets", [])
-            if a.get("source") == "bpy_script"
+            for aid in wanted
         ]
     else:
         targets = find_stale_assets(manifest_path)

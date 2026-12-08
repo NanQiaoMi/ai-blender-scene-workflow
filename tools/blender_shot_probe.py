@@ -11,6 +11,9 @@ Usage::
         --manifest scenes/<scene>/scene_manifest.json --camera Cam_01_ClassroomHero \\
         --out qa/probe.json --assemble [--render qa/clay.png --mode clay --res 768]
 
+    # Lookdev stages without a scene file: same assembly + light, real materials (EEVEE preview)
+    #   ... --assemble --render qa/preview.png --mode preview
+
     # Or probe an already lookdev'd scene file as-is:
     blender -b scenes/<scene>/scene_master.blend --python tools/blender_shot_probe.py -- \\
         --manifest ... --camera ... --out ... --render out.png --mode asis
@@ -22,7 +25,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import sys
 import time
 from pathlib import Path
@@ -53,10 +55,48 @@ def _args() -> argparse.Namespace:
     )
     p.add_argument("--grid", type=int, default=192, help="rays along the long edge")
     p.add_argument("--render", type=Path, default=None, help="also render this frame to PNG")
-    p.add_argument("--mode", choices=("clay", "asis"), default="clay")
+    p.add_argument(
+        "--mode",
+        choices=("clay", "preview", "asis"),
+        default="clay",
+        help="clay: clay material + probe light; preview: real materials + probe light (EEVEE"
+        " lookdev preview of an assembled scene); asis: render the opened .blend unchanged",
+    )
     p.add_argument("--res", type=int, default=768, help="render long edge in px")
     p.add_argument("--samples", type=int, default=16)
+    p.add_argument(
+        "--hide",
+        action="append",
+        default=[],
+        metavar="ID",
+        help="diagnostic A/B: drop this instance (or override instance) after assembly; repeatable."
+        " The manifest is not changed.",
+    )
     return p.parse_args(argv)
+
+
+def _hide_instances(ids: list[str]) -> dict[str, list[str]]:
+    """Remove assembled instances by manifest id: the override root `<id>_root` with its children,
+    or the collection-instance empty `<id>`. Returns which ids were found and which were not."""
+    hidden: list[str] = []
+    missing: list[str] = []
+    for iid in ids:
+        root = bpy.data.objects.get(f"{iid}_root") or bpy.data.objects.get(iid)
+        if root is None:
+            missing.append(iid)
+            continue
+        for obj in [root, *root.children_recursive]:
+            bpy.data.objects.remove(obj, do_unlink=True)
+        hidden.append(iid)
+    return {"hidden": hidden, "hide_missing": missing}
+
+
+def _repo_rel(path: str) -> str:
+    """Ledger-safe path: repo-relative POSIX, else the bare file name (never absolute)."""
+    try:
+        return Path(path).resolve().relative_to(ROOT).as_posix()
+    except (ValueError, OSError):
+        return Path(path).name
 
 
 # --------------------------------------------------------------------------- asset mapping
@@ -299,11 +339,12 @@ def render_frame(
     scene.render.resolution_x = max(64, int(rx * scale))
     scene.render.resolution_y = max(64, int(ry * scale))
     scene.render.resolution_percentage = 100
-    if args.mode == "clay":
+    if args.mode in ("clay", "preview"):
         set_render_engine(scene, "eevee")
         with _suppress():
             scene.eevee.taa_render_samples = args.samples
-        info["clay_slots"] = _apply_clay(_clay_material())
+        if args.mode == "clay":
+            info["clay_slots"] = _apply_clay(_clay_material())
         has_light = any(o.type == "LIGHT" for o in scene.objects)
         if not has_light:
             info.update(_light_and_expose(scene, manifest, args, cam_cfg))
@@ -314,61 +355,62 @@ def render_frame(
     return info
 
 
-def _add_clay_sun(sun: dict[str, Any], rotation_deg: float) -> dict[str, Any]:
-    """Add a real SUN lamp along the Nishita sun ray.
-
-    EEVEE does not cast crisp shadows from the sky texture's sun disc (only Cycles does), so
-    without this lamp clay frames have no window patches or cast shadows, and the reference's
-    strongest structure lines (shadow edges) can never match.
-    """
-    from mathutils import Vector
-
-    from blender_lib.lighting_plan import sun_vector
-
-    elev = float(sun["elevation_deg"])
-    sv = Vector(sun_vector(elev, rotation_deg))
-    data = bpy.data.lights.new("_ProbeClaySun", "SUN")
-    data.energy = 4.0
-    data.color = (1.0, 0.9, 0.78)
-    data.angle = math.radians(float(sun.get("size_deg", 0.8)))
-    obj = bpy.data.objects.new("_ProbeClaySun", data)
-    # A sun lamp shines along its local -Z, so +Z must point at the sun.
-    obj.rotation_euler = sv.to_track_quat("Z", "Y").to_euler()
-    bpy.context.scene.collection.objects.link(obj)
-    return {"elevation_deg": elev, "rotation_deg": rotation_deg, "energy": data.energy}
-
-
 def _light_and_expose(
     scene: Any, manifest: dict[str, Any], args: argparse.Namespace, cam_cfg: dict[str, Any]
 ) -> dict[str, Any]:
-    """Same light path as the lookdev script: rig -> per-shot sun -> exposure solved to ref."""
+    """Same light plan as lookdev, keyed for EEVEE clay: rig -> shot plan -> tone solve.
+
+    `lighting_rig.setup_clay_lighting` swaps the world for a directional skylight (+clouds)
+    and keys it with a calibrated SUN lamp; fills stay off unless the shot_spec names them,
+    practicals are off in daylight and there is no haze unless aerial perspective is asked
+    for. ``sun_search_deg`` in the shot_spec lets the probe move a fully blocked sun.
+    """
     try:
-        from blender_lib.lighting_rig import apply_shot_sun, auto_expose_camera, build_lighting_rig
+        from blender_lib.lighting_rig import (
+            auto_expose_camera,
+            build_lighting_rig,
+            search_shot_sun,
+            setup_clay_lighting,
+        )
 
         rig = build_lighting_rig(manifest, scene, mood="day")
-        sun_rot = apply_shot_sun(scene, rig, cam_cfg)
-        sun_lamp = _add_clay_sun(rig["sun"], sun_rot)
-        scene.view_settings.exposure = float(rig["exposure"]["fallback_ev"])
+        info = setup_clay_lighting(scene, rig, cam_cfg)
+        reach = search_shot_sun(scene, scene.camera, rig, cam_cfg)
+        if reach is not None:
+            info["sun_reach"] = reach
+            chosen = reach["chosen"]
+            if chosen["lit_share"] < 0.02:
+                print(
+                    f"[probe] WARNING SUN_BLOCKED: only {chosen['lit_share']:.1%} of visible"
+                    " surfaces see the sun; set lighting_targets.sun_search_deg or fix the cheat"
+                )
+        scene.view_settings.exposure = 0.0
         ref = cam_cfg.get("reference_image")
         ref_path = args.manifest.resolve().parent / ref if ref else None
         exp = auto_expose_camera(
             scene,
             scene.camera,
             reference_image=ref_path if ref_path and ref_path.is_file() else None,
-            start_ev=scene.view_settings.exposure,
+            start_ev=0.0,
             exposure_cfg=rig["exposure"],
+            rig_info=rig,
         )
-        print(f"[probe] rig ok: sun={sun_rot:.1f} ev={exp.get('ev')} ({exp.get('mode')})")
-        return {
-            "lighting": "rig+sun_lamp",
-            "sun_rotation_deg": sun_rot,
-            "sun_lamp": sun_lamp,
-            "exposure": exp,
-        }
+        src = exp.get("target_source")
+        if src and src != "target_p50":
+            exp["target_source"] = _repo_rel(str(src))
+        print(
+            f"[probe] rig ok: sun={info['sun_rotation_deg']:.1f}/{info['sun_elevation_deg']:.1f}"
+            f" ev={exp.get('ev')} ({exp.get('mode')})"
+        )
+        info["exposure"] = exp
+        return info
     except Exception as exc:  # keep the probe useful even if the rig fails
+        import traceback
+
+        traceback.print_exc()
         print(f"[probe] lighting rig failed ({exc!r}); using a plain sun")
         sun = bpy.data.objects.new("_ProbeSun", bpy.data.lights.new("_ProbeSun", "SUN"))
-        sun.data.energy = 4.0
+        sun.data.energy = 5.5
         sun.rotation_euler = (0.9, 0.0, -1.1)
         scene.collection.objects.link(sun)
         return {"lighting": "fallback_sun", "error": repr(exc)}
@@ -400,6 +442,9 @@ def main() -> int:
             "assembled": len(res.get("assembled_assets", [])),
             "missing_proxies": [n[: -len(PROXY_SUFFIX)] for n in res.get("missing_assets", [])],
         }
+    if args.hide:
+        assembly.update(_hide_instances(args.hide))
+        print(f"[probe] hidden for A/B: {assembly['hidden']} missing: {assembly['hide_missing']}")
 
     cam = bpy.data.objects.get(args.camera)
     if cam is None or cam.type != "CAMERA":

@@ -1,14 +1,15 @@
-"""Standalone asset builder: env_county_landmarks_tower (48.0 x 26.0 x 34.0 m).
+"""Standalone asset builder: env_county_landmarks_tower, craft_kit (P6c-5).
 
-Signature 1980s Chinese mountain-basin county-town skyline landmarks (山区小县城标志地标群):
-1) Elevated octagonal red-brick & concrete county water tower (`县自来水塔`, height 22.8 m)
-   with arched brick entry door, caged steel climbing ladder, cantilever walkway safety
-   guardrails, crimson decorative tank band, vertical supply riser pipes & lightning rod;
-2) Tall tapered red-brick county factory smokestack (`红砖厂房大烟囱`, height 29.0 m) with
-   steel climbing rungs, tension rings, red-and-white aviation warning bands, brick flue
-   tunnel & adjoining boiler hall with clerestory monitor roof vent & coal bunker;
-3) Lattice steel TV & radio relay tower (`电视转播铁塔`, height 35.6 m) with continuous tapered
-   corner legs, vertex-to-vertex X-bracing, microwave relay dishes & warning beacon.
+The county water tower (县自来水塔), one of the three skyline landmarks that used to share a
+single 48 m mesh (the smokestack + boiler hall is now ``env_county_smokestack_boiler``, the TV
+relay tower ``env_county_tv_relay_tower``). Built around its own axis: a stepped concrete
+plinth, a tapering octagonal red-brick shaft with concrete string courses and recessed slit
+windows on sills, an arched iron entry door under a concrete lintel, a corbelled cantilever
+walkway with a tubular guardrail, a ribbed concrete tank drum with a red brick accent band, a
+domed lid with a vent lantern and a lightning rod, a caged steel ladder and two riser pipes
+held by wall brackets.
+
+Slots (lookdev assigns by index): 0 brick, 1 concrete, 2 white paint, 3 iron, 4 dark glass.
 """
 
 from __future__ import annotations
@@ -21,268 +22,277 @@ ROOT = Path(__file__).resolve().parents[4]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import bmesh  # noqa: E402
-import bpy  # noqa: E402
-from mathutils import Matrix, Vector  # noqa: E402
-
-from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
-    add_box,
-    add_box_bottom,
-    add_cylinder,
-    add_lathe,
-    add_sphere,
-    build_mesh_object,
-    run_build_and_save,
+from scenes.vintage_old_school.assets._craft_prop import (  # noqa: E402
+    Part,
+    box,
+    cbox,
+    lathe,
+    ring,
+    rod,
+    rot_axes,
+    run,
+    sweep,
 )
 
 ASSET_ID = "env_county_landmarks_tower"
 OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
+SLOTS = [
+    "SLOT_BRICK_RED",
+    "SLOT_CONCRETE_AGED",
+    "SLOT_WALL_PLASTER",
+    "SLOT_METAL_IRON",
+    "SLOT_CHALKBOARD",
+]
+BRICK, CONC, PAINT, IRON, GLASS = range(5)
+
+SHAFT_Z0, SHAFT_Z1 = 0.9, 14.1
+SHAFT_R0, SHAFT_R1 = 2.55, 2.05
+OCT = math.cos(math.pi / 8.0)  # octagon apothem / circumradius
+DECK_R = 3.58
+LADDER_X = -2.75
 
 
-def _add_strut(
-    bm: bmesh.types.BMesh,
-    p0: tuple[float, float, float],
-    p1: tuple[float, float, float],
-    thickness: float,
-    *,
-    mat_idx: int = 3,
-) -> None:
-    """Create a square-section steel strut connecting `p0` to `p1` vertex-to-vertex."""
-    v0 = Vector(p0)
-    v1 = Vector(p1)
-    diff = v1 - v0
-    length = diff.length
-    if length < 1e-4:
-        return
-    mid = (v0 + v1) * 0.5
-    rot_q = Vector((0.0, 0.0, 1.0)).rotation_difference(diff.normalized())
-    xf = Matrix.Translation(mid) @ rot_q.to_matrix().to_4x4()
-    res = bmesh.ops.create_cube(bm, size=1.0)
-    verts = res["verts"]
-    for v in verts:
-        v.co.x *= thickness
-        v.co.y *= thickness
-        v.co.z *= length
-        v.co = xf @ v.co
-    for f in {face for v in verts for face in v.link_faces}:
-        f.material_index = mat_idx
+def shaft_r(z: float) -> float:
+    t = (z - SHAFT_Z0) / (SHAFT_Z1 - SHAFT_Z0)
+    return SHAFT_R0 + (SHAFT_R1 - SHAFT_R0) * t
 
 
-def build() -> bpy.types.Object:
-    # Material indices:
-    # 0 = SLOT_BRICK_RED (red-brick water tower shaft, tank stripe, smokestack & boiler hall)
-    # 1 = SLOT_CONCRETE_AGED (concrete water tank drum, rings, foundations, cap)
-    # 2 = SLOT_WALL_PLASTER (white aviation warning bands & upper relay tower sections)
-    # 3 = SLOT_METAL_IRON (steel tension bands, guardrails, ladders, riser pipes, X-bracing)
-    # 4 = SLOT_ROOF_TILE (factory boiler hall pitched clay-tile roof & monitor vent roof)
-    # 5 = SLOT_CHALKBOARD (dark recessed narrow tower windows, boiler glazing & coal heap)
-    bm = bmesh.new()
+def _coursed() -> list[tuple[float, float]]:
+    """Shaft profile with a recessed mortar joint every brick course band (0.15 m)."""
+    out = []
+    n = round((SHAFT_Z1 - SHAFT_Z0) / 0.15)
+    for k in range(n):
+        z0 = SHAFT_Z0 + k * (SHAFT_Z1 - SHAFT_Z0) / n
+        z1 = SHAFT_Z0 + (k + 1) * (SHAFT_Z1 - SHAFT_Z0) / n
+        out += [(shaft_r(z0) - 0.012, z0), (shaft_r(z0 + 0.03), z0 + 0.03)]
+        out += [(shaft_r(z1 - 0.03), z1 - 0.03)]
+    out.append((SHAFT_R1, SHAFT_Z1))
+    return out
 
-    # --- 1. Elevated County Water Tower (`县自来水塔`, centered at x = -16.0, y = 0.0) ---
-    wx, wy = -16.0, 0.0
-    add_cylinder(bm, (wx, wy, 0.45), 3.1, 2.9, 0.90, segments=8, mat_idx=1)
-    add_cylinder(bm, (wx, wy, 7.50), 2.55, 2.05, 13.2, segments=8, mat_idx=0)
-    # Recessed iron access door + concrete lintel at shaft base (+Y face)
-    add_box_bottom(bm, wx, wy + 2.52, 0.90, 0.96, 0.14, 1.98, mat_idx=3)
-    add_box_bottom(bm, wx, wy + 2.58, 2.88, 1.18, 0.20, 0.20, mat_idx=1)
 
-    for bz in (4.0, 8.2, 12.4):
-        r_band = 2.55 - (bz / 14.0) * 0.45
-        add_cylinder(bm, (wx, wy, bz), r_band + 0.14, r_band + 0.14, 0.30, segments=8, mat_idx=1)
-    for wz in (3.0, 6.2, 9.6, 12.8):
-        for ang_deg in (0.0, 90.0, 180.0, 270.0):
-            ang = math.radians(ang_deg)
-            rw = 2.30 - (wz / 14.0) * 0.35
-            add_box(
-                bm,
-                (wx + rw * math.cos(ang), wy + rw * math.sin(ang), wz),
-                (0.18, 0.48, 1.15),
-                rot_deg=(0.0, 0.0, ang_deg),
-                mat_idx=5,
-            )
-
-    # Corbeled concrete cantilever ring + ribbed tank drum + crimson architectural accent band
-    add_lathe(
-        bm,
-        [(2.05, 13.8), (3.45, 14.7), (3.55, 15.1), (3.50, 19.2), (3.68, 19.5)],
-        segments=16,
-        center=(wx, wy, 0.0),
-        close_top=True,
-        mat_idx=1,
-    )
-    add_cylinder(bm, (wx, wy, 17.2), 3.56, 3.56, 0.56, segments=16, mat_idx=0)
-    for ri in range(16):
-        ang = (2.0 * math.pi * ri) / 16.0
-        add_box(
-            bm,
-            (wx + 3.55 * math.cos(ang), wy + 3.55 * math.sin(ang), 17.2),
-            (0.18, 0.22, 4.2),
-            rot_deg=(0.0, 0.0, math.degrees(ang)),
-            mat_idx=1,
-        )
-
-    # Cantilever walkway circular steel safety guardrail (`z = 14.9 .. 16.0 m`)
-    guard_r = 3.58
-    for gi in range(16):
-        ang = (2.0 * math.pi * gi) / 16.0
-        gx, gy = wx + guard_r * math.cos(ang), wy + guard_r * math.sin(ang)
-        add_cylinder(bm, (gx, gy, 15.42), 0.035, 0.035, 1.05, segments=6, mat_idx=3)
-    for rail_z in (15.48, 15.94):
-        for gi in range(16):
-            a0 = (2.0 * math.pi * gi) / 16.0
-            a1 = (2.0 * math.pi * ((gi + 1) % 16)) / 16.0
-            _add_strut(
-                bm,
-                (wx + guard_r * math.cos(a0), wy + guard_r * math.sin(a0), rail_z),
-                (wx + guard_r * math.cos(a1), wy + guard_r * math.sin(a1), rail_z),
-                0.045,
-                mat_idx=3,
-            )
-
-    # Exterior steel caged climbing ladder (-X side) + vertical water supply/overflow pipes
-    lx = wx - 2.65
-    for sy_l in (-0.24, 0.24):
-        add_cylinder(bm, (lx, wy + sy_l, 7.6), 0.03, 0.03, 13.4, segments=6, mat_idx=3)
-    for rz_l in range(2, 15):
-        add_box_bottom(bm, lx, wy, float(rz_l), 0.03, 0.48, 0.03, mat_idx=3)
-    for py_off in (-0.52, 0.52):
-        add_cylinder(bm, (wx + 2.15, wy + py_off, 7.4), 0.11, 0.11, 13.8, segments=10, mat_idx=3)
-
-    add_lathe(
-        bm,
-        [(3.72, 19.45), (1.80, 20.65), (0.65, 21.15), (0.65, 21.70), (0.05, 22.15)],
-        segments=16,
-        center=(wx, wy, 0.0),
-        close_top=True,
-        mat_idx=1,
-    )
-    add_cylinder(bm, (wx, wy, 22.85), 0.04, 0.015, 1.50, segments=8, mat_idx=3)
-
-    # --- 2. Red-Brick County Factory Smokestack & Boiler Workshop (x = +4.5, y = +2.5) ---
-    cx, cy = 4.5, 2.5
-    add_box_bottom(bm, cx, cy, 0.0, 3.2, 3.2, 4.5, bevel=0.03, mat_idx=0)
-    add_box_bottom(bm, cx, cy, 4.4, 3.45, 3.45, 0.30, bevel=0.02, mat_idx=1)
-    # Arched brick flue tunnel connecting boiler hall (x = +6.5) into stack pedestal (x = +4.5)
-    add_box_bottom(bm, cx + 1.85, cy, 0.0, 2.4, 2.1, 2.65, bevel=0.02, mat_idx=0)
-    add_box_bottom(bm, cx + 1.85, cy, 2.65, 2.4, 2.25, 0.22, mat_idx=1)
-    stack_segs = (
-        (4.5, 18.5, 1.42, 0.96, 0),
-        (18.5, 21.0, 0.96, 0.88, 2),
-        (21.0, 23.5, 0.88, 0.80, 0),
-        (23.5, 26.0, 0.80, 0.72, 2),
-        (26.0, 28.5, 0.72, 0.65, 0),
-    )
-    for z0, z1, r0, r1, m_idx in stack_segs:
-        add_cylinder(bm, (cx, cy, 0.5 * (z0 + z1)), r0, r1, z1 - z0, segments=16, mat_idx=m_idx)
-    for hz in (8.0, 12.0, 16.0, 20.0, 24.0, 28.3):
-        frac = (hz - 4.5) / 24.0
-        rh = 1.42 * (1.0 - frac) + 0.65 * frac + 0.07
-        add_cylinder(bm, (cx, cy, hz), rh, rh, 0.14, segments=16, mat_idx=3)
-    add_cylinder(bm, (cx, cy, 28.65), 0.78, 0.82, 0.35, segments=16, mat_idx=1)
-
-    # Adjoining brick factory boiler hall with clerestory monitor vent & side coal bunker
-    fx, fy = 12.5, 2.5
-    add_box_bottom(bm, fx, fy, 0.0, 12.0, 8.2, 5.4, mat_idx=0)
-    add_box_bottom(bm, fx, fy, 0.0, 12.3, 8.5, 0.45, mat_idx=1)
-    for sx_g in (-1.0, 1.0):
-        gx = fx + sx_g * 5.86
-        for gi in range(5):
-            frac = (gi + 0.5) / 5.0
-            gd = 8.1 * (1.0 - frac * 0.92)
-            gz = 5.4 + gi * (2.05 / 5.0)
-            add_box_bottom(bm, gx, fy, gz, 0.28, gd, 2.05 / 5.0 + 0.04, mat_idx=0)
-    for fxi in (-4.2, -1.4, 1.4, 4.2):
-        for side_y in (-1.0, 1.0):
-            add_box_bottom(bm, fx + fxi, fy + side_y * 4.12, 2.4, 1.85, 0.06, 2.1, mat_idx=5)
-            add_box_bottom(bm, fx + fxi, fy + side_y * 4.15, 2.34, 1.98, 0.14, 0.10, mat_idx=1)
-    for side in (-1.0, 1.0):
-        add_box(
-            bm,
-            (fx, fy + side * 2.25, 6.55),
-            (12.6, 4.85, 0.18),
-            rot_deg=(-side * 24.0, 0.0, 0.0),
-            mat_idx=4,
-        )
-    add_box_bottom(bm, fx, fy, 7.45, 12.7, 0.32, 0.22, mat_idx=4)
-    # Raised clerestory monitor roof vent along boiler hall ridge (`屋顶气楼天窗`)
-    add_box_bottom(bm, fx, fy, 7.25, 7.6, 2.1, 0.95, mat_idx=0)
-    for side in (-1.0, 1.0):
-        add_box_bottom(bm, fx, fy + side * 1.06, 7.45, 7.2, 0.05, 0.58, mat_idx=5)
-        add_box(
-            bm,
-            (fx, fy + side * 0.65, 8.38),
-            (8.0, 1.45, 0.12),
-            rot_deg=(-side * 20.0, 0.0, 0.0),
-            mat_idx=4,
-        )
-    # Concrete coal bunker with coal pile beside boiler hall (-Y wall)
-    add_box_bottom(bm, fx - 2.4, fy - 5.1, 0.0, 4.2, 2.0, 1.05, mat_idx=1)
-    add_box_bottom(bm, fx - 2.4, fy - 5.1, 0.35, 3.8, 1.6, 0.72, mat_idx=5)
-
-    # --- 3. Lattice Steel TV & Radio Relay Tower (`电视转播铁塔`, x = -4.0, y = -8.5) ---
-    tx, ty = -4.0, -8.5
-    tower_h = 31.0
-    levels = 7
-    level_h = tower_h / levels
-    for sx in (-1.0, 1.0):
-        for sy in (-1.0, 1.0):
-            add_box_bottom(bm, tx + sx * 2.6, ty + sy * 2.6, 0.0, 0.72, 0.72, 0.65, mat_idx=1)
-
-    for li in range(levels):
-        z0 = li * level_h
-        z1 = (li + 1) * level_h
-        w0 = 2.6 * (1.0 - (li / levels) * 0.78)
-        w1 = 2.6 * (1.0 - ((li + 1) / levels) * 0.78)
-        m_sec = 0 if li % 2 == 0 else 2
-        c0 = [
-            (tx - w0, ty - w0, z0),
-            (tx + w0, ty - w0, z0),
-            (tx + w0, ty + w0, z0),
-            (tx - w0, ty + w0, z0),
-        ]
-        c1 = [
-            (tx - w1, ty - w1, z1),
-            (tx + w1, ty - w1, z1),
-            (tx + w1, ty + w1, z1),
-            (tx - w1, ty + w1, z1),
-        ]
-        for k in range(4):
-            _add_strut(bm, c0[k], c1[k], 0.16, mat_idx=m_sec)
-        for k in range(4):
-            kn = (k + 1) % 4
-            _add_strut(bm, c1[k], c1[kn], 0.10, mat_idx=m_sec)
-            _add_strut(bm, c0[k], c1[kn], 0.068, mat_idx=3)
-            _add_strut(bm, c0[kn], c1[k], 0.068, mat_idx=3)
-
-    add_box_bottom(bm, tx, ty, 22.0, 2.4, 2.4, 0.20, mat_idx=3)
-    for dy_d, rot_z in ((-1.25, 0.0), (1.25, 180.0)):
-        add_cylinder(
-            bm,
-            (tx, ty + dy_d, 23.1),
-            0.72,
-            0.58,
-            0.34,
-            segments=14,
-            rot_deg=(90.0, 0.0, rot_z),
-            mat_idx=2,
-        )
-    add_cylinder(bm, (tx, ty, 33.2), 0.09, 0.04, 4.6, segments=10, mat_idx=2)
-    add_sphere(bm, (tx, ty, 35.6), 0.18, u_segments=10, v_segments=8, mat_idx=0)
-
-    return build_mesh_object(
-        ASSET_ID,
+def _shaft(bm) -> None:
+    lathe(
         bm,
         [
-            "SLOT_BRICK_RED",
-            "SLOT_CONCRETE_AGED",
-            "SLOT_WALL_PLASTER",
-            "SLOT_METAL_IRON",
-            "SLOT_ROOF_TILE",
-            "SLOT_CHALKBOARD",
+            (0.004, 0.0),
+            (3.1, 0.0),
+            (3.1, 0.45),
+            (2.95, 0.5),
+            (2.95, 0.82),
+            (2.7, 0.9),
+            (0.004, 0.9),
         ],
-        uv_scale=0.32,
+        (0.0, 0.0, 0.0),
+        seg=8,
+        mat=CONC,
     )
+    lathe(
+        bm,
+        [(0.004, SHAFT_Z0), *_coursed(), (0.004, SHAFT_Z1)],
+        (0.0, 0.0, 0.0),
+        seg=8,
+        mat=BRICK,
+    )
+    for z in (4.0, 8.2, 12.4):  # concrete string courses
+        r = shaft_r(z)
+        lathe(
+            bm,
+            [
+                (r - 0.05, z),
+                (r + 0.14, z),
+                (r + 0.16, z + 0.08),
+                (r + 0.14, z + 0.3),
+                (r - 0.05, z + 0.3),
+            ],
+            (0.0, 0.0, 0.0),
+            seg=8,
+            mat=CONC,
+        )
+    for z in (2.6, 5.6, 9.2, 12.6):  # slit windows on the faces away from the door
+        for k in range(8):
+            if k == 2:
+                continue
+            a = 2.0 * math.pi * (k + 0.5) / 8.0
+            r = shaft_r(z + 0.6) * OCT
+            ax = rot_axes(0.0, 0.0, math.degrees(a))
+            c, s = math.cos(a), math.sin(a)
+            cbox(bm, (r * c, r * s, z + 0.6), (0.1, 0.5, 1.15), r=0.01, mat=GLASS, axes=ax)
+            cbox(
+                bm,
+                ((r + 0.06) * c, (r + 0.06) * s, z - 0.02),
+                (0.16, 0.7, 0.08),
+                r=0.01,
+                mat=CONC,
+                axes=ax,
+            )
+            cbox(
+                bm,
+                ((r + 0.03) * c, (r + 0.03) * s, z + 1.23),
+                (0.1, 0.66, 0.12),
+                r=0.01,
+                mat=CONC,
+                axes=ax,
+            )
+    # entry door on +Y: iron leaf, brick reveal, concrete lintel and an arched head
+    dy = shaft_r(1.9) * OCT
+    box(bm, 0.0, dy - 0.02, 0.9, 1.0, 0.12, 2.0, r=0.01, mat=IRON)
+    for sx in (-0.58, 0.58):
+        box(bm, sx, dy + 0.05, 0.9, 0.16, 0.16, 2.1, r=0.01, mat=BRICK)
+    box(bm, 0.0, dy + 0.06, 2.95, 1.36, 0.22, 0.2, r=0.012, mat=CONC)
+    lathe(
+        bm,
+        [(0.004, 0.0), (0.5, 0.0), (0.5, 0.05), (0.004, 0.05)],
+        (0.0, dy + 0.08, 2.9),
+        axis=(0.0, 1.0, 0.0),
+        seg=12,
+        mat=CONC,
+    )
+    for k in range(4):  # door battens
+        box(bm, -0.3 + k * 0.2, dy + 0.04, 0.95, 0.03, 0.03, 1.9, r=0.004, mat=IRON)
+    rod(bm, (0.3, dy + 0.1, 1.85), (0.3, dy + 0.18, 1.85), 0.02, seg=6, mat=IRON)  # handle
+    box(bm, 0.0, dy + 0.4, 0.45, 1.6, 0.8, 0.45, r=0.02, mat=CONC)  # step
+
+
+def _tank(bm) -> None:
+    lathe(
+        bm,
+        [
+            (0.004, 13.8),
+            (2.05, 13.8),
+            (3.45, 14.7),
+            (3.66, 14.75),
+            (3.66, 14.9),
+            (3.5, 14.95),
+            (3.5, 19.2),
+            (3.68, 19.45),
+            (0.004, 19.45),
+        ],
+        (0.0, 0.0, 0.0),
+        seg=24,
+        mat=CONC,
+    )
+    lathe(
+        bm,
+        [(3.52, 16.92), (3.6, 16.92), (3.6, 17.48), (3.52, 17.48)],
+        (0.0, 0.0, 0.0),
+        seg=24,
+        mat=BRICK,
+    )
+    for k in range(16):  # pilaster ribs
+        a = 2.0 * math.pi * (k + 0.5) / 16.0
+        cbox(
+            bm,
+            (3.56 * math.cos(a), 3.56 * math.sin(a), 17.05),
+            (0.18, 0.22, 4.1),
+            r=0.015,
+            mat=CONC,
+            axes=rot_axes(0.0, 0.0, math.degrees(a)),
+        )
+    for k in range(10):  # corbel brackets under the walkway
+        a = 2.0 * math.pi * k / 10.0
+        c, s = math.cos(a), math.sin(a)
+        sweep(
+            bm,
+            0.22,
+            0.22,
+            [(2.2 * c, 2.2 * s, 13.6), (2.9 * c, 2.9 * s, 14.2), (3.4 * c, 3.4 * s, 14.62)],
+            mat=CONC,
+        )
+    for k in range(24):  # walkway guardrail
+        c, s = (
+            DECK_R * math.cos(2.0 * math.pi * k / 24.0),
+            DECK_R * math.sin(2.0 * math.pi * k / 24.0),
+        )
+        rod(bm, (c, s, 14.9), (c, s, 15.98), 0.03, seg=6, mat=IRON)
+    for z in (15.45, 15.96):
+        ring(bm, DECK_R, 0.03, (0.0, 0.0, z), seg=32, tseg=6, mat=IRON)
+    ring(bm, DECK_R, 0.015, (0.0, 0.0, 15.05), seg=32, tseg=4, mat=IRON)
+    # domed lid, vent lantern and lightning rod
+    lathe(
+        bm,
+        [
+            (0.004, 19.4),
+            (3.72, 19.4),
+            (3.72, 19.55),
+            (2.9, 20.05),
+            (1.8, 20.6),
+            (0.7, 21.1),
+            (0.004, 21.15),
+        ],
+        (0.0, 0.0, 0.0),
+        seg=24,
+        mat=CONC,
+    )
+    lathe(
+        bm,
+        [(0.004, 21.1), (0.62, 21.1), (0.62, 21.6), (0.004, 21.6)],
+        (0.0, 0.0, 0.0),
+        seg=12,
+        mat=PAINT,
+    )
+    for k in range(6):  # louvre fins
+        a = 2.0 * math.pi * k / 6.0
+        cbox(
+            bm,
+            (0.63 * math.cos(a), 0.63 * math.sin(a), 21.35),
+            (0.04, 0.3, 0.38),
+            r=0.006,
+            mat=IRON,
+            axes=rot_axes(0.0, 0.0, math.degrees(a)),
+        )
+    lathe(
+        bm,
+        [(0.004, 21.6), (0.8, 21.6), (0.6, 21.85), (0.05, 22.15), (0.004, 22.18)],
+        (0.0, 0.0, 0.0),
+        seg=12,
+        mat=IRON,
+    )
+    rod(bm, (0.0, 0.0, 22.1), (0.0, 0.0, 23.6), 0.035, r1=0.012, seg=8, mat=IRON)
+    ring(bm, 0.14, 0.012, (0.0, 0.0, 22.6), seg=12, tseg=4, mat=IRON)
+
+
+def _ladder_pipes(bm) -> None:
+    def lx(z: float) -> float:
+        return LADDER_X + 0.5 * (z - 0.9) / 13.85
+
+    for sy in (-0.24, 0.24):
+        rod(bm, (lx(0.9), sy, 0.9), (lx(14.75), sy, 14.75), 0.03, seg=6, mat=IRON)
+    for k in range(46):
+        z = 1.2 + k * 0.3
+        rod(bm, (lx(z), -0.24, z), (lx(z), 0.24, z), 0.016, seg=4, mat=IRON)
+    for k in range(10):  # safety cage hoops and three straps
+        z = 3.2 + k * 1.2
+        hoop = [
+            (lx(z) - 0.36 * math.sin(math.radians(t)), 0.36 * math.cos(math.radians(t)), z)
+            for t in range(0, 181, 20)
+        ]
+        sweep(bm, 0.03, 0.04, hoop, mat=IRON)
+    for t in (50.0, 90.0, 130.0):
+        y, dx = 0.36 * math.cos(math.radians(t)), 0.36 * math.sin(math.radians(t))
+        rod(bm, (lx(3.2) - dx, y, 3.2), (lx(14.0) - dx, y, 14.0), 0.012, seg=4, mat=IRON)
+    for py in (-0.52, 0.52):  # supply and overflow risers with wall brackets
+        rod(bm, (2.62, py, 0.2), (2.17, py, 14.0), 0.11, seg=12, mat=IRON)
+        for z in (2.5, 6.0, 9.5, 13.0):
+            x = 2.62 - 0.45 * (z - 0.2) / 13.8
+            rod(bm, (x - 0.2, py, z), (x, py, z), 0.03, seg=6, mat=IRON)
+            ring(bm, 0.125, 0.02, (x, py, z), seg=12, tseg=4, mat=IRON)
+        lathe(
+            bm,
+            [(0.004, 0.0), (0.2, 0.0), (0.2, 0.2), (0.12, 0.25), (0.004, 0.25)],
+            (2.62, py, 0.0),
+            seg=10,
+            mat=CONC,
+        )
+
+
+PARTS = [Part("", SLOTS, (_shaft, _tank, _ladder_pipes), uv_scale=0.6, sharp_deg=40.0)]
+
+
+def build():
+    from scenes.vintage_old_school.assets._craft_prop import build_parts
+
+    return build_parts(ASSET_ID, PARTS)
 
 
 if __name__ == "__main__":
-    run_build_and_save(ASSET_ID, build, OUT_BLEND)
+    run(ASSET_ID, PARTS, OUT_BLEND)

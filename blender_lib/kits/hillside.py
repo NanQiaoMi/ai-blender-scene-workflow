@@ -1,0 +1,335 @@
+"""``hillside`` kit planner: a temple / shrine approach climbing out of a street — a granite stair
+flight with cheek walls, a battered retaining wall holding a raised terrace, a stone paifang on
+the terrace, a flagged walk and stone lanterns.
+
+Pure Python. The environment frame has its origin at the foot of the stair (first nosing, on the
+ground, stair centre line) and the stair climbs toward **+Y**. The retaining wall's battered face
+runs along X so that its top edge meets the last tread; the stair opening in the wall is exactly
+the stair's overall width. The terrace behind the wall is not geometry of this kit: it is a
+``raise`` the terrain kit applies to its heightfield (see :func:`hillside_raise`), so grass,
+embankments round the wall ends and the hill forest all stay one surface. See
+``docs/ENV_KITS.md``.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+from blender_lib.kits.approach import (
+    NOSING,
+    lantern_size,
+    paifang_size,
+    retaining_extent,
+    retaining_size,
+    stair_layout,
+    stair_size,
+)
+from blender_lib.kits.enclosure import _issue
+from blender_lib.kits.facade import STEP_RISE
+from blender_lib.kits.grounds import PATH_KERB_W, PATH_SINK
+from blender_lib.kits.model import ASSET_ID_MAX, KitIssue, KitPart, KitPlan, num
+
+Rect = tuple[float, float, float, float]  # x0, y0, x1, y1 (environment frame)
+
+DEFAULT_STAIRS = {
+    "width": 3.2,
+    "steps": 18,
+    "rise": 0.16,
+    "run": 0.36,
+    "landing_every": 9,
+    "landing_depth": 1.4,
+    "cheek": 0.45,
+    "cheek_h": 0.55,
+}
+DEFAULT_WALLS = {"left": 10.0, "right": 10.0, "thickness": 0.9, "batter": 0.08, "pier_spacing": 4.0}
+DEFAULT_TERRACE = {"depth": 14.0, "band": 7.0}
+DEFAULT_PAIFANG = {"at": 4.5, "bays": 3, "span": 3.6, "side_span": 2.5, "height": 6.2}
+DEFAULT_WALK = {"width": 2.4}
+DEFAULT_LANTERNS = {"at": [2.0], "offset": 2.3, "height": 1.9}
+WALL_MIN_T = 0.25  # stone left at the wall top behind a battered face
+TERRACE_SINK = 0.02  # terrace furniture beds this far into the turf
+
+
+def _merge(p: Mapping[str, Any], key: str, default: Mapping[str, Any]) -> dict[str, Any] | None:
+    v = p.get(key, {})
+    if v is False:
+        return None
+    return {**default, **(v or {})}
+
+
+def hillside_layout(env: Mapping[str, Any]) -> dict[str, Any]:
+    """All placements (environment frame) the planner, the footprints and the terrace use."""
+    p = env.get("params") or {}
+    st = _merge(p, "stairs", DEFAULT_STAIRS) or dict(DEFAULT_STAIRS)
+    walls = _merge(p, "walls", DEFAULT_WALLS)
+    terrace = _merge(p, "terrace", DEFAULT_TERRACE) or dict(DEFAULT_TERRACE)
+    pf = _merge(p, "paifang", DEFAULT_PAIFANG)
+    walk = _merge(p, "walk", DEFAULT_WALK)
+    lan = _merge(p, "lanterns", DEFAULT_LANTERNS)
+    lay = stair_layout(st)
+    Ls, H = lay["length"], lay["height"]
+    sw, sl, _sh = stair_size(st)
+    out: dict[str, Any] = {
+        "p": p,
+        "stairs": st,
+        "Ls": Ls,
+        "H": H,
+        "stair_rect": (-sw / 2, -NOSING, sw / 2, Ls),
+        "stair_center": (0.0, round((Ls - NOSING) / 2, 4)),
+        "stair_w": sw,
+        "walls": walls,
+        "terrace": terrace,
+        "paifang": pf,
+        "walk": walk,
+        "lanterns": lan,
+        "seed": int(p.get("seed", 3)),
+    }
+    batter = num(walls or {}, "batter", 0.08)
+    t = num(walls or {}, "thickness", 0.9)
+    face0 = Ls - batter * H  # wall face at its foot: the top edge then meets the last tread
+    top_face = Ls  # face line at the wall top
+    out["face0"] = round(face0, 4)
+    back = round(face0 + t, 4) if walls else Ls
+    out["wall_back"] = back
+    x_lo, x_hi = -sw / 2, sw / 2
+    if walls:
+        x_lo -= num(walls, "left", 10.0)
+        x_hi += num(walls, "right", 10.0)
+        wp = {
+            "length": round(x_hi - x_lo, 4),
+            "height": H,
+            "thickness": t,
+            "batter": batter,
+            "pier_spacing": num(walls, "pier_spacing", 4.0),
+            "opening": {"at": round(-(x_lo + x_hi) / 2, 4), "width": round(sw, 4)},
+            "seed": out["seed"] + 5,
+        }
+        ext = retaining_extent(wp)
+        out["wall_params"] = wp
+        out["wall_center"] = (round((x_lo + x_hi) / 2, 4), round(face0 - ext["shift"], 4))
+        out["wall_rect"] = (x_lo, face0 + ext["front"], x_hi, face0 + ext["back"])
+    out["x_range"] = (round(x_lo, 4), round(x_hi, 4))
+    # terrace: flat at H from just behind the wall top to `depth` behind the wall
+    depth = num(terrace, "depth", 14.0)
+    band = num(terrace, "band", 7.0)
+    ty0 = round(top_face + 0.10, 4)
+    ty1 = round(back + depth, 4)
+    if walls:  # the embankment eases down inside the wall's length, so no earth spills past it
+        inner = (
+            round(x_lo + min(band, (x_hi - x_lo) / 4), 4),
+            round(x_hi - min(band, (x_hi - x_lo) / 4), 4),
+        )
+    else:
+        inner = (round(x_lo, 4), round(x_hi, 4))
+    out["terrace_rect"] = (inner[0], ty0, inner[1], ty1)
+    out["band"] = band
+    # walk, paifang, lanterns on the terrace (z = H)
+    if walk:
+        wl = num(walk, "length", max(2.0, depth - 1.0))
+        ww = num(walk, "width", 2.4)
+        y0 = back - 0.02
+        out["walk_params"] = {"length": round(wl, 4), "width": round(ww, 4), "seed": out["seed"]}
+        out["walk_center"] = (0.0, round(y0 + wl / 2, 4))
+        out["walk_rect"] = (-ww / 2 - PATH_KERB_W, y0, ww / 2 + PATH_KERB_W, y0 + wl)
+    if pf:
+        pp = {k: pf[k] for k in ("bays", "span", "side_span", "height") if k in pf}
+        pp["seed"] = out["seed"] + 9
+        pw, pd, _ = paifang_size(pp)
+        y = back + num(pf, "at", 4.5)
+        out["paifang_params"] = pp
+        out["paifang_center"] = (0.0, round(y, 4))
+        out["paifang_rect"] = (-pw / 2, y - pd / 2, pw / 2, y + pd / 2)
+        out["paifang_post_rect"] = (-pw / 2 + 0.6, y - 0.75, pw / 2 - 0.6, y + 0.75)
+    lanterns = []
+    if lan:
+        lp = {"height": num(lan, "height", 1.9)}
+        lw, ld, _ = lantern_size(lp)
+        off = num(lan, "offset", 2.3)
+        for a in lan.get("at") or []:
+            y = back + float(a)
+            for sx in (-1, 1):
+                lanterns.append((round(sx * off, 4), round(y, 4)))
+        out["lantern_params"] = lp
+        out["lantern_rects"] = [
+            (x - lw / 2, y - ld / 2, x + lw / 2, y + ld / 2) for x, y in lanterns
+        ]
+    out["lanterns_at"] = lanterns
+    return out
+
+
+def _poly(r: Rect) -> list[tuple[float, float]]:
+    return [(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])]
+
+
+def hillside_footprints(env: Mapping[str, Any]) -> list[list[tuple[float, float]]]:
+    """Solid ground footprints (KIT_ENV_OVERLAP): stair, wall, paifang posts, lanterns."""
+    lay = hillside_layout(env)
+    rects = [lay["stair_rect"]]
+    if "wall_rect" in lay:
+        rects.append(lay["wall_rect"])
+    if "paifang_post_rect" in lay:
+        rects.append(lay["paifang_post_rect"])
+    rects += lay.get("lantern_rects", [])
+    return [_poly(r) for r in rects]
+
+
+def hillside_cover(env: Mapping[str, Any]) -> list[list[tuple[float, float]]]:
+    """Ground the terrain is carved under: the stair only (the wall holds the terrace earth)."""
+    return [_poly(hillside_layout(env)["stair_rect"])]
+
+
+def hillside_raise(env: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The terrace (environment frame): flat at the stair top behind the wall, front edge held by
+    the wall across its length; ``clear`` = rects the forest keeps off (wall, walk, paifang,
+    lanterns, plus a margin)."""
+    lay = hillside_layout(env)
+    clear = [lay["terrace_rect"]]
+    for k in ("wall_rect", "walk_rect", "paifang_rect"):
+        if k in lay:
+            r = lay[k]
+            clear.append((r[0] - 1.0, r[1] - 1.0, r[2] + 1.0, r[3] + 1.0))
+    return [
+        {
+            "rect": list(lay["terrace_rect"]),
+            "z": lay["H"],
+            "band": lay["band"],
+            "front": "south",
+            "hard": list(lay["x_range"]),
+            "clear": [list(c) for c in clear],
+        }
+    ]
+
+
+def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
+    env_id = str(env.get("id", ""))
+    issues: list[KitIssue] = []
+    lay = hillside_layout(env)
+    st, walls, H = lay["stairs"], lay["walls"], lay["H"]
+    rise = num(st, "rise", 0.16)
+    if not STEP_RISE[0] - 1e-6 <= rise <= STEP_RISE[1] + 1e-6:
+        _issue(
+            issues,
+            env_id,
+            "KIT_STEP_RISE",
+            f"stairs.rise {rise:.3f} m outside {STEP_RISE[0]}..{STEP_RISE[1]} m",
+        )
+    run = num(st, "run", 0.36)
+    if not 0.26 <= run <= 0.60:
+        _issue(issues, env_id, "KIT_PARAM", f"stairs.run {run} outside 0.26..0.60 m")
+    if not 2 <= int(st.get("steps", 18)) <= 60:
+        _issue(issues, env_id, "KIT_PARAM", "stairs.steps must be 2..60")
+    if not 1.0 <= num(st, "width", 3.2) <= 12.0:
+        _issue(issues, env_id, "KIT_PARAM", "stairs.width must be 1..12 m")
+    if walls:
+        t, batter = num(walls, "thickness", 0.9), num(walls, "batter", 0.08)
+        if t < batter * H + WALL_MIN_T:
+            _issue(
+                issues,
+                env_id,
+                "KIT_PARAM",
+                f"walls.thickness {t} m too thin for a {H:.2f} m wall with batter {batter}: "
+                f"needs >= {batter * H + WALL_MIN_T:.2f} m",
+            )
+        if not 0.0 <= batter <= 0.25:
+            _issue(issues, env_id, "KIT_PARAM", "walls.batter must be 0..0.25")
+    if float(env.get("rotation_deg_z", 0.0)) % 90.0:
+        _issue(
+            issues,
+            env_id,
+            "KIT_PARAM",
+            "hillside rotation_deg_z must be a multiple of 90 (the terrace is an axis-aligned "
+            "terrain raise)",
+        )
+    if any(i.code == "KIT_PARAM" for i in issues):
+        return KitPlan(env_id, "hillside", [], issues)
+
+    stair_params = {k: st[k] for k in DEFAULT_STAIRS if k in st}
+    stair_params["seed"] = lay["seed"]
+    parts = [
+        KitPart(
+            part="stairs",
+            piece="stair_flight",
+            name="granite stair flight with cheek walls",
+            params=stair_params,
+            roles=["step", "stone"],
+            size=stair_size(stair_params),
+            location=(*lay["stair_center"], 0.0),
+            collection="01_Architecture",
+        )
+    ]
+    if walls:
+        parts.append(
+            KitPart(
+                part="wall",
+                piece="retaining_wall",
+                name="battered granite retaining wall",
+                params=lay["wall_params"],
+                roles=["stone", "coping", "core"],
+                size=retaining_size(lay["wall_params"]),
+                location=(*lay["wall_center"], 0.0),
+                collection="01_Architecture",
+            )
+        )
+    top = round(H - TERRACE_SINK, 4)
+    if "walk_params" in lay:
+        wp = lay["walk_params"]
+        parts.append(
+            KitPart(
+                part="walk",
+                piece="sando_walk",
+                name="flagged walk to the gate",
+                params=wp,
+                roles=["paving", "kerb"],
+                size=(round(wp["width"] + 2 * PATH_KERB_W, 4), wp["length"], 0.15),
+                location=(*lay["walk_center"], round(H - PATH_SINK, 4)),
+                collection="03_Props",
+            )
+        )
+    if "paifang_params" in lay:
+        pp = lay["paifang_params"]
+        parts.append(
+            KitPart(
+                part="paifang",
+                piece="paifang",
+                name="three-bay stone paifang" if pp.get("bays", 3) == 3 else "stone paifang",
+                params=pp,
+                roles=["stone", "roof_tile", "plaque"],
+                size=paifang_size(pp),
+                location=(*lay["paifang_center"], top),
+                collection="01_Architecture",
+            )
+        )
+    if lay["lanterns_at"]:
+        lp = lay["lantern_params"]
+        first = lay["lanterns_at"][0]
+        part = KitPart(
+            part="lantern",
+            piece="stone_lantern",
+            name="hexagonal stone lantern",
+            params=lp,
+            roles=["stone"],
+            size=lantern_size(lp),
+            location=(*first, top),
+            collection="03_Props",
+        )
+        part.extra = [((x, y, top), 0.0) for x, y in lay["lanterns_at"][1:]]
+        parts.append(part)
+    for part in parts:
+        if len(f"{env_id}_{part.part}") > ASSET_ID_MAX:
+            _issue(
+                issues,
+                env_id,
+                "KIT_ID_LENGTH",
+                f"asset id {env_id}_{part.part} is longer than {ASSET_ID_MAX} characters",
+            )
+    return KitPlan(environment=env_id, kit="hillside", parts=parts, issues=issues)
+
+
+__all__ = [
+    "hillside_cover",
+    "hillside_footprints",
+    "hillside_layout",
+    "hillside_raise",
+    "plan_hillside",
+]
