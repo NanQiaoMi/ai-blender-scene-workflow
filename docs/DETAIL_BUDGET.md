@@ -131,7 +131,7 @@ uv run python -m tools.manifest_tool screen-budget scenes/<scene>/scene_manifest
 
 - 13 个 `add_box` 方块楼：`cuboid_area_ratio` 0.98–1.00，轮廓 1.39–1.76。6 栋 env_town_* 和公寓楼同时触发 `DETAIL_CUBOID_AREA` + `DETAIL_FLAT_OUTLINE`；报刊亭、公交站亭触发 `DETAIL_CUBOID_AREA`。
 - craft_kit 墙体、窗扇、门：`cuboid_area_ratio` 0.48–0.94，有洞口的立面轮廓 2.0–3.0。只有空白的北墙、东墙被 `DETAIL_PLAIN_PANELS` 拦下。
-- 新默认下 238 个资产里 156 个全过。其余红灯主要是 `DETAIL_THIN_BEVEL`（36 个，近景倒角太窄）和 `DETAIL_BLOB_FOLIAGE`（17 个，球形树冠），由 D2 / D4 逐步清掉。
+- 新默认下 238 个资产里 156 个全过。其余红灯主要是 `DETAIL_THIN_BEVEL`（36 个，近景倒角太窄）和 `DETAIL_BLOB_FOLIAGE`（17 个，球形树冠）。D2 已清掉全部球形树冠，倒角宽度由 D4 按资产逐个修。
 - `07_Horizon` 的远景方块屋顶 `context_distant_town_roofs_3d` 因集合豁免仍然通过，留给 D3 拆分。
 
 ### 已知欠账清单（只减不增）
@@ -191,6 +191,29 @@ v3 之前已经通过的资产，在新门禁下的发现记录在 [`tests/detai
 | 旋转体 | `add_lathe_axis` + `turned_profile`（带珠线的车削件）/ `dome_profile`（圆头螺钉、把手） | 低段数圆柱 |
 | 家具结构 | `tapered_leg_rings`（收分、可外撇的方腿）、`profiled_slab_rings`（拇指边桌面板） | 方腿、方板 |
 | 砌体 | `add_brick_wall`：顺砖 / 英式 / 弗拉芒式砌法，每块砖单独倒角并带 ±1.5 mm 凹凸、±0.35° 偏转，灰缝床后退 8 mm，洞口在砖和灰缝里一并留出 | 一整块红色平板 |
+
+**v2 新增（D2）**，同样全部是纯 Python，可离线度量，单测在 [`tests/test_craft_kit_v2.py`](../tests/test_craft_kit_v2.py)：
+
+| 需求 | 函数 | 代替的方块做法 |
+|---|---|---|
+| 真实洞口 | `slab_with_holes(width, height, thickness, holes)` 一体闭合网格：`terrace=None` 的洞口贯穿，窗侧、窗头、窗台面都建出来；所有洞口共用一套网格，面与面边对边相接，没有 T 形接缝。`add_wall_with_openings` 再补出挑窗台和凸过梁；`wall_openings_grid` 用来均匀排窗 | 墙面贴 1.5 cm 窗框薄片 / `subtract_rects` 拼条 |
+| 内凹与面板 | 同一个函数，洞口改用台阶环：`PANEL_TERRACE`（凹槽加凸起芯板）、`RECESS_TERRACE`（平凹板）；`add_inset_panel(grid=(列, 行))` 做门板、墙裙、柜门 | 一整块平板门 |
+| 形变 | `sag_points`（梁、屋脊、檐口、电线按跨度下垂）、`lean_points`（门框、栅栏、老墙不铅直）、`noise_points`（平滑种子噪声，振幅以米计，建议取 ≥ `relief_geometry_min_m`，保证 2 px 可见） | 完美直线、完美平面 |
+| 破损 | `chipped_box_rings`（崩角的砖、踏步、路缘石）、`drop_units`（缺瓦、掉砖、少板条，按种子确定）、`worn_tread_rings`（一体的牛鼻踏步：倒角收头，中间被踩出凹坑）、`stone_joints`（按变化长度把一条踏步拆成几块石头） | 崭新的方块 |
+| 拆板 | `plank_layout` / `add_planks`：每块板宽度、缝隙、高差、厚度、微扭都各不相同 | 一整块木板 |
+| 植被 | `leaf_cluster_mesh`（球壳上分开的 V 折叶片，每片约 0.01 m²）、`needle_spray_mesh`（沿下垂枝条排列的针叶扇片） | 每团约 60 面的光滑球、整圈实心裙边 |
+| 截面内缩 | `offset_loop`：沿角平分线向内偏移。扁长截面向质心收缩时上下边会横向滑动，用这个代替 | — |
+
+D2 已迁移的部分：
+- **`kits/nature.py`**
+  - 阔叶树和灌木改为叶簇：每团叶片数随球壳面积变化，单团 70–420 片。
+  - 针叶树改为每层 6–12 根下垂枝，枝上挂针叶扇片；层距从 H/0.85 加密到 H/0.55。
+  - 一棵 7 m 阔叶树约 2.6 万面，针叶树约 1.5 万面；离线量测和构建都在 1 秒内。
+- **老校园 `tree_cypress_perimeter`**：实心树冠核改为密叶簇，高度 5.353 m → 5.329 m，清单已同步。
+- **`kits/exterior.build_steps`**：每级踏步拆成 2–3 块磨损的牛鼻石，接缝 6 mm，不再是"圆角方块 + 圆棒"。
+- **度量**：平铺的地被（草坪、苗床土面）不再算作叶团"球"，即单块面积统计排除面积加权 |n_z| > 0.85 的构件。
+
+结果：欠账清单从 82 个资产降到 58 个，24 个资产的 `DETAIL_BLOB_FOLIAGE` 全部清零。
 
 范例前后对比（同一套度量，Blender 4.5.13）：
 

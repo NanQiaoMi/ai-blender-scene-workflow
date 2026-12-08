@@ -6522,7 +6522,7 @@
       ],
       "dimensions_m": {
         "width_x": 4.08,
-        "depth_y": 2.779,
+        "depth_y": 2.775,
         "height_z": 0.46
       },
       "transform": {
@@ -7911,7 +7911,7 @@
       "dimensions_m": {
         "width_x": 2.104,
         "depth_y": 2.108,
-        "height_z": 5.353
+        "height_z": 5.329
       },
       "transform": {
         "location_m": [

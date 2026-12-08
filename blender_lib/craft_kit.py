@@ -12,6 +12,11 @@ replaces boxes with the shapes a carpenter or bricklayer would actually produce:
   bolt heads.
 * **Masonry** (`brick_course_layout`, `subtract_rects`, `add_brick_wall`) — individual bevelled
   bricks in stretcher / English / Flemish bond, recessed mortar bed, cut bricks at openings.
+* **v2 (D2)** — real through-openings and terraced panels in one closed mesh
+  (`slab_with_holes`, `add_wall_with_openings`, `add_inset_panel`), deformation (`sag_points`,
+  `lean_points`, `noise_points`), damage (`chipped_box_rings`, `drop_units`, `worn_tread_rings`,
+  `stone_joints`), plank split (`plank_layout`, `add_planks`) and leaf-level foliage
+  (`leaf_cluster_mesh`, `needle_spray_mesh`).
 
 Everything above the "Blender" divider is pure Python (no `bpy`), so the geometry can be unit
 tested and measured with `blender_lib.detail_metrics` offline. Blender-side helpers defer their
@@ -765,6 +770,579 @@ def brick_course_layout(
 
 
 # ---------------------------------------------------------------------------
+# v2 (D2): openings, inset panels, deformation, damage, planks, leaf clusters
+# ---------------------------------------------------------------------------
+
+Mesh = tuple[list[Pt3], list[list[int]]]
+
+#: Recessed-and-raised panel: chamfer down to the recess floor, a flat margin, then a bevel up
+#: to the raised field. ``(inset from the frame edge, depth behind the front face)`` in metres.
+PANEL_TERRACE: tuple[tuple[float, float], ...] = ((0.006, 0.014), (0.030, 0.014), (0.050, 0.006))
+#: Plain recessed panel (cupboard door, dado panel): eased step down, flat floor.
+RECESS_TERRACE: tuple[tuple[float, float], ...] = ((0.004, 0.004), (0.010, 0.012))
+
+
+def _hash01(*vals: float) -> float:
+    """Deterministic pseudo-random number in [0, 1) from any numbers (no global state)."""
+    h = 2166136261
+    for v in vals:
+        for byte in repr(round(float(v), 6)).encode():
+            h = ((h ^ byte) * 16777619) & 0xFFFFFFFF
+    h ^= h >> 13
+    h = (h * 0x5BD1E995) & 0xFFFFFFFF
+    return ((h ^ (h >> 15)) & 0xFFFFFF) / float(0x1000000)
+
+
+def slab_with_holes(
+    width: float,
+    height: float,
+    thickness: float,
+    holes: Sequence[tuple[Rect, Sequence[tuple[float, float]] | None]] = (),
+    *,
+    origin: Sequence[float] = (0.0, 0.0, 0.0),
+) -> Mesh:
+    """A wall / door / panel slab with **real** openings and recesses, as one closed mesh.
+
+    The slab spans u = 0..`width` along +X, z = 0..`height`; its front face sits at y = 0 facing
+    -Y and its back at y = `thickness`. Each hole is ``((u0, u1, z0, z1), terrace)``:
+
+    * ``terrace=None`` cuts straight through: the reveal faces (jambs, head, sill) are modelled,
+      so the opening has real depth and casts a shadow line - unlike a frame laid on a wall;
+    * a terrace ``[(inset, depth), ...]`` sinks the front into stepped rings ending in a flat
+      field (``PANEL_TERRACE`` raised-and-fielded, ``RECESS_TERRACE`` plain recess).
+
+    Vertices are shared on one grid through every hole edge, so faces join edge-to-edge (no
+    T-junctions) and `detail_metrics` sees each opening break the panel.
+    """
+    hs = [((float(a), float(b), float(c), float(d)), t) for (a, b, c, d), t in holes]
+    for (a, b, c, d), t in hs:
+        if not (0.0 <= a < b <= width and 0.0 <= c < d <= height):
+            raise ValueError(f"hole {(a, b, c, d)} is outside the {width} x {height} slab")
+        if t:
+            deepest = max(dep for _ins, dep in t)
+            if deepest >= thickness:
+                raise ValueError(f"terrace depth {deepest} >= slab thickness {thickness}")
+    for i, (r1, _t1) in enumerate(hs):
+        for r2, _t2 in hs[i + 1 :]:
+            if r1[0] < r2[1] and r2[0] < r1[1] and r1[2] < r2[3] and r2[2] < r1[3]:
+                raise ValueError(f"holes {r1} and {r2} overlap")
+    us = sorted({0.0, float(width), *[r[0] for r, _ in hs], *[r[1] for r, _ in hs]})
+    zs = sorted({0.0, float(height), *[r[2] for r, _ in hs], *[r[3] for r, _ in hs]})
+    nu, nz = len(us) - 1, len(zs) - 1
+    ox, oy, oz = (float(c) for c in origin)
+
+    owner = [[-1] * nz for _ in range(nu)]  # hole index per cell, -1 = solid
+    for h, (r, _t) in enumerate(hs):
+        for i in range(nu):
+            uc = 0.5 * (us[i] + us[i + 1])
+            if not r[0] < uc < r[1]:
+                continue
+            for k in range(nz):
+                if r[2] < 0.5 * (zs[k] + zs[k + 1]) < r[3]:
+                    owner[i][k] = h
+
+    verts: list[Pt3] = []
+    index: dict[tuple[int, int, int], int] = {}
+
+    def vid(i: int, k: int, side: int) -> int:
+        key = (i, k, side)
+        if key not in index:
+            index[key] = len(verts)
+            verts.append((ox + us[i], oy + (thickness if side else 0.0), oz + zs[k]))
+        return index[key]
+
+    def through(i: int, k: int) -> bool:
+        """Cell (i, k) is empty on the back face too (outside the slab or a through hole)."""
+        if not (0 <= i < nu and 0 <= k < nz):
+            return True
+        h = owner[i][k]
+        return h >= 0 and not hs[h][1]
+
+    def front_open(i: int, k: int) -> bool:
+        return not (0 <= i < nu and 0 <= k < nz) or owner[i][k] >= 0
+
+    faces: list[list[int]] = []
+    for i in range(nu):
+        for k in range(nz):
+            if not front_open(i, k):
+                faces.append(
+                    [vid(i, k, 0), vid(i + 1, k, 0), vid(i + 1, k + 1, 0), vid(i, k + 1, 0)]
+                )
+            if not through(i, k):
+                faces.append(
+                    [vid(i, k, 1), vid(i, k + 1, 1), vid(i + 1, k + 1, 1), vid(i + 1, k, 1)]
+                )
+            if through(i, k):
+                continue
+            # Reveal / outer side faces wherever the solid meets a through-opening or the outside.
+            if through(i, k - 1):  # below: face points -Z
+                faces.append([vid(i, k, 0), vid(i, k, 1), vid(i + 1, k, 1), vid(i + 1, k, 0)])
+            if through(i, k + 1):  # above: +Z
+                faces.append(
+                    [vid(i + 1, k + 1, 0), vid(i + 1, k + 1, 1), vid(i, k + 1, 1), vid(i, k + 1, 0)]
+                )
+            if through(i - 1, k):  # left: -X
+                faces.append([vid(i, k + 1, 0), vid(i, k + 1, 1), vid(i, k, 1), vid(i, k, 0)])
+            if through(i + 1, k):  # right: +X
+                faces.append(
+                    [vid(i + 1, k, 0), vid(i + 1, k, 1), vid(i + 1, k + 1, 1), vid(i + 1, k + 1, 0)]
+                )
+
+    for (u0, u1, z0, z1), terrace in hs:
+        if not terrace:
+            continue
+        i0, i1 = us.index(u0), us.index(u1)
+        k0, k1 = zs.index(z0), zs.index(z1)
+        loop = (
+            [(i, k0) for i in range(i0, i1)]
+            + [(i1, k) for k in range(k0, k1)]
+            + [(i, k1) for i in range(i1, i0, -1)]
+            + [(i0, k) for k in range(k1, k0, -1)]
+        )
+        prev = [vid(i, k, 0) for i, k in loop]
+        for inset, depth in terrace:
+            ring = []
+            for i, k in loop:
+                u = min(max(us[i], u0 + inset), u1 - inset)
+                z = min(max(zs[k], z0 + inset), z1 - inset)
+                ring.append(len(verts))
+                verts.append((ox + u, oy + depth, oz + z))
+            m = len(ring)
+            for j in range(m):
+                j1 = (j + 1) % m
+                faces.append([prev[j], prev[j1], ring[j1], ring[j]])
+            prev = ring
+        faces.append(list(prev))
+    return verts, faces
+
+
+def wall_openings_grid(
+    width: float,
+    height: float,
+    *,
+    cols: int,
+    open_w: float,
+    sill_z: float,
+    head_z: float,
+    rows: int = 1,
+    row_pitch: float = 0.0,
+) -> list[Rect]:
+    """Evenly spaced window openings ``(u0, u1, z0, z1)``: `cols` per row, `rows` storeys."""
+    if cols < 1 or open_w * cols >= width:
+        raise ValueError("openings do not fit the wall")
+    pier = (width - cols * open_w) / (cols + 1)
+    out: list[Rect] = []
+    for r in range(rows):
+        dz = r * row_pitch
+        if head_z + dz > height:
+            break
+        for c in range(cols):
+            u0 = pier + c * (open_w + pier)
+            out.append((u0, u0 + open_w, sill_z + dz, head_z + dz))
+    return out
+
+
+# -- deformation (operate on point lists, return new lists) ---------------------------------
+
+
+def sag_points(
+    points: Sequence[Sequence[float]],
+    amount: float,
+    *,
+    axis: int = 0,
+    span: tuple[float, float] | None = None,
+) -> list[Pt3]:
+    """Drop points by ``amount * 4 t (1 - t)`` along `axis` over `span` (ridge, beam, gutter, eave,
+    wire): 0 at both supports, `amount` metres at mid-span."""
+    pts = [tuple(float(c) for c in p) for p in points]
+    if not pts:
+        return []
+    lo, hi = span if span else (min(p[axis] for p in pts), max(p[axis] for p in pts))
+    length = max(hi - lo, 1e-9)
+    out = []
+    for p in pts:
+        t = min(max((p[axis] - lo) / length, 0.0), 1.0)
+        out.append((p[0], p[1], p[2] - amount * 4.0 * t * (1.0 - t)))
+    return out
+
+
+def lean_points(
+    points: Sequence[Sequence[float]],
+    degrees: float,
+    *,
+    axis: int = 0,
+    pivot_z: float = 0.0,
+) -> list[Pt3]:
+    """Shear points along `axis` (0 = X, 1 = Y) by ``tan(degrees)`` per metre above `pivot_z`:
+    an old door frame, a fence post, a settled wall out of plumb."""
+    k = math.tan(math.radians(degrees))
+    out = []
+    for p in points:
+        q = [float(p[0]), float(p[1]), float(p[2])]
+        q[axis] += k * (q[2] - pivot_z)
+        out.append((q[0], q[1], q[2]))
+    return out
+
+
+def _value_noise(x: float, y: float, z: float, seed: float) -> float:
+    """Smooth lattice value noise in [-1, 1]."""
+    xi, yi, zi = math.floor(x), math.floor(y), math.floor(z)
+    fx, fy, fz = x - xi, y - yi, z - zi
+    sx, sy, sz = (f * f * (3 - 2 * f) for f in (fx, fy, fz))
+    acc = 0.0
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                w = (sx if dx else 1 - sx) * (sy if dy else 1 - sy) * (sz if dz else 1 - sz)
+                acc += w * (_hash01(xi + dx, yi + dy, zi + dz, seed) * 2.0 - 1.0)
+    return acc
+
+
+def noise_points(
+    points: Sequence[Sequence[float]],
+    amplitude: float,
+    *,
+    wavelength: float = 0.5,
+    seed: float = 1.0,
+    normal: Sequence[float] | None = None,
+) -> list[Pt3]:
+    """Displace points by smooth seeded noise of `amplitude` metres (along `normal` when given,
+    else in all three axes) with features about `wavelength` metres across. Pick `amplitude`
+    from the screen budget (>= 2 px, `relief_geometry_min_m`) so the irregularity is visible."""
+    f = 1.0 / max(wavelength, 1e-6)
+    n = _norm(normal) if normal is not None else None
+    out = []
+    for p in points:
+        x, y, z = (float(c) for c in p)
+        if n is not None:
+            d = amplitude * _value_noise(x * f, y * f, z * f, seed)
+            out.append((x + n[0] * d, y + n[1] * d, z + n[2] * d))
+        else:
+            out.append(
+                (
+                    x + amplitude * _value_noise(x * f, y * f, z * f, seed),
+                    y + amplitude * _value_noise(x * f + 17.3, y * f, z * f, seed),
+                    z + amplitude * _value_noise(x * f, y * f + 31.7, z * f, seed),
+                )
+            )
+    return out
+
+
+# -- damage ------------------------------------------------------------------------------------
+
+
+def chipped_box_rings(
+    center: Sequence[float],
+    axes: tuple[Sequence[float], Sequence[float], Sequence[float]],
+    size: Sequence[float],
+    *,
+    radius: float = 0.004,
+    chip: float = 0.02,
+    chips: int = 2,
+    seed: float = 1.0,
+    segments: int = 2,
+) -> list[list[Pt3]]:
+    """`rounded_box_rings` with `chips` corners knocked off: ring points within `chip` metres of a
+    chosen corner are pushed inward (a broken brick arris, a worn step nosing, a chipped kerb)."""
+    rings = rounded_box_rings(center, axes, size, radius=radius, segments=segments)
+    ax, ay, az = (_norm(a) for a in axes)
+    half = [float(s) / 2 for s in size]
+    c0 = tuple(float(c) for c in center)
+    picks = []
+    for n in range(chips):
+        signs = [1 if _hash01(seed, n, j) > 0.5 else -1 for j in range(3)]
+        corner = c0
+        for s, a, h in zip(signs, (ax, ay, az), half, strict=True):
+            corner = _add(corner, _scale(a, s * h))
+        picks.append(corner)
+    out = []
+    for ring in rings:
+        new = []
+        for p in ring:
+            q = p
+            for corner in picks:
+                d = math.dist(p, corner)
+                if d < chip:
+                    pull = (chip - d) * (0.6 + 0.4 * _hash01(*p, seed))
+                    q = _add(q, _scale(_norm(_sub(c0, corner)), pull))
+            new.append(q)
+        out.append(new)
+    return out
+
+
+def drop_units(
+    units: Sequence[Any],
+    ratio: float,
+    *,
+    seed: float = 1.0,
+    keep: Iterable[int] = (),
+) -> list[Any]:
+    """Remove about `ratio` of `units` (missing roof tiles, fallen bricks, absent slats),
+    deterministically; indices in `keep` always survive."""
+    keep_set = set(keep)
+    return [
+        u for i, u in enumerate(units) if i in keep_set or _hash01(seed, i, 0.37) >= float(ratio)
+    ]
+
+
+# -- planks ------------------------------------------------------------------------------------
+
+
+def plank_layout(
+    width: float,
+    *,
+    plank_w: tuple[float, float] = (0.09, 0.15),
+    gap: tuple[float, float] = (0.003, 0.008),
+    proud: float = 0.002,
+    thick: float = 0.002,
+    seed: float = 1.0,
+) -> list[dict[str, float]]:
+    """Split a board of `width` into individual planks: each ``{"u0", "u1", "dz", "dt", "yaw"}``
+    with its own width, gap, height offset (`proud`), thickness change (`thick`) and a slight
+    twist, the way real boards never line up."""
+    out: list[dict[str, float]] = []
+    u, n = 0.0, 0
+    lo, hi = plank_w
+    while u < width - 1e-6:
+        w = lo + (hi - lo) * _hash01(seed, n, 1)
+        if width - (u + w) < 0.6 * lo:  # no sliver at the end: last plank takes the rest
+            w = width - u
+        g = gap[0] + (gap[1] - gap[0]) * _hash01(seed, n, 2)
+        u1 = min(width, u + w)
+        out.append(
+            {
+                "u0": u,
+                "u1": max(u, u1 - (g if u1 < width else 0.0)),
+                "dz": proud * (2 * _hash01(seed, n, 3) - 1),
+                "dt": thick * (2 * _hash01(seed, n, 4) - 1),
+                "yaw": 0.4 * (2 * _hash01(seed, n, 5) - 1),
+            }
+        )
+        u, n = u1, n + 1
+    return out
+
+
+# -- worn stone treads ---------------------------------------------------------------------
+
+
+def offset_loop(loop: Sequence[Pt2], dist: float) -> list[Pt2]:
+    """Move every vertex of a counter-clockwise loop `dist` inward along its corner bisector
+    (mitre, clamped at 3x), so a long flat section shrinks evenly - unlike shrinking toward the
+    centroid, which slides the top and bottom of a flat slab sideways."""
+    n = len(loop)
+    out: list[Pt2] = []
+    for i in range(n):
+        p0, p1, p2 = loop[i - 1], loop[i], loop[(i + 1) % n]
+        normals = []
+        for a, b in ((p0, p1), (p1, p2)):
+            dy, dz = b[0] - a[0], b[1] - a[1]
+            ln = math.hypot(dy, dz) or 1.0
+            normals.append((-dz / ln, dy / ln))  # left of the edge = inside for CCW
+        my, mz = normals[0][0] + normals[1][0], normals[0][1] + normals[1][1]
+        ml = math.hypot(my, mz)
+        if ml < 1e-9:
+            my, mz, ml = normals[0][0], normals[0][1], 1.0
+        my, mz = my / ml, mz / ml
+        k = dist / max(1.0 / 3.0, my * normals[0][0] + mz * normals[0][1])
+        out.append((p1[0] + my * k, p1[1] + mz * k))
+    return out
+
+
+def worn_tread_rings(
+    x0: float,
+    x1: float,
+    y_back: float,
+    y_front: float,
+    z_bottom: float,
+    z_top: float,
+    *,
+    nose: float = 0.025,
+    nose_r: float = 0.018,
+    wear: float = 0.008,
+    noise: float = 0.0015,
+    ease: float = 0.008,
+    seed: float = 1.0,
+    x_samples: int = 0,
+    y_samples: int = 6,
+) -> list[list[Pt3]]:
+    """Loft rings (along X) of one stone step block: a nosed section that overhangs the riser by
+    `nose`, with a rounded bullnose, eased arrises (`ease`), eased ends, and a top dished by foot
+    traffic - `wear` metres deep at mid-width, a third of the way back from the nose - plus
+    seeded surface `noise`.
+
+    A new tread is a block; a hundred-year-old one is not (D2): the dish takes the top off the
+    block's bounding planes, so `detail_metrics` no longer counts it as a plain cuboid.
+    """
+    width = x1 - x0
+    nx = x_samples or max(4, round(width / 0.08))
+    depth = y_front - y_back
+    e = min(ease, 0.2 * depth, 0.2 * (z_top - z_bottom))
+    top_ys = [y_back + e + (depth - e) * k / y_samples for k in range(y_samples + 1)]
+    sec: list[tuple[float, float, bool]] = [  # (y, z, is_top) counter-clockwise in YZ
+        (y_back, z_bottom + e, False),
+        (y_back + e, z_bottom, False),
+        (y_front - e, z_bottom, False),
+        (y_front, z_bottom + e, False),
+        (y_front, z_top - 2 * nose_r, False),
+    ]
+    for k in range(5):  # bullnose: half round around the overhanging nose
+        a = -math.pi / 2 + math.pi * k / 4
+        sec.append(
+            (
+                y_front + nose - nose_r + nose_r * math.cos(a),
+                z_top - nose_r + nose_r * math.sin(a),
+                k == 4,
+            )
+        )
+    sec += [(y, z_top, True) for y in reversed(top_ys[:-1])]
+    sec.append((y_back, z_top - e, False))
+
+    def ring_at(x: float, shrink: float) -> list[Pt3]:
+        u = 2.0 * (x - x0) / width - 1.0
+        across = max(0.0, 1.0 - u * u)
+        pts = []
+        for y, z, is_top in sec:
+            if is_top:
+                t = (y_front + nose - y) / (depth + nose)
+                z -= wear * across * math.exp(-(((t - 0.33) / 0.28) ** 2))
+                z += noise * _value_noise(x * 9.0, y * 9.0, 0.0, seed)
+            pts.append((y, z))
+        if shrink > 0:
+            pts = offset_loop(pts, shrink)
+        return [(x, y, z) for y, z in pts]
+
+    rings = [ring_at(x0, e)]
+    for i in range(nx + 1):
+        rings.append(ring_at(x0 + e + (width - 2 * e) * i / nx, 0.0))
+    rings.append(ring_at(x1, e))
+    return rings
+
+
+def stone_joints(
+    width: float, *, unit: tuple[float, float] = (0.55, 0.95), seed: float = 1.0
+) -> list[tuple[float, float]]:
+    """Split a run of `width` into stones of varied length ``(u0, u1)`` (no sliver at the end);
+    callers leave a joint between them."""
+    out, u, n = [], 0.0, 0
+    while u < width - 1e-6:
+        ln = unit[0] + (unit[1] - unit[0]) * _hash01(seed, n, 7)
+        if width - (u + ln) < 0.5 * unit[0]:
+            ln = width - u
+        out.append((u, min(width, u + ln)))
+        u, n = u + ln, n + 1
+    return out
+
+
+# -- foliage -----------------------------------------------------------------------------------
+
+
+def _leaf(
+    base: Pt3, direction: Pt3, normal: Pt3, length: float, width: float, fold: float
+) -> tuple[list[Pt3], list[list[int]]]:
+    """One V-folded leaf card: base, tip and two wing points lifted along `normal` by `fold`."""
+    d = _norm(direction)
+    n = _norm(_sub(normal, _scale(d, _dot(normal, d))))
+    s = _cross(d, n)
+    mid = _add(base, _scale(d, 0.45 * length))
+    tip = _add(base, _scale(d, length))
+    lift = _scale(n, fold * width)
+    left = _add(_add(mid, _scale(s, 0.5 * width)), lift)
+    right = _add(_add(mid, _scale(s, -0.5 * width)), lift)
+    verts = [base, left, tip, right]
+    faces = []
+    for tri in ([0, 1, 2], [0, 2, 3]):
+        a, b, c = (verts[i] for i in tri)
+        if _dot(_cross(_sub(b, a), _sub(c, a)), n) < 0:
+            tri = [tri[0], tri[2], tri[1]]
+        faces.append(tri)
+    return verts, faces
+
+
+def leaf_cluster_mesh(
+    center: Sequence[float],
+    radii: Sequence[float],
+    seed: float,
+    *,
+    leaves: int = 80,
+    leaf_len: float = 0.16,
+    leaf_w: float = 0.08,
+    fold: float = 0.35,
+    shell: float = 0.55,
+    up_bias: float = 0.35,
+) -> Mesh:
+    """A clump of separate V-folded leaves on a golden-angle spheroid shell (D2 foliage).
+
+    Every leaf is its own part (~0.01 m^2), so the clump reads as leaves with sky gaps and soft
+    self-shadowing instead of one smooth ball. Leaves face outward, tilted up by `up_bias`, sit
+    between `shell` and 1.0 of `radii` and vary in size by +-30 %.
+    """
+    cx, cy, cz = (float(c) for c in center)
+    verts: list[Pt3] = []
+    faces: list[list[int]] = []
+    for k in range(int(leaves)):
+        t = (k + 0.5) / leaves
+        phi = k * 2.39996323 + seed * 0.71
+        zu = 1.0 - 2.0 * t
+        rxy = math.sqrt(max(0.0, 1.0 - zu * zu))
+        out_dir = (math.cos(phi) * rxy, math.sin(phi) * rxy, zu)
+        s = shell + (1.0 - shell) * _hash01(seed, k, 1)
+        base = (
+            cx + out_dir[0] * radii[0] * s,
+            cy + out_dir[1] * radii[1] * s,
+            cz + zu * radii[2] * s,
+        )
+        spin = 2 * math.pi * _hash01(seed, k, 2)
+        tang = _norm(_cross(out_dir, (0.0, 0.0, 1.0)) if abs(zu) < 0.95 else (1.0, 0.0, 0.0))
+        bit = _cross(out_dir, tang)
+        d = _add(_scale(tang, math.cos(spin)), _scale(bit, math.sin(spin)))
+        d = _norm(_add(d, (0.0, 0.0, up_bias)))
+        normal = _norm(_add(out_dir, (0.0, 0.0, up_bias)))
+        k_size = 0.7 + 0.6 * _hash01(seed, k, 3)
+        lv, lf = _leaf(base, d, normal, leaf_len * k_size, leaf_w * k_size, fold)
+        off = len(verts)
+        verts.extend(lv)
+        faces.extend([[off + i for i in f] for f in lf])
+    return verts, faces
+
+
+def needle_spray_mesh(
+    start: Sequence[float],
+    end: Sequence[float],
+    seed: float,
+    *,
+    droop: float = 0.2,
+    tufts: int = 10,
+    needles: int = 6,
+    needle_len: float = 0.14,
+    needle_w: float = 0.025,
+) -> Mesh:
+    """A conifer branch spray: `tufts` fans of narrow needle cards along a drooping arc from
+    `start` to `end` (each card a separate part), replacing one solid skirt per tier."""
+    a = tuple(float(c) for c in start)
+    b = tuple(float(c) for c in end)
+    span = _sub(b, a)
+    length = math.sqrt(_dot(span, span)) or 1.0
+    d0 = _norm(span)
+    side = _norm(_cross(d0, (0.0, 0.0, 1.0)) if abs(d0[2]) < 0.95 else (1.0, 0.0, 0.0))
+    verts: list[Pt3] = []
+    faces: list[list[int]] = []
+    for t_i in range(int(tufts)):
+        t = (t_i + 0.5) / tufts
+        p = _add(a, _scale(span, t))
+        p = (p[0], p[1], p[2] - droop * length * t * t)
+        reach = 1.0 - 0.55 * t  # tufts shorten towards the branch tip
+        for n_i in range(int(needles)):
+            ang = (n_i / max(1, needles - 1) - 0.5) * 2.2 + 0.3 * (_hash01(seed, t_i, n_i) - 0.5)
+            dirn = _norm(_add(_scale(d0, 0.55), _scale(side, math.sin(ang))))
+            dirn = _norm(_add(dirn, (0.0, 0.0, 0.12 - 0.25 * t)))
+            lv, lf = _leaf(p, dirn, (0.0, 0.0, 1.0), needle_len * reach, needle_w, 0.25)
+            off = len(verts)
+            verts.extend(lv)
+            faces.extend([[off + i for i in f] for f in lf])
+    return verts, faces
+
+
+# ---------------------------------------------------------------------------
 # Blender (bmesh) helpers — imports deferred
 # ---------------------------------------------------------------------------
 
@@ -1070,3 +1648,134 @@ def add_brick_wall(
             bm, c, (al, _cross(up, al), up), (u1 - u0, bed, z1 - z0), mat_idx=mortar_mat
         )
     return {"bricks": len(layout)}
+
+
+def add_mesh(bm: Any, mesh: Mesh, *, mat_idx: int = 0) -> list[Any]:
+    """Add a pure-Python ``(verts, faces)`` mesh to `bm`; returns the new verts."""
+    verts, faces = mesh
+    bv = [bm.verts.new(p) for p in verts]
+    for f in faces:
+        face = bm.faces.new([bv[i] for i in f])
+        face.material_index = mat_idx
+    return bv
+
+
+def add_wall_with_openings(
+    bm: Any,
+    width: float,
+    height: float,
+    thickness: float,
+    openings: Iterable[Rect],
+    *,
+    origin: Sequence[float] = (0.0, 0.0, 0.0),
+    wall_mat: int = 0,
+    trim_mat: int | None = None,
+    sill: bool = True,
+    lintel: bool = True,
+    sill_proud: float = 0.05,
+    lintel_h: float = 0.14,
+) -> dict[str, int]:
+    """Wall slab with real through-openings (`slab_with_holes`) plus a projecting sill under and
+    a proud lintel over each opening: the shadow lines a reference photo of an old wall shows."""
+    ops = list(openings)
+    add_mesh(
+        bm,
+        slab_with_holes(width, height, thickness, [(o, None) for o in ops], origin=origin),
+        mat_idx=wall_mat,
+    )
+    ox, oy, oz = (float(c) for c in origin)
+    tm = wall_mat if trim_mat is None else trim_mat
+    for u0, u1, z0, z1 in ops:
+        cu = ox + 0.5 * (u0 + u1)
+        if sill and z0 > 0.05:
+            depth = 0.5 * thickness + sill_proud
+            add_rounded_box(
+                bm,
+                (cu, oy - sill_proud + 0.5 * depth, oz + z0 - 0.025),
+                AXES_XYZ_DEFAULT,
+                (u1 - u0 + 0.10, depth, 0.05),
+                radius=0.008,
+                mat_idx=tm,
+            )
+        if lintel and z1 + lintel_h < height:
+            add_rounded_box(
+                bm,
+                (cu, oy - 0.006, oz + z1 + 0.5 * lintel_h),
+                AXES_XYZ_DEFAULT,
+                (u1 - u0 + 0.20, 0.03, lintel_h),
+                radius=0.006,
+                mat_idx=tm,
+            )
+    return {"openings": len(ops)}
+
+
+def add_inset_panel(
+    bm: Any,
+    width: float,
+    height: float,
+    thickness: float,
+    *,
+    grid: tuple[int, int] = (1, 1),
+    frame: float = 0.09,
+    terrace: Sequence[tuple[float, float]] = PANEL_TERRACE,
+    origin: Sequence[float] = (0.0, 0.0, 0.0),
+    mat_idx: int = 0,
+) -> dict[str, int]:
+    """Frame-and-panel leaf (door, dado, cupboard): stiles/rails `frame` wide around a
+    `grid` = (cols, rows) of sunk or raised-and-fielded panels, in one closed mesh."""
+    cols, rows = grid
+    pw = (width - frame * (cols + 1)) / cols
+    ph = (height - frame * (rows + 1)) / rows
+    if pw <= 0.05 or ph <= 0.05:
+        raise ValueError("panels do not fit the frame")
+    holes = [
+        (
+            (
+                frame + c * (pw + frame),
+                frame + c * (pw + frame) + pw,
+                frame + r * (ph + frame),
+                frame + r * (ph + frame) + ph,
+            ),
+            terrace,
+        )
+        for c in range(cols)
+        for r in range(rows)
+    ]
+    add_mesh(bm, slab_with_holes(width, height, thickness, holes, origin=origin), mat_idx=mat_idx)
+    return {"panels": len(holes)}
+
+
+def add_planks(
+    bm: Any,
+    *,
+    origin: Sequence[float],
+    along: Sequence[float],
+    length_dir: Sequence[float],
+    width: float,
+    length: float,
+    thickness: float,
+    radius: float = 0.003,
+    seed: float = 1.0,
+    mat_idx: int = 0,
+    **layout_kwargs: Any,
+) -> int:
+    """Board made of individual planks (`plank_layout`): `origin` is the board's start corner on
+    its face, planks are laid side by side along `along` and run `length` along `length_dir`;
+    the board's face normal is ``along x length_dir``."""
+    al, ln = _norm(along), _norm(length_dir)
+    nrm = _cross(al, ln)
+    layout = plank_layout(width, seed=seed, **layout_kwargs)
+    for pk in layout:
+        w = pk["u1"] - pk["u0"]
+        t = max(0.004, thickness + pk["dt"])
+        yaw = math.radians(pk["yaw"])
+        a = _norm(_add(_scale(al, math.cos(yaw)), _scale(ln, math.sin(yaw))))
+        b = _norm(_cross(nrm, a))
+        c = _add(origin, _scale(al, 0.5 * (pk["u0"] + pk["u1"])))
+        c = _add(c, _scale(ln, 0.5 * length))
+        c = _add(c, _scale(nrm, pk["dz"] - 0.5 * t))
+        add_rounded_box(bm, c, (a, b, nrm), (w, length, t), radius=radius, mat_idx=mat_idx)
+    return len(layout)
+
+
+AXES_XYZ_DEFAULT: tuple[Pt3, Pt3, Pt3] = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))

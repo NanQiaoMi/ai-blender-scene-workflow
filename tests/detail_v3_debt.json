@@ -15,24 +15,6 @@
     ]
   },
   "test_env_kits_outdoor": {
-    "land_broadleaf_1": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_broadleaf_2": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_conifer_1": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_conifer_2": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_shrub_1": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_shrub_2": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
     "sch_corner_pier": [
       "DETAIL_MONOLITHIC_MASONRY",
       "DETAIL_UNIFORM_PARTS"
@@ -61,12 +43,6 @@
       "DETAIL_FLAT_OUTLINE",
       "DETAIL_PLAIN_PANELS"
     ],
-    "street_tree": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "yard_lawn": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
     "yard_path_900x180": [
       "DETAIL_UNIFORM_PARTS"
     ],
@@ -77,24 +53,6 @@
   "test_hillside_kit": {
     "hill_stairs": [
       "DETAIL_MONOLITHIC_MASONRY"
-    ],
-    "land_broadleaf_1": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_broadleaf_2": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_conifer_1": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_conifer_2": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_shrub_1": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_shrub_2": [
-      "DETAIL_BLOB_FOLIAGE"
     ],
     "shop1_steps": [
       "DETAIL_CUBOID_AREA"
@@ -123,29 +81,6 @@
     "shop4_wall_north": [
       "DETAIL_FLAT_OUTLINE",
       "DETAIL_PLAIN_PANELS"
-    ]
-  },
-  "test_v4_kit_migration": {
-    "courtyard_tree_v4": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_broadleaf_1": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_broadleaf_2": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_conifer_1": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_conifer_2": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_shrub_1": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
-    "land_shrub_2": [
-      "DETAIL_BLOB_FOLIAGE"
     ]
   },
   "test_v4_kit_migration.jar": {
@@ -181,17 +116,11 @@
     "ext_window_green_casement": [
       "DETAIL_THIN_BEVEL"
     ],
-    "site_flowerbed_border": [
-      "DETAIL_BLOB_FOLIAGE"
-    ],
     "site_stone_walkway": [
       "DETAIL_UNIFORM_PARTS"
     ],
     "wing_pilaster": [
       "DETAIL_UNIFORM_PARTS"
-    ],
-    "yd_bed_240x360": [
-      "DETAIL_BLOB_FOLIAGE"
     ],
     "yd_path_1255x300": [
       "DETAIL_UNIFORM_PARTS"
@@ -203,9 +132,6 @@
     ],
     "env_county_smokestack_boiler": [
       "DETAIL_FLAT_OUTLINE"
-    ],
-    "tree_cypress_perimeter": [
-      "DETAIL_BLOB_FOLIAGE"
     ]
   },
   "test_vintage_props_corridor_yard": {
