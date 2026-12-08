@@ -24,6 +24,7 @@ from blender_lib.kits.expand import (
 )
 from blender_lib.kits.measure import measure_piece
 from blender_lib.kits.model import resolve_slots
+from tests.detail_debt import check_debt
 from tools.manifest_tool import main as manifest_main
 from tools.manifest_tool import validate_manifest
 from tools.replicate_stages import preflight
@@ -182,8 +183,7 @@ def test_pieces_meet_their_detail_budget(measured) -> None:
         tier = "mid" if p.piece == "sash" and p.size[0] * p.size[2] < 1.0 else "hero"
         asset = {"tier": tier, "collection": p.collection, "material_slots": slots}
         issues = evaluate_detail_budget(m["metrics"], resolve_detail_budget(asset, {}), label=aid)
-        if issues:
-            failures.append(f"{aid} ({tier}): {issues}")
+        check_debt("test_env_kits", aid, issues, failures, tier)
     assert not failures, "\n".join(failures)
 
 

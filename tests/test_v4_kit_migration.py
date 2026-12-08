@@ -18,6 +18,7 @@ from blender_lib.kits.nature import grown_placement
 from blender_lib.kits.planting import plan_planting
 from blender_lib.lookdev_plan import plan_from_manifest_path
 from blender_lib.screen_budget import effective_tier, screen_budget_report
+from tests.detail_debt import check_debt
 from tools.manifest_tool import validate_manifest
 from tools.replicate import check_shot_specs
 
@@ -189,7 +190,9 @@ def test_tea_jar_builds_offline_within_size_and_meets_its_budget() -> None:
     tier = effective_tier(asset, manifest)
     budget = resolve_detail_budget({**asset, "tier": tier}, manifest, scene_dir=V4.parent)
     issues = evaluate_detail_budget(measure(bm, jar.SLOTS), budget, label=asset["id"])
-    assert not issues, issues
+    failures: list[str] = []
+    check_debt("test_v4_kit_migration.jar", asset["id"], issues, failures)
+    assert not failures, "\n".join(failures)
 
 
 # ---------------------------------------------------------------- the v4 scene
@@ -255,6 +258,5 @@ def test_v4_kit_assets_meet_their_camera_derived_budget() -> None:
             m = measure_piece(part.piece, part.params, part.roles, resolve_slots(env, part.roles))
             budget = resolve_detail_budget({**asset, "tier": tier}, manifest)
             issues = evaluate_detail_budget(m["metrics"], budget, label=aid)
-            if issues:
-                failures.append(f"{aid} ({tier}): {issues}")
+            check_debt("test_v4_kit_migration", aid, issues, failures, tier)
     assert not failures, "\n".join(failures)
