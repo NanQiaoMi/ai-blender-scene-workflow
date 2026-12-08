@@ -1,4 +1,4 @@
-# 渲染机实测报告 R7（R19：老校园全机位 shot_spec 基线与布局图验收）
+# 渲染机实测报告 R7（R19：老校园全机位 shot_spec 基线与布局/参考图验收）
 
 - **测试分支**：`chore/render-machine-verify-r7-2026-12-08`（基于 `origin/feat/vintage-shot-specs` @ `9fb2131`，并合入 `origin/feat/vintage-shell-interior` @ `e957f7f` / PR #63 修复：Blender 无 PIL 降级、Windows `portable_path` 适配与 `lookdev_runtime` 过期资产自动重建）
 - **运行环境**：Windows 11 + NVIDIA GeForce RTX 4060 Laptop GPU (8 GB) + Blender 5.1.2 (`hash ec6e62d40fa9`) + Python 3.13 (`uv`)
@@ -6,7 +6,7 @@
 ## 一行回报摘要（R19）
 
 ```text
-R19：基线 通过；Cam_02 overall=0.251 Cam_03 overall=0.416 Cam_05 overall=0.226（各自前 3 修复项见下）；布局图 3/3（无问题，三张构图均正常）；生图 0/3（受本机生图服务 HTTP 503 阻断：3 个任务全部返回 503，未生成 09/10/11 参考图，待生图服务恢复后可按同命令零改动补跑 R19d）
+R19：基线 通过；Cam_02 overall=0.251 Cam_03 overall=0.416 Cam_05 overall=0.226（各自前 3 修复项见下）；布局图 3/3（无问题，三张构图均正常）；生图 3/3（整体可用，无人/车流/水印/可读现代文字；细微差异：10_county_basin_overview 实出宽度 1535×1024 少 1px，11_street_details_closeup 绿色报刊亭落到街道左侧，09/11 远端用校墙收口）
 ```
 
 ---
@@ -72,22 +72,19 @@ R19：基线 通过；Cam_02 overall=0.251 Cam_03 overall=0.416 Cam_05 overall=0
 
 ---
 
-## 4. R19d — 3 张街景参考图生成（受阻记录）
+## 4. R19d — 3 张街景参考图生成与目视验收
 
-R19c 三张布局图目视全部通过后，按单并发执行生图任务单：
+R19c 三张布局图目视全部通过后，首次执行曾因本机生图服务返回 `HTTP 503` 受阻（`0/3`）；服务恢复后重跑同一条单并发命令，3 张全部一次性生成成功（`[SUMMARY] total=3, generated=3, cached=0, failed=0`）：
 
 ```powershell
 uv run python -m tools.batch_image_gen run scenes/vintage_old_school/refs/shot_refs_jobs.json --workers 1
 ```
 
-三个任务均由接口端返回 `HTTP 503`（与此前 R13b 同源的服务端不可用问题），未产生新参考图文件：
-
-- `[1/3] [FAILED] 09_neighborhood_street`：`Error code: 503 - The image generation tool encountered an error. Please try again.`
-- `[2/3] [FAILED] 10_county_basin_overview`：`Error code: 503 - The image generation tool encountered an error. Please try again.`
-- `[3/3] [FAILED] 11_street_details_closeup`：`Error code: 503 - The image generation tool encountered an error. Please try again.`
-- 汇总：`[SUMMARY] total=3, generated=0, cached=0, failed=3`
-
-> 说明：本轮严格遵守规范，未修改任何提示词与配置，待本机生图服务恢复正常后可直接重跑 `shot_refs_jobs.json` 补齐 `09` / `10` / `11` 三张参考图。
+| 任务 ID | 输出文件 | 分辨率 / 大小 | 目视对比粘土图验收 |
+| --- | --- | --- | --- |
+| `09_neighborhood_street` | `refs/09_neighborhood_street.png` | `1536×1024` (`3,478,132` bytes) | **基本一致**：左侧公寓楼/小卖部遮阳棚/煤炉推车、跨街电线杆与悬垂线缆、右侧电话亭/红砖围墙栏杆/树、远处红白电视塔与锅炉烟囱位置吻合 `Cam_06_clay`，黄金时刻光影统一；无人、无车流、无可读现代文字与水印。（注：街道远端以红砖墙收口而非贯通远街。） |
+| `10_county_basin_overview` | `refs/10_county_basin_overview.png` | `1535×1024` (`3,496,598` bytes) | **高度一致**：前景居民楼瓦顶与水箱、中景红砖两层校舍与庭院、左上方八角水塔/电视塔/带烟雾烟囱及环抱绿山均与 `Cam_07_clay` 1:1 对应，未凭空多出高楼/桥梁/河流；无人、无车流、无文字与水印。（注：接口实际返回宽 `1535` 像素，比 `1536` 少 `1px`。） |
+| `11_street_details_closeup` | `refs/11_street_details_closeup.png` | `1536×1024` (`3,152,129` bytes) | **主体完整（有局部换位）**：左侧冷饮车与小卖部糖果罐柜台、右侧货运三轮车/电话亭/修车棚、中上方天际线电视塔与烟囱位置与 `Cam_08_clay` 一致；无人、无车流、无可读现代文字与水印。（注：对比 `Cam_08_clay`，绿色报刊亭+邮筒从街右侧移至左侧小卖部旁，供开发机收紧 `Cam_08` 元素框时知悉；未擅自改提示词重刷。） |
 
 ---
 
@@ -96,7 +93,7 @@ uv run python -m tools.batch_image_gen run scenes/vintage_old_school/refs/shot_r
 - `uv run ruff check .`：通过
 - `uv run ruff format --check .`：通过
 - `uv run pytest -q`：`767 passed`（注：含 PR #63 合入的 2 项兼容单测）
-- 本轮交付提交物（显式路径添加，已排除 `.env`、`asset.blend`、`scene_master.blend`、`renders/`、`qa/`）：
+- 本轮交付提交物（显式路径添加，已排除 `*.meta.json`、`.image_gen_log.jsonl`、`.env`、`asset.blend`、`scene_master.blend`、`renders/`、`qa/`）：
   - `docs/RENDER_MACHINE_REPORT_R7_2026-12-08.md`
   - `scenes/vintage_old_school/replication/Cam_02_WindowToCourtyard.ledger.jsonl`
   - `scenes/vintage_old_school/replication/Cam_03_CorridorTracking.ledger.jsonl`
@@ -107,3 +104,6 @@ uv run python -m tools.batch_image_gen run scenes/vintage_old_school/refs/shot_r
   - `scenes/vintage_old_school/refs/_layout/Cam_07_CountyBasinOverview.probe.json`
   - `scenes/vintage_old_school/refs/_layout/Cam_08_StreetDetailsCloseup_clay.png`
   - `scenes/vintage_old_school/refs/_layout/Cam_08_StreetDetailsCloseup.probe.json`
+  - `scenes/vintage_old_school/refs/09_neighborhood_street.png`
+  - `scenes/vintage_old_school/refs/10_county_basin_overview.png`
+  - `scenes/vintage_old_school/refs/11_street_details_closeup.png`
