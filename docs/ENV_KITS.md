@@ -83,7 +83,7 @@
 | 参数 | 含义 |
 | --- | --- |
 | `width` / `depth` | 院子 X / Y 尺寸（≥ 3 m） |
-| `wall` | `{height: 0.6..3.0, thickness, sides, gate: {side, at, width}}`，或 `false`。`sides` 默认 `["south", "east", "west"]`；墙带勒脚、压顶、腰带和每 ~3 m 一根方墩，开门处自动加门墩和球形墩顶 |
+| `wall` | `{height: 0.6..3.0, thickness, sides, gate: {side, at, width, sign}}`，或 `false`。`gate.sign` 可选：`{width, height, rise}`（或 `true` 用默认 0.62 × 开口宽、0.62 m 高、拱高 0.45 m）在门洞上方加铁艺拱架、校牌框和矛尖顶饰，另出两个子物体 `<id>_Sign`（朝外，套件局部 +Y）和 `<id>_SignBack` 挂校牌贴花。`sides` 默认 `["south", "east", "west"]`；墙带勒脚、压顶、腰带和每 ~3 m 一根方墩，开门处自动加门墩和球形墩顶 |
 | `paths` | `[{from: [x, y], to: [x, y], width}]`：沿 X 或 Y 的石板路（错缝石板 + 路缘石） |
 | `beds` | `[{at: [x, y], size: [w, d], plant_spacing}]`：花坛（石砌围边 + 土丘 + 植物团）；`plant_spacing` 0.25..0.80 m（默认 0.45），近景花坛调密 |
 | `drains` | `[[x, y], ...]`：铸铁排水篦子 |

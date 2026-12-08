@@ -1,4 +1,11 @@
-"""Standalone asset builder: ext_school_nameplate_sign (0.06 x 0.36 x 1.45 m)."""
+"""Standalone asset builder: ext_school_nameplate_sign (0.06 x 0.36 x 1.45 m), craft_kit.
+
+Vertical school name plaque hung on the gate pier (+X wall, face toward -X): a thick hardwood
+board with eased arrises, a bolection frame moulding round the lettering field, a small cornice
+cap and a drip moulding at the foot, four brass dome studs and two brass wall cleats.
+The lettering decal lives on the child ``_Face`` panel (kept from the old build).
+Origin bottom-centre. Slots: 0 = desk wood, 1 = brass (``SLOT_METAL_IRON`` remapped).
+"""
 
 from __future__ import annotations
 
@@ -9,62 +16,116 @@ ROOT = Path(__file__).resolve().parents[4]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import bmesh  # noqa: E402
-import bpy  # noqa: E402
-
-from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
-    add_box_bottom,
-    add_cylinder,
-    build_mesh_object,
-    run_build_and_save,
+from scenes.vintage_old_school.assets._craft_prop import (  # noqa: E402
+    Part,
+    box,
+    cbox,
+    lathe,
+    run,
+    sweep,
 )
 
 ASSET_ID = "ext_school_nameplate_sign"
 OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
+SLOTS = ["SLOT_WOOD_DESK", "SLOT_METAL_IRON"]
+WX, DY, HZ = 0.06, 0.36, 1.45
+WOOD, BRASS = 0, 1
+FX = -WX * 0.5  # front (lettering) face
 
 
-def build() -> bpy.types.Object:
-    bm = bmesh.new()
-    wx, dy, hz = 0.06, 0.36, 1.45
-
-    # Slots on frame:
-    # 0 = Molded dark hardwood outer backing plaque (SLOT_WOOD_DESK)
-    # 1 = Corner brass mounting dome studs & top hanger ring (remapped to brass_gold_mat)
-
-    # 1. Beveled wooden backing board + molded outer frame rails + 4 brass corner studs
-    add_box_bottom(bm, 0.0, 0.0, 0.0, wx, dy, hz, bevel=0.008, mat_idx=0)
-    for sy_r in (-dy * 0.5 + 0.014, dy * 0.5 - 0.014):
-        add_box_bottom(
-            bm, -wx * 0.5 - 0.005, sy_r, 0.015, 0.012, 0.024, hz - 0.030, bevel=0.003, mat_idx=0
-        )
-    for sz_r in (0.015, hz - 0.039):
-        add_box_bottom(
-            bm, -wx * 0.5 - 0.005, 0.0, sz_r, 0.012, dy - 0.012, 0.024, bevel=0.003, mat_idx=0
-        )
-    for sy_s in (-dy * 0.5 + 0.022, dy * 0.5 - 0.022):
-        for sz_s in (0.028, hz - 0.028):
-            add_cylinder(
-                bm,
-                (-wx * 0.5 - 0.012, sy_s, sz_s),
-                0.008,
-                0.006,
-                0.008,
-                segments=10,
-                rot_deg=(0.0, 90.0, 0.0),
-                mat_idx=1,
-            )
-
-    root_obj = build_mesh_object(
-        ASSET_ID, bm, ["SLOT_WOOD_DESK", "SLOT_METAL_IRON"], uv_scale=1.5, smooth_angle_deg=35.0
+def _board(bm) -> None:
+    box(bm, 0.004, 0.0, 0.03, WX - 0.008, DY - 0.03, HZ - 0.075, r=0.008, seg=3)
+    # cornice cap and foot drip moulding, both proud of the board
+    box(bm, -0.002, 0.0, HZ - 0.045, WX + 0.004, DY, 0.026, r=0.008, seg=3)
+    sweep(
+        bm,
+        0.012,
+        0.012,
+        [(FX - 0.006, -DY * 0.5 + 0.01, HZ - 0.052), (FX - 0.006, DY * 0.5 - 0.01, HZ - 0.052)],
+        r=0.005,
+        up=(0.0, 0.0, 1.0),
+        ease=0.003,
+        seg=3,
+    )  # bed mould under the cap
+    sweep(
+        bm,
+        0.012,
+        0.012,
+        [(FX - 0.006, -DY * 0.5 + 0.01, 0.038), (FX - 0.006, DY * 0.5 - 0.01, 0.038)],
+        r=0.005,
+        up=(0.0, 0.0, 1.0),
+        ease=0.003,
+        seg=3,
     )
+    box(bm, 0.0, 0.0, HZ - 0.02, WX - 0.012, DY - 0.02, 0.02, r=0.007, seg=3)
+    box(bm, -0.002, 0.0, 0.0, WX + 0.004, DY, 0.032, r=0.008, seg=3)
 
-    # 2. Dedicated child decal face panel facing -X (bound in Lookdev to school_plaque_decal.png)
-    face_bm = bmesh.new()
-    add_box_bottom(face_bm, -wx * 0.5 - 0.004, 0.0, 0.042, 0.005, dy - 0.056, hz - 0.084, mat_idx=0)
-    face_obj = build_mesh_object(f"{ASSET_ID}_Face", face_bm, ["SLOT_WALL_PLASTER"], uv_scale=1.0)
-    face_obj.parent = root_obj
-    return root_obj
+
+def _frame(bm) -> None:
+    y, z0, z1 = DY * 0.5 - 0.024, 0.052, HZ - 0.07
+    x = FX - 0.002
+    path = [(x, -y, z0), (x, -y, z1), (x, y, z1), (x, y, z0)]
+    sweep(bm, 0.022, 0.014, path, r=0.006, up=(-1.0, 0.0, 0.0), closed=True, seg=4)
+    # carved paterae where the frame mitres meet
+    for yy in (-y, y):
+        for zz in (z0, z1):
+            lathe(
+                bm,
+                [
+                    (0.004, 0.0),
+                    (0.016, 0.0),
+                    (0.017, 0.003),
+                    (0.012, 0.007),
+                    (0.008, 0.006),
+                    (0.004, 0.01),
+                ],
+                (x - 0.006, yy, zz),
+                axis=(-1.0, 0.0, 0.0),
+                seg=16,
+            )
+    # inner bead
+    y2, z2, z3 = y - 0.018, z0 + 0.018, z1 - 0.018
+    path = [(x, -y2, z2), (x, -y2, z3), (x, y2, z3), (x, y2, z2)]
+    sweep(bm, 0.006, 0.006, path, r=0.0026, up=(-1.0, 0.0, 0.0), closed=True, seg=3)
+
+
+def _brass(bm) -> None:
+    for sy in (-DY * 0.5 + 0.024, DY * 0.5 - 0.024):
+        for sz in (0.028 + 0.02, HZ - 0.068):
+            lathe(
+                bm,
+                [
+                    (0.0085, 0.0),
+                    (0.0095, 0.0015),
+                    (0.009, 0.003),
+                    (0.0075, 0.005),
+                    (0.005, 0.007),
+                    (0.002, 0.008),
+                ],
+                (FX - 0.009, sy, sz),
+                axis=(-1.0, 0.0, 0.0),
+                seg=16,
+                mat=BRASS,
+            )
+    for sz in (0.3, HZ - 0.3):  # wall cleats on the back
+        cbox(bm, (WX * 0.5 - 0.004, 0.0, sz), (0.008, 0.12, 0.04), r=0.003, mat=BRASS)
+
+
+def _face(bm) -> None:
+    box(bm, FX - 0.0045, 0.0, 0.07, 0.005, DY - 0.11, HZ - 0.16, r=0.001)
+
+
+PARTS = [
+    Part("", SLOTS, (_board, _frame, _brass), uv_scale=1.5, sharp_deg=35.0),
+    Part("Face", ["SLOT_WALL_PLASTER"], (_face,), uv_scale=1.0, smooth=False),
+]
+
+
+def build():
+    from scenes.vintage_old_school.assets._craft_prop import build_parts
+
+    return build_parts(ASSET_ID, PARTS)
 
 
 if __name__ == "__main__":
-    run_build_and_save(ASSET_ID, build, OUT_BLEND)
+    run(ASSET_ID, PARTS, OUT_BLEND)

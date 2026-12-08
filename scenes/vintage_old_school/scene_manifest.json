@@ -3921,7 +3921,7 @@
       "name": "窗间墙红字竖幅书法挂轴",
       "description": "窗间墙上的白底红字竖幅书法挂轴（上下木轴、挂绳与墙钉），对应 Cam_01 参考图 window_couplet",
       "zone": "zone_01_classroom",
-      "tier": "small",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
@@ -4387,16 +4387,16 @@
       "name": "水磨石双跑楼梯段与休息平台",
       "description": "水磨石双跑楼梯段与休息平台",
       "zone": "zone_02_corridor",
-      "tier": "hero",
+      "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "views_required": [
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 2.4,
-        "depth_y": 3.2,
-        "height_z": 3.6
+        "width_x": 2.8,
+        "depth_y": 3.582,
+        "height_z": 7.2
       },
       "transform": {
         "location_m": [
@@ -4421,7 +4421,10 @@
       ],
       "material_slots": [
         "SLOT_TERRAZZO_FLOOR",
-        "SLOT_CONCRETE_AGED"
+        "SLOT_CONCRETE_AGED",
+        "SLOT_WALL_PLASTER",
+        "SLOT_DADO_GREEN",
+        "SLOT_GLASS_CLEAR"
       ],
       "status": "planned"
     },
@@ -4430,16 +4433,16 @@
       "name": "楼梯铁艺立杆与木扶手",
       "description": "楼梯铁艺立杆与木扶手",
       "zone": "zone_02_corridor",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "views_required": [
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 0.12,
-        "depth_y": 3.1,
-        "height_z": 1.05
+        "width_x": 0.082,
+        "depth_y": 3.207,
+        "height_z": 3.043
       },
       "transform": {
         "location_m": [
@@ -4473,7 +4476,7 @@
       "name": "走廊尽头双开玻璃木大门",
       "description": "走廊尽头双开玻璃木大门",
       "zone": "zone_02_corridor",
-      "tier": "hero",
+      "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "views_required": [
@@ -4481,8 +4484,8 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 1.6,
-        "depth_y": 0.24,
+        "width_x": 1.612,
+        "depth_y": 0.246,
         "height_z": 2.35
       },
       "transform": {
@@ -4528,7 +4531,7 @@
       "name": "走廊白瓷长条洗手槽与铜龙头",
       "description": "走廊白瓷长条洗手槽与铜龙头",
       "zone": "zone_02_corridor",
-      "tier": "hero",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
@@ -4536,9 +4539,9 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 0.52,
-        "depth_y": 1.85,
-        "height_z": 0.88
+        "width_x": 0.53,
+        "depth_y": 1.86,
+        "height_z": 0.892
       },
       "transform": {
         "location_m": [
@@ -4562,7 +4565,11 @@
         "metal_aged_brass"
       ],
       "material_slots": [
-        "SLOT_METAL_IRON"
+        "SLOT_WALL_PLASTER",
+        "SLOT_CONCRETE_AGED",
+        "SLOT_METAL_IRON",
+        "SLOT_DADO_GREEN",
+        "SLOT_BRICK_RED"
       ],
       "status": "planned"
     },
@@ -4571,7 +4578,7 @@
       "name": "走廊玻璃门荣誉奖状展示柜",
       "description": "走廊玻璃门荣誉奖状展示柜",
       "zone": "zone_02_corridor",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
@@ -4579,9 +4586,9 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 0.28,
-        "depth_y": 1.6,
-        "height_z": 1.35
+        "width_x": 0.306,
+        "depth_y": 1.662,
+        "height_z": 1.335
       },
       "transform": {
         "location_m": [
@@ -4606,7 +4613,10 @@
       ],
       "material_slots": [
         "SLOT_WOOD_DESK",
-        "SLOT_GLASS_CLEAR"
+        "SLOT_GLASS_CLEAR",
+        "SLOT_METAL_IRON",
+        "SLOT_FABRIC_CURTAIN",
+        "SLOT_WALL_PLASTER"
       ],
       "status": "planned"
     },
@@ -4615,15 +4625,15 @@
       "name": "挂墙复古电铃(上下课铃)",
       "description": "挂墙复古电铃(上下课铃)",
       "zone": "zone_02_corridor",
-      "tier": "small",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "isolated_color"
       ],
       "dimensions_m": {
-        "width_x": 0.22,
-        "depth_y": 0.14,
+        "width_x": 0.216,
+        "depth_y": 0.134,
         "height_z": 0.26
       },
       "transform": {
@@ -4657,22 +4667,22 @@
       "name": "木条壁挂衣帽钩",
       "description": "木条壁挂衣帽钩",
       "zone": "zone_02_corridor",
-      "tier": "small",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "none"
       ],
       "dimensions_m": {
-        "width_x": 0.08,
+        "width_x": 0.194,
         "depth_y": 1.5,
-        "height_z": 0.14
+        "height_z": 0.575
       },
       "transform": {
         "location_m": [
           3.76,
           -1.6,
-          1.52
+          1.09
         ],
         "rotation_deg": [
           0.0,
@@ -4690,7 +4700,12 @@
         "metal_cast_iron"
       ],
       "material_slots": [
-        "SLOT_WOOD_DESK"
+        "SLOT_WOOD_DESK",
+        "SLOT_METAL_IRON",
+        "SLOT_FABRIC_CURTAIN",
+        "SLOT_DADO_GREEN",
+        "SLOT_BRICK_RED",
+        "SLOT_WALL_PLASTER"
       ],
       "status": "planned"
     },
@@ -4699,14 +4714,14 @@
       "name": "走廊红色消防箱",
       "description": "走廊红色消防箱",
       "zone": "zone_02_corridor",
-      "tier": "small",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 0.24,
+        "width_x": 0.286,
         "depth_y": 0.56,
         "height_z": 0.72
       },
@@ -4731,7 +4746,11 @@
         "metal_cast_iron"
       ],
       "material_slots": [
-        "SLOT_METAL_IRON"
+        "SLOT_METAL_IRON",
+        "SLOT_GLASS_CLEAR",
+        "SLOT_WOOD_DESK",
+        "SLOT_CONCRETE_AGED",
+        "SLOT_WALL_PLASTER"
       ],
       "status": "planned"
     },
@@ -4740,15 +4759,15 @@
       "name": "走廊铁丝防爆吸顶灯",
       "description": "走廊铁丝防爆吸顶灯",
       "zone": "zone_02_corridor",
-      "tier": "small",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 0.26,
-        "depth_y": 0.26,
+        "width_x": 0.255,
+        "depth_y": 0.255,
         "height_z": 0.24
       },
       "transform": {
@@ -4782,16 +4801,16 @@
       "name": "走廊靠窗长木凳",
       "description": "走廊靠窗长木凳",
       "zone": "zone_02_corridor",
-      "tier": "small",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "none"
       ],
       "dimensions_m": {
-        "width_x": 0.4,
+        "width_x": 0.435,
         "depth_y": 1.5,
-        "height_z": 0.46
+        "height_z": 0.462
       },
       "transform": {
         "location_m": [
@@ -5488,14 +5507,14 @@
       "name": "竖挂复古木质校名牌匾",
       "description": "竖挂复古木质校名牌匾",
       "zone": "zone_03_exterior_building",
-      "tier": "hero",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "isolated_color"
       ],
       "dimensions_m": {
-        "width_x": 0.06,
+        "width_x": 0.078,
         "depth_y": 0.36,
         "height_z": 1.45
       },
@@ -5520,7 +5539,9 @@
         "school_nameplate_sign"
       ],
       "material_slots": [
-        "SLOT_WOOD_DESK"
+        "SLOT_WOOD_DESK",
+        "SLOT_METAL_IRON",
+        "SLOT_WALL_PLASTER"
       ],
       "status": "planned"
     },
@@ -5529,16 +5550,16 @@
       "name": "外墙鹅颈铸铁复古壁灯",
       "description": "外墙鹅颈铸铁复古壁灯",
       "zone": "zone_03_exterior_building",
-      "tier": "small",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 0.34,
-        "depth_y": 0.28,
-        "height_z": 0.42
+        "width_x": 0.364,
+        "depth_y": 0.276,
+        "height_z": 0.411
       },
       "transform": {
         "location_m": [
@@ -5571,7 +5592,7 @@
       "name": "二层外廊铁艺护栏",
       "description": "二层外廊铁艺护栏",
       "zone": "zone_03_exterior_building",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "views_required": [
@@ -5580,7 +5601,7 @@
       "dimensions_m": {
         "width_x": 0.12,
         "depth_y": 12.0,
-        "height_z": 1.08
+        "height_z": 1.078
       },
       "transform": {
         "location_m": [
@@ -5934,7 +5955,7 @@
     },
     {
       "id": "site_main_iron_gate",
-      "name": "wrought-iron double gate",
+      "name": "wrought-iron double gate with overhead sign arch",
       "description": "双开老式锻铁校大门(带红砖门柱)",
       "zone": "zone_04_courtyard",
       "tier": "auto",
@@ -5946,9 +5967,9 @@
         "detail_closeup"
       ],
       "dimensions_m": {
-        "width_x": 5.368,
-        "depth_y": 0.072,
-        "height_z": 2.54
+        "width_x": 5.53,
+        "depth_y": 0.09,
+        "height_z": 4.105
       },
       "transform": {
         "location_m": [
@@ -6015,6 +6036,11 @@
         {
           "name": "hardware",
           "description": "合页套、插销与门环",
+          "material_slot": "SLOT_METAL_IRON"
+        },
+        {
+          "name": "sign_arch",
+          "description": "门头铁艺拱架、校牌边框与矛尖顶饰",
           "material_slot": "SLOT_METAL_IRON"
         }
       ],
@@ -6096,7 +6122,7 @@
       "name": "三级升旗台、高杆与物理布料校旗",
       "description": "三级升旗台、高杆与物理布料校旗",
       "zone": "zone_04_courtyard",
-      "tier": "hero",
+      "tier": "auto",
       "collection": "02_Hero",
       "source": "bpy_script",
       "views_required": [
@@ -6104,9 +6130,9 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 2.8,
-        "depth_y": 2.8,
-        "height_z": 9.2
+        "width_x": 3.139,
+        "depth_y": 2.83,
+        "height_z": 9.212
       },
       "transform": {
         "location_m": [
@@ -6133,6 +6159,7 @@
       "material_slots": [
         "SLOT_CONCRETE_AGED",
         "SLOT_METAL_IRON",
+        "SLOT_WALL_PLASTER",
         "SLOT_FABRIC_CURTAIN"
       ],
       "status": "planned"
@@ -6142,7 +6169,7 @@
       "name": "波纹顶棚校园自行车棚",
       "description": "波纹顶棚校园自行车棚",
       "zone": "zone_04_courtyard",
-      "tier": "hero",
+      "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "views_required": [
@@ -6150,9 +6177,9 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 2.6,
-        "depth_y": 6.4,
-        "height_z": 2.45
+        "width_x": 3.184,
+        "depth_y": 6.66,
+        "height_z": 2.421
       },
       "transform": {
         "location_m": [
@@ -6177,7 +6204,10 @@
       ],
       "material_slots": [
         "SLOT_METAL_IRON",
-        "SLOT_BRICK_RED"
+        "SLOT_BRICK_RED",
+        "SLOT_CONCRETE_AGED",
+        "SLOT_DADO_GREEN",
+        "SLOT_WALL_PLASTER"
       ],
       "status": "planned"
     },
@@ -6186,7 +6216,7 @@
       "name": "80年代经典二八大杠黑自行车",
       "description": "80年代经典二八大杠黑自行车",
       "zone": "zone_04_courtyard",
-      "tier": "hero",
+      "tier": "auto",
       "collection": "02_Hero",
       "source": "bpy_script",
       "views_required": [
@@ -6195,9 +6225,9 @@
         "detail_closeup"
       ],
       "dimensions_m": {
-        "width_x": 0.58,
-        "depth_y": 1.78,
-        "height_z": 1.05
+        "width_x": 0.614,
+        "depth_y": 1.874,
+        "height_z": 1.021
       },
       "transform": {
         "location_m": [
@@ -6221,7 +6251,10 @@
         "metal_aged_brass"
       ],
       "material_slots": [
-        "SLOT_METAL_IRON"
+        "SLOT_METAL_IRON",
+        "SLOT_WOOD_DESK",
+        "SLOT_CHALKBOARD",
+        "SLOT_DADO_GREEN"
       ],
       "status": "planned",
       "rig_pivots": [
@@ -6241,7 +6274,7 @@
       "name": "铸铁脚校园木条休憩长椅",
       "description": "铸铁脚校园木条休憩长椅",
       "zone": "zone_04_courtyard",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
@@ -6250,8 +6283,8 @@
       ],
       "dimensions_m": {
         "width_x": 1.65,
-        "depth_y": 0.58,
-        "height_z": 0.84
+        "depth_y": 0.574,
+        "height_z": 0.832
       },
       "transform": {
         "location_m": [
@@ -6276,7 +6309,8 @@
       ],
       "material_slots": [
         "SLOT_WOOD_DESK",
-        "SLOT_METAL_IRON"
+        "SLOT_METAL_IRON",
+        "SLOT_CONCRETE_AGED"
       ],
       "status": "planned"
     },
@@ -6285,7 +6319,7 @@
       "name": "带小坡顶玻璃校园宣传栏",
       "description": "带小坡顶玻璃校园宣传栏",
       "zone": "zone_04_courtyard",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
@@ -6293,9 +6327,9 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 2.4,
-        "depth_y": 0.55,
-        "height_z": 2.35
+        "width_x": 2.57,
+        "depth_y": 1.071,
+        "height_z": 2.354
       },
       "transform": {
         "location_m": [
@@ -6321,7 +6355,11 @@
       ],
       "material_slots": [
         "SLOT_WOOD_DESK",
-        "SLOT_GLASS_CLEAR"
+        "SLOT_GLASS_CLEAR",
+        "SLOT_CONCRETE_AGED",
+        "SLOT_ROOF_TILE",
+        "SLOT_METAL_IRON",
+        "SLOT_CHALKBOARD"
       ],
       "status": "planned"
     },
@@ -6330,7 +6368,7 @@
       "name": "校园庭院铸铁复古路灯柱",
       "description": "校园庭院铸铁复古路灯柱",
       "zone": "zone_04_courtyard",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
@@ -6338,8 +6376,8 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 0.65,
-        "depth_y": 0.65,
+        "width_x": 0.731,
+        "depth_y": 0.66,
         "height_z": 4.2
       },
       "transform": {
@@ -6373,7 +6411,7 @@
       "name": "旧木板校园水泥操场篮球架",
       "description": "旧木板校园水泥操场篮球架",
       "zone": "zone_04_courtyard",
-      "tier": "hero",
+      "tier": "auto",
       "collection": "02_Hero",
       "source": "bpy_script",
       "views_required": [
@@ -6381,9 +6419,9 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 1.8,
-        "depth_y": 1.65,
-        "height_z": 3.65
+        "width_x": 1.81,
+        "depth_y": 1.78,
+        "height_z": 3.655
       },
       "transform": {
         "location_m": [
@@ -6408,7 +6446,9 @@
       ],
       "material_slots": [
         "SLOT_METAL_IRON",
-        "SLOT_WOOD_DESK"
+        "SLOT_WOOD_DESK",
+        "SLOT_WALL_PLASTER",
+        "SLOT_FABRIC_CURTAIN"
       ],
       "status": "planned"
     },
@@ -6417,7 +6457,7 @@
       "name": "操场铁架双人木板老秋千",
       "description": "操场铁架双人木板老秋千",
       "zone": "zone_04_courtyard",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
@@ -6425,9 +6465,9 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 2.9,
-        "depth_y": 1.8,
-        "height_z": 2.65
+        "width_x": 3.0,
+        "depth_y": 2.0,
+        "height_z": 2.642
       },
       "transform": {
         "location_m": [
@@ -6452,7 +6492,8 @@
       ],
       "material_slots": [
         "SLOT_METAL_IRON",
-        "SLOT_WOOD_DESK"
+        "SLOT_WOOD_DESK",
+        "SLOT_CONCRETE_AGED"
       ],
       "status": "planned",
       "rig_pivots": [
@@ -6481,7 +6522,7 @@
       "name": "室外水泥洗手水龙头立柱",
       "description": "室外水泥洗手水龙头立柱",
       "zone": "zone_04_courtyard",
-      "tier": "small",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
@@ -6489,8 +6530,8 @@
       ],
       "dimensions_m": {
         "width_x": 0.48,
-        "depth_y": 0.48,
-        "height_z": 0.92
+        "depth_y": 0.485,
+        "height_z": 0.922
       },
       "transform": {
         "location_m": [
@@ -6514,7 +6555,8 @@
         "metal_aged_brass"
       ],
       "material_slots": [
-        "SLOT_CONCRETE_AGED"
+        "SLOT_CONCRETE_AGED",
+        "SLOT_METAL_IRON"
       ],
       "status": "planned"
     },
@@ -6523,16 +6565,16 @@
       "name": "老式绿色铁皮校园垃圾桶",
       "description": "老式绿色铁皮校园垃圾桶",
       "zone": "zone_04_courtyard",
-      "tier": "small",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "none"
       ],
       "dimensions_m": {
-        "width_x": 0.42,
-        "depth_y": 0.42,
-        "height_z": 0.78
+        "width_x": 0.424,
+        "depth_y": 0.424,
+        "height_z": 0.808
       },
       "transform": {
         "location_m": [
@@ -6555,7 +6597,10 @@
         "metal_enamel_green"
       ],
       "material_slots": [
-        "SLOT_METAL_IRON"
+        "SLOT_METAL_IRON",
+        "SLOT_CONCRETE_AGED",
+        "SLOT_DADO_GREEN",
+        "SLOT_WALL_PLASTER"
       ],
       "status": "planned"
     },
@@ -6564,16 +6609,16 @@
       "name": "室外砖砌水泥乒乓球台",
       "description": "室外砖砌水泥乒乓球台",
       "zone": "zone_04_courtyard",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "03_Props",
       "source": "bpy_script",
       "views_required": [
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 1.52,
+        "width_x": 1.656,
         "depth_y": 2.74,
-        "height_z": 0.76
+        "height_z": 0.93
       },
       "transform": {
         "location_m": [
@@ -6598,7 +6643,10 @@
       ],
       "material_slots": [
         "SLOT_CONCRETE_AGED",
-        "SLOT_BRICK_RED"
+        "SLOT_BRICK_RED",
+        "SLOT_WALL_PLASTER",
+        "SLOT_METAL_IRON",
+        "SLOT_WOOD_DESK"
       ],
       "status": "planned"
     },
@@ -6607,16 +6655,16 @@
       "name": "校门旁红砖传达室小屋",
       "description": "校门旁红砖传达室小屋",
       "zone": "zone_04_courtyard",
-      "tier": "mid",
+      "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "views_required": [
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 3.2,
-        "depth_y": 2.8,
-        "height_z": 2.95
+        "width_x": 3.97,
+        "depth_y": 3.803,
+        "height_z": 3.04
       },
       "transform": {
         "location_m": [
@@ -6641,7 +6689,15 @@
         "window_green_paint_wood"
       ],
       "material_slots": [
-        "SLOT_BRICK_RED"
+        "SLOT_BRICK_RED",
+        "SLOT_CONCRETE_AGED",
+        "SLOT_DADO_GREEN",
+        "SLOT_GLASS_CLEAR",
+        "SLOT_WOOD_DESK",
+        "SLOT_ROOF_TILE",
+        "SLOT_METAL_IRON",
+        "SLOT_WALL_PLASTER",
+        "SLOT_CURTAIN_FABRIC"
       ],
       "status": "planned"
     },
@@ -20205,7 +20261,12 @@
           "gate": {
             "side": "south",
             "at": -1.55,
-            "width": 5.4
+            "width": 5.4,
+            "sign": {
+              "width": 3.38,
+              "height": 0.67,
+              "rise": 0.45
+            }
           }
         },
         "paths": [

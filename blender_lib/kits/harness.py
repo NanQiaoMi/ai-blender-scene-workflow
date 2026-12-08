@@ -26,11 +26,11 @@ def build_kit_asset(
     import bmesh
 
     from blender_lib.geo_primitives import build_mesh_object
-    from blender_lib.kits.pieces import UV_SCALE, build_piece
+    from blender_lib.kits.pieces import UV_SCALE, build_piece, piece_children
 
     bm = bmesh.new()
     build_piece(bm, piece, dict(params), list(roles))
-    return build_mesh_object(
+    root = build_mesh_object(
         asset_id,
         bm,
         list(slots),
@@ -39,6 +39,14 @@ def build_kit_asset(
         add_weighted_normals=True,
         auto_sharp_angle_deg=50.0,
     )
+    for suffix, step in piece_children(piece, dict(params)):
+        cbm = bmesh.new()
+        step(cbm)
+        child = build_mesh_object(
+            f"{asset_id}_{suffix}", cbm, list(slots)[:1], uv_scale=1.0, smooth_shading=False
+        )
+        child.parent = root
+    return root
 
 
 def report_detail_budget(asset_id: str, manifest_path: Path) -> list[str]:

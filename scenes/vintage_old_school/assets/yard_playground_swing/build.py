@@ -1,7 +1,15 @@
-"""Standalone asset builder: yard_playground_swing (2.90 x 1.80 x 2.65 m)."""
+"""Standalone asset builder: yard_playground_swing (2.90 x 1.80 x 2.65 m), craft_kit.
+
+Tubular-steel A-frame swing: four splayed legs on round concrete piers with welded shoe
+plates, side tie bars, apex gusset collars, a capped top crossbar with clevis hangers, and two
+seats hanging on twin chains of interlocked oval links from the ``PIVOT_SWING_SEAT_L/_R``
+empties (the seat objects are parented to them). Origin bottom-centre.
+Slots: 0 = iron, 1 = desk wood (seats), 2 = concrete.
+"""
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -9,150 +17,208 @@ ROOT = Path(__file__).resolve().parents[4]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import bmesh  # noqa: E402
-import bpy  # noqa: E402
-
-from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
-    add_box,
-    add_box_bottom,
-    add_cylinder,
-    add_pivot_empty,
-    build_mesh_object,
-    run_build_and_save,
+from scenes.vintage_old_school.assets._craft_prop import (  # noqa: E402
+    Part,
+    Pivot,
+    box,
+    lathe,
+    plank_top,
+    rod,
+    run,
+    screw,
+    sweep,
 )
 
 ASSET_ID = "yard_playground_swing"
 OUT_BLEND = Path(__file__).resolve().parent / "asset.blend"
+SLOTS = ["SLOT_METAL_IRON", "SLOT_WOOD_DESK", "SLOT_CONCRETE_AGED"]
+SEAT_SLOTS = ["SLOT_METAL_IRON", "SLOT_WOOD_DESK"]
+IRON, WOOD, CONC = range(3)
+LEG_X = 1.38
+FOOT_Y = 0.88
+BAR_Z = 2.58
+PIV_Z = 2.55
+SEATS = (-0.65, 0.65)
+PIVOTS = (
+    Pivot("PIVOT_SWING_SEAT_L", (SEATS[0], 0.0, PIV_Z)),
+    Pivot("PIVOT_SWING_SEAT_R", (SEATS[1], 0.0, PIV_Z)),
+)
+CHAIN_X = 0.21
+LINK_PITCH = 0.055
+N_LINKS = 36
 
 
-def _add_chain_link(
-    bm: bmesh.types.BMesh, cx: float, cy: float, cz: float, twist_z_deg: float, mat_idx: int = 0
-) -> None:
-    """Build one interlocking steel chain link at (cx, cy, cz)."""
-    add_box(
-        bm,
-        (cx, cy, cz),
-        (0.022, 0.009, 0.064),
-        rot_deg=(0.0, 0.0, twist_z_deg),
-        bevel=0.002,
-        mat_idx=mat_idx,
-    )
-
-
-def _build_swing_seat(name: str) -> bpy.types.Object:
-    """Build one hanging swing seat + twin linked iron chains with origin at top crossbar pivot."""
-    bm = bmesh.new()
-    # Twin articulated linked steel chains (36 links per chain from z = -0.02 down to z = -2.02)
-    for sx in (-0.21, 0.21):
-        add_cylinder(bm, (sx, 0.0, -0.015), 0.016, 0.016, 0.036, segments=10, mat_idx=0)
-        for li in range(36):
-            lz = -0.045 - li * 0.055
-            _add_chain_link(bm, sx, 0.0, lz, 90.0 if (li % 2) else 0.0, mat_idx=0)
-        # Triangular steel seat-hanger bracket & side pin
-        add_box_bottom(bm, sx, 0.0, -2.065, 0.014, 0.16, 0.068, bevel=0.003, mat_idx=0)
-
-    # Two-slat beveled timber swing seat + iron under-straps (SLOT_WOOD_DESK = index 1)
-    for sy in (-0.046, 0.046):
-        add_box_bottom(bm, 0.0, sy, -2.065, 0.49, 0.078, 0.030, bevel=0.004, mat_idx=1)
-    for bx in (-0.19, 0.19):
-        add_box_bottom(bm, bx, 0.0, -2.075, 0.028, 0.175, 0.010, mat_idx=0)
-
-    return build_mesh_object(
-        name, bm, ["SLOT_METAL_IRON", "SLOT_WOOD_DESK"], uv_scale=1.5, smooth_angle_deg=35.0
-    )
-
-
-def build() -> bpy.types.Object:
-    bm = bmesh.new()
-    # Slots:
-    # 0 = Painted tubular steel A-frame, gusset brackets & clevis collars (SLOT_METAL_IRON)
-    # 1 = Timber seats (SLOT_WOOD_DESK)
-    # 2 = Precast concrete leg footing piers (SLOT_CONCRETE_AGED)
-
-    for sx in (-1.38, 1.38):
-        add_cylinder(
-            bm,
-            (sx, -0.44, 1.32),
-            0.036,
-            0.036,
-            2.75,
-            segments=12,
-            rot_deg=(18.5, 0.0, 0.0),
-            mat_idx=0,
-        )
-        add_cylinder(
-            bm,
-            (sx, 0.44, 1.32),
-            0.036,
-            0.036,
-            2.75,
-            segments=12,
-            rot_deg=(-18.5, 0.0, 0.0),
-            mat_idx=0,
-        )
-        add_cylinder(
-            bm,
-            (sx, 0.0, 1.45),
-            0.024,
-            0.024,
-            0.88,
-            segments=10,
-            rot_deg=(90.0, 0.0, 0.0),
-            mat_idx=0,
-        )
-        # Concrete cylindrical anchor piers around all 4 ground feet (legs land near +/-0.88 m)
-        for fy in (-0.88, 0.88):
-            add_cylinder(bm, (sx, fy, 0.055), 0.11, 0.095, 0.11, segments=12, mat_idx=2)
-        # Welded steel apex gusset collar bracket
-        add_box(bm, (sx, 0.0, 2.52), (0.09, 0.24, 0.14), bevel=0.005, mat_idx=0)
-
-    # Top crossbar + end caps + 4 hanging clamp clevis collars for the two swing seats
-    add_cylinder(
-        bm, (0.0, 0.0, 2.58), 0.042, 0.042, 2.94, segments=14, rot_deg=(0.0, 90.0, 0.0), mat_idx=0
-    )
-    for sx_end in (-1.47, 1.47):
-        add_cylinder(
-            bm,
-            (sx_end, 0.0, 2.58),
-            0.050,
-            0.050,
-            0.022,
-            segments=14,
-            rot_deg=(0.0, 90.0, 0.0),
-            mat_idx=0,
-        )
-    for px in (-0.65, 0.65):
-        for dx in (-0.21, 0.21):
-            add_cylinder(
+def _frame(bm) -> None:
+    for sx in (-LEG_X, LEG_X):
+        for fy in (-FOOT_Y, FOOT_Y):
+            lathe(
                 bm,
-                (px + dx, 0.0, 2.58),
-                0.052,
-                0.052,
-                0.036,
-                segments=14,
-                rot_deg=(0.0, 90.0, 0.0),
-                mat_idx=0,
+                [(0.004, 0.0), (0.12, 0.0), (0.12, 0.01), (0.105, 0.11), (0.004, 0.11)],
+                (sx, fy, 0.0),
+                seg=16,
+                mat=CONC,
             )
+            box(bm, sx, fy, 0.11, 0.11, 0.11, 0.008, r=0.003)  # shoe plate
+            for k in range(4):
+                a = math.pi * 0.5 * k + math.pi * 0.25
+                screw(
+                    bm,
+                    (sx + 0.04 * math.cos(a), fy + 0.04 * math.sin(a), 0.118),
+                    (0.0, 0.0, 1.0),
+                    0.006,
+                )
+            rod(bm, (sx, fy, 0.115), (sx, fy * 0.02, BAR_Z - 0.03), 0.036, seg=14, ease=0.006)
+        rod(bm, (sx, -0.48, 1.4), (sx, 0.48, 1.4), 0.024, seg=10, ease=0.004)  # tie bar
+        for fy in (-0.48, 0.48):
+            lathe(
+                bm,
+                [(0.026, -0.03), (0.034, -0.02), (0.034, 0.02), (0.026, 0.03)],
+                (sx, fy, 1.4),
+                axis=(0.0, 1.0, 0.0),
+                seg=12,
+            )
+        # apex gusset collar
+        lathe(
+            bm,
+            [
+                (0.004, -0.06),
+                (0.058, -0.06),
+                (0.062, -0.05),
+                (0.062, 0.05),
+                (0.058, 0.06),
+                (0.004, 0.06),
+            ],
+            (sx, 0.0, BAR_Z),
+            axis=(1.0, 0.0, 0.0),
+            seg=16,
+        )
+        for fy in (-1.0, 1.0):
+            sweep(
+                bm,
+                0.008,
+                0.12,
+                [(sx, fy * 0.05, BAR_Z - 0.05), (sx, fy * 0.16, BAR_Z - 0.34)],
+                r=0.003,
+                up=(1.0, 0.0, 0.0),
+                ease=0.002,
+            )
+    rod(bm, (-LEG_X - 0.08, 0.0, BAR_Z), (LEG_X + 0.08, 0.0, BAR_Z), 0.042, seg=16, ease=0.01)
+    for sx in (-1.0, 1.0):
+        lathe(
+            bm,
+            [(0.004, 0.0), (0.05, 0.0), (0.05, 0.016), (0.03, 0.022)],
+            (sx * (LEG_X + 0.08), 0.0, BAR_Z),
+            axis=(sx, 0.0, 0.0),
+            seg=16,
+        )
+    for px in SEATS:
+        for dx in (-CHAIN_X, CHAIN_X):
+            lathe(
+                bm,
+                [(0.044, -0.018), (0.052, -0.012), (0.052, 0.012), (0.044, 0.018)],
+                (px + dx, 0.0, BAR_Z),
+                axis=(1.0, 0.0, 0.0),
+                seg=16,
+            )
+            sweep(
+                bm,
+                0.03,
+                0.006,
+                [(px + dx - 0.012, 0.0, BAR_Z - 0.045), (px + dx - 0.012, 0.0, BAR_Z - 0.07)],
+                r=0.002,
+                up=(1.0, 0.0, 0.0),
+            )
+            sweep(
+                bm,
+                0.03,
+                0.006,
+                [(px + dx + 0.012, 0.0, BAR_Z - 0.045), (px + dx + 0.012, 0.0, BAR_Z - 0.07)],
+                r=0.002,
+                up=(1.0, 0.0, 0.0),
+            )
+            rod(
+                bm,
+                (px + dx - 0.02, 0.0, BAR_Z - 0.062),
+                (px + dx + 0.02, 0.0, BAR_Z - 0.062),
+                0.006,
+                seg=8,
+            )  # clevis pin
 
-    root_obj = build_mesh_object(
-        ASSET_ID,
-        bm,
-        ["SLOT_METAL_IRON", "SLOT_WOOD_DESK", "SLOT_CONCRETE_AGED"],
-        uv_scale=1.2,
-        smooth_angle_deg=35.0,
-    )
 
-    for piv_name, px, tilt in (
-        ("PIVOT_SWING_SEAT_L", -0.65, 0.08),
-        ("PIVOT_SWING_SEAT_R", 0.65, -0.05),
-    ):
-        piv = add_pivot_empty(piv_name, (px, 0.0, 2.55), parent=root_obj)
-        seat = _build_swing_seat(f"{ASSET_ID}_{piv_name}")
-        seat.parent = piv
-        piv.rotation_euler = (tilt, 0.0, 0.0)
+def _link(bm, x: float, z: float, turned: bool) -> None:
+    pts = []
+    for k in range(10):
+        a = 2.0 * math.pi * k / 10.0
+        dx, dz = 0.011 * math.cos(a), 0.03 * math.sin(a)
+        pts.append((x, dx, z + dz) if turned else (x + dx, 0.0, z + dz))
+    up = (1.0, 0.0, 0.0) if turned else (0.0, 1.0, 0.0)
+    sweep(bm, 0.0065, 0.0065, pts, r=0.0028, up=up, closed=True, seg=1)
 
-    return root_obj
+
+def _seat(bm, px: float) -> None:
+    top = BAR_Z - 0.07
+    for dx in (-CHAIN_X, CHAIN_X):
+        x = px + dx
+        for li in range(N_LINKS):
+            _link(bm, x, top - 0.03 - li * LINK_PITCH, bool(li % 2))
+        zb = top - 0.03 - N_LINKS * LINK_PITCH
+        # seat hanger: a bent strap with a shackle
+        lathe(
+            bm,
+            [(0.004, -0.012), (0.012, -0.006), (0.012, 0.006), (0.004, 0.012)],
+            (x, 0.0, zb + 0.02),
+            axis=(1.0, 0.0, 0.0),
+            seg=10,
+        )
+        sweep(
+            bm,
+            0.03,
+            0.008,
+            [
+                (x, -0.08, PIV_Z - 2.06),
+                (x, -0.012, zb + 0.01),
+                (x, 0.012, zb + 0.01),
+                (x, 0.08, PIV_Z - 2.06),
+            ],
+            r=0.003,
+            up=(1.0, 0.0, 0.0),
+            ease=0.002,
+        )
+    z0 = PIV_Z - 2.075
+    for bx in (-0.19, 0.19):
+        box(bm, px + bx, 0.0, z0, 0.03, 0.18, 0.01, r=0.003)
+        for sy in (-0.05, 0.05):
+            screw(bm, (px + bx, sy, z0 + 0.04), (0.0, 0.0, 1.0), 0.005)
+    for sy in (-0.046, 0.046):
+        plank_top(bm, px, sy, z0 + 0.01, 0.49, 0.078, 0.03, mat=WOOD, corner=0.015)
+
+
+PARTS = [
+    Part("", SLOTS, (_frame,), uv_scale=1.2, sharp_deg=35.0),
+    Part(
+        "PIVOT_SWING_SEAT_L",
+        SEAT_SLOTS,
+        (lambda bm: _seat(bm, SEATS[0]),),
+        uv_scale=1.5,
+        sharp_deg=35.0,
+        pivot="PIVOT_SWING_SEAT_L",
+    ),
+    Part(
+        "PIVOT_SWING_SEAT_R",
+        SEAT_SLOTS,
+        (lambda bm: _seat(bm, SEATS[1]),),
+        uv_scale=1.5,
+        sharp_deg=35.0,
+        pivot="PIVOT_SWING_SEAT_R",
+    ),
+]
+
+
+def build():
+    from scenes.vintage_old_school.assets._craft_prop import build_parts
+
+    return build_parts(ASSET_ID, PARTS, PIVOTS)
 
 
 if __name__ == "__main__":
-    run_build_and_save(ASSET_ID, build, OUT_BLEND)
+    run(ASSET_ID, PARTS, OUT_BLEND, PIVOTS)

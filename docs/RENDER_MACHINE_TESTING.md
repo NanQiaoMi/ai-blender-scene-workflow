@@ -698,3 +698,60 @@ uv run python -m tools.lookdev compare scenes/vintage_old_school/renders/_p6c_ba
 ```text
 R15：迁移后 Cam_01 clay=… lookdev=…，Cam_04 clay=… lookdev=…（基准见 R14）；compare 成片 OK …/8、粘土 OK …/8（低于线的：…）；build PASS …/11；detail FAIL（套件）：…；贴地 / 穿插问题：…；已知风险出现了哪些：…
 ```
+
+## 20. R16 老校园走廊 / 外立面 / 院子道具重建（P6c-3，分支 `feat/vintage-props-corridor-yard`）
+
+> 叠在 P6c-2 上（基分支 `feat/vintage-exterior-kits`）。25 个道具改为纯 `craft_kit` 构建（共用 `scenes/vintage_old_school/assets/_craft_prop.py`），
+> 全部 `tier: auto`，**沿用旧 id、子物体名、`PIVOT_*` 和材质槽顺序**（`lookdev.json` 按槽序号和子物体名挂材质 / 贴花）：
+> 走廊 10 个（楼梯、扶手、尽头双开门、水磨石洗手槽、奖状柜、电铃、挂衣钩、灭火器箱、笼罩灯、候课长椅），
+> 外立面 3 个（木校名牌、壁灯、二楼阳台栏杆），院子 12 个（旗杆、车棚、自行车、长椅、公告亭、路灯、篮球架、秋千、水龙头桩、垃圾桶、水泥乒乓台、门卫亭）。
+> `prop_corridor_coat_hooks` 加了一把挂着的伞，`height_z` 改为 0.575（挂杆在 z = 1.09）。
+> **院门校牌加回来了**：`yard` 套件院门新增 `sign` 参数（门头铁艺拱架 + 校牌框 + 矛尖顶饰），子物体 `site_main_iron_gate_Sign`（朝街，套件局部 +Y）和 `_SignBack`，
+> 两条贴花规则恢复；因为套件院门转了 180°，`flip_x` 从 `_SignBack` 改到了 `_Sign`。
+> 开发机上已过：清单校验、kit-expand 幂等、`lookdev plan --strict`（0 错误 0 警告）、25 个道具按机位 tier 的离线尺寸 / 原点 / 细节预算、
+> `tests/test_vintage_props_corridor_yard.py` 和全部 pytest；`screen-budget` 的 under 从 21 降到 11（剩下的是街道道具和植物，P6c-4 / P6c-5 处理）。
+> 对比基准仍用 R14a 留在本机的 `_p6c_base/`。完整出图 1–3 小时。
+
+```powershell
+# R16a：纯 Python 检查
+git switch feat/vintage-props-corridor-yard
+git pull
+uv run pytest tests/test_vintage_props_corridor_yard.py tests/test_vintage_exterior_kits.py tests/test_lookdev.py tests/test_env_kits_outdoor.py -q
+uv run python -m tools.manifest_tool validate scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.manifest_tool kit-expand scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.manifest_tool screen-budget scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.lookdev plan scenes/vintage_old_school/scene_manifest.json --strict
+
+# R16b：26 个资产单独构建 + 全场景细节审计
+$props = "arch_staircase_flight","arch_stair_wood_handrail","arch_corridor_exit_double_door","prop_ceramic_wash_trough","prop_trophy_notice_cabinet","prop_vintage_school_bell","prop_corridor_coat_hooks","prop_fire_extinguisher_box","prop_corridor_cage_lamp","prop_corridor_bench_wait","ext_school_nameplate_sign","ext_wall_lantern_vintage","ext_balcony_railing_l2","yard_flagpole_and_flag","yard_bicycle_shed","yard_vintage_bicycle","yard_wooden_bench","yard_notice_kiosk","yard_vintage_lamppost","yard_basketball_hoop","yard_playground_swing","yard_outdoor_faucet_post","yard_trash_bin_vintage","yard_pingpong_table_concrete","yard_guard_booth_small","site_main_iron_gate"
+foreach ($a in $props) {
+  blender -b --factory-startup --python-exit-code 1 --python scenes/vintage_old_school/assets/$a/build.py
+}
+blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/vintage_old_school/scene_manifest.json --out scenes/vintage_old_school/qa/detail_budget_r16.json
+
+# R16c：出图，步骤同 R15c，目录换成 _p6c3
+# R16d：逐镜对比，同 R15d，把 _p6c2 换成 _p6c3（仍对比 _p6c_base）
+```
+
+**通过标准**：
+
+- R16a：全部退出码 0；`kit-expand` 预览说已与套件一致；`screen-budget` 报 `under=11`，列表里**没有**上面 25 个 id；plan 0 错误 0 警告。
+- R16b：26 个 `build.py` 都打印 `[detail] … -> PASS`，无 `Traceback`；`site_main_iron_gate.blend` 里有 `site_main_iron_gate_Sign` 和 `site_main_iron_gate_SignBack` 两个子物体；审计里这 26 个没有 `FAIL`。
+- R16c：同 R15c；Cam_01、Cam_04 的 clay 和 lookdev `overall` 都**不低于 R14a 基准 − 0.02**，P0 元素仍然 ok。
+- R16d：所有镜头 `layout` ≥ 0.85；Cam_03（走廊）、Cam_05（院子）`structure` 不低于 R15 结果 − 0.03。
+- 画面检查（重点 Cam_03、Cam_05、Cam_06 的粘土图和成片）：
+  - 走廊：楼梯踏步、扶手栏杆、尽头双开门、洗手槽、奖状柜、电铃、挂衣钩（带伞）、灭火器箱、笼罩灯、长椅都在原位，没有悬空 / 埋墙；挂衣钩贴着墙上挂杆。
+  - 院子：旗杆、车棚和自行车、长椅、公告亭、路灯、篮球架、秋千、水龙头桩、垃圾桶、乒乓台、门卫亭都**贴地**（地面在 z = −0.30）。
+  - 院门：门头铁艺拱架在门洞正上方，校牌贴花从**街道一侧**读是正字（不是镜像），院内一侧是背面贴花。
+- **已知风险，出现了请截图回报，不算失败**：
+  - 校牌从街上看是镜像字：把 `lookdev.json` 里 `site_main_iron_gate_Sign` 的 `flip_x` 挪回 `_SignBack`，`lookdev_and_render.py` 的 `flip_x_prefixes` 同步改，回报给开发机，不要在渲染机提交。
+  - 木校名牌 `ext_school_nameplate_sign` 仍可能和门廊柱子有缝或穿插（R15 已知）。
+  - 门卫亭窗帘槽 `SLOT_CURTAIN_FABRIC` 的材质族是 lookdev 猜的（plan 里是 INFO），颜色可能偏。
+
+**失败时**：贴出两份 compare json，以及 FAIL 镜头基准 / 新图的 `compare_sheet side-by-side`；不要在渲染机上改清单。
+
+**收尾**：同 R15；`_p6c3/`、compare json、`qa/`、`asset.blend`、`scene_master.blend` 都**不要提交**。回报行：
+
+```text
+R16：Cam_01 clay=… lookdev=…，Cam_04 clay=… lookdev=…（基准见 R14）；compare 成片 OK …/8、粘土 OK …/8（低于线的：…）；build PASS …/26；detail FAIL：…；院门校牌朝向：正 / 镜像；贴地 / 穿插问题：…；已知风险出现了哪些：…
+```

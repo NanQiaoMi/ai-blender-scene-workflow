@@ -484,6 +484,150 @@ def build_gate(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                 segments=12,
                 mat_idx=iron,
             )
+    if p.get("sign"):
+        _sign_arch(bm, w, h, p["sign"], iron)
+
+
+SIGN_BASE_UP = 0.07  # sign arch bottom chord above the gate top (clears the spear finials)
+
+
+def _sign_geom(w: float, h: float, sg: Mapping[str, Any]) -> dict[str, float]:
+    """Where the overhead sign arch and its plaque sit (gate frame)."""
+    sw, sh = float(sg.get("width", 0.62 * w)), float(sg.get("height", 0.62))
+    rise = float(sg.get("rise", 0.45))
+    half = w / 2 + GATE_GAP + 0.04  # chord ends bite 4 cm into the gate piers
+    zb = h + SIGN_BASE_UP
+    return {
+        "sw": sw,
+        "sh": sh,
+        "rise": rise,
+        "half": half,
+        "zb": zb,
+        "z0": zb + 0.05,
+        "post": sh + 0.12,
+    }
+
+
+def _arch_z(g: Mapping[str, float], x: float) -> float:
+    t = (x + g["half"]) / (2 * g["half"])
+    return g["zb"] + g["post"] + g["rise"] * math.sin(math.pi * max(0.0, min(1.0, t)))
+
+
+def _sign_arch(bm, w: float, h: float, sg: Mapping[str, Any], iron: int) -> None:
+    """Wrought-iron arched truss over the gate, spanning pier to pier: a straight bottom chord,
+    an arched top chord on two end posts, verticals and S-scrolls, a frame around the school
+    plaque (the plaque boards themselves are child objects, see :func:`gate_children`) and a
+    spear finial at the apex."""
+    g = _sign_geom(w, h, sg)
+    half, zb = g["half"], g["zb"]
+    chord = rounded_rect_profile(0.05, 0.05, 0.012, segments=2)
+    bar = rounded_rect_profile(0.022, 0.022, 0.006, segments=2)
+    add_sweep(
+        bm,
+        chord,
+        [(-half, 0.0, zb), (half, 0.0, zb)],
+        up=(0.0, 1.0, 0.0),
+        end_ease=0.004,
+        mat_idx=iron,
+    )
+    n = 24
+    arc = [
+        (-half + 2 * half * k / n, 0.0, _arch_z(g, -half + 2 * half * k / n)) for k in range(n + 1)
+    ]
+    for sx in (-1, 1):  # end posts carry the arch
+        add_sweep(
+            bm,
+            chord,
+            [(sx * half, 0.0, zb), (sx * half, 0.0, arc[0][2])],
+            up=(0.0, 1.0, 0.0),
+            end_ease=0.004,
+            mat_idx=iron,
+        )
+    add_sweep(bm, chord, arc, up=(0.0, 1.0, 0.0), end_ease=0.004, mat_idx=iron)
+    # plaque frame: closed bar sweep just outside the boards
+    fx, fz0, fz1 = g["sw"] / 2 + 0.03, g["z0"] - 0.015, g["z0"] + g["sh"] + 0.015
+    add_sweep(
+        bm,
+        chord,
+        [(-fx, 0.0, fz0), (-fx, 0.0, fz1), (fx, 0.0, fz1), (fx, 0.0, fz0)],
+        up=(0.0, 1.0, 0.0),
+        closed_path=True,
+        mat_idx=iron,
+    )
+    nv = 14
+    for k in range(1, nv):  # verticals: full height beside the plaque, short ones above it
+        x = -half + 2 * half * k / nv
+        top = _arch_z(g, x) - 0.02
+        bot = fz1 + 0.02 if abs(x) < fx + 0.02 else zb + 0.02
+        if top - bot > 0.05:
+            add_sweep(
+                bm,
+                bar,
+                [(x, 0.0, bot), (x, 0.0, top)],
+                up=(0.0, 1.0, 0.0),
+                end_ease=0.002,
+                mat_idx=iron,
+            )
+    room = half - fx - 0.04
+    if room > 0.2:  # C-scroll pairs in the side panels
+        for sx in (-1, 1):
+            cx = sx * (fx + 0.04 + room / 2)
+            for k, zz in enumerate((zb + 0.18, zb + 0.18 + min(0.3, g["post"] * 0.45))):
+                _scroll(bm, cx, zz, min(0.09, room * 0.22), 1.25, sx * (1 if k else -1), iron)
+    for sx in (-1, 1):  # pier brackets (bolted plates) under the chord ends
+        add_rounded_box(
+            bm,
+            (sx * (half - 0.03), 0.0, zb - 0.06),
+            AXES_XYZ,
+            (0.06, 0.09, 0.09),
+            radius=0.01,
+            segments=2,
+            mat_idx=iron,
+        )
+    apex = _arch_z(g, 0.0)
+    add_lathe_axis(  # spear finial
+        bm,
+        [
+            (0.0, 0.0),
+            (0.03, 0.0),
+            (0.03, 0.02),
+            (0.014, 0.04),
+            (0.014, 0.08),
+            (0.03, 0.1),
+            (0.004, 0.22),
+            (0.0, 0.225),
+        ],
+        origin=(0.0, 0.0, apex + 0.02),
+        axis=UP,
+        segments=12,
+        mat_idx=iron,
+    )
+
+
+def gate_children(p: Mapping[str, Any]) -> list[tuple[str, Any]]:
+    """Child objects of a gate with a ``sign``: the two back-to-back plaque boards that carry
+    the decals. ``Sign`` faces local +Y (outward, the street: yard gates are rotated like their
+    wall), ``SignBack`` faces the yard."""
+    sg = p.get("sign")
+    if not sg:
+        return []
+    g = _sign_geom(float(p["width"]), float(p["height"]), sg)
+
+    def board(fy: float):
+        def step(bm, mi=None) -> None:
+            add_rounded_box(
+                bm,
+                (0.0, fy * 0.022, g["z0"] + g["sh"] / 2),
+                AXES_XYZ,
+                (g["sw"], 0.034, g["sh"]),
+                radius=0.004,
+                segments=2,
+                mat_idx=0,
+            )
+
+        return step
+
+    return [("Sign", board(1.0)), ("SignBack", board(-1.0))]
 
 
 # ---------------------------------------------------------------------------
@@ -574,6 +718,7 @@ PIECES = {
     "gate": build_gate,
     "drain": build_drain,
 }
+CHILDREN = {"gate": gate_children}
 UV_SCALE = {"lawn": 1.0, "path": 0.6, "flowerbed": 0.6, "yard_wall": 0.6, "gate": 1.0, "drain": 1.0}
 
 __all__ = [
