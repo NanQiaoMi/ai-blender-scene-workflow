@@ -236,6 +236,8 @@ uv run python -m tools.replicate preflight scenes/<scene>/scene_manifest.json --
 
 ## 6. 与其他闸门的关系
 
+- **资产级闭环（D4）**：镜头里某个元素差，先把对应资产交给 [`tools.asset_loop`](ASSET_LOOP.md)，在单个资产上快速迭代过线，再回到镜头。
+
 - Gate 3 细节预算（[DETAIL_BUDGET.md](DETAIL_BUDGET.md)）管**单个资产**够不够精细；复刻闭环管**这一镜**像不像参考图。两者都要过。
 - 在渲染机上首次验证探针与建立基线的步骤见 [RENDER_MACHINE_TESTING.md](RENDER_MACHINE_TESTING.md) 的 R3（镜头复刻迭代）。
 - 粘土模式（低清 EEVEE）可以在本机跑，用于形体与构图迭代；lookdev 成片（Cycles）仍在渲染机上出，再用 `score --mode lookdev` 打分。
