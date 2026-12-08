@@ -1,0 +1,506 @@
+{
+  "camera": "Cam_02_LandingDown",
+  "notes": [
+    "Regions come from projected bounding boxes and ignore occlusion: check each one on the reference image and tighten it to what is actually visible.",
+    "Priorities follow screen share (P0 > 15%, at most 5; P1 > 3%, at most 12; else P2): re-rank by what the reference is about, not by size alone. Backdrops (horizon collection or covering ≥ 90% of the frame) stay P2.",
+    "craft lists are empty: fill them for every P0/P1 element (spec-check warns NO_CRAFT).",
+    "Scatter systems (grass, leaves, weeds) are not listed: add them as P2 clusters if the reference shows them.",
+    "0 visible asset(s) under 2% screen share were left out",
+    "41 more visible asset(s) beyond the first 30 were left out: shop2_portico, land_conifer_2, shop3_wall_south, shop1_wall_south, land_broadleaf_1, land_conifer_1, shop4_pilaster, shop2_pilaster, shop4_steps, shop2_steps, shop1_corner_pier, shop2_sash_1440x1740 …"
+  ],
+  "shot_spec": {
+    "summary": "DRAFT for Cam_02_LandingDown: generated from manifest placements, edit before use",
+    "design_notes": [],
+    "elements": [
+      {
+        "id": "sando_bay",
+        "label": "street bay",
+        "priority": "P0",
+        "kind": "cluster",
+        "assets": [
+          "sando_bay"
+        ],
+        "region": [
+          0.0,
+          0.521,
+          1.0,
+          1.0
+        ],
+        "craft": [],
+        "min_count": 3
+      },
+      {
+        "id": "shop4_wall_south",
+        "label": "south facade wall",
+        "priority": "P0",
+        "kind": "object",
+        "assets": [
+          "shop4_wall_south"
+        ],
+        "region": [
+          0.084,
+          0.136,
+          0.29,
+          0.667
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop2_wall_south",
+        "label": "south facade wall",
+        "priority": "P0",
+        "kind": "object",
+        "assets": [
+          "shop2_wall_south"
+        ],
+        "region": [
+          0.703,
+          0.13,
+          0.889,
+          0.671
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop2_roof",
+        "label": "gable roof, barrel tiles",
+        "priority": "P0",
+        "kind": "object",
+        "assets": [
+          "shop2_roof"
+        ],
+        "region": [
+          0.683,
+          0.0,
+          1.0,
+          0.279
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop4_roof",
+        "label": "hip roof, barrel tiles",
+        "priority": "P0",
+        "kind": "object",
+        "assets": [
+          "shop4_roof"
+        ],
+        "region": [
+          0.0,
+          0.0,
+          0.309,
+          0.281
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop2_wall_east",
+        "label": "east facade wall",
+        "priority": "P1",
+        "kind": "object",
+        "assets": [
+          "shop2_wall_east"
+        ],
+        "region": [
+          0.864,
+          0.126,
+          1.0,
+          0.674
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop2_wall_west",
+        "label": "west facade wall",
+        "priority": "P1",
+        "kind": "object",
+        "assets": [
+          "shop2_wall_west"
+        ],
+        "region": [
+          0.715,
+          0.266,
+          0.924,
+          0.574
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop4_wall_east",
+        "label": "east facade wall",
+        "priority": "P1",
+        "kind": "object",
+        "assets": [
+          "shop4_wall_east"
+        ],
+        "region": [
+          0.076,
+          0.269,
+          0.278,
+          0.572
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop4_wall_west",
+        "label": "west facade wall",
+        "priority": "P1",
+        "kind": "object",
+        "assets": [
+          "shop4_wall_west"
+        ],
+        "region": [
+          0.0,
+          0.136,
+          0.111,
+          0.667
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop1_roof",
+        "label": "hip roof, barrel tiles",
+        "priority": "P1",
+        "kind": "object",
+        "assets": [
+          "shop1_roof"
+        ],
+        "region": [
+          0.627,
+          0.144,
+          0.936,
+          0.333
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop3_roof",
+        "label": "gable roof, barrel tiles",
+        "priority": "P1",
+        "kind": "object",
+        "assets": [
+          "shop3_roof"
+        ],
+        "region": [
+          0.063,
+          0.148,
+          0.376,
+          0.334
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop1_wall_east",
+        "label": "east facade wall",
+        "priority": "P1",
+        "kind": "object",
+        "assets": [
+          "shop1_wall_east"
+        ],
+        "region": [
+          0.701,
+          0.279,
+          0.894,
+          0.564
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop3_wall_west",
+        "label": "west facade wall",
+        "priority": "P1",
+        "kind": "object",
+        "assets": [
+          "shop3_wall_west"
+        ],
+        "region": [
+          0.107,
+          0.281,
+          0.295,
+          0.563
+        ],
+        "craft": []
+      },
+      {
+        "id": "sando_lamp",
+        "label": "twin gooseneck street lamp",
+        "priority": "P1",
+        "kind": "cluster",
+        "assets": [
+          "sando_lamp"
+        ],
+        "region": [
+          0.373,
+          0.349,
+          0.733,
+          0.737
+        ],
+        "craft": [],
+        "min_count": 3
+      },
+      {
+        "id": "shop2_wall_north",
+        "label": "north facade wall",
+        "priority": "P1",
+        "kind": "object",
+        "assets": [
+          "shop2_wall_north"
+        ],
+        "region": [
+          0.908,
+          0.127,
+          1.0,
+          0.674
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop4_wall_north",
+        "label": "north facade wall",
+        "priority": "P1",
+        "kind": "object",
+        "assets": [
+          "shop4_wall_north"
+        ],
+        "region": [
+          0.0,
+          0.139,
+          0.091,
+          0.665
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop3_wall_north",
+        "label": "north facade wall",
+        "priority": "P1",
+        "kind": "object",
+        "assets": [
+          "shop3_wall_north"
+        ],
+        "region": [
+          0.097,
+          0.282,
+          0.23,
+          0.562
+        ],
+        "craft": []
+      },
+      {
+        "id": "hill_stairs",
+        "label": "granite stair flight with cheek walls",
+        "priority": "P2",
+        "kind": "surface",
+        "assets": [
+          "hill_stairs"
+        ],
+        "region": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "craft": []
+      },
+      {
+        "id": "land_ground",
+        "label": "terrain heightfield",
+        "priority": "P2",
+        "kind": "surface",
+        "assets": [
+          "land_ground"
+        ],
+        "region": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop1_wall_north",
+        "label": "north facade wall",
+        "priority": "P2",
+        "kind": "object",
+        "assets": [
+          "shop1_wall_north"
+        ],
+        "region": [
+          0.776,
+          0.279,
+          0.904,
+          0.564
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop4_gutter_long",
+        "label": "half-round eaves gutter",
+        "priority": "P2",
+        "kind": "cluster",
+        "assets": [
+          "shop4_gutter_long"
+        ],
+        "region": [
+          0.0,
+          0.112,
+          0.31,
+          0.279
+        ],
+        "craft": [],
+        "min_count": 2
+      },
+      {
+        "id": "shop4_corner_pier",
+        "label": "rusticated corner pier",
+        "priority": "P2",
+        "kind": "cluster",
+        "assets": [
+          "shop4_corner_pier"
+        ],
+        "region": [
+          0.06,
+          0.14,
+          0.293,
+          0.669
+        ],
+        "craft": [],
+        "min_count": 3
+      },
+      {
+        "id": "shop2_corner_pier",
+        "label": "rusticated corner pier",
+        "priority": "P2",
+        "kind": "cluster",
+        "assets": [
+          "shop2_corner_pier"
+        ],
+        "region": [
+          0.7,
+          0.134,
+          0.94,
+          0.674
+        ],
+        "craft": [],
+        "min_count": 3
+      },
+      {
+        "id": "land_broadleaf_2",
+        "label": "broadleaf variant 2",
+        "priority": "P2",
+        "kind": "cluster",
+        "assets": [
+          "land_broadleaf_2"
+        ],
+        "region": [
+          0.669,
+          0.226,
+          0.972,
+          0.463
+        ],
+        "craft": [],
+        "min_count": 3
+      },
+      {
+        "id": "shop2_gutter_long",
+        "label": "half-round eaves gutter",
+        "priority": "P2",
+        "kind": "cluster",
+        "assets": [
+          "shop2_gutter_long"
+        ],
+        "region": [
+          0.683,
+          0.101,
+          1.0,
+          0.276
+        ],
+        "craft": [],
+        "min_count": 2
+      },
+      {
+        "id": "shop1_wall_west",
+        "label": "west facade wall",
+        "priority": "P2",
+        "kind": "object",
+        "assets": [
+          "shop1_wall_west"
+        ],
+        "region": [
+          0.647,
+          0.326,
+          0.783,
+          0.53
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop3_wall_east",
+        "label": "east facade wall",
+        "priority": "P2",
+        "kind": "object",
+        "assets": [
+          "shop3_wall_east"
+        ],
+        "region": [
+          0.222,
+          0.328,
+          0.355,
+          0.529
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop2_downspout",
+        "label": "cast-iron downspout",
+        "priority": "P2",
+        "kind": "cluster",
+        "assets": [
+          "shop2_downspout"
+        ],
+        "region": [
+          0.687,
+          0.142,
+          0.962,
+          0.665
+        ],
+        "craft": [],
+        "min_count": 3
+      },
+      {
+        "id": "shop4_portico",
+        "label": "Tuscan entrance portico",
+        "priority": "P2",
+        "kind": "object",
+        "assets": [
+          "shop4_portico"
+        ],
+        "region": [
+          0.194,
+          0.382,
+          0.318,
+          0.596
+        ],
+        "craft": []
+      },
+      {
+        "id": "shop4_downspout",
+        "label": "cast-iron downspout",
+        "priority": "P2",
+        "kind": "cluster",
+        "assets": [
+          "shop4_downspout"
+        ],
+        "region": [
+          0.039,
+          0.147,
+          0.305,
+          0.661
+        ],
+        "craft": [],
+        "min_count": 3
+      }
+    ]
+  }
+}
