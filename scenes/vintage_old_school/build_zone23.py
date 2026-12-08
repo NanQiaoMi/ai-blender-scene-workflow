@@ -59,7 +59,7 @@ HERO_QA_ASSETS = [
     "ext_adjacent_school_wing",
     "ext_entrance_door",
     "ext_window_green_casement",
-    "ext_facade_wall_bay_l2",
+    "ext_facade_wall_bay_l1",
 ]
 
 

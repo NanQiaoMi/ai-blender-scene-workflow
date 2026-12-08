@@ -27,6 +27,7 @@ from tools.manifest_tool import validate_manifest
 REPO = Path(__file__).resolve().parents[1]
 VINTAGE = REPO / "scenes" / "vintage_old_school" / "scene_manifest.json"
 KIT_DEMO = REPO / "scenes" / "kit_demo_classroom" / "scene_manifest.json"
+SHELL = ("cls", "cor")
 
 
 def _room(west: dict | None = None, **params) -> dict:
@@ -149,7 +150,7 @@ def _vintage() -> dict:
 def test_vintage_shell_is_kit_built_and_current() -> None:
     assert validate_manifest(VINTAGE) == []
     manifest = _vintage()
-    assert [e["id"] for e in manifest["environments"]] == ["cls", "cor"]
+    assert [e["id"] for e in manifest["environments"]][:2] == list(SHELL)
     assert kit_stale_issues(manifest, VINTAGE.parent) == []
     assert not expand_manifest(copy.deepcopy(manifest), VINTAGE.parent).changed
 
@@ -157,7 +158,8 @@ def test_vintage_shell_is_kit_built_and_current() -> None:
 def test_vintage_keeps_its_old_ids_and_drops_the_per_bay_copies() -> None:
     manifest = _vintage()
     assets = {a["id"]: a for a in manifest["assets"]}
-    adopted = {v for e in manifest["environments"] for v in e["asset_ids"].values()}
+    shell = [e for e in manifest["environments"] if e["id"] in SHELL]
+    adopted = {v for e in shell for v in e["asset_ids"].values()}
     assert {
         "arch_wall_window_bay_frame",
         "arch_casement_window_sash",
@@ -194,6 +196,8 @@ def test_vintage_shell_assets_meet_their_camera_derived_budget() -> None:
     failures = []
     for env, plan in zip(manifest["environments"], plan_environments(manifest), strict=True):
         assert not plan.issues, plan.issues
+        if env["id"] not in SHELL:  # the exterior is covered by test_vintage_exterior_kits
+            continue
         for part in plan.parts:
             aid = env.get("asset_ids", {}).get(part.part, f"{env['id']}_{part.part}")
             assert aid not in under, aid
@@ -212,6 +216,7 @@ def test_vintage_shell_uses_the_vintage_slots() -> None:
     used = {
         s
         for env, plan in zip(manifest["environments"], plan_environments(manifest), strict=True)
+        if env["id"] in SHELL
         for part in plan.parts
         for s in resolve_slots(env, part.roles)
     }

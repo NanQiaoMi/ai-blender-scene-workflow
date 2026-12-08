@@ -837,6 +837,7 @@ def build_portico(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     w, dp, ch = float(p["width"]), float(p["depth"]), float(p["height"])
     stone = _idx(mi, "stone")
     render = _idx(mi, "render", "stone")
+    ceiling = stone if p.get("ceiling") == "stone" else render
     hw, hd = w / 2, dp / 2
     beam_d, beam_h, proj = 0.30, 0.50, 0.08
     col_r = 0.13
@@ -898,13 +899,13 @@ def build_portico(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                 segments=2,
                 mat_idx=stone,
             )
-    add_rounded_box(  # ceiling panel of the porch (rendered)
+    add_rounded_box(  # ceiling panel of the porch (rendered, or stone with ceiling="stone")
         bm,
         (0.0, 0.0, ch + 0.30),
         AXES_XYZ,
         (w - 2 * beam_d + 0.02, dp - beam_d + 0.02, 0.04),
         radius=0.006,
-        mat_idx=render,
+        mat_idx=ceiling,
     )
     add_rounded_box(  # roof slab
         bm,

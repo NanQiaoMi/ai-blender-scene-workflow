@@ -627,3 +627,74 @@ uv run python -m tools.lookdev compare scenes/vintage_old_school/renders/_p6c_ba
 ```text
 R14：基准 Cam_01 clay=… lookdev=…，Cam_04 clay=… lookdev=…；迁移后 Cam_01 clay=… lookdev=…，Cam_04 clay=… lookdev=…；compare 成片 OK …/8、粘土 OK …/8（低于线的：…）；build PASS …/8；detail FAIL（arch_/cor_）：…；画面问题：…
 ```
+
+## 19. R15 老校园室外迁到外立面 / 院子 / 街道 / 地形套件（P6c-2，分支 `feat/vintage-exterior-kits`）
+
+> 叠在 P6c-1 上（基分支 `feat/vintage-shell-interior`）。主楼、侧翼楼、北侧附楼改由 `facade` 套件生成，院子（院墙、院门、石板路、花坛、排水篦）用 `yard`，
+> 南侧马路用 `street`（只建路面、路缘、人行道和雨水口，不开路灯 / 路桩 / 中线），外围大地用 `terrain`（只铺地面，不散树）。**沿用旧资产 id**（17 个），
+> 手放的复制实例删掉了（242 → 171 条手放实例）；`ext_facade_wall_bay_l2`、`ext_brick_foundation_plinth`、`ext_roof_ridge_and_eaves` 已退役（勒脚、檐口由套件墙和屋顶自带）。
+> **室外地面整体下降 0.25 m 到 z = −0.30**（楼的 `floor_z` 0.30，教室地面仍在 0），院里、街上 129 个手放道具一起下移；手种的树、远山和远处林带不变，
+> 几处街边道具挪了几十厘米避开新路缘。外立面紧贴教室 / 走廊外墙，那 9 扇一层窗只留窗洞、窗扇由室内套件提供（`inner_sash`）。
+> 开发机上已过：清单校验、kit-expand 幂等、`lookdev plan --strict`（0 错误 0 警告）、套件资产按机位 tier 的离线细节预算、
+> `tests/test_vintage_exterior_kits.py`（15 项）、`tests/test_vintage_shell_kits.py` 和全部 pytest；`screen-budget` 的 under 从 28 降到 21（剩下的全是道具，后面的 PR 处理）。
+> 对比基准用 R14a 留在本机的 `_p6c_base/`。完整出图 1–3 小时。
+
+```powershell
+# R15a：纯 Python 检查
+git switch feat/vintage-exterior-kits
+git pull
+uv run pytest tests/test_vintage_exterior_kits.py tests/test_vintage_shell_kits.py tests/test_lookdev.py tests/test_material_standards.py -q
+uv run python -m tools.manifest_tool validate scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.manifest_tool kit-expand scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.manifest_tool screen-budget scenes/vintage_old_school/scene_manifest.json
+uv run python -m tools.lookdev plan scenes/vintage_old_school/scene_manifest.json --strict
+uv run python -m tools.replicate spec-check scenes/vintage_old_school/scene_manifest.json
+
+# R15b：套件构件单独构建 + 全场景细节审计
+foreach ($a in "ext_facade_wall_bay_l1","ext_window_green_casement","ext_pitched_roof_main","ext_entrance_portico_canopy","ext_adjacent_school_wing","site_courtyard_terrain","site_perimeter_brick_wall","site_main_iron_gate","site_flowerbed_border","st_bay","land_ground") {
+  blender -b --factory-startup --python scenes/vintage_old_school/assets/$a/build.py
+}
+blender -b --factory-startup --python tools/blender_detail_audit.py -- scenes/vintage_old_school/scene_manifest.json --out scenes/vintage_old_school/qa/detail_budget_r15.json
+
+# R15c：迁移后出图，步骤同 R14d，目录换成 _p6c2
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- scenes/vintage_old_school/scene_manifest.json
+New-Item -ItemType Directory -Force scenes/vintage_old_school/renders/_p6c2/clay | Out-Null
+Copy-Item scenes/vintage_old_school/renders/05_final_cam*.png scenes/vintage_old_school/renders/_p6c2/
+$cams = "Cam_01_ClassroomHero","Cam_02_WindowToCourtyard","Cam_03_CorridorTracking","Cam_04_ExteriorFacadeWide","Cam_05_CourtyardOrbit","Cam_06_NeighborhoodStreet","Cam_07_CountyBasinOverview","Cam_08_StreetDetailsCloseup"
+foreach ($c in $cams) {
+  blender -b --factory-startup --python tools/blender_shot_probe.py -- --manifest scenes/vintage_old_school/scene_manifest.json --camera $c --out scenes/vintage_old_school/renders/_p6c2/clay/$c.probe.json --assemble --render scenes/vintage_old_school/renders/_p6c2/clay/$c.png --mode clay --res 768
+}
+# 四条 score 命令同 R14a，把路径里的 _p6c_base 换成 _p6c2
+
+# R15d：逐镜对比（都对比迁移前基准）
+uv run python -m tools.lookdev compare scenes/vintage_old_school/renders/_p6c_base scenes/vintage_old_school/renders/_p6c2 --json scenes/vintage_old_school/renders/_p6c2_compare.json
+uv run python -m tools.lookdev compare scenes/vintage_old_school/renders/_p6c_base/clay scenes/vintage_old_school/renders/_p6c2/clay --json scenes/vintage_old_school/renders/_p6c2_clay_compare.json
+```
+
+**通过标准**：
+
+- R15a：全部退出码 0；`kit-expand` 预览说已与套件一致；`screen-budget` 报 `under=21`，列表里**没有** `ext_*`（`ext_balcony_railing_l2` 是道具，除外）、`site_*`、`wing_*`、`annex_*`、`yd_*`、`st_*`、`land_*`；plan 0 错误 0 警告；spec-check 0 错误。
+- R15b：11 个 `build.py` 都打印 `[detail] … -> PASS`；审计里套件资产没有 `FAIL`（道具的 FAIL 照记）。
+- R15c：Blender 命令退出码 0、无 `Traceback`；`lookdev_report.json` 的 `errors`、`none_slots` 为空；8 张成片 + 8 张粘土图都在。
+  Cam_01、Cam_04 的 clay 和 lookdev `overall` 都**不低于 R14a 基准 − 0.02**，P0 元素仍然 ok（Cam_04 的 `main_facade` / `windows` / `plinth` / `left_wing` 已改指新 id）。
+- R15d：这轮室外整体重建，所有镜头都允许变化，但 `layout` ≥ 0.85；Cam_01 ~ Cam_03（主要是室内）`structure` 应 ≥ 0.90。
+- 画面检查（重点 Cam_02、Cam_04、Cam_05、Cam_06、Cam_07 的粘土图和成片）：
+  - 主楼西立面：8 开间红砖墙、浅色壁柱、门廊（两根圆柱 + 石材顶棚）、三级台阶；一层窗洞里只有一层窗扇（教室 / 走廊的），没有两层玻璃叠在一起，也看不到墙皮挡窗。
+  - 四坡瓦屋顶带檐沟和落水管；侧翼楼、北侧附楼同样是红砖 + 坡屋顶，和主楼风格一致。
+  - 院子：四面院墙、南侧铁院门、两条石板路、两个花坛（植物团比较密）、两个排水篦子；草坪 / 道具都**贴地**，没有悬空或埋进地里（地面降了 0.25 m，重点看）。
+  - 南侧马路：路面、两侧路缘和人行道连续；行道树、电线杆、推车、小卖部都在路缘外，不压在车道上。
+  - Cam_07 远景：大地是草地颜色（不是灰水泥），远山、林带还在，地面边缘看不到断崖。
+- **已知风险，出现了请截图回报，不算失败**：
+  - 院门上原来的门楣校牌（`site_main_iron_gate` 的 `Sign` / `SignBack` 贴花）随旧院门一起没了，P6c-3 道具 PR 再加回。
+  - 门廊旁的木校名牌 `ext_school_nameplate_sign` 没动位置，可能和新门廊柱子有缝或穿插。
+  - 北侧附楼和背景公寓 `inst_apt_north_bg` 原来就有重叠；`inst_apt_east_street_north` 有约 2 m 伸进北侧人行道（藏在楼里，镜头里应看不到）。
+  - 主楼南半部室内是空的，从某些角度透过窗能看到里面的草坪。
+
+**失败时**：贴出两份 compare json，以及 FAIL 镜头基准 / 迁移后两张图的 `compare_sheet side-by-side`；不要在渲染机上改清单。
+
+**收尾**：`_p6c_base/` 继续**保留在本机**；`_p6c2/`、compare json、`qa/`、`asset.blend`、`scene_master.blend` 都**不要提交**；
+用 `git restore scenes/vintage_old_school/renders/` 还原被覆盖的已跟踪成片。回报时在第 7 节模板末尾加一行：
+
+```text
+R15：迁移后 Cam_01 clay=… lookdev=…，Cam_04 clay=… lookdev=…（基准见 R14）；compare 成片 OK …/8、粘土 OK …/8（低于线的：…）；build PASS …/11；detail FAIL（套件）：…；贴地 / 穿插问题：…；已知风险出现了哪些：…
+```

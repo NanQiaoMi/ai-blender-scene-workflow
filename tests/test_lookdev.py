@@ -460,7 +460,8 @@ def test_vintage_lookdev_config_is_clean_and_complete() -> None:
     assert plan["config_path"] is not None
     assert plan["summary"]["errors"] == 0 and plan["summary"]["warnings"] == 0, plan["issues"]
     assert plan["summary"]["flat_fallback"] == 0
-    assert len(plan["rebuild_assets"]) == 77
+    # P6c-2 retired ext_facade_wall_bay_l2, ext_brick_foundation_plinth, ext_roof_ridge_and_eaves
+    assert len(plan["rebuild_assets"]) == 74
     outputs = {s["output"]: s for s in plan["shots"]}
     assert len(outputs) == 9
     dusk = outputs["05_final_cam01_dusk_mood.png"]

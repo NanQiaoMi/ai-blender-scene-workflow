@@ -190,8 +190,9 @@ def build_flowerbed(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         ring += [(x, idp / 2, 0.05), (x, -idp / 2, 0.05)]
         rings.append(ring[::-1])
     add_loft(bm, rings, mat_idx=soil)
-    nxp = max(1, round((iw - 0.2) / 0.45))
-    nyp = max(1, round((idp - 0.2) / 0.45))
+    gap = float(p.get("plant_spacing", 0.45))
+    nxp = max(1, round((iw - 0.2) / gap))
+    nyp = max(1, round((idp - 0.2) / gap))
     for i in range(nxp):
         for j in range(nyp):
             x = -iw / 2 + 0.1 + (iw - 0.2) * (i + 0.5) / nxp + 0.06 * (_hash(i, j, seed) - 0.5)

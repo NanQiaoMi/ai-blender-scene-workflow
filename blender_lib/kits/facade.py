@@ -48,6 +48,8 @@ DEFAULT_ENTRANCE = {"width": 1.80, "head": 2.80}
 ROOF_KINDS = ("hip", "gable")
 STEP_RISE = (0.12, 0.20)  # comfortable outdoor riser range (KIT_STEP_RISE)
 STEP_TREAD = 0.30
+PILASTER_RANGE = (0.20, 0.60)  # pilasters.width
+INNER_TOL = 0.05  # an inner_sash `at` must land this close to a window bay
 PIPE_STANDOFF = 0.11  # downspout centre in front of the wall face (clears the plinth)
 
 
@@ -57,6 +59,37 @@ def _side_spec(params: Mapping[str, Any], side: str) -> dict[str, Any] | None:
     if spec in ("blank", False):
         return None
     return dict(spec or {})
+
+
+def _inner_sash(
+    spec: Mapping[str, Any], floors: int, env_id: str, side: str, issues: list[KitIssue]
+) -> dict[int, list[float]]:
+    """``inner_sash``: window bays whose sash an interior kit wall right behind supplies (the
+    facade then leaves the opening unglazed). ``[{"floor": 1, "at": [..]}]``, ``at`` seen from
+    outside like ``entrance.at``; no ``at`` = every window of that floor. Returns floor index ->
+    wall-local x list (``None`` entries mean the whole floor)."""
+    out: dict[int, list[Any]] = {}
+    for item in spec.get("inner_sash") or []:
+        f = int(item.get("floor", 1)) - 1
+        if not 0 <= f < floors:
+            _issue(issues, env_id, "KIT_PARAM", f"{side}: inner_sash floor {f + 1} out of range")
+            continue
+        ats = item.get("at")
+        out.setdefault(f, []).extend([None] if ats is None else [-float(a) for a in ats])
+    return out
+
+
+def _take_inner(inner: dict[int, list[Any]], f: int, x: float) -> bool:
+    """True if window bay ``x`` of floor ``f`` is listed in ``inner`` (consumes the match, so
+    leftovers can be reported)."""
+    ats = inner.get(f, [])
+    if None in ats:
+        return True
+    for k, a in enumerate(ats):
+        if abs(a - x) <= INNER_TOL:
+            del ats[k]
+            return True
+    return False
 
 
 def plan_facade(env: Mapping[str, Any]) -> KitPlan:
@@ -73,7 +106,12 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
         _issue(issues, env_id, "KIT_PARAM", "facade needs length/depth >= 4 m and floors >= 1")
         return KitPlan(env_id, "facade", [], issues)
     win = {**DEFAULT_WINDOW, **(p.get("window") or {})}
-    use_pilasters = bool(p.get("pilasters", True))
+    pil = p.get("pilasters", True)
+    use_pilasters = bool(pil)
+    pil_w = num(pil, "width", PILASTER_W) if isinstance(pil, Mapping) else PILASTER_W
+    if not PILASTER_RANGE[0] - 1e-6 <= pil_w <= PILASTER_RANGE[1] + 1e-6:
+        _issue(issues, env_id, "KIT_PARAM", f"pilasters.width {pil_w} outside {PILASTER_RANGE}")
+        pil_w = PILASTER_W
 
     ent = p.get("entrance")
     ent = {**DEFAULT_ENTRANCE, **ent} if isinstance(ent, Mapping) else None
@@ -97,13 +135,14 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
         center = (0.0, sgn * (D / 2 - t / 2)) if ns else (sgn * (L / 2 - t / 2), 0.0)
         half_span = ext / 2 - PIER_COVER
         ops_all: list[dict[str, Any]] = []
+        inner_ops: set[tuple[float, float]] = set()  # (at, sill) glazed by an interior wall
         bay_pos: list[float] = []
         if spec is not None:
             sw = {**win, **(spec.get("window") or {})}
             n = int(spec.get("bays", max(1, round(2 * half_span / 3.0))))
             bay = 2 * half_span / max(1, n)
             bay_pos = [-half_span + bay * (k + 0.5) for k in range(n)]
-            clear = bay / 2 - (PILASTER_W / 2 + 0.05 if use_pilasters and n > 1 else 0.0)
+            clear = bay / 2 - (pil_w / 2 + 0.05 if use_pilasters and n > 1 else 0.0)
             if sw["width"] / 2 + ARCH_W + 0.06 > clear + 1e-6:
                 _issue(
                     issues,
@@ -112,6 +151,7 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
                     f"{side}: window {sw['width']:.2f} m does not fit a {bay:.2f} m bay "
                     "between its pilasters",
                 )
+            inner = _inner_sash(spec, floors, env_id, side, issues)
             door_x = None
             if ent is not None and ent.get("side", "south") == side:
                 door_x = -float(ent.get("at", 0.0))  # `at` is seen from outside
@@ -128,6 +168,7 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
                     rel.append(
                         {
                             "kind": "window",
+                            "inner": _take_inner(inner, f, x),
                             "at": round(x, 4),
                             "width": sw["width"],
                             "sill": sw["sill"],
@@ -145,10 +186,19 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
                         }
                     )
                 rel.sort(key=lambda o: o["at"])
+                for at in (a for a in inner.get(f, []) if a is not None):
+                    _issue(
+                        issues,
+                        env_id,
+                        "KIT_PARAM",
+                        f"{side} floor {f + 1}: inner_sash at {-at:g} matches no window bay",
+                    )
                 check_openings(
                     rel, (-half_span, half_span), floor_h, f"{side} floor {f + 1}", env_id, issues
                 )
                 for o in rel:
+                    if o.pop("inner", False):
+                        inner_ops.add((round(o["at"], 4), round(base + o["sill"], 4)))
                     o = dict(o, sill=round(base + o["sill"], 4), head=round(base + o["head"], 4))
                     if o["kind"] == "door":
                         o["portico"] = bool(ent.get("portico", True))
@@ -177,6 +227,8 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
             )
         )
         for o in ops_all:
+            if o["kind"] == "window" and (o["at"], o["sill"]) in inner_ops:
+                continue  # the interior kit wall behind this opening carries the sash
             if o["kind"] == "window":
                 cw, ch = o["width"] - 2 * LINING, o["head"] - o["sill"] - 2 * LINING
                 local = (o["at"], t / 2 - 0.02 - SASH_DEPTH / 2, o["sill"] + LINING)
@@ -234,9 +286,9 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
                         part="pilaster",
                         piece="pilaster",
                         name="rusticated bay pilaster",
-                        params={"width": PILASTER_W, "depth": d, "height": round(H - 0.10, 4)},
+                        params={"width": pil_w, "depth": d, "height": round(H - 0.10, 4)},
                         roles=["stone"],
-                        size=(PILASTER_W, d, round(H - 0.10, 4)),
+                        size=(pil_w, d, round(H - 0.10, 4)),
                         location=(0.0, 0.0, 0.0),
                         tier_cap="mid",
                     ),
@@ -398,6 +450,12 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
         if por:
             pw, pd = float(por["width"]), float(por["depth"])
             ch = round(ent["head"] + 0.40, 4)
+            pparams: dict[str, Any] = {"width": pw, "depth": pd, "height": ch}
+            if "ceiling" in por:
+                if por["ceiling"] not in ("render", "stone"):
+                    _issue(issues, env_id, "KIT_PARAM", "portico.ceiling must be render or stone")
+                elif por["ceiling"] == "stone":
+                    pparams["ceiling"] = "stone"
             if ch + floor_z > floor_z + floor_h - 0.2:
                 _issue(issues, env_id, "KIT_PARAM", "portico taller than the ground floor")
             parts.append(
@@ -405,7 +463,7 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
                     part="portico",
                     piece="portico",
                     name="Tuscan entrance portico",
-                    params={"width": pw, "depth": pd, "height": ch},
+                    params=pparams,
                     roles=["stone", "render"],
                     size=(pw, pd, ch + 0.64),
                     location=_place(cen, rot, (at, face + pd / 2, floor_z)),
