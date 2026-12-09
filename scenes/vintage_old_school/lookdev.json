@@ -87,7 +87,39 @@
     "tree_locust_old_courtyard",
     "tree_cypress_perimeter",
     "foliage_courtyard_hedge",
-    "foliage_flowerbed_shrubs"
+    "foliage_flowerbed_shrubs",
+    "env_town_supply_coop_window_unit",
+    "env_town_supply_coop_shopfront",
+    "env_town_supply_coop_door_unit",
+    "env_town_supply_coop_awning",
+    "env_town_supply_coop_sign",
+    "env_town_supply_coop_roof",
+    "env_town_supply_coop_gutter",
+    "env_town_post_clinic_window_unit",
+    "env_town_post_clinic_shopfront",
+    "env_town_post_clinic_door_unit",
+    "env_town_post_clinic_awning",
+    "env_town_post_clinic_balcony",
+    "env_town_post_clinic_sign",
+    "env_town_post_clinic_roof",
+    "env_town_post_clinic_gutter",
+    "env_town_post_clinic_street_life",
+    "env_town_cinema_hall_window_unit",
+    "env_town_cinema_hall_clerestory_window",
+    "env_town_cinema_hall_door_unit",
+    "env_town_cinema_hall_poster_case",
+    "env_town_cinema_hall_awning",
+    "env_town_cinema_hall_sign",
+    "env_town_cinema_hall_roof",
+    "env_town_cinema_hall_gutter",
+    "env_town_courtyard_compound_window_unit",
+    "env_town_courtyard_compound_door_unit",
+    "env_town_courtyard_compound_house_door",
+    "env_town_courtyard_compound_roof",
+    "env_town_courtyard_compound_gutter",
+    "env_town_courtyard_compound_side_roof",
+    "env_town_courtyard_compound_gate_roof",
+    "env_town_courtyard_compound_yard_life"
   ],
   "hooks": "lookdev_hooks.py",
   "standards": {
@@ -1240,24 +1272,6 @@
       "flip_x": true
     },
     {
-      "match": "env_town_supply_coop_Sign",
-      "image": "town_coop_sign_decal.png",
-      "axis": "XZ",
-      "roughness": 0.55
-    },
-    {
-      "match": "env_town_cinema_hall_Sign",
-      "image": "town_cinema_sign_decal.png",
-      "axis": "XZ",
-      "roughness": 0.58
-    },
-    {
-      "match": "env_town_post_clinic_Sign",
-      "image": "town_post_sign_decal.png",
-      "axis": "XZ",
-      "roughness": 0.55
-    },
-    {
       "match": "yard_flagpole_and_flag_Flag",
       "image": "red_flag_fabric.png",
       "axis": "XZ",
@@ -1289,6 +1303,24 @@
       "image": "town_bus_stop_decal.png",
       "axis": "XZ",
       "roughness": 0.65
+    },
+    {
+      "match": "env_town_supply_coop_sign_Face",
+      "image": "town_coop_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.55
+    },
+    {
+      "match": "env_town_cinema_hall_sign_Face",
+      "image": "town_cinema_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.58
+    },
+    {
+      "match": "env_town_post_clinic_sign_Face",
+      "image": "town_post_sign_decal.png",
+      "axis": "XZ",
+      "roughness": 0.55
     },
     {
       "match": "ext_school_nameplate_sign_Face",
@@ -1441,246 +1473,168 @@
     },
     {
       "match": "env_town_supply_coop",
-      "index": 3,
-      "material": "HeroMat_ArchReflectiveGlass",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_supply_coop",
-      "index": 4,
-      "material": "HeroMat_ClayRoofTiles",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_supply_coop",
-      "index": 8,
-      "material": "Accent_DarkRoomInterior",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_supply_coop",
-      "index": 9,
-      "material": "Accent_WarmLitRoom",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_supply_coop",
-      "index": 10,
-      "material": "Accent_PorchWarmBulb",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_supply_coop",
-      "index": 11,
+      "slot": "SLOT_CHALKBOARD",
       "material": "Accent_CoupletRed",
-      "min_slots": 15,
       "exclude": [
-        "_Sign"
+        "_window_unit",
+        "_clerestory_window",
+        "_poster_case"
       ]
     },
     {
-      "match": "env_town_supply_coop",
-      "index": 12,
-      "material": "Accent_EnamelGreenLamp",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_supply_coop_window_unit",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
     },
     {
-      "match": "env_town_supply_coop",
-      "index": 13,
-      "material": "Accent_LaundrySkyBlue",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_supply_coop_window_unit",
+      "slot": "SLOT_CHALKBOARD",
+      "material": "Accent_DarkRoomInterior"
     },
     {
-      "match": "env_town_supply_coop",
-      "index": 14,
-      "material": "Accent_BalconyFoliage",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_supply_coop_shopfront",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
     },
     {
-      "match": "env_town_cinema_hall",
-      "index": 3,
-      "material": "HeroMat_ArchReflectiveGlass",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_supply_coop_shopfront",
+      "slot": "SLOT_WALL_PLASTER",
+      "material": "Accent_WarmLitRoom"
     },
     {
-      "match": "env_town_cinema_hall",
-      "index": 4,
-      "material": "HeroMat_ClayRoofTiles",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_supply_coop_door_unit",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
+    },
+    {
+      "match": "env_town_supply_coop_awning",
+      "slot": "SLOT_WALL_PLASTER",
+      "material": "Accent_PorchWarmBulb"
+    },
+    {
+      "match": "env_town_supply_coop_roof",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
+    },
+    {
+      "match": "env_town_supply_coop_roof",
+      "slot": "SLOT_ROOF_TILE",
+      "material": "HeroMat_ClayRoofTiles"
     },
     {
       "match": "env_town_cinema_hall",
-      "index": 8,
-      "material": "Accent_DarkRoomInterior",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_cinema_hall",
-      "index": 9,
-      "material": "Accent_WarmLitRoom",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_cinema_hall",
-      "index": 10,
-      "material": "Accent_PorchWarmBulb",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_cinema_hall",
-      "index": 11,
+      "slot": "SLOT_CHALKBOARD",
       "material": "Accent_CoupletRed",
-      "min_slots": 15,
       "exclude": [
-        "_Sign"
+        "_window_unit",
+        "_clerestory_window",
+        "_poster_case"
       ]
     },
     {
-      "match": "env_town_cinema_hall",
-      "index": 12,
-      "material": "Accent_EnamelGreenLamp",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_cinema_hall_window_unit",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
     },
     {
-      "match": "env_town_cinema_hall",
-      "index": 13,
-      "material": "Accent_LaundrySkyBlue",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_cinema_hall_window_unit",
+      "slot": "SLOT_CHALKBOARD",
+      "material": "Accent_DarkRoomInterior"
     },
     {
-      "match": "env_town_cinema_hall",
-      "index": 14,
-      "material": "Accent_BalconyFoliage",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_cinema_hall_clerestory_window",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
     },
     {
-      "match": "env_town_post_clinic",
-      "index": 3,
-      "material": "HeroMat_ArchReflectiveGlass",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_cinema_hall_clerestory_window",
+      "slot": "SLOT_CHALKBOARD",
+      "material": "Accent_DarkRoomInterior"
     },
     {
-      "match": "env_town_post_clinic",
-      "index": 4,
-      "material": "HeroMat_ClayRoofTiles",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_cinema_hall_door_unit",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
     },
     {
-      "match": "env_town_post_clinic",
-      "index": 8,
-      "material": "Accent_DarkRoomInterior",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_cinema_hall_poster_case",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
+    },
+    {
+      "match": "env_town_cinema_hall_poster_case",
+      "slot": "SLOT_CHALKBOARD",
+      "material": "Accent_WarmLitRoom"
+    },
+    {
+      "match": "env_town_cinema_hall_awning",
+      "slot": "SLOT_WALL_PLASTER",
+      "material": "Accent_PorchWarmBulb"
+    },
+    {
+      "match": "env_town_cinema_hall_roof",
+      "slot": "SLOT_ROOF_TILE",
+      "material": "HeroMat_ClayRoofTiles"
     },
     {
       "match": "env_town_post_clinic",
-      "index": 9,
-      "material": "Accent_WarmLitRoom",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_post_clinic",
-      "index": 10,
-      "material": "Accent_PorchWarmBulb",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_post_clinic",
-      "index": 11,
+      "slot": "SLOT_CHALKBOARD",
       "material": "Accent_CoupletRed",
-      "min_slots": 15,
       "exclude": [
-        "_Sign"
+        "_window_unit",
+        "_clerestory_window",
+        "_poster_case"
       ]
     },
     {
-      "match": "env_town_post_clinic",
-      "index": 12,
-      "material": "Accent_EnamelGreenLamp",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_post_clinic_window_unit",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
     },
     {
-      "match": "env_town_post_clinic",
-      "index": 13,
-      "material": "Accent_LaundrySkyBlue",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_post_clinic_window_unit",
+      "slot": "SLOT_CHALKBOARD",
+      "material": "Accent_DarkRoomInterior"
     },
     {
-      "match": "env_town_post_clinic",
-      "index": 14,
-      "material": "Accent_BalconyFoliage",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_post_clinic_shopfront",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
+    },
+    {
+      "match": "env_town_post_clinic_shopfront",
+      "slot": "SLOT_WALL_PLASTER",
+      "material": "Accent_WarmLitRoom"
+    },
+    {
+      "match": "env_town_post_clinic_door_unit",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
+    },
+    {
+      "match": "env_town_post_clinic_awning",
+      "slot": "SLOT_WALL_PLASTER",
+      "material": "Accent_PorchWarmBulb"
+    },
+    {
+      "match": "env_town_post_clinic_roof",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
+    },
+    {
+      "match": "env_town_post_clinic_roof",
+      "slot": "SLOT_ROOF_TILE",
+      "material": "HeroMat_ClayRoofTiles"
+    },
+    {
+      "match": "env_town_post_clinic_street_life",
+      "slot": "SLOT_FABRIC_CURTAIN",
+      "material": "Accent_LaundrySkyBlue"
+    },
+    {
+      "match": "env_town_post_clinic_street_life",
+      "slot": "SLOT_FOLIAGE_LEAF",
+      "material": "Accent_BalconyFoliage"
     },
     {
       "match": "env_town_two_story_shophouse_street_life",
@@ -1739,84 +1693,48 @@
     },
     {
       "match": "env_town_courtyard_compound",
-      "index": 3,
-      "material": "HeroMat_ArchReflectiveGlass",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_courtyard_compound",
-      "index": 4,
-      "material": "HeroMat_ClayRoofTiles",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_courtyard_compound",
-      "index": 8,
-      "material": "Accent_DarkRoomInterior",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_courtyard_compound",
-      "index": 9,
-      "material": "Accent_WarmLitRoom",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_courtyard_compound",
-      "index": 10,
-      "material": "Accent_PorchWarmBulb",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "env_town_courtyard_compound",
-      "index": 11,
+      "slot": "SLOT_CHALKBOARD",
       "material": "Accent_CoupletRed",
-      "min_slots": 15,
       "exclude": [
-        "_Sign"
+        "_window_unit",
+        "_clerestory_window",
+        "_poster_case"
       ]
     },
     {
-      "match": "env_town_courtyard_compound",
-      "index": 12,
-      "material": "Accent_EnamelGreenLamp",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_courtyard_compound_window_unit",
+      "slot": "SLOT_GLASS_CLEAR",
+      "material": "HeroMat_ArchReflectiveGlass"
     },
     {
-      "match": "env_town_courtyard_compound",
-      "index": 13,
-      "material": "Accent_LaundrySkyBlue",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_courtyard_compound_window_unit",
+      "slot": "SLOT_CHALKBOARD",
+      "material": "Accent_DarkRoomInterior"
     },
     {
-      "match": "env_town_courtyard_compound",
-      "index": 14,
-      "material": "Accent_BalconyFoliage",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
+      "match": "env_town_courtyard_compound_roof",
+      "slot": "SLOT_ROOF_TILE",
+      "material": "HeroMat_ClayRoofTiles"
+    },
+    {
+      "match": "env_town_courtyard_compound_side_roof",
+      "slot": "SLOT_ROOF_TILE",
+      "material": "HeroMat_ClayRoofTiles"
+    },
+    {
+      "match": "env_town_courtyard_compound_gate_roof",
+      "slot": "SLOT_ROOF_TILE",
+      "material": "HeroMat_ClayRoofTiles"
+    },
+    {
+      "match": "env_town_courtyard_compound_yard_life",
+      "slot": "SLOT_FABRIC_CURTAIN",
+      "material": "Accent_LaundrySkyBlue"
+    },
+    {
+      "match": "env_town_courtyard_compound_yard_life",
+      "slot": "SLOT_FOLIAGE_LEAF",
+      "material": "Accent_BalconyFoliage"
     },
     {
       "match": "prop_town_bus_stop_kiosk",

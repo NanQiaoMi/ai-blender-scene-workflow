@@ -356,63 +356,46 @@ def _raw_door(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         up=(0.0, -1.0, 0.0),
         mat_idx=wood,
     )
-    # Two plank leaves, each its own boards; a hairline gap where they meet.
-    lx0, lx1 = -w / 2 + fw + 0.004, w / 2 - fw - 0.004
-    lh = h - fw - 0.012
-    gap = 0.008
-    half = (lx1 - lx0 - gap) / 2
-    face = yf - 0.012
-    for k, (a, b) in enumerate(((lx0, lx0 + half), (lx1 - half, lx1))):
-        add_planks(
-            bm,
-            origin=(b, face, 0.006),
-            along=(-1.0, 0.0, 0.0),
-            length_dir=UP,
-            width=b - a,
-            length=lh,
-            thickness=0.034,
-            radius=0.004,
-            seed=11.0 + 5 * k + float(p.get("seed", 0)),
-            plank_w=(0.11, 0.17),
-            mat_idx=wood,
+    tr = float(p.get("transom", 0.0))
+    if tr > 0:  # fixed glazed light over the leaves, on its own transom bar
+        glass = _idx(mi, "glass", "trim")
+        zt = h - tr
+        add_rounded_box(
+            bm, (0.0, yf + fd / 2, zt), AXES_XYZ, (w - 2 * fw, fd, fw), radius=0.008, mat_idx=wood
         )
-        for zs in (0.22 * lh, 0.78 * lh):  # iron straps nailed across the boards
+        add_rounded_box(
+            bm,
+            (0.0, yf + fd / 2, zt + (tr - fw / 2) / 2 + fw / 4),
+            AXES_XYZ,
+            (w - 2 * fw, 0.006, tr - fw / 2),
+            radius=0.002,
+            segments=1,
+            mat_idx=glass,
+        )
+        for k in (1, 2):
             add_rounded_box(
                 bm,
-                ((a + b) / 2, face + 0.004, zs),
+                (-w / 2 + fw + (w - 2 * fw) * k / 3, yf + fd / 2, zt + tr / 2),
                 AXES_XYZ,
-                (b - a - 0.05, 0.006, 0.045),
-                radius=0.002,
-                segments=1,
-                mat_idx=metal,
+                (0.035, 0.05, tr - fw / 2),
+                radius=0.006,
+                mat_idx=wood,
             )
-            for xn in (a + 0.06, (a + b) / 2, b - 0.06):
-                add_screw_head(
-                    bm,
-                    (xn, face + 0.007, zs),
-                    POS_Y,
-                    0.007,
-                    height=0.004,
-                    segments=6,
-                    mat_idx=metal,
-                )
-        xr = b - 0.07 if k == 0 else a + 0.07  # ring pull on the meeting stiles
-        add_lathe_axis(
-            bm,
-            [(0.0, 0.0), (0.038, 0.0), (0.036, 0.006), (0.016, 0.012), (0.0, 0.014)],
-            origin=(xr, face, 0.52 * lh),
-            axis=POS_Y,
-            segments=12,
-            mat_idx=metal,
-        )
-        add_ring(
-            bm,
-            rounded_rect_profile(0.009, 0.009, 0.004, segments=1, center=(0.045, 0.0)),
-            origin=(xr, face + 0.012, 0.52 * lh - 0.045),
-            axis=POS_Y,
-            segments=14,
-            mat_idx=metal,
-        )
+        top = zt - fw / 2
+    else:
+        top = h - fw
+    lx0, lx1 = -w / 2 + fw + 0.004, w / 2 - fw - 0.004
+    lh = top - 0.012
+    n_leaves = int(p.get("leaves", 2))
+    gap = 0.008
+    lw = (lx1 - lx0 - gap * (n_leaves - 1)) / n_leaves
+    spans = [(lx0 + k * (lw + gap), lx0 + k * (lw + gap) + lw) for k in range(n_leaves)]
+    face = yf - 0.012
+    seed = float(p.get("seed", 0))
+    if p.get("leaf", "plank") == "glazed":
+        _glazed_leaves(bm, spans, lh, face, mi, seed)
+    else:
+        _plank_leaves(bm, spans, lh, face, wood, metal, seed)
     # Stone threshold through the reveal and a worn step down to the street.
     drop = float(p.get("step_drop", 0.0))
     add_rounded_box(
@@ -441,6 +424,121 @@ def _raw_door(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         _couplets(bm, w, h, _idx(mi, "couplet", "trim"), float(p.get("seed", 0)))
     if p.get("lintel", True):
         _lintel(bm, w, h, stone)
+
+
+def _plank_leaves(bm, spans, lh, face, wood, metal, seed) -> None:
+    """Plank leaves, each its own boards with iron straps and a ring pull on the meeting stile."""
+    for k, (a, b) in enumerate(spans):
+        add_planks(
+            bm,
+            origin=(b, face, 0.006),
+            along=(-1.0, 0.0, 0.0),
+            length_dir=UP,
+            width=b - a,
+            length=lh,
+            thickness=0.034,
+            radius=0.004,
+            seed=11.0 + 5 * k + seed,
+            plank_w=(0.11, 0.17),
+            mat_idx=wood,
+        )
+        for zs in (0.22 * lh, 0.78 * lh):  # iron straps nailed across the boards
+            add_rounded_box(
+                bm,
+                ((a + b) / 2, face + 0.004, zs),
+                AXES_XYZ,
+                (b - a - 0.05, 0.006, 0.045),
+                radius=0.002,
+                segments=1,
+                mat_idx=metal,
+            )
+            for xn in (a + 0.06, (a + b) / 2, b - 0.06):
+                add_screw_head(
+                    bm,
+                    (xn, face + 0.007, zs),
+                    POS_Y,
+                    0.007,
+                    height=0.004,
+                    segments=6,
+                    mat_idx=metal,
+                )
+        xr = b - 0.07 if k % 2 == 0 else a + 0.07
+        add_lathe_axis(
+            bm,
+            [(0.0, 0.0), (0.038, 0.0), (0.036, 0.006), (0.016, 0.012), (0.0, 0.014)],
+            origin=(xr, face, 0.52 * lh),
+            axis=POS_Y,
+            segments=12,
+            mat_idx=metal,
+        )
+        add_ring(
+            bm,
+            rounded_rect_profile(0.009, 0.009, 0.004, segments=1, center=(0.045, 0.0)),
+            origin=(xr, face + 0.012, 0.52 * lh - 0.045),
+            axis=POS_Y,
+            segments=14,
+            mat_idx=metal,
+        )
+
+
+def _glazed_leaves(bm, spans, lh, face, mi, seed) -> None:
+    """Stile-and-rail leaves: a big glazed light over a fielded bottom panel, push bar, kick
+    plate; each leaf is one slab with a real hole for its glass (eased arrises all round)."""
+    wood = _idx(mi, "trim")
+    metal = _idx(mi, "metal", "trim")
+    glass = _idx(mi, "glass", "trim")
+    t = 0.045
+    for k, (a, b) in enumerate(spans):
+        lw = b - a
+        st = min(0.11, lw * 0.14)
+        g0 = lh * 0.40
+        holes = [(st, lw - st, g0, lh - st)]
+        add_mesh(
+            _Xform(bm, 180.0, (b, face, 0.006)),
+            relief_wall_mesh(lw, lh, t, holes, chamfer=0.006),
+            mat_idx=wood,
+        )
+        add_rounded_box(
+            bm,
+            ((a + b) / 2, face - t / 2, 0.006 + (g0 + lh - st) / 2),
+            AXES_XYZ,
+            (lw - 2 * st + 0.02, 0.006, lh - st - g0 + 0.02),
+            radius=0.002,
+            segments=1,
+            mat_idx=glass,
+        )
+        for zb in (g0, lh - st):  # glazing beads
+            add_rounded_box(
+                bm,
+                ((a + b) / 2, face - 0.006, 0.006 + zb),
+                AXES_XYZ,
+                (lw - 2 * st, 0.014, 0.022),
+                radius=0.005,
+                mat_idx=wood,
+            )
+        add_rounded_box(  # fielded bottom panel
+            bm,
+            ((a + b) / 2, face + 0.006, 0.006 + (st + g0 - 0.05) / 2 + 0.02),
+            AXES_XYZ,
+            (lw - 2 * st - 0.04, 0.016, g0 - st - 0.09),
+            radius=0.008,
+            segments=2,
+            mat_idx=wood,
+        )
+        add_rounded_box(  # kick plate
+            bm,
+            ((a + b) / 2, face + 0.003, 0.006 + 0.09),
+            AXES_XYZ,
+            (lw - 0.04, 0.004, 0.16),
+            radius=0.002,
+            segments=1,
+            mat_idx=metal,
+        )
+        xr = b - 0.07 if k % 2 == 0 else a + 0.07
+        z0, z1 = 0.006 + 0.30 * lh, 0.006 + 0.62 * lh
+        add_rod(bm, (xr, face + 0.05, z0), (xr, face + 0.05, z1), 0.012, segments=10, mat_idx=metal)
+        for zz in (z0 + 0.03, z1 - 0.03):
+            add_rod(bm, (xr, face, zz), (xr, face + 0.05, zz), 0.008, segments=8, mat_idx=metal)
 
 
 def _paper(bm: Any, xc: float, z0: float, w: float, h: float, mat: int, seed: float) -> None:
@@ -608,8 +706,11 @@ def _raw_awning(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                 return sag * 4 * u * (1 - u)
         return 0.0
 
-    n_str = max(2, round(W / stripe))
-    sw = W / n_str
+    metal_cover = p.get("cover") == "metal"
+    if metal_cover:  # corrugated sheet instead of striped canvas
+        _corrugated(bm, W, P, zf, can_a)
+    n_str = 0 if metal_cover else max(2, round(W / stripe))
+    sw = W / max(n_str, 1)
     rows = 7
     for s in range(n_str):
         xa, xb = -W / 2 + sw * s, -W / 2 + sw * (s + 1)
@@ -654,6 +755,24 @@ def _raw_awning(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         )
 
 
+def _corrugated(bm: Any, W: float, P: float, zf: float, mat: int) -> None:
+    """Corrugated sheet on the awning rafters: 76 mm waves, rolled edges, a turned-down drip."""
+    wave, amp = 0.076, 0.009
+    n = max(8, round(W / wave)) * 8
+    rows = []
+    for rr in range(6):
+        u = rr / 5
+        y = 0.03 + (P + 0.04 - 0.03) * u
+        z = u * (zf - 0.02) + 0.03
+        rows.append(
+            [
+                (-W / 2 + W * k / n, y, z + amp * math.sin(2 * math.pi * (W * k / n) / wave))
+                for k in range(n + 1)
+            ]
+        )
+    cloth_sheet(bm, rows, 0.003, mat)
+
+
 # --------------------------------------------------------------------------- balcony
 
 
@@ -691,7 +810,10 @@ def _raw_balcony(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                 [(x - 0.07, y, -hh), (x + 0.07, y, -hh), (x + 0.07, y, 0.0), (x - 0.07, y, 0.0)]
             )
         add_loft(bm, rings, mat_idx=slab)
-    # Railing: posts, handrail and bottom rail along the three open sides, balusters between.
+    if p.get("rail") == "iron":
+        _iron_railing(bm, L, P, st, rh, _idx(mi, "trim", "slab"), int(p.get("missing_baluster", 9)))
+        return
+    # Timber railing: posts, handrail and bottom rail along the three open sides, balusters between.
     z0 = st
     inset = 0.045
     path = [
@@ -740,6 +862,50 @@ def _raw_balcony(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             )
 
 
+def _iron_railing(
+    bm: Any, L: float, P: float, z0: float, rh: float, metal: int, missing: int
+) -> None:
+    """Gallery railing of round iron balusters between a tube handrail and a flat bottom bar,
+    square newels at the corners and every ~2 m."""
+    inset = 0.04
+    path = [
+        (-L / 2 + inset, 0.02),
+        (-L / 2 + inset, P - inset),
+        (L / 2 - inset, P - inset),
+        (L / 2 - inset, 0.02),
+    ]
+    tube = [
+        (0.022 * math.cos(a), 0.022 * math.sin(a))
+        for a in (2 * math.pi * k / 10 for k in range(10))
+    ]
+    add_sweep(
+        bm, tube, [(x, y, z0 + rh - 0.022) for x, y in path], up=UP, end_ease=0.004, mat_idx=metal
+    )
+    bar = rounded_rect_profile(0.04, 0.014, 0.005, segments=1, center=(0.0, 0.0))
+    add_sweep(bm, bar, [(x, y, z0 + 0.09) for x, y in path], up=UP, end_ease=0.004, mat_idx=metal)
+    for (xa, ya), (xb, yb) in zip(path, path[1:], strict=False):
+        dx, dy = xb - xa, yb - ya
+        length = math.hypot(dx, dy)
+        n_post = max(1, round(length / 2.0))
+        for k in range(n_post + 1):
+            f = k / n_post
+            add_rounded_box(
+                bm,
+                (xa + dx * f, ya + dy * f, z0 + rh / 2),
+                AXES_XYZ,
+                (0.045, 0.045, rh),
+                radius=0.008,
+                mat_idx=metal,
+            )
+        n_bal = max(2, round(length / 0.12))
+        for k in range(1, n_bal):
+            if length > 2.0 and k == missing:
+                continue
+            f = k / n_bal
+            x, y = xa + dx * f, ya + dy * f
+            add_rod(bm, (x, y, z0 + 0.09), (x, y, z0 + rh - 0.03), 0.009, segments=8, mat_idx=metal)
+
+
 # --------------------------------------------------------------------------- sign
 
 
@@ -761,6 +927,36 @@ def _raw_sign(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     wood = _idx(mi, "board")
     metal = _idx(mi, "metal", "board")
     face_y = so + _SIGN_BATTEN + _SIGN_PLANK
+    lift = float(p.get("legs", 0.0))
+    if lift > 0:  # free-standing on a canopy: iron posts and back braces instead of standoffs
+        for x in (-W * 0.36, W * 0.36):
+            add_rounded_box(
+                bm,
+                (x, so / 2, (lift + H * 0.7) / 2),
+                AXES_XYZ,
+                (0.05, 0.05, lift + H * 0.7),
+                radius=0.006,
+                mat_idx=metal,
+            )
+            add_rod(
+                bm,
+                (x, so / 2 - 0.02, lift + 0.25),
+                (x, -0.42, 0.02),
+                0.012,
+                segments=8,
+                mat_idx=metal,
+            )
+            for y in (so / 2, -0.42):
+                add_rounded_box(
+                    bm,
+                    (x, y, 0.006),
+                    AXES_XYZ,
+                    (0.12, 0.12, 0.012),
+                    radius=0.003,
+                    segments=1,
+                    mat_idx=metal,
+                )
+        bm = _Xform(bm, 0.0, (0.0, 0.0, lift))
     for x in (-W * 0.36, W * 0.36):
         add_rounded_box(
             bm,
@@ -772,7 +968,35 @@ def _raw_sign(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         )
     sec = ease_polygon_corners([(0.0, 0.0), (0.06, 0.0), (0.05, 0.024), (0.0, 0.03)], 0.004)
     add_profiled_frame(bm, (-W / 2, face_y + 0.028, 0.0), X_AXIS, UP, W, H, sec, mat_idx=wood)
-    for x in (-W * 0.36, W * 0.36):
+    n_lamps = int(p.get("lamps", 0))
+    for k in range(n_lamps):  # gooseneck flood lamps over the board, shades aimed at the face
+        x = -W / 2 + W * (k + 0.5) / n_lamps
+        reach = face_y + 0.34
+        pts = [
+            (x, so + _SIGN_BATTEN / 2, H - 0.10),
+            (x, so + _SIGN_BATTEN / 2, H + 0.12),
+            (x, face_y + 0.10, H + 0.26),
+            (x, reach - 0.08, H + 0.30),
+            (x, reach, H + 0.24),
+        ]
+        for a, b in zip(pts, pts[1:], strict=False):
+            add_rod(bm, a, b, 0.011, segments=8, mat_idx=metal)
+        add_lathe_axis(
+            bm,
+            ease_polygon_corners([(0.0, 0.0), (0.03, 0.0), (0.085, -0.10), (0.0, -0.10)], 0.004),
+            origin=(x, reach, H + 0.25),
+            segments=12,
+            mat_idx=metal,
+        )
+        add_rounded_box(
+            bm,
+            (x, so + 0.004, H - 0.10),
+            AXES_XYZ,
+            (0.06, 0.008, 0.08),
+            radius=0.002,
+            mat_idx=metal,
+        )
+    for x in (-W * 0.36, W * 0.36) if lift <= 0 else ():
         for z in (H * 0.25, H * 0.75):
             add_rod(bm, (x, 0.0, z), (x, so + 0.004, z), 0.011, segments=8, mat_idx=metal)
             add_rounded_box(
@@ -784,9 +1008,11 @@ def _sign_face(p: Mapping[str, Any]) -> RawBuilder:
     W, H, so = _sign_dims(p)
     face_y = so + _SIGN_BATTEN + _SIGN_PLANK
 
+    lift = float(p.get("legs", 0.0))
+
     def raw(bm: Any, _p: Mapping[str, Any], _mi: Mapping[str, int]) -> None:
         add_planks(
-            bm,
+            _Xform(bm, 0.0, (0.0, 0.0, lift)) if lift > 0 else bm,
             origin=(-W / 2 + 0.03, face_y, 0.03),
             along=UP,
             length_dir=X_AXIS,
@@ -803,37 +1029,320 @@ def _sign_face(p: Mapping[str, Any]) -> RawBuilder:
     return raw
 
 
+# --------------------------------------------------------------------------- canopy / showcase
+
+
+def _globe_lamp(bm: Any, x: float, y: float, z: float, metal: int, bulb: int) -> None:
+    """Ceiling rose, short stem and an opal globe hanging from `z`."""
+    add_lathe_axis(
+        bm,
+        [(0.0, 0.0), (0.075, 0.0), (0.07, -0.02), (0.03, -0.035), (0.0, -0.035)],
+        origin=(x, y, z),
+        segments=14,
+        mat_idx=metal,
+    )
+    add_rod(bm, (x, y, z - 0.03), (x, y, z - 0.10), 0.008, segments=8, mat_idx=metal)
+    r = 0.085
+    prof = [(0.0, 0.0), (0.03, 0.0)] + [
+        (r * math.sin(math.pi * k / 10), -r + r * math.cos(math.pi * k / 10) - 0.005)
+        for k in range(2, 11)
+    ]
+    add_lathe_axis(bm, prof, origin=(x, y, z - 0.10), segments=16, mat_idx=bulb)
+
+
+def _raw_canopy(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """Cantilevered concrete entrance canopy; raw origin = wall line centre at the slab
+    underside. Thicker at the wall, an upstand lip and drip at the front, globe lamps below."""
+    W, P = float(p["width"]), float(p["projection"])
+    tw, te = float(p.get("thick_wall", 0.24)), float(p.get("thick_edge", 0.14))
+    slab = _idx(mi, "slab")
+    metal = _idx(mi, "metal", "slab")
+    bulb = _idx(mi, "bulb", "metal")
+    lip = float(p.get("lip", 0.10))
+    sec = ease_polygon_corners(
+        [
+            (0.0, 0.0),
+            (P - 0.04, tw - te),
+            (P, tw - te + 0.02),
+            (P, tw + lip),
+            (P - 0.07, tw + lip),
+            (P - 0.07, tw),
+            (0.0, tw),
+        ],
+        0.008,
+    )
+    add_sweep(bm, sec, [(W / 2, 0.0, 0.0), (-W / 2, 0.0, 0.0)], up=UP, end_ease=0.008, mat_idx=slab)
+    # Drip groove bead under the front edge, flashing strip where the slab meets the wall.
+    add_rounded_box(
+        bm,
+        (0.0, P - 0.09, tw - te - 0.012),
+        AXES_XYZ,
+        (W - 0.12, 0.02, 0.02),
+        radius=0.006,
+        mat_idx=slab,
+    )
+    add_rounded_box(
+        bm, (0.0, 0.02, tw + 0.03), AXES_XYZ, (W, 0.04, 0.06), radius=0.01, mat_idx=slab
+    )
+    n = int(p.get("lamps", 2))
+    for k in range(n):
+        x = -W / 2 + W * (k + 0.5) / n if n > 1 else 0.0
+        y = P * 0.62
+        z_under = (tw - te) * (y / P)
+        _globe_lamp(bm, x, y, z_under, metal, bulb)
+    if p.get("ties"):
+        for sgn in (-1.0, 1.0):
+            x = sgn * (W / 2 - 0.25)
+            add_rod(
+                bm, (x, P - 0.12, tw + 0.05), (x, 0.0, tw + 1.1), 0.012, segments=8, mat_idx=metal
+            )
+            add_rounded_box(
+                bm,
+                (x, 0.006, tw + 1.1),
+                AXES_XYZ,
+                (0.10, 0.012, 0.14),
+                radius=0.003,
+                segments=1,
+                mat_idx=metal,
+            )
+
+
+def _raw_poster_case(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """Wall-hung lit poster showcase: timber carcass, moulded glazed front frame, poster panel,
+    a little hood with a strip lamp; raw origin = wall plane, bottom centre."""
+    W, H = float(p["width"]), float(p["height"])
+    D = float(p.get("depth", 0.14))
+    wood = _idx(mi, "trim")
+    glass = _idx(mi, "glass", "trim")
+    poster = _idx(mi, "poster", "trim")
+    metal = _idx(mi, "metal", "trim")
+    t = 0.03
+    add_planks(  # tongue-and-groove back boards
+        bm,
+        origin=(-W / 2, t, 0.0),
+        along=X_AXIS,
+        length_dir=UP,
+        width=W,
+        length=H,
+        thickness=t,
+        radius=0.003,
+        seed=W * 3.7,
+        plank_w=(0.11, 0.15),
+        gap=(0.002, 0.004),
+        mat_idx=wood,
+    )
+    for center, size in (
+        ((-W / 2 + t / 2, D / 2, H / 2), (t, D, H)),
+        ((W / 2 - t / 2, D / 2, H / 2), (t, D, H)),
+        ((0.0, D / 2, t / 2), (W, D, t)),
+        ((0.0, D / 2, H - t / 2), (W, D, t)),
+    ):
+        add_rounded_box(bm, center, AXES_XYZ, size, radius=0.006, segments=2, mat_idx=wood)
+    pw = (W - 2 * t - 0.10) / 2  # two posters side by side, pinned
+    for sgn in (-1.0, 1.0):
+        xc = sgn * (pw / 2 + 0.02)
+        add_rounded_box(
+            bm,
+            (xc, t + 0.004, H / 2),
+            AXES_XYZ,
+            (pw, 0.004, H - 2 * t - 0.08),
+            radius=0.002,
+            segments=1,
+            mat_idx=poster,
+        )
+        for zz in (H - t - 0.07, t + 0.07):
+            for xx in (xc - pw / 2 + 0.03, xc + pw / 2 - 0.03):
+                add_screw_head(
+                    bm, (xx, t + 0.006, zz), POS_Y, 0.006, height=0.004, segments=6, mat_idx=metal
+                )
+    sec = ease_polygon_corners([(0.0, 0.0), (0.07, 0.0), (0.06, 0.03), (0.0, 0.035)], 0.005)
+    add_profiled_frame(bm, (-W / 2, D + 0.035, 0.0), X_AXIS, UP, W, H, sec, mat_idx=wood)
+    for sgn in (-1.0, 1.0):  # two glazed lights either side of a centre mullion
+        add_rounded_box(
+            bm,
+            (sgn * ((W - 0.12) / 4 + 0.012), D - 0.01, H / 2),
+            AXES_XYZ,
+            ((W - 0.12) / 2 - 0.024, 0.006, H - 0.12),
+            radius=0.002,
+            segments=1,
+            mat_idx=glass,
+        )
+    add_rounded_box(
+        bm,
+        (0.0, D + 0.01, H / 2),
+        AXES_XYZ,
+        (0.05, 0.05, H - 0.06),
+        radius=0.008,
+        segments=2,
+        mat_idx=wood,
+    )
+    add_rounded_box(
+        bm,
+        (0.0, D / 2 + 0.06, H + 0.05),
+        AXES_XYZ,
+        (W + 0.12, D + 0.14, 0.05),
+        radius=0.01,
+        segments=2,
+        mat_idx=wood,
+    )
+    add_rod(
+        bm,
+        (-W / 2 + 0.1, D + 0.05, H),
+        (W / 2 - 0.1, D + 0.05, H),
+        0.018,
+        segments=10,
+        mat_idx=metal,
+    )
+    add_screw_head(
+        bm, (W / 2 - 0.12, D + 0.035, H * 0.5), POS_Y, 0.012, height=0.01, segments=8, mat_idx=metal
+    )
+
+
 # --------------------------------------------------------------------------- roof / gutter
 
 
+def roof_surface_z(p: Mapping[str, Any], y: float) -> float:
+    """Top of the tile field at depth `y` on a gable roof (roof frame: z = 0 eaves underside)."""
+    from blender_lib.kits.exterior import FASCIA_H
+
+    theta = math.radians(float(p.get("pitch_deg", 28.0)))
+    return FASCIA_H - 0.02 + (float(p["eaves_y"]) / 2 - abs(y)) * math.tan(theta) + 0.05
+
+
+def _chimney(bm: Any, ch: Mapping[str, Any], brick: int, pot: int) -> None:
+    x, y, w, d, top = (float(ch[k]) for k in ("x", "y", "w", "d", "top"))
+    add_rounded_box(
+        bm, (x, y, top / 2 - 0.15), AXES_XYZ, (w, d, top + 0.3), radius=0.01, mat_idx=brick
+    )
+    for k, grow in enumerate((0.05, 0.09)):
+        add_rounded_box(
+            bm,
+            (x, y, top - 0.22 + 0.07 * k),
+            AXES_XYZ,
+            (w + grow, d + grow, 0.07),
+            radius=0.008,
+            mat_idx=brick,
+        )
+    add_lathe_axis(
+        bm,
+        [(0.0, 0.0), (0.09, 0.0), (0.075, 0.18), (0.085, 0.22), (0.06, 0.24), (0.0, 0.24)],
+        origin=(x, y, top - 0.08),
+        segments=12,
+        mat_idx=pot,
+    )
+
+
+def _water_tank(
+    bm: Any, p: Mapping[str, Any], tk: Mapping[str, Any], mi: Mapping[str, int]
+) -> None:
+    """Concrete rooftop water tank on four legs straddling the ridge, with lid, pipe and aerial."""
+    x, y = float(tk["x"]), float(tk["y"])
+    w, d, h = float(tk.get("w", 1.5)), float(tk.get("d", 1.5)), float(tk.get("h", 1.0))
+    leg = float(tk.get("leg", 0.6))
+    conc = _idx(mi, "render", "trim")
+    metal = _idx(mi, "metal", "trim")
+    zb = max(roof_surface_z(p, y - d / 2), roof_surface_z(p, y + d / 2), roof_surface_z(p, y))
+    zb += leg
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            lx, ly = x + sx * (w / 2 - 0.1), y + sy * (d / 2 - 0.1)
+            z0 = roof_surface_z(p, ly) - 0.05
+            add_rounded_box(
+                bm,
+                (lx, ly, (z0 + zb) / 2),
+                AXES_XYZ,
+                (0.16, 0.16, zb - z0),
+                radius=0.012,
+                segments=2,
+                mat_idx=conc,
+            )
+    add_rounded_box(
+        bm, (x, y, zb + h / 2), AXES_XYZ, (w, d, h), radius=0.03, segments=2, mat_idx=conc
+    )
+    add_rounded_box(
+        bm,
+        (x, y, zb + h + 0.03),
+        AXES_XYZ,
+        (w + 0.06, d + 0.06, 0.06),
+        radius=0.015,
+        segments=2,
+        mat_idx=conc,
+    )
+    add_rounded_box(
+        bm, (x + w * 0.2, y, zb + h + 0.08), AXES_XYZ, (0.5, 0.5, 0.05), radius=0.01, mat_idx=metal
+    )
+    add_rod(
+        bm,
+        (x - w / 2 - 0.03, y, zb + 0.2),
+        (x - w / 2 - 0.03, y, roof_surface_z(p, y) - 0.02),
+        0.025,
+        segments=10,
+        mat_idx=metal,
+    )
+    mx, my = x + w / 2 - 0.1, y - d / 2 + 0.1
+    add_rod(bm, (mx, my, zb + h), (mx, my, zb + h + 1.6), 0.015, segments=8, mat_idx=metal)
+    for k, half in enumerate((0.55, 0.45, 0.35, 0.25)):
+        z = zb + h + 1.0 + 0.16 * k
+        add_rod(bm, (mx - half, my, z), (mx + half, my, z), 0.006, segments=6, mat_idx=metal)
+
+
+def _solar_heater(
+    bm: Any, p: Mapping[str, Any], so: Mapping[str, Any], mi: Mapping[str, int]
+) -> None:
+    """Evacuated-tube solar water heater on the front slope: frame, glass tubes, header tank."""
+    x, y = float(so["x"]), float(so["y"])
+    n = int(so.get("tubes", 14))
+    length = float(so.get("length", 1.6))
+    metal = _idx(mi, "metal", "trim")
+    glass = _idx(mi, "glass", "metal")
+    tilt = math.radians(float(so.get("tilt", 40.0)))
+    pitch = 0.075
+    W = n * pitch
+    yb, zb = y, roof_surface_z(p, y) + 0.12
+    yt, zt = y + length * math.cos(tilt), zb + length * math.sin(tilt)
+    for sx in (-1, 1):
+        xx = x + sx * (W / 2 + 0.04)
+        add_rod(bm, (xx, yb, zb), (xx, yt, zt), 0.018, segments=8, mat_idx=metal)
+        for yy, zz in ((yt, zt), (yb, zb)):
+            add_rod(
+                bm,
+                (xx, yy, zz),
+                (xx, yy, roof_surface_z(p, yy) - 0.02),
+                0.016,
+                segments=8,
+                mat_idx=metal,
+            )
+    add_rod(
+        bm, (x - W / 2 - 0.05, yb, zb), (x + W / 2 + 0.05, yb, zb), 0.02, segments=8, mat_idx=metal
+    )
+    for k in range(n):
+        xx = x - W / 2 + pitch * (k + 0.5)
+        add_rod(bm, (xx, yb, zb + 0.02), (xx, yt, zt - 0.05), 0.026, segments=10, mat_idx=glass)
+    add_lathe_axis(
+        bm,
+        ease_polygon_corners([(0.0, 0.0), (0.2, 0.0), (0.2, W + 0.2), (0.0, W + 0.2)], 0.02),
+        origin=(x - W / 2 - 0.1, yt + 0.05, zt + 0.12),
+        axis=X_AXIS,
+        segments=16,
+        mat_idx=metal,
+    )
+
+
 def _raw_town_roof(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
-    """Facade-kit gable roof without classical modillions, plus a corbelled brick chimney."""
+    """Facade-kit gable roof without classical modillions, plus brick chimneys and optional
+    rooftop fixtures (legged water tank with aerial, solar water heater)."""
     from blender_lib.kits.exterior import build_roof
 
     build_roof(bm, {**p, "modillions": False}, mi)
-    ch = p.get("chimney")
-    if ch:
-        brick = _idx(mi, "brick", "render")
-        x, y, w, d, top = (float(ch[k]) for k in ("x", "y", "w", "d", "top"))
-        add_rounded_box(
-            bm, (x, y, top / 2 - 0.15), AXES_XYZ, (w, d, top + 0.3), radius=0.01, mat_idx=brick
-        )
-        for k, grow in enumerate((0.05, 0.09)):
-            add_rounded_box(
-                bm,
-                (x, y, top - 0.22 + 0.07 * k),
-                AXES_XYZ,
-                (w + grow, d + grow, 0.07),
-                radius=0.008,
-                mat_idx=brick,
-            )
-        add_lathe_axis(
-            bm,
-            [(0.0, 0.0), (0.09, 0.0), (0.075, 0.18), (0.085, 0.22), (0.06, 0.24), (0.0, 0.24)],
-            origin=(x, y, top - 0.08),
-            segments=12,
-            mat_idx=_idx(mi, "roof_tile"),
-        )
+    brick = _idx(mi, "brick", "render")
+    pot = _idx(mi, "roof_tile")
+    chimneys = list(p.get("chimneys") or []) + ([p["chimney"]] if p.get("chimney") else [])
+    for ch in chimneys:
+        _chimney(bm, ch, brick, pot)
+    if p.get("tank"):
+        _water_tank(bm, p, p["tank"], mi)
+    if p.get("solar"):
+        _solar_heater(bm, p, p["solar"], mi)
 
 
 def _raw_gutter(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
@@ -873,6 +1382,7 @@ def relief_wall_mesh(
     relief: float = 0.0,
     step: float | None = None,
     seed: float = 0.0,
+    extra_z: Sequence[float] = (),
 ) -> tuple[list[Pt3], list[list[int]]]:
     """Closed wall slab with through-holes, eased arrises and an uneven face (``slab_with_holes``
     frame: u = 0..`length` along +X, z = 0..`height`, front y = 0 facing -Y, back y = `t`).
@@ -885,7 +1395,7 @@ def relief_wall_mesh(
     """
     c = float(chamfer)
     key_u = {0.0, length, c, length - c}
-    key_z = {0.0, height, c, height - c}
+    key_z = {0.0, height, c, height - c, *(float(z) for z in extra_z if 0 < z < height)}
     for a0, a1, z0, z1 in holes:
         key_u |= {a0, a1, a0 - c, a1 + c}
         key_z |= {z0, z1, z0 - c, z1 + c}
@@ -966,10 +1476,23 @@ def _wall_slab(
     rz: float,
     off: Sequence[float],
     mat: int,
+    *,
+    upper: tuple[float, int] | None = None,
     **relief: Any,
 ) -> None:
-    mesh = relief_wall_mesh(length, height, t, holes, **relief)
-    add_mesh(_Xform(bm, rz, off), mesh, mat_idx=mat)
+    """One wall slab; with ``upper = (z, mat)`` the faces above `z` take the second material
+    (a red-brick ground floor under a rendered upper floor)."""
+    xb = _Xform(bm, rz, off)
+    if upper is None:
+        add_mesh(xb, relief_wall_mesh(length, height, t, holes, **relief), mat_idx=mat)
+        return
+    zu, mat_u = upper
+    verts, faces = relief_wall_mesh(length, height, t, holes, extra_z=(zu,), **relief)
+    bv = [xb.verts.new(q) for q in verts]
+    for f in faces:
+        face = bm.faces.new([bv[i] for i in f])
+        zc = sum(verts[i][2] for i in f) / len(f)
+        face.material_index = mat_u if zc > zu + 1e-6 else mat
 
 
 #: side -> (rotation, along-axis mapping from a world coordinate to the slab's u).
@@ -1040,13 +1563,295 @@ def _band(bm: Any, side: str, X: float, Y: float, z: float, sec, cuts, mat: int)
         add_sweep(bm, sec, path, up=UP, end_ease=0.004, mat_idx=mat)
 
 
-def _raw_town_shell(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
-    """Brick wall shell with real through-openings, proud concrete plinth, belt and cornice."""
+def shell_blocks(p: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The wall boxes of a shell: ``p["blocks"]`` (each with its centre ``cx, cy``), or the shell
+    itself as one block centred on the origin (the shophouse form)."""
+    if "blocks" in p:
+        return [dict(b) for b in p["blocks"]]
+    return [{**p, "cx": 0.0, "cy": 0.0}]
+
+
+def _face_point(blk: Mapping[str, Any], side: str, at: float, out: float = 0.0) -> Pt3:
+    """World point on a block's exterior face (``at`` along it, ``out`` metres proud of it)."""
+    cx, cy = float(blk.get("cx", 0.0)), float(blk.get("cy", 0.0))
+    hx, hy = float(blk["x"]) / 2, float(blk["y"]) / 2
+    if side == "front":
+        return (cx + at, cy - hy - out, 0.0)
+    if side == "back":
+        return (cx + at, cy + hy + out, 0.0)
+    if side == "right":
+        return (cx + hx + out, cy + at, 0.0)
+    return (cx - hx - out, cy + at, 0.0)
+
+
+#: Turn that makes a +Y-facing raw unit face out of each side (front faces -Y).
+SIDE_TURN = {"front": 0.0, "back": 180.0, "right": 90.0, "left": -90.0}
+
+
+def _side_axes(side: str) -> tuple[Pt3, Pt3]:
+    """(along, outward) unit vectors of a block face."""
+    return {
+        "front": ((1.0, 0.0, 0.0), (0.0, -1.0, 0.0)),
+        "back": ((-1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
+        "right": ((0.0, 1.0, 0.0), (1.0, 0.0, 0.0)),
+        "left": ((0.0, -1.0, 0.0), (-1.0, 0.0, 0.0)),
+    }[side]
+
+
+def _pilasters(bm: Any, blk: Mapping[str, Any], mat: int, cap_mat: int) -> None:
+    """Proud pilasters / buttresses with a base block and a moulded capital."""
+    for pl in blk.get("pilasters") or []:
+        side = str(pl["side"])
+        w, proud = float(pl["w"]), float(pl["proud"])
+        z0 = float(pl.get("z0", blk.get("plinth_h", 0.0)))
+        z1 = float(pl.get("z1", blk["wall_h"]))
+        x, y, _ = _face_point(blk, side, float(pl["at"]), proud / 2 - 0.01)
+        along, out = _side_axes(side)
+        axes = (along, out, UP)
+        add_rounded_box(
+            bm,
+            (x, y, (z0 + z1) / 2),
+            axes,
+            (w, proud + 0.02, z1 - z0),
+            radius=0.018,
+            segments=2,
+            mat_idx=mat,
+        )
+        for zc, grow, hh in (
+            (z0 + 0.12, 0.05, 0.24),
+            (z1 - 0.10, 0.07, 0.12),
+            (z1 - 0.22, 0.035, 0.07),
+        ):
+            bx, by, _ = _face_point(blk, side, float(pl["at"]), (proud + grow) / 2 - 0.01)
+            add_rounded_box(
+                bm,
+                (bx, by, zc),
+                axes,
+                (w + grow, proud + grow + 0.02, hh),
+                radius=0.012,
+                segments=2,
+                mat_idx=cap_mat,
+            )
+
+
+def _star_rings(r: float, depth: float) -> list[list[Pt3]]:
+    """Five-point star in the XZ plane, lofted from the wall (y = 0) toward -Y, eased face."""
+
+    def ring(scale: float, y: float) -> list[Pt3]:
+        pts = []
+        for k in range(10):
+            a = math.pi / 2 + k * math.pi / 5
+            rr = r * (1.0 if k % 2 == 0 else 0.42) * scale
+            pts.append((rr * math.cos(a), y, rr * math.sin(a)))
+        return pts
+
+    return [ring(1.0, 0.0), ring(1.0, -depth + 0.012), ring(0.9, -depth)]
+
+
+def _parapet(bm: Any, blk: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """Stepped civic pediment above the eaves line, coped, with an optional relief star."""
+    pp = blk.get("parapet")
+    if not pp:
+        return
+    side = str(pp.get("side", "front"))
+    wall = _idx(mi, "wall")
+    trim = _idx(mi, "trim", "plinth")
+    t = float(pp.get("t", 0.36))
+    proud = float(pp.get("proud", 0.14))
+    z = float(blk["wall_h"])
+    at = float(pp.get("at", 0.0))
+    along, out = _side_axes(side)
+    rz = SIDE_TURN[side]
+    for k, (w, h) in enumerate(pp["steps"]):
+        w, h = float(w), float(h)
+        cx, cy, _ = _face_point(blk, side, at, proud)
+        # slab frame: u along +X from its left end, front (y = 0) faces -Y; turned to the side.
+        ox, oy = cx - along[0] * w / 2, cy - along[1] * w / 2
+        mat = _idx(mi, "render", "wall") if k % 2 == 1 and pp.get("alternate") else wall
+        _wall_slab(
+            bm,
+            w,
+            h,
+            t,
+            [],
+            rz,
+            (ox, oy, z),
+            mat,
+            chamfer=0.012,
+            relief=0.008,
+            step=0.25,
+            seed=3.1 + k,
+        )
+        ccx, ccy, _ = _face_point(blk, side, at, proud - t / 2)
+        add_rounded_box(
+            bm,
+            (ccx, ccy, z + h + 0.04),
+            (along, out, UP),
+            (w + 0.06, t + 0.08, 0.08),
+            radius=0.012,
+            segments=2,
+            mat_idx=trim,
+        )
+        z += h + 0.08
+    if pp.get("star"):
+        r = float(pp["star"])
+        zs = float(blk["wall_h"]) + sum(float(h) + 0.08 for _w, h in pp["steps"][:2]) - r - 0.14
+        sx, sy, _ = _face_point(blk, side, at, proud)
+        rings = [
+            [
+                (sx + along[0] * qx - out[0] * qy, sy + along[1] * qx - out[1] * qy, zs + qz)
+                for qx, qy, qz in ring
+            ]
+            for ring in _star_rings(r, 0.06)
+        ]
+        add_loft(bm, rings, mat_idx=_idx(mi, "emblem", "trim"))
+
+
+def _entrance_steps(bm: Any, blk: Mapping[str, Any], mat: int) -> None:
+    for st in blk.get("steps") or []:
+        side = str(st.get("side", "front"))
+        n, w = int(st["n"]), float(st["width"])
+        rise = float(st.get("rise", float(blk.get("plinth_h", 0.45)) / n))
+        tread = float(st.get("tread", 0.32))
+        along, out = _side_axes(side)
+        for k in range(n):
+            depth = tread * (n - k) + 0.02
+            x, y, _ = _face_point(blk, side, float(st["at"]), depth / 2 - 0.02)
+            add_rounded_box(
+                bm,
+                (x, y, rise * (k + 1) / 2),
+                (along, out, UP),
+                (w + 0.24 * (n - 1 - k), depth, rise * (k + 1)),
+                radius=0.012,
+                segments=2,
+                mat_idx=mat,
+            )
+
+
+def _portico(bm: Any, blk: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """Entrance portico: platform, two round columns with base and capital, a roof slab with a
+    fascia and an optional relief cross on its face."""
+    po = blk.get("portico")
+    if not po:
+        return
+    side = str(po.get("side", "front"))
+    render = _idx(mi, "render", "trim")
+    plinth = _idx(mi, "plinth", "wall")
+    W, D, H = float(po["width"]), float(po["depth"]), float(po["height"])
+    at = float(po["at"])
+    along, out = _side_axes(side)
+    axes = (along, out, UP)
+    ph = float(po.get("platform_h", blk.get("plinth_h", 0.38)))
+    x, y, _ = _face_point(blk, side, at, D / 2 - 0.02)
+    add_rounded_box(
+        bm, (x, y, ph / 2), axes, (W - 0.2, D + 0.02, ph), radius=0.014, segments=2, mat_idx=plinth
+    )
+    st = float(po.get("slab_t", 0.30))
+    add_rounded_box(
+        bm, (x, y, H + st / 2), axes, (W, D + 0.02, st), radius=0.016, segments=2, mat_idx=render
+    )
+    fx, fy, _ = _face_point(blk, side, at, D + 0.01)
+    add_rounded_box(
+        bm,
+        (fx, fy, H + st + 0.05),
+        axes,
+        (W + 0.08, 0.10, 0.10),
+        radius=0.012,
+        segments=2,
+        mat_idx=render,
+    )
+    hh = H - ph
+    col = [
+        (0.0, 0.0),
+        (0.21, 0.0),
+        (0.21, 0.08),
+        (0.17, 0.12),
+        (0.16, 0.2),
+        (0.15, hh - 0.22),
+        (0.17, hh - 0.16),
+        (0.21, hh - 0.08),
+        (0.21, hh),
+        (0.0, hh),
+    ]
+    for sgn in (-1.0, 1.0):
+        cx, cy, _ = _face_point(blk, side, at + sgn * (W / 2 - 0.32), D - 0.30)
+        add_lathe_axis(
+            bm, ease_polygon_corners(col, 0.01), origin=(cx, cy, ph), segments=16, mat_idx=render
+        )
+    if po.get("emblem") == "cross":
+        em = _idx(mi, "emblem", "trim")
+        ex, ey, _ = _face_point(blk, side, at, D + 0.02)
+        zc = H + st / 2
+        for size in ((0.34, 0.03, 0.10), (0.10, 0.03, 0.34)):
+            add_rounded_box(bm, (ex, ey, zc), axes, size, radius=0.006, segments=1, mat_idx=em)
+
+
+def _yard_wall(bm: Any, wall: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """Freestanding compound wall from ``a`` to ``b`` (front = right of the walking direction),
+    with real holes, eased arrises and a pitched coping."""
+    (ax, ay), (bx, by) = wall["a"], wall["b"]
+    ax, ay, bx, by = float(ax), float(ay), float(bx), float(by)
+    L = math.hypot(bx - ax, by - ay)
+    rz = math.degrees(math.atan2(by - ay, bx - ax))
+    t, h = float(wall["t"]), float(wall["h"])
+    c, s_ = math.cos(math.radians(rz)), math.sin(math.radians(rz))
+    off = (ax + s_ * t / 2, ay - c * t / 2, 0.0)  # centre the slab on the a-b line
+    holes = [tuple(float(v) for v in hole) for hole in wall.get("holes") or []]
+    _wall_slab(
+        bm,
+        L,
+        h,
+        t,
+        holes,
+        rz,
+        off,
+        _idx(mi, "wall"),
+        chamfer=0.014,
+        relief=float(wall.get("relief", 0.01)),
+        step=0.25,
+        seed=ax * 0.7 + ay,
+    )
+    if wall.get("coping", True):
+        hw = t / 2 + 0.06
+        prof = ease_polygon_corners(
+            [(-hw, 0.0), (hw, 0.0), (hw, 0.045), (0.0, 0.045 + hw * 0.55), (-hw, 0.045)], 0.006
+        )
+        e = 0.05
+        path = [(ax - c * e, ay - s_ * e, h - 0.005), (bx + c * e, by + s_ * e, h - 0.005)]
+        add_sweep(bm, prof, path, up=UP, end_ease=0.006, mat_idx=_idx(mi, "coping", "trim"))
+
+
+def _paving(bm: Any, pv: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """Courtyard paving: individual worn slabs (not one sheet), each its own height."""
+    x0, x1, y0, y1 = (float(v) for v in pv["rect"])
+    h = float(pv.get("h", 0.06))
+    sz = float(pv.get("slab", 0.6))
+    mat = _idx(mi, "plinth", "wall")
+    nx, ny = max(1, round((x1 - x0) / sz)), max(1, round((y1 - y0) / sz))
+    dx, dy = (x1 - x0) / nx, (y1 - y0) / ny
+    for i in range(nx):
+        for j in range(ny):
+            hh = h * (0.85 + 0.15 * math.sin(i * 1.7 + j * 2.3))
+            add_rounded_box(
+                bm,
+                (x0 + dx * (i + 0.5), y0 + dy * (j + 0.5), hh / 2),
+                AXES_XYZ,
+                (dx - 0.012, dy - 0.012, hh),
+                radius=0.008,
+                segments=1,
+                mat_idx=mat,
+            )
+
+
+def _raw_block(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """One brick wall box (centred on the origin): walls with real through-openings, proud
+    plinth, belts, cornice, then pilasters, pediment, steps and portico."""
     X, Y, H = float(p["x"]), float(p["y"]), float(p["wall_h"])
     t = float(p.get("wall_t", 0.24))
     brick = _idx(mi, "wall")
     plinth = _idx(mi, "plinth", "wall")
     trim = _idx(mi, "trim", "plinth")
+    upper = (float(p["upper_z"]), _idx(mi, "render", "wall")) if p.get("upper_z") else None
     for side in _SIDES:
         length, rz, off = _side_frame(side, X, Y, t)
         _wall_slab(
@@ -1058,6 +1863,7 @@ def _raw_town_shell(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> Non
             rz,
             off,
             brick,
+            upper=upper,
             chamfer=0.015,
             relief=float(p.get("relief", 0.012)),
             step=0.25,
@@ -1095,10 +1901,7 @@ def _raw_town_shell(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> Non
     )
     skip = {str(s) for s in p.get("belt_skip", [])}
     for side in _SIDES:
-        along = {}
-        for o in p.get("openings") or []:
-            if o["side"] == side:
-                along.setdefault("ops", []).append(o)
+        ops = [o for o in p.get("openings") or [] if o["side"] == side]
         for z in p.get("belts") or []:
             if side in skip:
                 continue
@@ -1107,12 +1910,51 @@ def _raw_town_shell(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> Non
                     float(o["at"]) - float(o["width"]) / 2 - 0.06,
                     float(o["at"]) + float(o["width"]) / 2 + 0.06,
                 )
-                for o in along.get("ops", [])
+                for o in ops
                 if float(o["sill"]) - 0.02 < z + 0.12 and float(o["head"]) + 0.2 > z
             ]
             _band(bm, side, X, Y, float(z), band, cuts, trim)
         if p.get("cornice", True):
             _band(bm, side, X, Y, H - 0.20, cornice, [], trim)
+    local = {**p, "cx": 0.0, "cy": 0.0}
+    _pilasters(bm, local, _idx(mi, "pilaster", "plinth"), trim)
+    _parapet(bm, local, mi)
+    _entrance_steps(bm, local, plinth)
+    _portico(bm, local, mi)
+
+
+def _raw_town_shell_frame(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """The shell in the building frame (blocks at their centres, yard walls, paving)."""
+    for blk in shell_blocks(p):
+        _raw_block(_Xform(bm, 0.0, (float(blk["cx"]), float(blk["cy"]), 0.0)), blk, mi)
+    for wall in p.get("walls") or []:
+        _yard_wall(bm, wall, mi)
+    if p.get("paving"):
+        _paving(bm, p["paving"], mi)
+
+
+#: Recentre a shell only when its bbox is off by more than this (keeps symmetric shells put).
+RECENTRE_TOL = 0.02
+
+
+def shell_offset(p: Mapping[str, Any], mi: Mapping[str, int] | None = None) -> Pt3:
+    """Where the building-frame origin lands in the (bottom-centred) shell asset frame."""
+    from blender_lib.kits.measure import RecordingBMesh
+
+    rec = RecordingBMesh()
+    _raw_town_shell_frame(rec, p, mi or {})
+    lo, hi = rec.bounds()
+    cx, cy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
+    return (
+        round(-cx, 3) if abs(cx) > RECENTRE_TOL else 0.0,
+        round(-cy, 3) if abs(cy) > RECENTRE_TOL else 0.0,
+        round(-lo[2], 3) if abs(lo[2]) > RECENTRE_TOL else 0.0,
+    )
+
+
+def _raw_town_shell(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """Brick wall shell(s) with real through-openings, bottom-centred (see :func:`shell_offset`)."""
+    _raw_town_shell_frame(_Xform(bm, 0.0, shell_offset(p, mi)), p, mi)
 
 
 # --------------------------------------------------------------------------- registry
@@ -1128,6 +1970,8 @@ _RAW: dict[str, RawBuilder] = {
     "town_roof": _raw_town_roof,
     "eaves_gutter": _raw_gutter,
     "town_shell": _raw_town_shell,
+    "canopy_unit": _raw_canopy,
+    "poster_case_unit": _raw_poster_case,
 }
 
 #: Pieces built straight in the asset frame (no turn, no recentring).
@@ -1174,9 +2018,9 @@ CHILDREN = {"sign_unit": _sign_children}
 def raw_origin(piece: str, params: Mapping[str, Any], roles: Sequence[str]) -> Pt3:
     """Where the raw-frame origin (opening bottom centre / mounting line) lands in the asset frame,
     and the turn applied: ``(x, y, z)`` with the rotation from :func:`turn_of`."""
-    if piece in _ASSET_FRAME:
-        return (0.0, 0.0, 0.0)
     mi = {r: i for i, r in enumerate(roles)}
+    if piece in _ASSET_FRAME:
+        return shell_offset(params, mi)
     _rz, off = placement(piece, _RAW[piece], params, mi, _child_steps(piece, params, mi))
     return off
 

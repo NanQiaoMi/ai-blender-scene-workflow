@@ -603,3 +603,82 @@ def add_bamboo_birdcage(
         rot_deg=(0.0, 90.0, 0.0),
         mat_idx=mat_wood,
     )
+
+
+POLE_R = 0.015
+
+
+def add_draped_cloth(
+    bm: bmesh.types.BMesh,
+    x0: float,
+    width: float,
+    pole: tuple[float, float],
+    hang: tuple[float, float],
+    th: float,
+    mat: int,
+    seed: float,
+    *,
+    peg_mat: int = 0,
+    pole_r: float | None = None,
+) -> None:
+    """A quilt / towel thrown over the bamboo pole: front and back flaps of different length
+    wrapped round the pole, with hanging folds that grow toward the hems; two wooden pegs."""
+    y_pole, z_pole = pole
+    R = (POLE_R if pole_r is None else pole_r) + th + 0.002
+    section: list[tuple[float, float, float]] = []  # (y, z, fold weight) street side first
+    n_hang = 8
+    hf, hb = hang
+    for k in range(n_hang + 1):
+        f = 1.0 - k / n_hang  # 1 at the front hem .. 0 at the pole
+        section.append((y_pole - R - 0.03 * f * f, z_pole - hf * f, f))
+    for k in range(1, 6):
+        a = math.pi * (1.0 - k / 6)
+        section.append((y_pole + R * math.cos(a), z_pole + R * math.sin(a), 0.0))
+    for k in range(n_hang + 1):
+        f = k / n_hang
+        section.append((y_pole + R + 0.02 * f * f, z_pole - hb * f, f))
+    n_x = max(12, round(width / 0.022))
+    rows = []
+    for idx, (y, z, f) in enumerate(section):
+        side = -1.0 if idx <= n_hang else 1.0
+        row = []
+        for j in range(n_x + 1):
+            x = x0 + width * j / n_x
+            fold = 0.018 * f * math.sin(2 * math.pi * (x - x0) / 0.19 + seed)
+            row.append((x, y + side * fold, z - 0.01 * f * math.sin(3.1 * x + seed)))
+        rows.append(row)
+    from blender_lib.craft_kit import add_rounded_box
+    from blender_lib.kits.building_parts import cloth_sheet
+    from blender_lib.kits.pieces import AXES_XYZ
+
+    cloth_sheet(bm, rows, th, mat)
+    for x in (x0 + 0.06, x0 + width - 0.06):
+        add_rounded_box(
+            bm,
+            (x, y_pole, z_pole + R + 0.012),
+            AXES_XYZ,
+            (0.012, 0.022, 0.05),
+            radius=0.004,
+            mat_idx=peg_mat,
+        )
+
+
+def recentre_on_origin(bm: bmesh.types.BMesh, origin: tuple[float, float, float]) -> None:
+    """Move props laid out in a building frame by the spec's ``origin`` (the asset's bottom
+    centre in that frame) and refuse to continue if the bbox no longer agrees with it, so the
+    asset and its placement in the parent (``tools/asset_split``) never drift apart."""
+    ox, oy, oz = (float(v) for v in origin)
+    for v in bm.verts:
+        v.co.x -= ox
+        v.co.y -= oy
+        v.co.z -= oz
+    lo = [min(v.co[i] for v in bm.verts) for i in range(3)]
+    hi = [max(v.co[i] for v in bm.verts) for i in range(3)]
+    off = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2])
+    size = tuple(round(hi[i] - lo[i], 3) for i in range(3))
+    if max(abs(c) for c in off) > 0.02:
+        new = tuple(round(o + d, 3) for o, d in zip((ox, oy, oz), off, strict=True))
+        raise RuntimeError(
+            f"street_life origin drifted: bbox bottom centre {off} in the asset frame; set the "
+            f"spec's street_life origin to {new} (dims {size})"
+        )
