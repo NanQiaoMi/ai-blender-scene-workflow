@@ -828,7 +828,7 @@ def _apply_hero_storytelling_overrides() -> None:
         ("env_corner_tuck_shop_Sign", "tuck_shop_sign_decal.png", "XZ", 0.62),
         ("env_corner_tuck_shop_Menu", "tuck_shop_menu_decal.png", "XZ", 0.84),
         ("env_street_newspaper_kiosk_Sign", "newspaper_kiosk_decal.png", "XZ", 0.56),
-        ("env_vintage_apartment_block_Sign", "shopfront_sign_decal.png", "XZ", 0.58),
+        ("env_vintage_apartment_block_sign_Face", "shopfront_sign_decal.png", "XZ", 0.58),
         ("env_vintage_payphone_booth_Sign", "payphone_sign_decal.png", "XZ", 0.48),
         ("env_street_repair_stall_Sign", "repair_stall_sign_decal.png", "XZ", 0.72),
         ("prop_street_bulletin_signpost_Board", "street_bulletin_decal.png", "XZ", 0.84),
@@ -849,7 +849,6 @@ def _apply_hero_storytelling_overrides() -> None:
         "env_corner_tuck_shop_Sign",
         "env_corner_tuck_shop_Menu",
         "env_street_newspaper_kiosk_Sign",
-        "env_vintage_apartment_block_Sign",
         "ext_school_nameplate_sign_Face",
         "prop_fire_extinguisher_box_Sign",
         "yard_notice_kiosk_BoardBack",
@@ -1041,16 +1040,16 @@ def _apply_hero_storytelling_overrides() -> None:
     laundry_cream_linen_mat = _build_simple_pbr(
         "Accent_LaundryCreamLinen", (0.92, 0.88, 0.78, 1.0), roughness=0.88, translucent=0.20
     )
-    laundry_indigo_mat = _build_simple_pbr(
+    _build_simple_pbr(  # kept by name for lookdev.json rules
         "Accent_LaundryIndigo", (0.11, 0.17, 0.30, 1.0), roughness=0.88
     )
-    terracotta_pot_mat = _build_simple_pbr(
+    _build_simple_pbr(  # kept by name for lookdev.json rules
         "Accent_TerracottaPot", (0.54, 0.24, 0.14, 1.0), roughness=0.76
     )
     balcony_foliage_mat = _build_simple_pbr(
         "Accent_BalconyFoliage", (0.16, 0.34, 0.14, 1.0), roughness=0.68, translucent=0.22
     )
-    blossom_gold_red_mat = _build_simple_pbr(
+    _build_simple_pbr(  # kept by name for lookdev.json rules
         "Accent_BlossomGoldRed", (0.84, 0.18, 0.10, 1.0), roughness=0.62
     )
     arch_glass_mat = _build_fresnel_glass_material(
@@ -1172,27 +1171,6 @@ def _apply_hero_storytelling_overrides() -> None:
         elif (
             roof_tile_mat is not None
             and len(obj.data.materials) > 6
-            and name.startswith("env_vintage_apartment_block")
-            and not name.startswith("env_vintage_apartment_block_Sign")
-        ):
-            obj.data.materials[4] = arch_glass_mat
-            obj.data.materials[6] = roof_tile_mat
-            if len(obj.data.materials) > 13:
-                obj.data.materials[7] = laundry_sky_blue_mat
-                obj.data.materials[8] = laundry_floral_coral_mat
-                obj.data.materials[9] = laundry_cream_linen_mat
-                obj.data.materials[10] = laundry_indigo_mat
-                obj.data.materials[11] = terracotta_pot_mat
-                obj.data.materials[12] = balcony_foliage_mat
-                obj.data.materials[13] = blossom_gold_red_mat
-            if len(obj.data.materials) > 16:
-                obj.data.materials[15] = dark_room_mat
-                obj.data.materials[16] = warm_room_mat
-            if len(obj.data.materials) > 17:
-                obj.data.materials[17] = porch_bulb_glow_mat
-        elif (
-            roof_tile_mat is not None
-            and len(obj.data.materials) > 6
             and name.startswith("env_corner_tuck_shop")
             and not name.startswith(("env_corner_tuck_shop_Sign", "env_corner_tuck_shop_Menu"))
         ):
@@ -1212,26 +1190,12 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[4] = brass_gold_mat
         elif (
             roof_tile_mat is not None
-            and name.startswith(("env_alley_courtyard_house", "ext_adjacent_school_wing"))
+            and name.startswith("ext_adjacent_school_wing")
             and len(obj.data.materials) > 4
         ):
             obj.data.materials[3] = arch_glass_mat
             obj.data.materials[4] = roof_tile_mat
-            if name.startswith("env_alley_courtyard_house") and len(obj.data.materials) > 15:
-                obj.data.materials[8] = laundry_sky_blue_mat
-                obj.data.materials[9] = laundry_floral_coral_mat
-                obj.data.materials[10] = laundry_cream_linen_mat
-                obj.data.materials[11] = terracotta_pot_mat
-                obj.data.materials[12] = balcony_foliage_mat
-                obj.data.materials[13] = blossom_gold_red_mat
-                obj.data.materials[14] = dark_room_mat
-                obj.data.materials[15] = warm_room_mat
-            if name.startswith("env_alley_courtyard_house") and len(obj.data.materials) > 16:
-                obj.data.materials[16] = porch_bulb_glow_mat
-            if name.startswith("env_alley_courtyard_house") and len(obj.data.materials) > 18:
-                obj.data.materials[17] = brass_gold_mat
-                obj.data.materials[18] = couplet_red_mat
-            elif name.startswith("ext_adjacent_school_wing") and len(obj.data.materials) > 8:
+            if len(obj.data.materials) > 8:
                 obj.data.materials[6] = dark_room_mat
                 obj.data.materials[7] = warm_room_mat
                 obj.data.materials[8] = laundry_cream_linen_mat
@@ -1399,13 +1363,6 @@ def _apply_hero_storytelling_overrides() -> None:
             obj.data.materials[3] = roof_tile_mat
         elif name.startswith("env_county_landmarks_tower") and len(obj.data.materials) > 4:
             obj.data.materials[4] = distant_glass_mat
-        elif (
-            roof_tile_mat is not None
-            and name.startswith("env_county_smokestack_boiler")
-            and len(obj.data.materials) > 5
-        ):
-            obj.data.materials[4] = roof_tile_mat
-            obj.data.materials[5] = distant_glass_mat
         elif name.startswith("context_distant_hills_3d"):
             obj.data.materials[0] = distant_hills_mat
         elif name.startswith("context_distant_treeline_3d") and len(obj.data.materials) > 4:

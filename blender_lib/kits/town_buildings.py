@@ -956,12 +956,530 @@ YARD_LIFE_ORIGIN = (-2.228, -2.36, -0.004)
 YARD_LIFE_DIMS = (8.085, 5.22, 2.912)
 
 
+# --------------------------------------------------------------------------- PR3 shared
+
+IRON_DOOR_ROLES = ["trim", "metal", "sill", "glass"]
+PORCH_ROLES = ["trim", "roof_tile", "sill", "metal", "bulb"]
+STACK_ROLES = ["wall", "trim", "paint", "metal", "dark"]
+STACK_PARAMS: dict[str, Any] = {
+    "height": 23.8,
+    "r0": 1.42,
+    "r1": 0.65,
+    "bands": [(13.8, 16.3), (18.8, 21.3)],
+    "hoops": [3.3, 7.3, 11.3, 17.55, 22.5],
+}
+#: Stack base (top of the pedestal cap) in the boiler's building frame (stack axis at 0, 0).
+STACK_BASE = (0.0, 0.0, 4.7)
+
+
+# --------------------------------------------------------------------------- apartment block
+
+
+def _apartment_block() -> dict[str, Any]:
+    X, Y, FH, PL = 18.0, 8.8, 3.05, 0.30
+    H = 4 * FH
+    blk: dict[str, Any] = {"cx": 0.0, "cy": 0.0, "x": X, "y": Y}
+    sides = ("front", "back")
+    wins = [_op(s, x, 1.5, 0.95, 1.5) for s in sides for x in (-3.4, 3.4)]
+    wins += [
+        _op(s, x, 1.5, f * FH + 0.95, 1.5)
+        for s in sides
+        for f in (1, 2, 3)
+        for x in (-3.4, 0.0, 3.4)
+    ]
+    shops = [_op(s, x, 2.6, 0.35, 2.0) for s in sides for x in (-6.8, 6.8)]
+    stair = [_op(s, 0.0, 1.5, PL, 2.3) for s in sides]
+    bal_doors = [
+        _op(s, x, 1.4, f * FH + 0.14, 2.3) for s in sides for f in (1, 2, 3) for x in (-6.8, 6.8)
+    ]
+    blk.update(
+        wall_h=H,
+        wall_t=0.24,
+        plinth_h=PL,
+        belts=[FH, 2 * FH, 3 * FH],
+        openings=wins + shops + stair + bal_doors,
+        steps=[{"side": s, "at": 0.0, "width": 2.2, "n": 2} for s in sides],
+    )
+    fy, by = -Y / 2, Y / 2
+
+    def faces(xs, z, sides=sides):
+        return [
+            (x, fy if s == "front" else by, z, 0.0 if s == "front" else 180.0)
+            for s in sides
+            for x in xs
+        ]
+
+    balcony = {"length": 2.8, "projection": 1.1, "slab_t": 0.14, "rail_h": 0.95, "rail": "iron"}
+    parts = [
+        _window_part(
+            "window_unit",
+            "家属楼钢窗",
+            "green steel casement set back in the brick reveal: glazed leaves, iron "
+            "burglar bars, drip sill, precast lintel, curtains and a dim room behind",
+            {"width": 1.5, "height": 1.5, "curtain": "both", "bars": True, "room_depth": 1.0},
+            _origins(blk, wins),
+        ),
+        _part(
+            "shopfront",
+            "shopfront",
+            "底层临街铺面",
+            "ground-floor shop screen: timber posts and sashes with real panes, plank sill "
+            "counter on brackets, a lit shop room with stock behind",
+            "shopfront_unit",
+            {"width": 2.6, "height": 2.0, "cols": 3},
+            SHOPFRONT_ROLES,
+            ["SLOT_DADO_GREEN", "SLOT_GLASS_CLEAR", "SLOT_WALL_PLASTER", "SLOT_METAL_IRON"],
+            _origins(blk, shops),
+        ),
+        _part(
+            "door_unit",
+            "door",
+            "单元楼梯间铁门",
+            "stairwell security door: two riveted steel leaves with stiffeners and drop "
+            "handles under a glazed transom, stone threshold",
+            "door_unit",
+            {"width": 1.5, "height": 2.3, "leaf": "iron", "transom": 0.45, "step_drop": 0.0},
+            IRON_DOOR_ROLES,
+            ["SLOT_METAL_IRON", "SLOT_DADO_GREEN", "SLOT_CONCRETE_AGED", "SLOT_GLASS_CLEAR"],
+            _origins(blk, stair),
+        ),
+        _part(
+            "balcony_door",
+            "door",
+            "阳台玻璃门",
+            "two-leaf glazed balcony door: stile-and-rail leaves with real glass, fielded "
+            "bottom panels and a glazed transom",
+            "door_unit",
+            {
+                "width": 1.4,
+                "height": 2.3,
+                "leaf": "glazed",
+                "transom": 0.4,
+                "step_drop": 0.0,
+                "lintel": False,
+            },
+            GLAZED_DOOR_ROLES,
+            list(GLAZED_DOOR_SLOTS),
+            _origins(blk, bal_doors),
+        ),
+        _part(
+            "balcony",
+            "balcony",
+            "挑出阳台",
+            "cantilevered concrete balcony on tapered consoles with a drip nose, round iron "
+            "balusters between a tube handrail and a flat bar (one missing)",
+            "balcony_unit",
+            balcony,
+            BALCONY_ROLES,
+            ["SLOT_CONCRETE_AGED", "SLOT_METAL_IRON"],
+            [o for f in (1, 2, 3) for o in faces((-6.8, 6.8), f * FH)],
+        ),
+        _part(
+            "balcony_hood",
+            "awning",
+            "阳台瓦楞雨棚",
+            "corrugated-metal rain hood over each balcony on iron ribs and braces",
+            "awning_unit",
+            {"width": 2.9, "projection": 1.15, "pitch_deg": 16.0, "cover": "metal"},
+            AWNING_ROLES,
+            ["SLOT_METAL_IRON", "SLOT_METAL_IRON", "SLOT_METAL_IRON", "SLOT_WALL_PLASTER"],
+            [o for f in (1, 2, 3) for o in faces((-6.8, 6.8), f * FH + 2.75)],
+        ),
+        _part(
+            "awning",
+            "awning",
+            "铺面瓦楞雨棚",
+            "green corrugated-metal shop awning on iron ribs and braces with an enamel-shade bulb",
+            "awning_unit",
+            {"width": 2.9, "projection": 1.05, "pitch_deg": 18.0, "bulb": True, "cover": "metal"},
+            AWNING_ROLES,
+            ["SLOT_DADO_GREEN", "SLOT_DADO_GREEN", "SLOT_METAL_IRON", "SLOT_WALL_PLASTER"],
+            faces((-6.8, 6.8), 2.48),
+        ),
+        _part(
+            "entrance_canopy",
+            "awning",
+            "楼梯间混凝土雨篷",
+            "small cantilevered concrete canopy over the stairwell door on stepped consoles, "
+            "iron tie rods to the wall, an upstand lip and two opal globe lamps",
+            "canopy_unit",
+            {
+                "width": 2.4,
+                "projection": 1.0,
+                "thick_wall": 0.18,
+                "thick_edge": 0.12,
+                "lamps": 2,
+                "ties": True,
+                "consoles": True,
+            },
+            CANOPY_ROLES,
+            list(CANOPY_SLOTS),
+            faces((0.0,), 2.86),
+        ),
+        _part(
+            "sign",
+            "sign",
+            "铺面招牌",
+            "plank shop signboard with a moulded frame on iron standoffs and cast-iron scroll "
+            "end brackets above the awning; "
+            "painted face is the `_Face` decal child",
+            "sign_unit",
+            {"width": 2.4, "height": 0.4, "standoff": 0.04, "brackets": True},
+            SIGN_ROLES,
+            ["SLOT_WOOD_DESK", "SLOT_METAL_IRON"],
+            [(6.8, by, 2.56, 180.0)],
+        ),
+        *_roof_gutter(
+            name="家属楼瓦屋顶",
+            wall=(X, Y),
+            eaves=(18.9, 9.9),
+            pitch=27.0,
+            wall_h=H,
+            extra={
+                "chimneys": [
+                    {"x": -4.6, "y": 2.2, "w": 0.52, "d": 0.52, "top": 2.5},
+                    {"x": 4.6, "y": 2.2, "w": 0.52, "d": 0.52, "top": 2.5},
+                ],
+                "tank": {"x": -6.6, "y": 0.0, "w": 2.0, "d": 1.6, "h": 1.1},
+                "aerials": [
+                    {"x": 2.4, "y": -1.6, "h": 1.9, "turn": 20.0},
+                    {"x": 6.2, "y": 1.2, "h": 1.6, "turn": -15.0},
+                    {"x": -2.2, "y": 1.6, "h": 2.1, "turn": 35.0},
+                ],
+            },
+            description="double-pitched roof of barrel clay-tile courses with ridge caps, brick "
+            "gable infill, two corbelled chimneys, a legged concrete water tank and three "
+            "fishbone Yagi aerials",
+        ),
+    ]
+    street_life = {
+        "suffix": "street_life",
+        "kind": "props",
+        "name": "家属楼生活杂物",
+        "description": "residents' mailbox bank and a steel meter cabinet by the stair door, "
+        "shop crates and stools, quilts and shirts on bamboo poles and geraniums on the front "
+        "balconies, a bamboo birdcage",
+        "origin": APARTMENT_LIFE_ORIGIN,
+        "dims": APARTMENT_LIFE_DIMS,
+        "slots": [
+            "SLOT_WOOD_DESK",
+            "SLOT_METAL_IRON",
+            "SLOT_FABRIC_CURTAIN",
+            "SLOT_FOLIAGE_LEAF",
+            "SLOT_CHALKBOARD",
+            "SLOT_WALL_PLASTER",
+            "SLOT_DADO_GREEN",
+        ],
+    }
+    return {
+        "shell": {"blocks": [blk]},
+        "shell_roles": list(SHELL_ROLES),
+        "shell_slots": ["SLOT_BRICK_RED", "SLOT_CONCRETE_AGED", "SLOT_STUCCO_EXTERIOR"],
+        "parts": parts,
+        "street_life": street_life,
+    }
+
+
+APARTMENT_LIFE_ORIGIN = (-0.279, -5.108, -0.001)
+APARTMENT_LIFE_DIMS = (15.641, 1.437, 8.801)
+
+
+# --------------------------------------------------------------------------- alley house
+
+
+def _alley_courtyard_house() -> dict[str, Any]:
+    """Single-storey brick house facing +Y (the alley side, as placed in the scene)."""
+    X, Y, H, PL = 11.5, 8.2, 3.4, 0.42
+    blk: dict[str, Any] = {"cx": 0.0, "cy": 0.0, "x": X, "y": Y}
+    wins = [_op(s, x, 1.3, 0.98, 1.4) for s in ("back", "front") for x in (-3.6, -1.35, 1.65, 3.85)]
+    door = [_op("back", 0.15, 1.12, PL, 1.96)]
+    back_door = [_op("front", 0.15, 1.12, PL, 1.96)]
+    gable = [[6.6, 0.42], [5.0, 0.42], [3.4, 0.42], [1.8, 0.42]]
+    blk.update(
+        wall_h=H,
+        wall_t=0.24,
+        plinth_h=PL,
+        openings=wins + door + back_door,
+        parapet=[{"side": s, "steps": gable, "proud": 0.0, "t": 0.3} for s in ("left", "right")],
+    )
+    by = Y / 2
+    parts = [
+        _window_part(
+            "window_unit",
+            "瓦房钢窗",
+            "green steel casement in a brick reveal: glazed leaves, iron bars, drip "
+            "sill, lintel, pleated curtains and a dim room behind",
+            {"width": 1.3, "height": 1.4, "curtain": "both", "bars": True, "room_depth": 1.0},
+            _origins(blk, wins),
+        ),
+        _part(
+            "door_unit",
+            "door",
+            "瓦房板门",
+            "two-leaf plank front door in a timber frame: iron straps, ring pulls, stone "
+            "threshold, red couplets and lintel banner",
+            "door_unit",
+            {"width": 1.12, "height": 1.96, "couplets": True, "step_drop": 0.0},
+            DOOR_ROLES,
+            list(PLANK_DOOR_SLOTS),
+            _origins(blk, door),
+        ),
+        _part(
+            "back_door",
+            "door",
+            "瓦房后门",
+            "plain boarded back door: one plank leaf with ledges in a timber frame under a "
+            "glazed transom light, two barrel bolts and a padlocked hasp, stone threshold",
+            "door_unit",
+            {
+                "width": 1.12,
+                "height": 1.96,
+                "leaves": 1,
+                "transom": 0.32,
+                "hasp": True,
+                "step_drop": 0.0,
+            },
+            GLAZED_DOOR_ROLES,
+            list(GLAZED_DOOR_SLOTS),
+            _origins(blk, back_door),
+        ),
+        _part(
+            "porch",
+            "awning",
+            "门廊瓦檐",
+            "tile-roofed timber porch: stone bases, turned posts with knee braces, tie beam, "
+            "raked rafters, a lean-to of individual barrel tiles and a bulkhead lamp",
+            "porch_unit",
+            {"width": 4.46, "depth": 1.16, "height": 2.44, "pitch_deg": 14.0},
+            PORCH_ROLES,
+            [
+                "SLOT_WOOD_DESK",
+                "SLOT_ROOF_TILE",
+                "SLOT_CONCRETE_AGED",
+                "SLOT_METAL_IRON",
+                "SLOT_WALL_PLASTER",
+            ],
+            [(0.15, by, 0.0, 180.0)],
+        ),
+        *_roof_gutter(
+            name="瓦房屋顶",
+            wall=(X, Y),
+            eaves=(X, Y + 1.0),
+            pitch=22.0,
+            wall_h=H,
+            extra={
+                "chimney": {"x": -2.6, "y": -1.5, "w": 0.48, "d": 0.48, "top": 1.9},
+                "aerials": [{"x": 2.8, "y": -0.8, "h": 1.7, "turn": 10.0}],
+            },
+            description="clay-tile roof of barrel courses between stepped brick gables: ridge "
+            "caps, brick gable infill, a corbelled chimney with a flue pot and a Yagi aerial",
+        ),
+    ]
+    street_life = {
+        "suffix": "porch_life",
+        "kind": "props",
+        "name": "门廊生活杂物",
+        "description": "porch vignette (stool, tea table and teapot, red paper lantern, potted "
+        "flowers, pickle vats, a vegetable crate with an enamel basin, chili strings, a bamboo "
+        "birdcage), a bamboo laundry pole with a quilt, shirt and trousers, a coal lean-to "
+        "with briquettes and spare roof tiles",
+        "origin": ALLEY_LIFE_ORIGIN,
+        "dims": ALLEY_LIFE_DIMS,
+        "slots": list(ALLEY_LIFE_SLOTS),
+    }
+    return {
+        "shell": {"blocks": [blk]},
+        "shell_roles": list(SHELL_ROLES) + ["coping"],
+        "shell_slots": [
+            "SLOT_BRICK_RED",
+            "SLOT_CONCRETE_AGED",
+            "SLOT_STUCCO_EXTERIOR",
+            "SLOT_ROOF_TILE",
+        ],
+        "parts": parts,
+        "street_life": street_life,
+    }
+
+
+ALLEY_LIFE_ORIGIN = (0.238, 2.2, -0.001)
+ALLEY_LIFE_DIMS = (12.9, 6.401, 2.98)
+#: Porch props: wood, iron, laundry blue, foliage, red (blossom / quilt), cream linen, brick /
+#: terracotta, roof tile, green (trousers).
+ALLEY_LIFE_SLOTS = [
+    "SLOT_WOOD_DESK",
+    "SLOT_METAL_IRON",
+    "SLOT_FABRIC_CURTAIN",
+    "SLOT_FOLIAGE_LEAF",
+    "SLOT_CHALKBOARD",
+    "SLOT_WALL_PLASTER",
+    "SLOT_BRICK_RED",
+    "SLOT_ROOF_TILE",
+    "SLOT_DADO_GREEN",
+]
+
+
+# --------------------------------------------------------------------------- boiler house
+
+
+def _county_boiler() -> dict[str, Any]:
+    """Boiler hall, stack pedestal and flue; the building frame keeps the old stack axis at
+    the origin (the hall runs +X)."""
+    HX, HW, HD, HH, PL = 8.0, 12.0, 8.2, 5.4, 0.45
+    hall: dict[str, Any] = {"cx": HX, "cy": 0.0, "x": HW, "y": HD}
+    wins = [_op(s, x, 1.7, 2.4, 2.1) for s in ("front", "back") for x in (-4.2, -1.4, 1.4, 4.2)]
+    door = [_op("right", 0.6, 3.0, PL, 3.4)]
+    steps = [[HD * (1 - f * 0.92), 0.42] for f in (0.1, 0.3, 0.5, 0.7, 0.9)]
+    hall.update(
+        wall_h=HH,
+        wall_t=0.24,
+        plinth_h=PL,
+        openings=wins + door,
+        pilasters=[
+            {"side": s, "at": x, "w": 0.5, "proud": 0.16}
+            for s in ("front", "back")
+            for x in (-5.75, -2.8, 0.0, 2.8, 5.75)
+        ],
+        parapet=[{"side": s, "steps": steps, "proud": 0.0, "t": 0.3} for s in ("left", "right")],
+    )
+    ped: dict[str, Any] = {"cx": 0.0, "cy": 0.0, "x": 3.2, "y": 3.2}
+    clean = [_op("front", 0.0, 0.9, 0.5, 1.4)]
+    ped.update(
+        wall_h=4.4,
+        wall_t=0.36,
+        plinth_h=0.5,
+        openings=clean,
+        cap={"t": 0.3, "over": 0.15},
+        pilasters=[
+            {"side": s, "at": x, "w": 0.36, "proud": 0.18}
+            for s in ("front", "back")
+            for x in (-1.42, 1.42)
+        ],
+    )
+    flue: dict[str, Any] = {
+        "cx": 2.65,
+        "cy": 0.0,
+        "x": 2.2,
+        "y": 2.1,
+        "wall_h": 2.55,
+        "wall_t": 0.24,
+        "plinth_h": 0.0,
+        "cornice": False,
+        "cap": {"t": 0.22, "over": 0.06},
+    }
+    parts = [
+        _window_part(
+            "window_unit",
+            "锅炉房钢窗",
+            "tall steel works window set back between brick pilasters: glazed leaves, "
+            "drip sill, precast lintel, the dark hall behind",
+            {"width": 1.7, "height": 2.1, "room_depth": 1.4},
+            _origins(hall, wins),
+        ),
+        _part(
+            "door_unit",
+            "door",
+            "锅炉房推拉铁门",
+            "sliding works door: a riveted steel leaf on wheeled hangers along an overhead "
+            "track, pushed half open, with a floor guide",
+            "door_unit",
+            {
+                "width": 3.0,
+                "height": 3.4,
+                "leaf": "iron",
+                "track": True,
+                "slide": 1.1,
+                "step_drop": 0.0,
+            },
+            IRON_DOOR_ROLES,
+            ["SLOT_DADO_GREEN", "SLOT_METAL_IRON", "SLOT_CONCRETE_AGED", "SLOT_GLASS_CLEAR"],
+            _origins(hall, door),
+        ),
+        _part(
+            "cleanout_door",
+            "door",
+            "烟囱清灰铁门",
+            "small riveted steel clean-out door in the stack pedestal",
+            "door_unit",
+            {
+                "width": 0.9,
+                "height": 1.4,
+                "leaf": "iron",
+                "leaves": 1,
+                "wall_t": 0.36,
+                "step_drop": 0.0,
+            },
+            IRON_DOOR_ROLES,
+            ["SLOT_DADO_GREEN", "SLOT_METAL_IRON", "SLOT_CONCRETE_AGED", "SLOT_GLASS_CLEAR"],
+            _origins(ped, clean),
+        ),
+        _part(
+            "smokestack",
+            "chimney",
+            "红砖大烟囱",
+            "tapered round brick factory chimney: coursed shaft with recessed joints, white "
+            "aviation bands, iron tension hoops, a ladder of staples, a hollow corbelled "
+            "crown and a lightning conductor",
+            "smokestack_unit",
+            dict(STACK_PARAMS),
+            STACK_ROLES,
+            [
+                "SLOT_BRICK_RED",
+                "SLOT_CONCRETE_AGED",
+                "SLOT_WALL_PLASTER",
+                "SLOT_METAL_IRON",
+                "SLOT_CHALKBOARD",
+            ],
+            [(*STACK_BASE, 0.0)],
+        ),
+        *_roof_gutter(
+            name="锅炉房瓦屋顶",
+            wall=(HW, HD),
+            eaves=(HW, HD + 1.0),
+            pitch=24.0,
+            wall_h=HH,
+            centre=(HX, 0.0),
+            extra={"monitor": {"length": 7.6, "width": 2.1, "glass_h": 0.6}},
+            description="works-hall roof of barrel clay-tile courses between stepped brick "
+            "gables, ridge caps and a glazed ridge clerestory monitor with its own tiled roof",
+        ),
+    ]
+    street_life = {
+        "suffix": "coal_yard",
+        "kind": "props",
+        "name": "煤堆与煤池",
+        "description": "concrete coal bunker heaped with lump coal, a shovel and a barrow of "
+        "briquettes beside the boiler hall",
+        "origin": BOILER_LIFE_ORIGIN,
+        "dims": BOILER_LIFE_DIMS,
+        "slots": ["SLOT_CONCRETE_AGED", "SLOT_METAL_IRON", "SLOT_CHALKBOARD", "SLOT_WOOD_DESK"],
+    }
+    return {
+        "shell": {"blocks": [hall, ped, flue]},
+        "shell_roles": ["wall", "plinth", "trim", "pilaster"],
+        "shell_slots": [
+            "SLOT_BRICK_RED",
+            "SLOT_CONCRETE_AGED",
+            "SLOT_STUCCO_EXTERIOR",
+            "SLOT_BRICK_RED",
+        ],
+        "parts": parts,
+        "street_life": street_life,
+    }
+
+
+BOILER_LIFE_ORIGIN = (6.927, -4.763, 0.0)
+BOILER_LIFE_DIMS = (6.854, 1.682, 1.305)
+
+
 SPECS = {
     "env_town_two_story_shophouse": _shophouse,
     "env_town_supply_coop": _supply_coop,
     "env_town_post_clinic": _post_clinic,
     "env_town_cinema_hall": _cinema_hall,
     "env_town_courtyard_compound": _courtyard_compound,
+    "env_vintage_apartment_block": _apartment_block,
+    "env_alley_courtyard_house": _alley_courtyard_house,
+    "env_county_smokestack_boiler": _county_boiler,
 }
 
 

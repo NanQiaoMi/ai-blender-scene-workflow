@@ -392,10 +392,17 @@ def _raw_door(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     spans = [(lx0 + k * (lw + gap), lx0 + k * (lw + gap) + lw) for k in range(n_leaves)]
     face = yf - 0.012
     seed = float(p.get("seed", 0))
-    if p.get("leaf", "plank") == "glazed":
+    leaf = p.get("leaf", "plank")
+    if leaf == "iron" and p.get("track"):
+        _sliding_iron_leaf(bm, w, h, float(p.get("slide", 0.0)), metal, seed)
+    elif leaf == "iron":
+        _iron_leaves(bm, spans, lh, face, metal)
+    elif leaf == "glazed":
         _glazed_leaves(bm, spans, lh, face, mi, seed)
     else:
         _plank_leaves(bm, spans, lh, face, wood, metal, seed)
+    if p.get("hasp"):
+        _bolt_and_hasp(bm, spans[0], lh, face + 0.012, lx1, metal)
     # Stone threshold through the reveal and a worn step down to the street.
     drop = float(p.get("step_drop", 0.0))
     add_rounded_box(
@@ -424,6 +431,193 @@ def _raw_door(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         _couplets(bm, w, h, _idx(mi, "couplet", "trim"), float(p.get("seed", 0)))
     if p.get("lintel", True):
         _lintel(bm, w, h, stone)
+
+
+def _bolt_and_hasp(bm, span, lh, y, x_jamb, metal) -> None:
+    """Surface barrel bolt near the top of the leaf and a padlocked hasp at lock height."""
+    x0, x1 = span
+    for zb in (lh - 0.25, 0.30):  # barrel bolts: back plate, barrel, shot bolt and knob
+        xc = x1 - 0.16
+        add_rounded_box(
+            bm,
+            (xc, y + 0.003, zb),
+            AXES_XYZ,
+            (0.18, 0.006, 0.05),
+            radius=0.002,
+            segments=1,
+            mat_idx=metal,
+        )
+        add_rod(
+            bm,
+            (xc - 0.08, y + 0.016, zb),
+            (x_jamb + 0.03, y + 0.016, zb),
+            0.011,
+            segments=10,
+            end_ease=0.003,
+            mat_idx=metal,
+        )
+        add_rod(
+            bm,
+            (xc - 0.02, y + 0.016, zb),
+            (xc - 0.02, y + 0.05, zb + 0.01),
+            0.006,
+            segments=8,
+            mat_idx=metal,
+        )
+        add_lathe_axis(
+            bm,
+            ease_polygon_corners([(0.0, 0.0), (0.012, 0.0), (0.012, 0.016), (0.0, 0.018)], 0.003),
+            origin=(xc - 0.02, y + 0.05, zb + 0.01),
+            axis=POS_Y,
+            segments=10,
+            mat_idx=metal,
+        )
+        for dx in (-0.07, 0.07):
+            add_screw_head(
+                bm, (xc + dx, y + 0.006, zb), POS_Y, 0.006, height=0.003, segments=6, mat_idx=metal
+            )
+    zh = 1.05
+    add_rounded_box(  # hinged hasp strap over the staple
+        bm,
+        (x1 - 0.06, y + 0.008, zh),
+        AXES_XYZ,
+        (0.16, 0.008, 0.045),
+        radius=0.003,
+        mat_idx=metal,
+    )
+    add_ring(  # staple on the frame
+        bm,
+        ease_polygon_corners(
+            [(0.016, -0.004), (0.024, -0.004), (0.024, 0.004), (0.016, 0.004)], 0.002
+        ),
+        origin=(x1 + 0.03, y + 0.02, zh),
+        axis=(0.0, 0.0, 1.0),
+        segments=14,
+        mat_idx=metal,
+    )
+    add_rounded_box(  # padlock body and shackle
+        bm,
+        (x1 + 0.03, y + 0.035, zh - 0.06),
+        AXES_XYZ,
+        (0.05, 0.022, 0.055),
+        radius=0.008,
+        mat_idx=metal,
+    )
+    add_ring(
+        bm,
+        ease_polygon_corners(
+            [(0.016, -0.004), (0.022, -0.004), (0.022, 0.004), (0.016, 0.004)], 0.002
+        ),
+        origin=(x1 + 0.03, y + 0.035, zh - 0.025),
+        axis=(0.0, 1.0, 0.0),
+        segments=14,
+        mat_idx=metal,
+    )
+
+
+def _iron_leaves(bm, spans, lh, face, metal) -> None:
+    """Riveted steel-plate leaves: plate, an angle frame round the edge on the street face,
+    horizontal stiffeners with rivet rows, and a drop handle."""
+    for k, (x0, x1) in enumerate(spans):
+        lw, xc = x1 - x0, (x0 + x1) / 2
+        n = max(2, round(lh / 0.7))
+        for j in range(n):  # one plate per stiffener bay, butted under the stiffeners
+            add_rounded_box(
+                bm,
+                (xc, face - 0.003, lh * (j + 0.5) / n + 0.006),
+                AXES_XYZ,
+                (lw, 0.006, lh / n - 0.004),
+                radius=0.002,
+                segments=1,
+                mat_idx=metal,
+            )
+        for cx, cz, sx, sz in (
+            (xc, 0.036, lw, 0.06),
+            (xc, lh - 0.024, lw, 0.06),
+            (x0 + 0.03, lh / 2 + 0.006, 0.06, lh - 0.12),
+            (x1 - 0.03, lh / 2 + 0.006, 0.06, lh - 0.12),
+        ):
+            add_rounded_box(
+                bm, (cx, face + 0.012, cz), AXES_XYZ, (sx, 0.024, sz), radius=0.004, mat_idx=metal
+            )
+        nr = max(2, round((lw - 0.12) / 0.15))
+        for j in range(1, n):
+            z = lh * j / n
+            add_rounded_box(
+                bm,
+                (xc, face + 0.012, z),
+                AXES_XYZ,
+                (lw - 0.12, 0.024, 0.05),
+                radius=0.004,
+                mat_idx=metal,
+            )
+            for i in range(nr + 1):
+                x = x0 + 0.06 + (lw - 0.12) * i / nr
+                add_screw_head(
+                    bm, (x, face + 0.024, z), POS_Y, 0.008, height=0.005, segments=6, mat_idx=metal
+                )
+        hx = x1 - 0.12 if k % 2 == 0 else x0 + 0.12
+        zh = min(1.05, lh * 0.5)
+        add_rod(bm, (hx, face + 0.024, zh), (hx, face + 0.07, zh), 0.01, segments=8, mat_idx=metal)
+        add_rod(
+            bm,
+            (hx, face + 0.07, zh - 0.08),
+            (hx, face + 0.07, zh + 0.10),
+            0.012,
+            segments=8,
+            mat_idx=metal,
+        )
+
+
+def _sliding_iron_leaf(bm, w: float, h: float, slide: float, metal: int, seed: float) -> None:
+    """A works door: one riveted steel leaf hung on the wall face from an overhead track by
+    two wheeled hangers, pushed `slide` metres along it, with a floor guide."""
+    lw = w + 0.16
+    x0 = -lw / 2 + slide
+    yl = 0.045
+    _iron_leaves(bm, [(x0, x0 + lw)], h + 0.04, yl, metal)
+    zt = h + 0.20
+    xa, xb = min(-w / 2, x0) - 0.25, max(w / 2, x0 + lw) + 0.25
+    add_rounded_box(
+        bm,
+        (0.5 * (xa + xb), 0.10, zt),
+        AXES_XYZ,
+        (xb - xa, 0.06, 0.08),
+        radius=0.008,
+        mat_idx=metal,
+    )
+    n = max(2, round((xb - xa) / 1.2))
+    for i in range(n + 1):
+        x = xa + 0.05 + (xb - xa - 0.1) * i / n
+        add_rounded_box(
+            bm, (x, 0.05, zt), AXES_XYZ, (0.06, 0.10, 0.14), radius=0.006, mat_idx=metal
+        )
+        add_screw_head(bm, (x, 0.002, zt + 0.04), POS_Y, 0.012, height=0.008, mat_idx=metal)
+    for x in (x0 + 0.25, x0 + lw - 0.25):
+        add_rounded_box(
+            bm,
+            (x, yl + 0.03, h + 0.12),
+            AXES_XYZ,
+            (0.05, 0.012, 0.22),
+            radius=0.004,
+            mat_idx=metal,
+        )
+        add_lathe_axis(
+            bm,
+            ease_polygon_corners([(0.0, 0.0), (0.06, 0.0), (0.06, 0.03), (0.0, 0.03)], 0.006),
+            origin=(x, 0.085, zt + 0.07),
+            axis=POS_Y,
+            segments=14,
+            mat_idx=metal,
+        )
+    add_rounded_box(
+        bm,
+        (w / 2 + 0.12, yl + 0.05, 0.05),
+        AXES_XYZ,
+        (0.10, 0.05, 0.10),
+        radius=0.008,
+        mat_idx=metal,
+    )
 
 
 def _plank_leaves(bm, spans, lh, face, wood, metal, seed) -> None:
@@ -968,6 +1162,44 @@ def _raw_sign(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         )
     sec = ease_polygon_corners([(0.0, 0.0), (0.06, 0.0), (0.05, 0.024), (0.0, 0.03)], 0.004)
     add_profiled_frame(bm, (-W / 2, face_y + 0.028, 0.0), X_AXIS, UP, W, H, sec, mat_idx=wood)
+    if p.get("brackets"):  # cast-iron scroll brackets holding the board ends off the wall
+        for sx in (-1.0, 1.0):
+            x = sx * (W / 2 + 0.05)
+            add_rod(bm, (x, 0.0, H * 0.85), (x, face_y + 0.03, H * 0.85), 0.012, mat_idx=metal)
+            add_rod(bm, (x, 0.0, H * 0.15), (x, face_y + 0.03, H * 0.15), 0.012, mat_idx=metal)
+            add_rod(
+                bm,
+                (x, face_y + 0.03, H * 0.15),
+                (x, face_y + 0.03, H * 0.85),
+                0.012,
+                mat_idx=metal,
+            )
+            for zc, rr in ((H * 0.62, 0.075), (H * 0.36, 0.06)):
+                add_ring(
+                    bm,
+                    ease_polygon_corners(
+                        [
+                            (rr - 0.009, -0.009),
+                            (rr + 0.009, -0.009),
+                            (rr + 0.009, 0.009),
+                            (rr - 0.009, 0.009),
+                        ],
+                        0.003,
+                    ),
+                    origin=(x, (face_y + 0.03) / 2, zc),
+                    axis=(1.0, 0.0, 0.0),
+                    segments=20,
+                    mat_idx=metal,
+                )
+            for y in (0.0,):
+                add_rounded_box(
+                    bm,
+                    (x, y + 0.004, H / 2),
+                    AXES_XYZ,
+                    (0.05, 0.008, H * 0.9),
+                    radius=0.002,
+                    mat_idx=metal,
+                )
     n_lamps = int(p.get("lamps", 0))
     for k in range(n_lamps):  # gooseneck flood lamps over the board, shades aimed at the face
         x = -W / 2 + W * (k + 0.5) / n_lamps
@@ -1084,6 +1316,30 @@ def _raw_canopy(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     add_rounded_box(
         bm, (0.0, 0.02, tw + 0.03), AXES_XYZ, (W, 0.04, 0.06), radius=0.01, mat_idx=slab
     )
+    if p.get("consoles"):  # tapered, stepped concrete consoles under the slab ends
+        yc = P * 0.72
+        zc = (tw - te) * (yc / P)
+        for sgn in (-1.0, 1.0):
+            x = sgn * (W / 2 - 0.18)
+            for w, drop, inset in ((0.16, 0.50, 0.0), (0.22, 0.12, 0.05)):
+                prof = ease_polygon_corners(
+                    [
+                        (0.0, -drop),
+                        (0.06, -drop),
+                        (yc - inset, zc - 0.02),
+                        (yc - inset, zc + 0.01),
+                        (0.0, 0.01),
+                    ],
+                    0.012,
+                )
+                add_sweep(
+                    bm,
+                    prof,
+                    [(x + w / 2, 0.0, 0.0), (x - w / 2, 0.0, 0.0)],
+                    up=UP,
+                    end_ease=0.01,
+                    mat_idx=slab,
+                )
     n = int(p.get("lamps", 2))
     for k in range(n):
         x = -W / 2 + W * (k + 0.5) / n if n > 1 else 0.0
@@ -1343,6 +1599,113 @@ def _raw_town_roof(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None
         _water_tank(bm, p, p["tank"], mi)
     if p.get("solar"):
         _solar_heater(bm, p, p["solar"], mi)
+    if p.get("monitor"):
+        _monitor(bm, p, p["monitor"], mi)
+    for ae in p.get("aerials") or []:
+        _yagi(bm, p, ae, _idx(mi, "metal", "trim"))
+
+
+def _monitor(bm: Any, p: Mapping[str, Any], mo: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """Ridge clerestory monitor of a works hall: brick base, glazed bands between posts on
+    both long sides, brick end walls, a top plate and its own small tiled gable roof."""
+    from blender_lib.kits.exterior import build_roof
+
+    L, W, hg = float(mo["length"]), float(mo["width"]), float(mo.get("glass_h", 0.6))
+    x = float(mo.get("x", 0.0))
+    brick = _idx(mi, "brick", "render")
+    glass = _idx(mi, "glass", "metal")
+    metal = _idx(mi, "metal", "trim")
+    z0 = roof_surface_z(p, W / 2) - 0.08
+    zs = roof_surface_z(p, 0.0) + 0.10
+    add_rounded_box(
+        bm, (x, 0.0, (z0 + zs) / 2), AXES_XYZ, (L, W, zs - z0), radius=0.012, mat_idx=brick
+    )
+    for sx in (-1.0, 1.0):
+        add_rounded_box(
+            bm,
+            (x + sx * (L / 2 - 0.12), 0.0, zs + hg / 2),
+            AXES_XYZ,
+            (0.24, W, hg),
+            radius=0.01,
+            mat_idx=brick,
+        )
+    n = max(2, round((L - 0.48) / 0.9))
+    for sy in (-1.0, 1.0):
+        add_rounded_box(
+            bm,
+            (x, sy * (W / 2 - 0.07), zs + hg / 2),
+            AXES_XYZ,
+            (L - 0.48, 0.008, hg),
+            radius=0.002,
+            segments=1,
+            mat_idx=glass,
+        )
+        for i in range(n + 1):
+            xx = x - (L - 0.48) / 2 + (L - 0.48) * i / n
+            add_rounded_box(
+                bm,
+                (xx, sy * (W / 2 - 0.05), zs + hg / 2),
+                AXES_XYZ,
+                (0.06, 0.07, hg),
+                radius=0.006,
+                mat_idx=metal,
+            )
+        add_rounded_box(  # glazing bar
+            bm,
+            (x, sy * (W / 2 - 0.05), zs + hg / 2),
+            AXES_XYZ,
+            (L - 0.48, 0.05, 0.04),
+            radius=0.005,
+            mat_idx=metal,
+        )
+    add_rounded_box(
+        bm, (x, 0.0, zs + hg + 0.05), AXES_XYZ, (L, W, 0.10), radius=0.012, mat_idx=brick
+    )
+    build_roof(
+        _Xform(bm, 0.0, (x, 0.0, zs + hg + 0.04)),
+        {
+            "eaves_x": L + 0.3,
+            "eaves_y": W + 0.5,
+            "wall_x": L,
+            "wall_y": W,
+            "kind": "gable",
+            "pitch_deg": float(mo.get("pitch_deg", 20.0)),
+            "modillions": False,
+        },
+        mi,
+    )
+
+
+def _yagi(bm: Any, p: Mapping[str, Any], ae: Mapping[str, Any], metal: int) -> None:
+    """Fishbone Yagi TV aerial on a mast clamped to the roof: boom, reflector, director rods,
+    a folded dipole and a coax drop."""
+    x, y, h = float(ae["x"]), float(ae["y"]), float(ae.get("h", 1.8))
+    z0 = roof_surface_z(p, y) - 0.04
+    zt = z0 + h
+    add_rod(bm, (x, y, z0), (x, y, zt + 0.1), 0.022, segments=8, mat_idx=metal)
+    add_rounded_box(
+        bm, (x, y, z0 + 0.04), AXES_XYZ, (0.16, 0.16, 0.04), radius=0.006, mat_idx=metal
+    )
+    boom = float(ae.get("boom", 1.4))
+    turn = math.radians(float(ae.get("turn", 0.0)))
+    ux, uy = math.cos(turn), math.sin(turn)
+    a = (x - ux * boom * 0.3, y - uy * boom * 0.3, zt)
+    b = (x + ux * boom * 0.7, y + uy * boom * 0.7, zt)
+    add_rod(bm, a, b, 0.012, segments=6, mat_idx=metal)
+    n = 7
+    for k in range(n):
+        f = k / (n - 1)
+        cx, cy = a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f
+        half = 0.42 - 0.18 * f if k else 0.5
+        add_rod(
+            bm,
+            (cx - uy * half, cy + ux * half, zt),
+            (cx + uy * half, cy - ux * half, zt),
+            0.005,
+            segments=6,
+            mat_idx=metal,
+        )
+    add_rod(bm, (x, y, zt - 0.05), (x + 0.05, y, z0 + 0.1), 0.004, segments=6, mat_idx=metal)
 
 
 def _raw_gutter(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
@@ -1649,10 +2012,18 @@ def _star_rings(r: float, depth: float) -> list[list[Pt3]]:
 
 
 def _parapet(bm: Any, blk: Mapping[str, Any], mi: Mapping[str, int]) -> None:
-    """Stepped civic pediment above the eaves line, coped, with an optional relief star."""
-    pp = blk.get("parapet")
-    if not pp:
+    """Stepped pediments / gables above the eaves line (one dict or a list of them)."""
+    pps = blk.get("parapet")
+    if not pps:
         return
+    for pp in pps if isinstance(pps, list) else [pps]:
+        _parapet_one(bm, blk, pp, mi)
+
+
+def _parapet_one(
+    bm: Any, blk: Mapping[str, Any], pp: Mapping[str, Any], mi: Mapping[str, int]
+) -> None:
+    """Stepped civic pediment above the eaves line, coped, with an optional relief star."""
     side = str(pp.get("side", "front"))
     wall = _idx(mi, "wall")
     trim = _idx(mi, "trim", "plinth")
@@ -1916,6 +2287,18 @@ def _raw_block(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             _band(bm, side, X, Y, float(z), band, cuts, trim)
         if p.get("cornice", True):
             _band(bm, side, X, Y, H - 0.20, cornice, [], trim)
+    if p.get("cap"):  # flat concrete cap slab over a closed box (stack pedestal, flue)
+        cap = p["cap"]
+        ct, ov = float(cap.get("t", 0.25)), float(cap.get("over", 0.08))
+        add_rounded_box(
+            bm,
+            (0.0, 0.0, H + ct / 2),
+            AXES_XYZ,
+            (X + 2 * ov, Y + 2 * ov, ct),
+            radius=0.015,
+            segments=2,
+            mat_idx=trim,
+        )
     local = {**p, "cx": 0.0, "cy": 0.0}
     _pilasters(bm, local, _idx(mi, "pilaster", "plinth"), trim)
     _parapet(bm, local, mi)
@@ -1957,6 +2340,204 @@ def _raw_town_shell(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> Non
     _raw_town_shell_frame(_Xform(bm, 0.0, shell_offset(p, mi)), p, mi)
 
 
+# --------------------------------------------------------------------------- porch / smokestack
+
+
+def _raw_porch(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """Tile-roofed timber porch against a wall (wall face y = 0, street +Y): stone post bases,
+    turned posts with knee braces, a tie beam and a wall plate, raked rafters and a lean-to of
+    individual barrel tiles with cover ribs, and a bulkhead lamp on the wall."""
+    W, D, H = float(p["width"]), float(p["depth"]), float(p["height"])
+    pitch = math.radians(float(p.get("pitch_deg", 14.0)))
+    wood = _idx(mi, "trim")
+    tile = _idx(mi, "roof_tile", "trim")
+    stone = _idx(mi, "sill", "trim")
+    metal = _idx(mi, "metal", "trim")
+    bulb = _idx(mi, "bulb", "metal")
+    px = W / 2 - 0.13
+    hh = H - 0.18
+    post = ease_polygon_corners(
+        [
+            (0.0, 0.0),
+            (0.075, 0.0),
+            (0.07, 0.06),
+            (0.06, 0.12),
+            (0.058, hh - 0.14),
+            (0.07, hh - 0.08),
+            (0.07, hh),
+            (0.0, hh),
+        ],
+        0.006,
+    )
+    for sx in (-1.0, 1.0):
+        add_rounded_box(
+            bm, (sx * px, D, 0.09), AXES_XYZ, (0.26, 0.26, 0.18), radius=0.02, mat_idx=stone
+        )
+        add_lathe_axis(bm, post, origin=(sx * px, D, 0.18), segments=12, mat_idx=wood)
+        add_rod(
+            bm,
+            (sx * px, D, H - 0.44),
+            (sx * (px - 0.42), D, H - 0.06),
+            0.03,
+            segments=6,
+            mat_idx=wood,
+        )
+    add_rounded_box(bm, (0.0, D, H - 0.06), AXES_XYZ, (W, 0.10, 0.12), radius=0.012, mat_idx=wood)
+    zw = H + 0.16 + 0.08
+    add_rounded_box(bm, (0.0, 0.06, zw), AXES_XYZ, (W, 0.10, 0.10), radius=0.012, mat_idx=wood)
+    run = D + 0.30
+    c, s_ = math.cos(pitch), math.sin(pitch)
+    slope = ((1.0, 0.0, 0.0), (0.0, c, -s_), (0.0, s_, c))
+
+    def at(u: float, lift: float) -> Pt3:  # u metres down the slope from the wall plate
+        return (0.0, 0.03 + u * c, zw + 0.05 - u * s_ + lift)
+
+    nr = max(3, round(W / 0.85))
+    for i in range(nr + 1):  # rafters
+        x = -W / 2 + 0.1 + (W - 0.2) * i / nr
+        _, y, z = at(run / 2, 0.0)
+        add_rounded_box(bm, (x, y, z), slope, (0.06, run + 0.06, 0.07), radius=0.01, mat_idx=wood)
+    tw, tl = 0.22, 0.32
+    cols, rows = max(4, round(W / tw)), max(2, math.ceil(run / (tl - 0.08)))
+    for r in range(rows):  # under-tiles, each course lapping the one below
+        u = run - tl / 2 - r * (tl - 0.08)
+        u = max(u, tl / 2)
+        for i in range(cols):
+            x = -W / 2 + tw * (i + 0.5) + 0.004 * math.sin(i * 1.7 + r)
+            _, y, z = at(u, 0.055 + 0.004 * r)
+            add_rounded_box(
+                bm, (x, y, z), slope, (tw - 0.02, tl, 0.014), radius=0.005, mat_idx=tile
+            )
+    for i in range(cols + 1):  # cover-tile ribs over the joints
+        x = -W / 2 + tw * i
+        a = at(0.0, 0.09)
+        b = at(run + 0.02, 0.09)
+        add_rod(bm, (x, a[1], a[2]), (x, b[1], b[2]), 0.035, segments=6, mat_idx=tile)
+    a, b = at(0.0, 0.11), at(0.0, 0.11)
+    add_rod(bm, (-W / 2, a[1], a[2]), (W / 2, b[1], b[2]), 0.05, segments=8, mat_idx=tile)
+    lx = W * 0.28
+    add_rounded_box(
+        bm, (lx, 0.03, H - 0.30), AXES_XYZ, (0.12, 0.06, 0.16), radius=0.012, mat_idx=metal
+    )
+    add_lathe_axis(
+        bm,
+        ease_polygon_corners([(0.0, 0.0), (0.055, 0.0), (0.05, 0.05), (0.0, 0.07)], 0.006),
+        origin=(lx, 0.06, H - 0.30),
+        axis=POS_Y,
+        segments=12,
+        mat_idx=bulb,
+    )
+
+
+#: Stack course height (a recessed joint every course keeps the brick legible far away).
+STACK_COURSE = 0.30
+
+
+def smokestack_radius(p: Mapping[str, Any], z: float) -> float:
+    h = float(p["height"])
+    r0, r1 = float(p["r0"]), float(p["r1"])
+    return r0 + (r1 - r0) * min(max(z / h, 0.0), 1.0)
+
+
+def smokestack_top(p: Mapping[str, Any]) -> float:
+    """Height of the crown rim above the stack base (smoke source)."""
+    return float(p["height"]) + 0.35
+
+
+def _raw_smokestack(bm: Any, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """Tapered round brick factory chimney from its base (on the pedestal) up: coursed shaft
+    with recessed joints, white aviation bands, iron tension hoops, a ladder of staples, a
+    hollow corbelled concrete crown with soot inside and a lightning conductor."""
+    H = float(p["height"])
+    brick = _idx(mi, "wall")
+    conc = _idx(mi, "trim", "wall")
+    paint = _idx(mi, "paint", "trim")
+    metal = _idx(mi, "metal", "trim")
+    dark = _idx(mi, "dark", "metal")
+
+    def r(z: float) -> float:
+        return smokestack_radius(p, z)
+
+    prof: list[Pt2] = [(0.004, 0.0)]
+    n = max(4, round(H / STACK_COURSE))
+    for k in range(n):
+        z = H * k / n
+        dz = H / n
+        prof += [(r(z), z), (r(z + dz * 0.8), z + dz * 0.8)]
+        prof += [(r(z + dz * 0.86) - 0.006, z + dz * 0.86), (r(z + dz) - 0.006, z + dz * 0.97)]
+    prof += [(r(H), H), (0.004, H)]
+    add_lathe_axis(bm, prof, origin=(0.0, 0.0, 0.0), segments=24, mat_idx=brick)
+    for z0, z1 in p.get("bands") or []:
+        add_ring(
+            bm,
+            [(r(z0) - 0.02, z0), (r(z0) + 0.02, z0), (r(z1) + 0.02, z1), (r(z1) - 0.02, z1)],
+            origin=(0.0, 0.0, 0.0),
+            segments=24,
+            mat_idx=paint,
+        )
+    for z in p.get("hoops") or []:
+        rr = r(z) + 0.012
+        add_ring(
+            bm,
+            ease_polygon_corners(
+                [(rr, z - 0.04), (rr + 0.035, z - 0.04), (rr + 0.035, z + 0.04), (rr, z + 0.04)],
+                0.008,
+            ),
+            origin=(0.0, 0.0, 0.0),
+            segments=24,
+            mat_idx=metal,
+        )
+        add_rounded_box(  # hoop tightener
+            bm, (rr + 0.05, 0.0, z), AXES_XYZ, (0.05, 0.08, 0.10), radius=0.008, mat_idx=metal
+        )
+    rc = r(H)
+    crown = ease_polygon_corners(
+        [
+            (rc - 0.15, H - 0.9),
+            (rc + 0.02, H - 0.9),
+            (rc + 0.02, H - 0.25),
+            (rc + 0.12, H - 0.15),
+            (rc + 0.21, H + 0.10),
+            (rc + 0.21, H + 0.30),
+            (rc - 0.15, H + 0.35),
+        ],
+        0.015,
+    )
+    add_ring(bm, crown, origin=(0.0, 0.0, 0.0), segments=24, mat_idx=conc)
+    add_lathe_axis(
+        bm,
+        [(0.0, H - 0.2), (rc - 0.14, H - 0.2), (rc - 0.14, H + 0.02), (0.0, H + 0.02)],
+        origin=(0.0, 0.0, 0.0),
+        segments=24,
+        mat_idx=dark,
+    )
+    if p.get("ladder", True):
+        k = 0
+        z = 0.5
+        while z < H - 1.0:
+            y = r(z) + 0.14
+            for sx in (-0.18, 0.18):
+                add_rod(bm, (sx, y - 0.15, z), (sx, y, z), 0.014, segments=6, mat_idx=metal)
+            add_rod(bm, (-0.18, y, z), (0.18, y, z), 0.014, segments=6, mat_idx=metal)
+            k += 1
+            z = 0.5 + k * 0.6
+    add_rod(
+        bm,
+        (r(0.0) + 0.05, 0.0, 0.0),
+        (r(H - 0.3) + 0.06, 0.0, H - 0.3),
+        0.012,
+        segments=6,
+        mat_idx=metal,
+    )
+    for k in range(1, int(H // 2.0)):
+        z = k * 2.0
+        add_rounded_box(
+            bm, (r(z) + 0.035, 0.0, z), AXES_XYZ, (0.05, 0.03, 0.04), radius=0.005, mat_idx=metal
+        )
+    tip = rc + 0.18
+    add_rod(bm, (tip, 0.0, H + 0.3), (tip, 0.0, H + 1.05), 0.016, 0.006, segments=6, mat_idx=metal)
+
+
 # --------------------------------------------------------------------------- registry
 
 
@@ -1972,6 +2553,8 @@ _RAW: dict[str, RawBuilder] = {
     "town_shell": _raw_town_shell,
     "canopy_unit": _raw_canopy,
     "poster_case_unit": _raw_poster_case,
+    "porch_unit": _raw_porch,
+    "smokestack_unit": _raw_smokestack,
 }
 
 #: Pieces built straight in the asset frame (no turn, no recentring).

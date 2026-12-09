@@ -312,15 +312,18 @@ def _add_chimney_smoke(num_frames: int) -> None:
     nt.links.new(falloff.outputs["Result"], vol.inputs["Density"])
     nt.links.new(vol.outputs["Volume"], out.inputs["Volume"])
 
-    # Asset roots are "<id>_root" (tools/lookdev.py) or "<id>_ROOT" (old lookdev_and_render.py).
-    # The smokestack is its own asset (P6c-5), built around the stack axis.
-    stack = (
-        bpy.data.objects.get("env_county_smokestack_boiler")
-        or bpy.data.objects.get("env_county_smokestack_boiler_root")
-        or bpy.data.objects.get("env_county_smokestack_boiler_ROOT")
-    )
-    if stack is not None:
-        stack_top = stack.matrix_world @ Vector((0.0, 0.0, 28.85))
+    # The smokestack is its own split sub-asset (D4/D7): take the crown from the world bbox of
+    # its placed meshes (the lightning conductor stands ~0.7 m above the crown rim).
+    stack_meshes = [
+        o
+        for o in bpy.data.objects
+        if o.type == "MESH" and o.name.startswith("env_county_smokestack_boiler_smokestack")
+    ]
+    if stack_meshes:
+        corners = [o.matrix_world @ Vector(c) for o in stack_meshes for c in o.bound_box]
+        xs, ys = [c.x for c in corners], [c.y for c in corners]
+        top = max(c.z for c in corners) - 0.7
+        stack_top = Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, top))
     else:
         stack_top = Vector((-80.5, -19.5, 28.5))
 
