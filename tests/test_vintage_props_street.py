@@ -44,6 +44,7 @@ PROPS = (
     "prop_street_bulletin_signpost",
     "prop_street_coal_stove_set",
     "prop_cleaning_corner_set",
+    "prop_town_bus_stop_kiosk",
 )
 PIVOTS = {"prop_vintage_standing_fan": {"PIVOT_FAN_BLADES_STAND"}}
 CHILDREN = {
@@ -54,6 +55,7 @@ CHILDREN = {
     "env_vintage_payphone_booth": {"Sign"},
     "env_street_repair_stall": {"Sign"},
     "prop_street_bulletin_signpost": {"Board", "Sign"},
+    "prop_town_bus_stop_kiosk": {"Sign"},
 }
 
 
@@ -168,7 +170,9 @@ def test_lookdev_rules_still_land_on_the_rebuilt_parts(aid: str) -> None:
         hits = [(n, s) for n, s in names if n.startswith(rule["match"]) and not _excluded(n, rule)]
         assert hits, rule
         for n, slots in hits:
-            if len(slots) >= rule.get("min_slots", 0):
+            if "slot" in rule:  # slot rules must name a slot the part really has
+                assert any(rule["slot"] == s for _, ss in hits for s in ss), (n, rule)
+            elif len(slots) >= rule.get("min_slots", 0):
                 assert rule["index"] < len(slots), (n, rule)
         assert any(len(s) >= rule.get("min_slots", 0) for _, s in hits), rule
     for decal in _lookdev()["decals"]:

@@ -212,8 +212,10 @@ def _load(scene: str) -> dict:
     return json.loads((REPO / "scenes" / scene / "scene_manifest.json").read_text("utf-8"))
 
 
-def test_thirteen_buildings_are_split() -> None:
-    assert sum(len(v) for v in SPLITS.values()) == 13
+def test_eight_buildings_are_split() -> None:
+    # D3 listed 13; PR4 kept the bus stop, kiosks, tea kiosk and the distant-roof cluster whole
+    # (rebuilt in place on craft_kit / blender_lib.kits.far_town), so 8 stay split.
+    assert sum(len(v) for v in SPLITS.values()) == 8
 
 
 @pytest.mark.parametrize("scene", sorted(SPLITS))
@@ -245,9 +247,15 @@ def test_split_is_applied_and_idempotent(scene: str) -> None:
 
 def test_active_manifest_hides_unbuilt_parts() -> None:
     m = _load("vintage_old_school")
+    # D4/D7 PR4 rebuilt every split part; put one back to "planned" to see it hidden.
+    first = next(a["id"] for a in m["assets"] if a.get("split_of"))
+    m = {
+        **m,
+        "assets": [{**a, "status": "planned"} if a["id"] == first else a for a in m["assets"]],
+    }
     act = active_manifest(m)
     unbuilt = {a["id"] for a in m["assets"] if is_unbuilt_split_part(a)}
-    assert unbuilt, "some split parts are still scaffolds"
+    assert unbuilt == {first}
     assert not unbuilt & {a["id"] for a in act["assets"]}
     assert not any(i["asset_id"] in unbuilt for i in act["instances"])
     # Rebuilt parts (any status after "planned") are placed like any other asset.
@@ -279,7 +287,7 @@ def test_compose_rotates_local_offsets_about_parent_z() -> None:
 def test_breakdown_schema(tmp_path: Path) -> None:
     m = _load("demo_cozy_corner_v4")
     kiosk = next(a for a in m["assets"] if a["id"] == "tea_kiosk_v4")
-    kiosk["breakdown"].update(
+    kiosk.setdefault("breakdown", {}).update(
         parts=[
             {
                 "name": "eave rafter",

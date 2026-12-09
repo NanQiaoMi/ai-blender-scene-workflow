@@ -1763,81 +1763,16 @@
     },
     {
       "match": "prop_town_bus_stop_kiosk",
-      "index": 3,
+      "slot": "SLOT_GLASS_CLEAR",
       "material": "HeroMat_ArchReflectiveGlass",
-      "min_slots": 15,
       "exclude": [
         "_Sign"
       ]
     },
     {
       "match": "prop_town_bus_stop_kiosk",
-      "index": 4,
-      "material": "HeroMat_ClayRoofTiles",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "prop_town_bus_stop_kiosk",
-      "index": 8,
-      "material": "Accent_DarkRoomInterior",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "prop_town_bus_stop_kiosk",
-      "index": 9,
-      "material": "Accent_WarmLitRoom",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "prop_town_bus_stop_kiosk",
-      "index": 10,
+      "slot": "SLOT_WALL_PLASTER",
       "material": "Accent_PorchWarmBulb",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "prop_town_bus_stop_kiosk",
-      "index": 11,
-      "material": "Accent_CoupletRed",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "prop_town_bus_stop_kiosk",
-      "index": 12,
-      "material": "Accent_EnamelGreenLamp",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "prop_town_bus_stop_kiosk",
-      "index": 13,
-      "material": "Accent_LaundrySkyBlue",
-      "min_slots": 15,
-      "exclude": [
-        "_Sign"
-      ]
-    },
-    {
-      "match": "prop_town_bus_stop_kiosk",
-      "index": 14,
-      "material": "Accent_BalconyFoliage",
-      "min_slots": 15,
       "exclude": [
         "_Sign"
       ]
