@@ -503,6 +503,7 @@ KIND_SUBPARTS: dict[str, tuple[str, ...]] = {
     "showcase": ("cabinet frame", "glass front", "poster panel"),
     "fixture": ("body", "legs and supports"),
     "props": ("pavement furniture", "laundry and pole", "balcony clutter"),
+    "chimney": ("tapered shaft", "crown", "bands and hoops", "ladder"),
 }
 SPLIT_VIEWS = ["isolated_color", "clay_turnaround_4view", "detail_closeup"]
 
