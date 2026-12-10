@@ -787,7 +787,7 @@
           },
           "split_kind": {
             "type": "string",
-            "enum": ["window", "door", "shopfront", "roof", "gutter", "sign", "balcony", "awning", "showcase", "fixture"]
+            "enum": ["window", "door", "shopfront", "roof", "gutter", "sign", "balcony", "awning", "showcase", "fixture", "props"]
           },
           "breakdown": { "$ref": "#/$defs/breakdown" },
           "generated_by": { "$ref": "#/$defs/generated_by" }

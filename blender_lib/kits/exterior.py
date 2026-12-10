@@ -478,7 +478,8 @@ def build_roof(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     )
     mod_d = sof_w - 0.03
     mh = EAVES_DROP - 0.03
-    for side in (-1, 1):  # modillions under the long eaves
+    modillions = bool(p.get("modillions", True))
+    for side in (-1, 1) if modillions else ():  # modillions under the long eaves
         n = max(2, int((wx - 0.4) / 0.62))
         for k in range(n + 1):
             x = -wx / 2 + 0.2 + (wx - 0.4) * k / n
@@ -492,7 +493,7 @@ def build_roof(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                 segments=2,
                 mat_idx=wood,
             )
-    if hip:
+    if hip and modillions:
         for side in (-1, 1):
             n = max(1, int((wy - 0.4) / 0.62))
             for k in range(n + 1):

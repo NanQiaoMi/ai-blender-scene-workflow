@@ -12851,9 +12851,9 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 10.0,
-        "depth_y": 8.2,
-        "height_z": 7.6
+        "width_x": 9.6,
+        "depth_y": 7.8,
+        "height_z": 6.15
       },
       "transform": {
         "location_m": [
@@ -12898,28 +12898,29 @@
           "env_town_two_story_shophouse_balcony",
           "env_town_two_story_shophouse_roof",
           "env_town_two_story_shophouse_gutter",
-          "env_town_two_story_shophouse_sign"
+          "env_town_two_story_shophouse_sign",
+          "env_town_two_story_shophouse_street_life"
         ]
       }
     },
     {
       "id": "env_town_two_story_shophouse_window_unit",
       "name": "临街二层骑楼商住老屋 · 骑楼木格窗",
-      "description": "green-framed mullioned window with concrete sill on brick (part of 临街二层骑楼商住老屋)",
+      "description": "green casement window set back in a real reveal: glazed leaves, drip sill, precast lintel, pleated curtains and a dim room behind (part of 临街二层骑楼商住老屋)",
       "zone": "zone_05_foliage_context",
       "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 1.54,
-        "depth_y": 0.16,
-        "height_z": 1.43
+        "width_x": 1.92,
+        "depth_y": 1.319,
+        "height_z": 2.59
       },
       "transform": {
         "location_m": [
           83.4,
-          -22.3,
-          3.82
+          -21.6995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -12934,8 +12935,11 @@
       },
       "material_slots": [
         "SLOT_DADO_GREEN",
+        "SLOT_GLASS_CLEAR",
+        "SLOT_METAL_IRON",
+        "SLOT_CONCRETE_AGED",
         "SLOT_CHALKBOARD",
-        "SLOT_CONCRETE_AGED"
+        "SLOT_FABRIC_CURTAIN"
       ],
       "views_required": [
         "isolated_color",
@@ -12953,28 +12957,28 @@
           "name": "sill and lintel"
         }
       ],
-      "status": "planned",
+      "status": "blockout",
       "split_of": "env_town_two_story_shophouse",
       "split_kind": "window"
     },
     {
       "id": "env_town_two_story_shophouse_shopfront",
       "name": "临街二层骑楼商住老屋 · 面馆铺面",
-      "description": "recessed noodle-shop counter front with glazing, mullions and a sill (part of 临街二层骑楼商住老屋)",
+      "description": "noodle-shop glazed screen: posts, sliding sashes with real panes, plank serving counter on knee brackets, lit kitchen with stock pots behind (part of 临街二层骑楼商住老屋)",
       "zone": "zone_05_foliage_context",
       "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 3.45,
-        "depth_y": 0.2,
-        "height_z": 1.9
+        "width_x": 3.74,
+        "depth_y": 1.963,
+        "height_z": 2.99
       },
       "transform": {
         "location_m": [
           84.35,
-          -22.3,
-          0.52
+          -21.6214,
+          -0.27
         ],
         "rotation_deg": [
           0.0,
@@ -12989,8 +12993,9 @@
       },
       "material_slots": [
         "SLOT_WOOD_DESK",
-        "SLOT_DADO_GREEN",
-        "SLOT_CHALKBOARD"
+        "SLOT_GLASS_CLEAR",
+        "SLOT_WALL_PLASTER",
+        "SLOT_METAL_IRON"
       ],
       "views_required": [
         "isolated_color",
@@ -13008,28 +13013,28 @@
           "name": "counter / stall riser"
         }
       ],
-      "status": "planned",
+      "status": "blockout",
       "split_of": "env_town_two_story_shophouse",
       "split_kind": "shopfront"
     },
     {
       "id": "env_town_two_story_shophouse_door_unit",
       "name": "临街二层骑楼商住老屋 · 木板门",
-      "description": "timber plank shutter door with frame, couplets and threshold (part of 临街二层骑楼商住老屋)",
+      "description": "two-leaf plank door in a timber frame: iron straps, ring pulls, stone threshold and step, red couplets and lintel banner (part of 临街二层骑楼商住老屋)",
       "zone": "zone_05_foliage_context",
       "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 1.4,
-        "depth_y": 0.2,
-        "height_z": 2.3
+        "width_x": 1.88,
+        "depth_y": 0.6,
+        "height_z": 3.01
       },
       "transform": {
         "location_m": [
           87.95,
-          -22.3,
-          0.05
+          -22.36,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -13043,7 +13048,10 @@
         ]
       },
       "material_slots": [
-        "SLOT_WOOD_DESK"
+        "SLOT_WOOD_DESK",
+        "SLOT_METAL_IRON",
+        "SLOT_CONCRETE_AGED",
+        "SLOT_CHALKBOARD"
       ],
       "views_required": [
         "isolated_color",
@@ -13061,28 +13069,28 @@
           "name": "threshold step"
         }
       ],
-      "status": "planned",
+      "status": "blockout",
       "split_of": "env_town_two_story_shophouse",
       "split_kind": "door"
     },
     {
       "id": "env_town_two_story_shophouse_awning",
       "name": "临街二层骑楼商住老屋 · 条纹雨棚",
-      "description": "sloped striped canvas awning with a hanging warm bulb (part of 临街二层骑楼商住老屋)",
+      "description": "green-and-cream striped canvas on iron ribs and braces, sagging between the ribs, scalloped valance, enamel-shade bulb (part of 临街二层骑楼商住老屋)",
       "zone": "zone_05_foliage_context",
       "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 8.4,
-        "depth_y": 1.15,
-        "height_z": 0.4
+        "width_x": 8.5,
+        "depth_y": 1.116,
+        "height_z": 0.588
       },
       "transform": {
         "location_m": [
           86.0,
-          -22.86,
-          2.36
+          -22.858,
+          2.1615
         ],
         "rotation_deg": [
           0.0,
@@ -13096,8 +13104,10 @@
         ]
       },
       "material_slots": [
+        "SLOT_CURTAIN_FABRIC",
         "SLOT_FABRIC_CURTAIN",
-        "SLOT_METAL_IRON"
+        "SLOT_METAL_IRON",
+        "SLOT_WALL_PLASTER"
       ],
       "views_required": [
         "isolated_color",
@@ -13112,28 +13122,28 @@
           "name": "struts and brackets"
         }
       ],
-      "status": "planned",
+      "status": "blockout",
       "split_of": "env_town_two_story_shophouse",
       "split_kind": "awning"
     },
     {
       "id": "env_town_two_story_shophouse_balcony",
       "name": "临街二层骑楼商住老屋 · 二楼木栏挑台",
-      "description": "projecting timber-railed second-floor balcony slab with balusters (part of 临街二层骑楼商住老屋)",
+      "description": "cantilevered concrete slab on tapered consoles with a drip nose; timber railing of posts, handrail, bottom rail and balusters (one missing) (part of 临街二层骑楼商住老屋)",
       "zone": "zone_05_foliage_context",
       "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 7.6,
-        "depth_y": 0.96,
-        "height_z": 1.0
+        "depth_y": 0.975,
+        "height_z": 1.29
       },
       "transform": {
         "location_m": [
           86.0,
-          -22.78,
-          3.12
+          -22.7725,
+          2.8
         ],
         "rotation_deg": [
           0.0,
@@ -13147,7 +13157,7 @@
         ]
       },
       "material_slots": [
-        "SLOT_WALL_PLASTER",
+        "SLOT_CONCRETE_AGED",
         "SLOT_WOOD_DESK"
       ],
       "views_required": [
@@ -13166,28 +13176,28 @@
           "name": "hand rail"
         }
       ],
-      "status": "planned",
+      "status": "blockout",
       "split_of": "env_town_two_story_shophouse",
       "split_kind": "balcony"
     },
     {
       "id": "env_town_two_story_shophouse_roof",
       "name": "临街二层骑楼商住老屋 · 骑楼瓦屋顶",
-      "description": "double-pitched corrugated clay-tile roof with ribs, ridge and brick chimney (part of 临街二层骑楼商住老屋)",
+      "description": "gable roof of barrel clay-tile courses with ridge caps and finials, fascia, soffit, verges and brick gable infill; corbelled brick chimney with a clay pot (part of 临街二层骑楼商住老屋)",
       "zone": "zone_05_foliage_context",
       "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 10.25,
-        "depth_y": 8.5,
-        "height_z": 1.75
+        "width_x": 10.61,
+        "depth_y": 8.656,
+        "height_z": 2.71
       },
       "transform": {
         "location_m": [
           86.0,
           -18.5,
-          5.85
+          5.45
         ],
         "rotation_deg": [
           0.0,
@@ -13202,6 +13212,7 @@
       },
       "material_slots": [
         "SLOT_ROOF_TILE",
+        "SLOT_WOOD_DESK",
         "SLOT_BRICK_RED"
       ],
       "views_required": [
@@ -13220,28 +13231,28 @@
           "name": "eaves and verge trim"
         }
       ],
-      "status": "planned",
+      "status": "blockout",
       "split_of": "env_town_two_story_shophouse",
       "split_kind": "roof"
     },
     {
       "id": "env_town_two_story_shophouse_gutter",
       "name": "临街二层骑楼商住老屋 · 檐口天沟",
-      "description": "galvanised eaves gutter with brackets and a downpipe (part of 临街二层骑楼商住老屋)",
+      "description": "half-round eaves gutter on strap hangers with stop ends and an outlet, cast-iron downpipe with sockets, wall clips and a splash stone (part of 临街二层骑楼商住老屋)",
       "zone": "zone_05_foliage_context",
       "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 10.25,
-        "depth_y": 0.2,
-        "height_z": 0.2
+        "depth_y": 0.6,
+        "height_z": 6.285
       },
       "transform": {
         "location_m": [
           86.0,
-          -22.74,
-          5.7
+          -22.6048,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -13255,7 +13266,8 @@
         ]
       },
       "material_slots": [
-        "SLOT_METAL_IRON"
+        "SLOT_METAL_IRON",
+        "SLOT_CONCRETE_AGED"
       ],
       "views_required": [
         "isolated_color",
@@ -13273,28 +13285,28 @@
           "name": "downpipe"
         }
       ],
-      "status": "planned",
+      "status": "blockout",
       "split_of": "env_town_two_story_shophouse",
       "split_kind": "gutter"
     },
     {
       "id": "env_town_two_story_shophouse_sign",
       "name": "临街二层骑楼商住老屋 · 骑楼招牌",
-      "description": "painted timber shop signboard above the shopfront (part of 临街二层骑楼商住老屋)",
+      "description": "painted timber signboard with a moulded frame on iron standoffs, hung on the balcony railing; painted face is the `_Face` decal child (part of 临街二层骑楼商住老屋)",
       "zone": "zone_05_foliage_context",
       "tier": "auto",
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 5.2,
-        "depth_y": 0.09,
+        "depth_y": 0.118,
         "height_z": 0.82
       },
       "transform": {
         "location_m": [
           86.0,
-          -23.28,
-          3.18
+          -23.309,
+          3.2
         ],
         "rotation_deg": [
           0.0,
@@ -13308,7 +13320,8 @@
         ]
       },
       "material_slots": [
-        "SLOT_WOOD_DESK"
+        "SLOT_WOOD_DESK",
+        "SLOT_METAL_IRON"
       ],
       "views_required": [
         "isolated_color",
@@ -13323,9 +13336,67 @@
           "name": "frame and mounting"
         }
       ],
-      "status": "planned",
+      "status": "blockout",
       "split_of": "env_town_two_story_shophouse",
       "split_kind": "sign"
+    },
+    {
+      "id": "env_town_two_story_shophouse_street_life",
+      "name": "临街二层骑楼商住老屋 · 街边生活杂物",
+      "description": "noodle table and two stools on the pavement, leaning shutter boards, a quilt and towels thrown over a bamboo pole, a birdcage on a wall hook, a geranium pot (part of 临街二层骑楼商住老屋)",
+      "zone": "zone_05_foliage_context",
+      "tier": "auto",
+      "collection": "01_Architecture",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 6.562,
+        "depth_y": 1.692,
+        "height_z": 5.529
+      },
+      "transform": {
+        "location_m": [
+          85.31,
+          -23.144,
+          -0.3
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_WOOD_DESK",
+        "SLOT_METAL_IRON",
+        "SLOT_FABRIC_CURTAIN",
+        "SLOT_FOLIAGE_LEAF",
+        "SLOT_CHALKBOARD",
+        "SLOT_WALL_PLASTER"
+      ],
+      "views_required": [
+        "isolated_color",
+        "clay_turnaround_4view",
+        "detail_closeup"
+      ],
+      "subparts": [
+        {
+          "name": "pavement furniture"
+        },
+        {
+          "name": "laundry and pole"
+        },
+        {
+          "name": "balcony clutter"
+        }
+      ],
+      "status": "blockout",
+      "split_of": "env_town_two_story_shophouse",
+      "split_kind": "props"
     },
     {
       "id": "env_town_courtyard_compound",
@@ -54669,8 +54740,8 @@
       "transform": {
         "location_m": [
           86.0,
-          -22.3,
-          3.82
+          -21.6995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -54693,8 +54764,8 @@
       "transform": {
         "location_m": [
           88.6,
-          -22.3,
-          3.82
+          -21.6995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -54717,8 +54788,8 @@
       "transform": {
         "location_m": [
           83.4,
-          -14.7,
-          0.69
+          -15.3005,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -54741,8 +54812,8 @@
       "transform": {
         "location_m": [
           86.0,
-          -14.7,
-          0.69
+          -15.3005,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -54765,8 +54836,8 @@
       "transform": {
         "location_m": [
           88.6,
-          -14.7,
-          0.69
+          -15.3005,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -54789,8 +54860,8 @@
       "transform": {
         "location_m": [
           83.4,
-          -14.7,
-          3.82
+          -15.3005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -54813,8 +54884,8 @@
       "transform": {
         "location_m": [
           86.0,
-          -14.7,
-          3.82
+          -15.3005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -54837,8 +54908,8 @@
       "transform": {
         "location_m": [
           88.6,
-          -14.7,
-          3.82
+          -15.3005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -54861,8 +54932,8 @@
       "transform": {
         "location_m": [
           88.6,
-          -35.4,
-          3.82
+          -36.0005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -54885,8 +54956,8 @@
       "transform": {
         "location_m": [
           86.0,
-          -35.4,
-          3.82
+          -36.0005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -54909,8 +54980,8 @@
       "transform": {
         "location_m": [
           83.4,
-          -35.4,
-          3.82
+          -36.0005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -54933,8 +55004,8 @@
       "transform": {
         "location_m": [
           88.6,
-          -43.0,
-          0.69
+          -42.3995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -54957,8 +55028,8 @@
       "transform": {
         "location_m": [
           86.0,
-          -43.0,
-          0.69
+          -42.3995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -54981,8 +55052,8 @@
       "transform": {
         "location_m": [
           83.4,
-          -43.0,
-          0.69
+          -42.3995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -55005,8 +55076,8 @@
       "transform": {
         "location_m": [
           88.6,
-          -43.0,
-          3.82
+          -42.3995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55029,8 +55100,8 @@
       "transform": {
         "location_m": [
           86.0,
-          -43.0,
-          3.82
+          -42.3995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55053,8 +55124,8 @@
       "transform": {
         "location_m": [
           83.4,
-          -43.0,
-          3.82
+          -42.3995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55077,8 +55148,8 @@
       "transform": {
         "location_m": [
           46.6,
-          -54.7,
-          3.82
+          -55.3005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55101,8 +55172,8 @@
       "transform": {
         "location_m": [
           44.0,
-          -54.7,
-          3.82
+          -55.3005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55125,8 +55196,8 @@
       "transform": {
         "location_m": [
           41.4,
-          -54.7,
-          3.82
+          -55.3005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55149,8 +55220,8 @@
       "transform": {
         "location_m": [
           46.6,
-          -62.3,
-          0.69
+          -61.6995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -55173,8 +55244,8 @@
       "transform": {
         "location_m": [
           44.0,
-          -62.3,
-          0.69
+          -61.6995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -55197,8 +55268,8 @@
       "transform": {
         "location_m": [
           41.4,
-          -62.3,
-          0.69
+          -61.6995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -55221,8 +55292,8 @@
       "transform": {
         "location_m": [
           46.6,
-          -62.3,
-          3.82
+          -61.6995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55245,8 +55316,8 @@
       "transform": {
         "location_m": [
           44.0,
-          -62.3,
-          3.82
+          -61.6995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55269,8 +55340,8 @@
       "transform": {
         "location_m": [
           41.4,
-          -62.3,
-          3.82
+          -61.6995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55293,8 +55364,8 @@
       "transform": {
         "location_m": [
           65.4,
-          -62.3,
-          3.82
+          -61.6995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55317,8 +55388,8 @@
       "transform": {
         "location_m": [
           68.0,
-          -62.3,
-          3.82
+          -61.6995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55341,8 +55412,8 @@
       "transform": {
         "location_m": [
           70.6,
-          -62.3,
-          3.82
+          -61.6995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55365,8 +55436,8 @@
       "transform": {
         "location_m": [
           65.4,
-          -54.7,
-          0.69
+          -55.3005,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -55389,8 +55460,8 @@
       "transform": {
         "location_m": [
           68.0,
-          -54.7,
-          0.69
+          -55.3005,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -55413,8 +55484,8 @@
       "transform": {
         "location_m": [
           70.6,
-          -54.7,
-          0.69
+          -55.3005,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -55437,8 +55508,8 @@
       "transform": {
         "location_m": [
           65.4,
-          -54.7,
-          3.82
+          -55.3005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55461,8 +55532,8 @@
       "transform": {
         "location_m": [
           68.0,
-          -54.7,
-          3.82
+          -55.3005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55485,8 +55556,8 @@
       "transform": {
         "location_m": [
           70.6,
-          -54.7,
-          3.82
+          -55.3005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55509,8 +55580,8 @@
       "transform": {
         "location_m": [
           -69.4,
-          -36.4,
-          3.82
+          -37.0005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55533,8 +55604,8 @@
       "transform": {
         "location_m": [
           -72.0,
-          -36.4,
-          3.82
+          -37.0005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55557,8 +55628,8 @@
       "transform": {
         "location_m": [
           -74.6,
-          -36.4,
-          3.82
+          -37.0005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55581,8 +55652,8 @@
       "transform": {
         "location_m": [
           -69.4,
-          -44.0,
-          0.69
+          -43.3995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -55605,8 +55676,8 @@
       "transform": {
         "location_m": [
           -72.0,
-          -44.0,
-          0.69
+          -43.3995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -55629,8 +55700,8 @@
       "transform": {
         "location_m": [
           -74.6,
-          -44.0,
-          0.69
+          -43.3995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -55653,8 +55724,8 @@
       "transform": {
         "location_m": [
           -69.4,
-          -44.0,
-          3.82
+          -43.3995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55677,8 +55748,8 @@
       "transform": {
         "location_m": [
           -72.0,
-          -44.0,
-          3.82
+          -43.3995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55701,8 +55772,8 @@
       "transform": {
         "location_m": [
           -74.6,
-          -44.0,
-          3.82
+          -43.3995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55725,8 +55796,8 @@
       "transform": {
         "location_m": [
           -50.6,
-          25.2,
-          3.82
+          25.8005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55749,8 +55820,8 @@
       "transform": {
         "location_m": [
           -48.0,
-          25.2,
-          3.82
+          25.8005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55773,8 +55844,8 @@
       "transform": {
         "location_m": [
           -45.4,
-          25.2,
-          3.82
+          25.8005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55797,8 +55868,8 @@
       "transform": {
         "location_m": [
           -50.6,
-          32.8,
-          0.69
+          32.1995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -55821,8 +55892,8 @@
       "transform": {
         "location_m": [
           -48.0,
-          32.8,
-          0.69
+          32.1995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -55845,8 +55916,8 @@
       "transform": {
         "location_m": [
           -45.4,
-          32.8,
-          0.69
+          32.1995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -55869,8 +55940,8 @@
       "transform": {
         "location_m": [
           -50.6,
-          32.8,
-          3.82
+          32.1995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55893,8 +55964,8 @@
       "transform": {
         "location_m": [
           -48.0,
-          32.8,
-          3.82
+          32.1995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55917,8 +55988,8 @@
       "transform": {
         "location_m": [
           -45.4,
-          32.8,
-          3.82
+          32.1995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55941,8 +56012,8 @@
       "transform": {
         "location_m": [
           63.9,
-          25.2,
-          3.82
+          25.8005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55965,8 +56036,8 @@
       "transform": {
         "location_m": [
           66.5,
-          25.2,
-          3.82
+          25.8005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -55989,8 +56060,8 @@
       "transform": {
         "location_m": [
           69.1,
-          25.2,
-          3.82
+          25.8005,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -56013,8 +56084,8 @@
       "transform": {
         "location_m": [
           63.9,
-          32.8,
-          0.69
+          32.1995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -56037,8 +56108,8 @@
       "transform": {
         "location_m": [
           66.5,
-          32.8,
-          0.69
+          32.1995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -56061,8 +56132,8 @@
       "transform": {
         "location_m": [
           69.1,
-          32.8,
-          0.69
+          32.1995,
+          -0.12
         ],
         "rotation_deg": [
           0.0,
@@ -56085,8 +56156,8 @@
       "transform": {
         "location_m": [
           63.9,
-          32.8,
-          3.82
+          32.1995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -56109,8 +56180,8 @@
       "transform": {
         "location_m": [
           66.5,
-          32.8,
-          3.82
+          32.1995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -56133,8 +56204,8 @@
       "transform": {
         "location_m": [
           69.1,
-          32.8,
-          3.82
+          32.1995,
+          3.01
         ],
         "rotation_deg": [
           0.0,
@@ -56157,8 +56228,8 @@
       "transform": {
         "location_m": [
           87.65,
-          -35.4,
-          0.52
+          -36.0786,
+          -0.27
         ],
         "rotation_deg": [
           0.0,
@@ -56181,8 +56252,8 @@
       "transform": {
         "location_m": [
           45.65,
-          -54.7,
-          0.52
+          -55.3786,
+          -0.27
         ],
         "rotation_deg": [
           0.0,
@@ -56205,8 +56276,8 @@
       "transform": {
         "location_m": [
           66.35,
-          -62.3,
-          0.52
+          -61.6214,
+          -0.27
         ],
         "rotation_deg": [
           0.0,
@@ -56229,8 +56300,8 @@
       "transform": {
         "location_m": [
           -70.35,
-          -36.4,
-          0.52
+          -37.0786,
+          -0.27
         ],
         "rotation_deg": [
           0.0,
@@ -56253,8 +56324,8 @@
       "transform": {
         "location_m": [
           -49.65,
-          25.2,
-          0.52
+          25.8786,
+          -0.27
         ],
         "rotation_deg": [
           0.0,
@@ -56277,8 +56348,8 @@
       "transform": {
         "location_m": [
           64.85,
-          25.2,
-          0.52
+          25.8786,
+          -0.27
         ],
         "rotation_deg": [
           0.0,
@@ -56301,8 +56372,8 @@
       "transform": {
         "location_m": [
           84.05,
-          -35.4,
-          0.05
+          -35.34,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -56325,8 +56396,8 @@
       "transform": {
         "location_m": [
           42.05,
-          -54.7,
-          0.05
+          -54.64,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -56349,8 +56420,8 @@
       "transform": {
         "location_m": [
           69.95,
-          -62.3,
-          0.05
+          -62.36,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -56373,8 +56444,8 @@
       "transform": {
         "location_m": [
           -73.95,
-          -36.4,
-          0.05
+          -36.34,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -56397,8 +56468,8 @@
       "transform": {
         "location_m": [
           -46.05,
-          25.2,
-          0.05
+          25.14,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -56421,8 +56492,8 @@
       "transform": {
         "location_m": [
           68.45,
-          25.2,
-          0.05
+          25.14,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -56445,8 +56516,8 @@
       "transform": {
         "location_m": [
           86.0,
-          -34.84,
-          2.36
+          -34.842,
+          2.1615
         ],
         "rotation_deg": [
           0.0,
@@ -56469,8 +56540,8 @@
       "transform": {
         "location_m": [
           44.0,
-          -54.14,
-          2.36
+          -54.142,
+          2.1615
         ],
         "rotation_deg": [
           0.0,
@@ -56493,8 +56564,8 @@
       "transform": {
         "location_m": [
           68.0,
-          -62.86,
-          2.36
+          -62.858,
+          2.1615
         ],
         "rotation_deg": [
           0.0,
@@ -56517,8 +56588,8 @@
       "transform": {
         "location_m": [
           -72.0,
-          -35.84,
-          2.36
+          -35.842,
+          2.1615
         ],
         "rotation_deg": [
           0.0,
@@ -56541,8 +56612,8 @@
       "transform": {
         "location_m": [
           -48.0,
-          24.64,
-          2.36
+          24.642,
+          2.1615
         ],
         "rotation_deg": [
           0.0,
@@ -56565,8 +56636,8 @@
       "transform": {
         "location_m": [
           66.5,
-          24.64,
-          2.36
+          24.642,
+          2.1615
         ],
         "rotation_deg": [
           0.0,
@@ -56589,8 +56660,8 @@
       "transform": {
         "location_m": [
           86.0,
-          -34.92,
-          3.12
+          -34.9275,
+          2.8
         ],
         "rotation_deg": [
           0.0,
@@ -56613,8 +56684,8 @@
       "transform": {
         "location_m": [
           44.0,
-          -54.22,
-          3.12
+          -54.2275,
+          2.8
         ],
         "rotation_deg": [
           0.0,
@@ -56637,8 +56708,8 @@
       "transform": {
         "location_m": [
           68.0,
-          -62.78,
-          3.12
+          -62.7725,
+          2.8
         ],
         "rotation_deg": [
           0.0,
@@ -56661,8 +56732,8 @@
       "transform": {
         "location_m": [
           -72.0,
-          -35.92,
-          3.12
+          -35.9275,
+          2.8
         ],
         "rotation_deg": [
           0.0,
@@ -56685,8 +56756,8 @@
       "transform": {
         "location_m": [
           -48.0,
-          24.72,
-          3.12
+          24.7275,
+          2.8
         ],
         "rotation_deg": [
           0.0,
@@ -56709,8 +56780,8 @@
       "transform": {
         "location_m": [
           66.5,
-          24.72,
-          3.12
+          24.7275,
+          2.8
         ],
         "rotation_deg": [
           0.0,
@@ -56734,7 +56805,7 @@
         "location_m": [
           86.0,
           -39.2,
-          5.85
+          5.45
         ],
         "rotation_deg": [
           0.0,
@@ -56758,7 +56829,7 @@
         "location_m": [
           44.0,
           -58.5,
-          5.85
+          5.45
         ],
         "rotation_deg": [
           0.0,
@@ -56782,7 +56853,7 @@
         "location_m": [
           68.0,
           -58.5,
-          5.85
+          5.45
         ],
         "rotation_deg": [
           0.0,
@@ -56806,7 +56877,7 @@
         "location_m": [
           -72.0,
           -40.2,
-          5.85
+          5.45
         ],
         "rotation_deg": [
           0.0,
@@ -56830,7 +56901,7 @@
         "location_m": [
           -48.0,
           29.0,
-          5.85
+          5.45
         ],
         "rotation_deg": [
           0.0,
@@ -56854,7 +56925,7 @@
         "location_m": [
           66.5,
           29.0,
-          5.85
+          5.45
         ],
         "rotation_deg": [
           0.0,
@@ -56877,8 +56948,8 @@
       "transform": {
         "location_m": [
           86.0,
-          -14.26,
-          5.7
+          -14.3952,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -56901,8 +56972,8 @@
       "transform": {
         "location_m": [
           86.0,
-          -34.96,
-          5.7
+          -35.0952,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -56925,8 +56996,8 @@
       "transform": {
         "location_m": [
           86.0,
-          -43.44,
-          5.7
+          -43.3048,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -56949,8 +57020,8 @@
       "transform": {
         "location_m": [
           44.0,
-          -54.26,
-          5.7
+          -54.3952,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -56973,8 +57044,8 @@
       "transform": {
         "location_m": [
           44.0,
-          -62.74,
-          5.7
+          -62.6048,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -56997,8 +57068,8 @@
       "transform": {
         "location_m": [
           68.0,
-          -62.74,
-          5.7
+          -62.6048,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -57021,8 +57092,8 @@
       "transform": {
         "location_m": [
           68.0,
-          -54.26,
-          5.7
+          -54.3952,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -57045,8 +57116,8 @@
       "transform": {
         "location_m": [
           -72.0,
-          -35.96,
-          5.7
+          -36.0952,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -57069,8 +57140,8 @@
       "transform": {
         "location_m": [
           -72.0,
-          -44.44,
-          5.7
+          -44.3048,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -57093,8 +57164,8 @@
       "transform": {
         "location_m": [
           -48.0,
-          24.76,
-          5.7
+          24.8952,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -57117,8 +57188,8 @@
       "transform": {
         "location_m": [
           -48.0,
-          33.24,
-          5.7
+          33.1048,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -57141,8 +57212,8 @@
       "transform": {
         "location_m": [
           66.5,
-          24.76,
-          5.7
+          24.8952,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -57165,8 +57236,8 @@
       "transform": {
         "location_m": [
           66.5,
-          33.24,
-          5.7
+          33.1048,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
@@ -57189,8 +57260,8 @@
       "transform": {
         "location_m": [
           86.0,
-          -34.42,
-          3.18
+          -34.391,
+          3.2
         ],
         "rotation_deg": [
           0.0,
@@ -57213,8 +57284,8 @@
       "transform": {
         "location_m": [
           44.0,
-          -53.72,
-          3.18
+          -53.691,
+          3.2
         ],
         "rotation_deg": [
           0.0,
@@ -57237,8 +57308,8 @@
       "transform": {
         "location_m": [
           68.0,
-          -63.28,
-          3.18
+          -63.309,
+          3.2
         ],
         "rotation_deg": [
           0.0,
@@ -57261,8 +57332,8 @@
       "transform": {
         "location_m": [
           -72.0,
-          -35.42,
-          3.18
+          -35.391,
+          3.2
         ],
         "rotation_deg": [
           0.0,
@@ -57285,8 +57356,8 @@
       "transform": {
         "location_m": [
           -48.0,
-          24.22,
-          3.18
+          24.191,
+          3.2
         ],
         "rotation_deg": [
           0.0,
@@ -57309,8 +57380,152 @@
       "transform": {
         "location_m": [
           66.5,
-          24.22,
-          3.18
+          24.191,
+          3.2
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "split_of": "env_town_two_story_shophouse",
+      "zone": "zone_05_foliage_context"
+    },
+    {
+      "id": "env_town_two_story_shophouse_street_life__p1_1",
+      "asset_id": "env_town_two_story_shophouse_street_life",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          86.69,
+          -34.556,
+          -0.3
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "split_of": "env_town_two_story_shophouse",
+      "zone": "zone_05_foliage_context"
+    },
+    {
+      "id": "env_town_two_story_shophouse_street_life__p2_1",
+      "asset_id": "env_town_two_story_shophouse_street_life",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          44.69,
+          -53.856,
+          -0.3
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "split_of": "env_town_two_story_shophouse",
+      "zone": "zone_05_foliage_context"
+    },
+    {
+      "id": "env_town_two_story_shophouse_street_life__p3_1",
+      "asset_id": "env_town_two_story_shophouse_street_life",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          67.31,
+          -63.144,
+          -0.3
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "split_of": "env_town_two_story_shophouse",
+      "zone": "zone_05_foliage_context"
+    },
+    {
+      "id": "env_town_two_story_shophouse_street_life__p4_1",
+      "asset_id": "env_town_two_story_shophouse_street_life",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -71.31,
+          -35.556,
+          -0.3
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -180.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "split_of": "env_town_two_story_shophouse",
+      "zone": "zone_05_foliage_context"
+    },
+    {
+      "id": "env_town_two_story_shophouse_street_life__p5_1",
+      "asset_id": "env_town_two_story_shophouse_street_life",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          -48.69,
+          24.356,
+          -0.3
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "split_of": "env_town_two_story_shophouse",
+      "zone": "zone_05_foliage_context"
+    },
+    {
+      "id": "env_town_two_story_shophouse_street_life__p6_1",
+      "asset_id": "env_town_two_story_shophouse_street_life",
+      "collection": "01_Architecture",
+      "transform": {
+        "location_m": [
+          65.81,
+          24.356,
+          -0.3
         ],
         "rotation_deg": [
           0.0,
