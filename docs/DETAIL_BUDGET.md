@@ -73,6 +73,8 @@ v3 新增键（`—` 表示不检查）：
   - `max_cuboid_area_ratio` 0.95：整栋楼几乎全是方块面积时拦下；
   - `max_plain_area_ratio` 0.6：大块空白墙板必须用洞口、勒脚、腰线、壁柱或建模浮雕打断。物体带置换时跳过；
   - `min_silhouette_complexity` 1.8：只对高 ≥ 5 m 且宽 ≥ 3 m 的资产生效（`silhouette_min_height_m` / `silhouette_min_width_m`），即整栋建筑；壁柱、落水管、墙角柱不受影响。
+  - 已拆分并重做的建筑（`breakdown.sub_assets` 里有状态不是 `planned` 的子资产）：母资产只剩墙壳，它的轮廓由「墙壳 + 屋顶、雨篷、阳台等子资产」组装后的整栋楼决定，所以逐资产审计跳过母资产的轮廓检查（预算里标 `silhouette_source: assembly`），改由 `tests/test_town_buildings.py` 离线组装整栋楼，要求正面或侧面轮廓 ≥ 1.4。组装后洞口被窗门填满，轮廓比带洞的墙壳更紧凑，所以不沿用单资产的 1.8：方盒子 = 1.0，素坡顶房约 1.2（测试里有一栋同尺寸素坡顶房作校准，必须低于 1.4），重做后的 5 栋楼靠出檐、烟囱、雨篷、阳台、山花达到 1.45–1.65。
+  - 从建筑拆出的杂物组（`split_kind: props`，如门前桌凳、晾晒、花盆）横跨整个立面但不是建筑体量，同样跳过轮廓检查（`silhouette_source: props`）。
 - `04_Foliage`：不论 tier，`min_polys` 都取 300，并取消子部件数、长方体占比、硬边、倒角宽度、平板与构件尺寸检查，`max_box_area_ratio` 取 0.2。树冠由材质族规则 `DETAIL_BLOB_FOLIAGE`（单块叶团 ≤ 1.5 m²）把关。
 - `07_Horizon`：从几十米外观看，只看剪影和贴图，因此取消子部件、方块、长方体占比（含面积）、硬边、倒角宽度、平板、构件尺寸检查和全部材质族规则。
 

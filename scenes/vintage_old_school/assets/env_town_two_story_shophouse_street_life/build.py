@@ -19,20 +19,19 @@ ROOT = Path(__file__).resolve().parents[4]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import math  # noqa: E402
-
 import bmesh  # noqa: E402
 import bpy  # noqa: E402
 
 from blender_lib.craft_kit import add_planks, add_rod, add_rounded_box  # noqa: E402
 from blender_lib.geo_primitives import build_mesh_object  # noqa: E402
-from blender_lib.kits.building_parts import cloth_sheet  # noqa: E402
 from blender_lib.kits.pieces import AXES_XYZ  # noqa: E402
 from blender_lib.kits.town_buildings import shell_spec, street_life_spec  # noqa: E402
 from scenes.vintage_old_school.assets._geo_utils import run_build_and_save  # noqa: E402
 from scenes.vintage_old_school.assets._town_detail_utils import (  # noqa: E402
     add_bamboo_birdcage,
     add_botanical_flowerpot,
+    add_draped_cloth,
+    recentre_on_origin,
 )
 
 ASSET_ID = "env_town_two_story_shophouse_street_life"
@@ -101,57 +100,6 @@ def _shutter_stack(bm, fy: float) -> None:
         )
 
 
-POLE_R = 0.015
-
-
-def _draped_cloth(
-    bm,
-    x0: float,
-    width: float,
-    pole: tuple[float, float],
-    hang: tuple[float, float],
-    th: float,
-    mat: int,
-    seed: float,
-) -> None:
-    """A quilt / towel thrown over the bamboo pole: front and back flaps of different length
-    wrapped round the pole, with hanging folds that grow toward the hems; two wooden pegs."""
-    y_pole, z_pole = pole
-    R = POLE_R + th + 0.002
-    section: list[tuple[float, float, float]] = []  # (y, z, fold weight) street side first
-    n_hang = 8
-    hf, hb = hang
-    for k in range(n_hang + 1):
-        f = 1.0 - k / n_hang  # 1 at the front hem .. 0 at the pole
-        section.append((y_pole - R - 0.03 * f * f, z_pole - hf * f, f))
-    for k in range(1, 6):
-        a = math.pi * (1.0 - k / 6)
-        section.append((y_pole + R * math.cos(a), z_pole + R * math.sin(a), 0.0))
-    for k in range(n_hang + 1):
-        f = k / n_hang
-        section.append((y_pole + R + 0.02 * f * f, z_pole - hb * f, f))
-    n_x = max(12, round(width / 0.022))
-    rows = []
-    for idx, (y, z, f) in enumerate(section):
-        side = -1.0 if idx <= n_hang else 1.0
-        row = []
-        for j in range(n_x + 1):
-            x = x0 + width * j / n_x
-            fold = 0.018 * f * math.sin(2 * math.pi * (x - x0) / 0.19 + seed)
-            row.append((x, y + side * fold, z - 0.01 * f * math.sin(3.1 * x + seed)))
-        rows.append(row)
-    cloth_sheet(bm, rows, th, mat)
-    for x in (x0 + 0.06, x0 + width - 0.06):
-        add_rounded_box(
-            bm,
-            (x, y_pole, z_pole + R + 0.012),
-            AXES_XYZ,
-            (0.012, 0.022, 0.05),
-            radius=0.004,
-            mat_idx=WOOD,
-        )
-
-
 def _balcony_life(bm, fy: float) -> None:
     # Bamboo laundry pole on two wall brackets, quilt and shirt drying on it.
     y_pole, z_pole = fy - 0.80, 5.10
@@ -165,9 +113,9 @@ def _balcony_life(bm, fy: float) -> None:
             segments=6,
             mat_idx=METAL,
         )
-    _draped_cloth(bm, -2.34, 0.78, (y_pole, z_pole), (0.66, 0.42), 0.012, RED, 0.7)
-    _draped_cloth(bm, -1.32, 0.44, (y_pole, z_pole), (0.52, 0.30), 0.004, CLOTH, 2.1)
-    _draped_cloth(bm, -0.66, 0.30, (y_pole, z_pole), (0.34, 0.26), 0.004, CLOTH, 4.4)
+    add_draped_cloth(bm, -2.34, 0.78, (y_pole, z_pole), (0.66, 0.42), 0.012, RED, 0.7)
+    add_draped_cloth(bm, -1.32, 0.44, (y_pole, z_pole), (0.52, 0.30), 0.004, CLOTH, 2.1)
+    add_draped_cloth(bm, -0.66, 0.30, (y_pole, z_pole), (0.34, 0.26), 0.004, CLOTH, 4.4)
     # Birdcage hung from a wall hook, geraniums on the balcony slab.
     hook = (2.45, fy - 0.72, 5.38)
     add_rod(bm, (2.45, fy, 5.52), (2.45, hook[1], 5.52), 0.007, segments=6, mat_idx=METAL)
@@ -180,23 +128,11 @@ def _balcony_life(bm, fy: float) -> None:
 
 def build() -> bpy.types.Object:
     fy = -float(shell_spec(PARENT_ID)["y"]) / 2
-    ox, oy, oz = street_life_spec(PARENT_ID)["origin"]
     bm = bmesh.new()
     _table_and_stools(bm, fy)
     _shutter_stack(bm, fy)
     _balcony_life(bm, fy)
-    for v in bm.verts:
-        v.co.x -= ox
-        v.co.y -= oy
-        v.co.z -= oz
-    lo = [min(v.co[i] for v in bm.verts) for i in range(3)]
-    hi = [max(v.co[i] for v in bm.verts) for i in range(3)]
-    off = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2])
-    if max(abs(c) for c in off) > 0.02:
-        raise RuntimeError(
-            f"street_life origin drifted: bbox bottom centre {off} in the asset frame; set "
-            f"town_buildings street_life origin to {(ox + off[0], oy + off[1], oz + off[2])}"
-        )
+    recentre_on_origin(bm, street_life_spec(PARENT_ID)["origin"])
     return build_mesh_object(
         ASSET_ID,
         bm,

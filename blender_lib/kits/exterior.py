@@ -464,7 +464,7 @@ def build_roof(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     sof_w = (ex - wx) / 2 - sof_in + 0.02
     add_sweep(
         bm,
-        [(0.0, 0.0), (sof_w, 0.0), (sof_w, 0.022), (0.0, 0.022)],
+        ease_polygon_corners([(0.0, 0.0), (sof_w, 0.0), (sof_w, 0.022), (0.0, 0.022)], 0.004),
         rect_path(
             (-xh + sof_in, -yh + sof_in, EAVES_DROP - 0.03),
             X_AXIS,
@@ -613,7 +613,9 @@ def build_roof(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             for sy in (-1, 1):
                 add_sweep(
                     bm,
-                    [(0.0, 0.0), (0.03, 0.0), (0.03, 0.20), (0.0, 0.20)],
+                    ease_polygon_corners(
+                        [(0.0, 0.0), (0.03, 0.0), (0.03, 0.20), (0.0, 0.20)], 0.005
+                    ),
                     [
                         (sx * (xh + verge), sy * (yh + 0.02), z0 - 0.06),
                         (sx * (xh + verge), 0.0, zt - 0.06),

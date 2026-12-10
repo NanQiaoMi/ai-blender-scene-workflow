@@ -267,9 +267,30 @@ def resolve_detail_budget(
         budget["min_bevel_m"] = screen["min_bevel_m"]
         budget["relief_geometry_min_m"] = screen["relief_geometry_min_m"]
         budget["bevel_source"] = "screen"
+    if "min_silhouette_complexity" not in override and _has_built_parts(asset, manifest):
+        # A rebuilt split parent is only the wall shell: its outline is the assembled building
+        # (shell + roof, canopies, balconies...), which tests/test_town_buildings.py measures.
+        budget["min_silhouette_complexity"] = None
+        budget["silhouette_source"] = "assembly"
+    elif "min_silhouette_complexity" not in override and asset.get("split_kind") == "props":
+        # A split-off prop group (street life: tables, laundry, pots) spans a facade but is not
+        # a building: the outline floor is for building masses.
+        budget["min_silhouette_complexity"] = None
+        budget["silhouette_source"] = "props"
     budget["material_rules"] = rules
     budget["family_map"] = dict(family_map or {})
     return budget
+
+
+def _has_built_parts(asset: Mapping[str, Any], manifest: Mapping[str, Any] | None) -> bool:
+    """True for a split parent whose sub-assets are built (status past ``planned``)."""
+    if not manifest or not (asset.get("breakdown") or {}).get("sub_assets"):
+        return False
+    aid = asset.get("id")
+    return any(
+        a.get("split_of") == aid and a.get("status") not in (None, "planned")
+        for a in manifest.get("assets") or []
+    )
 
 
 # --------------------------------------------------------------------------------------
