@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[4]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from blender_lib.craft_kit import add_sweep, ease_polygon_corners  # noqa: E402
 from scenes.vintage_old_school.assets._craft_prop import (  # noqa: E402
     Part,
     box,
@@ -180,10 +181,37 @@ def _counter(bm) -> None:
             )
 
 
+def _roof_section() -> list[tuple[float, float]]:
+    """Roof slab cross-section (depth, height) in the kiosk frame: a 7 deg fall to the back, a
+    rounded drip nose over the street, and a fascia step under both edges."""
+    a = math.radians(7.0)
+    pts = [
+        (-1.075, 0.04),
+        (1.075, 0.04),
+        (1.095, 0.01),
+        (1.085, -0.04),
+        (1.05, -0.045),
+        (1.05, -0.085),
+        (0.98, -0.085),
+        (0.98, -0.04),
+        (-0.98, -0.04),
+        (-0.98, -0.085),
+        (-1.05, -0.085),
+        (-1.05, -0.04),
+        (-1.075, -0.04),
+    ]
+    rot = [(u * math.cos(a) - v * math.sin(a), u * math.sin(a) + v * math.cos(a)) for u, v in pts]
+    return ease_polygon_corners([(0.08 + u, 2.38 + v) for u, v in rot], 0.008)
+
+
 def _roof(bm) -> None:
-    ax = rot_axes(7.0, 0.0, 0.0)
-    cbox(bm, (KX, 0.08, 2.38), (2.56, 2.15, 0.08), r=0.02, seg=2, mat=GREEN, axes=ax)
-    cbox(bm, (KX, 0.08, 2.32), (2.5, 2.1, 0.05), r=0.015, seg=2, mat=GREEN, axes=ax)  # fascia step
+    add_sweep(
+        bm,
+        _roof_section(),
+        [(KX + 1.28, 0.0, 0.0), (KX - 1.28, 0.0, 0.0)],
+        end_ease=0.012,
+        mat_idx=GREEN,
+    )
     # striped rain visor with a scalloped valance, on struts
     for si in range(9):
         sx = KX - 1.04 + si * 0.26

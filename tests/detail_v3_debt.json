@@ -150,9 +150,6 @@
     "env_corner_tuck_shop": [
       "DETAIL_MONOLITHIC_ROOF"
     ],
-    "env_street_newspaper_kiosk": [
-      "DETAIL_CUBOID_AREA"
-    ],
     "env_street_utility_poles": [
       "DETAIL_THIN_BEVEL"
     ],
