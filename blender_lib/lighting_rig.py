@@ -1054,6 +1054,36 @@ def search_shot_sun(
     return report
 
 
+# Below this share of visible surfaces in sunlight the shot has no readable key light.
+SUN_BLOCKED_SHARE = 0.02
+
+
+def sun_reach_summary(reach: dict[str, Any] | None, planned_rotation_deg: float) -> dict[str, Any]:
+    """Rotation / elevation / lit share the shot ends up with, plus a ``blocked`` flag."""
+    chosen = dict((reach or {}).get("chosen") or {})
+    lit = chosen.get("lit_share")
+    return {
+        "sun_rotation_deg": float(chosen.get("rotation_deg", planned_rotation_deg)),
+        "sun_elevation_deg": chosen.get("elevation_deg"),
+        "lit_share": lit,
+        "blocked": lit is not None and float(lit) < SUN_BLOCKED_SHARE,
+        "sun_reach": reach,
+    }
+
+
+def apply_shot_sun_searched(
+    scene: Any, camera_obj: Any, rig_info: dict[str, Any], camera_cfg: dict[str, Any]
+) -> dict[str, Any]:
+    """`apply_shot_lighting` + the shot's ``sun_search_deg`` search, as the clay probe does.
+
+    The lookdev final must light the frame with the same sun the probe chose; otherwise a
+    shot whose planned sun is blocked is solved and rendered in full shade.
+    """
+    plan = apply_shot_lighting(scene, rig_info, camera_cfg)
+    reach = search_shot_sun(scene, camera_obj, rig_info, camera_cfg)
+    return sun_reach_summary(reach, float(plan["sun_rotation_deg"]))
+
+
 # ----------------------------------------------------------------------------- tone solver
 
 

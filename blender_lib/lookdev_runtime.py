@@ -680,7 +680,11 @@ def run_lookdev(
 ) -> dict[str, Any]:
     """Build and (optionally) render the scene described by its manifest + lookdev.json."""
     from blender_lib.lighting_env import configure_cycles_and_compositor
-    from blender_lib.lighting_rig import apply_shot_sun, auto_expose_camera, build_lighting_rig
+    from blender_lib.lighting_rig import (
+        apply_shot_sun_searched,
+        auto_expose_camera,
+        build_lighting_rig,
+    )
     from blender_lib.scene_assembler import (
         assemble_scene,
         find_stale_assets,
@@ -792,11 +796,19 @@ def run_lookdev(
                 report["errors"].append(f"camera {shot['camera']!r} was not created")
                 continue
             cam_cfg = cam_cfgs.get(shot["camera"], {"id": shot["camera"]})
-            sun = (
-                apply_shot_sun(scene, rig, cam_cfg)
-                if rig is not None and shot["apply_sun"]
-                else None
-            )
+            sun = None
+            sun_info: dict[str, Any] = {}
+            if rig is not None and shot["apply_sun"]:
+                # Same sun search as the clay probe, so preview and final share one key light.
+                sun_info = apply_shot_sun_searched(scene, cam_obj, rig, cam_cfg)
+                sun = sun_info["sun_rotation_deg"]
+                if sun_info["blocked"]:
+                    msg = (
+                        f"{shot['output']}: only {sun_info['lit_share']:.1%} of visible surfaces"
+                        " see the sun (SUN_BLOCKED)"
+                    )
+                    report["warnings"].append(msg)
+                    print(f"[lookdev] WARNING {msg}")
             if shot["resolution"]:
                 scene.render.resolution_x, scene.render.resolution_y = shot["resolution"]
             scene.cycles.samples = int(shot["samples"])
@@ -825,6 +837,8 @@ def run_lookdev(
                 "camera": shot["camera"],
                 "mood": mood,
                 "sun_rotation_deg": sun,
+                "sun_elevation_deg": sun_info.get("sun_elevation_deg"),
+                "sun_lit_share": sun_info.get("lit_share"),
                 **exp,
             }
             print(f"[lookdev] {shot['output']}: mood={mood} ev={exp['ev']:+.2f} ({exp['mode']})")
