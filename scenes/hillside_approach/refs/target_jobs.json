@@ -1,0 +1,44 @@
+{
+  "defaults": {
+    "quality": "high",
+    "input_fidelity": "high"
+  },
+  "jobs": [
+    {
+      "id": "Cam_01_StairsUp__t1",
+      "mode": "edit",
+      "refs": [
+        "_layout/Cam_01_StairsUp_clay.png",
+        "01_stairs_up.png"
+      ],
+      "out": "targets/Cam_01_StairsUp__t1.png",
+      "size": "1536x1024",
+      "variants": 6,
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every object exactly where they are; do not add, remove or move objects. The second attached image is the strict style, palette and lighting anchor; match its materials, colour grading and light quality, not its composition. Turn the clay render into a finished cinematic, physically lit 3D film frame with rich real-world material detail and wear. Art direction: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits.. Time and weather: late afternoon. Zero people, no readable modern text, no logos, no watermarks."
+    },
+    {
+      "id": "Cam_02_LandingDown__t1",
+      "mode": "edit",
+      "refs": [
+        "_layout/Cam_02_LandingDown_clay.png",
+        "02_landing_down.png"
+      ],
+      "out": "targets/Cam_02_LandingDown__t1.png",
+      "size": "1536x1024",
+      "variants": 6,
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every object exactly where they are; do not add, remove or move objects. The second attached image is the strict style, palette and lighting anchor; match its materials, colour grading and light quality, not its composition. Turn the clay render into a finished cinematic, physically lit 3D film frame with rich real-world material detail and wear. Art direction: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits.. Time and weather: late afternoon. Zero people, no readable modern text, no logos, no watermarks."
+    },
+    {
+      "id": "Cam_03_Overview__t1",
+      "mode": "edit",
+      "refs": [
+        "_layout/Cam_03_Overview_clay.png",
+        "03_overview.png"
+      ],
+      "out": "targets/Cam_03_Overview__t1.png",
+      "size": "1536x1024",
+      "variants": 6,
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every object exactly where they are; do not add, remove or move objects. The second attached image is the strict style, palette and lighting anchor; match its materials, colour grading and light quality, not its composition. Turn the clay render into a finished cinematic, physically lit 3D film frame with rich real-world material detail and wear. Art direction: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits.. Time and weather: late afternoon. Zero people, no readable modern text, no logos, no watermarks."
+    }
+  ]
+}
