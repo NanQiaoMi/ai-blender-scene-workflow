@@ -1,0 +1,270 @@
+{
+  "camera": "Cam_01_Kiosk",
+  "grid": [
+    192,
+    108
+  ],
+  "resolution": [
+    1280,
+    720
+  ],
+  "sky_fraction": 0.0,
+  "assets": {
+    "twilight_backdrop_v4": {
+      "visible_fraction": 0.302662,
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "GardenPerimeterWalls_V6",
+        "MachiyaHouse_LeftRear_V7",
+        "MachiyaHouse_WestOpposite_V7",
+        "UtilityPoles_V6",
+        "StreetCorner_V6_AsphaltRoad"
+      ],
+      "instances_visible": 1
+    },
+    "land_ground": {
+      "visible_fraction": 0.05218,
+      "bbox": [
+        0.0417,
+        0.0,
+        0.3854,
+        0.2037
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_ground"
+      ],
+      "instances_visible": 1
+    },
+    "tea_kiosk_v4": {
+      "visible_fraction": 0.302855,
+      "bbox": [
+        0.2865,
+        0.0,
+        0.8021,
+        0.8519
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "TeaKiosk_Shell",
+        "TeaKiosk_RoofTiles3D",
+        "TeaKiosk_Signboard",
+        "TeaKiosk_NorenCurtain_3",
+        "TeaKiosk_NorenCurtain_2"
+      ],
+      "instances_visible": 1
+    },
+    "courtyard_tree_v4": {
+      "visible_fraction": 0.061439,
+      "bbox": [
+        0.6979,
+        0.0,
+        1.0,
+        0.9167
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "courtyard_tree_v4"
+      ],
+      "instances_visible": 1
+    },
+    "hanging_lantern_post_v4": {
+      "visible_fraction": 0.034047,
+      "bbox": [
+        0.1875,
+        0.1111,
+        0.3125,
+        0.8611
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "HangingLanternPost_V4"
+      ],
+      "instances_visible": 1
+    },
+    "wooden_bench_v4": {
+      "visible_fraction": 0.021846,
+      "bbox": [
+        0.1094,
+        0.5463,
+        0.3385,
+        0.787
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "WoodenBench_V4"
+      ],
+      "instances_visible": 1
+    },
+    "tea_story_props_v4": {
+      "visible_fraction": 0.032841,
+      "bbox": [
+        0.099,
+        0.5833,
+        0.724,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "StoryProp_MenuBoard",
+        "StoryProp_TeaCrate",
+        "StoryProp_UmbrellaStand"
+      ],
+      "instances_visible": 1
+    },
+    "wooden_planter_shrub_v4": {
+      "visible_fraction": 0.052662,
+      "bbox": [
+        0.5885,
+        0.5926,
+        0.776,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "PlanterBox_V4",
+        "PlanterShrub_Leaves",
+        "PlanterShrub_Stems"
+      ],
+      "instances_visible": 1
+    },
+    "ceramic_tea_jar_hero": {
+      "visible_fraction": 0.003183,
+      "bbox": [
+        0.125,
+        0.6667,
+        0.1719,
+        0.7593
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ceramic_tea_jar_hero"
+      ],
+      "instances_visible": 1
+    },
+    "cobble_base_v4": {
+      "visible_fraction": 0.136285,
+      "bbox": [
+        0.0,
+        0.6852,
+        1.0,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "CobbleBase_Deck",
+        "CobbleBase_Curb",
+        "CobbleBase_DrainGrate"
+      ],
+      "instances_visible": 1
+    },
+    "ave_lamp": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "land_conifer_1": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "land_shrub_2": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "land_boulder_2": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "ave_bay": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "land_boulder_1": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "ave_gully": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    }
+  },
+  "seconds": 1.62,
+  "assembly": {
+    "rebuilt": [],
+    "assembled": 21,
+    "missing_proxies": []
+  },
+  "blender_version": "5.1.2",
+  "render": {
+    "mode": "clay",
+    "clay_slots": 109,
+    "lighting": "rig+clay_skylight+sun_lamp",
+    "sun_rotation_deg": 38.0,
+    "sun_elevation_deg": 24.0,
+    "sun_lamp": {
+      "energy": 4.6802,
+      "kelvin": 4800.0,
+      "angle_deg": 4.5
+    },
+    "clay_sky": {
+      "strength": 0.35,
+      "sun_to_sky_ratio": 7.0,
+      "clouds": {
+        "coverage": 0.3
+      }
+    },
+    "fill_lights": [],
+    "practicals_on": false,
+    "aerial_perspective": 0.0,
+    "eevee": {
+      "use_raytracing": true,
+      "ray_tracing_method": "SCREEN",
+      "use_fast_gi": true,
+      "fast_gi_method": "GLOBAL_ILLUMINATION",
+      "fast_gi_distance": 2.5,
+      "use_shadows": true,
+      "shadow_ray_count": 2,
+      "shadow_step_count": 8,
+      "use_volumetric_shadows": true
+    },
+    "sun_reach": {
+      "planned": {
+        "rotation_deg": 38.0,
+        "elevation_deg": 24.0,
+        "lit_share": 0.0417
+      },
+      "chosen": {
+        "rotation_deg": 38.0,
+        "elevation_deg": 24.0,
+        "lit_share": 0.0417
+      }
+    },
+    "exposure": {
+      "mode": "fixed",
+      "ev": 0.0,
+      "iterations": 0
+    }
+  }
+}

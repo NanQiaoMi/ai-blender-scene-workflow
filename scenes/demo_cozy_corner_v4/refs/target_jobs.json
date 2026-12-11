@@ -1,0 +1,20 @@
+{
+  "defaults": {
+    "quality": "high",
+    "input_fidelity": "high"
+  },
+  "jobs": [
+    {
+      "id": "Cam_01_Kiosk__t1",
+      "mode": "edit",
+      "refs": [
+        "_layout/Cam_01_Kiosk_clay.png",
+        "00_master_concept.png"
+      ],
+      "out": "targets/Cam_01_Kiosk__t1.png",
+      "size": "1536x1024",
+      "variants": 6,
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every object exactly where they are; do not add, remove or move objects. The second attached image is the strict style, palette and lighting anchor; match its materials, colour grading and light quality, not its composition. Turn the clay render into a finished cinematic, physically lit 3D film frame with rich real-world material detail and wear. Art direction: Next-gen semi-realistic cinematic game CG (The Last of Us / Blender Studio Charge look): richly weathered damp twilight street corner tea kiosk with physical wood/plaster/moss PBR, 3D interlocking roof tiles, depth-parallax warm interior window, cloth-draped noren curtains, puddle reflections, and cinematic lighting.. Time and weather: twilight, after rain damp clear dusk. Shot: 雨后暮色街角老茶馆：左侧木构茶亭占画面主体，暖光从帘下窗格与右侧和纸灯笼溢出，湿石板地映出橙色倒影，右侧大树与爬藤砖墙收边，冷蓝天空与远处民居压暗背景。. Must read clearly: 木构灰瓦茶亭主体（吧台窗、布帘、招牌）; 铁艺挂臂和纸灯笼; 右侧大树（粗干 + 横展树冠）; 雨后湿石板地; 窗台茶具与门前小凳、竹篓; 门前长木凳; 左侧大盆栽; 树后爬藤砖墙. Zero people, no readable modern text, no logos, no watermarks."
+    }
+  ]
+}

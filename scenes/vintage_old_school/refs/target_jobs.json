@@ -1,0 +1,92 @@
+{
+  "defaults": {
+    "quality": "high",
+    "input_fidelity": "high"
+  },
+  "jobs": [
+    {
+      "id": "Cam_01_ClassroomHero__t1",
+      "mode": "edit",
+      "refs": [
+        "_layout/Cam_01_ClassroomHero_clay.png",
+        "01_classroom_golden_hour.png"
+      ],
+      "out": "targets/Cam_01_ClassroomHero__t1.png",
+      "size": "1536x1024",
+      "variants": 6,
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every object exactly where they are; do not add, remove or move objects. The second attached image is the strict style, palette and lighting anchor; match its materials, colour grading and light quality, not its composition. Turn the clay render into a finished cinematic, physically lit 3D film frame with rich real-world material detail and wear. Art direction: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic. Time and weather: late golden afternoon, clear sunlit warm spring breeze. Shot: 黄金时刻斜阳从左侧大窗射入，纵深三排双人课桌，前墙黑板+标语+挂钟，暖木色与绿墙裙。. Must read clearly: 双人老木课桌（多排）; 老式木椅; 深绿大黑板（木框、粉笔槽）; 前墙：白灰泥 + 绿墙裙; 左侧大窗墙（绿漆多格窗）; 镶板木讲台; 两级木地台; 被风吹起的白纱帘; 团结紧张严肃活泼标语牌; 圆形木框挂钟; 窗角高木书架; 书架顶垂吊绿植; 露明木梁吊顶; 三叶吊扇; 墨绿搪瓷吊灯; 铸铁暖气片; 挂在桌侧的帆布书包; 木地板. Lighting: 左侧窗外低角度太阳（约 20° 仰角），斜穿窗格在课桌与地板上投出长条光斑; 深琥珀 ~3000K; 温暖怀旧黄金时刻，暗部仍是暖褐色而非灰黑. Zero people, no readable modern text, no logos, no watermarks."
+    },
+    {
+      "id": "Cam_03_CorridorTracking__t1",
+      "mode": "edit",
+      "refs": [
+        "_layout/Cam_03_CorridorTracking_clay.png",
+        "03_corridor_stairwell.png"
+      ],
+      "out": "targets/Cam_03_CorridorTracking__t1.png",
+      "size": "1536x1024",
+      "variants": 6,
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every object exactly where they are; do not add, remove or move objects. The second attached image is the strict style, palette and lighting anchor; match its materials, colour grading and light quality, not its composition. Turn the clay render into a finished cinematic, physically lit 3D film frame with rich real-world material detail and wear. Art direction: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic. Time and weather: late golden afternoon, clear sunlit warm spring breeze. Shot: 沿水磨石走廊一点透视纵深：左墙是开着的教室门、电铃、展示柜、长窗与白瓷洗手槽，右侧开敞栏杆，走廊尽头是上行楼梯。. Must read clearly: 敞开的教室门（玻璃上亮）; 左侧内墙：绿墙裙 + 灰泥; 水磨石地面; 白瓷长条洗手槽; 尽头上行楼梯; 绿漆多格长窗; 木框玻璃展示柜; 挂墙电铃; 墨绿搪瓷吊灯; 带梁吊顶. Lighting: 右侧外廊低角度暖阳斜射，窗格影子投在地面与左墙; 暖金 ~3400K; 午后放学前的安静走廊，暖光与绿墙裙冷暖对比. Zero people, no readable modern text, no logos, no watermarks."
+    },
+    {
+      "id": "Cam_04_ExteriorFacadeWide__t1",
+      "mode": "edit",
+      "refs": [
+        "_layout/Cam_04_ExteriorFacadeWide_clay.png",
+        "04_exterior_facade_wide.png"
+      ],
+      "out": "targets/Cam_04_ExteriorFacadeWide__t1.png",
+      "size": "1536x1024",
+      "variants": 6,
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every object exactly where they are; do not add, remove or move objects. The second attached image is the strict style, palette and lighting anchor; match its materials, colour grading and light quality, not its composition. Turn the clay render into a finished cinematic, physically lit 3D film frame with rich real-world material detail and wear. Art direction: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic. Time and weather: late golden afternoon, clear sunlit warm spring breeze. Shot: 三分之四侧前方看两层红砖教学楼主立面：四坡红瓦屋顶、浅色石材壁柱分格、中部带双方柱门廊雨棚与台阶，左侧翼楼，左前景大法桐。. Must read clearly: 主楼两层红砖立面; 四坡红瓦屋顶; 入口门廊雨棚 + 双方柱; 入口三级台阶; 浅色石材壁柱; 绿漆多格窗（含窗台）; 块石勒脚; 竖挂木校名牌; 绿漆双开玻璃门; 左侧翼楼; 左前景大法桐; 顶部树冠遮挡; 坡顶宣传栏; 台阶两侧石花坛; 石板铺地. Lighting: 左后上方低角度暖阳，侧光掠射立面，壁柱在砖墙上投下阴影; 暖金 ~3500K; 午后黄金时刻，树影斑驳洒在铺地与立面上. Zero people, no readable modern text, no logos, no watermarks."
+    },
+    {
+      "id": "Cam_05_CourtyardOrbit__t1",
+      "mode": "edit",
+      "refs": [
+        "_layout/Cam_05_CourtyardOrbit_clay.png",
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "targets/Cam_05_CourtyardOrbit__t1.png",
+      "size": "1536x1024",
+      "variants": 6,
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every object exactly where they are; do not add, remove or move objects. The second attached image is the strict style, palette and lighting anchor; match its materials, colour grading and light quality, not its composition. Turn the clay render into a finished cinematic, physically lit 3D film frame with rich real-world material detail and wear. Art direction: 1980s-1990s Chinese nostalgic old school in Ghibli/Makoto Shinkai stylized semi-realistic 3D animated film aesthetic. Time and weather: late golden afternoon, clear sunlit warm spring breeze. Shot: 人眼高度平视校园庭院：中间升旗台与旗杆，后方红砖围墙 + 铁艺大门敞开，左侧自行车棚和篮球架，右侧宣传栏、长椅与花坛，法桐树冠压顶。. Must read clearly: 升旗台、旗杆与红旗; 铁艺大门与砖门墩; 红砖围墙 + 铁栏杆; 法桐树冠与树干; 自行车棚与二八自行车; 木篮板篮球架; 小坡顶宣传栏; 铸铁脚木条长椅; 砖砌花坛与开花灌木; 庭院铺地与篮球场线. Lighting: 画面后方偏右的低角度暖阳，半逆光，影子朝镜头方向拉长; 暖金 ~3400K; 午后黄金时刻，空无一人的庭院. Zero people, no readable modern text, no logos, no watermarks."
+    },
+    {
+      "id": "Cam_06_NeighborhoodStreet__t1",
+      "mode": "edit",
+      "refs": [
+        "_layout/Cam_06_NeighborhoodStreet_clay.png",
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "targets/Cam_06_NeighborhoodStreet__t1.png",
+      "size": "1536x1024",
+      "variants": 6,
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every building, pole, tree and prop exactly where they are. The second attached image is the strict style, palette and golden-hour lighting anchor. Turn the clay render into a finished cinematic 3D film frame of a 1980s-1990s small Chinese county-town street just outside an old school gate: a corner tuck shop with a faded hand-painted sign and awning on the left, weathered 4-5 storey brick-and-plaster residential blocks with balconies and laundry racks, concrete utility poles with sagging power lines across the sky, a vendor pushcart, a coal stove with honeycomb briquettes, a public payphone booth, a street repair stall, a red-brick school boundary wall with iron railings and the iron gate on the right, plane trees, a distant boiler-house smokestack and soft hills. Warm low late-afternoon sun, long shadows, zero people, zero readable modern text, no watermarks."
+    },
+    {
+      "id": "Cam_07_CountyBasinOverview__t1",
+      "mode": "edit",
+      "refs": [
+        "_layout/Cam_07_CountyBasinOverview_clay.png",
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "targets/Cam_07_CountyBasinOverview__t1.png",
+      "size": "1536x1024",
+      "variants": 6,
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every building, landmark tower and hill exactly where they are. The second attached image is the strict style, palette and golden-hour lighting anchor. Turn the clay render into a finished cinematic high aerial establishing frame of a small 1980s-1990s Chinese county town in a mountain basin: the red-brick two-storey school with hip tiled roofs and its courtyard near the centre, dense old streets, courtyard houses with grey tiled roofs and low residential blocks around it, three skyline landmarks (an octagonal red-brick water tower with a concrete tank, a tall brick boiler-house smokestack with a thin smoke plume, a red-and-white lattice TV relay tower), and layered green hills enclosing the town fading into blue haze. Warm low sun with rim light on the ridges, zero people, no text, no watermarks."
+    },
+    {
+      "id": "Cam_08_StreetDetailsCloseup__t1",
+      "mode": "edit",
+      "refs": [
+        "_layout/Cam_08_StreetDetailsCloseup_clay.png",
+        "05_courtyard_main_gate.png"
+      ],
+      "out": "targets/Cam_08_StreetDetailsCloseup__t1.png",
+      "size": "1536x1024",
+      "variants": 6,
+      "prompt": "The first attached image is a grey clay render of our 3D scene from the exact film camera: keep its camera position, horizon line, perspective and the position, size and silhouette of every prop, wall and tree exactly where they are. The second attached image is the strict style, palette and golden-hour lighting anchor. Turn the clay render into a finished cinematic low eye-level close-up film frame of street life outside an old 1980s-1990s Chinese school gate: an ice-lolly vendor pushcart with an insulated box, a corner tuck shop counter with glass jars, a green newspaper kiosk with a round-topped post box, a public payphone booth, a wooden cargo tricycle, a bicycle repair stall, the red-brick school wall with iron railings, an old locust tree and plane trees, a distant smokestack. Warm low summer-afternoon sun with dappled leaf shadows on the props, shallow depth of field, zero people, zero readable modern text, no watermarks."
+    }
+  ]
+}
