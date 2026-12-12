@@ -946,6 +946,12 @@
     }
   },
   "$defs": {
+    "range": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2
+    },
     "breakdown": {
       "type": "object",
       "description": "Construction breakdown read from the asset's reference pack (refs/assets/<id>/): what must be modelled, at what size and in which material family, and where it weathers. Filled after the pack is generated (docs/RENDER_MACHINE_TESTING.md R23).",
@@ -963,6 +969,65 @@
               "material_family": { "type": "string", "minLength": 1 },
               "count": { "type": "integer", "minimum": 1 },
               "asset_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,48}$" },
+              "notes": { "type": "string" }
+            }
+          }
+        },
+        "features": {
+          "type": "array",
+          "description": "E1 measurable feature checklist read from the reference (shot reference or pack): each entry is measured on the built mesh by blender_lib/feature_check.py and gates the asset loop (docs/ASSET_LOOP.md).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "kind", "expect"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "kind": { "enum": ["count", "levels", "roof_planes", "relief", "bbox"] },
+              "priority": { "enum": ["P0", "P1", "P2"] },
+              "where": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "x_m": { "$ref": "#/$defs/range" },
+                  "y_m": { "$ref": "#/$defs/range" },
+                  "z_m": { "$ref": "#/$defs/range" },
+                  "family": { "type": "string", "minLength": 1 },
+                  "slot": { "type": "string", "minLength": 1 }
+                }
+              },
+              "dims_m": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "x": { "$ref": "#/$defs/range" },
+                  "y": { "$ref": "#/$defs/range" },
+                  "z": { "$ref": "#/$defs/range" }
+                }
+              },
+              "free_xy": { "type": "boolean" },
+              "shape": { "enum": ["square", "round"] },
+              "size_m": { "$ref": "#/$defs/range" },
+              "side": { "enum": ["+x", "-x", "+y", "-y"] },
+              "min_area_m2": { "type": "number", "minimum": 0 },
+              "min_span_m": { "type": "number", "minimum": 0 },
+              "merge_m": { "type": "number", "minimum": 0 },
+              "min_share": { "type": "number", "minimum": 0, "maximum": 1 },
+              "plane_tol_m": { "type": "number", "exclusiveMinimum": 0 },
+              "expect": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "min": { "type": "integer", "minimum": 0 },
+                  "max": { "type": "integer", "minimum": 0 },
+                  "depth_min_m": { "type": "number", "minimum": 0 },
+                  "off_plane_min": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "x": { "$ref": "#/$defs/range" },
+                  "y": { "$ref": "#/$defs/range" },
+                  "z": { "$ref": "#/$defs/range" }
+                }
+              },
+              "source_ref": { "type": "string", "description": "Scene-relative image the feature was read from." },
               "notes": { "type": "string" }
             }
           }

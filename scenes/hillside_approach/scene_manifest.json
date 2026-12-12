@@ -4266,7 +4266,71 @@
         "part": "stairs",
         "piece": "stair_flight"
       },
-      "zone": "zone_hillside"
+      "zone": "zone_hillside",
+      "breakdown": {
+        "features": [
+          {
+            "name": "treads",
+            "kind": "levels",
+            "priority": "P0",
+            "where": {
+              "x_m": [
+                -1.4,
+                1.4
+              ]
+            },
+            "min_area_m2": 0.5,
+            "min_span_m": 2.5,
+            "expect": {
+              "min": 26,
+              "max": 32
+            },
+            "source_ref": "refs/01_stairs_up.png",
+            "notes": "一跑到顶约 28 级，中途没有平台"
+          },
+          {
+            "name": "flight_width",
+            "kind": "bbox",
+            "priority": "P1",
+            "expect": {
+              "x": [
+                4.5,
+                6.5
+              ]
+            },
+            "source_ref": "refs/01_stairs_up.png",
+            "notes": "含两侧颊墙约 5–6 m 宽（参照路灯 4.2 m 高估算）"
+          },
+          {
+            "name": "drum_stones",
+            "kind": "count",
+            "priority": "P1",
+            "free_xy": true,
+            "dims_m": {
+              "x": [
+                0.15,
+                0.6
+              ],
+              "y": [
+                0.65,
+                1.2
+              ],
+              "z": [
+                0.65,
+                1.2
+              ]
+            },
+            "expect": {
+              "min": 2
+            },
+            "source_ref": "refs/01_stairs_up.png",
+            "notes": "起步两侧一对抱鼓石，直径约 0.7–1.0 m，带浮雕"
+          }
+        ],
+        "refs": [
+          "refs/01_stairs_up.png"
+        ]
+      }
     },
     {
       "id": "hill_wall",
@@ -4338,7 +4402,27 @@
         "part": "wall",
         "piece": "retaining_wall"
       },
-      "zone": "zone_hillside"
+      "zone": "zone_hillside",
+      "breakdown": {
+        "features": [
+          {
+            "name": "wall_height",
+            "kind": "bbox",
+            "priority": "P0",
+            "expect": {
+              "z": [
+                3.9,
+                5.5
+              ]
+            },
+            "source_ref": "refs/01_stairs_up.png",
+            "notes": "挡土墙顶与最上一级齐平（约 28 × 0.15 m）再加压顶"
+          }
+        ],
+        "refs": [
+          "refs/01_stairs_up.png"
+        ]
+      }
     },
     {
       "id": "hill_walk",
@@ -4461,7 +4545,70 @@
         "part": "paifang",
         "piece": "paifang"
       },
-      "zone": "zone_hillside"
+      "zone": "zone_hillside",
+      "breakdown": {
+        "features": [
+          {
+            "name": "columns",
+            "kind": "count",
+            "priority": "P0",
+            "shape": "square",
+            "dims_m": {
+              "x": [
+                0.35,
+                0.6
+              ],
+              "y": [
+                0.35,
+                0.6
+              ],
+              "z": [
+                2.8,
+                5.0
+              ]
+            },
+            "expect": {
+              "min": 4,
+              "max": 4
+            },
+            "source_ref": "refs/01_stairs_up.png",
+            "notes": "三开间四柱方石柱"
+          },
+          {
+            "name": "hip_gable_roofs",
+            "kind": "roof_planes",
+            "priority": "P1",
+            "where": {
+              "family": "clay_tile"
+            },
+            "expect": {
+              "min": 4
+            },
+            "source_ref": "refs/01_stairs_up.png",
+            "notes": "三个小歇山顶，明间高起"
+          },
+          {
+            "name": "proportion",
+            "kind": "bbox",
+            "priority": "P1",
+            "expect": {
+              "x": [
+                9.0,
+                11.5
+              ],
+              "z": [
+                5.8,
+                7.5
+              ]
+            },
+            "source_ref": "refs/01_stairs_up.png",
+            "notes": "宽高比约 1.6"
+          }
+        ],
+        "refs": [
+          "refs/01_stairs_up.png"
+        ]
+      }
     },
     {
       "id": "hill_lantern",
@@ -4521,7 +4668,27 @@
         "part": "lantern",
         "piece": "stone_lantern"
       },
-      "zone": "zone_hillside"
+      "zone": "zone_hillside",
+      "breakdown": {
+        "features": [
+          {
+            "name": "height",
+            "kind": "bbox",
+            "priority": "P2",
+            "expect": {
+              "z": [
+                1.6,
+                2.4
+              ]
+            },
+            "source_ref": "refs/01_stairs_up.png",
+            "notes": "石灯笼约 2 m"
+          }
+        ],
+        "refs": [
+          "refs/01_stairs_up.png"
+        ]
+      }
     },
     {
       "id": "land_ground",
