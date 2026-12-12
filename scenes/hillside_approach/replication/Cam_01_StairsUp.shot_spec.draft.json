@@ -1,294 +1,457 @@
 {
   "camera": "Cam_01_StairsUp",
   "notes": [
-    "Regions come from projected bounding boxes and ignore occlusion: check each one on the reference image and tighten it to what is actually visible.",
-    "Priorities follow screen share (P0 > 15%, at most 5; P1 > 3%, at most 12; else P2): re-rank by what the reference is about, not by size alone. Backdrops (horizon collection or covering ≥ 90% of the frame) stay P2.",
-    "craft lists are empty: fill them for every P0/P1 element (spec-check warns NO_CRAFT).",
-    "Scatter systems (grass, leaves, weeds) are not listed: add them as P2 clusters if the reference shows them.",
-    "0 visible asset(s) under 2% screen share were left out"
+    "Reviewed 2026-12-11 against refs/0x concept image: regions are read off the reference, not projected; elements with empty assets are design gaps."
   ],
   "shot_spec": {
-    "summary": "DRAFT for Cam_01_StairsUp: generated from manifest placements, edit before use",
-    "design_notes": [],
+    "environment": "street",
+    "summary": "参道尽头仰望：两侧町屋夹出一条参道，正中花岗岩石阶升上挡土墙平台，平台上一对石灯笼与三间石牌坊，背后是满山针叶林。",
+    "design_notes": [
+      "两侧町屋紧贴画框左右边，压住画面约 1/4 宽；当前机位（y=-9）两侧町屋都在画外，粘土图里只剩空地与远山",
+      "石阶在参考图里约 25 级、挡土墙高约等于一层半町屋；清单 18 级、墙高 2.88m，比例偏矮",
+      "牌坊顶到画面约 1/10 高，屋脊在林线以下；背景山坡被针叶林满铺，不露土",
+      "町屋前有低矮花岗岩花池与灌木，清单里还没有这类资产",
+      "路灯是深绿铸铁单臂鹅颈灯，左右各一根立在人行道外沿",
+      "相机反求（2026-12-12，RMS 4.1px，28mm 固定）：参考图石阶更陡——顶沿约在 y≈11.5、平台高约 2.3m（清单 y=14.5、2.88m）；牌坊约在 y≈21.3（清单 19.6）",
+      "反求出的两侧町屋门廊前柱在 x≈-4.3 / +5.1、y≈6.1~6.3，即紧挨石阶脚；清单町屋止于 y=-3，整排要北移约 9m 才能在这个机位里夹住画面"
+    ],
     "elements": [
       {
-        "id": "sando_bay",
-        "label": "street bay",
+        "id": "hill_stairs",
+        "label": "花岗岩石阶（含斜挡墙与抱鼓石）",
         "priority": "P0",
         "kind": "object",
         "assets": [
-          "sando_bay"
+          "hill_stairs"
         ],
         "region": [
-          0.0,
-          0.774,
-          1.0,
-          1.0
+          0.333,
+          0.41,
+          0.677,
+          0.72
         ],
-        "craft": []
-      },
-      {
-        "id": "hill_wall",
-        "label": "battered granite retaining wall",
-        "priority": "P0",
-        "kind": "object",
-        "assets": [
-          "hill_wall"
-        ],
-        "region": [
-          0.087,
-          0.573,
-          0.918,
-          0.732
-        ],
-        "craft": []
-      },
-      {
-        "id": "land_broadleaf_2",
-        "label": "broadleaf variant 2",
-        "priority": "P0",
-        "kind": "cluster",
-        "assets": [
-          "land_broadleaf_2"
-        ],
-        "region": [
-          0.0,
-          0.0,
-          0.998,
-          0.711
-        ],
-        "craft": [],
-        "min_count": 7
-      },
-      {
-        "id": "sando_lamp",
-        "label": "twin gooseneck street lamp",
-        "priority": "P0",
-        "kind": "object",
-        "assets": [
-          "sando_lamp"
-        ],
-        "region": [
-          0.076,
-          0.313,
-          0.284,
-          0.865
-        ],
-        "craft": []
+        "material": "granite",
+        "distance": "mid",
+        "craft": [
+          "18 级以上花岗岩踏步，每级踏面有磨圆倒角、踢面高 ≤ 0.17m",
+          "两侧斜向挡墙（cheek wall）随坡度下行，顶面压顶石",
+          "阶梯脚两侧各一块圆形雕花抱鼓石，鼓面有浮雕",
+          "踏步石块拼缝错缝，非整条长板"
+        ]
       },
       {
         "id": "hill_paifang",
-        "label": "three-bay stone paifang",
+        "label": "三间石牌坊",
         "priority": "P0",
         "kind": "object",
         "assets": [
           "hill_paifang"
         ],
         "region": [
-          0.362,
-          0.334,
-          0.641,
-          0.597
+          0.344,
+          0.11,
+          0.659,
+          0.415
         ],
-        "craft": []
+        "material": "granite",
+        "distance": "far",
+        "craft": [
+          "三间四柱，中间高两侧低的三段歇山瓦顶，屋脊两端有鸱吻翘角",
+          "额枋与匾额有雕刻浮雕，中间匾额居中",
+          "方石柱带夹杆石/抱鼓底座，柱身有倒角",
+          "檐下斗拱层可见，非平板"
+        ]
       },
       {
-        "id": "hill_stairs",
-        "label": "granite stair flight with cheek walls",
-        "priority": "P1",
+        "id": "hill_wall",
+        "label": "外倾花岗岩挡土墙",
+        "priority": "P0",
         "kind": "object",
         "assets": [
-          "hill_stairs"
+          "hill_wall"
         ],
         "region": [
-          0.374,
-          0.503,
-          0.588,
-          0.771
+          0.22,
+          0.365,
+          0.835,
+          0.72
         ],
-        "craft": []
+        "material": "granite",
+        "distance": "mid",
+        "craft": [
+          "花岗岩方整石错缝砌筑，石块有凹缝和面凸起",
+          "墙身外倾收分（batter），每隔约 4m 一道凸出扶壁柱",
+          "墙顶压顶石连续，墙面有藤蔓/青苔斑块"
+        ]
       },
       {
-        "id": "land_broadleaf_1",
-        "label": "broadleaf variant 1",
-        "priority": "P1",
-        "kind": "cluster",
+        "id": "shops_left",
+        "label": "画左町屋（门廊、木窗）",
+        "priority": "P0",
+        "kind": "object",
         "assets": [
-          "land_broadleaf_1"
+          "shop2_wall_south",
+          "shop2_wall_north",
+          "shop2_wall_east",
+          "shop2_wall_west",
+          "shop2_roof",
+          "shop2_portico"
         ],
         "region": [
           0.0,
-          0.106,
-          0.578,
-          0.324
+          0.0,
+          0.235,
+          0.83
         ],
-        "craft": [],
-        "min_count": 3
+        "material": "plaster_stone",
+        "distance": "close",
+        "craft": [
+          "两层町屋，四坡灰瓦屋面，瓦垄逐条起伏、檐口有瓦当滴水",
+          "木窗扇有进深 ≥ 0.15m、窗台石外挑，窗格分 6–8 格",
+          "墙角与窗边有石砌隅石/壁柱，墙面抹灰有分块与污渍",
+          "檐沟 + 落水管贴墙下到地面，落水管有管卡",
+          "入口门廊方石柱带柱础柱头，门前 2–3 级石台阶"
+        ]
       },
       {
-        "id": "land_conifer_1",
-        "label": "conifer variant 1",
-        "priority": "P1",
+        "id": "shops_right",
+        "label": "画右町屋（门廊、木窗）",
+        "priority": "P0",
         "kind": "object",
         "assets": [
-          "land_conifer_1"
+          "shop4_wall_south",
+          "shop4_wall_north",
+          "shop4_wall_east",
+          "shop4_wall_west",
+          "shop4_roof",
+          "shop4_portico"
         ],
         "region": [
-          0.532,
-          0.026,
-          0.62,
-          0.243
-        ],
-        "craft": []
-      },
-      {
-        "id": "land_conifer_2",
-        "label": "conifer variant 2",
-        "priority": "P1",
-        "kind": "cluster",
-        "assets": [
-          "land_conifer_2"
-        ],
-        "region": [
+          0.81,
           0.0,
-          0.024,
           1.0,
-          0.326
+          0.8
         ],
-        "craft": [],
-        "min_count": 2
+        "material": "plaster_stone",
+        "distance": "close",
+        "craft": [
+          "两层町屋，四坡灰瓦屋面，瓦垄逐条起伏、檐口有瓦当滴水",
+          "木窗扇有进深 ≥ 0.15m、窗台石外挑，窗格分 6–8 格",
+          "墙角与窗边有石砌隅石/壁柱，墙面抹灰有分块与污渍",
+          "檐沟 + 落水管贴墙下到地面，落水管有管卡",
+          "入口门廊方石柱带柱础柱头，门前 2–3 级石台阶"
+        ]
       },
       {
-        "id": "land_boulder_2",
-        "label": "boulder variant 2",
+        "id": "sando_bay",
+        "label": "参道路面与石板人行道",
         "priority": "P1",
-        "kind": "object",
+        "kind": "surface",
         "assets": [
-          "land_boulder_2"
+          "sando_bay"
         ],
         "region": [
-          0.256,
-          0.591,
-          0.336,
-          0.64
+          0.0,
+          0.715,
+          1.0,
+          1.0
         ],
-        "craft": []
+        "material": "stone",
+        "distance": "close",
+        "craft": [
+          "车行道为碎石沥青/夯土，表面有裂纹与补丁",
+          "两侧人行道为方形石板，路缘石整条凸起 ≥ 0.12m",
+          "路缘与石板有磨损倒角，缝里有青苔"
+        ]
+      },
+      {
+        "id": "sando_lamp",
+        "label": "铸铁鹅颈路灯",
+        "priority": "P1",
+        "kind": "cluster",
+        "assets": [
+          "sando_lamp"
+        ],
+        "region": [
+          0.19,
+          0.32,
+          0.82,
+          0.79
+        ],
+        "min_count": 2,
+        "material": "metal",
+        "distance": "mid",
+        "craft": [
+          "深绿铸铁灯杆，底座加粗带线脚",
+          "鹅颈弯臂 + 灯罩，灯罩有金属边与玻璃"
+        ]
       },
       {
         "id": "hill_lantern",
-        "label": "hexagonal stone lantern",
+        "label": "平台石灯笼（一对）",
         "priority": "P1",
         "kind": "cluster",
         "assets": [
           "hill_lantern"
         ],
         "region": [
-          0.415,
-          0.503,
-          0.583,
-          0.603
+          0.385,
+          0.31,
+          0.62,
+          0.415
         ],
-        "craft": [],
-        "min_count": 4
+        "min_count": 2,
+        "material": "granite",
+        "distance": "far",
+        "craft": [
+          "六角石灯笼：基座、柱身、火袋、六角伞盖、宝珠五段",
+          "火袋有镂空窗口"
+        ]
+      },
+      {
+        "id": "hill_forest",
+        "label": "满坡针叶林",
+        "priority": "P1",
+        "kind": "cluster",
+        "assets": [
+          "land_conifer_1",
+          "land_conifer_2",
+          "land_broadleaf_1",
+          "land_broadleaf_2"
+        ],
+        "region": [
+          0.0,
+          0.0,
+          1.0,
+          0.42
+        ],
+        "min_count": 12,
+        "material": "foliage",
+        "distance": "far",
+        "craft": [
+          "针叶树为主、阔叶树混生，树冠相互挤满山坡不露土",
+          "树高有层次，前排阔叶树树干连续锥形、冠有空隙"
+        ]
       },
       {
         "id": "hill_walk",
-        "label": "flagged walk to the gate",
-        "priority": "P1",
-        "kind": "object",
+        "label": "平台石板步道",
+        "priority": "P2",
+        "kind": "surface",
         "assets": [
           "hill_walk"
         ],
         "region": [
-          0.455,
-          0.583,
-          0.539,
-          0.61
+          0.45,
+          0.405,
+          0.6,
+          0.44
         ],
-        "craft": []
+        "material": "stone"
       },
       {
-        "id": "land_shrub_2",
-        "label": "shrub variant 2",
-        "priority": "P1",
+        "id": "shop_planters",
+        "label": "町屋前花岗岩花池与灌木",
+        "priority": "P2",
         "kind": "object",
-        "assets": [
-          "land_shrub_2"
-        ],
+        "assets": [],
         "region": [
-          0.666,
-          0.261,
-          0.699,
-          0.303
+          0.0,
+          0.58,
+          0.31,
+          0.84
         ],
-        "craft": []
-      },
-      {
-        "id": "land_boulder_1",
-        "label": "boulder variant 1",
-        "priority": "P1",
-        "kind": "cluster",
-        "assets": [
-          "land_boulder_1"
-        ],
-        "region": [
-          0.105,
-          0.194,
-          0.849,
-          0.298
-        ],
-        "craft": [],
-        "min_count": 2
-      },
-      {
-        "id": "sando_gully",
-        "label": "cast-iron gully grate",
-        "priority": "P1",
-        "kind": "cluster",
-        "assets": [
-          "sando_gully"
-        ],
-        "region": [
-          0.219,
-          0.873,
-          0.675,
-          0.898
-        ],
-        "craft": [],
-        "min_count": 2
-      },
-      {
-        "id": "land_shrub_1",
-        "label": "shrub variant 1",
-        "priority": "P1",
-        "kind": "object",
-        "assets": [
-          "land_shrub_1"
-        ],
-        "region": [
-          0.119,
-          0.302,
-          0.146,
-          0.332
-        ],
-        "craft": []
+        "material": "granite"
       },
       {
         "id": "land_ground",
-        "label": "terrain heightfield",
+        "label": "山坡地形",
         "priority": "P2",
         "kind": "surface",
         "assets": [
           "land_ground"
         ],
         "region": [
+          0.28,
           0.0,
-          0.0,
-          1.0,
-          1.0
-        ],
-        "craft": []
+          0.84,
+          0.42
+        ]
       }
-    ]
+    ],
+    "lighting_targets": {
+      "key_direction": "画面右侧偏前的低角度暖阳，掠射左侧町屋立面与石阶踢面",
+      "key_color": "暖金 ~3500K",
+      "mood": "傍晚前的金色时刻，参道空无一人，安静庄重",
+      "must_have": [
+        "路面上有大片树影斑驳",
+        "石阶踢面受光、踏面略暗，级级分明",
+        "牌坊与林线之间有明暗分离",
+        "天空淡蓝无大块云"
+      ],
+      "sun_search_deg": 90.0,
+      "min_sun_lit_share": 0.12
+    },
+    "camera_match": {
+      "fix_lens": true,
+      "points": [
+        {
+          "label": "stair foot, left cheek outer corner",
+          "world": [
+            -2.09,
+            6.57,
+            0.0
+          ],
+          "image": [
+            0.335,
+            0.718
+          ]
+        },
+        {
+          "label": "stair foot, right cheek outer corner",
+          "world": [
+            2.09,
+            6.57,
+            0.0
+          ],
+          "image": [
+            0.676,
+            0.718
+          ]
+        },
+        {
+          "label": "bottom step, left inner end",
+          "world": [
+            -1.6,
+            6.57,
+            0.0
+          ],
+          "image": [
+            0.381,
+            0.715
+          ]
+        },
+        {
+          "label": "bottom step, right inner end",
+          "world": [
+            1.6,
+            6.57,
+            0.0
+          ],
+          "image": [
+            0.63,
+            0.715
+          ]
+        },
+        {
+          "label": "top tread nosing, left end",
+          "world": [
+            -1.6,
+            "y_stair_top",
+            "z_terrace"
+          ],
+          "image": [
+            0.417,
+            0.418
+          ]
+        },
+        {
+          "label": "top tread nosing, right end",
+          "world": [
+            1.6,
+            "y_stair_top",
+            "z_terrace"
+          ],
+          "image": [
+            0.59,
+            0.418
+          ]
+        },
+        {
+          "label": "paifang left centre post foot",
+          "world": [
+            -1.8,
+            "y_paifang",
+            "z_terrace"
+          ],
+          "image": [
+            0.441,
+            0.405
+          ]
+        },
+        {
+          "label": "paifang right centre post foot",
+          "world": [
+            1.8,
+            "y_paifang",
+            "z_terrace"
+          ],
+          "image": [
+            0.564,
+            0.405
+          ]
+        },
+        {
+          "label": "paifang left outer post foot",
+          "world": [
+            -4.3,
+            "y_paifang",
+            "z_terrace"
+          ],
+          "image": [
+            0.365,
+            0.4
+          ]
+        },
+        {
+          "label": "paifang right outer post foot",
+          "world": [
+            4.3,
+            "y_paifang",
+            "z_terrace"
+          ],
+          "image": [
+            0.64,
+            0.4
+          ]
+        },
+        {
+          "label": "paifang main ridge top centre",
+          "world": [
+            0.0,
+            "y_paifang",
+            "z_paifang_ridge"
+          ],
+          "image": [
+            0.5,
+            0.115
+          ]
+        },
+        {
+          "label": "left shop porch front column foot",
+          "world": [
+            "x_shop_l_porch",
+            "y_shop_l_porch",
+            0.0
+          ],
+          "image": [
+            0.142,
+            0.735
+          ]
+        },
+        {
+          "label": "right shop porch front column foot",
+          "world": [
+            "x_shop_r_porch",
+            "y_shop_r_porch",
+            0.0
+          ],
+          "image": [
+            0.921,
+            0.725
+          ]
+        }
+      ]
+    }
   }
 }

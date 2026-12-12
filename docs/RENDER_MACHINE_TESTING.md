@@ -1155,6 +1155,8 @@ foreach ($j in $cams) {
 Get-ChildItem scenes/hillside_approach/refs/*.png -ErrorAction SilentlyContinue | Select-Object Name, Length
 uv run python -m tools.batch_image_gen run scenes/hillside_approach/refs/visual_bible_jobs.json --workers 1
 
+# 注意（2026-12-12，#88）：hillside 三个机位已按参考图反求改了位置，refs/_layout 下旧粘土图作废；
+# 若 R22b 在 #88 合并前跑过，先对 hillside 三个机位重跑上面的粘土图命令，再做 R22d
 # R22d：起草目标任务单（先干跑看汇总，再 --write），然后生图
 foreach ($s in "vintage_old_school","demo_cozy_corner_v4","hillside_approach") {
   $m = "scenes/$s/scene_manifest.json"
