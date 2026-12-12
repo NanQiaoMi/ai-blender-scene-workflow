@@ -22,7 +22,7 @@
 │   ├── MODELING_CRAFT_GUIDE.md       # [v10 工艺圣经] 物理光影、v7-v10 大环境构造与 2x 查错规范
 │   ├── ARCHITECTURE.md               # 六阶段系统架构（v10）、模块边界与数据流
 │   ├── ARCH_GRID.md                  # 建筑模数网格、PIVOT_* 枢轴、SLOT_* 材质槽与仿真契约
-│   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-021）
+│   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-023）
 │   ├── REPLICATION_LOOP.md           # 镜头复刻闭环：shot_spec、保真度评分卡、迭代台账与标定
 │   ├── LOOKDEV.md                    # [P3] 通用 lookdev：lookdev.json 各段、默认行为与执行顺序
 │   ├── ENV_KITS.md                   # [P4] 环境套件：environments[] 参数、kit-expand 展开与字段归属规则
@@ -31,7 +31,7 @@
 ├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板 + 00c 复刻盘点读图模板
 ├── schemas/                          # JSON Schema 契约（兼容 v1.0 / v2.0 / v3.0）
 ├── tools/
-│   ├── replicate.py                  # 复刻闭环 CLI：spec-check / match-camera / run / score / status / review / target-jobs / candidates / pick-ref
+│   ├── replicate.py                  # 复刻闭环 CLI：spec-check / match-camera / sun-from-ref / run / score / status / review / target-jobs / candidates / pick-ref
 │   ├── lookdev.py                    # [P3] 通用 lookdev：plan（纯 Python）/ Blender 内总装+材质+成片，见 docs/LOOKDEV.md
 │   ├── blender_shot_probe.py         # （Blender 内运行）总装 + 相机射线探针 + 粘土渲染
 │   ├── manifest_tool.py              # 清单校验、脚手架、gen-jobs (--unlimited-cg)、coverage、detail-budget、kit-expand、new-scene 与 split-assets
@@ -65,6 +65,7 @@
 │   ├── clay_turntable.py             # EEVEE 粘土四视图转台渲染
 │   ├── stylized_shader.py            # 5.1 Raycast风化、水洼、多室/店招双图集、实例换色与扭曲岩层地形着色
 │   ├── lighting_env.py               # 5.1 多散射/双阶暮色流云、去穿帮黑旗与辅助光、Gobo、IES、Halation、距离雾与VFX校色
+│   ├── sun_from_ref.py               # [E2] 纯 numpy：参考图投影对 / 树影光斑椭圆 / 同材质明暗 → 太阳方位、高度与误差
 │   ├── lighting_plan.py              # [Q4] 纯 Python：太阳-镜头夹角分级、正面平光/阳光入窗检查、分镜头偷光建议、测光步进
 │   ├── lighting_rig.py               # [Q4/D5] 清单驱动灯光装置（天光日盘+云/补光默认关/实用灯白天自动关/真树树影）+ 分镜头光照计划 + 调色求解
 │   ├── tone_stats.py                 # [Q4] 纯 numpy 影调指纹（中间调/暗部深度/受光占比/色温/局部对比）与成片-参考对比
@@ -137,6 +138,7 @@ uv run python -m tools.scene_qa compare-lighting ref.png render.png [ref2.png re
 # 镜头复刻闭环（见 docs/REPLICATION_LOOP.md）：一轮 = 重建 + 总装 + 探针 + 粘土渲染 + 打分 + 台账
 uv run python -m tools.replicate spec-check scenes/<scene>/scene_manifest.json
 uv run python -m tools.replicate match-camera scenes/<scene>/scene_manifest.json --camera <Cam_ID> --overlay match.png [--write]
+uv run python -m tools.replicate sun-from-ref scenes/<scene>/scene_manifest.json --camera <Cam_ID> [--write]   # E2：按 sun_cues 从参考图反求太阳
 uv run python -m tools.replicate run scenes/<scene>/scene_manifest.json --camera <Cam_ID> --note "<本轮改了什么>"
 uv run python -m tools.replicate auto scenes/<scene>/scene_manifest.json --camera <Cam_ID> --max-iter 6   # D6：自动迭代到需要改模型为止
 uv run python -m tools.replicate status scenes/<scene>/scene_manifest.json

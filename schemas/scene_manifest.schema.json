@@ -1097,6 +1097,45 @@
               "description": "D5: clay probe may move the sun up to this many degrees when the planned sun reaches less than min_sun_lit_share of the frame."
             },
             "min_sun_lit_share": { "type": "number", "minimum": 0, "maximum": 1 },
+            "sun_cues": {
+              "type": "array",
+              "description": "E2: cues for the reference's sun direction (blender_lib/sun_from_ref.py): shadow = known caster point + where its shadow lands in the reference on a plane; dapple = a box of leaf-dappled ground whose sun spots (pinhole images of the sun) give azimuth and elevation; shading = same-material regions with known normals (weak on AI references: mostly picks the side).",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind"],
+                "properties": {
+                  "kind": { "enum": ["shadow", "shading", "dapple"] },
+                  "label": { "type": "string" },
+                  "caster": { "$ref": "#/$defs/vec3" },
+                  "shadow": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 2, "maxItems": 2 },
+                  "plane": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["axis", "value"],
+                    "properties": { "axis": { "enum": ["x", "y", "z"] }, "value": { "type": "number" } }
+                  },
+                  "group": { "type": "string", "minLength": 1 },
+                  "box": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 4, "maxItems": 4 },
+                  "normal": { "$ref": "#/$defs/vec3" }
+                },
+                "allOf": [
+                  { "if": { "properties": { "kind": { "const": "shadow" } } }, "then": { "required": ["caster", "shadow"] } },
+                  { "if": { "properties": { "kind": { "const": "shading" } } }, "then": { "required": ["box", "normal"] } },
+                  { "if": { "properties": { "kind": { "const": "dapple" } } }, "then": { "required": ["box"] } }
+                ]
+              }
+            },
+            "sun_from_ref": {
+              "type": "object",
+              "description": "E2: written by `replicate sun-from-ref --write`: the solved sun and how sure it is.",
+              "properties": {
+                "rotation_deg": { "type": "number" },
+                "elevation_deg": { "type": "number" },
+                "spread_deg": { "type": "number" },
+                "source": { "type": "string" }
+              }
+            },
             "cloud_coverage": { "type": "number", "minimum": 0, "maximum": 1 },
             "fill_lights": {
               "type": "array",

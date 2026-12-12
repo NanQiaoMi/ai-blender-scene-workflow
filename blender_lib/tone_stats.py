@@ -46,6 +46,27 @@ def _local_contrast(log_y: np.ndarray, block: int = 16) -> float:
     return float(tiles.std(axis=(1, 3)).mean())
 
 
+def dapple_index(y: np.ndarray, lit_factor: float = 2.0) -> float:
+    """Edge pixels of the sunlit mask per sunlit pixel (after a 3x3 blur against noise).
+
+    One big sun patch scores low (~0.1-0.2: only its outline); light broken up by leaves
+    scores high (golden-hour references with tree dapple: 0.36-0.40). 0 when < 1 % is lit.
+    """
+    p = np.pad(y, 1, mode="edge")
+    h, w = y.shape
+    yb = sum(p[i : i + h, j : j + w] for i in range(3) for j in range(3)) / 9.0
+    m = yb > lit_factor * float(np.percentile(yb, 50.0))
+    lit = int(m.sum())
+    if lit < 0.01 * m.size:
+        return 0.0
+    inner = m.copy()
+    inner[1:, :] &= m[:-1, :]
+    inner[:-1, :] &= m[1:, :]
+    inner[:, 1:] &= m[:, :-1]
+    inner[:, :-1] &= m[:, 1:]
+    return float((m & ~inner).sum()) / lit
+
+
 def tone_stats(rgb: np.ndarray) -> dict[str, float]:
     """Return the lighting fingerprint of a display-referred sRGB frame.
 
@@ -59,6 +80,7 @@ def tone_stats(rgb: np.ndarray) -> dict[str, float]:
       * ``saturation``     – mean HSV saturation.
       * ``warmth``         – mean ``R - B`` in display space (positive = warm).
       * ``local_contrast`` – mean per-tile std of log2 luminance.
+      * ``dapple``         – `dapple_index`: how broken up the sunlit areas are (tree dapple).
     """
     arr = np.asarray(rgb, dtype=np.float32)
     if arr.ndim != 3 or arr.shape[2] < 3:
@@ -83,6 +105,7 @@ def tone_stats(rgb: np.ndarray) -> dict[str, float]:
         "saturation": round(float(sat.mean()), 4),
         "warmth": round(float((arr[..., 0] - arr[..., 2]).mean()), 4),
         "local_contrast": round(_local_contrast(np.log2(y + 1e-3)), 4),
+        "dapple": round(dapple_index(y), 4),
     }
 
 
@@ -98,6 +121,9 @@ DEFAULT_LIGHTING_TOLERANCES: dict[str, float] = {
     "warmth": 0.08,
     "local_contrast_ratio_low": 0.65,
     "local_contrast_ratio_high": 1.45,
+    # E2: only judged when the reference itself is dappled (>= dapple_ref_min)
+    "dapple_ref_min": 0.3,
+    "dapple_ratio_low": 0.65,
 }
 
 
@@ -177,6 +203,19 @@ def compare_lighting_stats(
         )
         hints.append("抬起阴影（天空补光/反光板），软化太阳角直径")
 
+    dapple_ratio = None
+    if "dapple" in ref and "dapple" in render and ref["dapple"] >= tol["dapple_ref_min"]:
+        dapple_ratio = render["dapple"] / max(ref["dapple"], _EPS)
+        if dapple_ratio < tol["dapple_ratio_low"]:
+            issues.append(
+                f"DAPPLE_MISSING: 树叶斑驳只有参考的 {dapple_ratio:.2f} 倍"
+                f"（{render['dapple']:.2f} vs {ref['dapple']:.2f}），受光面是整块的"
+            )
+            hints.append(
+                "让树冠真的挡在太阳路径上（foliage_shadows: geometry，太阳方向按 sun-from-ref），"
+                "或在 lighting.rig.gobos 加树叶 gobo"
+            )
+
     return {
         "passed": not issues,
         "issues": issues,
@@ -189,5 +228,6 @@ def compare_lighting_stats(
             "saturation": round(sat_delta, 4),
             "warmth": round(warm_delta, 4),
             "local_contrast_ratio": round(ratio, 3),
+            "dapple_ratio": None if dapple_ratio is None else round(dapple_ratio, 3),
         },
     }

@@ -1294,6 +1294,98 @@ def cmd_match_camera(args: argparse.Namespace) -> int:
     return 0
 
 
+# --------------------------------------------------------------------------- sun (E2)
+
+
+def sun_from_ref_update(
+    manifest: dict[str, Any], cam: dict[str, Any], result: dict[str, Any]
+) -> dict[str, Any]:
+    """Fields `sun-from-ref --write` puts on the camera (pure): the solved sun becomes the
+    shot's planned sun and the search window shrinks to the solve's spread."""
+    from blender_lib.sun_from_ref import search_window_deg
+
+    lt = dict((cam.get("shot_spec") or {}).get("lighting_targets") or {})
+    cur = lt.get("sun_search_deg")
+    lt["sun_elevation_deg"] = float(result["elevation_deg"])
+    lt["sun_search_deg"] = search_window_deg(result["spread_deg"], cur)
+    lt["sun_from_ref"] = {
+        k: result[k] for k in ("rotation_deg", "elevation_deg", "spread_deg", "source")
+    }
+    return {"sun_rotation_override_deg": float(result["rotation_deg"]), "lighting_targets": lt}
+
+
+def cmd_sun_from_ref(args: argparse.Namespace) -> int:
+    from blender_lib.lighting_plan import (
+        classify_sun_angle,
+        resolve_sun,
+        shot_sun_angle,
+        sun_vector,
+    )
+    from blender_lib.sun_from_ref import estimate_sun
+
+    manifest = load_manifest(args.manifest)
+    cam = camera_cfg(manifest, args.camera)
+    lt = (cam.get("shot_spec") or {}).get("lighting_targets") or {}
+    cues = lt.get("sun_cues") or []
+    if not cues:
+        raise SystemExit(f"{args.camera}: shot_spec.lighting_targets.sun_cues is empty")
+    rgb = None
+    if any(c.get("kind") in ("shading", "dapple") for c in cues):
+        with Image.open(args.manifest.parent / cam["reference_image"]) as im:
+            rgb = np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
+    base = resolve_sun(dict(manifest.get("lighting") or {}))
+    cur_rot = float(cam.get("sun_rotation_override_deg", base["rotation_deg"]))
+    cur_elev = float(lt.get("sun_elevation_deg", base["elevation_deg"]))
+    res = estimate_sun(cam, cues, rgb, prior=sun_vector(cur_elev, cur_rot))
+    off = float(
+        np.degrees(
+            np.arccos(
+                np.clip(
+                    np.dot(
+                        sun_vector(cur_elev, cur_rot),
+                        sun_vector(res["elevation_deg"], res["rotation_deg"]),
+                    ),
+                    -1.0,
+                    1.0,
+                )
+            )
+        )
+    )
+    cls = classify_sun_angle(
+        shot_sun_angle(cam["location_m"], cam["target_m"], res["rotation_deg"])
+    )
+    print(
+        f"{args.camera}: sun rotation {res['rotation_deg']:.1f} deg, elevation "
+        f"{res['elevation_deg']:.1f} deg, spread {res['spread_deg']:.1f} deg "
+        f"(from {res['source']}; cues: {res['cues']}); shot class: {cls}"
+    )
+    if res.get("dapple"):
+        d = res["dapple"]
+        print(
+            f"  dapple: {d['spots']} sun spots, elevation {d['elevation_deg']:.1f} deg, "
+            f"elongation spread {d['elongation_spread_deg']:.1f} deg, side from {d['side_from']}"
+        )
+    for key, what in (("dapple_agrees_deg", "dapple"), ("shading_agrees_deg", "shading")):
+        if key in res:
+            print(f"  {what} cues point {res[key]:.1f} deg away from the chosen direction")
+    for note in res.get("notes") or []:
+        print(f"  [warn] {note}")
+    print(
+        f"  planned sun now: rotation {cur_rot:.1f}, elevation {cur_elev:.1f} -> {off:.1f} deg off"
+    )
+    fields = sun_from_ref_update(manifest, cam, res)
+    print(
+        f"  sun_search_deg: {lt.get('sun_search_deg')} -> "
+        f"{fields['lighting_targets']['sun_search_deg']:.0f}"
+    )
+    if args.write:
+        cam["sun_rotation_override_deg"] = fields["sun_rotation_override_deg"]
+        cam.setdefault("shot_spec", {})["lighting_targets"] = fields["lighting_targets"]
+        _write_manifest(args.manifest, manifest)
+        print(f"  written to {args.manifest}")
+    return 0
+
+
 # --------------------------------------------------------------------------- board (D7)
 
 
@@ -1523,6 +1615,12 @@ def _build_parser() -> argparse.ArgumentParser:
     mc.add_argument("--write", action="store_true", help="write location/target/lens back")
     mc.add_argument("--force", action="store_true", help="write even if rms is high")
     mc.set_defaults(func=cmd_match_camera)
+
+    sf = sub.add_parser("sun-from-ref", help="E2: solve the reference's sun from sun_cues.")
+    sf.add_argument("manifest", type=Path)
+    sf.add_argument("--camera", required=True)
+    sf.add_argument("--write", action="store_true", help="make it the shot's planned sun")
+    sf.set_defaults(func=cmd_sun_from_ref)
 
     st = sub.add_parser("status", help="Show ledger history per camera.")
     st.add_argument("manifest", type=Path)
