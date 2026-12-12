@@ -11,7 +11,9 @@
       "四栋町屋全是四坡灰瓦顶；清单 shop2、shop3 是双坡顶",
       "挡土墙平台很宽，平台边沿有一排矮栏与小石灯；石阶两侧有斜挡墙与抱鼓石",
       "山坡从平台后方一直到画面顶部全被森林覆盖，左侧有逐层变淡的远山",
-      "町屋周围有花岗岩矮墙院落与庭院树"
+      "町屋周围有花岗岩矮墙院落与庭院树",
+      "相机反求（2026-12-12，强制写入，RMS 17.6px，28mm 固定）：概念图本身透视不一致（石阶夸张、路灯与路面对不上），12px 以下解不出；机位已从东南角斜看改为街道上空约 14m 向北俯看",
+      "参考图有远山空气透视，但粘土探针的 clay 雾（world volume）在 EEVEE 下会把整帧渲黑，暂不开 aerial_perspective，修好后再加回"
     ],
     "elements": [
       {
@@ -318,11 +320,180 @@
         "左侧远山逐层变淡变蓝"
       ],
       "sun_search_deg": 90.0,
-      "min_sun_lit_share": 0.12,
-      "aerial_perspective": {
-        "strength": 0.3,
-        "reason": "参考图左侧远山逐层变淡变蓝，需要距离雾拉开纵深"
-      }
+      "min_sun_lit_share": 0.12
+    },
+    "camera_match": {
+      "fix_lens": true,
+      "points": [
+        {
+          "label": "bottom step, left inner end",
+          "world": [
+            -1.6,
+            6.57,
+            0.0
+          ],
+          "image": [
+            0.508,
+            0.49
+          ]
+        },
+        {
+          "label": "bottom step, right inner end",
+          "world": [
+            1.6,
+            6.57,
+            0.0
+          ],
+          "image": [
+            0.625,
+            0.49
+          ]
+        },
+        {
+          "label": "top tread nosing, left end",
+          "world": [
+            -1.6,
+            "y_stair_top",
+            "z_terrace"
+          ],
+          "image": [
+            0.547,
+            0.305
+          ]
+        },
+        {
+          "label": "top tread nosing, right end",
+          "world": [
+            1.6,
+            "y_stair_top",
+            "z_terrace"
+          ],
+          "image": [
+            0.635,
+            0.305
+          ]
+        },
+        {
+          "label": "paifang left outer post foot",
+          "world": [
+            -4.3,
+            "y_paifang",
+            "z_terrace"
+          ],
+          "image": [
+            0.524,
+            0.29
+          ]
+        },
+        {
+          "label": "paifang right outer post foot",
+          "world": [
+            4.3,
+            "y_paifang",
+            "z_terrace"
+          ],
+          "image": [
+            0.679,
+            0.29
+          ]
+        },
+        {
+          "label": "paifang main ridge top centre",
+          "world": [
+            0.0,
+            "y_paifang",
+            "z_paifang_ridge"
+          ],
+          "image": [
+            0.603,
+            0.115
+          ]
+        },
+        {
+          "label": "paifang left centre post foot",
+          "world": [
+            -1.8,
+            "y_paifang",
+            "z_terrace"
+          ],
+          "image": [
+            0.566,
+            0.29
+          ]
+        },
+        {
+          "label": "street centreline near the bottom edge",
+          "world": [
+            0.0,
+            "y_road_near",
+            0.0
+          ],
+          "image": [
+            0.447,
+            0.95
+          ]
+        },
+        {
+          "label": "street centreline at the stair foot",
+          "world": [
+            0.0,
+            "y_road_mid",
+            0.0
+          ],
+          "image": [
+            0.553,
+            0.5
+          ]
+        },
+        {
+          "label": "screen-left near lamp foot",
+          "world": [
+            "x_lamp_w",
+            "y_lamp_w1",
+            0.0
+          ],
+          "image": [
+            0.272,
+            0.84
+          ]
+        },
+        {
+          "label": "screen-left near lamp pole top",
+          "world": [
+            "x_lamp_w",
+            "y_lamp_w1",
+            4.2
+          ],
+          "image": [
+            0.272,
+            0.645
+          ]
+        },
+        {
+          "label": "screen-right near lamp foot",
+          "world": [
+            "x_lamp_e",
+            "y_lamp_e1",
+            0.0
+          ],
+          "image": [
+            0.68,
+            0.955
+          ]
+        },
+        {
+          "label": "screen-right near lamp pole top",
+          "world": [
+            "x_lamp_e",
+            "y_lamp_e1",
+            4.2
+          ],
+          "image": [
+            0.68,
+            0.73
+          ]
+        }
+      ]
     }
   }
 }

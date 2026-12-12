@@ -11,7 +11,9 @@
       "石阶在参考图里约 25 级、挡土墙高约等于一层半町屋；清单 18 级、墙高 2.88m，比例偏矮",
       "牌坊顶到画面约 1/10 高，屋脊在林线以下；背景山坡被针叶林满铺，不露土",
       "町屋前有低矮花岗岩花池与灌木，清单里还没有这类资产",
-      "路灯是深绿铸铁单臂鹅颈灯，左右各一根立在人行道外沿"
+      "路灯是深绿铸铁单臂鹅颈灯，左右各一根立在人行道外沿",
+      "相机反求（2026-12-12，RMS 4.1px，28mm 固定）：参考图石阶更陡——顶沿约在 y≈11.5、平台高约 2.3m（清单 y=14.5、2.88m）；牌坊约在 y≈21.3（清单 19.6）",
+      "反求出的两侧町屋门廊前柱在 x≈-4.3 / +5.1、y≈6.1~6.3，即紧挨石阶脚；清单町屋止于 y=-3，整排要北移约 9m 才能在这个机位里夹住画面"
     ],
     "elements": [
       {
@@ -289,6 +291,167 @@
       ],
       "sun_search_deg": 90.0,
       "min_sun_lit_share": 0.12
+    },
+    "camera_match": {
+      "fix_lens": true,
+      "points": [
+        {
+          "label": "stair foot, left cheek outer corner",
+          "world": [
+            -2.09,
+            6.57,
+            0.0
+          ],
+          "image": [
+            0.335,
+            0.718
+          ]
+        },
+        {
+          "label": "stair foot, right cheek outer corner",
+          "world": [
+            2.09,
+            6.57,
+            0.0
+          ],
+          "image": [
+            0.676,
+            0.718
+          ]
+        },
+        {
+          "label": "bottom step, left inner end",
+          "world": [
+            -1.6,
+            6.57,
+            0.0
+          ],
+          "image": [
+            0.381,
+            0.715
+          ]
+        },
+        {
+          "label": "bottom step, right inner end",
+          "world": [
+            1.6,
+            6.57,
+            0.0
+          ],
+          "image": [
+            0.63,
+            0.715
+          ]
+        },
+        {
+          "label": "top tread nosing, left end",
+          "world": [
+            -1.6,
+            "y_stair_top",
+            "z_terrace"
+          ],
+          "image": [
+            0.417,
+            0.418
+          ]
+        },
+        {
+          "label": "top tread nosing, right end",
+          "world": [
+            1.6,
+            "y_stair_top",
+            "z_terrace"
+          ],
+          "image": [
+            0.59,
+            0.418
+          ]
+        },
+        {
+          "label": "paifang left centre post foot",
+          "world": [
+            -1.8,
+            "y_paifang",
+            "z_terrace"
+          ],
+          "image": [
+            0.441,
+            0.405
+          ]
+        },
+        {
+          "label": "paifang right centre post foot",
+          "world": [
+            1.8,
+            "y_paifang",
+            "z_terrace"
+          ],
+          "image": [
+            0.564,
+            0.405
+          ]
+        },
+        {
+          "label": "paifang left outer post foot",
+          "world": [
+            -4.3,
+            "y_paifang",
+            "z_terrace"
+          ],
+          "image": [
+            0.365,
+            0.4
+          ]
+        },
+        {
+          "label": "paifang right outer post foot",
+          "world": [
+            4.3,
+            "y_paifang",
+            "z_terrace"
+          ],
+          "image": [
+            0.64,
+            0.4
+          ]
+        },
+        {
+          "label": "paifang main ridge top centre",
+          "world": [
+            0.0,
+            "y_paifang",
+            "z_paifang_ridge"
+          ],
+          "image": [
+            0.5,
+            0.115
+          ]
+        },
+        {
+          "label": "left shop porch front column foot",
+          "world": [
+            "x_shop_l_porch",
+            "y_shop_l_porch",
+            0.0
+          ],
+          "image": [
+            0.142,
+            0.735
+          ]
+        },
+        {
+          "label": "right shop porch front column foot",
+          "world": [
+            "x_shop_r_porch",
+            "y_shop_r_porch",
+            0.0
+          ],
+          "image": [
+            0.921,
+            0.725
+          ]
+        }
+      ]
     }
   }
 }

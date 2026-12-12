@@ -11,7 +11,9 @@
       "两侧町屋沿街是连续的单坡瓦顶长廊（方石柱、多开间），不是每户一个小山花门廊",
       "参道两侧有成排行道树与路灯，路灯约 6–10 根逐渐变小；清单路灯间距 12m 且无行道树",
       "参道尽头是被森林满铺的山丘；当前地形只在北/东/西三面起坡，南端是平地",
-      "街道比参考图宽：参考图车行道约占人行道两倍宽，町屋前有花池"
+      "街道比参考图宽：参考图车行道约占人行道两倍宽，町屋前有花池",
+      "相机反求（2026-12-12，RMS 9.7px，24mm 固定）：参考图抱鼓石在 x≈±3.1~3.6（清单 ±1.87），石阶约 7m 宽，比清单 4.2m 宽得多",
+      "反求出的近处路灯在 x≈+3.4 / -3.7、y≈1.4~1.8，近处町屋门廊前柱在 y≈0.1~1.4；与 Cam_01 一致：町屋应更靠近石阶"
     ],
     "elements": [
       {
@@ -245,6 +247,167 @@
       ],
       "sun_search_deg": 90.0,
       "min_sun_lit_share": 0.12
+    },
+    "camera_match": {
+      "fix_lens": true,
+      "points": [
+        {
+          "label": "screen-left drum stone plinth foot (east cheek)",
+          "world": [
+            "x_drum_e",
+            6.4,
+            0.0
+          ],
+          "image": [
+            0.225,
+            0.815
+          ]
+        },
+        {
+          "label": "screen-right drum stone plinth foot (west cheek)",
+          "world": [
+            "x_drum_w",
+            6.4,
+            0.0
+          ],
+          "image": [
+            0.81,
+            0.8
+          ]
+        },
+        {
+          "label": "street centreline at the stair foot",
+          "world": [
+            0.0,
+            "y_road_near",
+            0.0
+          ],
+          "image": [
+            0.537,
+            0.78
+          ]
+        },
+        {
+          "label": "street centreline at the far end",
+          "world": [
+            0.0,
+            "y_road_far",
+            0.0
+          ],
+          "image": [
+            0.51,
+            0.33
+          ]
+        },
+        {
+          "label": "screen-left near lamp pole top",
+          "world": [
+            "x_lamp_e",
+            "y_lamp_e1",
+            4.2
+          ],
+          "image": [
+            0.338,
+            0.255
+          ]
+        },
+        {
+          "label": "screen-right near lamp pole top",
+          "world": [
+            "x_lamp_w",
+            "y_lamp_w1",
+            4.2
+          ],
+          "image": [
+            0.73,
+            0.27
+          ]
+        },
+        {
+          "label": "screen-left second lamp pole top",
+          "world": [
+            "x_lamp_e",
+            "y_lamp_e2",
+            4.2
+          ],
+          "image": [
+            0.39,
+            0.29
+          ]
+        },
+        {
+          "label": "screen-left near lamp foot (east kerb)",
+          "world": [
+            "x_lamp_e",
+            "y_lamp_e1",
+            0.0
+          ],
+          "image": [
+            0.34,
+            0.62
+          ]
+        },
+        {
+          "label": "screen-left second lamp foot",
+          "world": [
+            "x_lamp_e",
+            "y_lamp_e2",
+            0.0
+          ],
+          "image": [
+            0.39,
+            0.525
+          ]
+        },
+        {
+          "label": "screen-right near lamp foot (west kerb)",
+          "world": [
+            "x_lamp_w",
+            "y_lamp_w1",
+            0.0
+          ],
+          "image": [
+            0.73,
+            0.62
+          ]
+        },
+        {
+          "label": "screen-right second lamp foot",
+          "world": [
+            "x_lamp_w",
+            "y_lamp_w2",
+            0.0
+          ],
+          "image": [
+            0.618,
+            0.44
+          ]
+        },
+        {
+          "label": "screen-left shop porch front column foot",
+          "world": [
+            "x_porch_e",
+            "y_porch_e",
+            0.0
+          ],
+          "image": [
+            0.24,
+            0.61
+          ]
+        },
+        {
+          "label": "screen-right shop porch front column foot",
+          "world": [
+            "x_porch_w",
+            "y_porch_w",
+            0.0
+          ],
+          "image": [
+            0.825,
+            0.585
+          ]
+        }
+      ]
     }
   }
 }

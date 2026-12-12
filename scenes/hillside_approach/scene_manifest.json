@@ -42,14 +42,14 @@
       ],
       "lens_mm": 28.0,
       "location_m": [
-        0.9,
-        -9.0,
-        1.6
+        -0.073,
+        -2.893,
+        2.787
       ],
       "target_m": [
-        0.0,
-        18.0,
-        5.0
+        -0.06,
+        24.191,
+        -0.011
       ],
       "dof_fstop": 8.0,
       "is_active": true,
@@ -64,7 +64,9 @@
           "石阶在参考图里约 25 级、挡土墙高约等于一层半町屋；清单 18 级、墙高 2.88m，比例偏矮",
           "牌坊顶到画面约 1/10 高，屋脊在林线以下；背景山坡被针叶林满铺，不露土",
           "町屋前有低矮花岗岩花池与灌木，清单里还没有这类资产",
-          "路灯是深绿铸铁单臂鹅颈灯，左右各一根立在人行道外沿"
+          "路灯是深绿铸铁单臂鹅颈灯，左右各一根立在人行道外沿",
+          "相机反求（2026-12-12，RMS 4.1px，28mm 固定）：参考图石阶更陡——顶沿约在 y≈11.5、平台高约 2.3m（清单 y=14.5、2.88m）；牌坊约在 y≈21.3（清单 19.6）",
+          "反求出的两侧町屋门廊前柱在 x≈-4.3 / +5.1、y≈6.1~6.3，即紧挨石阶脚；清单町屋止于 y=-3，整排要北移约 9m 才能在这个机位里夹住画面"
         ],
         "elements": [
           {
@@ -342,6 +344,167 @@
           ],
           "sun_search_deg": 90.0,
           "min_sun_lit_share": 0.12
+        },
+        "camera_match": {
+          "fix_lens": true,
+          "points": [
+            {
+              "label": "stair foot, left cheek outer corner",
+              "world": [
+                -2.09,
+                6.57,
+                0.0
+              ],
+              "image": [
+                0.335,
+                0.718
+              ]
+            },
+            {
+              "label": "stair foot, right cheek outer corner",
+              "world": [
+                2.09,
+                6.57,
+                0.0
+              ],
+              "image": [
+                0.676,
+                0.718
+              ]
+            },
+            {
+              "label": "bottom step, left inner end",
+              "world": [
+                -1.6,
+                6.57,
+                0.0
+              ],
+              "image": [
+                0.381,
+                0.715
+              ]
+            },
+            {
+              "label": "bottom step, right inner end",
+              "world": [
+                1.6,
+                6.57,
+                0.0
+              ],
+              "image": [
+                0.63,
+                0.715
+              ]
+            },
+            {
+              "label": "top tread nosing, left end",
+              "world": [
+                -1.6,
+                "y_stair_top",
+                "z_terrace"
+              ],
+              "image": [
+                0.417,
+                0.418
+              ]
+            },
+            {
+              "label": "top tread nosing, right end",
+              "world": [
+                1.6,
+                "y_stair_top",
+                "z_terrace"
+              ],
+              "image": [
+                0.59,
+                0.418
+              ]
+            },
+            {
+              "label": "paifang left centre post foot",
+              "world": [
+                -1.8,
+                "y_paifang",
+                "z_terrace"
+              ],
+              "image": [
+                0.441,
+                0.405
+              ]
+            },
+            {
+              "label": "paifang right centre post foot",
+              "world": [
+                1.8,
+                "y_paifang",
+                "z_terrace"
+              ],
+              "image": [
+                0.564,
+                0.405
+              ]
+            },
+            {
+              "label": "paifang left outer post foot",
+              "world": [
+                -4.3,
+                "y_paifang",
+                "z_terrace"
+              ],
+              "image": [
+                0.365,
+                0.4
+              ]
+            },
+            {
+              "label": "paifang right outer post foot",
+              "world": [
+                4.3,
+                "y_paifang",
+                "z_terrace"
+              ],
+              "image": [
+                0.64,
+                0.4
+              ]
+            },
+            {
+              "label": "paifang main ridge top centre",
+              "world": [
+                0.0,
+                "y_paifang",
+                "z_paifang_ridge"
+              ],
+              "image": [
+                0.5,
+                0.115
+              ]
+            },
+            {
+              "label": "left shop porch front column foot",
+              "world": [
+                "x_shop_l_porch",
+                "y_shop_l_porch",
+                0.0
+              ],
+              "image": [
+                0.142,
+                0.735
+              ]
+            },
+            {
+              "label": "right shop porch front column foot",
+              "world": [
+                "x_shop_r_porch",
+                "y_shop_r_porch",
+                0.0
+              ],
+              "image": [
+                0.921,
+                0.725
+              ]
+            }
+          ]
         }
       }
     },
@@ -354,14 +517,14 @@
       ],
       "lens_mm": 24.0,
       "location_m": [
-        -0.6,
-        11.0,
-        3.2
+        0.35,
+        13.453,
+        3.765
       ],
       "target_m": [
-        0.0,
-        -24.0,
-        1.2
+        0.802,
+        -20.961,
+        -2.932
       ],
       "dof_fstop": 8.0,
       "is_active": false,
@@ -376,7 +539,9 @@
           "两侧町屋沿街是连续的单坡瓦顶长廊（方石柱、多开间），不是每户一个小山花门廊",
           "参道两侧有成排行道树与路灯，路灯约 6–10 根逐渐变小；清单路灯间距 12m 且无行道树",
           "参道尽头是被森林满铺的山丘；当前地形只在北/东/西三面起坡，南端是平地",
-          "街道比参考图宽：参考图车行道约占人行道两倍宽，町屋前有花池"
+          "街道比参考图宽：参考图车行道约占人行道两倍宽，町屋前有花池",
+          "相机反求（2026-12-12，RMS 9.7px，24mm 固定）：参考图抱鼓石在 x≈±3.1~3.6（清单 ±1.87），石阶约 7m 宽，比清单 4.2m 宽得多",
+          "反求出的近处路灯在 x≈+3.4 / -3.7、y≈1.4~1.8，近处町屋门廊前柱在 y≈0.1~1.4；与 Cam_01 一致：町屋应更靠近石阶"
         ],
         "elements": [
           {
@@ -610,6 +775,167 @@
           ],
           "sun_search_deg": 90.0,
           "min_sun_lit_share": 0.12
+        },
+        "camera_match": {
+          "fix_lens": true,
+          "points": [
+            {
+              "label": "screen-left drum stone plinth foot (east cheek)",
+              "world": [
+                "x_drum_e",
+                6.4,
+                0.0
+              ],
+              "image": [
+                0.225,
+                0.815
+              ]
+            },
+            {
+              "label": "screen-right drum stone plinth foot (west cheek)",
+              "world": [
+                "x_drum_w",
+                6.4,
+                0.0
+              ],
+              "image": [
+                0.81,
+                0.8
+              ]
+            },
+            {
+              "label": "street centreline at the stair foot",
+              "world": [
+                0.0,
+                "y_road_near",
+                0.0
+              ],
+              "image": [
+                0.537,
+                0.78
+              ]
+            },
+            {
+              "label": "street centreline at the far end",
+              "world": [
+                0.0,
+                "y_road_far",
+                0.0
+              ],
+              "image": [
+                0.51,
+                0.33
+              ]
+            },
+            {
+              "label": "screen-left near lamp pole top",
+              "world": [
+                "x_lamp_e",
+                "y_lamp_e1",
+                4.2
+              ],
+              "image": [
+                0.338,
+                0.255
+              ]
+            },
+            {
+              "label": "screen-right near lamp pole top",
+              "world": [
+                "x_lamp_w",
+                "y_lamp_w1",
+                4.2
+              ],
+              "image": [
+                0.73,
+                0.27
+              ]
+            },
+            {
+              "label": "screen-left second lamp pole top",
+              "world": [
+                "x_lamp_e",
+                "y_lamp_e2",
+                4.2
+              ],
+              "image": [
+                0.39,
+                0.29
+              ]
+            },
+            {
+              "label": "screen-left near lamp foot (east kerb)",
+              "world": [
+                "x_lamp_e",
+                "y_lamp_e1",
+                0.0
+              ],
+              "image": [
+                0.34,
+                0.62
+              ]
+            },
+            {
+              "label": "screen-left second lamp foot",
+              "world": [
+                "x_lamp_e",
+                "y_lamp_e2",
+                0.0
+              ],
+              "image": [
+                0.39,
+                0.525
+              ]
+            },
+            {
+              "label": "screen-right near lamp foot (west kerb)",
+              "world": [
+                "x_lamp_w",
+                "y_lamp_w1",
+                0.0
+              ],
+              "image": [
+                0.73,
+                0.62
+              ]
+            },
+            {
+              "label": "screen-right second lamp foot",
+              "world": [
+                "x_lamp_w",
+                "y_lamp_w2",
+                0.0
+              ],
+              "image": [
+                0.618,
+                0.44
+              ]
+            },
+            {
+              "label": "screen-left shop porch front column foot",
+              "world": [
+                "x_porch_e",
+                "y_porch_e",
+                0.0
+              ],
+              "image": [
+                0.24,
+                0.61
+              ]
+            },
+            {
+              "label": "screen-right shop porch front column foot",
+              "world": [
+                "x_porch_w",
+                "y_porch_w",
+                0.0
+              ],
+              "image": [
+                0.825,
+                0.585
+              ]
+            }
+          ]
         }
       }
     },
@@ -622,14 +948,14 @@
       ],
       "lens_mm": 28.0,
       "location_m": [
-        26.0,
-        -40.0,
-        15.0
+        4.04,
+        -21.622,
+        14.038
       ],
       "target_m": [
-        0.0,
-        0.0,
-        3.0
+        -7.641,
+        28.149,
+        -11.796
       ],
       "dof_fstop": 8.0,
       "is_active": false,
@@ -644,7 +970,9 @@
           "四栋町屋全是四坡灰瓦顶；清单 shop2、shop3 是双坡顶",
           "挡土墙平台很宽，平台边沿有一排矮栏与小石灯；石阶两侧有斜挡墙与抱鼓石",
           "山坡从平台后方一直到画面顶部全被森林覆盖，左侧有逐层变淡的远山",
-          "町屋周围有花岗岩矮墙院落与庭院树"
+          "町屋周围有花岗岩矮墙院落与庭院树",
+          "相机反求（2026-12-12，强制写入，RMS 17.6px，28mm 固定）：概念图本身透视不一致（石阶夸张、路灯与路面对不上），12px 以下解不出；机位已从东南角斜看改为街道上空约 14m 向北俯看",
+          "参考图有远山空气透视，但粘土探针的 clay 雾（world volume）在 EEVEE 下会把整帧渲黑，暂不开 aerial_perspective，修好后再加回"
         ],
         "elements": [
           {
@@ -951,11 +1279,180 @@
             "左侧远山逐层变淡变蓝"
           ],
           "sun_search_deg": 90.0,
-          "min_sun_lit_share": 0.12,
-          "aerial_perspective": {
-            "strength": 0.3,
-            "reason": "参考图左侧远山逐层变淡变蓝，需要距离雾拉开纵深"
-          }
+          "min_sun_lit_share": 0.12
+        },
+        "camera_match": {
+          "fix_lens": true,
+          "points": [
+            {
+              "label": "bottom step, left inner end",
+              "world": [
+                -1.6,
+                6.57,
+                0.0
+              ],
+              "image": [
+                0.508,
+                0.49
+              ]
+            },
+            {
+              "label": "bottom step, right inner end",
+              "world": [
+                1.6,
+                6.57,
+                0.0
+              ],
+              "image": [
+                0.625,
+                0.49
+              ]
+            },
+            {
+              "label": "top tread nosing, left end",
+              "world": [
+                -1.6,
+                "y_stair_top",
+                "z_terrace"
+              ],
+              "image": [
+                0.547,
+                0.305
+              ]
+            },
+            {
+              "label": "top tread nosing, right end",
+              "world": [
+                1.6,
+                "y_stair_top",
+                "z_terrace"
+              ],
+              "image": [
+                0.635,
+                0.305
+              ]
+            },
+            {
+              "label": "paifang left outer post foot",
+              "world": [
+                -4.3,
+                "y_paifang",
+                "z_terrace"
+              ],
+              "image": [
+                0.524,
+                0.29
+              ]
+            },
+            {
+              "label": "paifang right outer post foot",
+              "world": [
+                4.3,
+                "y_paifang",
+                "z_terrace"
+              ],
+              "image": [
+                0.679,
+                0.29
+              ]
+            },
+            {
+              "label": "paifang main ridge top centre",
+              "world": [
+                0.0,
+                "y_paifang",
+                "z_paifang_ridge"
+              ],
+              "image": [
+                0.603,
+                0.115
+              ]
+            },
+            {
+              "label": "paifang left centre post foot",
+              "world": [
+                -1.8,
+                "y_paifang",
+                "z_terrace"
+              ],
+              "image": [
+                0.566,
+                0.29
+              ]
+            },
+            {
+              "label": "street centreline near the bottom edge",
+              "world": [
+                0.0,
+                "y_road_near",
+                0.0
+              ],
+              "image": [
+                0.447,
+                0.95
+              ]
+            },
+            {
+              "label": "street centreline at the stair foot",
+              "world": [
+                0.0,
+                "y_road_mid",
+                0.0
+              ],
+              "image": [
+                0.553,
+                0.5
+              ]
+            },
+            {
+              "label": "screen-left near lamp foot",
+              "world": [
+                "x_lamp_w",
+                "y_lamp_w1",
+                0.0
+              ],
+              "image": [
+                0.272,
+                0.84
+              ]
+            },
+            {
+              "label": "screen-left near lamp pole top",
+              "world": [
+                "x_lamp_w",
+                "y_lamp_w1",
+                4.2
+              ],
+              "image": [
+                0.272,
+                0.645
+              ]
+            },
+            {
+              "label": "screen-right near lamp foot",
+              "world": [
+                "x_lamp_e",
+                "y_lamp_e1",
+                0.0
+              ],
+              "image": [
+                0.68,
+                0.955
+              ]
+            },
+            {
+              "label": "screen-right near lamp pole top",
+              "world": [
+                "x_lamp_e",
+                "y_lamp_e1",
+                4.2
+              ],
+              "image": [
+                0.68,
+                0.73
+              ]
+            }
+          ]
         }
       }
     }
