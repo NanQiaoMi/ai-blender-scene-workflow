@@ -41,7 +41,8 @@
 │   ├── detail_budget.py              # Gate 3 贴图像素密度（px/m）检查 + 细节审计报告汇总
 │   ├── blender_detail_audit.py       # （Blender 内运行）逐资产 build() 后按 tier×材质预算量化细节
 │   ├── image_gen.py                  # gpt-image API 封装（透明底/mask/fidelity、SHA-256 缓存、400探测）
-│   ├── batch_image_gen.py            # 批量生图调度（本地回环自动单并发防 503，`variants` 每条出 N 张候选，`--dry-run` 只列不调）
+│   ├── batch_image_gen.py            # 批量生图调度（本地回环自动单并发；503 等服务故障暂停等待后续跑，`probe` 探测网关，`variants` 候选，`--dry-run` 只列不调）
+│   ├── image_queue.py                # [R26] 三场景统一生图队列：机位目标图 → 试点资产参考包 → 其余，断网续跑
 │   ├── texture_maps.py               # 亮度保色 Albedo 校准 + 十字无缝 + Multiscale/DeepBump 法线
 │   ├── mesh_3d_adapter.py            # AI 图生 3D (.glb/.obj/.fbx) 导入与规整适配
 │   ├── compare_sheet.py              # 叠图 / 并排 / 6宫格2x roi-zoom / Squint 三联体检卡
@@ -119,6 +120,10 @@ uv run python -m tools.scene_qa gate25 scenes/<scene>/scene_manifest.json --stri
 uv run python -m tools.batch_image_gen run scenes/<scene>/refs/visual_bible_jobs.json
 uv run python -m tools.batch_image_gen run scenes/<scene>/refs/asset_refs_jobs.json
 uv run python -m tools.batch_image_gen run scenes/<scene>/refs/texture_jobs.json
+# R26 三场景统一队列（试点优先；503 时暂停等待、退出码 3 = 服务长时间不恢复，重跑即续跑）
+uv run python -m tools.batch_image_gen probe
+uv run python -m tools.image_queue plan --pilot vintage_old_school:Cam_04_ExteriorFacadeWide --pilot hillside_approach:Cam_01_StairsUp --write qa/image_queue.json
+uv run python -m tools.image_queue run qa/image_queue.json --tiers 1-3
 
 # Albedo 物理校准（sRGB 30..240）+ 派生 Normal / Bump / Roughness（叶片可加 --alpha-cutout）
 uv run python -m tools.texture_maps derive scenes/<scene>/refs/textures/brick_albedo.png --out-dir scenes/<scene>/refs/textures --calibrate-albedo --normal
