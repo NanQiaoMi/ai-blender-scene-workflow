@@ -55,7 +55,295 @@
       "is_active": true,
       "is_interior": false,
       "reference_image": "refs/01_stairs_up.png",
-      "lighting_intent": "not_front"
+      "lighting_intent": "not_front",
+      "shot_spec": {
+        "environment": "street",
+        "summary": "参道尽头仰望：两侧町屋夹出一条参道，正中花岗岩石阶升上挡土墙平台，平台上一对石灯笼与三间石牌坊，背后是满山针叶林。",
+        "design_notes": [
+          "两侧町屋紧贴画框左右边，压住画面约 1/4 宽；当前机位（y=-9）两侧町屋都在画外，粘土图里只剩空地与远山",
+          "石阶在参考图里约 25 级、挡土墙高约等于一层半町屋；清单 18 级、墙高 2.88m，比例偏矮",
+          "牌坊顶到画面约 1/10 高，屋脊在林线以下；背景山坡被针叶林满铺，不露土",
+          "町屋前有低矮花岗岩花池与灌木，清单里还没有这类资产",
+          "路灯是深绿铸铁单臂鹅颈灯，左右各一根立在人行道外沿"
+        ],
+        "elements": [
+          {
+            "id": "hill_stairs",
+            "label": "花岗岩石阶（含斜挡墙与抱鼓石）",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "hill_stairs"
+            ],
+            "region": [
+              0.333,
+              0.41,
+              0.677,
+              0.72
+            ],
+            "material": "granite",
+            "distance": "mid",
+            "craft": [
+              "18 级以上花岗岩踏步，每级踏面有磨圆倒角、踢面高 ≤ 0.17m",
+              "两侧斜向挡墙（cheek wall）随坡度下行，顶面压顶石",
+              "阶梯脚两侧各一块圆形雕花抱鼓石，鼓面有浮雕",
+              "踏步石块拼缝错缝，非整条长板"
+            ]
+          },
+          {
+            "id": "hill_paifang",
+            "label": "三间石牌坊",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "hill_paifang"
+            ],
+            "region": [
+              0.344,
+              0.11,
+              0.659,
+              0.415
+            ],
+            "material": "granite",
+            "distance": "far",
+            "craft": [
+              "三间四柱，中间高两侧低的三段歇山瓦顶，屋脊两端有鸱吻翘角",
+              "额枋与匾额有雕刻浮雕，中间匾额居中",
+              "方石柱带夹杆石/抱鼓底座，柱身有倒角",
+              "檐下斗拱层可见，非平板"
+            ]
+          },
+          {
+            "id": "hill_wall",
+            "label": "外倾花岗岩挡土墙",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "hill_wall"
+            ],
+            "region": [
+              0.22,
+              0.365,
+              0.835,
+              0.72
+            ],
+            "material": "granite",
+            "distance": "mid",
+            "craft": [
+              "花岗岩方整石错缝砌筑，石块有凹缝和面凸起",
+              "墙身外倾收分（batter），每隔约 4m 一道凸出扶壁柱",
+              "墙顶压顶石连续，墙面有藤蔓/青苔斑块"
+            ]
+          },
+          {
+            "id": "shops_left",
+            "label": "画左町屋（门廊、木窗）",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "shop2_wall_south",
+              "shop2_wall_north",
+              "shop2_wall_east",
+              "shop2_wall_west",
+              "shop2_roof",
+              "shop2_portico"
+            ],
+            "region": [
+              0.0,
+              0.0,
+              0.235,
+              0.83
+            ],
+            "material": "plaster_stone",
+            "distance": "close",
+            "craft": [
+              "两层町屋，四坡灰瓦屋面，瓦垄逐条起伏、檐口有瓦当滴水",
+              "木窗扇有进深 ≥ 0.15m、窗台石外挑，窗格分 6–8 格",
+              "墙角与窗边有石砌隅石/壁柱，墙面抹灰有分块与污渍",
+              "檐沟 + 落水管贴墙下到地面，落水管有管卡",
+              "入口门廊方石柱带柱础柱头，门前 2–3 级石台阶"
+            ]
+          },
+          {
+            "id": "shops_right",
+            "label": "画右町屋（门廊、木窗）",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "shop4_wall_south",
+              "shop4_wall_north",
+              "shop4_wall_east",
+              "shop4_wall_west",
+              "shop4_roof",
+              "shop4_portico"
+            ],
+            "region": [
+              0.81,
+              0.0,
+              1.0,
+              0.8
+            ],
+            "material": "plaster_stone",
+            "distance": "close",
+            "craft": [
+              "两层町屋，四坡灰瓦屋面，瓦垄逐条起伏、檐口有瓦当滴水",
+              "木窗扇有进深 ≥ 0.15m、窗台石外挑，窗格分 6–8 格",
+              "墙角与窗边有石砌隅石/壁柱，墙面抹灰有分块与污渍",
+              "檐沟 + 落水管贴墙下到地面，落水管有管卡",
+              "入口门廊方石柱带柱础柱头，门前 2–3 级石台阶"
+            ]
+          },
+          {
+            "id": "sando_bay",
+            "label": "参道路面与石板人行道",
+            "priority": "P1",
+            "kind": "surface",
+            "assets": [
+              "sando_bay"
+            ],
+            "region": [
+              0.0,
+              0.715,
+              1.0,
+              1.0
+            ],
+            "material": "stone",
+            "distance": "close",
+            "craft": [
+              "车行道为碎石沥青/夯土，表面有裂纹与补丁",
+              "两侧人行道为方形石板，路缘石整条凸起 ≥ 0.12m",
+              "路缘与石板有磨损倒角，缝里有青苔"
+            ]
+          },
+          {
+            "id": "sando_lamp",
+            "label": "铸铁鹅颈路灯",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "sando_lamp"
+            ],
+            "region": [
+              0.19,
+              0.32,
+              0.82,
+              0.79
+            ],
+            "min_count": 2,
+            "material": "metal",
+            "distance": "mid",
+            "craft": [
+              "深绿铸铁灯杆，底座加粗带线脚",
+              "鹅颈弯臂 + 灯罩，灯罩有金属边与玻璃"
+            ]
+          },
+          {
+            "id": "hill_lantern",
+            "label": "平台石灯笼（一对）",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "hill_lantern"
+            ],
+            "region": [
+              0.385,
+              0.31,
+              0.62,
+              0.415
+            ],
+            "min_count": 2,
+            "material": "granite",
+            "distance": "far",
+            "craft": [
+              "六角石灯笼：基座、柱身、火袋、六角伞盖、宝珠五段",
+              "火袋有镂空窗口"
+            ]
+          },
+          {
+            "id": "hill_forest",
+            "label": "满坡针叶林",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "land_conifer_1",
+              "land_conifer_2",
+              "land_broadleaf_1",
+              "land_broadleaf_2"
+            ],
+            "region": [
+              0.0,
+              0.0,
+              1.0,
+              0.42
+            ],
+            "min_count": 12,
+            "material": "foliage",
+            "distance": "far",
+            "craft": [
+              "针叶树为主、阔叶树混生，树冠相互挤满山坡不露土",
+              "树高有层次，前排阔叶树树干连续锥形、冠有空隙"
+            ]
+          },
+          {
+            "id": "hill_walk",
+            "label": "平台石板步道",
+            "priority": "P2",
+            "kind": "surface",
+            "assets": [
+              "hill_walk"
+            ],
+            "region": [
+              0.45,
+              0.405,
+              0.6,
+              0.44
+            ],
+            "material": "stone"
+          },
+          {
+            "id": "shop_planters",
+            "label": "町屋前花岗岩花池与灌木",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [],
+            "region": [
+              0.0,
+              0.58,
+              0.31,
+              0.84
+            ],
+            "material": "granite"
+          },
+          {
+            "id": "land_ground",
+            "label": "山坡地形",
+            "priority": "P2",
+            "kind": "surface",
+            "assets": [
+              "land_ground"
+            ],
+            "region": [
+              0.28,
+              0.0,
+              0.84,
+              0.42
+            ]
+          }
+        ],
+        "lighting_targets": {
+          "key_direction": "画面右侧偏前的低角度暖阳，掠射左侧町屋立面与石阶踢面",
+          "key_color": "暖金 ~3500K",
+          "mood": "傍晚前的金色时刻，参道空无一人，安静庄重",
+          "must_have": [
+            "路面上有大片树影斑驳",
+            "石阶踢面受光、踏面略暗，级级分明",
+            "牌坊与林线之间有明暗分离",
+            "天空淡蓝无大块云"
+          ],
+          "sun_search_deg": 90.0,
+          "min_sun_lit_share": 0.12
+        }
+      }
     },
     {
       "id": "Cam_02_LandingDown",
@@ -79,7 +367,251 @@
       "is_active": false,
       "is_interior": false,
       "reference_image": "refs/02_landing_down.png",
-      "lighting_intent": "not_front"
+      "lighting_intent": "not_front",
+      "shot_spec": {
+        "environment": "street",
+        "summary": "站在石阶顶回望参道：前景宽大石阶与两侧抱鼓石，参道笔直伸向远处，两排带长廊檐的町屋夹街，尽头是林木满坡的远山。",
+        "design_notes": [
+          "前景石阶占画面下约 1/4，左右两侧斜挡墙压顶石与抱鼓石框住画面下角；当前机位石阶只露出底边",
+          "两侧町屋沿街是连续的单坡瓦顶长廊（方石柱、多开间），不是每户一个小山花门廊",
+          "参道两侧有成排行道树与路灯，路灯约 6–10 根逐渐变小；清单路灯间距 12m 且无行道树",
+          "参道尽头是被森林满铺的山丘；当前地形只在北/东/西三面起坡，南端是平地",
+          "街道比参考图宽：参考图车行道约占人行道两倍宽，町屋前有花池"
+        ],
+        "elements": [
+          {
+            "id": "hill_stairs",
+            "label": "前景石阶（含斜挡墙与抱鼓石）",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "hill_stairs"
+            ],
+            "region": [
+              0.0,
+              0.59,
+              1.0,
+              1.0
+            ],
+            "material": "granite",
+            "distance": "close",
+            "craft": [
+              "踏步为多块花岗岩错缝拼铺，石块边缘有磨圆与崩角",
+              "两侧斜挡墙压顶石厚 ≥ 0.25m，墙身方整石错缝",
+              "抱鼓石为立式圆鼓，正面有莲花/卷草浮雕，下有方形石座"
+            ]
+          },
+          {
+            "id": "sando_bay",
+            "label": "参道路面与石板人行道",
+            "priority": "P0",
+            "kind": "surface",
+            "assets": [
+              "sando_bay"
+            ],
+            "region": [
+              0.25,
+              0.31,
+              0.77,
+              0.79
+            ],
+            "material": "stone",
+            "distance": "mid",
+            "craft": [
+              "车行道为碎石沥青/夯土，表面有裂纹与补丁",
+              "两侧人行道为方形石板，路缘石整条凸起 ≥ 0.12m",
+              "路缘与石板有磨损倒角，缝里有青苔"
+            ]
+          },
+          {
+            "id": "shops_left",
+            "label": "画左町屋排",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "shop4_wall_south",
+              "shop4_wall_north",
+              "shop4_wall_east",
+              "shop4_wall_west",
+              "shop4_roof",
+              "shop4_portico",
+              "shop3_wall_south",
+              "shop3_wall_north",
+              "shop3_wall_east",
+              "shop3_wall_west",
+              "shop3_roof",
+              "shop3_portico"
+            ],
+            "region": [
+              0.0,
+              0.0,
+              0.46,
+              0.62
+            ],
+            "material": "plaster_stone",
+            "distance": "mid",
+            "craft": [
+              "两层町屋，四坡灰瓦屋面，瓦垄逐条起伏、檐口有瓦当滴水",
+              "木窗扇有进深 ≥ 0.15m、窗台石外挑，窗格分 6–8 格",
+              "墙角与窗边有石砌隅石/壁柱，墙面抹灰有分块与污渍",
+              "檐沟 + 落水管贴墙下到地面，落水管有管卡",
+              "入口门廊方石柱带柱础柱头，门前 2–3 级石台阶"
+            ]
+          },
+          {
+            "id": "shops_right",
+            "label": "画右町屋排",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "shop2_wall_south",
+              "shop2_wall_north",
+              "shop2_wall_east",
+              "shop2_wall_west",
+              "shop2_roof",
+              "shop2_portico",
+              "shop1_wall_south",
+              "shop1_wall_north",
+              "shop1_wall_east",
+              "shop1_wall_west",
+              "shop1_roof",
+              "shop1_portico"
+            ],
+            "region": [
+              0.62,
+              0.0,
+              1.0,
+              0.6
+            ],
+            "material": "plaster_stone",
+            "distance": "mid",
+            "craft": [
+              "两层町屋，四坡灰瓦屋面，瓦垄逐条起伏、檐口有瓦当滴水",
+              "木窗扇有进深 ≥ 0.15m、窗台石外挑，窗格分 6–8 格",
+              "墙角与窗边有石砌隅石/壁柱，墙面抹灰有分块与污渍",
+              "檐沟 + 落水管贴墙下到地面，落水管有管卡",
+              "入口门廊方石柱带柱础柱头，门前 2–3 级石台阶"
+            ]
+          },
+          {
+            "id": "shop_porticos",
+            "label": "沿街单坡瓦顶长廊",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "shop1_portico",
+              "shop2_portico",
+              "shop3_portico",
+              "shop4_portico"
+            ],
+            "region": [
+              0.15,
+              0.28,
+              0.9,
+              0.62
+            ],
+            "min_count": 2,
+            "material": "plaster_stone",
+            "distance": "mid",
+            "craft": [
+              "单坡灰瓦屋面，檐口有瓦当，坡向街道",
+              "方石柱 ≥ 3 根一排，带柱础与柱头",
+              "廊下地面高出人行道一级，后墙有木门"
+            ]
+          },
+          {
+            "id": "sando_lamp",
+            "label": "沿街铸铁路灯",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "sando_lamp"
+            ],
+            "region": [
+              0.29,
+              0.24,
+              0.81,
+              0.62
+            ],
+            "min_count": 6,
+            "material": "metal",
+            "distance": "mid",
+            "craft": [
+              "深绿铸铁灯杆，底座加粗带线脚",
+              "鹅颈弯臂 + 灯罩，灯罩有金属边与玻璃"
+            ]
+          },
+          {
+            "id": "street_trees",
+            "label": "参道行道树",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [],
+            "region": [
+              0.3,
+              0.06,
+              0.65,
+              0.45
+            ],
+            "min_count": 4,
+            "material": "foliage",
+            "distance": "mid",
+            "craft": [
+              "阔叶树，连续锥形树干从人行道树池长出",
+              "树冠有空隙透天，非土豆球"
+            ]
+          },
+          {
+            "id": "far_hill",
+            "label": "参道尽头的森林山丘",
+            "priority": "P1",
+            "kind": "surface",
+            "assets": [
+              "land_ground",
+              "land_conifer_1",
+              "land_conifer_2"
+            ],
+            "region": [
+              0.3,
+              0.02,
+              0.75,
+              0.3
+            ],
+            "material": "foliage",
+            "distance": "far",
+            "craft": [
+              "山丘轮廓圆润，树冠满铺不露土",
+              "远处有轻微空气透视发蓝"
+            ]
+          },
+          {
+            "id": "shop_planters",
+            "label": "町屋前花池与灌木",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [],
+            "region": [
+              0.0,
+              0.29,
+              1.0,
+              0.75
+            ],
+            "material": "granite"
+          }
+        ],
+        "lighting_targets": {
+          "key_direction": "画面右侧的低角度暖阳横扫街道，左排町屋临街立面受光，右排在树影里",
+          "key_color": "暖金 ~3500K",
+          "mood": "傍晚前的金色时刻，空旷参道一眼望到底",
+          "must_have": [
+            "路面与人行道上有大片树影斑驳",
+            "长廊下有深阴影",
+            "远山比近景偏冷偏淡"
+          ],
+          "sun_search_deg": 90.0,
+          "min_sun_lit_share": 0.12
+        }
+      }
     },
     {
       "id": "Cam_03_Overview",
@@ -103,7 +635,329 @@
       "is_active": false,
       "is_interior": false,
       "reference_image": "refs/03_overview.png",
-      "lighting_intent": "not_front"
+      "lighting_intent": "not_front",
+      "shot_spec": {
+        "environment": "landscape",
+        "summary": "南端高处俯瞰：参道居中直通山脚石阶，两侧各两栋四坡顶町屋，挡土墙平台上立着石牌坊，背后与左侧是层层林山。",
+        "design_notes": [
+          "参考图机位在参道中轴线南端高处（约 15–20m），沿街道向北俯看；当前机位在东南角斜看，粘土图被 shop3 背面山墙挡满",
+          "四栋町屋全是四坡灰瓦顶；清单 shop2、shop3 是双坡顶",
+          "挡土墙平台很宽，平台边沿有一排矮栏与小石灯；石阶两侧有斜挡墙与抱鼓石",
+          "山坡从平台后方一直到画面顶部全被森林覆盖，左侧有逐层变淡的远山",
+          "町屋周围有花岗岩矮墙院落与庭院树"
+        ],
+        "elements": [
+          {
+            "id": "hill_paifang",
+            "label": "三间石牌坊",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "hill_paifang"
+            ],
+            "region": [
+              0.51,
+              0.11,
+              0.69,
+              0.29
+            ],
+            "material": "granite",
+            "distance": "far",
+            "craft": [
+              "三间四柱，中间高两侧低的三段歇山瓦顶，屋脊两端有鸱吻翘角",
+              "额枋与匾额有雕刻浮雕，中间匾额居中",
+              "方石柱带夹杆石/抱鼓底座，柱身有倒角",
+              "檐下斗拱层可见，非平板"
+            ]
+          },
+          {
+            "id": "hill_stairs",
+            "label": "石阶（含斜挡墙与抱鼓石）",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "hill_stairs"
+            ],
+            "region": [
+              0.485,
+              0.29,
+              0.65,
+              0.495
+            ],
+            "material": "granite",
+            "distance": "mid",
+            "craft": [
+              "18 级以上花岗岩踏步，每级踏面有磨圆倒角、踢面高 ≤ 0.17m",
+              "两侧斜向挡墙（cheek wall）随坡度下行，顶面压顶石",
+              "阶梯脚两侧各一块圆形雕花抱鼓石，鼓面有浮雕",
+              "踏步石块拼缝错缝，非整条长板"
+            ]
+          },
+          {
+            "id": "hill_wall",
+            "label": "挡土墙与平台",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "hill_wall"
+            ],
+            "region": [
+              0.22,
+              0.25,
+              0.94,
+              0.49
+            ],
+            "material": "granite",
+            "distance": "mid",
+            "craft": [
+              "花岗岩方整石错缝砌筑，石块有凹缝和面凸起",
+              "墙身外倾收分（batter），每隔约 4m 一道凸出扶壁柱",
+              "墙顶压顶石连续，墙面有藤蔓/青苔斑块",
+              "平台边沿有连续矮栏，栏柱等距"
+            ]
+          },
+          {
+            "id": "sando_bay",
+            "label": "参道路面与石板人行道",
+            "priority": "P0",
+            "kind": "surface",
+            "assets": [
+              "sando_bay"
+            ],
+            "region": [
+              0.1,
+              0.48,
+              0.82,
+              1.0
+            ],
+            "material": "stone",
+            "distance": "mid",
+            "craft": [
+              "车行道为碎石沥青/夯土，表面有裂纹与补丁",
+              "两侧人行道为方形石板，路缘石整条凸起 ≥ 0.12m",
+              "路缘与石板有磨损倒角，缝里有青苔"
+            ]
+          },
+          {
+            "id": "shops_left",
+            "label": "画左两栋町屋",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "shop1_wall_south",
+              "shop1_wall_north",
+              "shop1_wall_east",
+              "shop1_wall_west",
+              "shop1_roof",
+              "shop1_portico",
+              "shop2_wall_south",
+              "shop2_wall_north",
+              "shop2_wall_east",
+              "shop2_wall_west",
+              "shop2_roof",
+              "shop2_portico"
+            ],
+            "region": [
+              0.04,
+              0.33,
+              0.43,
+              0.81
+            ],
+            "material": "plaster_stone",
+            "distance": "mid",
+            "craft": [
+              "两层町屋，四坡灰瓦屋面，瓦垄逐条起伏、檐口有瓦当滴水",
+              "木窗扇有进深 ≥ 0.15m、窗台石外挑，窗格分 6–8 格",
+              "墙角与窗边有石砌隅石/壁柱，墙面抹灰有分块与污渍",
+              "檐沟 + 落水管贴墙下到地面，落水管有管卡",
+              "入口门廊方石柱带柱础柱头，门前 2–3 级石台阶"
+            ]
+          },
+          {
+            "id": "shops_right",
+            "label": "画右两栋町屋",
+            "priority": "P0",
+            "kind": "object",
+            "assets": [
+              "shop3_wall_south",
+              "shop3_wall_north",
+              "shop3_wall_east",
+              "shop3_wall_west",
+              "shop3_roof",
+              "shop3_portico",
+              "shop4_wall_south",
+              "shop4_wall_north",
+              "shop4_wall_east",
+              "shop4_wall_west",
+              "shop4_roof",
+              "shop4_portico"
+            ],
+            "region": [
+              0.66,
+              0.35,
+              1.0,
+              0.94
+            ],
+            "material": "plaster_stone",
+            "distance": "mid",
+            "craft": [
+              "两层町屋，四坡灰瓦屋面，瓦垄逐条起伏、檐口有瓦当滴水",
+              "木窗扇有进深 ≥ 0.15m、窗台石外挑，窗格分 6–8 格",
+              "墙角与窗边有石砌隅石/壁柱，墙面抹灰有分块与污渍",
+              "檐沟 + 落水管贴墙下到地面，落水管有管卡",
+              "入口门廊方石柱带柱础柱头，门前 2–3 级石台阶"
+            ]
+          },
+          {
+            "id": "hill_forest",
+            "label": "满坡森林",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "land_conifer_1",
+              "land_conifer_2",
+              "land_broadleaf_1",
+              "land_broadleaf_2"
+            ],
+            "region": [
+              0.0,
+              0.0,
+              1.0,
+              0.6
+            ],
+            "min_count": 30,
+            "material": "foliage",
+            "distance": "far",
+            "craft": [
+              "针叶树为主、阔叶树混生，树冠相互挤满山坡不露土",
+              "树高有层次，前排阔叶树树干连续锥形、冠有空隙"
+            ]
+          },
+          {
+            "id": "sando_lamp",
+            "label": "沿街铸铁路灯",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "sando_lamp"
+            ],
+            "region": [
+              0.26,
+              0.53,
+              0.7,
+              0.96
+            ],
+            "min_count": 4,
+            "material": "metal",
+            "distance": "mid",
+            "craft": [
+              "深绿铸铁灯杆，底座加粗带线脚",
+              "鹅颈弯臂 + 灯罩，灯罩有金属边与玻璃"
+            ]
+          },
+          {
+            "id": "hill_lantern",
+            "label": "平台石灯笼",
+            "priority": "P1",
+            "kind": "cluster",
+            "assets": [
+              "hill_lantern"
+            ],
+            "region": [
+              0.52,
+              0.25,
+              0.66,
+              0.31
+            ],
+            "min_count": 2,
+            "material": "granite",
+            "distance": "far",
+            "craft": [
+              "六角石灯笼：基座、柱身、火袋、六角伞盖、宝珠五段",
+              "火袋有镂空窗口"
+            ]
+          },
+          {
+            "id": "hill_walk",
+            "label": "平台石板步道",
+            "priority": "P2",
+            "kind": "surface",
+            "assets": [
+              "hill_walk"
+            ],
+            "region": [
+              0.5,
+              0.26,
+              0.68,
+              0.31
+            ],
+            "material": "stone"
+          },
+          {
+            "id": "yard_walls",
+            "label": "町屋院落花岗岩矮墙",
+            "priority": "P2",
+            "kind": "object",
+            "assets": [],
+            "region": [
+              0.0,
+              0.78,
+              0.2,
+              0.92
+            ],
+            "material": "granite"
+          },
+          {
+            "id": "town_trees",
+            "label": "院落与街角阔叶树",
+            "priority": "P2",
+            "kind": "cluster",
+            "assets": [
+              "land_broadleaf_1",
+              "land_broadleaf_2"
+            ],
+            "region": [
+              0.0,
+              0.4,
+              1.0,
+              1.0
+            ],
+            "min_count": 3,
+            "material": "foliage"
+          },
+          {
+            "id": "land_ground",
+            "label": "山地地形与远山",
+            "priority": "P2",
+            "kind": "surface",
+            "assets": [
+              "land_ground"
+            ],
+            "region": [
+              0.0,
+              0.0,
+              1.0,
+              0.6
+            ]
+          }
+        ],
+        "lighting_targets": {
+          "key_direction": "画面右侧低角度暖阳，屋顶受光坡与背光坡分明，树影向左拉长",
+          "key_color": "暖金 ~3500K",
+          "mood": "傍晚前的全景，山镇宁静，远山薄雾",
+          "must_have": [
+            "屋顶受光面与背光面对比明显",
+            "参道路面有树影斑驳",
+            "左侧远山逐层变淡变蓝"
+          ],
+          "sun_search_deg": 90.0,
+          "min_sun_lit_share": 0.12,
+          "aerial_perspective": {
+            "strength": 0.3,
+            "reason": "参考图左侧远山逐层变淡变蓝，需要距离雾拉开纵深"
+          }
+        }
+      }
     }
   ],
   "lighting": {

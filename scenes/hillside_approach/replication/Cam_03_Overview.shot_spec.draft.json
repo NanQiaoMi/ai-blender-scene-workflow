@@ -1,294 +1,300 @@
 {
   "camera": "Cam_03_Overview",
   "notes": [
-    "Regions come from projected bounding boxes and ignore occlusion: check each one on the reference image and tighten it to what is actually visible.",
-    "Priorities follow screen share (P0 > 15%, at most 5; P1 > 3%, at most 12; else P2): re-rank by what the reference is about, not by size alone. Backdrops (horizon collection or covering ≥ 90% of the frame) stay P2.",
-    "craft lists are empty: fill them for every P0/P1 element (spec-check warns NO_CRAFT).",
-    "Scatter systems (grass, leaves, weeds) are not listed: add them as P2 clusters if the reference shows them.",
-    "0 visible asset(s) under 2% screen share were left out",
-    "45 more visible asset(s) beyond the first 30 were left out: land_conifer_1, shop3_downspout, shop3_pilaster, shop4_gutter_end, shop4_portico, hill_stairs, shop1_steps, land_broadleaf_1, shop4_gutter_long, shop4_corner_pier, shop4_downspout, shop1_pilaster …"
+    "Reviewed 2026-12-11 against refs/0x concept image: regions are read off the reference, not projected; elements with empty assets are design gaps."
   ],
   "shot_spec": {
-    "summary": "DRAFT for Cam_03_Overview: generated from manifest placements, edit before use",
-    "design_notes": [],
+    "environment": "landscape",
+    "summary": "南端高处俯瞰：参道居中直通山脚石阶，两侧各两栋四坡顶町屋，挡土墙平台上立着石牌坊，背后与左侧是层层林山。",
+    "design_notes": [
+      "参考图机位在参道中轴线南端高处（约 15–20m），沿街道向北俯看；当前机位在东南角斜看，粘土图被 shop3 背面山墙挡满",
+      "四栋町屋全是四坡灰瓦顶；清单 shop2、shop3 是双坡顶",
+      "挡土墙平台很宽，平台边沿有一排矮栏与小石灯；石阶两侧有斜挡墙与抱鼓石",
+      "山坡从平台后方一直到画面顶部全被森林覆盖，左侧有逐层变淡的远山",
+      "町屋周围有花岗岩矮墙院落与庭院树"
+    ],
     "elements": [
       {
-        "id": "shop3_roof",
-        "label": "gable roof, barrel tiles",
+        "id": "hill_paifang",
+        "label": "三间石牌坊",
         "priority": "P0",
         "kind": "object",
         "assets": [
-          "shop3_roof"
+          "hill_paifang"
         ],
         "region": [
-          0.176,
-          0.372,
-          0.672,
-          0.742
+          0.51,
+          0.11,
+          0.69,
+          0.29
         ],
-        "craft": []
+        "material": "granite",
+        "distance": "far",
+        "craft": [
+          "三间四柱，中间高两侧低的三段歇山瓦顶，屋脊两端有鸱吻翘角",
+          "额枋与匾额有雕刻浮雕，中间匾额居中",
+          "方石柱带夹杆石/抱鼓底座，柱身有倒角",
+          "檐下斗拱层可见，非平板"
+        ]
+      },
+      {
+        "id": "hill_stairs",
+        "label": "石阶（含斜挡墙与抱鼓石）",
+        "priority": "P0",
+        "kind": "object",
+        "assets": [
+          "hill_stairs"
+        ],
+        "region": [
+          0.485,
+          0.29,
+          0.65,
+          0.495
+        ],
+        "material": "granite",
+        "distance": "mid",
+        "craft": [
+          "18 级以上花岗岩踏步，每级踏面有磨圆倒角、踢面高 ≤ 0.17m",
+          "两侧斜向挡墙（cheek wall）随坡度下行，顶面压顶石",
+          "阶梯脚两侧各一块圆形雕花抱鼓石，鼓面有浮雕",
+          "踏步石块拼缝错缝，非整条长板"
+        ]
+      },
+      {
+        "id": "hill_wall",
+        "label": "挡土墙与平台",
+        "priority": "P0",
+        "kind": "object",
+        "assets": [
+          "hill_wall"
+        ],
+        "region": [
+          0.22,
+          0.25,
+          0.94,
+          0.49
+        ],
+        "material": "granite",
+        "distance": "mid",
+        "craft": [
+          "花岗岩方整石错缝砌筑，石块有凹缝和面凸起",
+          "墙身外倾收分（batter），每隔约 4m 一道凸出扶壁柱",
+          "墙顶压顶石连续，墙面有藤蔓/青苔斑块",
+          "平台边沿有连续矮栏，栏柱等距"
+        ]
       },
       {
         "id": "sando_bay",
-        "label": "street bay",
+        "label": "参道路面与石板人行道",
         "priority": "P0",
-        "kind": "cluster",
+        "kind": "surface",
         "assets": [
           "sando_bay"
         ],
         "region": [
-          0.0,
-          0.522,
-          0.606,
+          0.1,
+          0.48,
+          0.82,
           1.0
         ],
-        "craft": [],
-        "min_count": 3
+        "material": "stone",
+        "distance": "mid",
+        "craft": [
+          "车行道为碎石沥青/夯土，表面有裂纹与补丁",
+          "两侧人行道为方形石板，路缘石整条凸起 ≥ 0.12m",
+          "路缘与石板有磨损倒角，缝里有青苔"
+        ]
       },
       {
-        "id": "shop3_wall_south",
-        "label": "south facade wall",
+        "id": "shops_left",
+        "label": "画左两栋町屋",
         "priority": "P0",
         "kind": "object",
         "assets": [
-          "shop3_wall_south"
+          "shop1_wall_south",
+          "shop1_wall_north",
+          "shop1_wall_east",
+          "shop1_wall_west",
+          "shop1_roof",
+          "shop1_portico",
+          "shop2_wall_south",
+          "shop2_wall_north",
+          "shop2_wall_east",
+          "shop2_wall_west",
+          "shop2_roof",
+          "shop2_portico"
         ],
         "region": [
-          0.226,
-          0.496,
-          0.465,
-          0.959
+          0.04,
+          0.33,
+          0.43,
+          0.81
         ],
-        "craft": []
+        "material": "plaster_stone",
+        "distance": "mid",
+        "craft": [
+          "两层町屋，四坡灰瓦屋面，瓦垄逐条起伏、檐口有瓦当滴水",
+          "木窗扇有进深 ≥ 0.15m、窗台石外挑，窗格分 6–8 格",
+          "墙角与窗边有石砌隅石/壁柱，墙面抹灰有分块与污渍",
+          "檐沟 + 落水管贴墙下到地面，落水管有管卡",
+          "入口门廊方石柱带柱础柱头，门前 2–3 级石台阶"
+        ]
       },
       {
-        "id": "shop3_wall_north",
-        "label": "north facade wall",
+        "id": "shops_right",
+        "label": "画右两栋町屋",
         "priority": "P0",
         "kind": "object",
         "assets": [
-          "shop3_wall_north"
+          "shop3_wall_south",
+          "shop3_wall_north",
+          "shop3_wall_east",
+          "shop3_wall_west",
+          "shop3_roof",
+          "shop3_portico",
+          "shop4_wall_south",
+          "shop4_wall_north",
+          "shop4_wall_east",
+          "shop4_wall_west",
+          "shop4_roof",
+          "shop4_portico"
         ],
         "region": [
-          0.436,
-          0.539,
-          0.64,
-          1.0
+          0.66,
+          0.35,
+          1.0,
+          0.94
         ],
-        "craft": []
+        "material": "plaster_stone",
+        "distance": "mid",
+        "craft": [
+          "两层町屋，四坡灰瓦屋面，瓦垄逐条起伏、檐口有瓦当滴水",
+          "木窗扇有进深 ≥ 0.15m、窗台石外挑，窗格分 6–8 格",
+          "墙角与窗边有石砌隅石/壁柱，墙面抹灰有分块与污渍",
+          "檐沟 + 落水管贴墙下到地面，落水管有管卡",
+          "入口门廊方石柱带柱础柱头，门前 2–3 级石台阶"
+        ]
       },
       {
-        "id": "shop3_wall_east",
-        "label": "east facade wall",
-        "priority": "P0",
-        "kind": "object",
-        "assets": [
-          "shop3_wall_east"
-        ],
-        "region": [
-          0.235,
-          0.609,
-          0.453,
-          1.0
-        ],
-        "craft": []
-      },
-      {
-        "id": "shop1_wall_south",
-        "label": "south facade wall",
-        "priority": "P1",
-        "kind": "object",
-        "assets": [
-          "shop1_wall_south"
-        ],
-        "region": [
-          0.0,
-          0.434,
-          0.219,
-          0.762
-        ],
-        "craft": []
-      },
-      {
-        "id": "shop4_roof",
-        "label": "hip roof, barrel tiles",
-        "priority": "P1",
-        "kind": "object",
-        "assets": [
-          "shop4_roof"
-        ],
-        "region": [
-          0.45,
-          0.332,
-          0.768,
-          0.542
-        ],
-        "craft": []
-      },
-      {
-        "id": "shop3_wall_west",
-        "label": "west facade wall",
-        "priority": "P1",
-        "kind": "object",
-        "assets": [
-          "shop3_wall_west"
-        ],
-        "region": [
-          0.455,
-          0.498,
-          0.629,
-          0.833
-        ],
-        "craft": []
-      },
-      {
-        "id": "shop4_wall_east",
-        "label": "east facade wall",
-        "priority": "P1",
-        "kind": "object",
-        "assets": [
-          "shop4_wall_east"
-        ],
-        "region": [
-          0.482,
-          0.484,
-          0.65,
-          0.801
-        ],
-        "craft": []
-      },
-      {
-        "id": "shop1_roof",
-        "label": "hip roof, barrel tiles",
-        "priority": "P1",
-        "kind": "object",
-        "assets": [
-          "shop1_roof"
-        ],
-        "region": [
-          0.0,
-          0.325,
-          0.226,
-          0.515
-        ],
-        "craft": []
-      },
-      {
-        "id": "shop3_gutter_long",
-        "label": "half-round eaves gutter",
+        "id": "hill_forest",
+        "label": "满坡森林",
         "priority": "P1",
         "kind": "cluster",
         "assets": [
-          "shop3_gutter_long"
-        ],
-        "region": [
-          0.192,
-          0.483,
-          0.666,
-          0.736
-        ],
-        "craft": [],
-        "min_count": 2
-      },
-      {
-        "id": "shop4_wall_south",
-        "label": "south facade wall",
-        "priority": "P1",
-        "kind": "object",
-        "assets": [
-          "shop4_wall_south"
-        ],
-        "region": [
-          0.474,
-          0.425,
-          0.6,
-          0.735
-        ],
-        "craft": []
-      },
-      {
-        "id": "shop1_wall_north",
-        "label": "north facade wall",
-        "priority": "P1",
-        "kind": "object",
-        "assets": [
-          "shop1_wall_north"
+          "land_conifer_1",
+          "land_conifer_2",
+          "land_broadleaf_1",
+          "land_broadleaf_2"
         ],
         "region": [
           0.0,
-          0.413,
-          0.134,
-          0.701
+          0.0,
+          1.0,
+          0.6
         ],
-        "craft": []
+        "min_count": 30,
+        "material": "foliage",
+        "distance": "far",
+        "craft": [
+          "针叶树为主、阔叶树混生，树冠相互挤满山坡不露土",
+          "树高有层次，前排阔叶树树干连续锥形、冠有空隙"
+        ]
       },
       {
-        "id": "shop4_wall_north",
-        "label": "north facade wall",
+        "id": "sando_lamp",
+        "label": "沿街铸铁路灯",
         "priority": "P1",
-        "kind": "object",
+        "kind": "cluster",
         "assets": [
-          "shop4_wall_north"
+          "sando_lamp"
         ],
         "region": [
-          0.636,
-          0.449,
-          0.744,
-          0.805
+          0.26,
+          0.53,
+          0.7,
+          0.96
         ],
-        "craft": []
+        "min_count": 4,
+        "material": "metal",
+        "distance": "mid",
+        "craft": [
+          "深绿铸铁灯杆，底座加粗带线脚",
+          "鹅颈弯臂 + 灯罩，灯罩有金属边与玻璃"
+        ]
       },
       {
-        "id": "shop2_roof",
-        "label": "gable roof, barrel tiles",
+        "id": "hill_lantern",
+        "label": "平台石灯笼",
         "priority": "P1",
-        "kind": "object",
+        "kind": "cluster",
         "assets": [
-          "shop2_roof"
+          "hill_lantern"
         ],
         "region": [
-          0.113,
-          0.303,
-          0.388,
-          0.437
+          0.52,
+          0.25,
+          0.66,
+          0.31
         ],
-        "craft": []
+        "min_count": 2,
+        "material": "granite",
+        "distance": "far",
+        "craft": [
+          "六角石灯笼：基座、柱身、火袋、六角伞盖、宝珠五段",
+          "火袋有镂空窗口"
+        ]
       },
       {
-        "id": "shop2_wall_south",
-        "label": "south facade wall",
-        "priority": "P1",
-        "kind": "object",
+        "id": "hill_walk",
+        "label": "平台石板步道",
+        "priority": "P2",
+        "kind": "surface",
         "assets": [
-          "shop2_wall_south"
+          "hill_walk"
         ],
         "region": [
-          0.224,
-          0.388,
-          0.377,
-          0.63
+          0.5,
+          0.26,
+          0.68,
+          0.31
         ],
-        "craft": []
+        "material": "stone"
       },
       {
-        "id": "shop4_wall_west",
-        "label": "west facade wall",
-        "priority": "P1",
+        "id": "yard_walls",
+        "label": "町屋院落花岗岩矮墙",
+        "priority": "P2",
         "kind": "object",
+        "assets": [],
+        "region": [
+          0.0,
+          0.78,
+          0.2,
+          0.92
+        ],
+        "material": "granite"
+      },
+      {
+        "id": "town_trees",
+        "label": "院落与街角阔叶树",
+        "priority": "P2",
+        "kind": "cluster",
         "assets": [
-          "shop4_wall_west"
+          "land_broadleaf_1",
+          "land_broadleaf_2"
         ],
         "region": [
-          0.592,
-          0.426,
-          0.735,
-          0.67
+          0.0,
+          0.4,
+          1.0,
+          1.0
         ],
-        "craft": []
+        "min_count": 3,
+        "material": "foliage"
       },
       {
         "id": "land_ground",
-        "label": "terrain heightfield",
+        "label": "山地地形与远山",
         "priority": "P2",
         "kind": "surface",
         "assets": [
@@ -298,205 +304,25 @@
           0.0,
           0.0,
           1.0,
-          1.0
-        ],
-        "craft": []
-      },
-      {
-        "id": "shop2_wall_north",
-        "label": "north facade wall",
-        "priority": "P2",
-        "kind": "object",
-        "assets": [
-          "shop2_wall_north"
-        ],
-        "region": [
-          0.139,
-          0.374,
-          0.296,
-          0.593
-        ],
-        "craft": []
-      },
-      {
-        "id": "hill_wall",
-        "label": "battered granite retaining wall",
-        "priority": "P2",
-        "kind": "object",
-        "assets": [
-          "hill_wall"
-        ],
-        "region": [
-          0.471,
-          0.419,
-          0.76,
-          0.535
-        ],
-        "craft": []
-      },
-      {
-        "id": "shop3_portico",
-        "label": "Tuscan entrance portico",
-        "priority": "P2",
-        "kind": "object",
-        "assets": [
-          "shop3_portico"
-        ],
-        "region": [
-          0.283,
-          0.633,
-          0.398,
-          0.85
-        ],
-        "craft": []
-      },
-      {
-        "id": "land_broadleaf_2",
-        "label": "broadleaf variant 2",
-        "priority": "P2",
-        "kind": "cluster",
-        "assets": [
-          "land_broadleaf_2"
-        ],
-        "region": [
-          0.019,
-          0.0,
-          1.0,
-          0.46
-        ],
-        "craft": [],
-        "min_count": 8
-      },
-      {
-        "id": "shop1_wall_east",
-        "label": "east facade wall",
-        "priority": "P2",
-        "kind": "object",
-        "assets": [
-          "shop1_wall_east"
-        ],
-        "region": [
-          0.112,
-          0.414,
-          0.214,
-          0.643
-        ],
-        "craft": []
-      },
-      {
-        "id": "shop2_wall_west",
-        "label": "west facade wall",
-        "priority": "P2",
-        "kind": "object",
-        "assets": [
-          "shop2_wall_west"
-        ],
-        "region": [
-          0.143,
-          0.407,
-          0.243,
-          0.627
-        ],
-        "craft": []
-      },
-      {
-        "id": "shop1_gutter_long",
-        "label": "half-round eaves gutter",
-        "priority": "P2",
-        "kind": "cluster",
-        "assets": [
-          "shop1_gutter_long"
-        ],
-        "region": [
-          0.0,
-          0.406,
-          0.225,
-          0.514
-        ],
-        "craft": [],
-        "min_count": 2
-      },
-      {
-        "id": "shop3_corner_pier",
-        "label": "rusticated corner pier",
-        "priority": "P2",
-        "kind": "cluster",
-        "assets": [
-          "shop3_corner_pier"
-        ],
-        "region": [
-          0.22,
-          0.498,
-          0.644,
-          1.0
-        ],
-        "craft": [],
-        "min_count": 4
-      },
-      {
-        "id": "shop1_portico",
-        "label": "Tuscan entrance portico",
-        "priority": "P2",
-        "kind": "object",
-        "assets": [
-          "shop1_portico"
-        ],
-        "region": [
-          0.074,
-          0.552,
-          0.18,
-          0.716
-        ],
-        "craft": []
-      },
-      {
-        "id": "shop3_steps",
-        "label": "stone entrance steps",
-        "priority": "P2",
-        "kind": "object",
-        "assets": [
-          "shop3_steps"
-        ],
-        "region": [
-          0.267,
-          0.75,
-          0.404,
-          0.874
-        ],
-        "craft": []
-      },
-      {
-        "id": "hill_paifang",
-        "label": "three-bay stone paifang",
-        "priority": "P2",
-        "kind": "object",
-        "assets": [
-          "hill_paifang"
-        ],
-        "region": [
-          0.569,
-          0.313,
-          0.694,
-          0.443
-        ],
-        "craft": []
-      },
-      {
-        "id": "shop2_wall_east",
-        "label": "east facade wall",
-        "priority": "P2",
-        "kind": "object",
-        "assets": [
-          "shop2_wall_east"
-        ],
-        "region": [
-          0.284,
-          0.375,
-          0.372,
-          0.557
-        ],
-        "craft": []
+          0.6
+        ]
       }
-    ]
+    ],
+    "lighting_targets": {
+      "key_direction": "画面右侧低角度暖阳，屋顶受光坡与背光坡分明，树影向左拉长",
+      "key_color": "暖金 ~3500K",
+      "mood": "傍晚前的全景，山镇宁静，远山薄雾",
+      "must_have": [
+        "屋顶受光面与背光面对比明显",
+        "参道路面有树影斑驳",
+        "左侧远山逐层变淡变蓝"
+      ],
+      "sun_search_deg": 90.0,
+      "min_sun_lit_share": 0.12,
+      "aerial_perspective": {
+        "strength": 0.3,
+        "reason": "参考图左侧远山逐层变淡变蓝，需要距离雾拉开纵深"
+      }
+    }
   }
 }
