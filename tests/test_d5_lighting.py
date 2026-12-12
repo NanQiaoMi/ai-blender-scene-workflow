@@ -10,7 +10,10 @@ import pytest
 
 from blender_lib.lighting_plan import sun_vector
 from blender_lib.lighting_rig import (
+    CLAY_HAZE_DENSITY_PER_STRENGTH,
     DEFAULT_RIG,
+    clay_haze_params,
+    configure_eevee_preview,
     parse_kelvin,
     pick_sun_candidate,
     rig_config,
@@ -387,3 +390,36 @@ def test_zero_kelvin_gain_keeps_colour_temperature() -> None:
     step = solve_step(REF, _render(warmth=-0.2), START, param_bounds(START, cfg), cfg)
     assert step["params"]["sun_kelvin"] == START["sun_kelvin"]
     assert "sun_kelvin" not in {a[0] for a in step["actions"]}
+
+
+def test_clay_haze_is_a_bounded_volume_not_a_world_volume() -> None:
+    """EEVEE Next treats a world volume as infinite (sun + sky fully absorbed = black frame)."""
+    off = clay_haze_params(0.0)
+    assert off["density"] == 0.0
+    p = clay_haze_params(0.3)
+    assert p["density"] == pytest.approx(CLAY_HAZE_DENSITY_PER_STRENGTH * 0.3)
+    assert p["radius_m"] > 100.0
+    # froxels must reach the far corner of the cube or the haze stops short
+    assert p["volumetric_end_m"] >= p["radius_m"] * math.sqrt(3.0) - 1e-6
+    assert clay_haze_params(5.0)["strength"] == 1.0
+    assert clay_haze_params(-1.0)["density"] == 0.0
+    import inspect
+
+    from blender_lib import lighting_rig
+
+    src = inspect.getsource(lighting_rig._set_clay_haze)
+    assert 'inputs["Volume"]' not in src.replace("out.inputs", "")
+
+
+def test_clay_preview_turns_volumetric_shadows_off() -> None:
+    """Blender 4.5 EEVEE drew object volumes as absent with volumetric shadows on."""
+
+    class _Eevee:
+        use_volumetric_shadows = True
+
+    class _Scene:
+        eevee = _Eevee()
+
+    applied = configure_eevee_preview(_Scene())
+    assert applied["use_volumetric_shadows"] is False
+    assert _Scene.eevee.use_volumetric_shadows is False
