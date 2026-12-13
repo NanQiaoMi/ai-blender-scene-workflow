@@ -38,7 +38,12 @@ from typing import Any
 
 import numpy as np
 
-from blender_lib.material_standards import GEOMETRY_GROUP_KEYWORDS, GEOMETRY_RULES, geometry_group
+from blender_lib.material_standards import (
+    GEOMETRY_GROUP_KEYWORDS,
+    GEOMETRY_RULES,
+    geometry_group,
+    geometry_rules_for_tier,
+)
 
 # --------------------------------------------------------------------------------------
 # Budgets
@@ -125,6 +130,11 @@ DEFAULT_COLLECTION_ADJUSTMENTS: dict[str, dict[str, Any]] = {
         "max_cuboid_part_ratio": None,
         "max_cuboid_area_ratio": 0.95,
         "max_plain_area_ratio": 0.6,
+        "by_tier": {
+            "hero": {"max_plain_area_ratio": 0.25},
+            "mid": {"max_plain_area_ratio": 0.45},
+            "small": {"max_plain_area_ratio": 0.60},
+        },
         "min_silhouette_complexity": 1.8,
         "silhouette_min_height_m": 5.0,
         "silhouette_min_width_m": 3.0,
@@ -241,10 +251,15 @@ def resolve_detail_budget(
         # v3: every asset a camera sees gets its bevel/relief requirement from screen pixels.
         screen = asset_screen_budget(asset, manifest)
     budget: dict[str, Any] = dict(DEFAULT_TIER_BUDGETS.get(tier, DEFAULT_TIER_BUDGETS["mid"]))
-    rules = copy.deepcopy(DEFAULT_MATERIAL_RULES)
+    rules = geometry_rules_for_tier(tier)
     scene_cfg = (manifest or {}).get("detail_budget") or {}
     budget.update((scene_cfg.get("tiers") or {}).get(tier) or {})
-    coll_adj = dict(DEFAULT_COLLECTION_ADJUSTMENTS.get(str(asset.get("collection", "")), {}))
+    coll_adj = copy.deepcopy(
+        DEFAULT_COLLECTION_ADJUSTMENTS.get(str(asset.get("collection", "")), {})
+    )
+    coll_by_tier = coll_adj.pop("by_tier", None) or {}
+    if tier in coll_by_tier:
+        coll_adj.update(coll_by_tier[tier])
     drop_rules = "material_rules" in coll_adj and coll_adj.pop("material_rules") is None
     budget.update(coll_adj)
     if drop_rules:

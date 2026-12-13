@@ -1,17 +1,28 @@
 {
   "test_env_kits": {
     "cls_wall_east": [
-      "DETAIL_PLAIN_PANELS"
+      "DETAIL_PLAIN_PANELS",
+      "DETAIL_PLAIN_PLASTER"
     ],
     "cls_wall_north": [
-      "DETAIL_PLAIN_PANELS"
+      "DETAIL_PLAIN_PANELS",
+      "DETAIL_PLAIN_PLASTER"
     ],
     "cls_wall_south": [
-      "DETAIL_PLAIN_PANELS"
+      "DETAIL_PLAIN_PANELS",
+      "DETAIL_PLAIN_PLASTER"
+    ],
+    "cls_wall_west": [
+      "DETAIL_PLAIN_PANELS",
+      "DETAIL_PLAIN_PLASTER"
     ],
     "cor_floor": [
       "DETAIL_CUBOID_AREA",
       "DETAIL_MONOLITHIC_MASONRY"
+    ],
+    "cor_wall_west": [
+      "DETAIL_PLAIN_PANELS",
+      "DETAIL_PLAIN_PLASTER"
     ]
   },
   "test_env_kits_outdoor": {
@@ -33,10 +44,15 @@
     ],
     "sch_wall_east": [
       "DETAIL_MONOLITHIC_MASONRY",
+      "DETAIL_PLAIN_PANELS",
       "DETAIL_THIN_BEVEL"
+    ],
+    "sch_wall_north": [
+      "DETAIL_PLAIN_PANELS"
     ],
     "sch_wall_south": [
       "DETAIL_MONOLITHIC_MASONRY",
+      "DETAIL_PLAIN_PANELS",
       "DETAIL_THIN_BEVEL"
     ],
     "sch_wall_west": [
@@ -46,19 +62,35 @@
     "yard_path_900x180": [
       "DETAIL_UNIFORM_PARTS"
     ],
+    "yard_wall_east": [
+      "DETAIL_PLAIN_PANELS"
+    ],
     "yard_wall_south": [
-      "DETAIL_MONOLITHIC_MASONRY"
+      "DETAIL_MONOLITHIC_MASONRY",
+      "DETAIL_PLAIN_PANELS"
     ]
   },
   "test_hillside_kit": {
     "hill_stairs": [
       "DETAIL_MONOLITHIC_MASONRY"
     ],
+    "hill_wall": [
+      "DETAIL_PLAIN_PANELS"
+    ],
     "shop1_steps": [
       "DETAIL_CUBOID_AREA"
     ],
+    "shop1_wall_east": [
+      "DETAIL_PLAIN_PANELS"
+    ],
     "shop1_wall_north": [
       "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop1_wall_south": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop1_wall_west": [
       "DETAIL_PLAIN_PANELS"
     ],
     "shop2_pilaster": [
@@ -69,8 +101,17 @@
       "DETAIL_LOW_POLY",
       "DETAIL_UNIFORM_PARTS"
     ],
+    "shop2_wall_east": [
+      "DETAIL_PLAIN_PANELS"
+    ],
     "shop2_wall_north": [
       "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop2_wall_south": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop2_wall_west": [
       "DETAIL_PLAIN_PANELS"
     ],
     "shop3_gutter_long": [
@@ -82,8 +123,17 @@
     "shop3_steps": [
       "DETAIL_CUBOID_AREA"
     ],
+    "shop3_wall_east": [
+      "DETAIL_PLAIN_PANELS"
+    ],
     "shop3_wall_north": [
       "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop3_wall_south": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop3_wall_west": [
       "DETAIL_PLAIN_PANELS"
     ],
     "shop4_gutter_long": [
@@ -97,6 +147,7 @@
       "DETAIL_CUBOID_AREA"
     ],
     "shop4_wall_east": [
+      "DETAIL_PLAIN_PANELS",
       "DETAIL_THIN_BEVEL"
     ],
     "shop4_wall_north": [
@@ -104,7 +155,64 @@
       "DETAIL_PLAIN_PANELS"
     ],
     "shop4_wall_south": [
+      "DETAIL_PLAIN_PANELS",
       "DETAIL_THIN_BEVEL"
+    ],
+    "shop4_wall_west": [
+      "DETAIL_PLAIN_PANELS"
+    ]
+  },
+  "test_town_buildings": {
+    "env_alley_courtyard_house": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_alley_courtyard_house_window_unit": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_cinema_hall": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_cinema_hall_window_unit": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_courtyard_compound": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_courtyard_compound_window_unit": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_post_clinic": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_post_clinic_shopfront": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_post_clinic_window_unit": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_supply_coop": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_supply_coop_shopfront": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_two_story_shophouse": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_two_story_shophouse_shopfront": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_two_story_shophouse_window_unit": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_vintage_apartment_block": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_vintage_apartment_block_shopfront": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_vintage_apartment_block_window_unit": [
+      "DETAIL_PLAIN_PANELS"
     ]
   },
   "test_v4_kit_migration.jar": {
@@ -113,6 +221,21 @@
     ]
   },
   "test_vintage_exterior_kits": {
+    "annex_wall_east": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "annex_wall_north": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "annex_wall_south": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "annex_wall_west": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "ext_adjacent_school_wing": [
+      "DETAIL_PLAIN_PANELS"
+    ],
     "ext_corner_pier": [
       "DETAIL_UNIFORM_PARTS"
     ],
@@ -126,11 +249,16 @@
       "DETAIL_UNIFORM_PARTS"
     ],
     "ext_facade_east_l2_wall": [
+      "DETAIL_PLAIN_PANELS",
       "DETAIL_THIN_BEVEL"
+    ],
+    "ext_facade_north_south_ends": [
+      "DETAIL_PLAIN_PANELS"
     ],
     "ext_facade_wall_bay_l1": [
       "DETAIL_MONOLITHIC_MASONRY",
       "DETAIL_PLAIN_MASONRY",
+      "DETAIL_PLAIN_PANELS",
       "DETAIL_THIN_BEVEL"
     ],
     "ext_wall_east": [
@@ -140,14 +268,32 @@
     "ext_window_green_casement": [
       "DETAIL_THIN_BEVEL"
     ],
+    "site_perimeter_brick_wall": [
+      "DETAIL_PLAIN_PANELS"
+    ],
     "site_stone_walkway": [
       "DETAIL_UNIFORM_PARTS"
     ],
     "wing_pilaster": [
       "DETAIL_UNIFORM_PARTS"
     ],
+    "wing_wall_east": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "wing_wall_north": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "wing_wall_west": [
+      "DETAIL_PLAIN_PANELS"
+    ],
     "yd_path_1255x300": [
       "DETAIL_UNIFORM_PARTS"
+    ],
+    "yd_wall_east": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "yd_wall_north": [
+      "DETAIL_PLAIN_PANELS"
     ]
   },
   "test_vintage_foliage_landmarks": {
@@ -156,12 +302,22 @@
     ],
     "env_county_smokestack_boiler": [
       "DETAIL_FLAT_OUTLINE"
+    ],
+    "foliage_courtyard_hedge": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "foliage_flowerbed_shrubs": [
+      "DETAIL_BLOB_FOLIAGE"
+    ],
+    "tree_cypress_perimeter": [
+      "DETAIL_BLOB_FOLIAGE"
     ]
   },
   "test_vintage_props_corridor_yard": {
     "arch_staircase_flight": [
       "DETAIL_CUBOID_AREA",
-      "DETAIL_FLAT_OUTLINE"
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
     ],
     "prop_corridor_cage_lamp": [
       "DETAIL_THIN_BEVEL"
@@ -206,6 +362,7 @@
       "DETAIL_THIN_BEVEL"
     ],
     "arch_corridor_outer_window_wall": [
+      "DETAIL_PLAIN_PANELS",
       "DETAIL_THIN_BEVEL"
     ],
     "arch_corridor_transom_wall": [
@@ -224,6 +381,7 @@
       "DETAIL_THIN_BEVEL"
     ],
     "arch_wall_window_bay_frame": [
+      "DETAIL_PLAIN_PLASTER",
       "DETAIL_THIN_BEVEL"
     ],
     "cor_sash_1740x1740": [
