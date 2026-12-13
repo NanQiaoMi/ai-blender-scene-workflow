@@ -162,6 +162,59 @@
       "DETAIL_PLAIN_PANELS"
     ]
   },
+  "test_town_buildings": {
+    "env_alley_courtyard_house": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_alley_courtyard_house_window_unit": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_cinema_hall": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_cinema_hall_window_unit": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_courtyard_compound": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_courtyard_compound_window_unit": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_post_clinic": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_post_clinic_shopfront": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_post_clinic_window_unit": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_supply_coop": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_supply_coop_shopfront": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_two_story_shophouse": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_two_story_shophouse_shopfront": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_town_two_story_shophouse_window_unit": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_vintage_apartment_block": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_vintage_apartment_block_shopfront": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "env_vintage_apartment_block_window_unit": [
+      "DETAIL_PLAIN_PANELS"
+    ]
+  },
   "test_v4_kit_migration.jar": {
     "ceramic_tea_jar_hero": [
       "DETAIL_THIN_BEVEL"
