@@ -79,6 +79,7 @@
 │   ├── shot_fidelity.py              # 纯 numpy 镜头保真度评分卡（layout/structure/detail/elements/tone/color）+ 修复清单排序
 │   ├── camera_match.py               # 纯 numpy 相机反求：标注点（含命名未知量）→ 位置/朝向/焦距，回投到平面
 │   ├── detail_metrics.py             # 纯 numpy 细节度量：子部件、裸方块面积比、硬边比、材质族浮雕密度 + 分级预算
+│   ├── feature_check.py              # [E1] 纯 numpy：breakdown.features 构件清单实测（数量/踏步级数/四坡/立面进深/外包/方墩圆柱/叶片尺寸）
 │   ├── screen_budget.py              # [P1] 纯 numpy 相机驱动档位：屏幕占比 → hero/mid/small、最小倒角、浮雕建模阈值、贴图 px/m 与平铺上限、tier "auto"
 │   └── asset_qa.py                   # 3D/材质/视锥对焦/米制UV/贴地BVH/360°围合/v7反方块/v8路网/v9精雕/v10环境 8 重硬门禁
 ├── scenes/                           # 具体场景实例目录（每个场景独立目录与资产库）
@@ -154,6 +155,7 @@ uv run python -m tools.replicate auto-all scenes/<scene>/scene_manifest.json --m
 # D4 资产级闭环（见 docs/ASSET_LOOP.md）：一个资产对自己的参考包迭代，Mac EEVEE 一轮约 10 秒
 uv run python -m tools.asset_loop run scenes/<scene>/scene_manifest.json --asset <id> --note "<本轮改了什么>"
 uv run python -m tools.asset_loop status scenes/<scene>/scene_manifest.json
+uv run python -m tools.asset_loop targets scenes/<scene>/scene_manifest.json --camera <Cam_ID>   # E1：哪些镜头元素资产还没有靶子（参考包 / 构件清单）
 
 # 机位目标图（粘土图定构图 + 旧参考图定风格，每机位 N 张候选 → 自动初筛对比卡 → 用户选一张）
 uv run python -m tools.replicate target-jobs scenes/<scene>/scene_manifest.json [--camera <Cam_ID>] [--new-version] --write

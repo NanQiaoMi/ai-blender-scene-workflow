@@ -2087,7 +2087,6 @@
               ]
             }
           ],
-          "sun_elevation_deg": 27.3,
           "sun_from_ref": {
             "rotation_deg": 315.8,
             "elevation_deg": 27.3,
@@ -7061,6 +7060,80 @@
         "kit": "facade",
         "part": "wall_north",
         "piece": "facade_wall"
+      },
+      "breakdown": {
+        "features": [
+          {
+            "name": "bay_piers",
+            "kind": "count",
+            "priority": "P0",
+            "dims_m": {
+              "x": [
+                0.45,
+                1.0
+              ],
+              "y": [
+                0.2,
+                0.6
+              ],
+              "z": [
+                6.5,
+                8.0
+              ]
+            },
+            "expect": {
+              "min": 9,
+              "max": 13
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "每个开间之间一根通高浅色石壁柱（10 开间 → 11 根）"
+          },
+          {
+            "name": "stone_plinth",
+            "kind": "count",
+            "priority": "P1",
+            "where": {
+              "z_m": [
+                0.0,
+                1.4
+              ]
+            },
+            "dims_m": {
+              "x": [
+                8.0,
+                25.5
+              ],
+              "y": [
+                0.25,
+                0.7
+              ],
+              "z": [
+                0.6,
+                1.4
+              ]
+            },
+            "expect": {
+              "min": 1
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "灰色毛石勒脚，高 0.6–1.4 m，略凸出墙面，入口处可断开"
+          },
+          {
+            "name": "facade_relief",
+            "kind": "relief",
+            "priority": "P1",
+            "side": "-y",
+            "expect": {
+              "depth_min_m": 0.2,
+              "off_plane_min": 0.15
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "壁柱凸出 + 窗洞内凹，立面不是一张平墙"
+          }
+        ],
+        "refs": [
+          "refs/04_exterior_facade_wide.png"
+        ]
       }
     },
     {
@@ -7468,6 +7541,47 @@
         "kit": "facade",
         "part": "roof",
         "piece": "roof"
+      },
+      "breakdown": {
+        "features": [
+          {
+            "name": "hip_roof",
+            "kind": "roof_planes",
+            "priority": "P0",
+            "where": {
+              "family": "clay_tile"
+            },
+            "expect": {
+              "min": 4,
+              "max": 4
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "四坡顶：两端也是坡面，不是山墙"
+          },
+          {
+            "name": "deep_eaves",
+            "kind": "bbox",
+            "priority": "P1",
+            "where": {
+              "family": "clay_tile"
+            },
+            "expect": {
+              "x": [
+                25.9,
+                27.3
+              ],
+              "y": [
+                11.3,
+                12.7
+              ]
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "出檐每侧 0.5–1.2 m（墙外包 24.88 × 10.32）"
+          }
+        ],
+        "refs": [
+          "refs/04_exterior_facade_wide.png"
+        ]
       }
     },
     {
@@ -7595,6 +7709,63 @@
         "kit": "facade",
         "part": "portico",
         "piece": "portico"
+      },
+      "breakdown": {
+        "features": [
+          {
+            "name": "square_piers",
+            "kind": "count",
+            "priority": "P0",
+            "shape": "square",
+            "dims_m": {
+              "x": [
+                0.45,
+                1.0
+              ],
+              "y": [
+                0.45,
+                1.0
+              ],
+              "z": [
+                2.6,
+                4.0
+              ]
+            },
+            "expect": {
+              "min": 2,
+              "max": 2
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "门廊两根方形石墩（不是圆柱），约 0.5–1.0 m 见方"
+          },
+          {
+            "name": "canopy_slab",
+            "kind": "count",
+            "priority": "P0",
+            "dims_m": {
+              "x": [
+                5.5,
+                8.5
+              ],
+              "y": [
+                2.0,
+                3.2
+              ],
+              "z": [
+                0.3,
+                0.8
+              ]
+            },
+            "expect": {
+              "min": 1
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "厚檐板雨棚横跨门和两侧各一扇窗，约 6–8 m 宽、出挑 2–3 m"
+          }
+        ],
+        "refs": [
+          "refs/04_exterior_facade_wide.png"
+        ]
       }
     },
     {
@@ -7654,6 +7825,45 @@
         "kit": "facade",
         "part": "steps",
         "piece": "steps"
+      },
+      "breakdown": {
+        "features": [
+          {
+            "name": "treads",
+            "kind": "levels",
+            "priority": "P0",
+            "where": {
+              "x_m": [
+                -1.5,
+                1.5
+              ]
+            },
+            "min_area_m2": 0.5,
+            "min_span_m": 2.5,
+            "expect": {
+              "min": 3,
+              "max": 6
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "入口石阶 4–5 步（本资产不含门口平台，踏面 ≥ 3 级）"
+          },
+          {
+            "name": "flight_width",
+            "kind": "bbox",
+            "priority": "P1",
+            "expect": {
+              "x": [
+                5.0,
+                7.5
+              ]
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "台阶与门廊同宽，两侧接石花池"
+          }
+        ],
+        "refs": [
+          "refs/04_exterior_facade_wide.png"
+        ]
       }
     },
     {
@@ -8269,6 +8479,26 @@
         "kit": "yard",
         "part": "bed_240x380",
         "piece": "flowerbed"
+      },
+      "breakdown": {
+        "features": [
+          {
+            "name": "raised_planter",
+            "kind": "bbox",
+            "priority": "P1",
+            "expect": {
+              "z": [
+                0.5,
+                0.95
+              ]
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "台阶两侧是高约 0.6–0.9 m 的石砌花池，不是贴地矮边"
+          }
+        ],
+        "refs": [
+          "refs/04_exterior_facade_wide.png"
+        ]
       }
     },
     {
@@ -8897,7 +9127,31 @@
         "SLOT_BARK_TREE",
         "SLOT_FOLIAGE_LEAF"
       ],
-      "status": "planned"
+      "status": "planned",
+      "breakdown": {
+        "features": [
+          {
+            "name": "single_leaves",
+            "kind": "count",
+            "priority": "P0",
+            "where": {
+              "slot": "FOLIAGE"
+            },
+            "size_m": [
+              0.06,
+              0.4
+            ],
+            "expect": {
+              "min": 6000
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "前景悬铃木：单片掌状叶 0.15–0.25 m，层层叠叠；不能是 1 m 的方卡片"
+          }
+        ],
+        "refs": [
+          "refs/04_exterior_facade_wide.png"
+        ]
+      }
     },
     {
       "id": "tree_sycamore_hero_b",
@@ -8940,7 +9194,31 @@
         "SLOT_BARK_TREE",
         "SLOT_FOLIAGE_LEAF"
       ],
-      "status": "planned"
+      "status": "planned",
+      "breakdown": {
+        "features": [
+          {
+            "name": "single_leaves",
+            "kind": "count",
+            "priority": "P0",
+            "where": {
+              "slot": "FOLIAGE"
+            },
+            "size_m": [
+              0.06,
+              0.4
+            ],
+            "expect": {
+              "min": 6000
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "同 hero_a"
+          }
+        ],
+        "refs": [
+          "refs/04_exterior_facade_wide.png"
+        ]
+      }
     },
     {
       "id": "tree_locust_old_courtyard",

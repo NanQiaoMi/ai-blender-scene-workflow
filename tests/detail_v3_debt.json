@@ -61,12 +61,23 @@
       "DETAIL_FLAT_OUTLINE",
       "DETAIL_PLAIN_PANELS"
     ],
+    "shop2_pilaster": [
+      "DETAIL_UNIFORM_PARTS"
+    ],
     "shop2_steps": [
-      "DETAIL_CUBOID_AREA"
+      "DETAIL_CUBOID_AREA",
+      "DETAIL_LOW_POLY",
+      "DETAIL_UNIFORM_PARTS"
     ],
     "shop2_wall_north": [
       "DETAIL_FLAT_OUTLINE",
       "DETAIL_PLAIN_PANELS"
+    ],
+    "shop3_gutter_long": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "shop3_roof": [
+      "DETAIL_MONOLITHIC_ROOF"
     ],
     "shop3_steps": [
       "DETAIL_CUBOID_AREA"
@@ -75,12 +86,25 @@
       "DETAIL_FLAT_OUTLINE",
       "DETAIL_PLAIN_PANELS"
     ],
+    "shop4_gutter_long": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "shop4_roof": [
+      "DETAIL_MONOLITHIC_ROOF",
+      "DETAIL_THIN_BEVEL"
+    ],
     "shop4_steps": [
       "DETAIL_CUBOID_AREA"
+    ],
+    "shop4_wall_east": [
+      "DETAIL_THIN_BEVEL"
     ],
     "shop4_wall_north": [
       "DETAIL_FLAT_OUTLINE",
       "DETAIL_PLAIN_PANELS"
+    ],
+    "shop4_wall_south": [
+      "DETAIL_THIN_BEVEL"
     ]
   },
   "test_v4_kit_migration.jar": {
