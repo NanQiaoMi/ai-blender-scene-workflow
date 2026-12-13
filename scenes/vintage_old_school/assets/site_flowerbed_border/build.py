@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 8803e713755bc6ca
+# kit-hash: 0944a24cfadce6bb
 import sys
 from pathlib import Path
 
@@ -22,6 +22,7 @@ PARAMS = {
     "depth": 3.8,
     "seed": 1,
     "plant_spacing": 0.35,
+    "height": 0.72,
 }
 ROLES = [
     "kerb",

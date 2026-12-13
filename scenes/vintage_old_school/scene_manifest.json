@@ -7003,7 +7003,7 @@
       ],
       "dimensions_m": {
         "width_x": 24.88,
-        "depth_y": 0.334,
+        "depth_y": 0.519,
         "height_z": 7.5
       },
       "transform": {
@@ -7122,7 +7122,7 @@
             "name": "facade_relief",
             "kind": "relief",
             "priority": "P1",
-            "side": "-y",
+            "side": "+y",
             "expect": {
               "depth_min_m": 0.2,
               "off_plane_min": 0.15
@@ -7283,8 +7283,8 @@
         "none"
       ],
       "dimensions_m": {
-        "width_x": 9.84,
-        "depth_y": 0.306,
+        "width_x": 10.0,
+        "depth_y": 0.51,
         "height_z": 7.5
       },
       "transform": {
@@ -7356,7 +7356,7 @@
       ],
       "dimensions_m": {
         "width_x": 24.88,
-        "depth_y": 0.306,
+        "depth_y": 0.51,
         "height_z": 7.5
       },
       "transform": {
@@ -7646,7 +7646,7 @@
     },
     {
       "id": "ext_entrance_portico_canopy",
-      "name": "Tuscan entrance portico",
+      "name": "square-pier entrance portico",
       "description": "教学楼入口门廊雨棚与双柱",
       "zone": "zone_03_exterior_building",
       "tier": "auto",
@@ -7657,13 +7657,13 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 3.36,
-        "depth_y": 2.29,
-        "height_z": 3.84
+        "width_x": 6.1,
+        "depth_y": 2.63,
+        "height_z": 3.52
       },
       "transform": {
         "location_m": [
-          -5.06,
+          -5.16,
           -6.0,
           0.0
         ],
@@ -7780,13 +7780,13 @@
         "none"
       ],
       "dimensions_m": {
-        "width_x": 4.08,
-        "depth_y": 2.775,
+        "width_x": 6.68,
+        "depth_y": 3.58,
         "height_z": 0.46
       },
       "transform": {
         "location_m": [
-          -5.335,
+          -5.735,
           -6.0,
           -0.3
         ],
@@ -8005,7 +8005,7 @@
       ],
       "dimensions_m": {
         "width_x": 16.8,
-        "depth_y": 0.306,
+        "depth_y": 0.51,
         "height_z": 7.5
       },
       "transform": {
@@ -8427,14 +8427,14 @@
         "none"
       ],
       "dimensions_m": {
-        "width_x": 2.4,
-        "depth_y": 3.8,
-        "height_z": 0.398
+        "width_x": 2.456,
+        "depth_y": 3.856,
+        "height_z": 0.868
       },
       "transform": {
         "location_m": [
           -5.25,
-          -1.7,
+          -0.65,
           -0.4
         ],
         "rotation_deg": [
@@ -14577,7 +14577,7 @@
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 9.84,
-        "depth_y": 0.306,
+        "depth_y": 0.37,
         "height_z": 7.5
       },
       "transform": {
@@ -14876,7 +14876,7 @@
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 16.8,
-        "depth_y": 0.306,
+        "depth_y": 0.51,
         "height_z": 7.5
       },
       "transform": {
@@ -14942,8 +14942,8 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 6.721,
-        "depth_y": 0.306,
+        "width_x": 6.88,
+        "depth_y": 0.51,
         "height_z": 7.5
       },
       "transform": {
@@ -15009,8 +15009,8 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 6.72,
-        "depth_y": 0.306,
+        "width_x": 6.88,
+        "depth_y": 0.51,
         "height_z": 7.5
       },
       "transform": {
@@ -16286,14 +16286,14 @@
       "collection": "03_Props",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 2.4,
-        "depth_y": 3.6,
-        "height_z": 0.398
+        "width_x": 2.456,
+        "depth_y": 3.656,
+        "height_z": 0.868
       },
       "transform": {
         "location_m": [
           -5.25,
-          -10.2,
+          -11.45,
           -0.4
         ],
         "rotation_deg": [
@@ -61432,13 +61432,24 @@
           "side": "north",
           "at": 6.0,
           "portico": {
+            "width": 5.8,
+            "depth": 2.4,
+            "pier_style": "square",
             "ceiling": "stone"
-          }
+          },
+          "risers": 4
         },
         "roof": {
           "kind": "hip",
           "pitch_deg": 28
-        }
+        },
+        "plinth_h": 0.9,
+        "bay_piers": {
+          "width": 0.5,
+          "depth": 0.34,
+          "project": 0.22
+        },
+        "masonry_relief": true
       },
       "slots": {
         "render": "SLOT_BRICK_RED",
@@ -61503,7 +61514,14 @@
         "roof": {
           "kind": "hip",
           "pitch_deg": 28
-        }
+        },
+        "plinth_h": 0.9,
+        "bay_piers": {
+          "width": 0.5,
+          "depth": 0.34,
+          "project": 0.22
+        },
+        "masonry_relief": true
       },
       "slots": {
         "render": "SLOT_BRICK_RED",
@@ -61631,24 +61649,26 @@
           {
             "at": [
               2.4,
-              0.95
+              2.0
             ],
             "size": [
               2.4,
               3.8
             ],
-            "plant_spacing": 0.35
+            "plant_spacing": 0.35,
+            "height": 0.72
           },
           {
             "at": [
               2.4,
-              -7.55
+              -8.8
             ],
             "size": [
               2.4,
               3.6
             ],
-            "plant_spacing": 0.35
+            "plant_spacing": 0.35,
+            "height": 0.72
           }
         ],
         "drains": [

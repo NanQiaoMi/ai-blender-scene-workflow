@@ -100,6 +100,15 @@ def test_architecture_plain_panel_budget_scales_with_tier_and_respects_overrides
 # ------------------------------------------------------------------ Cam_04 & hillside flat walls
 
 
+def test_blank_wall_baseline_fails_v4_plain_panels() -> None:
+    """v4 baseline: an unbroken hero facade slab (>25% plain) fails DETAIL_PLAIN_PANELS."""
+    v, f = _grid_wall(10.0, 7.5, 4, 3)
+    metrics = compute_mesh_detail_metrics(v, f, face_materials=["SLOT_BRICK_RED"] * len(f))
+    budget = resolve_detail_budget({"id": "w", "tier": "hero", "collection": "01_Architecture"})
+    codes = _codes(evaluate_detail_budget(metrics, budget, label="blank_wall"))
+    assert "DETAIL_PLAIN_PANELS" in codes
+
+
 @pytest.mark.parametrize(
     "aid",
     [
@@ -109,14 +118,14 @@ def test_architecture_plain_panel_budget_scales_with_tier_and_respects_overrides
         "wing_wall_east",
     ],
 )
-def test_vintage_cam04_current_walls_fail_v4_plain_panels(aid: str) -> None:
-    """E3 calibration: current Cam_04 facade walls (33–58% blank) must fail under v4."""
+def test_vintage_cam04_rebuilt_walls_pass_v4_plain_panels(aid: str) -> None:
+    """E4 rebuild: Cam_04 facade/wing walls with masonry relief clear v4 <= 25% plain panels."""
     manifest, parts = _measure_scene_parts(VINTAGE, {aid})
     asset, metrics = parts[aid]
     tier = effective_tier(asset, manifest)
     budget = resolve_detail_budget({**asset, "tier": tier}, manifest)
     codes = _codes(evaluate_detail_budget(metrics, budget, label=aid))
-    assert "DETAIL_PLAIN_PANELS" in codes, (aid, metrics["plain_area_ratio"], codes)
+    assert "DETAIL_PLAIN_PANELS" not in codes, (aid, metrics["plain_area_ratio"], codes)
 
 
 @pytest.mark.parametrize("aid", ["hill_wall", "shop1_wall_east"])

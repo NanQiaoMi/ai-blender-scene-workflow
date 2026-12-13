@@ -233,37 +233,14 @@
     "annex_wall_west": [
       "DETAIL_PLAIN_PANELS"
     ],
-    "ext_adjacent_school_wing": [
-      "DETAIL_PLAIN_PANELS"
-    ],
     "ext_corner_pier": [
       "DETAIL_UNIFORM_PARTS"
-    ],
-    "ext_entrance_portico_canopy": [
-      "DETAIL_THIN_BEVEL"
-    ],
-    "ext_entrance_stone_steps": [
-      "DETAIL_CUBOID_AREA"
     ],
     "ext_facade_corner_pilaster": [
       "DETAIL_UNIFORM_PARTS"
     ],
-    "ext_facade_east_l2_wall": [
-      "DETAIL_PLAIN_PANELS",
-      "DETAIL_THIN_BEVEL"
-    ],
-    "ext_facade_north_south_ends": [
-      "DETAIL_PLAIN_PANELS"
-    ],
-    "ext_facade_wall_bay_l1": [
-      "DETAIL_MONOLITHIC_MASONRY",
-      "DETAIL_PLAIN_MASONRY",
-      "DETAIL_PLAIN_PANELS",
-      "DETAIL_THIN_BEVEL"
-    ],
     "ext_wall_east": [
-      "DETAIL_FLAT_OUTLINE",
-      "DETAIL_PLAIN_PANELS"
+      "DETAIL_FLAT_OUTLINE"
     ],
     "ext_window_green_casement": [
       "DETAIL_THIN_BEVEL"
@@ -276,15 +253,6 @@
     ],
     "wing_pilaster": [
       "DETAIL_UNIFORM_PARTS"
-    ],
-    "wing_wall_east": [
-      "DETAIL_PLAIN_PANELS"
-    ],
-    "wing_wall_north": [
-      "DETAIL_PLAIN_PANELS"
-    ],
-    "wing_wall_west": [
-      "DETAIL_PLAIN_PANELS"
     ],
     "yd_path_1255x300": [
       "DETAIL_UNIFORM_PARTS"
