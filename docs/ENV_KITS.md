@@ -122,7 +122,7 @@
 | `width` / `depth` / `step` | 高度场 X / Y 尺寸 20–400 m、网格步长 0.5–4 m |
 | `pad` | `[x0, y0, x1, y1]`（地形坐标）平台范围；缺省 = 其他户外环境的外包框向外扩 3 m |
 | `hills` | `{amplitude, transition, rise: [north, east, …], ridge_freq}`：山高、平台到山坡的过渡距离、哪几面起山（缺省四面）、山脊频率 |
-| `scatter` | `{max_instances, count, min_spacing, min_altitude, max_slope, mix: {broadleaf, conifer, shrub, boulder}, exclude, seed}`，或 `false`（只要地形） |
+| `scatter` | `{max_instances, count, min_spacing, min_altitude, max_slope, mix: {broadleaf, conifer, shrub, boulder}, broadleaf_levels, strata, exclude, seed}`，或 `false`（只要地形）；E5 可选 `broadleaf_levels: 4` 与 `strata: true`（层理岩石） |
 | `scatter.exclude` | `[[x0, y0, x1, y1], …]`（地形坐标）额外的禁种矩形，比如手工搭的街区、钩子里建的院墙所在的地方；格式不对报 `KIT_PARAM` |
 | `seed` | 随机种子 |
 
@@ -158,6 +158,7 @@
 | `paifang` | 离墙顶 4.5 m、3 开间、明间 3.6 m、次间 2.5 m、高 6.2 m | 石牌坊：柱础、额枋雀替、匾额（`plaque` 角色）、每开间一个小屋顶；`false` 不做 |
 | `walk` | 宽 2.4 m | 平台上的参道石板路（`sando_walk`）：错缝花岗岩板 + 两侧路缘石 |
 | `lanterns` | 离墙顶 `at: [2.0]`、偏离中线 2.3 m、高 1.9 m | 石灯笼（成对，`stone_lantern`） |
+| `masonry_v2` | `false` | （E5 可选）`true` 时石阶与颊墙改用小块花岗岩错缝砌石（清偿 `DETAIL_MONOLITHIC_MASONRY`）、抱鼓石直径扩至 `0.76 m`，挡土墙背面改为水平沟槽背衬消除平板墙 |
 | `seed` | 3 | 随机种子 |
 
 **地形 `raise`**：同一清单里有 terrain 时，hillside 把平台交给地形抬起来——在平台矩形内高度恒等于石阶顶高 `H`，

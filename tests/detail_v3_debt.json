@@ -71,12 +71,6 @@
     ]
   },
   "test_hillside_kit": {
-    "hill_stairs": [
-      "DETAIL_MONOLITHIC_MASONRY"
-    ],
-    "hill_wall": [
-      "DETAIL_PLAIN_PANELS"
-    ],
     "shop1_steps": [
       "DETAIL_CUBOID_AREA"
     ],

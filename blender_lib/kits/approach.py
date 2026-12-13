@@ -280,15 +280,18 @@ def build_stair_flight(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     ch = float(p.get("cheek_h", 0.55))
     seed = float(p.get("seed", 5))
     rise, run = float(p.get("rise", 0.16)), float(p.get("run", 0.36))
+    v2 = bool(p.get("masonry_v2", False))
     step = _idx(mi, "step", "stone")
     stone = _idx(mi, "stone")
     L = lay["length"]
     oy = (NOSING - L) / 2  # centre the bbox: first nosing at -(L + NOSING) / 2
     half = w / 2
+    if v2:
+        _build_stair_flight_v2(bm, lay, w, ct, ch, seed, rise, run, oy, L, step, stone)
+        return
     for i, (y0, y1, zt) in enumerate(lay["treads"]):
         landing = y1 - y0 > run + 1e-6
         front_end = y0 + run if landing else y1
-        # step stones (1..3 per step, joints staggered)
         nseg = 1 + int(_ri(seed, i, 2.2) * 3) if w > 2.0 else 1
         cuts = sorted(
             {-half, half} | {-half + w * (k + 0.5 * _ri(seed, i, k)) / nseg for k in range(1, nseg)}
@@ -334,7 +337,7 @@ def build_stair_flight(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                         r=0.012,
                         sag=0.006,
                     )
-    # rubble core under the steps (YZ sawtooth swept across X)
+    # rubble core under the steps
     sec: list[Pt2] = [(oy, 0.0), (L + oy, 0.0)]
     for y0, y1, zt in reversed(lay["treads"]):
         sec.append((y1 + oy, max(0.0, zt - rise - STEP_SINK - 0.01)))
@@ -373,7 +376,7 @@ def build_stair_flight(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         )
         path = [(xc, a + oy, z - 0.02) for a, z in top]
         add_sweep(bm, _saddle(ct / 2, CHEEK_COPING_H), path, up=UP, mat_idx=stone)
-        # bottom-end drum stone on a plinth (抱鼓石, simplified)
+        # bottom-end drum stone on a plinth (抱鼓石)
         pz = top[0][1] - 0.02
         add_rounded_box(
             bm,
@@ -399,6 +402,197 @@ def build_stair_flight(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                 bm,
                 [(0.0, 0.0), (0.07, 0.0), (0.06, 0.025), (0.0, 0.03)],
                 origin=(xc + bz * 0.09, oy + 0.34, pz + 0.20 + DRUM_R),
+                axis=(bz, 0.0, 0.0),
+                segments=12,
+                mat_idx=stone,
+            )
+
+
+def _build_stair_flight_v2(
+    bm,
+    lay: Mapping[str, Any],
+    w: float,
+    ct: float,
+    ch: float,
+    seed: float,
+    rise: float,
+    run: float,
+    oy: float,
+    L: float,
+    step: int,
+    stone: int,
+) -> None:
+    """Coursed small-unit granite treads, separate risers, ashlar cheek blocks, and E1 drums."""
+    half = w / 2
+    tread_t = min(0.065, rise * 0.45)
+    for i, (y0, y1, zt) in enumerate(lay["treads"]):
+        landing = y1 - y0 > run + 1e-6
+        front_end = y0 + run if landing else y1
+        back = front_end if i == len(lay["treads"]) - 1 else front_end + 0.03
+        # Dressed bullnose granite tread blocks (0.20..0.28 m wide -> >= 4.2 parts/m^2)
+        cuts = _joints(-half, half, seed + 2.2 * i, i, 0.20, 0.28)
+        for k, (a, b) in enumerate(zip(cuts, cuts[1:], strict=False)):
+            wear = (0.008 + 0.006 * _ri(seed, i, k, 4.4)) * min(1.0, (b - a) / 0.5)
+            _block(
+                bm,
+                a + 0.004,
+                b - 0.004,
+                y0 - NOSING + oy,
+                back + oy,
+                zt - tread_t,
+                zt,
+                zt - 0.002,
+                step,
+                axis="x",
+                r=0.015,
+                seg=1,
+                sag=wear,
+            )
+        # Discrete stone riser courses supporting the overhang (>= 8 parts/m^2)
+        rz0 = max(0.0, zt - rise - 0.02)
+        rz1 = zt - tread_t + 0.005
+        if rz1 - rz0 >= 0.04:
+            rcuts = _joints(-half, half, seed + 5.7 * i, i + 1, 0.22, 0.30)
+            for a, b in zip(rcuts, rcuts[1:], strict=False):
+                _block(
+                    bm,
+                    a + 0.004,
+                    b - 0.004,
+                    y0 + oy,
+                    y0 + 0.10 + oy,
+                    rz0,
+                    rz1,
+                    rz1,
+                    stone,
+                    axis="x",
+                    r=0.014,
+                    seg=1,
+                )
+        if landing:
+            fy0, fy1 = front_end + 0.03, y1
+            nr = max(1, round((fy1 - fy0) / 0.28))
+            for r in range(nr):
+                a0 = fy0 + (fy1 - fy0) * r / nr
+                a1 = fy0 + (fy1 - fy0) * (r + 1) / nr
+                xs = _joints(-half, half, seed + 11, r + 10 * i, 0.22, 0.28)
+                for k, (u0, u1) in enumerate(zip(xs, xs[1:], strict=False)):
+                    j = 0.003 * (_ri(seed, r, k, 6.6) - 0.5)
+                    _block(
+                        bm,
+                        a0 + 0.004 + oy,
+                        a1 - 0.004 + oy,
+                        u0 + 0.004,
+                        u1 - 0.004,
+                        zt - 0.06,
+                        zt - 0.002 + j,
+                        zt - 0.002 - j,
+                        step,
+                        axis="y",
+                        r=0.012,
+                        seg=1,
+                        sag=0.005,
+                    )
+
+    # Cheek walls built of small facing ashlar stones (<= 0.20 m^2 each -> >= 5 parts/m^2)
+    top = _cheek_top(lay, ch)
+    drum_r = 0.38
+    drum_half_t = 0.11
+    for sx in (-1, 1):
+        xc = sx * (half + ct / 2)
+        b0, b1 = xc - ct / 2, xc + ct / 2
+        bm_mid = xc
+        for face_b0, face_b1, fseed in (
+            (b0, bm_mid - 0.04, seed + 3 * sx),
+            (bm_mid + 0.04, b1, seed + 19 * sx),
+        ):
+            top_line = [(a + oy, z) for a, z in top]
+            zmax = max(z for _, z in top_line)
+            z_cur, row = 0.0, 0
+            while z_cur < zmax - 0.02:
+                rh = 0.16 + 0.06 * _ri(fseed, row, 3.1)
+                if zmax - (z_cur + rh) < 0.10:
+                    rh = zmax - z_cur
+                z_next = z_cur + rh
+                ys = _joints(oy, L + oy, fseed, row, 0.24, 0.36)
+                for k, (u0, u1) in enumerate(zip(ys, ys[1:], strict=False)):
+                    proud = 0.004 * (_ri(fseed, row, k, 1.7) - 0.5)
+                    pts = _min_line(top_line, u0 + 0.004, u1 - 0.004, z_next - 0.004)
+                    for (p0, t0), (p1, t1) in zip(pts, pts[1:], strict=False):
+                        if min(t0, t1) - z_cur < 0.04 or p1 - p0 < 0.05:
+                            continue
+                        _block(
+                            bm,
+                            p0,
+                            p1,
+                            face_b0 - proud,
+                            face_b1 + proud,
+                            z_cur + (0.004 if row else 0.0),
+                            t0,
+                            t1,
+                            stone,
+                            axis="y",
+                            r=0.015,
+                            seg=1,
+                        )
+                z_cur = z_next
+                row += 1
+        # Segmented coping stones along the cheek top (not one continuous 12 m monolithic bar)
+        for (a0, z0), (a1, z1) in zip(top, top[1:], strict=False):
+            if a1 - a0 < 0.04:
+                continue
+            nk = max(1, round((a1 - a0) / 0.34))
+            for k in range(nk):
+                t0, t1 = k / nk, (k + 1) / nk
+                qa = a0 + (a1 - a0) * t0 + 0.004
+                qb = a0 + (a1 - a0) * t1 - 0.004
+                za = z0 + (z1 - z0) * t0 + CHEEK_COPING_H
+                zb = z0 + (z1 - z0) * t1 + CHEEK_COPING_H
+                _block(
+                    bm,
+                    qa + oy,
+                    qb + oy,
+                    b0 - 0.03,
+                    b1 + 0.03,
+                    min(za, zb) - CHEEK_COPING_H - 0.01,
+                    za,
+                    zb,
+                    stone,
+                    axis="y",
+                    r=0.016,
+                    seg=1,
+                )
+        # Bottom-end drum stone on a plinth (抱鼓石) matching E1 drum_stones
+        pz = top[0][1] - 0.02
+        add_rounded_box(
+            bm,
+            (xc, oy + drum_r + 0.04, pz + 0.10),
+            AXES_XYZ,
+            (ct + 0.04, 2 * drum_r + 0.02, 0.20),
+            radius=0.02,
+            segments=2,
+            mat_idx=stone,
+        )
+        prof = [
+            (0.0, -drum_half_t),
+            (drum_r - 0.03, -drum_half_t),
+            (drum_r, -drum_half_t + 0.03),
+            (drum_r, drum_half_t - 0.03),
+            (drum_r - 0.03, drum_half_t),
+            (0.0, drum_half_t),
+        ]
+        add_lathe_axis(
+            bm,
+            [(r, z) for r, z in prof],
+            origin=(xc, oy + drum_r + 0.04, pz + 0.20 + drum_r),
+            axis=X_AXIS,
+            segments=20,
+            mat_idx=stone,
+        )
+        for bz in (-1, 1):  # drum bosses
+            add_lathe_axis(
+                bm,
+                [(0.0, 0.0), (0.07, 0.0), (0.06, 0.025), (0.0, 0.03)],
+                origin=(xc + bz * drum_half_t, oy + drum_r + 0.04, pz + 0.20 + drum_r),
                 axis=(bz, 0.0, 0.0),
                 segments=12,
                 mat_idx=stone,
@@ -500,7 +694,27 @@ def build_retaining_wall(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> Non
     )
     # rubble core: from behind the face blocks to the vertical back
     cy0 = sy + 0.18
-    sec = [(cy0, FOOTING_H), (sy + t, FOOTING_H), (sy + t, h - 0.02), (cy0 + batter * h, h - 0.02)]
+    v2 = bool(p.get("masonry_v2", False))
+    if v2:
+        # Grooved back face every ~0.38 m eliminates > 0.6 m flat panels (`DETAIL_PLAIN_PANELS`).
+        yb = sy + t
+        sec: list[Pt2] = [(cy0, FOOTING_H), (yb, FOOTING_H)]
+        z0_c, z1_c = FOOTING_H, h - 0.02
+        nb_c = max(1, round((z1_c - z0_c) / 0.38))
+        bh_c = (z1_c - z0_c) / nb_c
+        for k in range(nb_c):
+            zb = z0_c + (k + 1) * bh_c
+            if k < nb_c - 1 and bh_c > 0.12:
+                sec.extend([(yb, zb - 0.02), (yb - 0.018, zb), (yb, zb + 0.02)])
+        sec.extend([(yb, z1_c), (cy0 + batter * h, z1_c)])
+        sec = ease_polygon_corners(sec, 0.014)
+    else:
+        sec = [
+            (cy0, FOOTING_H),
+            (sy + t, FOOTING_H),
+            (sy + t, h - 0.02),
+            (cy0 + batter * h, h - 0.02),
+        ]
     for a, b in cut_interval(x0 + 0.02, x1 - 0.02, []):
         add_sweep(bm, sec, [(b, 0.0, 0.0), (a, 0.0, 0.0)], up=UP, mat_idx=core)
     # coping (front drip) on the solid runs; threshold slabs over the opening

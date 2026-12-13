@@ -128,14 +128,19 @@ def test_vintage_cam04_rebuilt_walls_pass_v4_plain_panels(aid: str) -> None:
     assert "DETAIL_PLAIN_PANELS" not in codes, (aid, metrics["plain_area_ratio"], codes)
 
 
-@pytest.mark.parametrize("aid", ["hill_wall", "shop1_wall_east"])
-def test_hillside_pilot_plain_walls_fail_v4_plain_panels(aid: str) -> None:
-    manifest, parts = _measure_scene_parts(HILLSIDE, {aid})
-    asset, metrics = parts[aid]
-    tier = effective_tier(asset, manifest)
-    budget = resolve_detail_budget({**asset, "tier": tier}, manifest)
-    codes = _codes(evaluate_detail_budget(metrics, budget, label=aid))
-    assert "DETAIL_PLAIN_PANELS" in codes, (aid, metrics["plain_area_ratio"], codes)
+def test_hillside_pilot_plain_walls_v4_calibration() -> None:
+    """E5 rebuild clears DETAIL_PLAIN_PANELS on hill_wall; shop1_wall_east still fails."""
+    manifest, parts = _measure_scene_parts(HILLSIDE, {"hill_wall", "shop1_wall_east"})
+    for aid, expect_fail in (("hill_wall", False), ("shop1_wall_east", True)):
+        asset, metrics = parts[aid]
+        tier = effective_tier(asset, manifest)
+        budget = resolve_detail_budget({**asset, "tier": tier}, manifest)
+        codes = _codes(evaluate_detail_budget(metrics, budget, label=aid))
+        assert ("DETAIL_PLAIN_PANELS" in codes) is expect_fail, (
+            aid,
+            metrics["plain_area_ratio"],
+            codes,
+        )
 
 
 def test_well_articulated_wall_passes_v4_plain_panels() -> None:
