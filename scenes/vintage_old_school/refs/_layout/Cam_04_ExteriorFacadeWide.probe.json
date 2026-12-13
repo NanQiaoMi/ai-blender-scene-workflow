@@ -1,0 +1,1575 @@
+{
+  "camera": "Cam_04_ExteriorFacadeWide",
+  "grid": [
+    192,
+    128
+  ],
+  "resolution": [
+    1536,
+    1024
+  ],
+  "sky_fraction": 0.0,
+  "assets": {
+    "tree_sycamore_hero_b": {
+      "visible_fraction": 0.030192,
+      "bbox": [
+        0.0,
+        0.0,
+        0.1771,
+        0.2656
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "tree_sycamore_hero_b",
+        "tree_sycamore_hero_b.001"
+      ],
+      "instances_visible": 2
+    },
+    "context_distant_treeline_3d": {
+      "visible_fraction": 0.05721,
+      "bbox": [
+        0.1615,
+        0.0,
+        0.8177,
+        0.2031
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "context_distant_treeline_3d"
+      ],
+      "instances_visible": 1
+    },
+    "ext_pitched_roof_main": {
+      "visible_fraction": 0.034058,
+      "bbox": [
+        0.3594,
+        0.0,
+        0.8906,
+        0.2734
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_pitched_roof_main"
+      ],
+      "instances_visible": 1
+    },
+    "ext_gutter_long": {
+      "visible_fraction": 0.006144,
+      "bbox": [
+        0.375,
+        0.0,
+        0.8958,
+        0.25
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_gutter_long"
+      ],
+      "instances_visible": 1
+    },
+    "tree_locust_old_courtyard": {
+      "visible_fraction": 0.027507,
+      "bbox": [
+        0.8802,
+        0.0,
+        1.0,
+        0.2969
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "tree_locust_old_courtyard"
+      ],
+      "instances_visible": 1
+    },
+    "ext_rain_gutter_downspout": {
+      "visible_fraction": 0.005859,
+      "bbox": [
+        0.8281,
+        0.0469,
+        0.875,
+        0.875
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_rain_gutter_downspout.001"
+      ],
+      "instances_visible": 1
+    },
+    "tree_sycamore_hero_a": {
+      "visible_fraction": 0.105347,
+      "bbox": [
+        0.0,
+        0.0547,
+        0.3906,
+        0.7969
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "tree_sycamore_hero_a"
+      ],
+      "instances_visible": 1
+    },
+    "context_distant_hills_3d": {
+      "visible_fraction": 0.000448,
+      "bbox": [
+        0.2292,
+        0.0547,
+        0.4115,
+        0.1016
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "context_distant_hills_3d"
+      ],
+      "instances_visible": 1
+    },
+    "ext_facade_wall_bay_l1": {
+      "visible_fraction": 0.154338,
+      "bbox": [
+        0.1615,
+        0.0547,
+        0.9167,
+        0.8516
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_facade_wall_bay_l1"
+      ],
+      "instances_visible": 1
+    },
+    "ext_corner_pier": {
+      "visible_fraction": 0.035522,
+      "bbox": [
+        0.8542,
+        0.0547,
+        0.9375,
+        0.875
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_corner_pier.001"
+      ],
+      "instances_visible": 1
+    },
+    "ext_facade_corner_pilaster": {
+      "visible_fraction": 0.03776,
+      "bbox": [
+        0.1927,
+        0.125,
+        1.0,
+        0.7891
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_facade_corner_pilaster.001",
+        "ext_facade_corner_pilaster"
+      ],
+      "instances_visible": 9
+    },
+    "ext_window_green_casement": {
+      "visible_fraction": 0.10966,
+      "bbox": [
+        0.1615,
+        0.1719,
+        0.9844,
+        0.7344
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_window_green_casement.001",
+        "ext_window_green_casement"
+      ],
+      "instances_visible": 17
+    },
+    "ext_facade_north_south_ends": {
+      "visible_fraction": 0.029826,
+      "bbox": [
+        0.9115,
+        0.2188,
+        1.0,
+        0.8594
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_facade_north_south_ends"
+      ],
+      "instances_visible": 1
+    },
+    "wing_gutter_long": {
+      "visible_fraction": 4.1e-05,
+      "bbox": [
+        0.099,
+        0.3047,
+        0.1042,
+        0.3125
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "wing_gutter_long.001"
+      ],
+      "instances_visible": 1
+    },
+    "wing_roof": {
+      "visible_fraction": 0.000285,
+      "bbox": [
+        0.099,
+        0.3047,
+        0.1198,
+        0.3281
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "wing_roof"
+      ],
+      "instances_visible": 1
+    },
+    "ext_adjacent_school_wing": {
+      "visible_fraction": 0.028158,
+      "bbox": [
+        0.0,
+        0.3281,
+        0.1667,
+        0.7578
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_adjacent_school_wing"
+      ],
+      "instances_visible": 1
+    },
+    "wing_sash_1740x1740": {
+      "visible_fraction": 0.013753,
+      "bbox": [
+        0.0,
+        0.3594,
+        0.1354,
+        0.6875
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "wing_sash_1740x1740.001"
+      ],
+      "instances_visible": 4
+    },
+    "wing_pilaster": {
+      "visible_fraction": 0.00411,
+      "bbox": [
+        0.0312,
+        0.375,
+        0.0573,
+        0.7578
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "wing_pilaster.001"
+      ],
+      "instances_visible": 1
+    },
+    "wing_downspout": {
+      "visible_fraction": 0.000122,
+      "bbox": [
+        0.1458,
+        0.375,
+        0.151,
+        0.3984
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "wing_downspout.001"
+      ],
+      "instances_visible": 1
+    },
+    "foliage_climbing_wall_ivy": {
+      "visible_fraction": 0.012858,
+      "bbox": [
+        0.2135,
+        0.4141,
+        0.2812,
+        0.7109
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "foliage_climbing_wall_ivy"
+      ],
+      "instances_visible": 1
+    },
+    "ext_entrance_portico_canopy": {
+      "visible_fraction": 0.029582,
+      "bbox": [
+        0.3958,
+        0.4375,
+        0.625,
+        0.8125
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_entrance_portico_canopy"
+      ],
+      "instances_visible": 1
+    },
+    "wing_corner_pier": {
+      "visible_fraction": 0.000488,
+      "bbox": [
+        0.1562,
+        0.4766,
+        0.1667,
+        0.5781
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "wing_corner_pier.001"
+      ],
+      "instances_visible": 1
+    },
+    "ext_wall_lantern_vintage": {
+      "visible_fraction": 0.000163,
+      "bbox": [
+        0.4844,
+        0.5469,
+        0.5,
+        0.5781
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_wall_lantern_vintage"
+      ],
+      "instances_visible": 1
+    },
+    "ext_door_864x2762_r": {
+      "visible_fraction": 0.002889,
+      "bbox": [
+        0.5208,
+        0.5547,
+        0.5573,
+        0.7812
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_door_864x2762_r"
+      ],
+      "instances_visible": 1
+    },
+    "ext_entrance_door": {
+      "visible_fraction": 0.008301,
+      "bbox": [
+        0.5521,
+        0.5547,
+        0.5885,
+        0.7891
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_entrance_door"
+      ],
+      "instances_visible": 1
+    },
+    "arch_wall_window_bay_frame": {
+      "visible_fraction": 4.1e-05,
+      "bbox": [
+        0.4375,
+        0.5703,
+        0.4427,
+        0.5781
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "arch_wall_window_bay_frame"
+      ],
+      "instances_visible": 1
+    },
+    "arch_casement_window_sash": {
+      "visible_fraction": 0.010213,
+      "bbox": [
+        0.2708,
+        0.5703,
+        0.4844,
+        0.7031
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "arch_casement_window_sash.001",
+        "arch_casement_window_sash"
+      ],
+      "instances_visible": 3
+    },
+    "arch_casement_window_sash_open": {
+      "visible_fraction": 0.003418,
+      "bbox": [
+        0.3073,
+        0.5781,
+        0.3438,
+        0.6875
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "arch_casement_window_sash_open"
+      ],
+      "instances_visible": 1
+    },
+    "ext_school_nameplate_sign": {
+      "visible_fraction": 0.001953,
+      "bbox": [
+        0.4323,
+        0.5781,
+        0.4479,
+        0.7031
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_school_nameplate_sign",
+        "ext_school_nameplate_sign_Face"
+      ],
+      "instances_visible": 1
+    },
+    "arch_corridor_transom_wall": {
+      "visible_fraction": 4.1e-05,
+      "bbox": [
+        0.4635,
+        0.6016,
+        0.4688,
+        0.6094
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "arch_corridor_transom_wall"
+      ],
+      "instances_visible": 1
+    },
+    "wing_wall_east": {
+      "visible_fraction": 8.1e-05,
+      "bbox": [
+        0.0625,
+        0.6094,
+        0.0729,
+        0.6172
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "wing_wall_east"
+      ],
+      "instances_visible": 1
+    },
+    "yard_notice_kiosk": {
+      "visible_fraction": 0.019653,
+      "bbox": [
+        0.0781,
+        0.6094,
+        0.2448,
+        0.8203
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yard_notice_kiosk"
+      ],
+      "instances_visible": 1
+    },
+    "furn_curtain_rod_sheer": {
+      "visible_fraction": 4.1e-05,
+      "bbox": [
+        0.2708,
+        0.6094,
+        0.276,
+        0.6172
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "furn_curtain_rod_sheer.001"
+      ],
+      "instances_visible": 1
+    },
+    "__unmapped__": {
+      "visible_fraction": 0.00057,
+      "bbox": [
+        0.3281,
+        0.6094,
+        0.3385,
+        0.6797
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "furn_curtain_rod_sheer.002"
+      ],
+      "instances_visible": 1
+    },
+    "foliage_courtyard_hedge": {
+      "visible_fraction": 0.001302,
+      "bbox": [
+        0.1875,
+        0.7031,
+        0.2656,
+        0.7578
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "foliage_courtyard_hedge"
+      ],
+      "instances_visible": 1
+    },
+    "foliage_flowerbed_shrubs": {
+      "visible_fraction": 0.022339,
+      "bbox": [
+        0.2865,
+        0.7031,
+        0.8229,
+        0.8438
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "foliage_flowerbed_shrubs.001",
+        "foliage_flowerbed_shrubs"
+      ],
+      "instances_visible": 2
+    },
+    "yard_outdoor_faucet_post": {
+      "visible_fraction": 0.000854,
+      "bbox": [
+        0.2344,
+        0.7109,
+        0.2604,
+        0.7734
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yard_outdoor_faucet_post"
+      ],
+      "instances_visible": 1
+    },
+    "site_courtyard_terrain": {
+      "visible_fraction": 0.067342,
+      "bbox": [
+        0.0,
+        0.7422,
+        1.0,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "site_courtyard_terrain"
+      ],
+      "instances_visible": 1
+    },
+    "site_flowerbed_border": {
+      "visible_fraction": 0.00354,
+      "bbox": [
+        0.2448,
+        0.7578,
+        0.3802,
+        0.8125
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "site_flowerbed_border"
+      ],
+      "instances_visible": 1
+    },
+    "ext_entrance_stone_steps": {
+      "visible_fraction": 0.013875,
+      "bbox": [
+        0.3594,
+        0.7578,
+        0.6302,
+        0.8516
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "ext_entrance_stone_steps"
+      ],
+      "instances_visible": 1
+    },
+    "yard_flagpole_and_flag": {
+      "visible_fraction": 0.011068,
+      "bbox": [
+        0.8958,
+        0.7734,
+        1.0,
+        0.9688
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yard_flagpole_and_flag"
+      ],
+      "instances_visible": 1
+    },
+    "foliage_grass_tuft_cluster": {
+      "visible_fraction": 8.1e-05,
+      "bbox": [
+        0.3333,
+        0.7891,
+        0.3438,
+        0.8047
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "foliage_grass_tuft_cluster"
+      ],
+      "instances_visible": 1
+    },
+    "yard_wooden_bench": {
+      "visible_fraction": 0.009481,
+      "bbox": [
+        0.1198,
+        0.8047,
+        0.2812,
+        0.9219
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yard_wooden_bench"
+      ],
+      "instances_visible": 1
+    },
+    "site_stone_walkway": {
+      "visible_fraction": 0.027466,
+      "bbox": [
+        0.0,
+        0.8125,
+        0.5052,
+        0.9609
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "site_stone_walkway"
+      ],
+      "instances_visible": 1
+    },
+    "yd_bed_240x360": {
+      "visible_fraction": 0.015584,
+      "bbox": [
+        0.5573,
+        0.8125,
+        0.875,
+        0.9062
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yd_bed_240x360"
+      ],
+      "instances_visible": 1
+    },
+    "yard_trash_bin_vintage": {
+      "visible_fraction": 0.001994,
+      "bbox": [
+        0.875,
+        0.8125,
+        0.9062,
+        0.9219
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yard_trash_bin_vintage"
+      ],
+      "instances_visible": 1
+    },
+    "site_curb_drain_grate": {
+      "visible_fraction": 0.000122,
+      "bbox": [
+        0.1667,
+        0.8438,
+        0.1823,
+        0.8516
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "site_curb_drain_grate.001"
+      ],
+      "instances_visible": 1
+    },
+    "yd_path_1255x300": {
+      "visible_fraction": 0.054321,
+      "bbox": [
+        0.2708,
+        0.8516,
+        1.0,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "yd_path_1255x300"
+      ],
+      "instances_visible": 1
+    },
+    "env_town_supply_coop_window_unit": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_post_clinic_window_unit": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "furn_bookshelf_corner": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_supply_coop_sign": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "yd_wall_north": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "furn_student_desk_double": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "arch_corridor_ceiling_slab": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_alley_courtyard_house_roof": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "foliage_fallen_leaf_geo": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_ceramic_wash_trough": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "arch_corridor_floor_terrazzo": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_two_story_shophouse_door_unit": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_alley_courtyard_house_back_door": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_post_clinic_roof": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_supply_coop_door_unit": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_two_story_shophouse_balcony": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_cinema_hall_roof": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_china_wall_map": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_vintage_school_bell": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_alley_courtyard_house": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_window_couplet": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_cleaning_corner_set": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "wing_wall_north": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_post_clinic_street_life": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_supply_coop_gutter": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "cor_wall_south": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "arch_transom_hopper_window": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_post_clinic": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_tin_pencil_case": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "ext_gutter_end": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_cinema_hall_sign": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_cinema_hall_clerestory_window": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_vintage_apartment_block": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "arch_corridor_outer_window_wall": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_corridor_bench_wait": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_supply_coop": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_two_story_shophouse_window_unit": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "furn_chalkboard_framed": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_two_story_shophouse_gutter": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_cinema_hall_window_unit": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_vintage_apartment_block_awning": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_post_clinic_shopfront": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "arch_classroom_door_leaf": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "ext_wall_east": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "arch_teacher_dais_steps": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_potted_ivy_bookshelf": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_chalk_box_eraser": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_courtyard_compound_gutter": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_vintage_apartment_block_shopfront": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_alley_courtyard_house_gutter": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_courtyard_compound": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_cinema_hall": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_supply_coop_shopfront": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_two_story_shophouse_sign": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_cinema_hall_door_unit": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "arch_staircase_flight": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "furn_pendant_enamel_lamp": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_open_textbook": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "furn_student_chair_vintage": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "arch_stair_wood_handrail": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_corridor_coat_hooks": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_alley_courtyard_house_window_unit": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_post_clinic_sign": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_fire_extinguisher_box": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_vintage_apartment_block_entrance_canopy": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "cor_sash_1740x1740": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_street_utility_poles": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_alley_courtyard_house_porch_life": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_post_clinic_door_unit": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_courtyard_compound_window_unit": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "arch_floor_plank_bay": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_vintage_apartment_block_balcony_hood": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_cinema_hall_gutter": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_two_story_shophouse_roof": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_cinema_hall_poster_case": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_vintage_apartment_block_street_life": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_post_clinic_awning": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_courtyard_compound_side_roof": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "furn_wall_clock_vintage": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_canvas_schoolbag": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "arch_corridor_exit_double_door": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_slogan_banner": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_courtyard_compound_door_unit": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_supply_coop_roof": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_vintage_apartment_block_door_unit": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "arch_wall_front_blackboard": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_courtyard_compound_yard_life": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_post_clinic_balcony": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_two_story_shophouse_street_life": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_wall_speaker_pa": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "arch_wall_back_solid": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_alley_courtyard_house_porch": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_alley_courtyard_house_door_unit": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "arch_ceiling_beam_bay": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_courtyard_compound_house_door": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_cinema_hall_awning": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_vintage_apartment_block_sign": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_two_story_shophouse_shopfront": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "arch_cast_iron_radiator": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_enamel_thermos_mug": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "ext_facade_east_l2_wall": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_street_power_lines_span": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_vintage_apartment_block_balcony_door": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "furn_teacher_lectern": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_vintage_standing_fan": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_courtyard_compound_gate_roof": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_two_story_shophouse_awning": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "furn_back_storage_locker": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_book_stack_set": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_corridor_cage_lamp": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "ext_balcony_railing_l2": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "wing_gutter_end": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_vintage_globe": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_post_clinic_gutter": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "land_ground": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "context_distant_town_roofs_3d": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_vintage_apartment_block_window_unit": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "prop_trophy_notice_cabinet": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_courtyard_compound_roof": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_vintage_apartment_block_balcony": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "furn_ceiling_fan_vintage": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_vintage_apartment_block_gutter": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_supply_coop_awning": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_vintage_apartment_block_roof": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "env_town_two_story_shophouse": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "yd_wall_east": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    }
+  },
+  "seconds": 27.65,
+  "assembly": {
+    "rebuilt": [],
+    "assembled": 216,
+    "missing_proxies": []
+  },
+  "blender_version": "5.1.2",
+  "render": {
+    "mode": "clay",
+    "clay_slots": 1081,
+    "lighting": "rig+clay_skylight+sun_lamp",
+    "sun_rotation_deg": 314.3,
+    "sun_elevation_deg": 16.5,
+    "sun_lamp": {
+      "energy": 4.5039,
+      "kelvin": 3500.0,
+      "angle_deg": 1.15
+    },
+    "clay_sky": {
+      "strength": 0.35,
+      "sun_to_sky_ratio": 7.0,
+      "clouds": {
+        "coverage": 0.3
+      }
+    },
+    "fill_lights": [],
+    "practicals_on": false,
+    "aerial_perspective": 0.0,
+    "eevee": {
+      "use_raytracing": true,
+      "ray_tracing_method": "SCREEN",
+      "use_fast_gi": true,
+      "fast_gi_method": "GLOBAL_ILLUMINATION",
+      "fast_gi_distance": 2.5,
+      "use_shadows": true,
+      "shadow_ray_count": 2,
+      "shadow_step_count": 8,
+      "use_volumetric_shadows": true
+    },
+    "sun_reach": {
+      "planned": {
+        "rotation_deg": 314.3,
+        "elevation_deg": 16.5,
+        "lit_share": 0.0
+      },
+      "chosen": {
+        "rotation_deg": 314.3,
+        "elevation_deg": 28.5,
+        "lit_share": 0.1875
+      },
+      "searched": 39
+    },
+    "exposure": {
+      "mode": "solve_tone",
+      "ev": 1.0592,
+      "params": {
+        "ev": 1.0592,
+        "sky_strength": 1.0,
+        "sun_strength": 4.5039,
+        "sun_elevation_deg": 28.5,
+        "sun_kelvin": 3500.0,
+        "sky_kelvin": 6500.0,
+        "look_index": 4.0
+      },
+      "error": 15.664,
+      "target_source": "scenes/vintage_old_school/refs/04_exterior_facade_wide.png",
+      "reference_stats": {
+        "p05": 0.04697,
+        "p50": 0.13079,
+        "p95": 0.4902,
+        "shadow_stops": 1.477,
+        "highlight_stops": 1.906,
+        "range_stops": 3.384,
+        "lit_share": 0.1757,
+        "saturation": 0.5246,
+        "warmth": 0.2763,
+        "local_contrast": 0.668
+      },
+      "iterations": 4,
+      "history": [
+        {
+          "params": {
+            "ev": 0.0,
+            "sky_strength": 1.0,
+            "sun_strength": 4.5039,
+            "sun_elevation_deg": 28.5,
+            "sun_kelvin": 3500.0,
+            "sky_kelvin": 6500.0,
+            "look_index": 3.0
+          },
+          "error": 17.687,
+          "deltas": {
+            "exposure_stops": -1.143,
+            "shadow_stops": -0.053,
+            "highlight_stops": 0.419,
+            "lit_share": 0.0042,
+            "saturation": -0.2882,
+            "warmth": -0.2898,
+            "local_contrast_ratio": 0.724
+          },
+          "actions": [
+            [
+              "ev",
+              0.0,
+              1.0592,
+              "midtones +1.14 st, p95 +0.72 st"
+            ],
+            [
+              "look_index",
+              3.0,
+              4.0,
+              "local contrast x0.72 of ref"
+            ]
+          ]
+        },
+        {
+          "params": {
+            "ev": 1.0592,
+            "sky_strength": 1.0,
+            "sun_strength": 4.5039,
+            "sun_elevation_deg": 28.5,
+            "sun_kelvin": 3500.0,
+            "sky_kelvin": 6500.0,
+            "look_index": 4.0
+          },
+          "error": 15.664,
+          "deltas": {
+            "exposure_stops": -0.026,
+            "shadow_stops": 0.196,
+            "highlight_stops": 0.099,
+            "lit_share": 0.0038,
+            "saturation": -0.2924,
+            "warmth": -0.3098,
+            "local_contrast_ratio": 0.747
+          },
+          "actions": [
+            [
+              "look_index",
+              4.0,
+              5.0,
+              "local contrast x0.75 of ref"
+            ]
+          ]
+        },
+        {
+          "params": {
+            "ev": 1.0592,
+            "sky_strength": 1.0,
+            "sun_strength": 4.5039,
+            "sun_elevation_deg": 28.5,
+            "sun_kelvin": 3500.0,
+            "sky_kelvin": 6500.0,
+            "look_index": 5.0
+          },
+          "error": 16.294,
+          "deltas": {
+            "exposure_stops": -0.105,
+            "shadow_stops": 0.49,
+            "highlight_stops": 0.32,
+            "lit_share": 0.0653,
+            "saturation": -0.2703,
+            "warmth": -0.3145,
+            "local_contrast_ratio": 0.858
+          },
+          "actions": [
+            [
+              "sun_strength",
+              4.5039,
+              3.3062,
+              "sun-patch share -0.065 vs ref"
+            ]
+          ]
+        },
+        {
+          "params": {
+            "ev": 1.0592,
+            "sky_strength": 1.0,
+            "sun_strength": 3.3062,
+            "sun_elevation_deg": 28.5,
+            "sun_kelvin": 3500.0,
+            "sky_kelvin": 6500.0,
+            "look_index": 5.0
+          },
+          "error": 16.709,
+          "deltas": {
+            "exposure_stops": -0.121,
+            "shadow_stops": 0.484,
+            "highlight_stops": 0.165,
+            "lit_share": 0.0778,
+            "saturation": -0.27,
+            "warmth": -0.3175,
+            "local_contrast_ratio": 0.835
+          },
+          "actions": [
+            [
+              "sun_strength",
+              3.3062,
+              2.2876,
+              "sun-patch share -0.078 vs ref"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

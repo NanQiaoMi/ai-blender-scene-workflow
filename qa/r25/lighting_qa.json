@@ -1,0 +1,134 @@
+[
+  {
+    "passed": true,
+    "issues": [],
+    "hints": [],
+    "deltas": {
+      "exposure_stops": 0.475,
+      "shadow_stops": 0.835,
+      "highlight_stops": 0.391,
+      "lit_share": 0.0508,
+      "saturation": -0.0148,
+      "warmth": -0.0156,
+      "local_contrast_ratio": 1.009
+    },
+    "reference": {
+      "path": "scenes\\vintage_old_school\\refs\\01_classroom_golden_hour.png",
+      "p05": 0.0221,
+      "p50": 0.12476,
+      "p95": 0.53157,
+      "shadow_stops": 2.497,
+      "highlight_stops": 2.091,
+      "range_stops": 4.588,
+      "lit_share": 0.2284,
+      "saturation": 0.6044,
+      "warmth": 0.3141,
+      "local_contrast": 0.7687
+    },
+    "render": {
+      "path": "qa\\r25\\05_final_cam01_classroom_golden.png",
+      "p05": 0.01722,
+      "p50": 0.17343,
+      "p95": 0.96889,
+      "shadow_stops": 3.332,
+      "highlight_stops": 2.482,
+      "range_stops": 5.814,
+      "lit_share": 0.2792,
+      "saturation": 0.5896,
+      "warmth": 0.2985,
+      "local_contrast": 0.7756
+    }
+  },
+  {
+    "passed": false,
+    "issues": [
+      "SHADOWS_CRUSHED: 暗部比参考深 1.60 档，阴影里的倒角/线脚会丢失",
+      "SATURATION_MISMATCH: 饱和度低 0.16",
+      "COLOR_TEMPERATURE_MISMATCH: 色温比参考冷 0.13"
+    ],
+    "hints": [
+      "提高天空补光（调低 rig.sky.sun_intensity）、加暖色反光板或换低对比 Look",
+      "调整 Look / Color Balance，而不是改材质颜色",
+      "调整太阳色温/天空 ozone 与 color_balance 增益"
+    ],
+    "deltas": {
+      "exposure_stops": 0.406,
+      "shadow_stops": 1.604,
+      "highlight_stops": -0.572,
+      "lit_share": 0.0182,
+      "saturation": -0.1612,
+      "warmth": -0.132,
+      "local_contrast_ratio": 1.242
+    },
+    "reference": {
+      "path": "scenes\\vintage_old_school\\refs\\04_exterior_facade_wide.png",
+      "p05": 0.04697,
+      "p50": 0.13079,
+      "p95": 0.4902,
+      "shadow_stops": 1.477,
+      "highlight_stops": 1.906,
+      "range_stops": 3.384,
+      "lit_share": 0.1757,
+      "saturation": 0.5246,
+      "warmth": 0.2763,
+      "local_contrast": 0.668
+    },
+    "render": {
+      "path": "qa\\r25\\05_final_cam04_exterior_facade.png",
+      "p05": 0.02048,
+      "p50": 0.17331,
+      "p95": 0.43704,
+      "shadow_stops": 3.081,
+      "highlight_stops": 1.334,
+      "range_stops": 4.415,
+      "lit_share": 0.1939,
+      "saturation": 0.3634,
+      "warmth": 0.1443,
+      "local_contrast": 0.8298
+    }
+  },
+  {
+    "passed": false,
+    "issues": [
+      "LIGHT_PATTERN_MISMATCH: 受光面积占比 0.06 vs 参考 0.20"
+    ],
+    "hints": [
+      "用 plan-lighting 检查太阳与镜头夹角；考虑树叶斑驳 gobo"
+    ],
+    "deltas": {
+      "exposure_stops": 0.501,
+      "shadow_stops": 0.593,
+      "highlight_stops": -0.552,
+      "lit_share": -0.1377,
+      "saturation": -0.06,
+      "warmth": -0.0418,
+      "local_contrast_ratio": 0.882
+    },
+    "reference": {
+      "path": "scenes\\vintage_old_school\\refs\\05_courtyard_main_gate.png",
+      "p05": 0.03767,
+      "p50": 0.14279,
+      "p95": 0.56547,
+      "shadow_stops": 1.922,
+      "highlight_stops": 1.986,
+      "range_stops": 3.908,
+      "lit_share": 0.2008,
+      "saturation": 0.5251,
+      "warmth": 0.2806,
+      "local_contrast": 0.7272
+    },
+    "render": {
+      "path": "qa\\r25\\05_final_cam05_courtyard_orbit.png",
+      "p05": 0.03537,
+      "p50": 0.20212,
+      "p95": 0.54621,
+      "shadow_stops": 2.515,
+      "highlight_stops": 1.434,
+      "range_stops": 3.949,
+      "lit_share": 0.0631,
+      "saturation": 0.4651,
+      "warmth": 0.2388,
+      "local_contrast": 0.6411
+    }
+  }
+]
