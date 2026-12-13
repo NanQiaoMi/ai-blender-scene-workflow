@@ -190,5 +190,12 @@
   3. 更新 `scenes/hillside_approach/scene_manifest.json`（`width=4.6`, `steps=27`, `masonry_v2=true`, `max_instances=160`, `strata=true`）并展开清理 `tests/detail_v3_debt.json` 中 `hill_stairs` 与 `hill_wall` 欠账，存量未启用场景保持零改动。
 - **理由**：同时根除老校园法桐与 `hillside_approach` 试点中最后的 E1 缺口与 E3 v4 欠账（大叶卡块、参道大块整体砌筑、挡土墙平滑背面），令两大试点场景的核心建筑与自然主角全面就绪，为 E6 复刻闭环收官铺路。
 
+## ADR-027：复刻闭环 v4 分阶段锁、单项退步与多模式停滞检测（E6，2026-12）
+- **状态**：已采纳（实现于 `tools/replicate.py`，测试于 `tests/test_replication_loop_v4.py`）
+- **决策**：
+  1. 新增 `STAGE_LOCKS`（`blockout` 锁相机 `LOCK_CAMERA_DRIFT`、`primary` 锁 P0/P1 元素 `LOCK_ELEMENTS_BROKEN`、`tertiary` 锁几何 `structure` 掉分 `<= 0.06` `LOCK_STRUCTURE_REGRESSED`）；每轮台账记录 `camera_snapshot` 与 `locks_active`，锁违规强制置 `passed = false`，并在 `run` / `auto` / `score` 提供 `--unlock` 显式解锁开关；
+  2. 在 `judge_iteration` 中加入单项指标退步阈值 `METRIC_REGRESSION_TOLERANCE = 0.05`（防止“某项大掉分但另一项微涨掩盖退步”），并用 `build_rollback_plan()` 统一封装 `regressed.patch` 与仅限干净基线提交的 `--rollback` 恢复条件；
+  3. 停滞检测从单一波动极差扩展为 `flat_score` / `oscillating` / `same_top_fix` 三模式，输出 `stall_reason` 与分流建议，并在台账与汇报中保持对历史 v1/v3 台账格式向后兼容。
+- **理由**：在多轮 EEVEE 自动化复刻中阻止“调大形把已对齐相机改偏、改材质把几何轮廓改坏、某指标剧烈退步被总分掩盖、以及分数来回震荡或死磕同一修法无效空转”四类常见闭环漂移。
 
 

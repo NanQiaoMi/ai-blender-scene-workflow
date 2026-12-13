@@ -83,8 +83,24 @@ from tools.replicate_stages import draft_shot_spec, find_camera, preflight
 
 ROOT = Path(__file__).resolve().parents[1]
 REGRESSION_TOLERANCE = 0.02
+METRIC_REGRESSION_TOLERANCE = 0.05
 STALL_WINDOW = 3
 STALL_DELTA = 0.01
+STAGE_LOCKS: dict[str, dict[str, Any]] = {
+    "blockout": {
+        "locks": "camera",
+        "message": "camera pose & lens locked (blockout passed)",
+    },
+    "primary": {
+        "locks": "elements",
+        "message": "P0/P1 layout & positions locked (primary passed)",
+    },
+    "tertiary": {
+        "locks": "geometry",
+        "max_structure_drop": 0.06,
+        "message": "asset geometry & silhouette locked (tertiary passed)",
+    },
+}
 # Files whose content defines "the measuring instrument". Scores are only comparable between
 # iterations measured with the same instrument: fixing the probe's clay pass or a metric changes
 # every score, and must not be judged as a model regression or improvement.
@@ -273,6 +289,14 @@ def instrument_version() -> str:
     return h.hexdigest()[:10]
 
 
+def _top_fix_key(entry: dict[str, Any]) -> tuple[str, tuple[str, ...]] | None:
+    fixes = entry.get("top_fixes") or []
+    if not fixes:
+        return None
+    top = fixes[0]
+    return (str(top.get("kind", "")), tuple(str(t) for t in (top.get("target") or ())))
+
+
 def judge_iteration(history: list[dict[str, Any]], entry: dict[str, Any]) -> dict[str, Any]:
     """Compare ``entry`` with the best earlier iteration of the same stage, mode and instrument.
 
@@ -291,31 +315,211 @@ def judge_iteration(history: list[dict[str, Any]], entry: dict[str, Any]) -> dic
             "verdict": "baseline",
             "best_iter": None,
             "delta_vs_best": None,
+            "regressed_metrics": {},
+            "stalled": False,
+            "stall_reason": None,
             "instrument_changed": changed,
         }
     best = max(same, key=lambda h: h["overall"])
     prev = same[-1]
     delta_best = entry["overall"] - best["overall"]
     delta_prev = entry["overall"] - prev["overall"]
-    if delta_best < -REGRESSION_TOLERANCE:
+
+    best_scores = best.get("scores") or {}
+    cur_scores = entry.get("scores") or {}
+    regressed_metrics: dict[str, float] = {}
+    for k, cur_v in cur_scores.items():
+        best_v = best_scores.get(k)
+        if (
+            isinstance(cur_v, (int, float))
+            and not isinstance(cur_v, bool)
+            and isinstance(best_v, (int, float))
+            and not isinstance(best_v, bool)
+        ):
+            diff = float(cur_v) - float(best_v)
+            if diff < -METRIC_REGRESSION_TOLERANCE:
+                regressed_metrics[k] = round(diff, 4)
+
+    if delta_best < -REGRESSION_TOLERANCE or regressed_metrics:
         verdict = "regressed"
     elif delta_prev > STALL_DELTA:
         verdict = "improved"
     else:
         verdict = "flat"
+
     recent = [*same[-(STALL_WINDOW - 1) :], entry]
-    stalled = (
-        len(recent) >= STALL_WINDOW
-        and max(r["overall"] for r in recent) - min(r["overall"] for r in recent) < STALL_DELTA
-    )
+    stall_reason: str | None = None
+    if len(recent) >= STALL_WINDOW:
+        overalls = [float(r["overall"]) for r in recent]
+        deltas = [overalls[i + 1] - overalls[i] for i in range(len(overalls) - 1)]
+        top_keys = [_top_fix_key(r) for r in recent]
+        if max(overalls) - min(overalls) < STALL_DELTA:
+            stall_reason = "flat_score"
+        elif (
+            len(deltas) >= 2
+            and all(deltas[i] * deltas[i + 1] < 0 for i in range(len(deltas) - 1))
+            and abs(overalls[-1] - overalls[0]) < REGRESSION_TOLERANCE
+            and min(abs(d) for d in deltas) >= STALL_DELTA * 0.5
+        ):
+            stall_reason = "oscillating"
+        elif (
+            not entry.get("passed")
+            and all(k is not None for k in top_keys)
+            and len(set(top_keys)) == 1
+        ):
+            stall_reason = "same_top_fix"
+    stalled = stall_reason is not None
+
     return {
         "verdict": verdict,
         "best_iter": best["iter"],
         "best_overall": best["overall"],
         "delta_vs_best": round(delta_best, 4),
         "delta_vs_prev": round(delta_prev, 4),
+        "regressed_metrics": regressed_metrics,
         "stalled": stalled,
+        "stall_reason": stall_reason,
     }
+
+
+def camera_snapshot(cam: dict[str, Any]) -> dict[str, Any]:
+    """Canonical snapshot of camera pose and lens for staged lock comparison."""
+    snap: dict[str, Any] = {}
+    for key in ("location", "target"):
+        val = cam.get(key)
+        if isinstance(val, (list, tuple)) and len(val) == 3:
+            snap[key] = [round(float(x), 4) for x in val]
+    for key in ("lens_mm", "sensor_width"):
+        val = cam.get(key)
+        if isinstance(val, (int, float)) and not isinstance(val, bool):
+            snap[key] = round(float(val), 4)
+    return snap
+
+
+def _snapshot_drifted(prev: dict[str, Any], cur: dict[str, Any], tol: float = 1e-3) -> list[str]:
+    drifted: list[str] = []
+    for key in ("location", "target", "lens_mm", "sensor_width"):
+        if key not in prev:
+            continue
+        pv = prev[key]
+        cv = cur.get(key)
+        if cv is None:
+            drifted.append(key)
+            continue
+        if isinstance(pv, list) and isinstance(cv, list) and len(pv) == len(cv):
+            if any(abs(float(a) - float(b)) > tol for a, b in zip(pv, cv, strict=True)):
+                drifted.append(key)
+        elif isinstance(pv, (int, float)) and isinstance(cv, (int, float)):
+            if abs(float(pv) - float(cv)) > tol:
+                drifted.append(key)
+        elif pv != cv:
+            drifted.append(key)
+    return drifted
+
+
+def locked_stages(history: list[dict[str, Any]], stage: str | None) -> list[str]:
+    """Passed lock-owning stages strictly preceding ``stage`` in the progression."""
+    if stage is None or stage not in STAGES:
+        return []
+    idx = STAGES.index(stage)
+    return [
+        s
+        for s in STAGES[:idx]
+        if s in STAGE_LOCKS and any(h.get("stage") == s and h.get("passed") for h in history)
+    ]
+
+
+def is_camera_locked(
+    history: list[dict[str, Any]], stage: str | None, *, unlock: bool = False
+) -> bool:
+    """True when ``blockout`` has passed and camera edits are frozen unless ``--unlock``."""
+    return not unlock and "blockout" in locked_stages(history, stage)
+
+
+def check_stage_locks(
+    manifest: dict[str, Any],
+    cam_id: str,
+    history: list[dict[str, Any]],
+    card: dict[str, Any],
+    stage: str | None,
+    *,
+    unlock: bool = False,
+) -> list[dict[str, Any]]:
+    """Verify earlier passed stages' contracts have not been broken in ``stage``."""
+    if unlock or stage is None:
+        return []
+    active = locked_stages(history, stage)
+    violations: list[dict[str, Any]] = []
+    if "blockout" in active:
+        b_ref = next(
+            (h for h in reversed(history) if h.get("stage") == "blockout" and h.get("passed")),
+            None,
+        )
+        if b_ref and b_ref.get("camera_snapshot"):
+            cam = camera_cfg(manifest, cam_id)
+            drifted = _snapshot_drifted(b_ref["camera_snapshot"], camera_snapshot(cam))
+            if drifted:
+                violations.append(
+                    {
+                        "stage": "blockout",
+                        "lock": "camera",
+                        "code": "LOCK_CAMERA_DRIFT",
+                        "drifted": drifted,
+                        "message": (
+                            f"LOCK_CAMERA_DRIFT: blockout passed camera lock violated "
+                            f"({', '.join(drifted)} changed; pass --unlock to re-solve)"
+                        ),
+                    }
+                )
+    if "primary" in active and card.get("elements"):
+        broken = [
+            e["id"]
+            for e in card["elements"]
+            if e.get("priority") in ("P0", "P1") and e.get("status") != "ok"
+        ]
+        if broken:
+            violations.append(
+                {
+                    "stage": "primary",
+                    "lock": "elements",
+                    "code": "LOCK_ELEMENTS_BROKEN",
+                    "elements": broken,
+                    "message": (
+                        f"LOCK_ELEMENTS_BROKEN: primary P0/P1 layout lock violated "
+                        f"({', '.join(broken[:6])} no longer ok; pass --unlock to revise)"
+                    ),
+                }
+            )
+    if "tertiary" in active:
+        t_passed = [
+            h
+            for h in history
+            if h.get("stage") == "tertiary"
+            and h.get("passed")
+            and isinstance((h.get("scores") or {}).get("structure"), (int, float))
+        ]
+        if t_passed:
+            t_ref = max(t_passed, key=lambda h: float(h.get("overall", 0.0)))
+            ref_s = float(t_ref["scores"]["structure"])
+            cur_s = (card.get("scores") or {}).get("structure")
+            max_drop = float(STAGE_LOCKS["tertiary"]["max_structure_drop"])
+            if isinstance(cur_s, (int, float)) and not isinstance(cur_s, bool):
+                drop = ref_s - float(cur_s)
+                if drop > max_drop:
+                    violations.append(
+                        {
+                            "stage": "tertiary",
+                            "lock": "geometry",
+                            "code": "LOCK_STRUCTURE_REGRESSED",
+                            "delta": round(-drop, 4),
+                            "message": (
+                                f"LOCK_STRUCTURE_REGRESSED: tertiary geometry lock violated "
+                                f"(structure {float(cur_s):.3f} vs {ref_s:.3f}, drop {drop:.3f} "
+                                f"> {max_drop:.2f}; pass --unlock to bypass)"
+                            ),
+                        }
+                    )
+    return violations
 
 
 def current_stage(history: list[dict[str, Any]]) -> str:
@@ -363,21 +567,37 @@ def advice_for(judgement: dict[str, Any], history: list[dict[str, Any]]) -> list
         out.append("评分/探针工具已更新：本轮作为新基线，不与旧工具测出的分数比较。")
     if judgement["verdict"] == "regressed":
         best = next((h for h in history if h["iter"] == judgement["best_iter"]), None)
+        rm = judgement.get("regressed_metrics") or {}
+        rm_text = (
+            f"，单项退步 {', '.join(f'{k}={v:+.3f}' for k, v in sorted(rm.items()))}" if rm else ""
+        )
         out.append(
             f"比第 {judgement['best_iter']} 轮（最佳 {judgement['best_overall']:.3f}）退步 "
-            f"{-judgement['delta_vs_best']:.3f}：这轮改动不要保留。"
+            f"{-judgement['delta_vs_best']:.3f}{rm_text}：这轮改动不要保留。"
         )
         if best and best.get("git_head"):
             out.append(
                 f"对比最佳轮的改动：git diff {best['git_head'][:10]} -- <文件>；"
-                "确认后逐个文件 git restore --source <sha> -- <文件> 回退（不会自动执行）"
+                "确认后逐个文件 git restore --source <sha> -- <文件> 回退（或用 auto --rollback）"
             )
     if judgement.get("stalled"):
-        out.append(
-            f"连续 {STALL_WINDOW} 轮分数几乎不动：换策略——看诊断图重排 fix 顺序；"
-            "或给停滞元素补一张单视角特写参考（gpt-image，需先列清单给用户确认）；"
-            "或检查分数是否被机位偏差锁死（framing 修好前其他分数不可信）"
-        )
+        reason = judgement.get("stall_reason") or "flat_score"
+        if reason == "oscillating":
+            out.append(
+                f"连续 {STALL_WINDOW} 轮分数来回震荡（oscillating）：停下微调，"
+                "检查是否两项修法互相打架，或锁定已过关阶段。"
+            )
+        elif reason == "same_top_fix":
+            out.append(
+                f"连续 {STALL_WINDOW} 轮卡在同一个首要修复（same_top_fix）："
+                "补单视角特写参考（gpt-image）或用 D3 split_of 拆小资产重做。"
+            )
+        else:
+            out.append(
+                f"连续 {STALL_WINDOW} 轮分数几乎不动（flat_score）：换策略——看诊断图重排 fix 顺序；"
+                "或给停滞元素补一张单视角特写参考（gpt-image，需先列清单给用户确认）；"
+                "或检查分数是否被机位偏差锁死（framing 修好前其他分数不可信）"
+            )
     return out
 
 
@@ -497,10 +717,16 @@ def report_markdown(
     if entry.get("stage_forced"):
         lines.append("- stage was forced (earlier stages skipped)")
     j = entry["judgement"]
+    if entry.get("locks_active"):
+        lock_note = " (unlocked)" if entry.get("unlocked") else ""
+        lines.append(f"- active locks: {', '.join(entry['locks_active'])}{lock_note}")
     if j["verdict"] != "baseline":
+        rm = j.get("regressed_metrics") or {}
+        rm_note = f", regressed metrics={rm}" if rm else ""
+        stall_note = f", stalled={j.get('stall_reason')}" if j.get("stalled") else ""
         lines.append(
             f"- verdict: **{j['verdict']}** "
-            f"(Δ vs best #{j['best_iter']}: {j['delta_vs_best']:+.3f})"
+            f"(Δ vs best #{j['best_iter']}: {j['delta_vs_best']:+.3f}{rm_note}{stall_note})"
         )
     if entry.get("note"):
         lines.append(f"- change note: {entry['note']}")
@@ -562,6 +788,7 @@ def score_and_record(
     note: str = "",
     iter_dir: Path | None = None,
     record: bool = True,
+    unlock: bool = False,
 ) -> dict[str, Any]:
     """Score ``render`` at ``stage`` (default: the camera's current stage) and log it."""
     manifest = load_manifest(manifest_path)
@@ -597,6 +824,13 @@ def score_and_record(
         manifest_asset_ids=asset_ids,
         stage=stage,
     )
+    locks_active = locked_stages(history, stage)
+    lock_violations = check_stage_locks(manifest, cam_id, history, card, stage, unlock=unlock)
+    if lock_violations:
+        for v in lock_violations:
+            if v["message"] not in card["failures"]:
+                card["failures"].append(v["message"])
+        card["passed"] = False
 
     if iter_dir is not None:
         n = int(iter_dir.name[5:]) if iter_dir.name[5:].isdigit() else 0
@@ -630,6 +864,8 @@ def score_and_record(
             for f in card["fixes"][:6]
         ],
         "element_match": card.get("element_match_score"),
+        "camera_snapshot": camera_snapshot(cam),
+        "locks_active": locks_active,
         "note": note,
         "git_head": _git("rev-parse", "HEAD"),
         "changed_files": _changed_files(),
@@ -638,6 +874,10 @@ def score_and_record(
         if iter_dir.is_relative_to(scene_dir)
         else portable_path(iter_dir),
     }
+    if unlock:
+        entry["unlocked"] = True
+    if lock_violations:
+        entry["lock_violations"] = lock_violations
     if forced:
         entry["stage_forced"] = True
     entry["judgement"] = judge_iteration(history, entry)
@@ -739,7 +979,14 @@ def _print_result(cam_id: str, res: dict[str, Any]) -> None:
         f"[{cam_id}] iter {entry['iter']} {entry.get('stage')}/{card['mode']} "
         f"overall={card['overall']:.3f} {scores}"
     )
-    print(f"  verdict: {entry['judgement']['verdict']}  passed={card['passed']}")
+    j = entry["judgement"]
+    rm = j.get("regressed_metrics") or {}
+    rm_s = f" metrics={rm}" if rm else ""
+    st_s = f" stall={j.get('stall_reason')}" if j.get("stalled") else ""
+    print(f"  verdict: {j['verdict']}{rm_s}{st_s}  passed={card['passed']}")
+    if entry.get("locks_active"):
+        tag = " (unlocked)" if entry.get("unlocked") else ""
+        print(f"  locks: {', '.join(entry['locks_active'])}{tag}")
     if entry.get("advance_to"):
         print(f"  stage passed -> next run: {entry['advance_to']}")
     elif entry.get("status") == "ready_for_human_review":
@@ -866,6 +1113,7 @@ def cmd_score(args: argparse.Namespace) -> int:
         probe_path=args.probe,
         note=args.note,
         record=not args.no_record,
+        unlock=getattr(args, "unlock", False),
     )
     _print_result(args.camera, res)
     return 0 if res["card"]["passed"] else 3
@@ -944,6 +1192,7 @@ def run_iteration(
     timeout: int = 1800,
     note: str = "",
     rebuild: bool = True,
+    unlock: bool = False,
 ) -> dict[str, Any] | None:
     """One loop round: preflight -> Blender probe + render -> score -> ledger. ``None`` when
     preflight fails. Clay stages render clay; lookdev stages render ``blend`` as-is, or an
@@ -986,6 +1235,7 @@ def run_iteration(
         probe_path=probe,
         note=note,
         iter_dir=iter_dir,
+        unlock=unlock,
     )
 
 
@@ -1003,6 +1253,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         timeout=args.timeout,
         note=args.note,
         rebuild=not args.no_rebuild,
+        unlock=getattr(args, "unlock", False),
     )
     if res is None:
         return 1
@@ -1093,11 +1344,34 @@ def rollback_files(scene_dir: Path, best: dict[str, Any]) -> tuple[list[str], st
     return files, None
 
 
+def build_rollback_plan(scene_dir: Path, best: dict[str, Any]) -> dict[str, Any]:
+    """Structured rollback plan based on ``rollback_files(scene_dir, best)``.
+
+    Safe to run ``restore_cmd`` only when ``best`` was measured on a clean commit and at least
+    one tracked scene file changed since then.
+    """
+    files, unsafe = rollback_files(scene_dir, best)
+    sha = best.get("git_head")
+    safe = unsafe is None and bool(files) and bool(sha)
+    reason = unsafe
+    if reason is None and not files:
+        reason = "no scene files changed since the best iteration"
+    return {
+        "safe": safe,
+        "files": files,
+        "reason": reason,
+        "target_iter": best.get("iter"),
+        "target_git_head": sha,
+        "restore_cmd": ["git", "restore", "--source", sha, "--", *files] if safe else None,
+    }
+
+
 def cmd_auto(args: argparse.Namespace) -> int:
     """Drive the loop: render -> score -> apply auto fixes -> repeat; stop when a person must
     edit geometry (prints the edit sheet), on a stall, on a regression, or when ready."""
     manifest_path = args.manifest.resolve()
     scene_dir = manifest_path.parent
+    unlock = bool(getattr(args, "unlock", False))
     solved_camera = False
     for i in range(1, args.max_iter + 1):
         note = f"auto {i}/{args.max_iter}" + (f": {args.note}" if args.note and i == 1 else "")
@@ -1111,6 +1385,7 @@ def cmd_auto(args: argparse.Namespace) -> int:
             res=args.res,
             timeout=args.timeout,
             note=note,
+            unlock=unlock,
         )
         if res is None:
             return AUTO_EXIT["preflight"]
@@ -1130,28 +1405,35 @@ def cmd_auto(args: argparse.Namespace) -> int:
         if verdict["verdict"] == "regressed":
             history = read_ledger(ledger_path(scene_dir, args.camera))
             best = next(h for h in history if h["iter"] == verdict["best_iter"])
-            files, unsafe = rollback_files(scene_dir, best)
-            print(f"[auto] REGRESSED vs iter {best['iter']} ({verdict['delta_vs_best']:+.3f})")
+            plan = build_rollback_plan(scene_dir, best)
+            files = plan["files"]
+            rm = verdict.get("regressed_metrics") or {}
+            rm_note = f" · metrics={rm}" if rm else ""
+            delta_s = f"{verdict['delta_vs_best']:+.3f}"
+            print(f"[auto] REGRESSED vs iter {best['iter']} ({delta_s}{rm_note})")
             patch = res["iter_dir"] / "regressed.patch"
             if files:
                 patch.write_text(
                     _git("diff", best["git_head"], "--", *files) + "\n", encoding="utf-8"
                 )
                 print(f"  changed since then: {files}  (diff saved to {patch})")
-            if args.rollback and files and unsafe is None:
-                subprocess.run(
-                    ["git", "restore", "--source", best["git_head"], "--", *files],
-                    cwd=ROOT,
-                    check=True,
-                )
+            if args.rollback and plan["safe"] and plan["restore_cmd"]:
+                subprocess.run(plan["restore_cmd"], cwd=ROOT, check=True)
                 print(f"  restored {len(files)} file(s) from {best['git_head'][:10]}")
             elif files:
-                why = unsafe or "pass --rollback to restore them"
+                why = plan["reason"] or "pass --rollback to restore them"
                 print(f"  not restored: {why}")
             return AUTO_EXIT["regressed"]
         if verdict.get("stalled"):
+            reason = verdict.get("stall_reason") or "flat_score"
             stuck = [f"{f['kind']}:{','.join(f['target'])}" for f in card["fixes"][:5]]
-            print(f"[auto] STALLED for {STALL_WINDOW} rounds. Stuck on: {stuck}")
+            print(f"[auto] STALLED ({reason}) for {STALL_WINDOW} rounds. Stuck on: {stuck}")
+            if reason == "oscillating":
+                print(
+                    "  oscillating scores: freeze the best pass or change only one axis at a time"
+                )
+            elif reason == "same_top_fix":
+                print("  repeated top fix: geometry/layout edit did not clear the #1 blocker")
             print(
                 "  escalate: (1) a close-up reference for the stuck element (gpt-image, R-task),"
                 " (2) split the asset into sub-assets (D3 split_of), (3) report to the user"
@@ -1159,14 +1441,19 @@ def cmd_auto(args: argparse.Namespace) -> int:
             return AUTO_EXIT["stalled"]
         applied, unsolved = [], set()
         if "camera" in auto_actions(card):
-            change = None
-            if not solved_camera:
-                solved_camera = True
-                change = solve_camera_fix(manifest_path, args.camera)
-            if change:
-                applied.append(f"camera re-solved ({change})")
-            else:
+            cam_locked = not unlock and "blockout" in (entry.get("locks_active") or ())
+            if cam_locked:
                 unsolved.add("camera")
+                print("[auto] camera is locked after blockout (pass --unlock to allow re-solving)")
+            else:
+                change = None
+                if not solved_camera:
+                    solved_camera = True
+                    change = solve_camera_fix(manifest_path, args.camera)
+                if change:
+                    applied.append(f"camera re-solved ({change})")
+                else:
+                    unsolved.add("camera")
         if applied:
             print(f"[auto] applied: {applied}")
             continue
@@ -1191,7 +1478,10 @@ def cmd_status(args: argparse.Namespace) -> int:
         hist = read_ledger(ledger_path(scene_dir, cam["id"]))
         if not hist and not cam.get("shot_spec"):
             continue
-        print(f"{cam['id']}: {len(hist)} iteration(s), current stage: {current_stage(hist)}")
+        cur_stg = current_stage(hist)
+        locks = locked_stages(hist, cur_stg)
+        lock_txt = f", locked={','.join(STAGE_LOCKS[s]['locks'] for s in locks)}" if locks else ""
+        print(f"{cam['id']}: {len(hist)} iteration(s), current stage: {cur_stg}{lock_txt}")
         for h in hist[-args.last :]:
             j = h.get("judgement", {})
             rv = h.get("review", {})
@@ -1498,6 +1788,7 @@ def cmd_auto_all(args: argparse.Namespace) -> int:
                 blender=args.blender,
                 timeout=args.timeout,
                 note=args.note,
+                unlock=False,
             )
             code = cmd_auto(ns)
             results.append((row["camera"], names.get(code, str(code)), ""))
@@ -1531,6 +1822,11 @@ def _build_parser() -> argparse.ArgumentParser:
     s.add_argument("--force", action="store_true", help="allow skipping ahead of the stage")
     s.add_argument("--note", default="", help="what changed since the last iteration")
     s.add_argument("--no-record", action="store_true", help="do not append to the ledger")
+    s.add_argument(
+        "--unlock",
+        action="store_true",
+        help="bypass earlier stage locks (camera/elements/geometry) for this run",
+    )
     s.set_defaults(func=cmd_score)
 
     r = sub.add_parser("run", help="Blender probe + quick render, then score + ledger.")
@@ -1550,6 +1846,11 @@ def _build_parser() -> argparse.ArgumentParser:
     r.add_argument(
         "--no-rebuild", action="store_true", help="skip rebuilding stale asset.blend files"
     )
+    r.add_argument(
+        "--unlock",
+        action="store_true",
+        help="bypass earlier stage locks (camera/elements/geometry) for this run",
+    )
     r.set_defaults(func=cmd_run)
 
     au = sub.add_parser(
@@ -1565,6 +1866,11 @@ def _build_parser() -> argparse.ArgumentParser:
         "--rollback",
         action="store_true",
         help="on a regression, git-restore the scene files of the best (clean) iteration",
+    )
+    au.add_argument(
+        "--unlock",
+        action="store_true",
+        help="allow overriding earlier stage locks (camera/elements/geometry)",
     )
     au.add_argument(
         "--stop-before-lookdev", action="store_true", help="stop once the clay stages pass"
