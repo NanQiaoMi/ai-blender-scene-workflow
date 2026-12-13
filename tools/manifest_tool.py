@@ -232,6 +232,12 @@ def validate_manifest(
             errors.append(f"Duplicate asset id: `{aid}`")
         seen_assets.add(aid)
 
+        feats = (asset.get("breakdown") or {}).get("features")
+        if feats:
+            from blender_lib.feature_check import validate_features
+
+            errors.extend(f"Asset `{aid}` feature {e}" for e in validate_features(feats))
+
         if asset.get("source") == "polyhaven" and not str(asset.get("polyhaven_query", "")).strip():
             errors.append(f"Asset `{aid}` uses source `polyhaven` but lacks `polyhaven_query`")
 
