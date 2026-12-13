@@ -20,7 +20,7 @@ Design rules (see docs/MODELING_CRAFT_GUIDE.md, "Q4 光影"):
 * Practicals are **off in daylight sun setups** (mood ``day`` with the sun above the horizon)
   unless the shot asks for them (``lighting_targets.practicals``); at dusk they scale with
   ``practicals_dusk_scale``.
-* Haze (compositor mist / clay world volume) appears only when the shot requests aerial
+* Haze (compositor mist / clay haze volume cube) appears only when the shot requests aerial
   perspective (``lighting_targets.aerial_perspective``).
 * Foliage shadows come from real tree geometry: ``foliage_shadows: "geometry"`` (default)
   places a camera-invisible instance of a manifest tree on the sun ray; ``"gobo"`` keeps the
@@ -726,24 +726,104 @@ def set_aerial_mist(scene: Any, strength: float) -> bool:
     return found
 
 
-def _set_clay_haze(scene: Any, strength: float) -> None:
-    """Clay frames: a faint world volume only when the shot asks for aerial perspective."""
-    world = scene.world
-    if world is None or world.node_tree is None:
-        return
-    nt = world.node_tree
-    out = next((n for n in nt.nodes if n.type == "OUTPUT_WORLD"), None)
-    vol = nt.nodes.get("RigClayHaze")
-    if strength <= 0.0:
-        if vol is not None:
-            nt.nodes.remove(vol)
-        return
-    if vol is None:
+CLAY_HAZE_NAME = "Rig_ClayHaze"
+CLAY_HAZE_DENSITY_PER_STRENGTH = 0.004  # 1/m extinction at strength 1.0
+CLAY_HAZE_RADIUS_M = 300.0  # half-size of the volume cube around the camera
+CLAY_HAZE_RGB: tuple[float, float, float] = (0.78, 0.84, 0.92)
+
+
+def clay_haze_params(strength: float, radius_m: float = CLAY_HAZE_RADIUS_M) -> dict[str, float]:
+    """Pure: clay haze volume for one shot (``density`` 0 = no haze object at all).
+
+    The haze is a bounded cube centred on the camera, not a world volume: EEVEE Next (Blender
+    4.2+) treats a world volume as infinite, so the sun lamp and the sky are fully absorbed
+    before they reach the scene and the frame renders black at any density. ``volumetric_end``
+    must reach the cube's far side or haze stops short (froxels end at ``volumetric_end``).
+    """
+    s = max(0.0, min(1.0, float(strength)))
+    radius = max(1.0, float(radius_m))
+    return {
+        "strength": s,
+        "density": CLAY_HAZE_DENSITY_PER_STRENGTH * s,
+        "radius_m": radius,
+        "volumetric_end_m": radius * math.sqrt(3.0),
+    }
+
+
+def _remove_clay_haze() -> None:
+    import bpy
+
+    obj = bpy.data.objects.get(CLAY_HAZE_NAME)
+    if obj is not None:
+        mesh = obj.data
+        bpy.data.objects.remove(obj, do_unlink=True)
+        if mesh is not None and mesh.users == 0:
+            bpy.data.meshes.remove(mesh)
+    mat = bpy.data.materials.get(CLAY_HAZE_NAME)
+    if mat is not None and mat.users == 0:
+        bpy.data.materials.remove(mat)
+
+
+def _set_clay_haze(scene: Any, strength: float) -> dict[str, float]:
+    """Clay frames: a faint haze volume only when the shot asks for aerial perspective.
+
+    Never a world volume (see `clay_haze_params`). The cube is hidden in the viewport so
+    `scene.ray_cast` (probe hits, sun reach) ignores it, and still renders.
+    """
+    import bpy
+
+    params = clay_haze_params(strength)
+    if scene.world is not None and scene.world.node_tree is not None:
+        legacy = scene.world.node_tree.nodes.get("RigClayHaze")
+        if legacy is not None:
+            scene.world.node_tree.nodes.remove(legacy)
+    if params["density"] <= 0.0:
+        _remove_clay_haze()
+        return params
+
+    obj = bpy.data.objects.get(CLAY_HAZE_NAME)
+    if obj is None:
+        import bmesh
+
+        mesh = bpy.data.meshes.new(CLAY_HAZE_NAME)
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=2.0)
+        bm.to_mesh(mesh)
+        bm.free()
+        obj = bpy.data.objects.new(CLAY_HAZE_NAME, mesh)
+        obj["rig_role"] = "clay_haze"
+        scene.collection.objects.link(obj)
+        for attr in ("visible_shadow", "visible_diffuse", "visible_glossy"):
+            if hasattr(obj, attr):
+                setattr(obj, attr, False)
+        obj.hide_viewport = True
+        obj.hide_select = True
+    mat = bpy.data.materials.get(CLAY_HAZE_NAME)
+    if mat is None:
+        mat = bpy.data.materials.new(CLAY_HAZE_NAME)
+        mat.use_nodes = True
+        nt = mat.node_tree
+        for node in list(nt.nodes):
+            nt.nodes.remove(node)
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
         vol = nt.nodes.new("ShaderNodeVolumeScatter")
         vol.name = "RigClayHaze"
         nt.links.new(vol.outputs[0], out.inputs["Volume"])
-    vol.inputs["Density"].default_value = 0.004 * float(strength)
-    vol.inputs["Color"].default_value = (0.78, 0.84, 0.92, 1.0)
+    if not obj.data.materials:
+        obj.data.materials.append(mat)
+    else:
+        obj.data.materials[0] = mat
+    vol = mat.node_tree.nodes["RigClayHaze"]
+    vol.inputs["Density"].default_value = params["density"]
+    vol.inputs["Color"].default_value = (*CLAY_HAZE_RGB, 1.0)
+
+    cam = scene.camera
+    obj.location = cam.matrix_world.translation.copy() if cam is not None else (0.0, 0.0, 0.0)
+    obj.scale = (params["radius_m"],) * 3
+    ee = scene.eevee
+    if hasattr(ee, "volumetric_end") and ee.volumetric_end < params["volumetric_end_m"]:
+        ee.volumetric_end = params["volumetric_end_m"]
+    return params
 
 
 def apply_shot_lighting(
@@ -863,7 +943,9 @@ def configure_eevee_preview(scene: Any) -> dict[str, Any]:
         ("use_gtao", True),
         ("gtao_distance", 2.5),
         ("use_soft_shadows", True),
-        ("use_volumetric_shadows", True),
+        # Off: on Blender 4.5 EEVEE it made object volumes (the clay haze cube) render as if
+        # absent; a faint uniform haze needs no self-shadowing.
+        ("use_volumetric_shadows", False),
     ):
         if hasattr(ee, attr):
             try:
