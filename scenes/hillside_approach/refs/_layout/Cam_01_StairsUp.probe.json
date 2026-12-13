@@ -1,0 +1,477 @@
+{
+  "camera": "Cam_01_StairsUp",
+  "grid": [
+    192,
+    128
+  ],
+  "resolution": [
+    1536,
+    1024
+  ],
+  "sky_fraction": 0.19,
+  "assets": {
+    "land_broadleaf_2": {
+      "visible_fraction": 0.042521,
+      "bbox": [
+        0.0,
+        0.0,
+        0.9792,
+        0.5703
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_broadleaf_2.001"
+      ],
+      "instances_visible": 6
+    },
+    "land_conifer_1": {
+      "visible_fraction": 0.004679,
+      "bbox": [
+        0.5417,
+        0.0703,
+        0.599,
+        0.2188
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_conifer_1.001"
+      ],
+      "instances_visible": 1
+    },
+    "land_conifer_2": {
+      "visible_fraction": 0.002075,
+      "bbox": [
+        0.0,
+        0.1172,
+        0.0365,
+        0.2734
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_conifer_2"
+      ],
+      "instances_visible": 1
+    },
+    "land_broadleaf_1": {
+      "visible_fraction": 0.005859,
+      "bbox": [
+        0.0,
+        0.125,
+        0.5573,
+        0.2422
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_broadleaf_1.001"
+      ],
+      "instances_visible": 2
+    },
+    "land_ground": {
+      "visible_fraction": 0.394694,
+      "bbox": [
+        0.0,
+        0.1797,
+        1.0,
+        0.9531
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_ground"
+      ],
+      "instances_visible": 1
+    },
+    "land_boulder_1": {
+      "visible_fraction": 0.000326,
+      "bbox": [
+        0.1146,
+        0.2031,
+        0.8438,
+        0.2891
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_boulder_1.001"
+      ],
+      "instances_visible": 2
+    },
+    "sando_lamp": {
+      "visible_fraction": 0.012614,
+      "bbox": [
+        0.1042,
+        0.3359,
+        0.276,
+        0.8672
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "sando_lamp.001"
+      ],
+      "instances_visible": 1
+    },
+    "hill_paifang": {
+      "visible_fraction": 0.031779,
+      "bbox": [
+        0.3698,
+        0.3438,
+        0.6354,
+        0.5859
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "hill_paifang"
+      ],
+      "instances_visible": 1
+    },
+    "hill_lantern": {
+      "visible_fraction": 0.001261,
+      "bbox": [
+        0.4219,
+        0.5156,
+        0.5833,
+        0.5781
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "hill_lantern.001",
+        "hill_lantern"
+      ],
+      "instances_visible": 3
+    },
+    "hill_stairs": {
+      "visible_fraction": 0.037191,
+      "bbox": [
+        0.375,
+        0.5469,
+        0.5885,
+        0.7734
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "hill_stairs"
+      ],
+      "instances_visible": 1
+    },
+    "hill_wall": {
+      "visible_fraction": 0.091797,
+      "bbox": [
+        0.0885,
+        0.5781,
+        0.9167,
+        0.7344
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "hill_wall"
+      ],
+      "instances_visible": 1
+    },
+    "sando_bay": {
+      "visible_fraction": 0.18453,
+      "bbox": [
+        0.0,
+        0.7734,
+        1.0,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "sando_bay.001"
+      ],
+      "instances_visible": 1
+    },
+    "sando_gully": {
+      "visible_fraction": 0.000651,
+      "bbox": [
+        0.2292,
+        0.875,
+        0.6719,
+        0.8906
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "sando_gully.001"
+      ],
+      "instances_visible": 2
+    },
+    "land_shrub_2": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "hill_walk": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "land_boulder_2": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "land_shrub_1": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    }
+  },
+  "seconds": 1.87,
+  "assembly": {
+    "rebuilt": [],
+    "assembled": 75,
+    "missing_proxies": []
+  },
+  "blender_version": "5.1.2",
+  "render": {
+    "mode": "clay",
+    "clay_slots": 192,
+    "lighting": "rig+clay_skylight+sun_lamp",
+    "sun_rotation_deg": 225.0,
+    "sun_elevation_deg": 20.0,
+    "sun_lamp": {
+      "energy": 4.586,
+      "kelvin": 4200.0,
+      "angle_deg": 1.2
+    },
+    "clay_sky": {
+      "strength": 0.35,
+      "sun_to_sky_ratio": 7.0,
+      "clouds": {
+        "coverage": 0.35,
+        "scale": 1.4
+      }
+    },
+    "fill_lights": [],
+    "practicals_on": false,
+    "aerial_perspective": 0.0,
+    "eevee": {
+      "use_raytracing": true,
+      "ray_tracing_method": "SCREEN",
+      "use_fast_gi": true,
+      "fast_gi_method": "GLOBAL_ILLUMINATION",
+      "fast_gi_distance": 2.5,
+      "use_shadows": true,
+      "shadow_ray_count": 2,
+      "shadow_step_count": 8,
+      "use_volumetric_shadows": true
+    },
+    "sun_reach": {
+      "planned": {
+        "rotation_deg": 225.0,
+        "elevation_deg": 20.0,
+        "lit_share": 0.4829
+      },
+      "chosen": {
+        "rotation_deg": 225.0,
+        "elevation_deg": 20.0,
+        "lit_share": 0.4829
+      }
+    },
+    "exposure": {
+      "mode": "solve_tone",
+      "ev": -0.7246,
+      "params": {
+        "ev": -0.7246,
+        "sky_strength": 1.0,
+        "sun_strength": 9.172,
+        "sun_elevation_deg": 20.0,
+        "sun_kelvin": 4200.0,
+        "sky_kelvin": 7000.0,
+        "look_index": 4.0
+      },
+      "error": 10.163,
+      "target_source": "scenes/hillside_approach/refs/01_stairs_up.png",
+      "reference_stats": {
+        "p05": 0.03057,
+        "p50": 0.10486,
+        "p95": 0.4636,
+        "shadow_stops": 1.778,
+        "highlight_stops": 2.144,
+        "range_stops": 3.923,
+        "lit_share": 0.1815,
+        "saturation": 0.3841,
+        "warmth": 0.1692,
+        "local_contrast": 0.7971
+      },
+      "iterations": 4,
+      "history": [
+        {
+          "params": {
+            "ev": 0.0,
+            "sky_strength": 1.0,
+            "sun_strength": 4.586,
+            "sun_elevation_deg": 20.0,
+            "sun_kelvin": 4200.0,
+            "sky_kelvin": 7000.0,
+            "look_index": 3.0
+          },
+          "error": 18.756,
+          "deltas": {
+            "exposure_stops": 0.988,
+            "shadow_stops": 0.053,
+            "highlight_stops": -1.317,
+            "lit_share": -0.1784,
+            "saturation": -0.2115,
+            "warmth": -0.1805,
+            "local_contrast_ratio": 0.374
+          },
+          "actions": [
+            [
+              "ev",
+              0.0,
+              -0.7246,
+              "midtones -0.99 st, p95 +0.33 st"
+            ],
+            [
+              "sun_strength",
+              4.586,
+              9.172,
+              "sun-patch share +0.178 vs ref"
+            ],
+            [
+              "look_index",
+              3.0,
+              4.0,
+              "local contrast x0.37 of ref"
+            ]
+          ]
+        },
+        {
+          "params": {
+            "ev": -0.7246,
+            "sky_strength": 1.0,
+            "sun_strength": 9.172,
+            "sun_elevation_deg": 20.0,
+            "sun_kelvin": 4200.0,
+            "sky_kelvin": 7000.0,
+            "look_index": 4.0
+          },
+          "error": 10.163,
+          "deltas": {
+            "exposure_stops": 0.155,
+            "shadow_stops": 0.572,
+            "highlight_stops": -0.278,
+            "lit_share": 0.2249,
+            "saturation": -0.1509,
+            "warmth": -0.1606,
+            "local_contrast_ratio": 0.58
+          },
+          "actions": [
+            [
+              "sky_strength",
+              1.0,
+              1.2686,
+              "shadow depth +0.57 st vs ref"
+            ],
+            [
+              "sun_strength",
+              9.172,
+              4.586,
+              "sun-patch share -0.225 vs ref"
+            ],
+            [
+              "look_index",
+              4.0,
+              5.0,
+              "local contrast x0.58 of ref"
+            ]
+          ]
+        },
+        {
+          "params": {
+            "ev": -0.7246,
+            "sky_strength": 1.2686,
+            "sun_strength": 4.586,
+            "sun_elevation_deg": 20.0,
+            "sun_kelvin": 4200.0,
+            "sky_kelvin": 7000.0,
+            "look_index": 5.0
+          },
+          "error": 11.089,
+          "deltas": {
+            "exposure_stops": 0.505,
+            "shadow_stops": 0.923,
+            "highlight_stops": -1.093,
+            "lit_share": -0.0521,
+            "saturation": -0.1432,
+            "warmth": -0.1807,
+            "local_contrast_ratio": 0.523
+          },
+          "actions": [
+            [
+              "ev",
+              -0.7246,
+              -1.011,
+              "midtones -0.51 st, p95 +0.59 st"
+            ],
+            [
+              "sky_strength",
+              1.2686,
+              1.8622,
+              "shadow depth +0.92 st vs ref"
+            ],
+            [
+              "look_index",
+              5.0,
+              6.0,
+              "local contrast x0.52 of ref"
+            ]
+          ]
+        },
+        {
+          "params": {
+            "ev": -1.011,
+            "sky_strength": 1.8622,
+            "sun_strength": 4.586,
+            "sun_elevation_deg": 20.0,
+            "sun_kelvin": 4200.0,
+            "sky_kelvin": 7000.0,
+            "look_index": 6.0
+          },
+          "error": 16.854,
+          "deltas": {
+            "exposure_stops": 0.821,
+            "shadow_stops": 1.177,
+            "highlight_stops": -1.459,
+            "lit_share": -0.1788,
+            "saturation": -0.1546,
+            "warmth": -0.1978,
+            "local_contrast_ratio": 0.518
+          },
+          "actions": [
+            [
+              "ev",
+              -1.011,
+              -1.5402,
+              "midtones -0.82 st, p95 +0.64 st"
+            ],
+            [
+              "sky_strength",
+              1.8622,
+              3.0382,
+              "shadow depth +1.18 st vs ref"
+            ],
+            [
+              "sun_strength",
+              4.586,
+              9.172,
+              "sun-patch share +0.179 vs ref"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

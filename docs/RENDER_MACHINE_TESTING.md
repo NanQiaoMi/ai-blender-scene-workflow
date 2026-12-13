@@ -1416,7 +1416,101 @@ R23：检查 通过/失败；<场景>：干跑 to_call 分区…/上限… 资�
 `uv run python -m tools.ref_packs pick <清单> --job <任务 id> --variant <N>`（换别的候选要渲染机先把那张候选传过来）。
 之后（下一个 PR）按选定的参考图包写每个资产的 `breakdown`（部件尺寸 / 材质族 / 数量、必须有的特征、风化位置），D4 逐资产建模闭环用它验收。
 
-## 30. R26 成片也走太阳搜索：Cam_04 / Cam_05 复测（分支 `fix/lookdev-sun-search`）
+## 30. R26 大批量生图：机位目标图 + 参考图包，试点优先、断网续跑（分支 `feat/image-gen-outage-queue`）
+
+> R22d/e（机位目标图）和 R23c/d（分区风格图 + 资产参考图包）一直没跑完，原因是本机生图网关连续返回 503（上游报 "The image generation tool encountered an error"，见 R10 报告 §4.2）。旧的批量脚本每条只重试约 3 次、十几秒，服务一挂整批都记为失败。这一轮改了两件事：
+> - **服务挂了就暂停等待**：遇到 503 / 429 / 5xx / 超时 / 断网，不再记失败，而是暂停 1 → 2 → 5 → 10 → 15 分钟（之后每 15 分钟）再试**同一张**。服务恢复后自动继续。连续失败超过 `--max-outage-hours`（默认 6 小时）才停下，退出码 **3**，没出的图不算失败。**重跑同一条命令即续跑**，已出的图在磁盘上，不重复计费。内容审核拒绝、参数错误这类不是服务问题，照旧立即记失败（退出码 1），不等待。
+> - **试点优先的统一队列** `tools.image_queue`：把三个场景、三种任务单排成一条队列：
+>
+> | 档 | 内容 | 调用量（开发机起草） |
+> | --- | --- | --- |
+> | 1 | 12 个机位的目标图（每机位 6 张候选） | 66 |
+> | 2 | 试点机位资产所在分区的分区风格图 | 128 |
+> | 3 | 试点机位资产的参考图包（老校园 Cam_04 屏幕占比 ≥ 0.1% 的 34 个资产 + 拆出的部件，hillside Cam_01 的 11 个），占比大的先出 | 1096 |
+> | 4 | 其余分区风格图 | 68 |
+> | 5 | 其余资产参考图包 | 6104 |
+> | | **合计** | **7462** |
+>
+> 单并发约 20–40 秒一张：档 1–3 约 7–14 小时，全部约 2–3.5 天。开发机拿到档 1–3 就能开始让用户选目标图、写试点资产的 `breakdown`，不用等全部跑完。
+> `hillside_approach` 的分区风格图 / 资产包任务单是这一轮新起草的；它的锚点图 `refs/00–03_*.png` 已在仓库里。任何段落的锚点图不在磁盘上时，队列打印 `[SKIP] … anchor images not on disk` 跳过该段，其他照跑。缺 `OPENAI_API_KEY` 时队列开头就退出（退出码 1），不会逐条报错。
+> 开发机上已过：`tests/test_image_queue.py`（13 项，全部用假接口，包括「连续 503 后恢复」「服务一直不恢复时干净停下」「400 不等待」）、全部 pytest、ruff。**没有调过图像接口**（按约定生图只在渲染机跑）。
+> 前置：R22a/b 的粘土图和探针已在仓库里（#86）。**先确认 `.env` 里有 `OPENAI_API_KEY`，网关已启动。**
+
+```powershell
+# R26a：纯 Python 检查 + 在渲染机上重新起草任务单（锚点图以本机磁盘为准）
+git switch feat/image-gen-outage-queue
+git pull
+uv run pytest tests/test_image_queue.py tests/test_ref_packs_d3.py tests/test_ref_targets.py -q
+foreach ($s in "vintage_old_school","demo_cozy_corner_v4","hillside_approach") {
+  $m = "scenes/$s/scene_manifest.json"
+  uv run python -m tools.replicate target-jobs $m --write
+  uv run python -m tools.ref_packs jobs $m --write
+}
+
+# R26b：排队（不调接口）+ 探测网关（调 1 次，低质量小图，不进缓存）
+$Q = "qa/image_queue.json"
+uv run python -m tools.image_queue plan --pilot vintage_old_school:Cam_04_ExteriorFacadeWide --pilot hillside_approach:Cam_01_StairsUp --write $Q
+uv run python -m tools.batch_image_gen probe
+# 退出码 0 = 网关正常；3 = 服务挂着（503 等），可以照样开跑，队列会等它恢复；1 = 密钥 / 参数问题，停下回报
+
+# R26c：先跑档 1–3（试点），无人值守。退出码 3 = 服务停了 6 小时以上，自动再等再试，最多 4 轮
+$n = 0
+do {
+  uv run python -m tools.image_queue run $Q --tiers 1-3 --max-outage-hours 6
+  $rc = $LASTEXITCODE; $n++
+} while ($rc -eq 3 -and $n -lt 4)
+uv run python -m tools.image_queue status $Q --tiers 1-3
+
+# R26d：档 1–3 跑完立即初筛（这一步可以先回报，档 4–5 继续在后台跑）
+foreach ($j in "vintage_old_school|Cam_01_ClassroomHero","vintage_old_school|Cam_02_WindowToCourtyard",
+               "vintage_old_school|Cam_03_CorridorTracking","vintage_old_school|Cam_04_ExteriorFacadeWide",
+               "vintage_old_school|Cam_05_CourtyardOrbit","vintage_old_school|Cam_06_NeighborhoodStreet",
+               "vintage_old_school|Cam_07_CountyBasinOverview","vintage_old_school|Cam_08_StreetDetailsCloseup",
+               "demo_cozy_corner_v4|Cam_01_Kiosk","hillside_approach|Cam_01_StairsUp",
+               "hillside_approach|Cam_02_LandingDown","hillside_approach|Cam_03_Overview") {
+  $s, $c = $j.Split("|")
+  uv run python -m tools.replicate candidates scenes/$s/scene_manifest.json --camera $c
+}
+foreach ($s in "vintage_old_school","hillside_approach") {
+  uv run python -m tools.ref_packs prescreen scenes/$s/scene_manifest.json
+}
+
+# R26e：其余（档 4–5），同样的续跑循环；跑完再对三个场景各做一次 prescreen
+$n = 0
+do {
+  uv run python -m tools.image_queue run $Q --tiers 4-5 --max-outage-hours 6
+  $rc = $LASTEXITCODE; $n++
+} while ($rc -eq 3 -and $n -lt 4)
+foreach ($s in "demo_cozy_corner_v4","vintage_old_school","hillside_approach") {
+  uv run python -m tools.ref_packs prescreen scenes/$s/scene_manifest.json
+}
+```
+
+**通过标准**：
+
+- R26a：pytest 全过；三个场景 `ref_packs jobs` 打印的 `no anchor image on disk (skipped)` 都为空（不为空就在回报里写明）。
+- R26b：`plan` 打印 5 档，合计不超过 **7462**（比它多就停下回报，不要跑）。`probe` 记下退出码和耗时。
+- R26c / R26e：
+  - 日志里的 `[OUTAGE] … pausing …s` 是服务在挂、正在等，**不是错误**，不用管。
+  - 退出码 0 = 跑完。退出码 3 且 4 轮都用完 = 服务停了 24 小时以上，回报最后一条 `[SERVICE DOWN]`。
+  - 退出码 1 = 有任务真失败（通常是内容审核拒绝），回报 `[FAILED JOBS]` 那一行的任务 id，**不要改提示词重刷**。
+  - 中途要关机 / 重启：直接停，之后重跑同一条命令即可，只补缺的。
+- R26d：每个机位 `candidates` 打印 `kept [...]`；`prescreen` 打印 `[PRESCREEN] picked_auto=… needs_review=…`。
+
+**收尾**（档 1–3 完成先提交推送一次，全部完成再提交一次，都提交到 `feat/image-gen-outage-queue`）：
+
+- **要提交**：三个场景的 `refs/target_jobs.json`、`refs/zone_plate_jobs.json`、`refs/asset_pack_jobs.json`（渲染机重新起草的版本）；`refs/targets/_review/` 对比卡；`refs/_review/packs/` 下的对比卡、`prescreen.json`、`picks.json`；自动选中的 `refs/zones/**/*__t*.png`、`refs/assets/**/*__t*.png`。
+- **不要提交**：`.env`、`qa/`（队列文件已在 `.gitignore`）、任何候选 `*__v*.png`（`.gitignore` 已挡；`git status --short | Select-String "__v"` 应为空）、`asset.blend`、`renders/`。
+- 回报行：
+
+```text
+R26：检查 通过/失败；probe 退出码 … 耗时 …s；
+  档1 …/66 档2 …/128 档3 …/1096 档4 …/68 档5 …/6104（status 输出）；
+  等待服务恢复共 … 次 / 约 … 小时；真失败任务 id：…；hillside 是否跳过：…；
+  candidates 全部 kept：是/否（哪些机位否）；prescreen picked_auto=… needs_review=…
+```
+
+## 31. R27 成片也走太阳搜索：Cam_04 / Cam_05 复测（分支 `fix/lookdev-sun-search`）
 
 > R25c（报告 R10）里 Cam_04、Cam_05 的 `compare-lighting` 不过：
 > - Cam_04 暗部比参考深 1.60 档，偏冷偏灰；
@@ -1438,13 +1532,13 @@ git pull
 uv run pytest tests/test_d5_lighting.py tests/test_lookdev.py -q
 
 $m = "scenes/vintage_old_school/scene_manifest.json"
-New-Item -ItemType Directory -Force qa/r26 | Out-Null
+New-Item -ItemType Directory -Force qa/r27 | Out-Null
 blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- $m --cams Cam_01_ClassroomHero,Cam_04_ExteriorFacadeWide,Cam_05_CourtyardOrbit,Cam_06_NeighborhoodStreet
 uv run python -m tools.scene_qa compare-lighting `
   scenes/vintage_old_school/refs/01_classroom_golden_hour.png scenes/vintage_old_school/renders/05_final_cam01_classroom_golden.png `
   scenes/vintage_old_school/refs/04_exterior_facade_wide.png scenes/vintage_old_school/renders/05_final_cam04_exterior_facade.png `
   scenes/vintage_old_school/refs/05_courtyard_main_gate.png scenes/vintage_old_school/renders/05_final_cam05_courtyard_orbit.png `
-  --json qa/r26/lighting_qa.json
+  --json qa/r27/lighting_qa.json
 ```
 
 **通过标准**：
@@ -1465,11 +1559,11 @@ uv run python -m tools.scene_qa compare-lighting `
 
 **收尾**：
 
-- **要提交**：`qa/r26/lighting_qa.json`。提交到 `fix/lookdev-sun-search` 并推送。
+- **要提交**：`qa/r27/lighting_qa.json`。提交到 `fix/lookdev-sun-search` 并推送。
 - **不提交**：渲染图、`.blend`、`lookdev_report.json`。成片发到群里给用户看。
 - 回报行：
 
 ```text
-R26：pytest 通过/失败；Cam_04 sun …/… lit … ；Cam_05 sun …/… lit …；
+R27：pytest 通过/失败；Cam_04 sun …/… lit … ；Cam_05 sun …/… lit …；
   compare-lighting Cam_01 …/Cam_04 …/Cam_05 …；撞限参数：…；目视问题：…
 ```

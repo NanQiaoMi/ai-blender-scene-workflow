@@ -1,0 +1,229 @@
+{
+  "defaults": {
+    "quality": "high",
+    "input_fidelity": "high"
+  },
+  "jobs": [
+    {
+      "id": "zone__zone_street__mood",
+      "mode": "edit",
+      "refs": [
+        "02_landing_down.png"
+      ],
+      "out": "zones/zone_street/mood__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_street",
+      "kind": "mood",
+      "prompt": "Using the attached master concept art strictly as the architectural style, material patina, and lighting anchor, render a clear 3D-modeling-ready 参道街 view showing 参道街: street bay; twin gooseneck street lamp; cast-iron gully grate.\n\nArchitectural & Environmental Continuity:\n- Maintain 100% consistent building materials, window reveal depths, roof tile profiles, color palette, and era-accurate proportions with the anchor image.\n- Show complete 360-degree architectural enclosure: finished gables, rear facades, plinths, curbs, rain gutters, utility poles/wires, foliage clusters, and distant 3D tree-covered terrain ridges (zero empty void ground planes or flat 2D backdrop cutouts).\n- Frame clearly with a natural 24.0mm cinema lens, crisp architectural readability, zero people, zero text labels or watermarks.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Time and weather: late afternoon, ."
+    },
+    {
+      "id": "zone__zone_street__material_board",
+      "mode": "edit",
+      "refs": [
+        "02_landing_down.png"
+      ],
+      "out": "zones/zone_street/material_board__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_street",
+      "kind": "material_board",
+      "prompt": "Using the attached master concept art strictly as the brushwork, color palette, and era patina anchor, create a clean 2x3 studio material & weathering reference swatch board (six equal square flat swatches separated by thin dark dividers, zero text labels):\n(1) rough granite / bluestone with chipped arrises\n(2) road paint\n(3) road asphalt\n(4) painted iron with rust bloom at joints\n(5) clear glass with dust film and putty beads\n(6) rough granite / bluestone with chipped arrises, heavily rain-streaked and grimy near the ground\n\nTechnical Rules:\n- Even shadowless diffuse studio lighting showing authentic physical roughness variation, subtle edge wear, micro-scratches, mortar recesses, and weather patina.\n- Physically calibrated albedo luminance (no pure 0 black shadows baked in, no pure 255 blown white highlights).\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Time and weather: late afternoon, ."
+    },
+    {
+      "id": "zone__zone_street__component_01",
+      "mode": "edit",
+      "refs": [
+        "02_landing_down.png"
+      ],
+      "out": "zones/zone_street/component_01_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_street",
+      "kind": "component_01_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of street bay (12 m wide x 9.294 m deep x 0.35 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 12 m wide x 9.294 m deep x 0.35 m tall; front faces the viewer (-Y).\n- Materials: road asphalt; rough granite / bluestone with chipped arrises; rough granite / bluestone with chipped arrises; road paint.\n- Construction parts: carriageway, gutters_kerbs, footway.\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Palette anchors: #C9C1B0, #8F8878, #6B4A35, #4F6B45, #2E3A40.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_street__component_02",
+      "mode": "edit",
+      "refs": [
+        "02_landing_down.png"
+      ],
+      "out": "zones/zone_street/component_02_primary_joints_and_fasteners__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_street",
+      "kind": "component_02_primary_joints_and_fasteners",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the primary joints and fasteners of twin gooseneck street lamp (0.379 m wide x 2.079 m deep x 4.2 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 0.379 m wide x 2.079 m deep x 4.2 m tall; front faces the viewer (-Y).\n- Materials: painted iron with rust bloom at joints; clear glass with dust film and putty beads.\n- Construction parts: post, gooseneck_arms, lanterns.\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Palette anchors: #C9C1B0, #8F8878, #6B4A35, #4F6B45, #2E3A40.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_shops__mood",
+      "mode": "edit",
+      "refs": [
+        "02_landing_down.png"
+      ],
+      "out": "zones/zone_shops/mood__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_shops",
+      "kind": "mood",
+      "prompt": "Using the attached master concept art strictly as the architectural style, material patina, and lighting anchor, render a clear 3D-modeling-ready 参道町屋 view showing 参道町屋: gable roof, barrel tiles; south facade wall; south facade wall; south facade wall; north facade wall; gable roof, barrel tiles; hip roof, barrel tiles; east facade wall.\n\nArchitectural & Environmental Continuity:\n- Maintain 100% consistent building materials, window reveal depths, roof tile profiles, color palette, and era-accurate proportions with the anchor image.\n- Show complete 360-degree architectural enclosure: finished gables, rear facades, plinths, curbs, rain gutters, utility poles/wires, foliage clusters, and distant 3D tree-covered terrain ridges (zero empty void ground planes or flat 2D backdrop cutouts).\n- Frame clearly with a natural 24.0mm cinema lens, crisp architectural readability, zero people, zero text labels or watermarks.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Time and weather: late afternoon, ."
+    },
+    {
+      "id": "zone__zone_shops__material_board",
+      "mode": "edit",
+      "refs": [
+        "02_landing_down.png"
+      ],
+      "out": "zones/zone_shops/material_board__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_shops",
+      "kind": "material_board",
+      "prompt": "Using the attached master concept art strictly as the brushwork, color palette, and era patina anchor, create a clean 2x3 studio material & weathering reference swatch board (six equal square flat swatches separated by thin dark dividers, zero text labels):\n(1) rough granite / bluestone with chipped arrises\n(2) weathered painted timber with grain and worn edges\n(3) ext render\n(4) painted iron with rust bloom at joints\n(5) clear glass with dust film and putty beads\n(6) fired clay roof tiles with lichen and soot streaks\n\nTechnical Rules:\n- Even shadowless diffuse studio lighting showing authentic physical roughness variation, subtle edge wear, micro-scratches, mortar recesses, and weather patina.\n- Physically calibrated albedo luminance (no pure 0 black shadows baked in, no pure 255 blown white highlights).\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Time and weather: late afternoon, ."
+    },
+    {
+      "id": "zone__zone_shops__component_01",
+      "mode": "edit",
+      "refs": [
+        "02_landing_down.png"
+      ],
+      "out": "zones/zone_shops/component_01_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_shops",
+      "kind": "component_01_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of gable roof, barrel tiles (12.56 m wide x 9.439 m deep x 3.318 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 12.56 m wide x 9.439 m deep x 3.318 m tall; front faces the viewer (-Y).\n- Materials: fired clay roof tiles with lichen and soot streaks; weathered painted timber with grain and worn edges; ext render.\n- Construction parts: tile_field, ridges_hips, fascia_soffit.\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Palette anchors: #C9C1B0, #8F8878, #6B4A35, #4F6B45, #2E3A40.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_shops__component_02",
+      "mode": "edit",
+      "refs": [
+        "02_landing_down.png"
+      ],
+      "out": "zones/zone_shops/component_02_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_shops",
+      "kind": "component_02_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of south facade wall (11.001 m wide x 0.494 m deep x 7.45 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 11.001 m wide x 0.494 m deep x 7.45 m tall; front faces the viewer (-Y).\n- Materials: ext render; rough granite / bluestone with chipped arrises; weathered painted timber with grain and worn edges.\n- Construction parts: wall_body, plinth, courses_frieze, window_surrounds.\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Palette anchors: #C9C1B0, #8F8878, #6B4A35, #4F6B45, #2E3A40.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_shops__component_03",
+      "mode": "edit",
+      "refs": [
+        "02_landing_down.png"
+      ],
+      "out": "zones/zone_shops/component_03_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_shops",
+      "kind": "component_03_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of south facade wall (11.001 m wide x 0.494 m deep x 7.45 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 11.001 m wide x 0.494 m deep x 7.45 m tall; front faces the viewer (-Y).\n- Materials: ext render; rough granite / bluestone with chipped arrises; weathered painted timber with grain and worn edges.\n- Construction parts: wall_body, plinth, courses_frieze, window_surrounds.\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Palette anchors: #C9C1B0, #8F8878, #6B4A35, #4F6B45, #2E3A40.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_hillside__mood",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "out": "zones/zone_hillside/mood__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_hillside",
+      "kind": "mood",
+      "prompt": "Using the attached master concept art strictly as the architectural style, material patina, and lighting anchor, render a clear 3D-modeling-ready 石阶、挡土墙与牌坊 view showing 石阶、挡土墙与牌坊: granite stair flight with cheek walls; battered granite retaining wall; three-bay stone paifang; flagged walk to the gate; hexagonal stone lantern.\n\nArchitectural & Environmental Continuity:\n- Maintain 100% consistent building materials, window reveal depths, roof tile profiles, color palette, and era-accurate proportions with the anchor image.\n- Show complete 360-degree architectural enclosure: finished gables, rear facades, plinths, curbs, rain gutters, utility poles/wires, foliage clusters, and distant 3D tree-covered terrain ridges (zero empty void ground planes or flat 2D backdrop cutouts).\n- Frame clearly with a natural 28.0mm cinema lens, crisp architectural readability, zero people, zero text labels or watermarks.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Time and weather: late afternoon, ."
+    },
+    {
+      "id": "zone__zone_hillside__material_board",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "out": "zones/zone_hillside/material_board__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_hillside",
+      "kind": "material_board",
+      "prompt": "Using the attached master concept art strictly as the brushwork, color palette, and era patina anchor, create a clean 2x3 studio material & weathering reference swatch board (six equal square flat swatches separated by thin dark dividers, zero text labels):\n(1) rough granite / bluestone with chipped arrises\n(2) weathered painted timber with grain and worn edges\n(3) fired clay roof tiles with lichen and soot streaks\n(4) rough granite / bluestone with chipped arrises, heavily rain-streaked and grimy near the ground\n(5) rough granite / bluestone with chipped arrises, chipped edges and worn corners\n(6) rough granite / bluestone with chipped arrises, sun-bleached upper surface\n\nTechnical Rules:\n- Even shadowless diffuse studio lighting showing authentic physical roughness variation, subtle edge wear, micro-scratches, mortar recesses, and weather patina.\n- Physically calibrated albedo luminance (no pure 0 black shadows baked in, no pure 255 blown white highlights).\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Time and weather: late afternoon, ."
+    },
+    {
+      "id": "zone__zone_hillside__component_01",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "out": "zones/zone_hillside/component_01_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_hillside",
+      "kind": "component_01_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of granite stair flight with cheek walls (4.192 m wide x 7.92 m deep x 3.508 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 4.192 m wide x 7.92 m deep x 3.508 m tall; front faces the viewer (-Y).\n- Materials: rough granite / bluestone with chipped arrises; rough granite / bluestone with chipped arrises.\n- Construction parts: step_stones, landings, cheek_walls, drum_stones.\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Palette anchors: #C9C1B0, #8F8878, #6B4A35, #4F6B45, #2E3A40.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_hillside__component_02",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "out": "zones/zone_hillside/component_02_window_reveal_and_sill__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_hillside",
+      "kind": "component_02_window_reveal_and_sill",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the window reveal and sill of three-bay stone paifang (9.876 m wide x 2.26 m deep x 6.2 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 9.876 m wide x 2.26 m deep x 6.2 m tall; front faces the viewer (-Y).\n- Materials: rough granite / bluestone with chipped arrises; fired clay roof tiles with lichen and soot streaks; weathered painted timber with grain and worn edges.\n- Construction parts: posts_plinths, beams_brackets, plaque, bay_roofs.\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Palette anchors: #C9C1B0, #8F8878, #6B4A35, #4F6B45, #2E3A40.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_hillside__component_03",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "out": "zones/zone_hillside/component_03_primary_joints_and_fasteners__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_hillside",
+      "kind": "component_03_primary_joints_and_fasteners",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the primary joints and fasteners of flagged walk to the gate (2.6 m wide x 13 m deep x 0.15 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 2.6 m wide x 13 m deep x 0.15 m tall; front faces the viewer (-Y).\n- Materials: rough granite / bluestone with chipped arrises; rough granite / bluestone with chipped arrises.\n- Construction parts: slabs, kerbs.\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Palette anchors: #C9C1B0, #8F8878, #6B4A35, #4F6B45, #2E3A40.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    },
+    {
+      "id": "zone__zone_terrain__mood",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "out": "zones/zone_terrain/mood__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_terrain",
+      "kind": "mood",
+      "prompt": "Using the attached master concept art strictly as the architectural style, material patina, and lighting anchor, render a clear 3D-modeling-ready 山林地形 view showing 山林地形: terrain heightfield; broadleaf variant 2; broadleaf variant 1; conifer variant 2; conifer variant 1; boulder variant 2; boulder variant 1; shrub variant 2.\n\nArchitectural & Environmental Continuity:\n- Maintain 100% consistent building materials, window reveal depths, roof tile profiles, color palette, and era-accurate proportions with the anchor image.\n- Show complete 360-degree architectural enclosure: finished gables, rear facades, plinths, curbs, rain gutters, utility poles/wires, foliage clusters, and distant 3D tree-covered terrain ridges (zero empty void ground planes or flat 2D backdrop cutouts).\n- Frame clearly with a natural 28.0mm cinema lens, crisp architectural readability, zero people, zero text labels or watermarks.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Time and weather: late afternoon, ."
+    },
+    {
+      "id": "zone__zone_terrain__material_board",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "out": "zones/zone_terrain/material_board__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_terrain",
+      "kind": "material_board",
+      "prompt": "Using the attached master concept art strictly as the brushwork, color palette, and era patina anchor, create a clean 2x3 studio material & weathering reference swatch board (six equal square flat swatches separated by thin dark dividers, zero text labels):\n(1) tree bark\n(2) leafy green foliage\n(3) rough granite / bluestone with chipped arrises\n(4) grass meadow\n(5) tree bark, heavily rain-streaked and grimy near the ground\n(6) tree bark, chipped edges and worn corners\n\nTechnical Rules:\n- Even shadowless diffuse studio lighting showing authentic physical roughness variation, subtle edge wear, micro-scratches, mortar recesses, and weather patina.\n- Physically calibrated albedo luminance (no pure 0 black shadows baked in, no pure 255 blown white highlights).\n\nScene facts (from scene_manifest.json, keep consistent):\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Time and weather: late afternoon, ."
+    },
+    {
+      "id": "zone__zone_terrain__component_01",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "out": "zones/zone_terrain/component_01_primary_joints_and_fasteners__t1.png",
+      "size": "1536x1024",
+      "variants": 4,
+      "zone": "zone_terrain",
+      "kind": "component_01_primary_joints_and_fasteners",
+      "prompt": "Using the attached reference image, render a crisp macro close-up 3D modeling detail study focused strictly on the primary joints and fasteners of boulder variant 2 (2.719 m wide x 2.424 m deep x 1.268 m tall).\n\nRequirements:\n- Present two perfectly matched panels side by side on a solid light-gray studio background (#EAEAEA):\n  [Left panel]: Detailed untextured matte light-gray clay render (#C8C8C8) revealing exact construction geometry — recessed reveals, 2-4mm shadow gaps, bevel chamfers, brackets, rivets, fasteners, overlap thickness, and joinery tolerances.\n  [Right panel]: Matching physically accurate color, roughness separation, and directional weathering view (micro-scratches, edge wear, crevice grime, subtle moisture streaks) faithful to the reference scene.\n- Sharp focus edge-to-edge across the entire detail area, zero depth-of-field blur, zero text annotations or callout lines.\n\nScene facts (from scene_manifest.json, keep consistent):\n- Real-world size: 2.719 m wide x 2.424 m deep x 1.268 m tall; front faces the viewer (-Y).\n- Materials: rough granite / bluestone with chipped arrises.\n- Construction parts: main_rock, loose_stones.\n- Era and style: Semi-realistic small mountain town at dusk-adjacent late afternoon: a short shrine-approach street lined with two-storey shophouses ends at a broad granite stair flight between battered ashlar retaining walls; on the terrace above, a stone lantern pair and a three-bay stone paifang with tiled roofs, the forested hill rising behind. Built entirely from the street/facade/hillside/terrain environment kits..\n- Palette anchors: #C9C1B0, #8F8878, #6B4A35, #4F6B45, #2E3A40.\n- Avoid flat unweathered blocks: real reveals, bevels, overlaps, fixings and wear."
+    }
+  ]
+}

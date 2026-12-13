@@ -66,3 +66,6 @@ scenes/**/qa/replication/
 
 # D4 asset loop per-iteration renders/reports; ledger under scenes/*/asset_loop/ stays tracked
 scenes/**/qa/asset_loop/
+
+# Cross-scene image queue (tools.image_queue plan --write qa/image_queue.json)
+/qa/

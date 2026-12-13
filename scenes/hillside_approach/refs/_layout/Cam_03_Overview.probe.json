@@ -1,0 +1,1115 @@
+{
+  "camera": "Cam_03_Overview",
+  "grid": [
+    192,
+    128
+  ],
+  "resolution": [
+    1536,
+    1024
+  ],
+  "sky_fraction": 0.0869,
+  "assets": {
+    "land_broadleaf_2": {
+      "visible_fraction": 0.016113,
+      "bbox": [
+        0.026,
+        0.0,
+        0.7552,
+        0.3906
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_broadleaf_2.001"
+      ],
+      "instances_visible": 6
+    },
+    "land_broadleaf_1": {
+      "visible_fraction": 0.006958,
+      "bbox": [
+        0.2344,
+        0.0,
+        0.8073,
+        0.1406
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_broadleaf_1.001",
+        "land_broadleaf_1"
+      ],
+      "instances_visible": 5
+    },
+    "land_conifer_1": {
+      "visible_fraction": 0.008219,
+      "bbox": [
+        0.0,
+        0.0,
+        0.8021,
+        0.1953
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_conifer_1.001"
+      ],
+      "instances_visible": 6
+    },
+    "land_conifer_2": {
+      "visible_fraction": 0.003011,
+      "bbox": [
+        0.3281,
+        0.0234,
+        0.4635,
+        0.1406
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_conifer_2.001",
+        "land_conifer_2"
+      ],
+      "instances_visible": 2
+    },
+    "land_ground": {
+      "visible_fraction": 0.472087,
+      "bbox": [
+        0.0,
+        0.0625,
+        1.0,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_ground"
+      ],
+      "instances_visible": 1
+    },
+    "land_shrub_1": {
+      "visible_fraction": 0.000285,
+      "bbox": [
+        0.2292,
+        0.0781,
+        0.526,
+        0.1406
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_shrub_1.001"
+      ],
+      "instances_visible": 2
+    },
+    "land_boulder_1": {
+      "visible_fraction": 0.000285,
+      "bbox": [
+        0.3073,
+        0.0938,
+        0.9844,
+        0.1719
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "land_boulder_1.001"
+      ],
+      "instances_visible": 3
+    },
+    "shop2_roof": {
+      "visible_fraction": 0.018514,
+      "bbox": [
+        0.1354,
+        0.3047,
+        0.3854,
+        0.4375
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop2_roof"
+      ],
+      "instances_visible": 1
+    },
+    "hill_paifang": {
+      "visible_fraction": 0.004028,
+      "bbox": [
+        0.5729,
+        0.3281,
+        0.6927,
+        0.3906
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "hill_paifang"
+      ],
+      "instances_visible": 1
+    },
+    "shop1_roof": {
+      "visible_fraction": 0.019613,
+      "bbox": [
+        0.0,
+        0.3438,
+        0.224,
+        0.5
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop1_roof"
+      ],
+      "instances_visible": 1
+    },
+    "shop4_roof": {
+      "visible_fraction": 0.017293,
+      "bbox": [
+        0.5625,
+        0.3594,
+        0.7604,
+        0.5391
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop4_roof"
+      ],
+      "instances_visible": 1
+    },
+    "shop2_gutter_long": {
+      "visible_fraction": 0.000448,
+      "bbox": [
+        0.2448,
+        0.3828,
+        0.3854,
+        0.4297
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop2_gutter_long.001"
+      ],
+      "instances_visible": 1
+    },
+    "shop3_roof": {
+      "visible_fraction": 0.085409,
+      "bbox": [
+        0.1875,
+        0.3828,
+        0.6667,
+        0.7344
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop3_roof"
+      ],
+      "instances_visible": 1
+    },
+    "shop2_corner_pier": {
+      "visible_fraction": 0.002116,
+      "bbox": [
+        0.224,
+        0.3906,
+        0.375,
+        0.5625
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop2_corner_pier.001"
+      ],
+      "instances_visible": 2
+    },
+    "shop2_wall_south": {
+      "visible_fraction": 0.007324,
+      "bbox": [
+        0.2396,
+        0.3984,
+        0.3698,
+        0.5469
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop2_wall_south"
+      ],
+      "instances_visible": 1
+    },
+    "shop2_downspout": {
+      "visible_fraction": 0.000366,
+      "bbox": [
+        0.2396,
+        0.3984,
+        0.3698,
+        0.4922
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop2_downspout.001"
+      ],
+      "instances_visible": 2
+    },
+    "shop2_pilaster": {
+      "visible_fraction": 0.000895,
+      "bbox": [
+        0.2812,
+        0.4062,
+        0.3333,
+        0.5078
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop2_pilaster.001",
+        "shop2_pilaster"
+      ],
+      "instances_visible": 2
+    },
+    "shop2_sash_1440x1740": {
+      "visible_fraction": 0.00293,
+      "bbox": [
+        0.2083,
+        0.4141,
+        0.3594,
+        0.5781
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop2_sash_1440x1740.001"
+      ],
+      "instances_visible": 5
+    },
+    "shop1_gutter_long": {
+      "visible_fraction": 0.000814,
+      "bbox": [
+        0.0,
+        0.4297,
+        0.224,
+        0.5
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop1_gutter_long.001"
+      ],
+      "instances_visible": 1
+    },
+    "shop2_wall_west": {
+      "visible_fraction": 0.00179,
+      "bbox": [
+        0.2083,
+        0.4375,
+        0.2292,
+        0.5703
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop2_wall_west"
+      ],
+      "instances_visible": 1
+    },
+    "shop1_wall_south": {
+      "visible_fraction": 0.025879,
+      "bbox": [
+        0.0,
+        0.4453,
+        0.2083,
+        0.75
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop1_wall_south"
+      ],
+      "instances_visible": 1
+    },
+    "shop1_downspout": {
+      "visible_fraction": 0.000814,
+      "bbox": [
+        0.0,
+        0.4453,
+        0.2135,
+        0.7578
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop1_downspout.001"
+      ],
+      "instances_visible": 2
+    },
+    "shop1_corner_pier": {
+      "visible_fraction": 0.00175,
+      "bbox": [
+        0.0,
+        0.4453,
+        0.224,
+        0.7578
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop1_corner_pier.001"
+      ],
+      "instances_visible": 2
+    },
+    "shop4_gutter_long": {
+      "visible_fraction": 0.000407,
+      "bbox": [
+        0.6719,
+        0.4453,
+        0.7604,
+        0.5312
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop4_gutter_long"
+      ],
+      "instances_visible": 1
+    },
+    "shop1_pilaster": {
+      "visible_fraction": 0.003296,
+      "bbox": [
+        0.0625,
+        0.4609,
+        0.1562,
+        0.6953
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop1_pilaster.001",
+        "shop1_pilaster"
+      ],
+      "instances_visible": 2
+    },
+    "shop4_downspout": {
+      "visible_fraction": 0.001017,
+      "bbox": [
+        0.6562,
+        0.4609,
+        0.75,
+        0.8047
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop4_downspout.001",
+        "shop4_downspout"
+      ],
+      "instances_visible": 2
+    },
+    "shop1_sash_1440x1740": {
+      "visible_fraction": 0.008219,
+      "bbox": [
+        0.0104,
+        0.4688,
+        0.1927,
+        0.6953
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop1_sash_1440x1740.001",
+        "shop1_sash_1440x1740"
+      ],
+      "instances_visible": 5
+    },
+    "shop4_wall_north": {
+      "visible_fraction": 0.016398,
+      "bbox": [
+        0.651,
+        0.4688,
+        0.7396,
+        0.7891
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop4_wall_north"
+      ],
+      "instances_visible": 1
+    },
+    "shop4_corner_pier": {
+      "visible_fraction": 0.004842,
+      "bbox": [
+        0.6302,
+        0.4688,
+        0.7448,
+        0.8047
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop4_corner_pier",
+        "shop4_corner_pier.001"
+      ],
+      "instances_visible": 2
+    },
+    "hill_wall": {
+      "visible_fraction": 0.000936,
+      "bbox": [
+        0.7396,
+        0.4688,
+        0.7604,
+        0.5312
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "hill_wall"
+      ],
+      "instances_visible": 1
+    },
+    "shop2_portico": {
+      "visible_fraction": 0.000244,
+      "bbox": [
+        0.2917,
+        0.4766,
+        0.3385,
+        0.5078
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop2_portico"
+      ],
+      "instances_visible": 1
+    },
+    "shop4_gutter_end": {
+      "visible_fraction": 4.1e-05,
+      "bbox": [
+        0.6615,
+        0.5312,
+        0.6667,
+        0.5391
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop4_gutter_end"
+      ],
+      "instances_visible": 1
+    },
+    "shop3_gutter_long": {
+      "visible_fraction": 0.001302,
+      "bbox": [
+        0.2135,
+        0.5391,
+        0.6615,
+        0.7266
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop3_gutter_long",
+        "shop3_gutter_long.001"
+      ],
+      "instances_visible": 2
+    },
+    "shop1_portico": {
+      "visible_fraction": 0.005168,
+      "bbox": [
+        0.0781,
+        0.5547,
+        0.1771,
+        0.7109
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop1_portico"
+      ],
+      "instances_visible": 1
+    },
+    "shop3_downspout": {
+      "visible_fraction": 0.00179,
+      "bbox": [
+        0.4635,
+        0.5625,
+        0.6406,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop3_downspout.001",
+        "shop3_downspout"
+      ],
+      "instances_visible": 2
+    },
+    "shop3_wall_north": {
+      "visible_fraction": 0.048299,
+      "bbox": [
+        0.4635,
+        0.5703,
+        0.6354,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop3_wall_north"
+      ],
+      "instances_visible": 1
+    },
+    "shop3_corner_pier": {
+      "visible_fraction": 0.012126,
+      "bbox": [
+        0.224,
+        0.5703,
+        0.6406,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop3_corner_pier",
+        "shop3_corner_pier.001"
+      ],
+      "instances_visible": 3
+    },
+    "shop1_door_864x2762_l": {
+      "visible_fraction": 0.001017,
+      "bbox": [
+        0.1146,
+        0.6016,
+        0.1354,
+        0.6797
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop1_door_864x2762_l"
+      ],
+      "instances_visible": 1
+    },
+    "shop1_door_864x2762_r": {
+      "visible_fraction": 0.000732,
+      "bbox": [
+        0.0938,
+        0.6094,
+        0.1198,
+        0.6875
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop1_door_864x2762_r"
+      ],
+      "instances_visible": 1
+    },
+    "shop3_wall_south": {
+      "visible_fraction": 8.1e-05,
+      "bbox": [
+        0.2292,
+        0.6094,
+        0.2396,
+        0.6172
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop3_wall_south"
+      ],
+      "instances_visible": 1
+    },
+    "shop3_wall_east": {
+      "visible_fraction": 0.04244,
+      "bbox": [
+        0.2396,
+        0.6094,
+        0.4375,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop3_wall_east"
+      ],
+      "instances_visible": 1
+    },
+    "shop4_wall_east": {
+      "visible_fraction": 0.000366,
+      "bbox": [
+        0.6354,
+        0.6172,
+        0.6406,
+        0.7031
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop4_wall_east"
+      ],
+      "instances_visible": 1
+    },
+    "sando_lamp": {
+      "visible_fraction": 0.001139,
+      "bbox": [
+        0.0938,
+        0.625,
+        0.125,
+        0.7734
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "sando_lamp"
+      ],
+      "instances_visible": 1
+    },
+    "shop1_steps": {
+      "visible_fraction": 0.004924,
+      "bbox": [
+        0.0781,
+        0.6562,
+        0.1979,
+        0.7422
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop1_steps"
+      ],
+      "instances_visible": 1
+    },
+    "shop3_sash_1440x1740": {
+      "visible_fraction": 0.013062,
+      "bbox": [
+        0.2656,
+        0.6719,
+        0.4062,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop3_sash_1440x1740.001"
+      ],
+      "instances_visible": 4
+    },
+    "sando_bay": {
+      "visible_fraction": 0.044189,
+      "bbox": [
+        0.0,
+        0.6797,
+        0.2396,
+        0.9922
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "sando_bay",
+        "sando_bay.001"
+      ],
+      "instances_visible": 2
+    },
+    "shop3_pilaster": {
+      "visible_fraction": 0.004028,
+      "bbox": [
+        0.3177,
+        0.6797,
+        0.3438,
+        1.0
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "shop3_pilaster.001"
+      ],
+      "instances_visible": 1
+    },
+    "sando_gully": {
+      "visible_fraction": 8.1e-05,
+      "bbox": [
+        0.125,
+        0.7734,
+        0.1354,
+        0.7891
+      ],
+      "proxy": false,
+      "in_frustum": true,
+      "top_objects": [
+        "sando_gully"
+      ],
+      "instances_visible": 1
+    },
+    "shop4_door_864x2762_r": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop4_pilaster": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop3_steps": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop3_portico": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop4_wall_west": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop1_gutter_end": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "land_shrub_2": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop2_door_864x2762_l": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "hill_stairs": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop1_wall_west": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop1_wall_east": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop4_portico": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "land_boulder_2": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "hill_walk": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop2_door_864x2762_r": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop4_steps": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop2_wall_east": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop3_door_864x2762_l": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop4_sash_1440x1740": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop1_wall_north": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop4_door_864x2762_l": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "hill_lantern": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop3_wall_west": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop4_wall_south": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop2_steps": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop3_door_864x2762_r": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    },
+    "shop2_wall_north": {
+      "visible_fraction": 0.0,
+      "bbox": null,
+      "in_frustum": true
+    }
+  },
+  "seconds": 1.93,
+  "assembly": {
+    "rebuilt": [],
+    "assembled": 75,
+    "missing_proxies": []
+  },
+  "blender_version": "5.1.2",
+  "render": {
+    "mode": "clay",
+    "clay_slots": 192,
+    "lighting": "rig+clay_skylight+sun_lamp",
+    "sun_rotation_deg": 225.0,
+    "sun_elevation_deg": 20.0,
+    "sun_lamp": {
+      "energy": 4.586,
+      "kelvin": 4200.0,
+      "angle_deg": 1.2
+    },
+    "clay_sky": {
+      "strength": 0.35,
+      "sun_to_sky_ratio": 7.0,
+      "clouds": {
+        "coverage": 0.35,
+        "scale": 1.4
+      }
+    },
+    "fill_lights": [],
+    "practicals_on": false,
+    "aerial_perspective": 0.0,
+    "eevee": {
+      "use_raytracing": true,
+      "ray_tracing_method": "SCREEN",
+      "use_fast_gi": true,
+      "fast_gi_method": "GLOBAL_ILLUMINATION",
+      "fast_gi_distance": 2.5,
+      "use_shadows": true,
+      "shadow_ray_count": 2,
+      "shadow_step_count": 8,
+      "use_volumetric_shadows": true
+    },
+    "sun_reach": {
+      "planned": {
+        "rotation_deg": 225.0,
+        "elevation_deg": 20.0,
+        "lit_share": 0.3829
+      },
+      "chosen": {
+        "rotation_deg": 225.0,
+        "elevation_deg": 20.0,
+        "lit_share": 0.3829
+      }
+    },
+    "exposure": {
+      "mode": "solve_tone",
+      "ev": 0.6018,
+      "params": {
+        "ev": 0.6018,
+        "sky_strength": 0.7406,
+        "sun_strength": 1.1465,
+        "sun_elevation_deg": 20.0,
+        "sun_kelvin": 4200.0,
+        "sky_kelvin": 7000.0,
+        "look_index": 6.0
+      },
+      "error": 11.846,
+      "target_source": "scenes/hillside_approach/refs/03_overview.png",
+      "reference_stats": {
+        "p05": 0.02299,
+        "p50": 0.08534,
+        "p95": 0.60064,
+        "shadow_stops": 1.892,
+        "highlight_stops": 2.815,
+        "range_stops": 4.707,
+        "lit_share": 0.2066,
+        "saturation": 0.324,
+        "warmth": 0.1183,
+        "local_contrast": 0.7635
+      },
+      "iterations": 4,
+      "history": [
+        {
+          "params": {
+            "ev": 0.0,
+            "sky_strength": 1.0,
+            "sun_strength": 4.586,
+            "sun_elevation_deg": 20.0,
+            "sun_kelvin": 4200.0,
+            "sky_kelvin": 7000.0,
+            "look_index": 3.0
+          },
+          "error": 15.476,
+          "deltas": {
+            "exposure_stops": 0.277,
+            "shadow_stops": -0.722,
+            "highlight_stops": -0.975,
+            "lit_share": 0.2306,
+            "saturation": -0.1563,
+            "warmth": -0.1362,
+            "local_contrast_ratio": 0.369
+          },
+          "actions": [
+            [
+              "ev",
+              0.0,
+              -0.082,
+              "midtones -0.28 st, p95 +0.70 st"
+            ],
+            [
+              "sky_strength",
+              1.0,
+              0.7406,
+              "shadow depth -0.72 st vs ref"
+            ],
+            [
+              "sun_strength",
+              4.586,
+              2.293,
+              "sun-patch share -0.231 vs ref"
+            ],
+            [
+              "look_index",
+              3.0,
+              4.0,
+              "local contrast x0.37 of ref"
+            ]
+          ]
+        },
+        {
+          "params": {
+            "ev": -0.082,
+            "sky_strength": 0.7406,
+            "sun_strength": 2.293,
+            "sun_elevation_deg": 20.0,
+            "sun_kelvin": 4200.0,
+            "sky_kelvin": 7000.0,
+            "look_index": 4.0
+          },
+          "error": 13.597,
+          "deltas": {
+            "exposure_stops": -0.628,
+            "shadow_stops": -0.483,
+            "highlight_stops": -0.701,
+            "lit_share": 0.2287,
+            "saturation": -0.1089,
+            "warmth": -0.1369,
+            "local_contrast_ratio": 0.428
+          },
+          "actions": [
+            [
+              "ev",
+              -0.082,
+              0.6861,
+              "midtones +0.63 st, p95 +1.33 st"
+            ],
+            [
+              "sun_strength",
+              2.293,
+              1.1465,
+              "sun-patch share -0.229 vs ref"
+            ],
+            [
+              "look_index",
+              4.0,
+              5.0,
+              "local contrast x0.43 of ref"
+            ]
+          ]
+        },
+        {
+          "params": {
+            "ev": 0.6861,
+            "sky_strength": 0.7406,
+            "sun_strength": 1.1465,
+            "sun_elevation_deg": 20.0,
+            "sun_kelvin": 4200.0,
+            "sky_kelvin": 7000.0,
+            "look_index": 5.0
+          },
+          "error": 13.937,
+          "deltas": {
+            "exposure_stops": 0.327,
+            "shadow_stops": -0.278,
+            "highlight_stops": -1.213,
+            "lit_share": 0.1114,
+            "saturation": -0.1285,
+            "warmth": -0.1728,
+            "local_contrast_ratio": 0.386
+          },
+          "actions": [
+            [
+              "ev",
+              0.6861,
+              0.6018,
+              "midtones -0.33 st, p95 +0.89 st"
+            ],
+            [
+              "look_index",
+              5.0,
+              6.0,
+              "local contrast x0.39 of ref"
+            ]
+          ]
+        },
+        {
+          "params": {
+            "ev": 0.6018,
+            "sky_strength": 0.7406,
+            "sun_strength": 1.1465,
+            "sun_elevation_deg": 20.0,
+            "sun_kelvin": 4200.0,
+            "sky_kelvin": 7000.0,
+            "look_index": 6.0
+          },
+          "error": 11.846,
+          "deltas": {
+            "exposure_stops": 0.086,
+            "shadow_stops": -0.034,
+            "highlight_stops": -0.974,
+            "lit_share": 0.1377,
+            "saturation": -0.1123,
+            "warmth": -0.172,
+            "local_contrast_ratio": 0.438
+          },
+          "actions": [
+            [
+              "ev",
+              0.6018,
+              0.7108,
+              "midtones -0.09 st, p95 +0.89 st"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}
