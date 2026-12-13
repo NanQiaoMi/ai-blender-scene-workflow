@@ -325,6 +325,23 @@ uv run python -m tools.replicate preflight scenes/<scene>/scene_manifest.json --
 | material | `LOOKDEV_<代码>` / `LOOKDEV_PLAN` | 随 lookdev 计划 | 材质计划的问题（未定义材质、缺图等） |
 | light | `LIGHTING_PLAN` | error | 排光检查不过（正面平光、阳光照不到主体、外景太阳过高等），附建议的太阳偏转角 |
 
+### v4 阶段锁、单项退步与多模式停滞（E6）
+
+从 `replicate` v4 起，闭环新增三项防漂移/防反复踩坑机制：
+
+1. **分阶段锁（`STAGE_LOCKS`）**：已通过的前序阶段成果自动上锁，防止在后期微调时把前面已经对齐的成果改坏：
+   - `blockout` 通过后锁定**相机（`camera`）**：后续阶段自动记录 `camera_snapshot`；若 `location` / `target` / `lens_mm` 漂移触发 `LOCK_CAMERA_DRIFT`，且 `replicate auto` 禁止自动 `solve_camera_fix`。
+   - `primary` 通过后锁定**元素占位（`elements`）**：后续若 P0/P1 元素变为 `missing` / `misplaced` / `occluded`，触发 `LOCK_ELEMENTS_BROKEN`。
+   - `tertiary` 通过后锁定**几何轮廓（`geometry`）**：`material` / `light` 阶段若 `structure` 较通过轮掉分超过 `0.06`（`STAGE_LOCKS["tertiary"]["max_structure_drop"]`），触发 `LOCK_STRUCTURE_REGRESSED`。
+   - 只要触发任一锁违规，本轮自动记 `passed = false`（不升级）。确需重算相机或改大形时，传 `--unlock`（`run` / `auto` / `score`）临时放行本轮。
+2. **单项退步门禁与安全回退计划**：
+   - `judge_iteration` 除总体分掉分（`REGRESSION_TOLERANCE = 0.02`）外，还逐项检查 `scores`（`METRIC_REGRESSION_TOLERANCE = 0.05`）：哪怕 `overall` 没掉，只要某一项（如 `structure`）比当前阶段最佳轮掉超过 `0.05`，即判 `verdict = "regressed"` 并记入 `regressed_metrics`。
+   - `cmd_auto` 通过 `build_rollback_plan()` 生成结构化回退计划（始终先写 `regressed.patch`，仅当最佳轮在干净提交上测得且有可回退场景文件时 `--rollback` 才执行 `git restore`）。
+3. **三种停滞模式（`stall_reason`）**：连续 `STALL_WINDOW`（3 轮）出现以下任一情况即停机升级：
+   - `flat_score`：连续 3 轮总分极差 `< 0.01`（原地踏步）。
+   - `oscillating`：相邻两轮分差正负交替且净进步 `< 0.02`（两个方向互相打架）。
+   - `same_top_fix`：未过线且连续 3 轮首位修复目标 `top_fixes[0]` 相同（卡死在同一结构缺口，建议补单视角特写参考或 D3 拆小资产）。
+
 ## 6. 与其他闸门的关系
 
 - **资产级闭环（D4）**：镜头里某个元素差，先把对应资产交给 [`tools.asset_loop`](ASSET_LOOP.md)，在单个资产上快速迭代过线，再回到镜头。
