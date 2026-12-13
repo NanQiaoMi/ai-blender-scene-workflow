@@ -244,8 +244,11 @@ def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
     if any(i.code == "KIT_PARAM" for i in issues):
         return KitPlan(env_id, "hillside", [], issues)
 
+    masonry_v2 = bool(lay["p"].get("masonry_v2", False))
     stair_params = {k: st[k] for k in DEFAULT_STAIRS if k in st}
     stair_params["seed"] = lay["seed"]
+    if masonry_v2:
+        stair_params["masonry_v2"] = True
     parts = [
         KitPart(
             part="stairs",
@@ -259,14 +262,17 @@ def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
         )
     ]
     if walls:
+        wp = dict(lay["wall_params"])
+        if masonry_v2:
+            wp["masonry_v2"] = True
         parts.append(
             KitPart(
                 part="wall",
                 piece="retaining_wall",
                 name="battered granite retaining wall",
-                params=lay["wall_params"],
+                params=wp,
                 roles=["stone", "coping", "core"],
-                size=retaining_size(lay["wall_params"]),
+                size=retaining_size(wp),
                 location=(*lay["wall_center"], 0.0),
                 collection="01_Architecture",
             )

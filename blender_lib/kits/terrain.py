@@ -222,13 +222,19 @@ def _forest(
         _issue(issues, env_id, "KIT_PARAM", f"scatter.mix needs one of {sorted(SPECIES)}")
         return []
     groups: dict[tuple[str, int], list[tuple[Any, float, float]]] = {}
+    broadleaf_levels = sc.get("broadleaf_levels")
+    strata = bool(sc.get("strata", False))
     for i, pt in enumerate(pts):
         kind = "boulder" if pt["slope_deg"] > STEEP_DEG else _pick(mix, _hash(i, seed, 21))
         if kind not in mix:
             kind = _pick(mix, _hash(i, seed, 21))
         var = 0 if _hash(i, seed, 22) < 0.5 else 1
         piece, _roles, _coll, key, values, sink = SPECIES[kind]
-        prm = {key: values[var], "seed": seed + 31 * var + len(kind)}
+        prm: dict[str, Any] = {key: values[var], "seed": seed + 31 * var + len(kind)}
+        if kind == "broadleaf" and broadleaf_levels is not None:
+            prm["levels"] = int(broadleaf_levels)
+        if kind == "boulder" and strata:
+            prm["strata"] = True
         first = (kind, var) not in groups
         scale = 1.0 if first else round(0.85 + 0.35 * _hash(i, seed, 23), 3)
         yaw = round(float(pt["yaw_deg"]), 1)
@@ -239,6 +245,10 @@ def _forest(
     for (kind, var), places in sorted(groups.items()):
         piece, roles, coll, key, values, _sink = SPECIES[kind]
         prm = {key: values[var], "seed": seed + 31 * var + len(kind)}
+        if kind == "broadleaf" and broadleaf_levels is not None:
+            prm["levels"] = int(broadleaf_levels)
+        if kind == "boulder" and strata:
+            prm["strata"] = True
         part = KitPart(
             part=f"{kind}_{var + 1}",
             piece=piece,

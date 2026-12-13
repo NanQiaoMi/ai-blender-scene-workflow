@@ -1776,8 +1776,8 @@
       "tier": "auto",
       "params": {
         "stairs": {
-          "width": 3.2,
-          "steps": 18
+          "width": 4.6,
+          "steps": 27
         },
         "walls": {
           "left": 10.0,
@@ -1793,7 +1793,8 @@
             9.0
           ]
         },
-        "seed": 5
+        "seed": 5,
+        "masonry_v2": true
       }
     },
     {
@@ -1828,14 +1829,15 @@
           ]
         },
         "scatter": {
-          "max_instances": 80,
-          "min_spacing": 3.5,
+          "max_instances": 160,
+          "min_spacing": 2.8,
           "mix": {
             "broadleaf": 0.3,
             "conifer": 0.45,
             "shrub": 0.17,
             "boulder": 0.08
-          }
+          },
+          "strata": true
         },
         "seed": 21
       }
@@ -5560,14 +5562,14 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 4.192,
-        "depth_y": 7.92,
-        "height_z": 3.508
+        "width_x": 5.56,
+        "depth_y": 12.545,
+        "height_z": 4.97
       },
       "transform": {
         "location_m": [
           0.0,
-          10.5275,
+          12.8475,
           0.0
         ],
         "rotation_deg": [
@@ -5690,14 +5692,14 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 24.18,
+        "width_x": 25.58,
         "depth_y": 1.179,
-        "height_z": 3.02
+        "height_z": 4.46
       },
       "transform": {
         "location_m": [
           0.0,
-          14.5581,
+          19.0829,
           0.0
         ],
         "rotation_deg": [
@@ -5789,8 +5791,8 @@
       "transform": {
         "location_m": [
           0.0,
-          21.6296,
-          2.76
+          26.1544,
+          4.2
         ],
         "rotation_deg": [
           0.0,
@@ -5845,8 +5847,8 @@
       "transform": {
         "location_m": [
           0.0,
-          19.6496,
-          2.86
+          24.1744,
+          4.3
         ],
         "rotation_deg": [
           0.0,
@@ -5975,8 +5977,8 @@
       "transform": {
         "location_m": [
           -2.3,
-          17.1496,
-          2.86
+          21.6744,
+          4.3
         ],
         "rotation_deg": [
           0.0,
@@ -6111,7 +6113,7 @@
       "dimensions_m": {
         "width_x": 1.641,
         "depth_y": 1.523,
-        "height_z": 0.783
+        "height_z": 0.75
       },
       "transform": {
         "location_m": [
@@ -6166,18 +6168,18 @@
       "dimensions_m": {
         "width_x": 2.719,
         "depth_y": 2.424,
-        "height_z": 1.268
+        "height_z": 1.204
       },
       "transform": {
         "location_m": [
-          -8.796,
-          23.5984,
-          1.8055
+          -33.6966,
+          -45.6972,
+          2.7734
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -53.9
+          -28.2
         ],
         "scale": [
           1.0,
@@ -6225,14 +6227,14 @@
       },
       "transform": {
         "location_m": [
-          -58.1264,
-          32.4566,
-          23.2504
+          0.7573,
+          55.9571,
+          22.0476
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -40.4
+          -73.4
         ],
         "scale": [
           1.0,
@@ -6505,14 +6507,14 @@
       },
       "transform": {
         "location_m": [
-          23.6708,
-          -52.1475,
-          2.2316
+          -58.2947,
+          32.7236,
+          23.4429
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -137.2
+          -40.4
         ],
         "scale": [
           1.0,
@@ -9527,8 +9529,8 @@
       "transform": {
         "location_m": [
           2.3,
-          17.1496,
-          2.86
+          21.6744,
+          4.3
         ],
         "rotation_deg": [
           0.0,
@@ -9557,8 +9559,8 @@
       "transform": {
         "location_m": [
           -2.3,
-          24.1496,
-          2.86
+          28.6744,
+          4.3
         ],
         "rotation_deg": [
           0.0,
@@ -9587,8 +9589,8 @@
       "transform": {
         "location_m": [
           2.3,
-          24.1496,
-          2.86
+          28.6744,
+          4.3
         ],
         "rotation_deg": [
           0.0,
@@ -9646,36 +9648,6 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -26.6022,
-          41.3286,
-          17.5023
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          -90.0
-        ],
-        "scale": [
-          0.858,
-          0.858,
-          0.858
-        ]
-      },
-      "generated_by": {
-        "environment": "land",
-        "kit": "terrain",
-        "part": "boulder_1",
-        "piece": "boulder",
-        "repeat": 3
-      },
-      "zone": "zone_terrain"
-    },
-    {
-      "id": "land_boulder_1_4",
-      "asset_id": "land_boulder_1",
-      "collection": "03_Props",
-      "transform": {
-        "location_m": [
           21.6436,
           42.4509,
           20.6502
@@ -9696,12 +9668,12 @@
         "kit": "terrain",
         "part": "boulder_1",
         "piece": "boulder",
-        "repeat": 4
+        "repeat": 3
       },
       "zone": "zone_terrain"
     },
     {
-      "id": "land_boulder_1_5",
+      "id": "land_boulder_1_4",
       "asset_id": "land_boulder_1",
       "collection": "03_Props",
       "transform": {
@@ -9726,12 +9698,12 @@
         "kit": "terrain",
         "part": "boulder_1",
         "piece": "boulder",
-        "repeat": 5
+        "repeat": 4
       },
       "zone": "zone_terrain"
     },
     {
-      "id": "land_boulder_1_6",
+      "id": "land_boulder_1_5",
       "asset_id": "land_boulder_1",
       "collection": "03_Props",
       "transform": {
@@ -9756,12 +9728,72 @@
         "kit": "terrain",
         "part": "boulder_1",
         "piece": "boulder",
+        "repeat": 5
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_1_6",
+      "asset_id": "land_boulder_1",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          57.3016,
+          -36.9173,
+          9.8625
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          144.7
+        ],
+        "scale": [
+          0.995,
+          0.995,
+          0.995
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_1",
+        "piece": "boulder",
         "repeat": 6
       },
       "zone": "zone_terrain"
     },
     {
       "id": "land_boulder_2_2",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -26.6631,
+          41.253,
+          17.4787
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.122,
+          1.122,
+          1.122
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 2
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_3",
       "asset_id": "land_boulder_2",
       "collection": "03_Props",
       "transform": {
@@ -9786,12 +9818,12 @@
         "kit": "terrain",
         "part": "boulder_2",
         "piece": "boulder",
-        "repeat": 2
+        "repeat": 3
       },
       "zone": "zone_terrain"
     },
     {
-      "id": "land_boulder_2_3",
+      "id": "land_boulder_2_4",
       "asset_id": "land_boulder_2",
       "collection": "03_Props",
       "transform": {
@@ -9816,36 +9848,6 @@
         "kit": "terrain",
         "part": "boulder_2",
         "piece": "boulder",
-        "repeat": 3
-      },
-      "zone": "zone_terrain"
-    },
-    {
-      "id": "land_boulder_2_4",
-      "asset_id": "land_boulder_2",
-      "collection": "03_Props",
-      "transform": {
-        "location_m": [
-          46.7967,
-          -22.678,
-          13.3203
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          -103.2
-        ],
-        "scale": [
-          1.15,
-          1.15,
-          1.15
-        ]
-      },
-      "generated_by": {
-        "environment": "land",
-        "kit": "terrain",
-        "part": "boulder_2",
-        "piece": "boulder",
         "repeat": 4
       },
       "zone": "zone_terrain"
@@ -9856,19 +9858,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          59.6956,
-          5.8757,
-          17.8414
+          62.3888,
+          -16.2177,
+          15.1756
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          110.5
+          23.4
         ],
         "scale": [
-          1.194,
-          1.194,
-          1.194
+          1.15,
+          1.15,
+          1.15
         ]
       },
       "generated_by": {
@@ -9886,19 +9888,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          37.8977,
-          43.0286,
-          22.6606
+          59.6882,
+          5.8727,
+          17.8689
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          67.0
+          110.5
         ],
         "scale": [
-          1.119,
-          1.119,
-          1.119
+          0.929,
+          0.929,
+          0.929
         ]
       },
       "generated_by": {
@@ -9916,14 +9918,14 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -28.1822,
-          0.7991,
-          0.2361
+          55.2419,
+          -33.0481,
+          10.821
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          150.0
+          -57.0
         ],
         "scale": [
           1.162,
@@ -9946,19 +9948,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          32.6397,
-          -62.4205,
-          3.1681
+          40.6299,
+          -21.9305,
+          10.8911
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -124.7
+          -8.3
         ],
         "scale": [
-          0.874,
-          0.874,
-          0.874
+          1.175,
+          1.175,
+          1.175
         ]
       },
       "generated_by": {
@@ -9976,19 +9978,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          49.6571,
-          -3.32,
-          16.5339
+          -57.1308,
+          18.3949,
+          21.4785
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          45.9
+          -39.9
         ],
         "scale": [
-          1.075,
-          1.075,
-          1.075
+          1.051,
+          1.051,
+          1.051
         ]
       },
       "generated_by": {
@@ -10006,14 +10008,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          0.7443,
-          55.9222,
-          22.0112
+          53.0095,
+          35.7207,
+          20.8458
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -73.4
+          141.1
         ],
         "scale": [
           1.119,
@@ -10096,14 +10098,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -41.8649,
-          50.615,
-          20.7915
+          -53.6447,
+          -51.8255,
+          9.7553
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -40.1
+          -121.3
         ],
         "scale": [
           1.013,
@@ -10186,14 +10188,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          66.0567,
-          -20.5238,
-          13.5401
+          61.8194,
+          50.2599,
+          22.1845
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          102.8
+          -58.4
         ],
         "scale": [
           0.983,
@@ -10216,14 +10218,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          55.1146,
-          -54.4989,
-          9.3142
+          44.3206,
+          61.4409,
+          23.5853
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          82.2
+          -153.8
         ],
         "scale": [
           0.926,
@@ -10246,14 +10248,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -50.0295,
-          -53.3835,
-          10.0403
+          14.1038,
+          56.4574,
+          21.3545
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          126.7
+          159.4
         ],
         "scale": [
           1.079,
@@ -10276,14 +10278,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -50.7213,
-          60.0651,
-          22.9499
+          -8.8575,
+          45.8741,
+          19.6308
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -35.3
+          17.7
         ],
         "scale": [
           1.056,
@@ -10306,14 +10308,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -40.1561,
-          -48.3406,
-          6.3075
+          -50.7145,
+          60.0436,
+          22.9279
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -5.2
+          -35.3
         ],
         "scale": [
           1.128,
@@ -10396,19 +10398,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          62.2153,
-          -45.4834,
-          8.2007
+          -64.9907,
+          62.8983,
+          23.478
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -34.7
+          22.6
         ],
         "scale": [
-          1.122,
-          1.122,
-          1.122
+          1.046,
+          1.046,
+          1.046
         ]
       },
       "generated_by": {
@@ -10422,36 +10424,6 @@
     },
     {
       "id": "land_broadleaf_2_5",
-      "asset_id": "land_broadleaf_2",
-      "collection": "04_Foliage",
-      "transform": {
-        "location_m": [
-          37.5604,
-          59.1175,
-          22.5229
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          -111.7
-        ],
-        "scale": [
-          1.046,
-          1.046,
-          1.046
-        ]
-      },
-      "generated_by": {
-        "environment": "land",
-        "kit": "terrain",
-        "part": "broadleaf_2",
-        "piece": "tree_broadleaf",
-        "repeat": 5
-      },
-      "zone": "zone_terrain"
-    },
-    {
-      "id": "land_broadleaf_2_6",
       "asset_id": "land_broadleaf_2",
       "collection": "04_Foliage",
       "transform": {
@@ -10476,12 +10448,12 @@
         "kit": "terrain",
         "part": "broadleaf_2",
         "piece": "tree_broadleaf",
-        "repeat": 6
+        "repeat": 5
       },
       "zone": "zone_terrain"
     },
     {
-      "id": "land_broadleaf_2_7",
+      "id": "land_broadleaf_2_6",
       "asset_id": "land_broadleaf_2",
       "collection": "04_Foliage",
       "transform": {
@@ -10506,12 +10478,12 @@
         "kit": "terrain",
         "part": "broadleaf_2",
         "piece": "tree_broadleaf",
-        "repeat": 7
+        "repeat": 6
       },
       "zone": "zone_terrain"
     },
     {
-      "id": "land_broadleaf_2_8",
+      "id": "land_broadleaf_2_7",
       "asset_id": "land_broadleaf_2",
       "collection": "04_Foliage",
       "transform": {
@@ -10536,12 +10508,12 @@
         "kit": "terrain",
         "part": "broadleaf_2",
         "piece": "tree_broadleaf",
-        "repeat": 8
+        "repeat": 7
       },
       "zone": "zone_terrain"
     },
     {
-      "id": "land_broadleaf_2_9",
+      "id": "land_broadleaf_2_8",
       "asset_id": "land_broadleaf_2",
       "collection": "04_Foliage",
       "transform": {
@@ -10566,12 +10538,12 @@
         "kit": "terrain",
         "part": "broadleaf_2",
         "piece": "tree_broadleaf",
-        "repeat": 9
+        "repeat": 8
       },
       "zone": "zone_terrain"
     },
     {
-      "id": "land_broadleaf_2_10",
+      "id": "land_broadleaf_2_9",
       "asset_id": "land_broadleaf_2",
       "collection": "04_Foliage",
       "transform": {
@@ -10596,6 +10568,36 @@
         "kit": "terrain",
         "part": "broadleaf_2",
         "piece": "tree_broadleaf",
+        "repeat": 9
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_10",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          61.1216,
+          -37.6376,
+          8.7685
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          21.0
+        ],
+        "scale": [
+          1.13,
+          1.13,
+          1.13
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
         "repeat": 10
       },
       "zone": "zone_terrain"
@@ -10606,19 +10608,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -52.1391,
-          4.4919,
-          14.9839
+          -50.0352,
+          -54.0834,
+          10.0187
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -25.4
+          126.7
         ],
         "scale": [
-          1.13,
-          1.13,
-          1.13
+          1.162,
+          1.162,
+          1.162
         ]
       },
       "generated_by": {
@@ -10636,9 +10638,9 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          26.8287,
-          49.4391,
-          23.0206
+          26.792,
+          49.416,
+          23.0627
         ],
         "rotation_deg": [
           0.0,
@@ -10646,9 +10648,9 @@
           -110.6
         ],
         "scale": [
-          1.162,
-          1.162,
-          1.162
+          1.023,
+          1.023,
+          1.023
         ]
       },
       "generated_by": {
@@ -10666,9 +10668,9 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -45.6883,
-          47.3713,
-          22.3081
+          -45.7099,
+          47.3226,
+          22.2563
         ],
         "rotation_deg": [
           0.0,
@@ -10676,9 +10678,9 @@
           103.3
         ],
         "scale": [
-          1.023,
-          1.023,
-          1.023
+          1.194,
+          1.194,
+          1.194
         ]
       },
       "generated_by": {
@@ -10696,19 +10698,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -30.918,
-          -58.3802,
-          1.8847
+          2.8805,
+          60.3984,
+          21.4673
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          30.9
+          -104.1
         ],
         "scale": [
-          0.929,
-          0.929,
-          0.929
+          1.033,
+          1.033,
+          1.033
         ]
       },
       "generated_by": {
@@ -10726,19 +10728,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          27.1803,
-          60.2053,
-          24.3824
+          41.5995,
+          -59.177,
+          8.4505
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -127.4
+          -45.1
         ],
         "scale": [
-          1.175,
-          1.175,
-          1.175
+          0.851,
+          0.851,
+          0.851
         ]
       },
       "generated_by": {
@@ -10756,19 +10758,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -54.3517,
-          -19.0461,
-          15.0744
+          -43.3135,
+          61.067,
+          20.7611
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -105.8
+          -147.7
         ],
         "scale": [
-          1.033,
-          1.033,
-          1.033
+          1.16,
+          1.16,
+          1.16
         ]
       },
       "generated_by": {
@@ -10847,8 +10849,8 @@
       "transform": {
         "location_m": [
           66.2942,
-          -4.6496,
-          15.9643
+          -4.6495,
+          15.9648
         ],
         "rotation_deg": [
           0.0,
@@ -10856,9 +10858,9 @@
           -3.1
         ],
         "scale": [
-          0.859,
-          0.859,
-          0.859
+          0.858,
+          0.858,
+          0.858
         ]
       },
       "generated_by": {
@@ -10876,9 +10878,9 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -60.0725,
-          39.5287,
-          22.8043
+          -60.0852,
+          39.5142,
+          22.8788
         ],
         "rotation_deg": [
           0.0,
@@ -10886,9 +10888,9 @@
           141.5
         ],
         "scale": [
-          1.018,
-          1.018,
-          1.018
+          0.859,
+          0.859,
+          0.859
         ]
       },
       "generated_by": {
@@ -10906,19 +10908,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -64.638,
-          62.713,
-          23.3714
+          37.1687,
+          59.0003,
+          22.3625
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          22.6
+          -111.7
         ],
         "scale": [
-          0.903,
-          0.903,
-          0.903
+          1.018,
+          1.018,
+          1.018
         ]
       },
       "generated_by": {
@@ -10932,6 +10934,36 @@
     },
     {
       "id": "land_conifer_1_7",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          45.2667,
+          56.0603,
+          22.2516
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -64.8
+        ],
+        "scale": [
+          0.903,
+          0.903,
+          0.903
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 7
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_8",
       "asset_id": "land_conifer_1",
       "collection": "04_Foliage",
       "transform": {
@@ -10956,12 +10988,12 @@
         "kit": "terrain",
         "part": "conifer_1",
         "piece": "tree_conifer",
-        "repeat": 7
+        "repeat": 8
       },
       "zone": "zone_terrain"
     },
     {
-      "id": "land_conifer_1_8",
+      "id": "land_conifer_1_9",
       "asset_id": "land_conifer_1",
       "collection": "04_Foliage",
       "transform": {
@@ -10986,12 +11018,12 @@
         "kit": "terrain",
         "part": "conifer_1",
         "piece": "tree_conifer",
-        "repeat": 8
+        "repeat": 9
       },
       "zone": "zone_terrain"
     },
     {
-      "id": "land_conifer_1_9",
+      "id": "land_conifer_1_10",
       "asset_id": "land_conifer_1",
       "collection": "04_Foliage",
       "transform": {
@@ -11016,12 +11048,12 @@
         "kit": "terrain",
         "part": "conifer_1",
         "piece": "tree_conifer",
-        "repeat": 9
+        "repeat": 10
       },
       "zone": "zone_terrain"
     },
     {
-      "id": "land_conifer_1_10",
+      "id": "land_conifer_1_11",
       "asset_id": "land_conifer_1",
       "collection": "04_Foliage",
       "transform": {
@@ -11046,12 +11078,12 @@
         "kit": "terrain",
         "part": "conifer_1",
         "piece": "tree_conifer",
-        "repeat": 10
+        "repeat": 11
       },
       "zone": "zone_terrain"
     },
     {
-      "id": "land_conifer_1_11",
+      "id": "land_conifer_1_12",
       "asset_id": "land_conifer_1",
       "collection": "04_Foliage",
       "transform": {
@@ -11076,12 +11108,12 @@
         "kit": "terrain",
         "part": "conifer_1",
         "piece": "tree_conifer",
-        "repeat": 11
+        "repeat": 12
       },
       "zone": "zone_terrain"
     },
     {
-      "id": "land_conifer_1_12",
+      "id": "land_conifer_1_13",
       "asset_id": "land_conifer_1",
       "collection": "04_Foliage",
       "transform": {
@@ -11106,36 +11138,6 @@
         "kit": "terrain",
         "part": "conifer_1",
         "piece": "tree_conifer",
-        "repeat": 12
-      },
-      "zone": "zone_terrain"
-    },
-    {
-      "id": "land_conifer_1_13",
-      "asset_id": "land_conifer_1",
-      "collection": "04_Foliage",
-      "transform": {
-        "location_m": [
-          -65.236,
-          10.9953,
-          17.6487
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          -135.3
-        ],
-        "scale": [
-          0.989,
-          0.989,
-          0.989
-        ]
-      },
-      "generated_by": {
-        "environment": "land",
-        "kit": "terrain",
-        "part": "conifer_1",
-        "piece": "tree_conifer",
         "repeat": 13
       },
       "zone": "zone_terrain"
@@ -11146,19 +11148,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -52.9789,
-          -3.5204,
-          15.5429
+          -66.614,
+          2.8611,
+          15.698
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          119.4
+          147.7
         ],
         "scale": [
-          1.043,
-          1.043,
-          1.043
+          0.989,
+          0.989,
+          0.989
         ]
       },
       "generated_by": {
@@ -11176,19 +11178,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -55.6976,
-          -42.9441,
-          11.2965
+          66.3701,
+          7.9465,
+          20.2731
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          9.4
+          44.5
         ],
         "scale": [
-          1.18,
-          1.18,
-          1.18
+          1.043,
+          1.043,
+          1.043
         ]
       },
       "generated_by": {
@@ -11206,19 +11208,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -30.3346,
-          -25.7738,
-          0.1077
+          55.77,
+          53.7333,
+          22.7364
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          3.8
+          109.6
         ],
         "scale": [
-          1.178,
-          1.178,
-          1.178
+          1.18,
+          1.18,
+          1.18
         ]
       },
       "generated_by": {
@@ -11236,19 +11238,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -64.023,
-          -23.8673,
-          14.2852
+          -19.1294,
+          -62.6105,
+          2.4653
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          23.5
+          106.8
         ],
         "scale": [
-          0.981,
-          0.981,
-          0.981
+          1.178,
+          1.178,
+          1.178
         ]
       },
       "generated_by": {
@@ -11266,19 +11268,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          41.5405,
-          -59.5253,
-          8.2161
+          51.842,
+          56.978,
+          23.275
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -45.1
+          -149.1
         ],
         "scale": [
-          1.05,
-          1.05,
-          1.05
+          0.981,
+          0.981,
+          0.981
         ]
       },
       "generated_by": {
@@ -11326,14 +11328,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          45.2233,
-          56.2166,
-          22.0751
+          -62.7285,
+          41.8533,
+          23.3894
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -64.8
+          -127.2
         ],
         "scale": [
           1.11,
@@ -11356,14 +11358,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -17.3437,
-          -44.0929,
-          -0.12
+          57.8658,
+          60.4272,
+          21.7862
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -162.0
+          -108.4
         ],
         "scale": [
           0.912,
@@ -11506,14 +11508,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          54.9643,
-          56.5192,
-          23.0105
+          -59.1863,
+          -17.2855,
+          14.4773
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          1.0
+          -41.0
         ],
         "scale": [
           0.872,
@@ -11536,19 +11538,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -57.3234,
-          47.4714,
-          21.7507
+          34.1121,
+          58.7106,
+          22.8438
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -119.9
+          73.2
         ],
         "scale": [
-          1.051,
-          1.051,
-          1.051
+          1.119,
+          1.119,
+          1.119
         ]
       },
       "generated_by": {
@@ -11566,19 +11568,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -62.9974,
-          -44.8612,
-          10.1347
+          -4.1692,
+          -53.0388,
+          2.3017
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -0.2
+          -173.4
         ],
         "scale": [
-          0.901,
-          0.901,
-          0.901
+          0.874,
+          0.874,
+          0.874
         ]
       },
       "generated_by": {
@@ -11626,14 +11628,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -53.6822,
-          25.1697,
-          23.4161
+          -55.6685,
+          44.9648,
+          21.7995
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          66.0
+          138.3
         ],
         "scale": [
           1.182,
@@ -11656,14 +11658,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -35.0101,
-          59.0726,
-          20.9868
+          -60.2126,
+          8.4521,
+          16.4642
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          40.9
+          -5.1
         ],
         "scale": [
           1.062,
@@ -11686,14 +11688,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          53.2013,
-          35.4252,
-          21.0659
+          62.2202,
+          -45.8679,
+          8.4181
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          141.1
+          -34.7
         ],
         "scale": [
           1.077,
@@ -11746,14 +11748,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          14.3705,
-          56.2463,
-          21.5646
+          -34.964,
+          59.0185,
+          20.9899
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          159.4
+          40.9
         ],
         "scale": [
           1.058,
@@ -11767,6 +11769,2406 @@
         "part": "shrub_2",
         "piece": "shrub",
         "repeat": 4
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_1_7",
+      "asset_id": "land_boulder_1",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          46.3941,
+          1.9903,
+          14.8316
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -123.5
+        ],
+        "scale": [
+          0.947,
+          0.947,
+          0.947
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_1",
+        "piece": "boulder",
+        "repeat": 7
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_1_8",
+      "asset_id": "land_boulder_1",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -32.5464,
+          40.6354,
+          17.8149
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          93.1
+        ],
+        "scale": [
+          1.148,
+          1.148,
+          1.148
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_1",
+        "piece": "boulder",
+        "repeat": 8
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_1_9",
+      "asset_id": "land_boulder_1",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -52.9902,
+          8.2881,
+          16.6427
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          178.3
+        ],
+        "scale": [
+          0.975,
+          0.975,
+          0.975
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_1",
+        "piece": "boulder",
+        "repeat": 9
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_1_10",
+      "asset_id": "land_boulder_1",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -51.2477,
+          -30.3861,
+          11.9208
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -154.4
+        ],
+        "scale": [
+          0.95,
+          0.95,
+          0.95
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_1",
+        "piece": "boulder",
+        "repeat": 10
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_1_11",
+      "asset_id": "land_boulder_1",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          31.054,
+          15.4926,
+          1.2205
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          74.0
+        ],
+        "scale": [
+          1.02,
+          1.02,
+          1.02
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_1",
+        "piece": "boulder",
+        "repeat": 11
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_10",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          64.1448,
+          -20.2033,
+          14.3819
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          178.7
+        ],
+        "scale": [
+          1.075,
+          1.075,
+          1.075
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 10
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_11",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -32.1107,
+          -34.0941,
+          1.3412
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -134.0
+        ],
+        "scale": [
+          0.876,
+          0.876,
+          0.876
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 11
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_12",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -60.187,
+          -3.0561,
+          16.7661
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          166.6
+        ],
+        "scale": [
+          0.969,
+          0.969,
+          0.969
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 12
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_13",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          52.3989,
+          -48.3404,
+          10.6525
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -177.6
+        ],
+        "scale": [
+          0.944,
+          0.944,
+          0.944
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 13
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_14",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          58.9254,
+          14.8225,
+          22.483
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -36.2
+        ],
+        "scale": [
+          1.139,
+          1.139,
+          1.139
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 14
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_15",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -30.0666,
+          -11.8483,
+          0.6782
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -166.3
+        ],
+        "scale": [
+          0.946,
+          0.946,
+          0.946
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 15
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_16",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -49.196,
+          11.1466,
+          19.2978
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -134.4
+        ],
+        "scale": [
+          0.852,
+          0.852,
+          0.852
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 16
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_17",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          42.8351,
+          -44.7967,
+          9.3628
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          111.4
+        ],
+        "scale": [
+          0.861,
+          0.861,
+          0.861
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 17
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_18",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          42.6239,
+          -32.0056,
+          12.3823
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          163.3
+        ],
+        "scale": [
+          1.001,
+          1.001,
+          1.001
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 18
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_19",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -47.0066,
+          58.6159,
+          21.9878
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -158.6
+        ],
+        "scale": [
+          1.142,
+          1.142,
+          1.142
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 19
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_13",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -48.1851,
+          14.8141,
+          20.9976
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -53.2
+        ],
+        "scale": [
+          1.189,
+          1.189,
+          1.189
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 13
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_14",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          50.6268,
+          49.9471,
+          21.6496
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -135.0
+        ],
+        "scale": [
+          0.93,
+          0.93,
+          0.93
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 14
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_15",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -16.9647,
+          59.154,
+          18.7567
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -25.7
+        ],
+        "scale": [
+          0.884,
+          0.884,
+          0.884
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 15
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_16",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -51.1259,
+          -40.9942,
+          10.3897
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -146.4
+        ],
+        "scale": [
+          1.079,
+          1.079,
+          1.079
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 16
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_17",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          43.9283,
+          50.7634,
+          21.5453
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          76.1
+        ],
+        "scale": [
+          1.095,
+          1.095,
+          1.095
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 17
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_18",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -51.5857,
+          5.717,
+          15.6734
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -135.2
+        ],
+        "scale": [
+          0.886,
+          0.886,
+          0.886
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 18
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_17",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          55.4985,
+          -47.0138,
+          10.4459
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          172.3
+        ],
+        "scale": [
+          0.912,
+          0.912,
+          0.912
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 17
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_18",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -50.5679,
+          -8.5474,
+          16.0094
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          84.9
+        ],
+        "scale": [
+          0.895,
+          0.895,
+          0.895
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 18
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_19",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          52.0105,
+          -11.7536,
+          16.565
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -52.7
+        ],
+        "scale": [
+          1.021,
+          1.021,
+          1.021
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 19
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_20",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -19.7579,
+          -47.7447,
+          0.9848
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -9.7
+        ],
+        "scale": [
+          0.91,
+          0.91,
+          0.91
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 20
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_21",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -57.6406,
+          -38.7689,
+          12.308
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -22.2
+        ],
+        "scale": [
+          1.144,
+          1.144,
+          1.144
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 21
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_22",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          61.1208,
+          11.7371,
+          21.5771
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          100.3
+        ],
+        "scale": [
+          0.866,
+          0.866,
+          0.866
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 22
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_23",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -52.4801,
+          48.5704,
+          22.6433
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          9.9
+        ],
+        "scale": [
+          1.072,
+          1.072,
+          1.072
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 23
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_24",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          54.3914,
+          -43.4244,
+          10.8478
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -167.2
+        ],
+        "scale": [
+          1.012,
+          1.012,
+          1.012
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 24
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_25",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -63.0455,
+          -7.4382,
+          15.6931
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          19.0
+        ],
+        "scale": [
+          1.065,
+          1.065,
+          1.065
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 25
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_26",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          65.2139,
+          33.1277,
+          22.7064
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -61.5
+        ],
+        "scale": [
+          0.93,
+          0.93,
+          0.93
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 26
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_27",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -55.9509,
+          -1.3099,
+          15.8044
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          8.1
+        ],
+        "scale": [
+          0.95,
+          0.95,
+          0.95
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 27
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_28",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -30.8452,
+          -31.0242,
+          0.4283
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          91.7
+        ],
+        "scale": [
+          1.017,
+          1.017,
+          1.017
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 28
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_29",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          30.3634,
+          -59.2987,
+          2.0808
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -6.7
+        ],
+        "scale": [
+          0.866,
+          0.866,
+          0.866
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 29
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_30",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -58.7298,
+          51.8837,
+          22.826
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          53.8
+        ],
+        "scale": [
+          1.07,
+          1.07,
+          1.07
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 30
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_31",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          56.2706,
+          -24.5112,
+          13.3931
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          65.6
+        ],
+        "scale": [
+          0.898,
+          0.898,
+          0.898
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 31
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_19",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -54.7296,
+          -19.1993,
+          14.8951
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -105.8
+        ],
+        "scale": [
+          1.05,
+          1.05,
+          1.05
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 19
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_20",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          46.5849,
+          -19.2757,
+          13.1908
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -13.7
+        ],
+        "scale": [
+          0.901,
+          0.901,
+          0.901
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 20
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_21",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -24.3338,
+          60.8794,
+          20.2844
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          117.6
+        ],
+        "scale": [
+          0.874,
+          0.874,
+          0.874
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 21
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_22",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          46.0182,
+          5.5601,
+          14.2981
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -60.6
+        ],
+        "scale": [
+          0.994,
+          0.994,
+          0.994
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 22
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_23",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          65.8292,
+          -57.616,
+          9.7306
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -175.7
+        ],
+        "scale": [
+          0.916,
+          0.916,
+          0.916
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 23
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_24",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -58.1235,
+          -62.9932,
+          7.4306
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          8.8
+        ],
+        "scale": [
+          0.914,
+          0.914,
+          0.914
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 24
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_25",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -29.1435,
+          3.5731,
+          0.0405
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          38.8
+        ],
+        "scale": [
+          1.13,
+          1.13,
+          1.13
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 25
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_26",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -6.5389,
+          62.461,
+          21.1325
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          46.3
+        ],
+        "scale": [
+          0.864,
+          0.864,
+          0.864
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 26
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_27",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -61.9517,
+          30.4982,
+          23.71
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -11.8
+        ],
+        "scale": [
+          0.97,
+          0.97,
+          0.97
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 27
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_28",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          28.6122,
+          0.2891,
+          -0.2324
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -57.1
+        ],
+        "scale": [
+          1.151,
+          1.151,
+          1.151
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 28
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_29",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -66.9021,
+          52.1381,
+          23.1443
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -76.6
+        ],
+        "scale": [
+          1.167,
+          1.167,
+          1.167
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 29
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_30",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -67.7793,
+          -60.9706,
+          9.2647
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          36.3
+        ],
+        "scale": [
+          1.103,
+          1.103,
+          1.103
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 30
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_31",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          61.1054,
+          41.1122,
+          21.9111
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          131.7
+        ],
+        "scale": [
+          0.936,
+          0.936,
+          0.936
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 31
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_32",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -61.1467,
+          -52.384,
+          7.7784
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -100.7
+        ],
+        "scale": [
+          1.126,
+          1.126,
+          1.126
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 32
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_12",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -63.0952,
+          -24.6931,
+          14.1133
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          152.4
+        ],
+        "scale": [
+          0.901,
+          0.901,
+          0.901
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 12
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_13",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -63.029,
+          -44.8768,
+          10.0202
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -0.2
+        ],
+        "scale": [
+          1.113,
+          1.113,
+          1.113
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 13
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_14",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -40.5842,
+          -48.168,
+          6.0698
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -5.2
+        ],
+        "scale": [
+          1.079,
+          1.079,
+          1.079
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 14
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_15",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          5.325,
+          53.5713,
+          22.2576
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          30.8
+        ],
+        "scale": [
+          0.856,
+          0.856,
+          0.856
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 15
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_16",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          29.4957,
+          -27.7019,
+          0.1556
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -28.4
+        ],
+        "scale": [
+          1.067,
+          1.067,
+          1.067
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 16
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_17",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          67.0817,
+          44.9414,
+          21.8974
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          170.5
+        ],
+        "scale": [
+          1.186,
+          1.186,
+          1.186
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 17
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_18",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -8.2824,
+          -45.0003,
+          0.0964
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -42.9
+        ],
+        "scale": [
+          1.012,
+          1.012,
+          1.012
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 18
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_19",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -47.6639,
+          39.8084,
+          20.5375
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -23.4
+        ],
+        "scale": [
+          0.981,
+          0.981,
+          0.981
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 19
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_20",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -5.1872,
+          43.8432,
+          19.1227
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          102.7
+        ],
+        "scale": [
+          1.161,
+          1.161,
+          1.161
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 20
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_21",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -52.7595,
+          -3.0254,
+          15.3519
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -160.4
+        ],
+        "scale": [
+          0.983,
+          0.983,
+          0.983
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 21
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_22",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          26.7624,
+          57.0782,
+          24.3046
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          4.6
+        ],
+        "scale": [
+          1.071,
+          1.071,
+          1.071
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 22
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_23",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -25.5339,
+          50.0968,
+          19.7711
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          158.8
+        ],
+        "scale": [
+          1.172,
+          1.172,
+          1.172
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 23
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_24",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          55.0722,
+          -26.9669,
+          11.8752
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -42.3
+        ],
+        "scale": [
+          1.124,
+          1.124,
+          1.124
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 24
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_25",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -15.1203,
+          43.7942,
+          20.3616
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          172.1
+        ],
+        "scale": [
+          1.178,
+          1.178,
+          1.178
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 25
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_26",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -67.2539,
+          56.4586,
+          22.6945
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          146.7
+        ],
+        "scale": [
+          0.976,
+          0.976,
+          0.976
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 26
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_27",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          65.8899,
+          -35.4683,
+          9.7589
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -166.7
+        ],
+        "scale": [
+          0.891,
+          0.891,
+          0.891
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 27
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_28",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          17.4966,
+          26.3492,
+          0.7112
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          6.1
+        ],
+        "scale": [
+          0.937,
+          0.937,
+          0.937
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 28
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_29",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -20.2034,
+          60.9948,
+          18.8668
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -82.6
+        ],
+        "scale": [
+          1.106,
+          1.106,
+          1.106
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 29
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_30",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          27.1047,
+          -54.7445,
+          1.9999
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -45.8
+        ],
+        "scale": [
+          1.079,
+          1.079,
+          1.079
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 30
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_31",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -51.7901,
+          23.678,
+          22.9519
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -168.1
+        ],
+        "scale": [
+          0.873,
+          0.873,
+          0.873
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 31
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_32",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -17.4915,
+          -60.4885,
+          2.5697
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -7.9
+        ],
+        "scale": [
+          1.088,
+          1.088,
+          1.088
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 32
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_1_5",
+      "asset_id": "land_shrub_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -31.7199,
+          56.7986,
+          20.7951
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          121.5
+        ],
+        "scale": [
+          1.105,
+          1.105,
+          1.105
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_1",
+        "piece": "shrub",
+        "repeat": 5
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_1_6",
+      "asset_id": "land_shrub_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -48.5517,
+          -48.1747,
+          10.3673
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -100.0
+        ],
+        "scale": [
+          0.878,
+          0.878,
+          0.878
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_1",
+        "piece": "shrub",
+        "repeat": 6
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_1_7",
+      "asset_id": "land_shrub_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          49.5833,
+          -59.2059,
+          8.494
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          136.1
+        ],
+        "scale": [
+          0.94,
+          0.94,
+          0.94
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_1",
+        "piece": "shrub",
+        "repeat": 7
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_2_5",
+      "asset_id": "land_shrub_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          19.7919,
+          61.9028,
+          23.9418
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          19.4
+        ],
+        "scale": [
+          0.923,
+          0.923,
+          0.923
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_2",
+        "piece": "shrub",
+        "repeat": 5
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_2_6",
+      "asset_id": "land_shrub_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -23.7548,
+          56.0263,
+          20.7857
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -178.6
+        ],
+        "scale": [
+          0.954,
+          0.954,
+          0.954
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_2",
+        "piece": "shrub",
+        "repeat": 6
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_2_7",
+      "asset_id": "land_shrub_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -41.3305,
+          -39.8056,
+          7.6508
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -21.2
+        ],
+        "scale": [
+          0.903,
+          0.903,
+          0.903
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_2",
+        "piece": "shrub",
+        "repeat": 7
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_2_8",
+      "asset_id": "land_shrub_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -50.3505,
+          -62.9572,
+          8.718
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -30.7
+        ],
+        "scale": [
+          1.116,
+          1.116,
+          1.116
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_2",
+        "piece": "shrub",
+        "repeat": 8
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_2_9",
+      "asset_id": "land_shrub_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          52.5688,
+          29.8301,
+          22.432
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -73.3
+        ],
+        "scale": [
+          1.027,
+          1.027,
+          1.027
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_2",
+        "piece": "shrub",
+        "repeat": 9
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_2_10",
+      "asset_id": "land_shrub_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -57.9673,
+          -53.2496,
+          8.4008
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          1.3
+        ],
+        "scale": [
+          0.853,
+          0.853,
+          0.853
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_2",
+        "piece": "shrub",
+        "repeat": 10
       },
       "zone": "zone_terrain"
     }

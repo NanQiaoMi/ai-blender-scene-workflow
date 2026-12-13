@@ -182,4 +182,13 @@
   3. 同步更新 `scenes/vintage_old_school/scene_manifest.json` 经 `kit-expand` 重建立面/翼楼/门廊/台阶/花池，`tests/detail_v3_debt.json` 清偿 10 个建筑资产的 14 项历史欠账，`kit_demo_classroom` / `kit_demo_schoolyard` / `hillside_approach` 保持零变更。
 - **理由**：在不影响现有套件示范场景与室内外窗洞对齐契约（`GROUND_Z = -0.30`, `floor_z = 0.30`）的前提下，用参数化真实构件一次性解决 E1 构件实测与 E3 v4 细节预算暴露的平墙、圆柱错构、门廊倒角过细与台阶方块化问题。
 
+## ADR-026：自然套件与山地参道套件 v2（E5，4 级单片叶冠层 + 砌石参道重组）（2026-12）
+- **状态**：已采纳（试点老校园 `tree_sycamore_hero_a/b` 与 `hillside_approach` `hill_stairs` / `hill_wall` / `land` 森林岩石）
+- **决策**：
+  1. 在 `blender_lib/kits/nature.py` 新增按需启用的 4 级分支（`levels` / `leaf_count` / `leaf_size`）、`build_hero_broadleaf_data()` / `build_hero_broadleaf_object()`（为每片 V 折叶提供 `[0..1]` 显式 UV 以适配 Alpha 镂空叶簇贴图）及层理岩石 `strata=true`，并重建 `vintage_old_school` 两棵英雄法桐（`6864` 片 0.15–0.28 m 独立叶片，单叶面积 `<= 0.031 m² << 0.25 m²`）；
+  2. 在 `blender_lib/kits/hillside.py` 与 `approach.py` 新增可选 `masonry_v2=true`：`stair_flight` 改用独立小块花岗岩踏步+踢面+两侧砌块面层颊墙（`>= 4.4 parts/m²` 消除 `DETAIL_MONOLITHIC_MASONRY`）与 `0.76 m` 抱鼓石，`retaining_wall` 背面改用水平 V 槽背衬消除平板面（`plain_area_ratio = 0.156 <= 0.25`）；
+  3. 更新 `scenes/hillside_approach/scene_manifest.json`（`width=4.6`, `steps=27`, `masonry_v2=true`, `max_instances=160`, `strata=true`）并展开清理 `tests/detail_v3_debt.json` 中 `hill_stairs` 与 `hill_wall` 欠账，存量未启用场景保持零改动。
+- **理由**：同时根除老校园法桐与 `hillside_approach` 试点中最后的 E1 缺口与 E3 v4 欠账（大叶卡块、参道大块整体砌筑、挡土墙平滑背面），令两大试点场景的核心建筑与自然主角全面就绪，为 E6 复刻闭环收官铺路。
+
+
 
