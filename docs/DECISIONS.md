@@ -174,3 +174,12 @@
   3. 存量资产新露出的平板/叶团缺口记入 `tests/detail_v3_debt.json`，留给 E4（建筑套件 v2）和 E5（自然套件 v2）清偿。
 - **理由**：v3 下 `Cam_04` 的主楼侧墙、翼楼立面（平板占比 33–58%）与主角法桐大叶卡（1.10–1.16 m²）全部亮绿灯，门禁没拦住"方块感"。把尺度卡在当前 `Cam_04` 实测数据之后，E4/E5 重建是否达标有客观红绿线。
 
+## ADR-025：建筑套件 v2（E4，按需启用参数 + `vintage_old_school` `Cam_04` 建筑重建）（2026-12）
+- **状态**：已采纳（试点 `vintage_old_school` 主教学楼、门廊、石阶与花池）
+- **决策**：
+  1. 在 `blender_lib/kits/facade.py` 与 `exterior.py` 新增全可选（缺省保持零改动）v2 参数：`plinth_h`（通长错台勒脚）、`bay_piers`（开间通高石壁柱，±22 cm 凸出满足 `facade_relief`）、`masonry_relief`（水平沟槽背衬 + 倒角错缝砌块面板，使 Hero 外墙 `plain_area_ratio ≤ 0.03` 且 `masonry ≥ 6.5 parts/m²`）、`portico.pier_style="square"`（双方形砌石墩 + 厚檐板雨棚 + 雕花牛腿/井字梁，`polys ≥ 4500`）与 `entrance.risers` 显式级数配合底缘内收防方块石阶（`cuboid_area_ratio < 0.75`）；
+  2. 在 `blender_lib/kits/yard.py` 与 `grounds.py` 新增可选 `beds[].height`（多层砌石围墙 + 挑檐压顶高花池，土壤托盘仅贴顶面布置以避免垂直侧裙触发叶团体积误报）；
+  3. 同步更新 `scenes/vintage_old_school/scene_manifest.json` 经 `kit-expand` 重建立面/翼楼/门廊/台阶/花池，`tests/detail_v3_debt.json` 清偿 10 个建筑资产的 14 项历史欠账，`kit_demo_classroom` / `kit_demo_schoolyard` / `hillside_approach` 保持零变更。
+- **理由**：在不影响现有套件示范场景与室内外窗洞对齐契约（`GROUND_Z = -0.30`, `floor_z = 0.30`）的前提下，用参数化真实构件一次性解决 E1 构件实测与 E3 v4 细节预算暴露的平墙、圆柱错构、门廊倒角过细与台阶方块化问题。
+
+

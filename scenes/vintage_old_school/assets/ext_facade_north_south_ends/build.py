@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 1fc75c71a61f1812
+# kit-hash: 27cc23fc10812bc7
 import sys
 from pathlib import Path
 
@@ -72,6 +72,19 @@ PARAMS = {
     "frieze_z": 7.2,
     "seed": 14,
     "relief_step": 0.18,
+    "plinth_h": 0.9,
+    "masonry_relief": True,
+    "bay_piers": {
+        "width": 0.5,
+        "depth": 0.34,
+        "project": 0.22,
+        "positions": [
+            -4.72,
+            -1.5733,
+            1.5733,
+            4.72,
+        ],
+    },
 }
 ROLES = [
     "render",

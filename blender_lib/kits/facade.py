@@ -113,6 +113,37 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
         _issue(issues, env_id, "KIT_PARAM", f"pilasters.width {pil_w} outside {PILASTER_RANGE}")
         pil_w = PILASTER_W
 
+    plinth_h: float | None = None
+    if "plinth_h" in p and p["plinth_h"] is not None:
+        plinth_h = float(p["plinth_h"])
+        if not 0.15 - 1e-6 <= plinth_h <= 1.80 + 1e-6:
+            _issue(issues, env_id, "KIT_PARAM", f"plinth_h {plinth_h} outside (0.15, 1.80)")
+            plinth_h = None
+
+    bay_piers_cfg: dict[str, float] | None = None
+    if p.get("bay_piers"):
+        bp = p["bay_piers"]
+        if not isinstance(bp, Mapping):
+            _issue(issues, env_id, "KIT_PARAM", "bay_piers must be a mapping")
+        else:
+            bp_w = float(bp.get("width", 0.50))
+            bp_d = float(bp.get("depth", 0.34))
+            bp_p = float(bp.get("project", 0.22))
+            if not (0.25 <= bp_w <= 1.20 and 0.15 <= bp_d <= 0.80 and 0.04 <= bp_p <= bp_d):
+                _issue(
+                    issues,
+                    env_id,
+                    "KIT_PARAM",
+                    f"bay_piers width={bp_w}/depth={bp_d}/project={bp_p} out of range",
+                )
+            else:
+                bay_piers_cfg = {
+                    "width": round(bp_w, 4),
+                    "depth": round(bp_d, 4),
+                    "project": round(bp_p, 4),
+                }
+    masonry_relief = bool(p.get("masonry_relief", False))
+
     ent = p.get("entrance")
     ent = {**DEFAULT_ENTRANCE, **ent} if isinstance(ent, Mapping) else None
     if ent is not None and ent.get("side", "south") not in SIDES:
@@ -203,23 +234,39 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
                     if o["kind"] == "door":
                         o["portico"] = bool(ent.get("portico", True))
                     ops_all.append(o)
+        wall_params: dict[str, Any] = {
+            "length": round(wall_len, 4),
+            "height": H,
+            "thickness": t,
+            "floor_z": floor_z,
+            "openings": ops_all,
+            "string_courses": strings,
+            "frieze_z": round(H - 0.30, 4),
+            "seed": SIDES.index(side) + 11,
+            # a blank wall carries its detail in a finer render relief
+            **({} if ops_all and wall_len * H > 100.0 else {"relief_step": 0.18}),
+        }
+        if plinth_h is not None:
+            wall_params["plinth_h"] = round(plinth_h, 4)
+        if masonry_relief:
+            wall_params["masonry_relief"] = True
+        if bay_piers_cfg is not None and len(bay_pos) > 1:
+            bay = bay_pos[1] - bay_pos[0]
+            bp_positions: list[float] = []
+            for k in range(len(bay_pos) + 1):
+                px = round(-half_span + bay * k, 4)
+                half_bw = bay_piers_cfg["width"] / 2 - 0.02
+                if any(abs(px - float(o["at"])) < float(o["width"]) / 2 + half_bw for o in ops_all):
+                    continue
+                bp_positions.append(px)
+            if bp_positions:
+                wall_params["bay_piers"] = {**bay_piers_cfg, "positions": bp_positions}
         parts.append(
             KitPart(
                 part=f"wall_{side}",
                 piece="facade_wall",
                 name=f"{side} facade wall",
-                params={
-                    "length": round(wall_len, 4),
-                    "height": H,
-                    "thickness": t,
-                    "floor_z": floor_z,
-                    "openings": ops_all,
-                    "string_courses": strings,
-                    "frieze_z": round(H - 0.30, 4),
-                    "seed": SIDES.index(side) + 11,
-                    # a blank wall carries its detail in a finer render relief
-                    **({} if ops_all and wall_len * H > 100.0 else {"relief_step": 0.18}),
-                },
+                params=wall_params,
                 roles=["render", "stone", "trim"],
                 size=(round(wall_len, 4), t, H),
                 location=(round(center[0], 4), round(center[1], 4), 0.0),
@@ -415,31 +462,36 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
         por = ent.get("portico", {})
         por = None if por is False else {"width": 3.2, "depth": 2.2, **(por or {})}
         landing = num(ent, "landing", (por["depth"] + 0.25) if por else 1.2)
+        explicit_risers = "risers" in ent
         risers = int(ent.get("risers", max(1, round(floor_z / 0.15))))
         rise = floor_z / max(1, risers)
-        if not STEP_RISE[0] - 1e-6 <= rise <= STEP_RISE[1] + 1e-6:
+        min_rise = 0.07 if explicit_risers else STEP_RISE[0]
+        if not min_rise - 1e-6 <= rise <= STEP_RISE[1] + 1e-6:
             _issue(
                 issues,
                 env_id,
                 "KIT_STEP_RISE",
-                f"entrance steps: riser {rise:.3f} m outside {STEP_RISE[0]}..{STEP_RISE[1]} m "
+                f"entrance steps: riser {rise:.3f} m outside {min_rise}..{STEP_RISE[1]} m "
                 f"({risers} risers for {floor_z:.2f} m)",
             )
         sw = round((por["width"] if por else ent["width"] + 0.8) + 0.4, 4)
         sdepth = round(landing + (risers - 1) * STEP_TREAD, 4)
         cen = (0.0, 0.0)
+        steps_params: dict[str, Any] = {
+            "width": sw,
+            "rise": floor_z,
+            "risers": risers,
+            "landing": landing,
+            "tread": STEP_TREAD,
+        }
+        if explicit_risers or masonry_relief:
+            steps_params["sculpted"] = True
         parts.append(
             KitPart(
                 part="steps",
                 piece="steps",
                 name="stone entrance steps",
-                params={
-                    "width": sw,
-                    "rise": floor_z,
-                    "risers": risers,
-                    "landing": landing,
-                    "tread": STEP_TREAD,
-                },
+                params=steps_params,
                 roles=["stone"],
                 size=(sw + 0.48, sdepth, floor_z),
                 location=_place(cen, rot, (at, face + sdepth / 2, 0.0)),
@@ -449,23 +501,43 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
         )
         if por:
             pw, pd = float(por["width"]), float(por["depth"])
-            ch = round(ent["head"] + 0.40, 4)
+            pier_style = por.get("pier_style")
+            if pier_style is not None and pier_style not in ("tuscan", "square"):
+                _issue(issues, env_id, "KIT_PARAM", "portico.pier_style must be tuscan or square")
+                pier_style = None
+            slab_h = por.get("slab_h")
+            if slab_h is not None and not 0.20 <= float(slab_h) <= 0.90:
+                _issue(issues, env_id, "KIT_PARAM", "portico.slab_h outside 0.20..0.90")
+                slab_h = None
+            pier_width = por.get("pier_width")
+            if pier_width is not None and not 0.30 <= float(pier_width) <= 1.20:
+                _issue(issues, env_id, "KIT_PARAM", "portico.pier_width outside 0.30..1.20")
+                pier_width = None
+            is_square = pier_style == "square"
+            ch = round(ent["head"] + (0.20 if is_square else 0.40), 4)
             pparams: dict[str, Any] = {"width": pw, "depth": pd, "height": ch}
             if "ceiling" in por:
                 if por["ceiling"] not in ("render", "stone"):
                     _issue(issues, env_id, "KIT_PARAM", "portico.ceiling must be render or stone")
                 elif por["ceiling"] == "stone":
                     pparams["ceiling"] = "stone"
+            if pier_style is not None:
+                pparams["pier_style"] = pier_style
+            if pier_width is not None:
+                pparams["pier_width"] = round(float(pier_width), 4)
+            if slab_h is not None:
+                pparams["slab_h"] = round(float(slab_h), 4)
+            top_extra = float(slab_h) if slab_h is not None else (0.52 if is_square else 0.64)
             if ch + floor_z > floor_z + floor_h - 0.2:
                 _issue(issues, env_id, "KIT_PARAM", "portico taller than the ground floor")
             parts.append(
                 KitPart(
                     part="portico",
                     piece="portico",
-                    name="Tuscan entrance portico",
+                    name="square-pier entrance portico" if is_square else "Tuscan entrance portico",
                     params=pparams,
                     roles=["stone", "render"],
-                    size=(pw, pd, ch + 0.64),
+                    size=(pw, pd, round(ch + top_extra, 4)),
                     location=_place(cen, rot, (at, face + pd / 2, floor_z)),
                     rot_z=rot,
                 )
