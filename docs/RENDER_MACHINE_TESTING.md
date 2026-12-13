@@ -1511,3 +1511,61 @@ R26：检查 通过/失败；probe 退出码 … 耗时 …s；
   等待服务恢复共 … 次 / 约 … 小时；真失败任务 id：…；hillside 是否跳过：…；
   candidates 全部 kept：是/否（哪些机位否）；prescreen picked_auto=… needs_review=…
 ```
+
+## 31. R27 成片也走太阳搜索：Cam_04 / Cam_05 复测（分支 `fix/lookdev-sun-search`）
+
+> R25c（报告 R10）里 Cam_04、Cam_05 的 `compare-lighting` 不过：
+> - Cam_04 暗部比参考深 1.60 档，偏冷偏灰；
+> - Cam_05 受光面积 0.06，参考是 0.20。
+>
+> 开发机查到的根因：`sun_search_deg` 只在粘土探针里生效（`blender_shot_probe.py` 调 `search_shot_sun`）。`tools/lookdev.py` 出成片时用的还是预设太阳，所以有两处对不上：
+> - Cam_04 的预设太阳 16.5° 照到立面的比例是 0%，探针已经换成 28.5°（照到 17%）；
+> - Cam_05 的预设太阳照到 0.35%，探针已经换成 213.7°/28.5°（照到 15%）。
+>
+> 成片在全阴影里求解，所以天光撞上限、色温撞下限。
+> 改动：新增 `lighting_rig.apply_shot_sun_searched`，探针和成片共用同一套太阳搜索。`lookdev_report.json` 的 `exposure` 每张图新增 `sun_elevation_deg`、`sun_lit_share`；搜索后仍低于 2% 的写一条 `SUN_BLOCKED` 警告。
+> 没写 `sun_search_deg` 的机位，行为不变。
+> 开发机已过：ruff、全部 pytest。**没有在 Blender 里跑过**。
+> 前置：无。4 张 Cycles 成片约 40–80 分钟。
+
+```powershell
+git switch fix/lookdev-sun-search
+git pull
+uv run pytest tests/test_d5_lighting.py tests/test_lookdev.py -q
+
+$m = "scenes/vintage_old_school/scene_manifest.json"
+New-Item -ItemType Directory -Force qa/r27 | Out-Null
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- $m --cams Cam_01_ClassroomHero,Cam_04_ExteriorFacadeWide,Cam_05_CourtyardOrbit,Cam_06_NeighborhoodStreet
+uv run python -m tools.scene_qa compare-lighting `
+  scenes/vintage_old_school/refs/01_classroom_golden_hour.png scenes/vintage_old_school/renders/05_final_cam01_classroom_golden.png `
+  scenes/vintage_old_school/refs/04_exterior_facade_wide.png scenes/vintage_old_school/renders/05_final_cam04_exterior_facade.png `
+  scenes/vintage_old_school/refs/05_courtyard_main_gate.png scenes/vintage_old_school/renders/05_final_cam05_courtyard_orbit.png `
+  --json qa/r27/lighting_qa.json
+```
+
+**通过标准**：
+
+- pytest 退出码 0，日志里没有 Python 报错。
+- `lookdev_report.json` 的 `exposure`：
+  - Cam_04 `sun_elevation_deg` = 28.5，`sun_lit_share` ≥ 0.12；
+  - Cam_05 `sun_rotation_deg` ≈ 213.7，`sun_elevation_deg` = 28.5，`sun_lit_share` ≥ 0.12。
+  - 和 R25b 探针选的太阳一致。不一致就是失败，把两边的数都回报。
+- `compare-lighting`：
+  - Cam_04、Cam_05 都 PASS；
+  - Cam_01 仍 PASS（不能退步）。
+  - Cam_01 打印 `SUN_BLOCKED` 是已知问题，不算失败。
+- 求解历史：照实回报还有哪些参数撞到上下限，重点看 `sun_kelvin` 是否还撞 2000。
+- 目视：
+  - Cam_04 立面有清楚的阳光面和壁柱投影；
+  - Cam_05 院面有大片树影斑驳。
+
+**收尾**：
+
+- **要提交**：`qa/r27/lighting_qa.json`。提交到 `fix/lookdev-sun-search` 并推送。
+- **不提交**：渲染图、`.blend`、`lookdev_report.json`。成片发到群里给用户看。
+- 回报行：
+
+```text
+R27：pytest 通过/失败；Cam_04 sun …/… lit … ；Cam_05 sun …/… lit …；
+  compare-lighting Cam_01 …/Cam_04 …/Cam_05 …；撞限参数：…；目视问题：…
+```

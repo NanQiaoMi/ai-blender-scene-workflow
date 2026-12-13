@@ -367,6 +367,7 @@ def _light_and_expose(
     """
     try:
         from blender_lib.lighting_rig import (
+            SUN_BLOCKED_SHARE,
             auto_expose_camera,
             build_lighting_rig,
             search_shot_sun,
@@ -379,7 +380,7 @@ def _light_and_expose(
         if reach is not None:
             info["sun_reach"] = reach
             chosen = reach["chosen"]
-            if chosen["lit_share"] < 0.02:
+            if chosen["lit_share"] < SUN_BLOCKED_SHARE:
                 print(
                     f"[probe] WARNING SUN_BLOCKED: only {chosen['lit_share']:.1%} of visible"
                     " surfaces see the sun; set lighting_targets.sun_search_deg or fix the cheat"
