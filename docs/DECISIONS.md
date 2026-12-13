@@ -156,3 +156,13 @@
   2. `blender_lib/feature_check.py`（纯 numpy）在 Blender 里对完整网格逐项实测，结果写进 `measure.json`，由 `tools/asset_loop.py` 转成修复单并参与判定；
   3. 资产闭环必须有靶子（参考包或构件清单）才能判过；没有靶子的 P0/P1 资产由 `asset_loop targets` 列出。
 - **理由**：D4 资产闭环上线后 78 个台账全部没有参考图（渲染机生图 503），构件检查在 0 项上判通过，闭环实际上在空跑。镜头说明里写着"四坡顶""方形石墩"，却没有任何环节去量模型是不是这样。构件清单直接从已有镜头参考图读，不依赖生图；参考包到了以后剪影比对照常叠加。
+
+## ADR-023：太阳方向从参考图反求 + 光斑指数 + 色温护栏（E2）（2026-12）
+- **状态**：已采纳（试点 vintage Cam_04；hillside Cam_01 等 #88 合入后补线索）
+- **决策**：
+  1. `shot_spec.lighting_targets.sun_cues` 写参考图里的太阳线索（shadow 投影对 / dapple 树影光斑 / shading 同材质明暗），纯 numpy `blender_lib/sun_from_ref.py` 解出方位、高度与误差，`replicate sun-from-ref --write` 写回计划太阳并把偷光搜索窗收窄到 2×误差（15–45°）；
+  2. 优先级 shadow > dapple > shading：AI 参考图明暗不物理，shading 只用于选边与兜底；
+  3. `tone_stats.dapple` 量化碎光，参考有碎光而成片缺失时报 `DAPPLE_MISSING`；
+  4. 调色求解的色温锁在 `key_color` ±1000K，粘土或太阳被挡时不用色温追暖色。
+- **理由**：此前偷光搜索在 ±90° 内接受任何能照到建筑的方向，与参考图无关；成片暖色靠把色温压到 2000K 下限，画面发橙而光向、碎光都不对。把太阳当成从参考图「量」出来的数据，lookdev 只在误差范围内微调，减少无效试错。
+

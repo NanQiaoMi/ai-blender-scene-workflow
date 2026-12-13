@@ -122,7 +122,7 @@ blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- \
 3. 依次执行 `assign` 规则（贴花也在其中），按**导入时**的槽位名匹配，不受第 2 步改名影响。
 4. 倒角修改器：物体名的最长资产前缀，或向上找到的 `<资产id>_root` 父级，决定用哪个宽度。
 5. 氛围（体积、浮尘、额外灯）；钩子 `after_lookdev`；报告仍为空的材质槽位。
-6. 按 `day` → `dusk` 逐个氛围：重建灯光装置、钩子 `before_mood`、切换按氛围显示的物体；逐个镜头：应用镜头太阳偏转（`apply_sun`）、自动（或固定）曝光、渲染；该氛围镜头全部渲完后调用钩子 `after_mood`（例如老校园的 4 帧动画小样）。
+6. 按 `day` → `dusk` 逐个氛围：重建灯光装置、钩子 `before_mood`、切换按氛围显示的物体；逐个镜头：应用镜头太阳偏转（`apply_sun`；写了 `sun_from_ref` 的镜头只在反求误差窗内搜索，见 [REPLICATION_LOOP.md](REPLICATION_LOOP.md) 「太阳方向从参考图反求」）、自动（或固定）曝光（调色求解的色温锁在 `key_color` ±1000K，太阳被挡时不追暖色）、渲染；该氛围镜头全部渲完后调用钩子 `after_mood`（例如老校园的 4 帧动画小样）。
 7. 写 `lookdev_report.json`。
 
 ## 6. 相关文件

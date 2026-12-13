@@ -227,6 +227,7 @@ def shot_light_plan(
         "practicals_rejected": mode == "on" and not on,
         "clouds": clouds,
         "sun_kelvin": float(sun_k),
+        "key_kelvin": parse_kelvin(lt.get("key_color")),
         "sky_kelvin": float(sky.get("kelvin", 6500.0)),
         "sun_search_deg": float(lt.get("sun_search_deg", 0.0)),
         "min_sun_lit_share": float(lt.get("min_sun_lit_share", 0.0)),
@@ -1163,7 +1164,46 @@ def apply_shot_sun_searched(
     """
     plan = apply_shot_lighting(scene, rig_info, camera_cfg)
     reach = search_shot_sun(scene, camera_obj, rig_info, camera_cfg)
-    return sun_reach_summary(reach, float(plan["sun_rotation_deg"]))
+    summary = sun_reach_summary(reach, float(plan["sun_rotation_deg"]))
+    rig_info["sun_blocked"] = bool(summary["blocked"])
+    return summary
+
+
+# The written key colour bounds the solver: a ~3500 K golden hour stays within this of 3500 K.
+KEY_KELVIN_WINDOW = 1000.0
+
+
+def tone_solver_overrides(
+    shot: dict[str, Any] | None,
+    *,
+    backend: str | None,
+    sun_blocked: bool,
+    kelvin_range: Sequence[float] = (2000.0, 9000.0),
+) -> tuple[dict[str, Any], list[str]]:
+    """E2 guards on the tone solver (pure): ``(config overrides, notes)``.
+
+    * grey clay cannot match colour: kelvin does not chase warmth;
+    * the sun is blocked: a warmth / brightness gap comes from missing sunlight, not colour
+      temperature, so kelvin stays put (R25c drove every final to the 2000 K floor);
+    * the shot writes a key colour (``~3500K``): sun kelvin stays within
+      `KEY_KELVIN_WINDOW` of it.
+    """
+    over: dict[str, Any] = {}
+    notes: list[str] = []
+    if backend == "clay":
+        over["gains"] = {"kelvin_per_warmth": 0.0}
+    elif sun_blocked:
+        over["gains"] = {"kelvin_per_warmth": 0.0}
+        notes.append("SUN_BLOCKED: kelvin frozen; fix the sun direction / blockers first")
+    key = (shot or {}).get("key_kelvin")
+    if key:
+        lo, hi = (float(v) for v in kelvin_range)
+        k_lo = max(lo, float(key) - KEY_KELVIN_WINDOW)
+        k_hi = min(hi, float(key) + KEY_KELVIN_WINDOW)
+        if k_lo < k_hi:
+            over["kelvin_range"] = [k_lo, k_hi]
+            notes.append(f"sun kelvin kept within {k_lo:.0f}..{k_hi:.0f} K (key {key:.0f} K)")
+    return over, notes
 
 
 # ----------------------------------------------------------------------------- tone solver
@@ -1318,10 +1358,18 @@ def solve_camera_tone(
     from blender_lib.tone_solver import param_bounds, solve_step, solver_config, tone_error
 
     user = {**dict(rig_info.get("tone_solver") or {}), **dict(solver_cfg or {})}
-    if rig_info.get("backend") == "clay":
-        # Grey clay cannot match the reference's colour: keep the shot's key_color kelvin
-        # instead of chasing an unreachable warmth gap to the kelvin floor.
-        user["gains"] = {**dict(user.get("gains") or {}), "kelvin_per_warmth": 0.0}
+    over, guard_notes = tone_solver_overrides(
+        rig_info.get("shot"),
+        backend=rig_info.get("backend"),
+        sun_blocked=bool(rig_info.get("sun_blocked")),
+        kelvin_range=solver_config(user)["kelvin_range"],
+    )
+    if "gains" in over:
+        user["gains"] = {**dict(user.get("gains") or {}), **over["gains"]}
+    if "kelvin_range" in over and "kelvin_range" not in user:
+        user["kelvin_range"] = over["kelvin_range"]
+    for note in guard_notes:
+        print(f"[tone] {note}")
     cfg = solver_config(user)
     ref = tone_stats(_image_rgb(Path(reference_image)))
     rig_info.pop("tone_start", None)
@@ -1363,6 +1411,7 @@ def solve_camera_tone(
         "reference_stats": ref,
         "iterations": len(history),
         "history": history,
+        "guards": guard_notes,
     }
 
 
