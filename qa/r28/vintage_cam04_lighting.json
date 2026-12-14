@@ -1,0 +1,55 @@
+[
+  {
+    "passed": false,
+    "issues": [
+      "SHADOWS_CRUSHED: 暗部比参考深 1.12 档，阴影里的倒角/线脚会丢失",
+      "SATURATION_MISMATCH: 饱和度低 0.16",
+      "COLOR_TEMPERATURE_MISMATCH: 色温比参考冷 0.10",
+      "DAPPLE_MISSING: 树叶斑驳只有参考的 0.65 倍（0.24 vs 0.38），受光面是整块的"
+    ],
+    "hints": [
+      "提高天空补光（调低 rig.sky.sun_intensity）、加暖色反光板或换低对比 Look",
+      "调整 Look / Color Balance，而不是改材质颜色",
+      "调整太阳色温/天空 ozone 与 color_balance 增益",
+      "让树冠真的挡在太阳路径上（foliage_shadows: geometry，太阳方向按 sun-from-ref），或在 lighting.rig.gobos 加树叶 gobo"
+    ],
+    "deltas": {
+      "exposure_stops": 0.46,
+      "shadow_stops": 1.117,
+      "highlight_stops": -0.248,
+      "lit_share": -0.0023,
+      "saturation": -0.1554,
+      "warmth": -0.1047,
+      "local_contrast_ratio": 1.248,
+      "dapple_ratio": 0.647
+    },
+    "reference": {
+      "path": "scenes\\vintage_old_school\\refs\\04_exterior_facade_wide.png",
+      "p05": 0.04697,
+      "p50": 0.13079,
+      "p95": 0.4902,
+      "shadow_stops": 1.477,
+      "highlight_stops": 1.906,
+      "range_stops": 3.384,
+      "lit_share": 0.1757,
+      "saturation": 0.5246,
+      "warmth": 0.2763,
+      "local_contrast": 0.668,
+      "dapple": 0.3787
+    },
+    "render": {
+      "path": "scenes\\vintage_old_school\\renders\\05_final_cam04_exterior_facade.png",
+      "p05": 0.0298,
+      "p50": 0.17993,
+      "p95": 0.56778,
+      "shadow_stops": 2.594,
+      "highlight_stops": 1.658,
+      "range_stops": 4.252,
+      "lit_share": 0.1734,
+      "saturation": 0.3692,
+      "warmth": 0.1716,
+      "local_contrast": 0.8336,
+      "dapple": 0.245
+    }
+  }
+]

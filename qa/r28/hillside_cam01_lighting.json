@@ -1,0 +1,53 @@
+[
+  {
+    "passed": false,
+    "issues": [
+      "SHADOWS_CRUSHED: 暗部比参考深 1.40 档，阴影里的倒角/线脚会丢失",
+      "LIGHT_PATTERN_MISMATCH: 受光面积占比 0.39 vs 参考 0.18",
+      "DAPPLE_MISSING: 树叶斑驳只有参考的 0.16 倍（0.05 vs 0.32），受光面是整块的"
+    ],
+    "hints": [
+      "提高天空补光（调低 rig.sky.sun_intensity）、加暖色反光板或换低对比 Look",
+      "用 plan-lighting 检查太阳与镜头夹角；考虑树叶斑驳 gobo",
+      "让树冠真的挡在太阳路径上（foliage_shadows: geometry，太阳方向按 sun-from-ref），或在 lighting.rig.gobos 加树叶 gobo"
+    ],
+    "deltas": {
+      "exposure_stops": -0.248,
+      "shadow_stops": 1.405,
+      "highlight_stops": 0.556,
+      "lit_share": 0.2061,
+      "saturation": -0.0718,
+      "warmth": -0.0525,
+      "local_contrast_ratio": 0.683,
+      "dapple_ratio": 0.156
+    },
+    "reference": {
+      "path": "scenes\\hillside_approach\\refs\\01_stairs_up.png",
+      "p05": 0.03057,
+      "p50": 0.10486,
+      "p95": 0.4636,
+      "shadow_stops": 1.778,
+      "highlight_stops": 2.144,
+      "range_stops": 3.923,
+      "lit_share": 0.1815,
+      "saturation": 0.3841,
+      "warmth": 0.1692,
+      "local_contrast": 0.7971,
+      "dapple": 0.3212
+    },
+    "render": {
+      "path": "scenes\\hillside_approach\\renders\\final_cam01_stairs_up.png",
+      "p05": 0.00972,
+      "p50": 0.08828,
+      "p95": 0.57342,
+      "shadow_stops": 3.183,
+      "highlight_stops": 2.7,
+      "range_stops": 5.882,
+      "lit_share": 0.3876,
+      "saturation": 0.3123,
+      "warmth": 0.1167,
+      "local_contrast": 0.5442,
+      "dapple": 0.05
+    }
+  }
+]
