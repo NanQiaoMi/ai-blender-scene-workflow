@@ -47,12 +47,33 @@ from blender_lib.screen_budget import TIER_RANK, screen_budget_report
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS_DIR = ROOT / "prompts"
 DEFAULT_VARIANTS = 4
+HERO_PRIMARY_KINDS = frozenset({"isolated_color", "clay_turnaround", "subpart_exploded"})
+ZONE_PRIMARY_KINDS = frozenset({"mood", "material_board"})
 DEFAULT_MIN_SHARE = 0.05
+
+
+def resolve_variants(
+    kind: str,
+    *,
+    tier: str | None = None,
+    is_zone: bool = False,
+    override: int | None = None,
+) -> int:
+    """Tiered candidate count: zone/hero primary views get 2, all others get 1."""
+    if override is not None:
+        return int(override)
+    if is_zone:
+        return 2 if kind in ZONE_PRIMARY_KINDS else 1
+    if tier == "hero" and kind in HERO_PRIMARY_KINDS:
+        return 2
+    return 1
+
+
 ZONE_JOBS = "zone_plate_jobs.json"
 ASSET_JOBS = "asset_pack_jobs.json"
 REVIEW_DIR = "refs/_review/packs"
 PICKS_FILE = "picks.json"
-JOB_DEFAULTS = {"quality": "high", "input_fidelity": "high"}
+JOB_DEFAULTS = {"quality": "high", "input_fidelity": "high", "candidate_suffix": True}
 SCENE_ZONE = "scene"  # pseudo zone for scenes without `zones` / assets without a zone
 
 # prescreen thresholds
@@ -397,14 +418,27 @@ def _job(
 
 
 class _Drafter:
-    def __init__(self, scene_dir: Path, variants: int, new_version: bool) -> None:
+    def __init__(self, scene_dir: Path, variants: int | None, new_version: bool) -> None:
         self.scene_dir = scene_dir
         self.variants = variants
         self.new_version = new_version
         self.jobs: list[dict[str, Any]] = []
         self.rows: list[dict[str, Any]] = []
 
-    def add(self, *, folder: str, kind: str, anchor: str | None, **kw: Any) -> None:
+    def add(
+        self,
+        *,
+        folder: str,
+        kind: str,
+        anchor: str | None,
+        variants: int | None = None,
+        **kw: Any,
+    ) -> None:
+        v = (
+            variants
+            if variants is not None
+            else (self.variants if self.variants is not None else 1)
+        )
         latest = latest_version(self.scene_dir, folder, kind)
         version = latest + 1 if (self.new_version or latest == 0) else latest
         out = picked_path(folder, kind, version)
@@ -416,17 +450,15 @@ class _Drafter:
             self.rows.append({**row, "status": "picked"})
             return
         on_disk = sum(
-            1
-            for i in range(1, self.variants + 1)
-            if (self.scene_dir / candidate_path(out, i)).is_file()
+            1 for i in range(1, v + 1) if (self.scene_dir / candidate_path(out, i)).is_file()
         )
-        self.jobs.append(_job(out=out, refs=[anchor], variants=self.variants, kind=kind, **kw))
+        self.jobs.append(_job(out=out, refs=[anchor], variants=v, kind=kind, **kw))
         self.rows.append(
             {
                 **row,
                 "status": "ready",
                 "anchor": anchor,
-                "variants": self.variants,
+                "variants": v,
                 "on_disk": on_disk,
             }
         )
@@ -484,6 +516,7 @@ def draft_zone_jobs(
             folder=folder,
             kind="mood",
             anchor=anc["anchor"],
+            variants=resolve_variants("mood", is_zone=True, override=d.variants),
             jid=f"zone__{zid}__mood",
             size="1536x1024",
             zone=zid,
@@ -501,6 +534,7 @@ def draft_zone_jobs(
             folder=folder,
             kind="material_board",
             anchor=anc["anchor"],
+            variants=resolve_variants("material_board", is_zone=True, override=d.variants),
             jid=f"zone__{zid}__material_board",
             size="1536x1024",
             zone=zid,
@@ -514,10 +548,12 @@ def draft_zone_jobs(
         ][:3]
         for i, a in enumerate(typical, 1):
             region = detail_regions(a, "mid")[0]
+            comp_kind = f"component_{i:02d}_{_slug(region)}"
             d.add(
                 folder=folder,
-                kind=f"component_{i:02d}_{_slug(region)}",
+                kind=comp_kind,
                 anchor=anc["anchor"],
+                variants=resolve_variants(comp_kind, is_zone=True, override=d.variants),
                 jid=f"zone__{zid}__component_{i:02d}",
                 size="1536x1024",
                 zone=zid,
@@ -561,6 +597,7 @@ def draft_asset_jobs(
         common = {"folder": folder, "anchor": anchor, "zone": zid, "asset": aid}
         d.add(
             kind="isolated_color",
+            variants=resolve_variants("isolated_color", tier=tier, override=d.variants),
             jid=f"{aid}__isolated_color",
             size="1024x1024",
             prompt=compile_prompt("01b.A1" if small else "01.A", base, facts),
@@ -575,14 +612,17 @@ def draft_asset_jobs(
             clay = compile_prompt("01.B", {**base, "third_view": "BACK"}, facts)
         d.add(
             kind="clay_turnaround",
+            variants=resolve_variants("clay_turnaround", tier=tier, override=d.variants),
             jid=f"{aid}__clay_turnaround",
             size="1536x1024",
             prompt=clay,
             **common,
         )
         for i, region in enumerate(detail_regions(a, tier), 1):
+            detail_kind = f"detail_{i:02d}_{_slug(region)}"
             d.add(
-                kind=f"detail_{i:02d}_{_slug(region)}",
+                kind=detail_kind,
+                variants=resolve_variants(detail_kind, tier=tier, override=d.variants),
                 jid=f"{aid}__detail_{i:02d}",
                 size="1536x1024",
                 prompt=compile_prompt(
@@ -600,6 +640,7 @@ def draft_asset_jobs(
         if "subpart_exploded" in (a.get("views_required") or []) and subs:
             d.add(
                 kind="subpart_exploded",
+                variants=resolve_variants("subpart_exploded", tier=tier, override=d.variants),
                 jid=f"{aid}__subpart_exploded",
                 size="1536x1024",
                 prompt=compile_prompt(
@@ -615,6 +656,7 @@ def draft_asset_jobs(
         sw = swatches(list(a.get("material_slots") or []))
         d.add(
             kind="material_board",
+            variants=resolve_variants("material_board", tier=tier, override=d.variants),
             jid=f"{aid}__material_board",
             size="1536x1024",
             prompt=compile_prompt("00b.D", {f"swatch_{i}": s for i, s in enumerate(sw, 1)}, facts),
@@ -627,7 +669,7 @@ def draft_pack_jobs(
     manifest: dict[str, Any],
     scene_dir: Path,
     *,
-    variants: int = DEFAULT_VARIANTS,
+    variants: int | None = None,
     min_share: float = DEFAULT_MIN_SHARE,
     new_version: bool = False,
     budget: dict[str, Any] | None = None,
@@ -761,8 +803,16 @@ def prescreen_packs(
         if zone and job.get("zone") != zone:
             continue
         out = _scene_out(job)
+        out_path = scene_dir / out
+        indices = set(range(1, int(job.get("variants", 1)) + 1))
+        if out_path.parent.is_dir():
+            pat = re.compile(rf"^{re.escape(out_path.stem)}__v(\d+){re.escape(out_path.suffix)}$")
+            for p in out_path.parent.iterdir():
+                m = pat.match(p.name)
+                if m:
+                    indices.add(int(m.group(1)))
         cands = []
-        for i in range(1, int(job.get("variants", 1)) + 1):
+        for i in sorted(indices):
             cp = scene_dir / candidate_path(out, i)
             if cp.is_file():
                 cands.append(
@@ -874,7 +924,12 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     pj = sub.add_parser("jobs", help="Draft zone plate + asset pack jobs (dry summary by default).")
     pj.add_argument("manifest", type=Path)
-    pj.add_argument("--variants", type=int, default=DEFAULT_VARIANTS)
+    pj.add_argument(
+        "--variants",
+        type=int,
+        default=None,
+        help="Override candidate count (default: tiered 2 for zone/hero primaries, 1 for others).",
+    )
     pj.add_argument("--min-share", type=float, default=DEFAULT_MIN_SHARE)
     pj.add_argument("--new-version", action="store_true", help="draft t<v+1> for picked files")
     pj.add_argument("--write", action="store_true", help=f"write refs/{ZONE_JOBS} + {ASSET_JOBS}")
