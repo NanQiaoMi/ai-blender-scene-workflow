@@ -17,7 +17,7 @@ from mathutils import Vector  # noqa: E402
 from scenes.vintage_old_school.assets._geo_utils import (  # noqa: E402
     run_build_and_save,
 )
-from scenes.vintage_old_school.assets.tree_sycamore_hero_a.build import (  # noqa: E402
+from scenes.vintage_old_school.assets._tree_utils import (  # noqa: E402
     _add_branch,
     _add_leaf_cluster,
     _add_welded_trunk,

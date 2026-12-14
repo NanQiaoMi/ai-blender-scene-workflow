@@ -24,13 +24,13 @@ import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 from scenes.vintage_old_school.assets._geo_utils import run_build_and_save  # noqa: E402
-from scenes.vintage_old_school.assets.context_distant_hills_3d.build import (  # noqa: E402
-    eval_basin_height,
-)
-from scenes.vintage_old_school.assets.tree_sycamore_hero_a.build import (  # noqa: E402
+from scenes.vintage_old_school.assets._tree_utils import (  # noqa: E402
     _add_branch,
     _add_leaf_cluster,
     _finalize_tree_mesh,
+)
+from scenes.vintage_old_school.assets.context_distant_hills_3d.build import (  # noqa: E402
+    eval_basin_height,
 )
 
 ASSET_ID = "context_distant_treeline_3d"
