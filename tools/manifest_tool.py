@@ -662,7 +662,7 @@ def generate_image_jobs(
     *,
     default_quality: str = "high",
     unlimited_cg_mode: bool = False,
-    variants: int = 4,
+    variants: int | None = None,
 ) -> dict[str, Any]:
     """Compile `gpt-image` batch job files from a validated `scene_manifest.json`.
 
@@ -1117,10 +1117,11 @@ def generate_image_jobs(
         trim_jobs,
         shot_paintover_jobs,
     )
+    other_variants = int(variants) if variants is not None else 2
     for job_list in all_lists:
         job_list[:] = [j for j in job_list if not (jobs_dir / j["out"]).resolve().is_file()]
         for j in job_list:
-            j.setdefault("variants", variants)
+            j.setdefault("variants", other_variants)
 
     written_files: dict[str, Path] = {}
     if out_dir is not None:
@@ -1259,7 +1260,12 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Enable v4 game-CG unlimited packs (orthos, decals, interiors, trims, shots).",
     )
-    p_jobs.add_argument("--variants", type=int, default=4, help="Candidates per job (default: 4).")
+    p_jobs.add_argument(
+        "--variants",
+        type=int,
+        default=None,
+        help="Override candidates per job (default: tiered 2/1 for packs, 2 for others).",
+    )
 
     p_inv = sub.add_parser(
         "inventory",

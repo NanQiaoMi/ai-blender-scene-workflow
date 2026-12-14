@@ -221,6 +221,7 @@ def load_batch_jobs(
     eff_default_fmt = defaults.get("output_format")
     eff_default_fid = defaults.get("input_fidelity")
     eff_default_variants = defaults.get("variants", default_variants)
+    eff_default_candidate_suffix = bool(defaults.get("candidate_suffix", False))
 
     jobs: list[BatchJob] = []
     seen_outputs: set[Path] = set()
@@ -274,10 +275,13 @@ def load_batch_jobs(
         variants = raw_variants
         if not 1 <= variants <= MAX_VARIANTS:
             raise ValueError(f"Job at index {idx}: `variants` must be 1..{MAX_VARIANTS}.")
+        use_suffix = variants > 1 or bool(
+            entry.get("candidate_suffix", eff_default_candidate_suffix)
+        )
         targets = (
-            [(job_id, output_path)]
-            if variants == 1
-            else [(f"{job_id}__v{i}", variant_path(output_path, i)) for i in range(1, variants + 1)]
+            [(f"{job_id}__v{i}", variant_path(output_path, i)) for i in range(1, variants + 1)]
+            if use_suffix
+            else [(job_id, output_path)]
         )
         for tid, tpath in targets:
             resolved_t = tpath.resolve()

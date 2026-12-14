@@ -115,12 +115,59 @@ def test_draft_pack_jobs_q0_naming_and_contents(tmp_path: Path) -> None:
     assert kinds[-1] == "material_board"
     iso = jobs["big_cabinet__isolated_color"]
     assert iso["out"] == "assets/big_cabinet/isolated_color__t1.png"
-    assert iso["refs"] == ["cam_a.png"] and iso["variants"] == 4 and iso["mode"] == "edit"
+    assert iso["refs"] == ["cam_a.png"] and iso["variants"] == 2 and iso["mode"] == "edit"
+    assert jobs["big_cabinet__clay_turnaround"]["variants"] == 2
+    assert all(
+        j["variants"] == 1
+        for j in jobs.values()
+        if j["kind"].startswith("detail_") or j["kind"] == "material_board"
+    )
     assert "Real-world size: 1.2 m wide x 0.5 m deep x 1.5 m tall" in iso["prompt"]
     assert "Strict orthographic FRONT view" in jobs["big_cabinet__clay_turnaround"]["prompt"]
-    zone = [j["kind"] for j in res["zone_doc"]["jobs"]]
+    zone_jobs = res["zone_doc"]["jobs"]
+    zone = [j["kind"] for j in zone_jobs]
     assert zone[:2] == ["mood", "material_board"] and zone[2].startswith("component_01")
-    assert res["calls"] == 4 * (len(jobs) + len(zone))
+    assert zone_jobs[0]["variants"] == 2 and zone_jobs[1]["variants"] == 2
+    assert zone_jobs[2]["variants"] == 1
+    assert res["calls"] == sum(j["variants"] for j in [*jobs.values(), *zone_jobs])
+
+
+def test_tiered_variants_and_override(tmp_path: Path) -> None:
+    m, scene = _scene(
+        tmp_path,
+        _asset("hero_cabinet", (1.2, 0.5, 1.5), tier="hero"),
+        _asset("mid_table", (1.0, 0.6, 0.75), tier="mid"),
+        _asset("small_mug", (0.1, 0.1, 0.12), tier="small"),
+    )
+    m["assets"][-1]["views_required"] = ["isolated_color"]
+    res = rp.draft_pack_jobs(m, scene, min_share=0.0)
+    by_id = {j["id"]: j for j in res["asset_doc"]["jobs"]}
+    assert by_id["hero_cabinet__isolated_color"]["variants"] == 2
+    assert by_id["hero_cabinet__clay_turnaround"]["variants"] == 2
+    assert by_id["hero_cabinet__detail_01"]["variants"] == 1
+    assert by_id["hero_cabinet__material_board"]["variants"] == 1
+    assert by_id["mid_table__isolated_color"]["variants"] == 1
+    assert by_id["mid_table__clay_turnaround"]["variants"] == 1
+    assert by_id["small_mug__isolated_color"]["variants"] == 1
+
+    # Explicit override applies uniformly across assets and zones
+    ov = rp.draft_pack_jobs(m, scene, variants=4, min_share=0.0)
+    assert all(j["variants"] == 4 for j in ov["asset_doc"]["jobs"] + ov["zone_doc"]["jobs"])
+
+    # Prescreen still scans existing v1..v4 files on disk even when job["variants"] == 1
+    rp.write_docs(scene, rp.draft_pack_jobs(m, scene, min_share=0.0))
+    from tools.batch_image_gen import load_batch_jobs
+
+    batch_jobs = load_batch_jobs(scene / "refs" / rp.ASSET_JOBS)
+    mid_iso = next(j for j in batch_jobs if j.job_id.startswith("mid_table__isolated_color"))
+    assert mid_iso.output_path.name == "isolated_color__t1__v1.png"
+    folder = scene / "refs/assets/mid_table"
+    folder.mkdir(parents=True)
+    Image.new("RGB", (128, 128), (128, 128, 128)).save(folder / "isolated_color__t1__v1.png")
+    _sharp(7).save(folder / "isolated_color__t1__v4.png")
+    ps = rp.prescreen_packs(scene)
+    row = next(r for r in ps["zones"]["zone_a"] if r["job"] == "mid_table__isolated_color")
+    assert row["status"] == "picked_auto" and row["pick"] == 4
 
 
 def test_picked_files_are_never_redrawn(tmp_path: Path) -> None:
@@ -314,7 +361,7 @@ def test_gen_jobs_uses_templates_variants_and_keeps_chosen(tmp_path: Path) -> No
     assert not any(j["id"] == "00_master_concept" for j in res["visual_bible_jobs"])
     assert any(p.name == "00_master_concept.png" for p in res["expected_outputs"])
     every = [j for k in ("asset_refs_jobs", "texture_jobs", "decal_jobs") for j in res[k]]
-    assert every and all(j["variants"] == 4 for j in every)
+    assert every and all(j["variants"] == 2 for j in every)
     tex = res["texture_jobs"][0]["prompt"]
     assert "seamlessly tileable" in tex and "Real-world patch size" in tex
     assert all(j["out"].endswith(".png") and "__t" in j["out"] for j in res["asset_pack_jobs"])
