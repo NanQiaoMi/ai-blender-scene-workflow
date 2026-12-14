@@ -1,0 +1,153 @@
+[
+  {
+    "passed": false,
+    "issues": [
+      "SATURATION_MISMATCH: 饱和度高 0.18",
+      "COLOR_TEMPERATURE_MISMATCH: 色温比参考暖 0.09"
+    ],
+    "hints": [
+      "调整 Look / Color Balance，而不是改材质颜色",
+      "调整太阳色温/天空 ozone 与 color_balance 增益"
+    ],
+    "deltas": {
+      "exposure_stops": -0.223,
+      "shadow_stops": 0.607,
+      "highlight_stops": 0.76,
+      "lit_share": 0.0466,
+      "saturation": 0.176,
+      "warmth": 0.0899,
+      "local_contrast_ratio": 0.828,
+      "dapple_ratio": null
+    },
+    "reference": {
+      "path": "scenes\\vintage_old_school\\refs\\01_classroom_golden_hour.png",
+      "p05": 0.0221,
+      "p50": 0.12476,
+      "p95": 0.53157,
+      "shadow_stops": 2.497,
+      "highlight_stops": 2.091,
+      "range_stops": 4.588,
+      "lit_share": 0.2284,
+      "saturation": 0.6044,
+      "warmth": 0.3141,
+      "local_contrast": 0.7687,
+      "dapple": 0.2403
+    },
+    "render": {
+      "path": "scenes\\vintage_old_school\\renders\\05_final_cam01_classroom_golden.png",
+      "p05": 0.01243,
+      "p50": 0.10688,
+      "p95": 0.77103,
+      "shadow_stops": 3.104,
+      "highlight_stops": 2.851,
+      "range_stops": 5.955,
+      "lit_share": 0.275,
+      "saturation": 0.7804,
+      "warmth": 0.404,
+      "local_contrast": 0.6364,
+      "dapple": 0.0919
+    }
+  },
+  {
+    "passed": false,
+    "issues": [
+      "SHADOWS_CRUSHED: 暗部比参考深 1.12 档，阴影里的倒角/线脚会丢失",
+      "SATURATION_MISMATCH: 饱和度低 0.16",
+      "COLOR_TEMPERATURE_MISMATCH: 色温比参考冷 0.10",
+      "DAPPLE_MISSING: 树叶斑驳只有参考的 0.65 倍（0.24 vs 0.38），受光面是整块的"
+    ],
+    "hints": [
+      "提高天空补光（调低 rig.sky.sun_intensity）、加暖色反光板或换低对比 Look",
+      "调整 Look / Color Balance，而不是改材质颜色",
+      "调整太阳色温/天空 ozone 与 color_balance 增益",
+      "让树冠真的挡在太阳路径上（foliage_shadows: geometry，太阳方向按 sun-from-ref），或在 lighting.rig.gobos 加树叶 gobo"
+    ],
+    "deltas": {
+      "exposure_stops": 0.46,
+      "shadow_stops": 1.117,
+      "highlight_stops": -0.248,
+      "lit_share": -0.0023,
+      "saturation": -0.1554,
+      "warmth": -0.1047,
+      "local_contrast_ratio": 1.248,
+      "dapple_ratio": 0.647
+    },
+    "reference": {
+      "path": "scenes\\vintage_old_school\\refs\\04_exterior_facade_wide.png",
+      "p05": 0.04697,
+      "p50": 0.13079,
+      "p95": 0.4902,
+      "shadow_stops": 1.477,
+      "highlight_stops": 1.906,
+      "range_stops": 3.384,
+      "lit_share": 0.1757,
+      "saturation": 0.5246,
+      "warmth": 0.2763,
+      "local_contrast": 0.668,
+      "dapple": 0.3787
+    },
+    "render": {
+      "path": "scenes\\vintage_old_school\\renders\\05_final_cam04_exterior_facade.png",
+      "p05": 0.0298,
+      "p50": 0.17993,
+      "p95": 0.56778,
+      "shadow_stops": 2.594,
+      "highlight_stops": 1.658,
+      "range_stops": 4.252,
+      "lit_share": 0.1734,
+      "saturation": 0.3692,
+      "warmth": 0.1716,
+      "local_contrast": 0.8336,
+      "dapple": 0.245
+    }
+  },
+  {
+    "passed": false,
+    "issues": [
+      "COLOR_TEMPERATURE_MISMATCH: 色温比参考冷 0.11",
+      "DAPPLE_MISSING: 树叶斑驳只有参考的 0.39 倍（0.14 vs 0.37），受光面是整块的"
+    ],
+    "hints": [
+      "调整太阳色温/天空 ozone 与 color_balance 增益",
+      "让树冠真的挡在太阳路径上（foliage_shadows: geometry，太阳方向按 sun-from-ref），或在 lighting.rig.gobos 加树叶 gobo"
+    ],
+    "deltas": {
+      "exposure_stops": 0.158,
+      "shadow_stops": 0.878,
+      "highlight_stops": -0.304,
+      "lit_share": 0.0573,
+      "saturation": -0.1188,
+      "warmth": -0.1082,
+      "local_contrast_ratio": 1.091,
+      "dapple_ratio": 0.386
+    },
+    "reference": {
+      "path": "scenes\\vintage_old_school\\refs\\05_courtyard_main_gate.png",
+      "p05": 0.03767,
+      "p50": 0.14279,
+      "p95": 0.56547,
+      "shadow_stops": 1.922,
+      "highlight_stops": 1.986,
+      "range_stops": 3.908,
+      "lit_share": 0.2008,
+      "saturation": 0.5251,
+      "warmth": 0.2806,
+      "local_contrast": 0.7272,
+      "dapple": 0.3665
+    },
+    "render": {
+      "path": "scenes\\vintage_old_school\\renders\\05_final_cam05_courtyard_orbit.png",
+      "p05": 0.02288,
+      "p50": 0.15931,
+      "p95": 0.51136,
+      "shadow_stops": 2.8,
+      "highlight_stops": 1.682,
+      "range_stops": 4.482,
+      "lit_share": 0.2581,
+      "saturation": 0.4063,
+      "warmth": 0.1724,
+      "local_contrast": 0.7934,
+      "dapple": 0.1415
+    }
+  }
+]
