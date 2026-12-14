@@ -146,9 +146,38 @@ def _kerb_section(w: float = BED_KERB_W, h: float = BED_KERB_H) -> list[Pt2]:
     )
 
 
+def _planter_wall_section(w: float, h: float) -> list[Pt2]:
+    """Multi-course rusticated raised planter wall with overhanging weathered coping cap."""
+    pts: list[Pt2] = [(0.0, 0.0), (w, 0.0), (w, h - 0.09), (w - 0.02, h - 0.06)]
+    # Overhanging chamfered stone coping (projects 28 mm past outer face)
+    pts += [
+        (0.02, h - 0.06),
+        (0.0, h - 0.08),
+        (-0.028, h - 0.08),
+        (-0.028, h - 0.01),
+        (w - 0.01, h + 0.04),
+        (0.0, h + 0.04),
+    ]
+    # Stepped courses on outer face (s = 0 is nominal outer face)
+    pts += [(-0.01, h - 0.09)]
+    z = h - 0.12
+    step = 0.22
+    k = 0
+    while z > 0.18:
+        out = 0.012 if k % 2 == 0 else -0.008
+        pts.extend([(out, z), (out, max(0.08, z - step + 0.03))])
+        z -= step
+        k += 1
+    pts.append((0.0, 0.04))
+    return ease_polygon_corners(pts, 0.014)
+
+
 def build_flowerbed(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
-    """Raised bed: stone kerb ring with corner blocks, mounded soil, bedding-plant clumps."""
+    """Raised bed: stone kerb / tall masonry planter ring with corner piers, soil, plants."""
     w, d = float(p["width"]), float(p["depth"])
+    has_height = p.get("height") is not None
+    bed_h = float(p["height"]) if has_height else BED_KERB_H
+    wall_w = 0.18 if has_height else BED_KERB_W
     seed = float(p.get("seed", 3))
     kerb = _idx(mi, "kerb", "stone")
     soil = _idx(mi, "soil")
@@ -163,20 +192,24 @@ def build_flowerbed(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     ):
         n = max(1, round(math.hypot(x1 - x0, y1 - y0) / 0.30))
         path += [(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, 0.0) for k in range(n)]
-    add_sweep(bm, _kerb_section(), path, up=UP, closed_path=True, mat_idx=kerb)
+    sec = _planter_wall_section(wall_w, bed_h) if has_height else _kerb_section()
+    add_sweep(bm, sec, path, up=UP, closed_path=True, mat_idx=kerb)
+    pier_sz = 0.26 if has_height else 0.18
+    pier_h = bed_h + (0.06 if has_height else 0.03)
     for sx in (-1, 1):  # corner blocks
         for sy in (-1, 1):
             add_rounded_box(
                 bm,
-                (sx * (w / 2 - 0.09), sy * (d / 2 - 0.09), (BED_KERB_H + 0.03) / 2),
+                (sx * (w / 2 - pier_sz / 2), sy * (d / 2 - pier_sz / 2), pier_h / 2),
                 AXES_XYZ,
-                (0.18, 0.18, BED_KERB_H + 0.03),
-                radius=0.015,
+                (pier_sz, pier_sz, pier_h),
+                radius=0.016,
                 segments=3,
                 mat_idx=kerb,
             )
-    iw, idp = w - 2 * BED_KERB_W + 0.01, d - 2 * BED_KERB_W + 0.01
+    iw, idp = w - 2 * wall_w + 0.01, d - 2 * wall_w + 0.01
     nx, ny = max(2, round(iw / 0.08)), max(2, round(idp / 0.08))
+    soil_bot = max(0.05, bed_h - 0.18) if has_height else 0.05
     rings = []
     for i in range(nx + 1):
         x = -iw / 2 + iw * i / nx
@@ -186,8 +219,8 @@ def build_flowerbed(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             y = -idp / 2 + idp * j / ny
             v = 2 * y / idp
             mound = 0.05 * max(0.0, 1 - u**8) * max(0.0, 1 - v**2)
-            ring.append((x, y, BED_KERB_H - 0.06 + mound + 0.004 * _hash(i, j, seed)))
-        ring += [(x, idp / 2, 0.05), (x, -idp / 2, 0.05)]
+            ring.append((x, y, bed_h - 0.06 + mound + 0.004 * _hash(i, j, seed)))
+        ring += [(x, idp / 2, soil_bot), (x, -idp / 2, soil_bot)]
         rings.append(ring[::-1])
     add_loft(bm, rings, mat_idx=soil)
     gap = float(p.get("plant_spacing", 0.45))
@@ -198,7 +231,7 @@ def build_flowerbed(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             x = -iw / 2 + 0.1 + (iw - 0.2) * (i + 0.5) / nxp + 0.06 * (_hash(i, j, seed) - 0.5)
             y = -idp / 2 + 0.1 + (idp - 0.2) * (j + 0.5) / nyp + 0.06 * (_hash(j, i, seed) - 0.5)
             r = 0.13 + 0.05 * _hash(i + 7, j, seed)
-            zr = BED_KERB_H - 0.02
+            zr = bed_h - 0.02
             prof = [(0.0, 0.0), (r * 0.8, 0.0)]
             prof += [
                 (r * math.cos(a), r * 0.9 * math.sin(a))

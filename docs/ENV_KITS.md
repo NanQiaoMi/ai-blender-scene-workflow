@@ -70,7 +70,10 @@
 | `sides.<side>.inner_sash` | `[{floor: 1, at: [...]}]`：这些开间的窗扇由紧贴在后面的室内套件墙提供（老校园教室 / 走廊），外立面只留窗洞、不再装第二层窗扇。`at` 和 `entrance.at` 一样从楼外看；对不上任何窗洞报 `KIT_PARAM` |
 | `window` | 全楼默认窗洞（宽 1.50、窗台 0.90、洞顶 2.70，相对每层地面） |
 | `pilasters` | 开间壁柱：`true`（默认）/ `false` / `{width: 0.20..0.60}`（改壁柱宽，默认 0.40）；楼角总有角柱 |
-| `entrance` | `{side, at, width, head, risers, landing, portico: {width, depth, ceiling} \| false}`；`ceiling: "stone"` 让门廊顶棚用石材槽（默认用 render 槽，render 是红砖的场景要改）。`at` 是**从楼外面向这面墙看**的左 → 右 |
+| `plinth_h` | （E4 可选）通长灰色石勒脚高度（0.15–1.80 m，如 `0.90`）；启用后沿墙生成错台压顶的整体勒脚 loft |
+| `bay_piers` | （E4 可选）`{width, depth, project}`：开间通高石壁柱（如 `{width: 0.50, depth: 0.34, project: 0.22}`），直接嵌于外墙并满足 E1/E3 进深 |
+| `masonry_relief` | （E4 可选）`true` 时采用水平沟槽背衬 + 逐块倒角错缝砌块面板，消除 Hero 平板墙与 `DETAIL_MONOLITHIC_MASONRY` |
+| `entrance` | `{side, at, width, head, risers, landing, portico: {width, depth, ceiling, pier_style, pier_width, slab_h} \| false}`；`ceiling: "stone"` 让门廊顶棚用石材槽；`pier_style: "square"` 生成方形砌块石墩与厚檐板雨棚（否则为 Tuscan 圆柱）；写明 `risers` 时允许 ≥ 0.07 m 小步高（启用雕刻防方块踏面）。`at` 是**从楼外面向这面墙看**的左 → 右 |
 | `roof` | `{kind: hip\|gable, pitch_deg: 15..50, overhang}` |
 | `gutters` / `downspouts` | 檐沟和落水管（默认都开，落水管靠近楼角） |
 
@@ -85,7 +88,7 @@
 | `width` / `depth` | 院子 X / Y 尺寸（≥ 3 m） |
 | `wall` | `{height: 0.6..3.0, thickness, sides, gate: {side, at, width, sign}}`，或 `false`。`gate.sign` 可选：`{width, height, rise}`（或 `true` 用默认 0.62 × 开口宽、0.62 m 高、拱高 0.45 m）在门洞上方加铁艺拱架、校牌框和矛尖顶饰，另出两个子物体 `<id>_Sign`（朝外，套件局部 +Y）和 `<id>_SignBack` 挂校牌贴花。`sides` 默认 `["south", "east", "west"]`；墙带勒脚、压顶、腰带和每 ~3 m 一根方墩，开门处自动加门墩和球形墩顶 |
 | `paths` | `[{from: [x, y], to: [x, y], width}]`：沿 X 或 Y 的石板路（错缝石板 + 路缘石） |
-| `beds` | `[{at: [x, y], size: [w, d], plant_spacing}]`：花坛（石砌围边 + 土丘 + 植物团）；`plant_spacing` 0.25..0.80 m（默认 0.45），近景花坛调密 |
+| `beds` | `[{at: [x, y], size: [w, d], height, plant_spacing}]`：花坛（石砌围边 + 土丘 + 植物团）；可选 `height`（0.15–1.50 m，如 `0.72`）建多层砌石高花池与挑檐压顶；`plant_spacing` 0.25..0.80 m（默认 0.45），近景花坛调密 |
 | `drains` | `[[x, y], ...]`：铸铁排水篦子 |
 | `ground` / `seed` | 是否生成草坪（默认是）、随机种子 |
 
@@ -119,7 +122,7 @@
 | `width` / `depth` / `step` | 高度场 X / Y 尺寸 20–400 m、网格步长 0.5–4 m |
 | `pad` | `[x0, y0, x1, y1]`（地形坐标）平台范围；缺省 = 其他户外环境的外包框向外扩 3 m |
 | `hills` | `{amplitude, transition, rise: [north, east, …], ridge_freq}`：山高、平台到山坡的过渡距离、哪几面起山（缺省四面）、山脊频率 |
-| `scatter` | `{max_instances, count, min_spacing, min_altitude, max_slope, mix: {broadleaf, conifer, shrub, boulder}, exclude, seed}`，或 `false`（只要地形） |
+| `scatter` | `{max_instances, count, min_spacing, min_altitude, max_slope, mix: {broadleaf, conifer, shrub, boulder}, broadleaf_levels, strata, exclude, seed}`，或 `false`（只要地形）；E5 可选 `broadleaf_levels: 4` 与 `strata: true`（层理岩石） |
 | `scatter.exclude` | `[[x0, y0, x1, y1], …]`（地形坐标）额外的禁种矩形，比如手工搭的街区、钩子里建的院墙所在的地方；格式不对报 `KIT_PARAM` |
 | `seed` | 随机种子 |
 
@@ -155,6 +158,7 @@
 | `paifang` | 离墙顶 4.5 m、3 开间、明间 3.6 m、次间 2.5 m、高 6.2 m | 石牌坊：柱础、额枋雀替、匾额（`plaque` 角色）、每开间一个小屋顶；`false` 不做 |
 | `walk` | 宽 2.4 m | 平台上的参道石板路（`sando_walk`）：错缝花岗岩板 + 两侧路缘石 |
 | `lanterns` | 离墙顶 `at: [2.0]`、偏离中线 2.3 m、高 1.9 m | 石灯笼（成对，`stone_lantern`） |
+| `masonry_v2` | `false` | （E5 可选）`true` 时石阶与颊墙改用小块花岗岩错缝砌石（清偿 `DETAIL_MONOLITHIC_MASONRY`）、抱鼓石直径扩至 `0.76 m`，挡土墙背面改为水平沟槽背衬消除平板墙 |
 | `seed` | 3 | 随机种子 |
 
 **地形 `raise`**：同一清单里有 terrain 时，hillside 把平台交给地形抬起来——在平台矩形内高度恒等于石阶顶高 `H`，

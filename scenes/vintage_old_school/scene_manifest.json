@@ -1615,7 +1615,7 @@
         0.0,
         0.0
       ],
-      "sun_rotation_override_deg": 314.3,
+      "sun_rotation_override_deg": 315.8,
       "shot_spec": {
         "environment": "exterior_facade",
         "summary": "三分之四侧前方看两层红砖教学楼主立面：四坡红瓦屋顶、浅色石材壁柱分格、中部带双方柱门廊雨棚与台阶，左侧翼楼，左前景大法桐。",
@@ -1983,8 +1983,116 @@
             "门廊下有深阴影",
             "天空蓝 + 白云"
           ],
-          "sun_search_deg": 90.0,
-          "min_sun_lit_share": 0.12
+          "sun_search_deg": 29.4,
+          "min_sun_lit_share": 0.12,
+          "sun_cues": [
+            {
+              "kind": "dapple",
+              "label": "dappled paving, centre foreground",
+              "box": [
+                0.3,
+                0.86,
+                0.6,
+                0.99
+              ]
+            },
+            {
+              "kind": "dapple",
+              "label": "dappled paving, right foreground",
+              "box": [
+                0.6,
+                0.85,
+                1.0,
+                0.99
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "left portico pier, west face",
+              "group": "stone",
+              "box": [
+                0.41,
+                0.52,
+                0.45,
+                0.74
+              ],
+              "normal": [
+                -1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "entrance step treads",
+              "group": "stone",
+              "box": [
+                0.39,
+                0.79,
+                0.6,
+                0.83
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "canopy slab, south end",
+              "group": "stone",
+              "box": [
+                0.685,
+                0.41,
+                0.73,
+                0.46
+              ],
+              "normal": [
+                0,
+                -1,
+                0
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "front facade bricks",
+              "group": "brick",
+              "box": [
+                0.735,
+                0.39,
+                0.84,
+                0.465
+              ],
+              "normal": [
+                -1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "south end wall bricks",
+              "group": "brick",
+              "box": [
+                0.925,
+                0.2,
+                0.995,
+                0.65
+              ],
+              "normal": [
+                0,
+                -1,
+                0
+              ]
+            }
+          ],
+          "sun_from_ref": {
+            "rotation_deg": 315.8,
+            "elevation_deg": 27.3,
+            "spread_deg": 14.7,
+            "source": "dapple"
+          }
         },
         "camera_match": {
           "fix_lens": true,
@@ -6895,7 +7003,7 @@
       ],
       "dimensions_m": {
         "width_x": 24.88,
-        "depth_y": 0.334,
+        "depth_y": 0.519,
         "height_z": 7.5
       },
       "transform": {
@@ -6952,6 +7060,80 @@
         "kit": "facade",
         "part": "wall_north",
         "piece": "facade_wall"
+      },
+      "breakdown": {
+        "features": [
+          {
+            "name": "bay_piers",
+            "kind": "count",
+            "priority": "P0",
+            "dims_m": {
+              "x": [
+                0.45,
+                1.0
+              ],
+              "y": [
+                0.2,
+                0.6
+              ],
+              "z": [
+                6.5,
+                8.0
+              ]
+            },
+            "expect": {
+              "min": 9,
+              "max": 13
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "每个开间之间一根通高浅色石壁柱（10 开间 → 11 根）"
+          },
+          {
+            "name": "stone_plinth",
+            "kind": "count",
+            "priority": "P1",
+            "where": {
+              "z_m": [
+                0.0,
+                1.4
+              ]
+            },
+            "dims_m": {
+              "x": [
+                8.0,
+                25.5
+              ],
+              "y": [
+                0.25,
+                0.7
+              ],
+              "z": [
+                0.6,
+                1.4
+              ]
+            },
+            "expect": {
+              "min": 1
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "灰色毛石勒脚，高 0.6–1.4 m，略凸出墙面，入口处可断开"
+          },
+          {
+            "name": "facade_relief",
+            "kind": "relief",
+            "priority": "P1",
+            "side": "+y",
+            "expect": {
+              "depth_min_m": 0.2,
+              "off_plane_min": 0.15
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "壁柱凸出 + 窗洞内凹，立面不是一张平墙"
+          }
+        ],
+        "refs": [
+          "refs/04_exterior_facade_wide.png"
+        ]
       }
     },
     {
@@ -7101,8 +7283,8 @@
         "none"
       ],
       "dimensions_m": {
-        "width_x": 9.84,
-        "depth_y": 0.306,
+        "width_x": 10.0,
+        "depth_y": 0.51,
         "height_z": 7.5
       },
       "transform": {
@@ -7174,7 +7356,7 @@
       ],
       "dimensions_m": {
         "width_x": 24.88,
-        "depth_y": 0.306,
+        "depth_y": 0.51,
         "height_z": 7.5
       },
       "transform": {
@@ -7359,6 +7541,47 @@
         "kit": "facade",
         "part": "roof",
         "piece": "roof"
+      },
+      "breakdown": {
+        "features": [
+          {
+            "name": "hip_roof",
+            "kind": "roof_planes",
+            "priority": "P0",
+            "where": {
+              "family": "clay_tile"
+            },
+            "expect": {
+              "min": 4,
+              "max": 4
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "四坡顶：两端也是坡面，不是山墙"
+          },
+          {
+            "name": "deep_eaves",
+            "kind": "bbox",
+            "priority": "P1",
+            "where": {
+              "family": "clay_tile"
+            },
+            "expect": {
+              "x": [
+                25.9,
+                27.3
+              ],
+              "y": [
+                11.3,
+                12.7
+              ]
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "出檐每侧 0.5–1.2 m（墙外包 24.88 × 10.32）"
+          }
+        ],
+        "refs": [
+          "refs/04_exterior_facade_wide.png"
+        ]
       }
     },
     {
@@ -7423,7 +7646,7 @@
     },
     {
       "id": "ext_entrance_portico_canopy",
-      "name": "Tuscan entrance portico",
+      "name": "square-pier entrance portico",
       "description": "教学楼入口门廊雨棚与双柱",
       "zone": "zone_03_exterior_building",
       "tier": "auto",
@@ -7434,13 +7657,13 @@
         "clay_ortho"
       ],
       "dimensions_m": {
-        "width_x": 3.36,
-        "depth_y": 2.29,
-        "height_z": 3.84
+        "width_x": 6.1,
+        "depth_y": 2.63,
+        "height_z": 3.52
       },
       "transform": {
         "location_m": [
-          -5.06,
+          -5.16,
           -6.0,
           0.0
         ],
@@ -7486,6 +7709,63 @@
         "kit": "facade",
         "part": "portico",
         "piece": "portico"
+      },
+      "breakdown": {
+        "features": [
+          {
+            "name": "square_piers",
+            "kind": "count",
+            "priority": "P0",
+            "shape": "square",
+            "dims_m": {
+              "x": [
+                0.45,
+                1.0
+              ],
+              "y": [
+                0.45,
+                1.0
+              ],
+              "z": [
+                2.6,
+                4.0
+              ]
+            },
+            "expect": {
+              "min": 2,
+              "max": 2
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "门廊两根方形石墩（不是圆柱），约 0.5–1.0 m 见方"
+          },
+          {
+            "name": "canopy_slab",
+            "kind": "count",
+            "priority": "P0",
+            "dims_m": {
+              "x": [
+                5.5,
+                8.5
+              ],
+              "y": [
+                2.0,
+                3.2
+              ],
+              "z": [
+                0.3,
+                0.8
+              ]
+            },
+            "expect": {
+              "min": 1
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "厚檐板雨棚横跨门和两侧各一扇窗，约 6–8 m 宽、出挑 2–3 m"
+          }
+        ],
+        "refs": [
+          "refs/04_exterior_facade_wide.png"
+        ]
       }
     },
     {
@@ -7500,13 +7780,13 @@
         "none"
       ],
       "dimensions_m": {
-        "width_x": 4.08,
-        "depth_y": 2.775,
+        "width_x": 6.68,
+        "depth_y": 3.58,
         "height_z": 0.46
       },
       "transform": {
         "location_m": [
-          -5.335,
+          -5.735,
           -6.0,
           -0.3
         ],
@@ -7545,6 +7825,45 @@
         "kit": "facade",
         "part": "steps",
         "piece": "steps"
+      },
+      "breakdown": {
+        "features": [
+          {
+            "name": "treads",
+            "kind": "levels",
+            "priority": "P0",
+            "where": {
+              "x_m": [
+                -1.5,
+                1.5
+              ]
+            },
+            "min_area_m2": 0.5,
+            "min_span_m": 2.5,
+            "expect": {
+              "min": 3,
+              "max": 6
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "入口石阶 4–5 步（本资产不含门口平台，踏面 ≥ 3 级）"
+          },
+          {
+            "name": "flight_width",
+            "kind": "bbox",
+            "priority": "P1",
+            "expect": {
+              "x": [
+                5.0,
+                7.5
+              ]
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "台阶与门廊同宽，两侧接石花池"
+          }
+        ],
+        "refs": [
+          "refs/04_exterior_facade_wide.png"
+        ]
       }
     },
     {
@@ -7686,7 +8005,7 @@
       ],
       "dimensions_m": {
         "width_x": 16.8,
-        "depth_y": 0.306,
+        "depth_y": 0.51,
         "height_z": 7.5
       },
       "transform": {
@@ -8108,14 +8427,14 @@
         "none"
       ],
       "dimensions_m": {
-        "width_x": 2.4,
-        "depth_y": 3.8,
-        "height_z": 0.398
+        "width_x": 2.456,
+        "depth_y": 3.856,
+        "height_z": 0.868
       },
       "transform": {
         "location_m": [
           -5.25,
-          -1.7,
+          -0.65,
           -0.4
         ],
         "rotation_deg": [
@@ -8160,6 +8479,26 @@
         "kit": "yard",
         "part": "bed_240x380",
         "piece": "flowerbed"
+      },
+      "breakdown": {
+        "features": [
+          {
+            "name": "raised_planter",
+            "kind": "bbox",
+            "priority": "P1",
+            "expect": {
+              "z": [
+                0.5,
+                0.95
+              ]
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "台阶两侧是高约 0.6–0.9 m 的石砌花池，不是贴地矮边"
+          }
+        ],
+        "refs": [
+          "refs/04_exterior_facade_wide.png"
+        ]
       }
     },
     {
@@ -8788,7 +9127,31 @@
         "SLOT_BARK_TREE",
         "SLOT_FOLIAGE_LEAF"
       ],
-      "status": "planned"
+      "status": "planned",
+      "breakdown": {
+        "features": [
+          {
+            "name": "single_leaves",
+            "kind": "count",
+            "priority": "P0",
+            "where": {
+              "slot": "FOLIAGE"
+            },
+            "size_m": [
+              0.06,
+              0.4
+            ],
+            "expect": {
+              "min": 6000
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "前景悬铃木：单片掌状叶 0.15–0.25 m，层层叠叠；不能是 1 m 的方卡片"
+          }
+        ],
+        "refs": [
+          "refs/04_exterior_facade_wide.png"
+        ]
+      }
     },
     {
       "id": "tree_sycamore_hero_b",
@@ -8831,7 +9194,31 @@
         "SLOT_BARK_TREE",
         "SLOT_FOLIAGE_LEAF"
       ],
-      "status": "planned"
+      "status": "planned",
+      "breakdown": {
+        "features": [
+          {
+            "name": "single_leaves",
+            "kind": "count",
+            "priority": "P0",
+            "where": {
+              "slot": "FOLIAGE"
+            },
+            "size_m": [
+              0.06,
+              0.4
+            ],
+            "expect": {
+              "min": 6000
+            },
+            "source_ref": "refs/04_exterior_facade_wide.png",
+            "notes": "同 hero_a"
+          }
+        ],
+        "refs": [
+          "refs/04_exterior_facade_wide.png"
+        ]
+      }
     },
     {
       "id": "tree_locust_old_courtyard",
@@ -14190,7 +14577,7 @@
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 9.84,
-        "depth_y": 0.306,
+        "depth_y": 0.37,
         "height_z": 7.5
       },
       "transform": {
@@ -14489,7 +14876,7 @@
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 16.8,
-        "depth_y": 0.306,
+        "depth_y": 0.51,
         "height_z": 7.5
       },
       "transform": {
@@ -14555,8 +14942,8 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 6.721,
-        "depth_y": 0.306,
+        "width_x": 6.88,
+        "depth_y": 0.51,
         "height_z": 7.5
       },
       "transform": {
@@ -14622,8 +15009,8 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 6.72,
-        "depth_y": 0.306,
+        "width_x": 6.88,
+        "depth_y": 0.51,
         "height_z": 7.5
       },
       "transform": {
@@ -15899,14 +16286,14 @@
       "collection": "03_Props",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 2.4,
-        "depth_y": 3.6,
-        "height_z": 0.398
+        "width_x": 2.456,
+        "depth_y": 3.656,
+        "height_z": 0.868
       },
       "transform": {
         "location_m": [
           -5.25,
-          -10.2,
+          -11.45,
           -0.4
         ],
         "rotation_deg": [
@@ -61045,13 +61432,24 @@
           "side": "north",
           "at": 6.0,
           "portico": {
+            "width": 5.8,
+            "depth": 2.4,
+            "pier_style": "square",
             "ceiling": "stone"
-          }
+          },
+          "risers": 4
         },
         "roof": {
           "kind": "hip",
           "pitch_deg": 28
-        }
+        },
+        "plinth_h": 0.9,
+        "bay_piers": {
+          "width": 0.5,
+          "depth": 0.34,
+          "project": 0.22
+        },
+        "masonry_relief": true
       },
       "slots": {
         "render": "SLOT_BRICK_RED",
@@ -61116,7 +61514,14 @@
         "roof": {
           "kind": "hip",
           "pitch_deg": 28
-        }
+        },
+        "plinth_h": 0.9,
+        "bay_piers": {
+          "width": 0.5,
+          "depth": 0.34,
+          "project": 0.22
+        },
+        "masonry_relief": true
       },
       "slots": {
         "render": "SLOT_BRICK_RED",
@@ -61244,24 +61649,26 @@
           {
             "at": [
               2.4,
-              0.95
+              2.0
             ],
             "size": [
               2.4,
               3.8
             ],
-            "plant_spacing": 0.35
+            "plant_spacing": 0.35,
+            "height": 0.72
           },
           {
             "at": [
               2.4,
-              -7.55
+              -8.8
             ],
             "size": [
               2.4,
               3.6
             ],
-            "plant_spacing": 0.35
+            "plant_spacing": 0.35,
+            "height": 0.72
           }
         ],
         "drains": [

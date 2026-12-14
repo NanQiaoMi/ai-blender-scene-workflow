@@ -17,11 +17,16 @@ Scoring compares the asset with its D3 reference pack ``refs/assets/<id>/``:
 * **parts** - every ``breakdown.parts[]`` entry with ``dims_m`` needs ``count`` connected mesh
   parts of about that size (`blender_lib.asset_parts.dims_match`); ``must_have`` features are
   listed for the reviewer (they are prose and cannot be checked automatically);
+* **features** (E1) - every ``breakdown.features[]`` entry (pier count, hip roof, step count,
+  facade relief depth...) measured on the built mesh inside Blender
+  (`blender_lib.feature_check`); read from the shot reference when no pack exists yet;
 * **detail** - the Gate 3 v3 matrix findings of the build (`blender_lib.detail_metrics`).
 
-Pass line (plan D4): IoU >= 0.80 on each orthographic view (front, side, back), every
-checkable breakdown part present, no detail findings. The 3/4 panel is scored but advisory:
-its perspective angle in a generated sheet is not known exactly.
+Pass line (plan D4 + E1): the asset needs a *target* - a reference pack and/or a feature
+list; without one it never passes. With a pack: IoU >= 0.80 on each orthographic view (front,
+side, back). Always: every checkable breakdown part present, every feature measured in range,
+no detail findings. The 3/4 panel is scored but advisory: its perspective angle in a
+generated sheet is not known exactly.
 
 Renders go to ``scenes/<scene>/qa/asset_loop/<id>/iter_NNN/`` (gitignored); the ledger
 ``scenes/<scene>/asset_loop/<id>.ledger.jsonl`` is committed (repo-relative paths only).
@@ -42,6 +47,7 @@ import numpy as np
 from PIL import Image
 
 from blender_lib.asset_parts import dims_match
+from blender_lib.feature_check import features_hash
 from tools.fidelity import extract_silhouette, silhouette_iou, silhouette_stats
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -209,6 +215,24 @@ def parts_check(breakdown: dict[str, Any] | None, parts: list[dict]) -> dict[str
     }
 
 
+def features_check(asset: dict[str, Any], measure: dict[str, Any]) -> dict[str, Any]:
+    """The E1 feature rows Blender measured, checked against the manifest's current list.
+
+    ``stale`` = the feature list changed after the measure (re-run the asset to re-measure).
+    """
+    feats = (asset.get("breakdown") or {}).get("features") or []
+    rows = list(measure.get("features") or [])
+    stale = bool(feats) and measure.get("features_hash") != features_hash(feats)
+    ok = sum(1 for r in rows if r.get("ok"))
+    return {
+        "defined": len(feats),
+        "rows": rows,
+        "ok": ok,
+        "stale": stale,
+        "ratio": round(ok / len(feats), 4) if feats and not stale else (0.0 if feats else None),
+    }
+
+
 _SIDE_WORDS = {
     "top": "at the top (roof line, eaves, cornice, crown)",
     "bottom": "at the base (plinth, feet, steps, skirt)",
@@ -295,6 +319,35 @@ def fix_list(report: dict[str, Any]) -> list[dict[str, Any]]:
                     "severity": 1.0,
                 }
             )
+    feats = report.get("features") or {}
+    if feats.get("stale"):
+        fixes.append(
+            {
+                "target": aid,
+                "metric": "feature_stale",
+                "view": None,
+                "direction": "re-run the asset: breakdown.features changed after this measure",
+                "amount": None,
+                "hint": "asset_loop run",
+                "severity": 1.5,
+            }
+        )
+    else:
+        for row in feats.get("rows") or []:
+            if row.get("ok"):
+                continue
+            pri = str(row.get("priority", "P1"))
+            fixes.append(
+                {
+                    "target": f"{aid}:{row['name']}",
+                    "metric": f"feature_{row['kind']}",
+                    "view": None,
+                    "direction": row.get("fix") or "out of range",
+                    "amount": f"measured {_short(row.get('measured'))}, expect {row.get('expect')}",
+                    "hint": "breakdown.features (E1): read from the reference, measured on mesh",
+                    "severity": {"P0": 1.6, "P1": 1.2}.get(pri, 0.8),
+                }
+            )
     for issue in report.get("issues") or []:
         code = issue.split("[", 1)[0]
         hint = "Gate 3 v3 matrix (docs/DETAIL_BUDGET.md)"
@@ -323,23 +376,43 @@ def fix_list(report: dict[str, Any]) -> list[dict[str, Any]]:
     return fixes
 
 
+def _short(measured: Any) -> str:
+    if not isinstance(measured, dict):
+        return str(measured)
+    keep = ("value", "directions", "depth_m", "off_plane", "dims", "right_size_wrong_shape")
+    keep += ("nearest",) if not measured.get("value") else ()
+    return json.dumps({k: measured[k] for k in keep if k in measured}, ensure_ascii=False)[:160]
+
+
 def verdict(report: dict[str, Any]) -> dict[str, Any]:
     views = report.get("views") or {}
     have_refs = bool(views)
+    feats = report.get("features") or {}
+    have_features = bool(feats.get("defined"))
     iou_ok = have_refs and all(
         (views.get(v) or {}).get("iou", 0.0) >= IOU_PASS for v in ORTHO_VIEWS if v in views
     )
     parts = report.get("parts") or {}
     parts_ok = parts.get("ratio") in (None, 1.0)
+    features_ok = feats.get("ratio") in (None, 1.0)
     detail_ok = not report.get("issues")
     ortho = [views[v]["iou"] for v in ORTHO_VIEWS if v in views]
+    target = (
+        "refs+features"
+        if have_refs and have_features
+        else ("refs" if have_refs else ("features" if have_features else "none"))
+    )
+    silhouette_ok = iou_ok if have_refs else have_features
     return {
-        "passed": bool(iou_ok and parts_ok and detail_ok),
+        "passed": bool(silhouette_ok and parts_ok and features_ok and detail_ok),
+        "target": target,
         "has_refs": have_refs,
         "iou_ok": iou_ok,
         "parts_ok": parts_ok,
+        "features_ok": features_ok,
         "detail_ok": detail_ok,
         "mean_ortho_iou": round(sum(ortho) / len(ortho), 4) if ortho else None,
+        "features": f"{feats.get('ok', 0)}/{feats['defined']}" if have_features else None,
     }
 
 
@@ -366,6 +439,7 @@ def score_iteration(asset: dict[str, Any], iter_dir: Path, sheet: Path | None) -
                 _overlay(panels[view], render, iter_dir / f"overlay_{view}.png")
     report["proportions"] = proportion_checks(report["views"], asset.get("dimensions_m") or {})
     report["parts"] = parts_check(asset.get("breakdown"), measure.get("parts") or [])
+    report["features"] = features_check(asset, measure)
     report["verdict"] = verdict(report)
     report["fixes"] = fix_list(report)
     return report
@@ -455,6 +529,13 @@ def append_ledger(scene_dir: Path, report: dict[str, Any], note: str, iteration:
         "verdict": report["verdict"],
         "views": {k: {"iou": v.get("iou")} for k, v in report["views"].items()},
         "parts": {k: report["parts"].get(k) for k in ("checkable", "ok", "ratio")},
+        "features": {
+            "defined": (report.get("features") or {}).get("defined", 0),
+            "ok": (report.get("features") or {}).get("ok", 0),
+            "failed": [
+                r["name"] for r in (report.get("features") or {}).get("rows") or [] if not r["ok"]
+            ],
+        },
         "findings": sorted({i.split("[", 1)[0] for i in report.get("issues") or []}),
         "top_fixes": [
             {k: f[k] for k in ("target", "metric", "view", "direction", "amount")}
@@ -495,11 +576,46 @@ def loop_queue(manifest: dict[str, Any], scene_dir: Path) -> list[dict[str, Any]
                 "tier": a.get("tier"),
                 "split_of": a.get("split_of"),
                 "has_refs": picked_turnaround(scene_dir, a["id"]) is not None,
+                "features": len((a.get("breakdown") or {}).get("features") or []),
                 "iters": len(led),
                 "passed": bool(led and led[-1]["verdict"].get("passed")),
             }
         )
     rows.sort(key=lambda r: (r["split_of"] is None, rank.get(str(r["tier"]), 3), r["id"]))
+    return rows
+
+
+def shot_targets(
+    manifest: dict[str, Any], scene_dir: Path, camera: str | None = None
+) -> list[dict[str, Any]]:
+    """For each shot_spec element (P0/P1 first): its assets and whether each has an asset-loop
+    target (reference pack / E1 features), how many features, and the latest verdict."""
+    assets = {a["id"]: a for a in manifest.get("assets") or []}
+    rows = []
+    for cam in manifest.get("cameras") or []:
+        if camera and cam.get("id") != camera:
+            continue
+        for el in (cam.get("shot_spec") or {}).get("elements") or []:
+            for aid in el.get("assets") or []:
+                a = assets.get(aid)
+                if a is None:
+                    continue
+                led = read_ledger(ledger_path(scene_dir, aid))
+                last = led[-1] if led else {}
+                rows.append(
+                    {
+                        "camera": cam["id"],
+                        "element": el.get("id"),
+                        "priority": el.get("priority", "P2"),
+                        "asset": aid,
+                        "has_refs": picked_turnaround(scene_dir, aid) is not None,
+                        "features": len((a.get("breakdown") or {}).get("features") or []),
+                        "iters": len(led),
+                        "passed": bool((last.get("verdict") or {}).get("passed")),
+                        "failed": list((last.get("features") or {}).get("failed") or []),
+                    }
+                )
+    rows.sort(key=lambda r: (r["camera"], r["priority"], r["element"] or "", r["asset"]))
     return rows
 
 
@@ -521,9 +637,13 @@ def _print_report(report: dict[str, Any], entry: dict[str, Any] | None = None) -
     v = report["verdict"]
     print(
         f"[ASSET-LOOP] {report['asset']}: {'PASS' if v['passed'] else 'FAIL'} "
-        f"(refs={'yes' if v['has_refs'] else 'NO'} iou_ok={v['iou_ok']} "
-        f"parts_ok={v['parts_ok']} detail_ok={v['detail_ok']})"
+        f"(target={v.get('target', 'refs' if v['has_refs'] else 'none')} "
+        f"iou_ok={v['iou_ok']} parts_ok={v['parts_ok']} "
+        f"features={v.get('features') or '-'} detail_ok={v['detail_ok']})"
     )
+    for row in (report.get("features") or {}).get("rows") or []:
+        mark = "ok  " if row["ok"] else "FAIL"
+        print(f"  feature {mark} {row['name']:28s} {row['kind']:11s} {_short(row.get('measured'))}")
     for view, s in report["views"].items():
         mark = "" if view in ORTHO_VIEWS else " (advisory)"
         print(f"  {view:14s} IoU {s.get('iou', 0):.3f}{mark}")
@@ -602,12 +722,38 @@ def cmd_status(args: argparse.Namespace) -> int:
     for r in rows[: args.limit]:
         print(
             f"{r['id']:44s} {str(r['tier']):6s} refs={'yes' if r['has_refs'] else 'no ':3s} "
+            f"features={r['features']:2d} "
             f"iters={r['iters']:2d} {'PASS' if r['passed'] else ''}"
             + (f"  (split of {r['split_of']})" if r["split_of"] else "")
         )
     done = sum(r["passed"] for r in rows)
-    print(f"{done}/{len(rows)} assets passed; {sum(r['has_refs'] for r in rows)} have refs")
+    targets = sum(1 for r in rows if r["has_refs"] or r["features"])
+    print(
+        f"{done}/{len(rows)} assets passed; {sum(r['has_refs'] for r in rows)} have refs, "
+        f"{sum(1 for r in rows if r['features'])} have features, "
+        f"{len(rows) - targets} have no target"
+    )
     return 0
+
+
+def cmd_targets(args: argparse.Namespace) -> int:
+    manifest, scene_dir = _load(args.manifest)
+    rows = shot_targets(manifest, scene_dir, args.camera)
+    missing = 0
+    for r in rows:
+        target = "refs" if r["has_refs"] else ""
+        target += ("+" if target else "") + f"{r['features']} feat" if r["features"] else ""
+        if not target:
+            target = "NO TARGET"
+            missing += r["priority"] in ("P0", "P1")
+        verdict_txt = "PASS" if r["passed"] else (f"iters={r['iters']}" if r["iters"] else "-")
+        failed = f"  failing: {', '.join(r['failed'])}" if r["failed"] else ""
+        print(
+            f"{r['camera']:28s} {r['priority']} {str(r['element']):18s} {r['asset']:40s} "
+            f"{target:12s} {verdict_txt}{failed}"
+        )
+    print(f"{missing} P0/P1 element asset(s) without an asset-loop target")
+    return 1 if args.strict and missing else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -631,6 +777,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--asset")
     p.add_argument("--limit", type=int, default=60)
     p.set_defaults(func=cmd_status)
+    p = sub.add_parser("targets", help="shot elements -> assets: which have a loop target")
+    p.add_argument("manifest", type=Path)
+    p.add_argument("--camera")
+    p.add_argument("--strict", action="store_true", help="exit 1 if a P0/P1 asset has none")
+    p.set_defaults(func=cmd_targets)
     args = ap.parse_args(argv)
     return int(args.func(args))
 

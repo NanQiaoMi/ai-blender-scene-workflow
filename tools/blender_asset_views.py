@@ -9,7 +9,8 @@ Writes into ``out_dir``:
   EEVEE clay views laid out like the reference pack's 4-view clay turnaround (prompt 01 B:
   front -Y, right side, back, 3/4), on a transparent background so the silhouette is exact;
 * ``measure.json`` - detail metrics + findings against the asset's budget, the connected part
-  bounding boxes (for the ``breakdown`` part check) and the built bbox.
+  bounding boxes (for the ``breakdown`` part check), the built bbox and the E1 feature rows
+  (``breakdown.features`` measured on the full mesh, `blender_lib.feature_check`).
 
 `tools/asset_loop.py run` calls this and scores the result; it can also be run by hand.
 """
@@ -36,6 +37,7 @@ from blender_lib.detail_metrics import (  # noqa: E402
     evaluate_detail_budget,
     resolve_detail_budget,
 )
+from blender_lib.feature_check import check_features, features_hash  # noqa: E402
 from blender_lib.lookdev_plan import slot_families  # noqa: E402
 
 VIEWS = ("front", "side", "back", "three_quarter")
@@ -74,6 +76,10 @@ def main(argv: list[str]) -> int:
         hotspots = bevel_hotspots(
             data["verts"], data["faces"], data["face_materials"], float(budget["min_bevel_m"])
         )
+    feats = (asset.get("breakdown") or {}).get("features") or []
+    feature_rows = check_features(
+        feats, data["verts"], data["faces"], data["face_materials"], family_map
+    )
     lo = [min(p["min"][i] for p in parts) for i in range(3)] if parts else [0.0] * 3
     hi = [max(p["max"][i] for p in parts) for i in range(3)] if parts else [0.0] * 3
     result.update(
@@ -83,6 +89,8 @@ def main(argv: list[str]) -> int:
         issues=issues,
         parts=parts,
         bevel_hotspots=hotspots,
+        features=feature_rows,
+        features_hash=features_hash(feats),
         bbox={"min": lo, "max": hi, "dims": [round(hi[i] - lo[i], 4) for i in range(3)]},
     )
     scene = bpy.context.scene

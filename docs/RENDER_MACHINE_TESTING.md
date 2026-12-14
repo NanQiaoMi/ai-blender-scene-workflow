@@ -1155,6 +1155,8 @@ foreach ($j in $cams) {
 Get-ChildItem scenes/hillside_approach/refs/*.png -ErrorAction SilentlyContinue | Select-Object Name, Length
 uv run python -m tools.batch_image_gen run scenes/hillside_approach/refs/visual_bible_jobs.json --workers 1
 
+# 注意（2026-12-12，#88）：hillside 三个机位已按参考图反求改了位置，refs/_layout 下旧粘土图作废；
+# 若 R22b 在 #88 合并前跑过，先对 hillside 三个机位重跑上面的粘土图命令，再做 R22d
 # R22d：起草目标任务单（先干跑看汇总，再 --write），然后生图
 foreach ($s in "vintage_old_school","demo_cozy_corner_v4","hillside_approach") {
   $m = "scenes/$s/scene_manifest.json"
@@ -1509,3 +1511,125 @@ R26：检查 通过/失败；probe 退出码 … 耗时 …s；
   等待服务恢复共 … 次 / 约 … 小时；真失败任务 id：…；hillside 是否跳过：…；
   candidates 全部 kept：是/否（哪些机位否）；prescreen picked_auto=… needs_review=…
 ```
+
+## 31. R27 成片也走太阳搜索：Cam_04 / Cam_05 复测（分支 `fix/lookdev-sun-search`）
+
+> R25c（报告 R10）里 Cam_04、Cam_05 的 `compare-lighting` 不过：
+> - Cam_04 暗部比参考深 1.60 档，偏冷偏灰；
+> - Cam_05 受光面积 0.06，参考是 0.20。
+>
+> 开发机查到的根因：`sun_search_deg` 只在粘土探针里生效（`blender_shot_probe.py` 调 `search_shot_sun`）。`tools/lookdev.py` 出成片时用的还是预设太阳，所以有两处对不上：
+> - Cam_04 的预设太阳 16.5° 照到立面的比例是 0%，探针已经换成 28.5°（照到 17%）；
+> - Cam_05 的预设太阳照到 0.35%，探针已经换成 213.7°/28.5°（照到 15%）。
+>
+> 成片在全阴影里求解，所以天光撞上限、色温撞下限。
+> 改动：新增 `lighting_rig.apply_shot_sun_searched`，探针和成片共用同一套太阳搜索。`lookdev_report.json` 的 `exposure` 每张图新增 `sun_elevation_deg`、`sun_lit_share`；搜索后仍低于 2% 的写一条 `SUN_BLOCKED` 警告。
+> 没写 `sun_search_deg` 的机位，行为不变。
+> 开发机已过：ruff、全部 pytest。**没有在 Blender 里跑过**。
+> 前置：无。4 张 Cycles 成片约 40–80 分钟。
+
+```powershell
+git switch fix/lookdev-sun-search
+git pull
+uv run pytest tests/test_d5_lighting.py tests/test_lookdev.py -q
+
+$m = "scenes/vintage_old_school/scene_manifest.json"
+New-Item -ItemType Directory -Force qa/r27 | Out-Null
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- $m --cams Cam_01_ClassroomHero,Cam_04_ExteriorFacadeWide,Cam_05_CourtyardOrbit,Cam_06_NeighborhoodStreet
+uv run python -m tools.scene_qa compare-lighting `
+  scenes/vintage_old_school/refs/01_classroom_golden_hour.png scenes/vintage_old_school/renders/05_final_cam01_classroom_golden.png `
+  scenes/vintage_old_school/refs/04_exterior_facade_wide.png scenes/vintage_old_school/renders/05_final_cam04_exterior_facade.png `
+  scenes/vintage_old_school/refs/05_courtyard_main_gate.png scenes/vintage_old_school/renders/05_final_cam05_courtyard_orbit.png `
+  --json qa/r27/lighting_qa.json
+```
+
+**通过标准**：
+
+- pytest 退出码 0，日志里没有 Python 报错。
+- `lookdev_report.json` 的 `exposure`：
+  - Cam_04 `sun_elevation_deg` = 28.5，`sun_lit_share` ≥ 0.12；
+  - Cam_05 `sun_rotation_deg` ≈ 213.7，`sun_elevation_deg` = 28.5，`sun_lit_share` ≥ 0.12。
+  - 和 R25b 探针选的太阳一致。不一致就是失败，把两边的数都回报。
+- `compare-lighting`：
+  - Cam_04、Cam_05 都 PASS；
+  - Cam_01 仍 PASS（不能退步）。
+  - Cam_01 打印 `SUN_BLOCKED` 是已知问题，不算失败。
+- 求解历史：照实回报还有哪些参数撞到上下限，重点看 `sun_kelvin` 是否还撞 2000。
+- 目视：
+  - Cam_04 立面有清楚的阳光面和壁柱投影；
+  - Cam_05 院面有大片树影斑驳。
+
+**收尾**：
+
+- **要提交**：`qa/r27/lighting_qa.json`。提交到 `fix/lookdev-sun-search` 并推送。
+- **不提交**：渲染图、`.blend`、`lookdev_report.json`。成片发到群里给用户看。
+- 回报行：
+
+```text
+R27：pytest 通过/失败；Cam_04 sun …/… lit … ；Cam_05 sun …/… lit …；
+  compare-lighting Cam_01 …/Cam_04 …/Cam_05 …；撞限参数：…；目视问题：…
+```
+
+## 32. R28（E4–E7 两大试点最终 Cycles 验收，分支 `feat/e7-pilot-eevee-replication-and-r28-handoff`）
+
+> 背景：E4–E6 已在开发机（Mac）合并进 `main`，完成了教学楼外立面/门廊/石阶/花池重建、`6864` 单片叶主角法桐重建、`hillside_approach` 参道砌石与 4 级山林重建、以及 `replicate` v4（分阶段锁、单项退步门禁与三模式停滞检测）。
+>
+> **Mac Blender 4.5.13 EEVEE（E7）实测结果**（仅作粘土形体基线，Cycles 最终成片必须在渲染机 RTX 4060 / Blender 5.1.2 出）：
+> - `vintage_old_school:Cam_04_ExteriorFacadeWide`（第 12 轮，`blockout/clay`）：`overall=0.725`（`structure=0.229`, `detail=0.949`, `elements=0.856`, `P2 ok rate=0.667`），`passed=False`。E6 单项退步门禁拦截 `regressed_metrics={'elements': -0.0914}`（vs 第 11 轮 `0.783`；注：#11 为 E2 对 R24 旧渲染图复打分，#12 为 E4/E5 资产重建后首个新渲染，当前主要阻塞项为 `framing -> camera` 与 `ext_facade_corner_pilaster` 遮挡）。
+> - `hillside_approach:Cam_01_StairsUp`（第 1 轮，`blockout/clay`）：`overall=0.481`（`structure=0.122`, `detail=0.723`, `elements=0.524`, `P2 ok rate=0.333`），`passed=False`。E5 重建的前景主石阶 `hill_stairs`（IoU `0.513`）、牌坊 `hill_paifang`（IoU `0.471`）与挡土墙 `hill_wall`（IoU `0.301`）全部为 `ok`，待补齐 `shops_left` / `shops_right` 构图入画与相机对齐、以及森林实例密度。
+>
+> 前置：1）先拉取最新分支；2）若 **R26** 队列已完成机位目标图选图（`replicate pick-ref`），建议先在对应场景用新 `reference_image` 复跑 `replicate run` 再出 Cycles。两场景共 2 张 Cycles 成片，预计 20–45 分钟。
+
+```powershell
+git switch feat/e7-pilot-eevee-replication-and-r28-handoff
+git pull --ff-only
+uv sync --extra dev
+
+# 1. 老校园 Cam_04：资产重建后 Cycles 成片 + lookdev 打分 + 光影/清晰度质检
+$m1 = "scenes/vintage_old_school/scene_manifest.json"
+New-Item -ItemType Directory -Force qa/r28 | Out-Null
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- $m1 --cams Cam_04_ExteriorFacadeWide
+uv run python -m tools.replicate score $m1 --camera Cam_04_ExteriorFacadeWide `
+  --render scenes/vintage_old_school/renders/05_final_cam04_exterior_facade.png `
+  --mode lookdev --no-record --note "R28 E4/E5 Cycles"
+uv run python -m tools.scene_qa compare-lighting `
+  scenes/vintage_old_school/refs/04_exterior_facade_wide.png `
+  scenes/vintage_old_school/renders/05_final_cam04_exterior_facade.png `
+  --json qa/r28/vintage_cam04_lighting.json
+uv run python -m tools.scene_qa check-render scenes/vintage_old_school/renders/05_final_cam04_exterior_facade.png `
+  --squint-out qa/r28/vintage_cam04_squint.png --check-sharpness `
+  --ref scenes/vintage_old_school/refs/04_exterior_facade_wide.png
+
+# 2. 山脚参道 Cam_01：E5 参道/树林 Cycles 成片 + lookdev 打分 + 光影/清晰度质检
+$m2 = "scenes/hillside_approach/scene_manifest.json"
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- $m2 --cams Cam_01_StairsUp
+uv run python -m tools.replicate score $m2 --camera Cam_01_StairsUp `
+  --render scenes/hillside_approach/renders/final_cam01_stairs_up.png `
+  --mode lookdev --no-record --note "R28 E5 Cycles"
+uv run python -m tools.scene_qa compare-lighting `
+  scenes/hillside_approach/refs/01_stairs_up.png `
+  scenes/hillside_approach/renders/final_cam01_stairs_up.png `
+  --json qa/r28/hillside_cam01_lighting.json
+uv run python -m tools.scene_qa check-render scenes/hillside_approach/renders/final_cam01_stairs_up.png `
+  --squint-out qa/r28/hillside_cam01_squint.png --check-sharpness `
+  --ref scenes/hillside_approach/refs/01_stairs_up.png
+```
+
+**通过标准**
+
+- 两条 `tools/lookdev.py` 均无报错且正常生成成片（RTX 4060 显存无 OOM）。
+- `Cam_04_ExteriorFacadeWide`：`detail >= 0.85`；`compare-lighting` 与 `check-render --check-sharpness` 过线；目视检查教学楼错缝砌石壁柱、多层花池、4 级 `6864` 单片叶法桐（树冠碎裂透天、无大图板穿帮）与阴影斑驳真实自然。
+- `Cam_01_StairsUp`：`compare-lighting` 与 `check-render --check-sharpness` 过线；目视检查花岗岩砌石台阶踏步块面、水平 V 槽挡土墙与山林群落，记录是否需进入次轮摆放迭代（补 `shops_left`/`shops_right` 与加密山林实例）。
+
+**收尾**
+
+- **要提交**：`qa/r28/*_lighting.json`（若需留档）与台账改动；不直接推 `main`。
+- **不提交**：成片 PNG、`asset.blend`、`lookdev_report.json`（成片本地目视验收或单独发图）。
+- 回报行：
+
+```text
+R28：Cam_04 Cycles lookdev_overall=…/detail=… compare-lighting=…/sharpness=…；
+  Cam_01 Cycles lookdev_overall=…/detail=… compare-lighting=…/sharpness=…；
+  显存与目视结论：…
+```
+

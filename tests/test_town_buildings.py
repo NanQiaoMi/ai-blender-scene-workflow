@@ -38,6 +38,7 @@ from blender_lib.kits.town_buildings import (
     split_parts,
 )
 from blender_lib.lookdev_plan import slot_families
+from tests.detail_debt import check_debt
 
 REPO = Path(__file__).resolve().parent.parent
 SCENE = REPO / "scenes" / "vintage_old_school"
@@ -275,5 +276,6 @@ def test_parts_and_shell_meet_their_camera_derived_budget(parent, manifest, fami
     for name, m in _measured(parent, family_map).items():
         aid = parent if name == "shell" else f"{parent}_{name}"
         budget = resolve_detail_budget(assets[aid], manifest, family_map=family_map)
-        failures += evaluate_detail_budget(m["metrics"], budget, label=aid)
+        issues = evaluate_detail_budget(m["metrics"], budget, label=aid)
+        check_debt("test_town_buildings", aid, issues, failures, budget["tier"])
     assert not failures, "\n".join(failures)

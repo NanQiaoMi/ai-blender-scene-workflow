@@ -232,3 +232,37 @@ D2 已迁移的部分：
 - 窗扇的六块玻璃是带亚毫米波纹的"手吹圆筒玻璃"，边缘做了 45° 倒棱，老窗反射的晃动感来自真实几何，而不是平板加凹凸贴图。
 
 **用新度量重跑全场景**（同为 112 个资产，build_error 为 0）：不通过的资产从 96 个降到 86 个，降幅主要来自 5 个范例。发现计数：BOX_ASSEMBLY 83 → 20、CUBOID_PARTS 0 → 23、LOW_POLY 74 → 69、HARD_EDGES 41 → 40、FLAT_MASONRY 21 → 20、FEW_SUBPARTS 16 → 14。BOX_ASSEMBLY 大幅减少，是因为它现在只统计**未倒角**的方块；只倒了角的方块堆转由 CUBOID_PARTS 报告（mid · 03_Props 11 个、hero · 02_Hero 6 个……）。书堆这类本来就该是方块的物件（small 档，长方体占比 0.64 < 0.8）不会被误报。阈值暂不调整：范例在 hero 档留有充足余量，其余资产需要按上表的做法逐个重建。
+
+## v4 细节矩阵：材质 × 屏幕档位与平板墙标定（E3）
+
+v3 对 `01_Architecture` 的 `max_plain_area_ratio` 一刀切放宽到 `0.60`，且 `GEOMETRY_RULES` 对 hero / mid / small 使用同一套阈值（foliage 单片叶团统一放行到 `1.5 m²`）。2026-12 复盘发现：`Cam_04` 的翼楼与山墙平板占比达 54–58%、法桐单张叶卡达 1.10–1.16 m²，却都能在 v3 下直接 `PASS`。v4 按**屏幕档位 × 材质组**收紧并标定（规则与单测见 `blender_lib/material_standards.py`、`tests/test_detail_budget_v4.py`）：
+
+### `01_Architecture` 分档平板上限
+
+| 档位 | `max_plain_area_ratio` | 说明 |
+| --- | --- | --- |
+| `hero` | `0.25` | 主角立面（含壁柱/门窗/勒脚）不得留大块空白墙板 |
+| `mid` | `0.45` | 中景建筑允许适度留白 |
+| `small` | `0.60` | 远/小体量沿用 v3 上限 |
+
+### `GEOMETRY_RULES` 材质 × 档位矩阵（`geometry_rules_for_tier(tier)`）
+
+| 几何组 | `hero` | `mid` | `small` |
+| --- | --- | --- | --- |
+| `masonry` | `plain ≤ 0.25`, `parts/m² ≥ 4.0`, `faces/m² ≥ 6.0` | `plain ≤ 0.40`, `parts/m² ≥ 2.0`, `faces/m² ≥ 4.0` | `plain ≤ 0.60`, `parts/m² —`, `faces/m² ≥ 4.0` |
+| `roof` | `parts/m² ≥ 4.0`, `faces/m² ≥ 6.0` | `parts/m² ≥ 2.0`, `faces/m² ≥ 4.0` | `parts/m² —`, `faces/m² ≥ 4.0` |
+| `wood` | `plain ≤ 0.35`, `sharp ≤ 0.25` | `plain ≤ 0.50`, `sharp ≤ 0.35` | `plain —`, `sharp ≤ 0.45` |
+| `fabric` | `plain ≤ 0.20`, `sharp ≤ 0.15` | `plain ≤ 0.35`, `sharp ≤ 0.20` | `plain —`, `sharp —` |
+| `plaster` | `plain ≤ 0.30` | `plain ≤ 0.50` | `plain —` |
+| `foliage` | `max_part_area ≤ 0.25 m²` | `max_part_area ≤ 0.50 m²` | `max_part_area ≤ 1.50 m²` |
+
+### `Cam_04` 标定实测（Blender 4.5.13 headless，`tools/blender_detail_audit.py`）
+
+| 资产 | `plain_area_ratio` / 最大叶团 | v3 结果 | v4 结果 |
+| --- | --- | --- | --- |
+| `ext_adjacent_school_wing` | `0.54` | `PASS` | **`DETAIL_PLAIN_PANELS`** |
+| `ext_facade_north_south_ends` | `0.58` | `PASS` | **`DETAIL_PLAIN_PANELS`** |
+| `wing_wall_east` | `0.58` | `PASS` | **`DETAIL_PLAIN_PANELS`** |
+| `ext_facade_wall_bay_l1` | `0.33` | 缺 `DETAIL_PLAIN_PANELS` | **`+ DETAIL_PLAIN_PANELS`** |
+| `tree_sycamore_hero_a` / `b` | `1.16` / `1.10 m²` | `PASS` | **`DETAIL_BLOB_FOLIAGE`** |
+| `ext_pitched_roof_main` / `ext_entrance_door` / `yard_notice_kiosk` | — | `PASS` | `PASS`（不误杀合格件） |

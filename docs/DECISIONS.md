@@ -149,3 +149,53 @@
   4. 摆放微调（黑板/标语离墙距离、开窗角度）属于场景数据，写回清单，不进 lookdev。
 - **理由**：此前每个场景各有一份上千行的专用渲染脚本，材质、贴花和摆放补丁混在一起，换场景就要重写，也无法在 Mac 上检查。拆成「配置 + 计划 + 执行器」后，新场景只写数据，错误在渲染前暴露。
 
+## ADR-022：可实测的构件清单（E1）（2026-12）
+- **状态**：已采纳（样板：vintage Cam_04、hillside Cam_01）
+- **决策**：
+  1. 清单 `assets[].breakdown.features[]` 写从参考图读出来的构件（数量、四坡/双坡、踏步级数、立面进深、外包尺寸、方墩/圆柱、单片叶尺寸），每项带量程、优先级和读图依据；
+  2. `blender_lib/feature_check.py`（纯 numpy）在 Blender 里对完整网格逐项实测，结果写进 `measure.json`，由 `tools/asset_loop.py` 转成修复单并参与判定；
+  3. 资产闭环必须有靶子（参考包或构件清单）才能判过；没有靶子的 P0/P1 资产由 `asset_loop targets` 列出。
+- **理由**：D4 资产闭环上线后 78 个台账全部没有参考图（渲染机生图 503），构件检查在 0 项上判通过，闭环实际上在空跑。镜头说明里写着"四坡顶""方形石墩"，却没有任何环节去量模型是不是这样。构件清单直接从已有镜头参考图读，不依赖生图；参考包到了以后剪影比对照常叠加。
+
+## ADR-023：太阳方向从参考图反求 + 光斑指数 + 色温护栏（E2）（2026-12）
+- **状态**：已采纳（试点 vintage Cam_04；hillside Cam_01 等 #88 合入后补线索）
+- **决策**：
+  1. `shot_spec.lighting_targets.sun_cues` 写参考图里的太阳线索（shadow 投影对 / dapple 树影光斑 / shading 同材质明暗），纯 numpy `blender_lib/sun_from_ref.py` 解出方位、高度与误差，`replicate sun-from-ref --write` 写回计划太阳并把偷光搜索窗收窄到 2×误差（15–45°）；
+  2. 优先级 shadow > dapple > shading：AI 参考图明暗不物理，shading 只用于选边与兜底；
+  3. `tone_stats.dapple` 量化碎光，参考有碎光而成片缺失时报 `DAPPLE_MISSING`；
+  4. 调色求解的色温锁在 `key_color` ±1000K，粘土或太阳被挡时不用色温追暖色。
+- **理由**：此前偷光搜索在 ±90° 内接受任何能照到建筑的方向，与参考图无关；成片暖色靠把色温压到 2000K 下限，画面发橙而光向、碎光都不对。把太阳当成从参考图「量」出来的数据，lookdev 只在误差范围内微调，减少无效试错。
+
+## ADR-024：细节预算 v4（材质 × 屏幕档位 + 平板墙与主角树叶标定）（E3）（2026-12）
+- **状态**：已采纳（标定样板：vintage `Cam_04` 18 资产 + hillside 套件）
+- **决策**：
+  1. `blender_lib/material_standards.GEOMETRY_RULES` 按屏幕档位拆出 `by_tier`（`geometry_rules_for_tier(tier)`），覆盖 `masonry`、`roof`、`wood`、`fabric`、`plaster` 与 `foliage`（`hero` 单块叶团上限由 `1.5 m²` 收紧至 `0.25 m²`，`mid` `0.50 m²`）；
+  2. `01_Architecture` 的 `max_plain_area_ratio` 由一刀切 `0.60` 改为按档位分层：`hero 0.25`、`mid 0.45`、`small 0.60`（保留资产级覆盖优先级）；
+  3. 存量资产新露出的平板/叶团缺口记入 `tests/detail_v3_debt.json`，留给 E4（建筑套件 v2）和 E5（自然套件 v2）清偿。
+- **理由**：v3 下 `Cam_04` 的主楼侧墙、翼楼立面（平板占比 33–58%）与主角法桐大叶卡（1.10–1.16 m²）全部亮绿灯，门禁没拦住"方块感"。把尺度卡在当前 `Cam_04` 实测数据之后，E4/E5 重建是否达标有客观红绿线。
+
+## ADR-025：建筑套件 v2（E4，按需启用参数 + `vintage_old_school` `Cam_04` 建筑重建）（2026-12）
+- **状态**：已采纳（试点 `vintage_old_school` 主教学楼、门廊、石阶与花池）
+- **决策**：
+  1. 在 `blender_lib/kits/facade.py` 与 `exterior.py` 新增全可选（缺省保持零改动）v2 参数：`plinth_h`（通长错台勒脚）、`bay_piers`（开间通高石壁柱，±22 cm 凸出满足 `facade_relief`）、`masonry_relief`（水平沟槽背衬 + 倒角错缝砌块面板，使 Hero 外墙 `plain_area_ratio ≤ 0.03` 且 `masonry ≥ 6.5 parts/m²`）、`portico.pier_style="square"`（双方形砌石墩 + 厚檐板雨棚 + 雕花牛腿/井字梁，`polys ≥ 4500`）与 `entrance.risers` 显式级数配合底缘内收防方块石阶（`cuboid_area_ratio < 0.75`）；
+  2. 在 `blender_lib/kits/yard.py` 与 `grounds.py` 新增可选 `beds[].height`（多层砌石围墙 + 挑檐压顶高花池，土壤托盘仅贴顶面布置以避免垂直侧裙触发叶团体积误报）；
+  3. 同步更新 `scenes/vintage_old_school/scene_manifest.json` 经 `kit-expand` 重建立面/翼楼/门廊/台阶/花池，`tests/detail_v3_debt.json` 清偿 10 个建筑资产的 14 项历史欠账，`kit_demo_classroom` / `kit_demo_schoolyard` / `hillside_approach` 保持零变更。
+- **理由**：在不影响现有套件示范场景与室内外窗洞对齐契约（`GROUND_Z = -0.30`, `floor_z = 0.30`）的前提下，用参数化真实构件一次性解决 E1 构件实测与 E3 v4 细节预算暴露的平墙、圆柱错构、门廊倒角过细与台阶方块化问题。
+
+## ADR-026：自然套件与山地参道套件 v2（E5，4 级单片叶冠层 + 砌石参道重组）（2026-12）
+- **状态**：已采纳（试点老校园 `tree_sycamore_hero_a/b` 与 `hillside_approach` `hill_stairs` / `hill_wall` / `land` 森林岩石）
+- **决策**：
+  1. 在 `blender_lib/kits/nature.py` 新增按需启用的 4 级分支（`levels` / `leaf_count` / `leaf_size`）、`build_hero_broadleaf_data()` / `build_hero_broadleaf_object()`（为每片 V 折叶提供 `[0..1]` 显式 UV 以适配 Alpha 镂空叶簇贴图）及层理岩石 `strata=true`，并重建 `vintage_old_school` 两棵英雄法桐（`6864` 片 0.15–0.28 m 独立叶片，单叶面积 `<= 0.031 m² << 0.25 m²`）；
+  2. 在 `blender_lib/kits/hillside.py` 与 `approach.py` 新增可选 `masonry_v2=true`：`stair_flight` 改用独立小块花岗岩踏步+踢面+两侧砌块面层颊墙（`>= 4.4 parts/m²` 消除 `DETAIL_MONOLITHIC_MASONRY`）与 `0.76 m` 抱鼓石，`retaining_wall` 背面改用水平 V 槽背衬消除平板面（`plain_area_ratio = 0.156 <= 0.25`）；
+  3. 更新 `scenes/hillside_approach/scene_manifest.json`（`width=4.6`, `steps=27`, `masonry_v2=true`, `max_instances=160`, `strata=true`）并展开清理 `tests/detail_v3_debt.json` 中 `hill_stairs` 与 `hill_wall` 欠账，存量未启用场景保持零改动。
+- **理由**：同时根除老校园法桐与 `hillside_approach` 试点中最后的 E1 缺口与 E3 v4 欠账（大叶卡块、参道大块整体砌筑、挡土墙平滑背面），令两大试点场景的核心建筑与自然主角全面就绪，为 E6 复刻闭环收官铺路。
+
+## ADR-027：复刻闭环 v4 分阶段锁、单项退步与多模式停滞检测（E6，2026-12）
+- **状态**：已采纳（实现于 `tools/replicate.py`，测试于 `tests/test_replication_loop_v4.py`）
+- **决策**：
+  1. 新增 `STAGE_LOCKS`（`blockout` 锁相机 `LOCK_CAMERA_DRIFT`、`primary` 锁 P0/P1 元素 `LOCK_ELEMENTS_BROKEN`、`tertiary` 锁几何 `structure` 掉分 `<= 0.06` `LOCK_STRUCTURE_REGRESSED`）；每轮台账记录 `camera_snapshot` 与 `locks_active`，锁违规强制置 `passed = false`，并在 `run` / `auto` / `score` 提供 `--unlock` 显式解锁开关；
+  2. 在 `judge_iteration` 中加入单项指标退步阈值 `METRIC_REGRESSION_TOLERANCE = 0.05`（防止“某项大掉分但另一项微涨掩盖退步”），并用 `build_rollback_plan()` 统一封装 `regressed.patch` 与仅限干净基线提交的 `--rollback` 恢复条件；
+  3. 停滞检测从单一波动极差扩展为 `flat_score` / `oscillating` / `same_top_fix` 三模式，输出 `stall_reason` 与分流建议，并在台账与汇报中保持对历史 v1/v3 台账格式向后兼容。
+- **理由**：在多轮 EEVEE 自动化复刻中阻止“调大形把已对齐相机改偏、改材质把几何轮廓改坏、某指标剧烈退步被总分掩盖、以及分数来回震荡或死磕同一修法无效空转”四类常见闭环漂移。
+
+

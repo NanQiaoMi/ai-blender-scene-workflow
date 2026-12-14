@@ -30,6 +30,7 @@ matches anything, is reported so stale exceptions get cleaned up.
 
 from __future__ import annotations
 
+import copy
 from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
@@ -70,6 +71,19 @@ GEOMETRY_RULES: dict[str, dict[str, Any]] = {
         "max_plain_area_ratio": 0.3,
         "displacement_satisfies": True,
         "requirement": "individual bricks/stones, joints recessed >= 5 mm, per-unit offsets",
+        "by_tier": {
+            "hero": {
+                "max_plain_area_ratio": 0.25,
+                "min_parts_per_m2": 4.0,
+                "min_faces_per_m2": 6.0,
+            },
+            "mid": {"max_plain_area_ratio": 0.40, "min_parts_per_m2": 2.0, "min_faces_per_m2": 4.0},
+            "small": {
+                "max_plain_area_ratio": 0.60,
+                "min_parts_per_m2": None,
+                "min_faces_per_m2": 4.0,
+            },
+        },
     },
     "roof": {
         "relief_m": 0.015,
@@ -77,12 +91,22 @@ GEOMETRY_RULES: dict[str, dict[str, Any]] = {
         "min_parts_per_m2": 4.0,
         "displacement_satisfies": True,
         "requirement": "per-tile courses with overlap, uneven rows, chipped or missing tiles",
+        "by_tier": {
+            "hero": {"min_parts_per_m2": 4.0, "min_faces_per_m2": 6.0},
+            "mid": {"min_parts_per_m2": 2.0, "min_faces_per_m2": 4.0},
+            "small": {"min_parts_per_m2": None, "min_faces_per_m2": 4.0},
+        },
     },
     "wood": {
         "relief_m": 0.003,
         "max_sharp_edge_ratio": 0.3,
         "max_plain_area_ratio": 0.5,
         "requirement": "boards split into planks with gaps, eased edges, end grain",
+        "by_tier": {
+            "hero": {"max_plain_area_ratio": 0.35, "max_sharp_edge_ratio": 0.25},
+            "mid": {"max_plain_area_ratio": 0.50, "max_sharp_edge_ratio": 0.35},
+            "small": {"max_plain_area_ratio": None, "max_sharp_edge_ratio": 0.45},
+        },
     },
     "metal": {
         "requirement": "rolled/eased edges, seams, bolts or welds",
@@ -92,6 +116,11 @@ GEOMETRY_RULES: dict[str, dict[str, Any]] = {
         "max_sharp_edge_ratio": 0.15,
         "max_plain_area_ratio": 0.2,
         "requirement": "sag under its own weight, folds and creases",
+        "by_tier": {
+            "hero": {"max_plain_area_ratio": 0.20, "max_sharp_edge_ratio": 0.15},
+            "mid": {"max_plain_area_ratio": 0.35, "max_sharp_edge_ratio": 0.20},
+            "small": {"max_plain_area_ratio": None, "max_sharp_edge_ratio": None},
+        },
     },
     "glass": {
         "max_open_area_ratio": 0.5,
@@ -100,6 +129,11 @@ GEOMETRY_RULES: dict[str, dict[str, Any]] = {
     "plaster": {
         "relief_m": 0.004,
         "requirement": "cracks, patches, drips and an uneven skim over the substrate",
+        "by_tier": {
+            "hero": {"max_plain_area_ratio": 0.30},
+            "mid": {"max_plain_area_ratio": 0.50},
+            "small": {"max_plain_area_ratio": None},
+        },
     },
     "bark": {
         "requirement": "tapered, forked limbs with root flare",
@@ -108,8 +142,26 @@ GEOMETRY_RULES: dict[str, dict[str, Any]] = {
         "relief_m": 0.05,
         "max_part_area_m2": 1.5,
         "requirement": "leaf-level clusters on twigs, never one smooth blob",
+        "by_tier": {
+            "hero": {"max_part_area_m2": 0.25},
+            "mid": {"max_part_area_m2": 0.50},
+            "small": {"max_part_area_m2": 1.5},
+        },
     },
 }
+
+
+def geometry_rules_for_tier(tier: str) -> dict[str, dict[str, Any]]:
+    """Resolved per-group Gate 3 geometry rules for screen ``tier`` (strips ``by_tier``)."""
+    out: dict[str, dict[str, Any]] = {}
+    for group, base in GEOMETRY_RULES.items():
+        rule = copy.deepcopy(base)
+        by_tier = rule.pop("by_tier", None) or {}
+        if tier in by_tier:
+            rule.update(by_tier[tier])
+        out[group] = rule
+    return out
+
 
 # --------------------------------------------------------------------------- family standards
 

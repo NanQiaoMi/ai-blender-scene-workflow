@@ -200,11 +200,14 @@ def test_no_reference_never_passes(tmp_path: Path) -> None:
     rep = al.score_iteration(asset, _iter_dir(tmp_path, True), None)
     assert rep["verdict"] == {
         "passed": False,
+        "target": "none",
         "has_refs": False,
         "iou_ok": False,
         "parts_ok": True,
+        "features_ok": True,
         "detail_ok": True,
         "mean_ortho_iou": None,
+        "features": None,
     }
 
 

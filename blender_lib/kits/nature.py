@@ -352,10 +352,16 @@ def _leaf_clump(bm, c: Pt3, s: float, seed: float, *, leaf: float, mat: int, fla
 def _grow_broadleaf(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     H = float(p.get("height", 7.0))
     seed = int(p.get("seed", 1))
+    levels = int(p.get("levels", 3))
+    spread_deg = float(p.get("spread_deg", 34.0))
+    target_leaves = p.get("leaf_count")
     bark = _idx(mi, "bark")
     leaf = _idx(mi, "leaf", "bark")
-    trunk_h = H * 0.62
-    sk = generate_tree_skeleton(seed, trunk_height=trunk_h, trunk_radius=H * 0.028, levels=3)
+    trunk_h = H * float(p.get("trunk_ratio", 0.62))
+    trunk_r = H * float(p.get("trunk_radius_ratio", 0.028))
+    sk = generate_tree_skeleton(
+        seed, trunk_height=trunk_h, trunk_radius=trunk_r, levels=levels, spread_deg=spread_deg
+    )
     for b in sk:
         lvl = b["level"]
         pts, radii = b["points"], b["radii"]
@@ -367,28 +373,123 @@ def _grow_broadleaf(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             bm,
             pts,
             radii,
-            segs=(10 if lvl == 0 else 7 if lvl == 1 else 5),
-            n=(10 if lvl == 0 else 6 if lvl == 1 else 4),
+            segs=(14 if (levels >= 4 and lvl == 0) else 10 if lvl == 0 else 7 if lvl == 1 else 5),
+            n=(12 if (levels >= 4 and lvl == 0) else 10 if lvl == 0 else 6 if lvl == 1 else 4),
             mat=bark,
             bark=0.06 if lvl == 0 else 0.0,
         )
     # Leaf clumps at the twig tips and along the upper limbs.
-    crown_r = H * 0.16
+    crown_r = H * float(p.get("crown_ratio", 0.16))
+    leaf_len = float(p.get("leaf_size", min(0.20, max(0.10, 0.017 * H))))
+    spots: list[tuple[Pt3, float, float]] = []
     for k, b in enumerate(sk):
         if b["level"] < 2:
             continue
         tip = b["points"][-1]
         mid = b["points"][1]
-        for j, c in enumerate((tip, mid) if b["level"] == 3 else (tip,)):
+        pts_c = (tip, mid) if b["level"] == levels else (tip,)
+        for j, c in enumerate(pts_c):
             s = crown_r * (0.55 + 0.35 * _hash(k, j, seed))
-            _leaf_clump(
+            spots.append(((c[0], c[1], c[2] + 0.2 * s), s, seed + k * 7 + j))
+
+    if target_leaves is None:
+        for center, s, sseed in spots:
+            _leaf_clump(bm, center, s, sseed, leaf=leaf_len, mat=leaf)
+    else:
+        per = max(1, math.ceil(int(target_leaves) / max(1, len(spots))))
+        for center, s, sseed in spots:
+            add_mesh(
                 bm,
-                (c[0], c[1], c[2] + 0.2 * s),
-                s,
-                seed + k * 7 + j,
-                leaf=min(0.20, max(0.10, 0.017 * H)),
-                mat=leaf,
+                leaf_cluster_mesh(
+                    center,
+                    (s, s, s * (1.0 - 0.4 * 0.35)),
+                    sseed,
+                    leaves=per,
+                    leaf_len=leaf_len,
+                    leaf_w=leaf_len * 0.62,
+                ),
+                mat_idx=leaf,
             )
+
+
+def _assign_leaf_and_bark_uvs(
+    rec: RecordingBMesh, leaf_idx: int
+) -> list[list[tuple[float, float]]]:
+    """Compute [0..1] diamond leaf UVs per leaf face and metric UVs per bark face."""
+    leaf_quad_uv = ((0.5, 0.0), (0.0, 0.5), (0.5, 1.0), (1.0, 0.5))
+    out: list[list[tuple[float, float]]] = []
+    # Every leaf from `leaf_cluster_mesh` is 4 consecutive verts -> 2 triangles (mod 4 local idx).
+    leaf_v0: int | None = None
+    for f in rec.faces:
+        if f.material_index == leaf_idx and len(f.verts) == 3:
+            vids = [v.index for v in f.verts]
+            vmin = min(vids)
+            if leaf_v0 is None:
+                leaf_v0 = vmin
+            local_base = leaf_v0 + ((vmin - leaf_v0) // 4) * 4
+            if max(vids) - local_base < 4:
+                out.append([leaf_quad_uv[vid - local_base] for vid in vids])
+                continue
+        # Bark / fallback: planar projection in Z / perimeter
+        uvs = []
+        for v in f.verts:
+            uvs.append((round((v.co[0] + v.co[1]) * 0.5, 4), round(v.co[2] * 0.5, 4)))
+        out.append(uvs)
+    return out
+
+
+def build_hero_broadleaf_data(p: Mapping[str, Any], mi: Mapping[str, int]) -> dict[str, Any]:
+    """Pure-Python hero broadleaf mesh (bottom-centred, explicit per-leaf [0..1] UVs)."""
+    rec = RecordingBMesh()
+    prm = {
+        "levels": 4,
+        "leaf_count": 6800,
+        "leaf_size": 0.22,
+        "crown_ratio": 0.17,
+        "spread_deg": 40.0,
+        "trunk_ratio": 0.64,
+        **p,
+    }
+    _grow_broadleaf(rec, prm, mi)
+    lo, hi = rec.bounds()
+    dx, dy, dz = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]
+    verts = [(v.co[0] - dx, v.co[1] - dy, v.co[2] - dz) for v in rec.verts]
+    faces = [[v.index for v in f.verts] for f in rec.faces]
+    face_mats = [f.material_index for f in rec.faces]
+    leaf_idx = _idx(mi, "leaf", "bark")
+    face_uvs = _assign_leaf_and_bark_uvs(rec, leaf_idx)
+    return {"verts": verts, "faces": faces, "face_materials": face_mats, "face_uvs": face_uvs}
+
+
+def build_hero_broadleaf_object(asset_id: str, p: Mapping[str, Any], slots: Sequence[str]) -> Any:
+    """Build a standalone hero broadleaf object inside Blender with preserved [0..1] leaf UVs."""
+    import bmesh
+    import bpy
+
+    from scenes.vintage_old_school.assets._geo_utils import ensure_slot_material
+
+    mi = {"bark": 0, "leaf": 1}
+    data = build_hero_broadleaf_data(p, mi)
+    bm = bmesh.new()
+    bv = [bm.verts.new(co) for co in data["verts"]]
+    uv_layer = bm.loops.layers.uv.verify()
+    for f_idx, uvs, mat_idx in zip(
+        data["faces"], data["face_uvs"], data["face_materials"], strict=True
+    ):
+        face = bm.faces.new([bv[i] for i in f_idx])
+        face.material_index = mat_idx
+        for loop, uv in zip(face.loops, uvs, strict=True):
+            loop[uv_layer].uv = uv
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(f"{asset_id}_Mesh")
+    bm.to_mesh(mesh)
+    bm.free()
+    for slot in slots:
+        mesh.materials.append(ensure_slot_material(slot))
+    mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
+    obj = bpy.data.objects.new(asset_id, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
 
 
 def build_tree_broadleaf(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
@@ -504,18 +605,47 @@ def build_shrub(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
 def _grow_boulder(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     s = float(p.get("size", 1.2))
     seed = int(p.get("seed", 1))
+    strata = bool(p.get("strata", False))
     rock = _idx(mi, "rock")
-    _blob(
-        bm,
-        (0.0, 0.0, s * 0.30),
-        (s * 0.55, s * 0.42, s * 0.42),
-        seed,
-        noise=0.16,
-        lon=36,
-        lat=22,
-        flat=0.55,
-        mat=rock,
-    )
+    if not strata:
+        _blob(
+            bm,
+            (0.0, 0.0, s * 0.30),
+            (s * 0.55, s * 0.42, s * 0.42),
+            seed,
+            noise=0.16,
+            lon=36,
+            lat=22,
+            flat=0.55,
+            mat=rock,
+        )
+    else:
+        # Stratified rock: stepped geological cleavage beds across latitude rings
+        rings = []
+        lat, lon = 24, 36
+        rx, ry, rz = s * 0.58, s * 0.45, s * 0.44
+        cz = s * 0.30
+        for i in range(lat + 1):
+            phi = -math.pi / 2 + math.pi * (0.04 + 0.92 * i / lat)
+            z = math.sin(phi)
+            if z < 0:
+                z *= 0.45
+            shelf = 1.0 + 0.10 * math.sin(7.5 * phi + 0.4 * seed)
+            ring = []
+            for k in range(lon):
+                th = 2 * math.pi * (k + 0.5 * (i % 2)) / lon
+                cleave = 1.0 + 0.14 * (_hash(i, k, seed) - 0.5) * 2
+                cleave *= 1.0 + 0.08 * math.cos(4 * th + 2.0 * z + seed)
+                r = shelf * cleave
+                ring.append(
+                    (
+                        rx * r * math.cos(phi) * math.cos(th),
+                        ry * r * math.cos(phi) * math.sin(th),
+                        cz + rz * z * (1.0 + 0.06 * math.sin(3 * th + seed)),
+                    )
+                )
+            rings.append(ring)
+        add_loft(bm, rings, mat_idx=rock)
     for k in range(6):
         a = 2 * math.pi * (k + _hash(k, seed)) / 6
         r = s * (0.10 + 0.08 * _hash(seed, k))

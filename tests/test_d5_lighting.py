@@ -10,7 +10,10 @@ import pytest
 
 from blender_lib.lighting_plan import sun_vector
 from blender_lib.lighting_rig import (
+    CLAY_HAZE_DENSITY_PER_STRENGTH,
     DEFAULT_RIG,
+    clay_haze_params,
+    configure_eevee_preview,
     parse_kelvin,
     pick_sun_candidate,
     rig_config,
@@ -387,3 +390,86 @@ def test_zero_kelvin_gain_keeps_colour_temperature() -> None:
     step = solve_step(REF, _render(warmth=-0.2), START, param_bounds(START, cfg), cfg)
     assert step["params"]["sun_kelvin"] == START["sun_kelvin"]
     assert "sun_kelvin" not in {a[0] for a in step["actions"]}
+
+
+def test_clay_haze_is_a_bounded_volume_not_a_world_volume() -> None:
+    """EEVEE Next treats a world volume as infinite (sun + sky fully absorbed = black frame)."""
+    off = clay_haze_params(0.0)
+    assert off["density"] == 0.0
+    p = clay_haze_params(0.3)
+    assert p["density"] == pytest.approx(CLAY_HAZE_DENSITY_PER_STRENGTH * 0.3)
+    assert p["radius_m"] > 100.0
+    # froxels must reach the far corner of the cube or the haze stops short
+    assert p["volumetric_end_m"] >= p["radius_m"] * math.sqrt(3.0) - 1e-6
+    assert clay_haze_params(5.0)["strength"] == 1.0
+    assert clay_haze_params(-1.0)["density"] == 0.0
+    import inspect
+
+    from blender_lib import lighting_rig
+
+    src = inspect.getsource(lighting_rig._set_clay_haze)
+    assert 'inputs["Volume"]' not in src.replace("out.inputs", "")
+
+
+def test_clay_preview_turns_volumetric_shadows_off() -> None:
+    """Blender 4.5 EEVEE drew object volumes as absent with volumetric shadows on."""
+
+    class _Eevee:
+        use_volumetric_shadows = True
+
+    class _Scene:
+        eevee = _Eevee()
+
+    applied = configure_eevee_preview(_Scene())
+    assert applied["use_volumetric_shadows"] is False
+    assert _Scene.eevee.use_volumetric_shadows is False
+
+
+# --- R25 fix: the lookdev final uses the same sun search as the clay probe ----------------------
+
+
+def test_sun_reach_summary_uses_chosen_sun_and_flags_blocked() -> None:
+    from blender_lib.lighting_rig import SUN_BLOCKED_SHARE, sun_reach_summary
+
+    reach = {
+        "planned": {"rotation_deg": 198.7, "elevation_deg": 16.5, "lit_share": 0.0035},
+        "chosen": {"rotation_deg": 213.7, "elevation_deg": 28.5, "lit_share": 0.1502},
+    }
+    got = sun_reach_summary(reach, 198.7)
+    assert (got["sun_rotation_deg"], got["sun_elevation_deg"]) == (213.7, 28.5)
+    assert got["lit_share"] == 0.1502 and got["blocked"] is False
+    blocked = {"chosen": {"rotation_deg": 228.0, "elevation_deg": 16.5, "lit_share": 0.0}}
+    assert sun_reach_summary(blocked, 228.0)["blocked"] is True
+    assert pytest.approx(0.02) == SUN_BLOCKED_SHARE
+    none = sun_reach_summary(None, 314.3)
+    assert none["sun_rotation_deg"] == 314.3 and none["blocked"] is False
+
+
+def test_apply_shot_sun_searched_returns_the_searched_sun(monkeypatch) -> None:
+    from blender_lib import lighting_rig
+
+    calls: list[str] = []
+
+    def fake_apply(scene, rig_info, camera_cfg):
+        calls.append("apply")
+        return {"sun_rotation_deg": 314.3, "sun_elevation_deg": 16.5}
+
+    def fake_search(scene, camera_obj, rig_info, camera_cfg):
+        calls.append("search")
+        return {"chosen": {"rotation_deg": 314.3, "elevation_deg": 28.5, "lit_share": 0.1719}}
+
+    monkeypatch.setattr(lighting_rig, "apply_shot_lighting", fake_apply)
+    monkeypatch.setattr(lighting_rig, "search_shot_sun", fake_search)
+    got = lighting_rig.apply_shot_sun_searched(None, None, {}, {"id": "Cam_04"})
+    assert calls == ["apply", "search"]
+    assert got["sun_elevation_deg"] == 28.5 and got["lit_share"] == 0.1719
+
+
+def test_probe_and_lookdev_both_run_the_sun_search() -> None:
+    """R25: the final rendered Cam_04/Cam_05 with the planned (blocked) sun the probe had moved."""
+    repo = Path(__file__).resolve().parents[1]
+    runtime = (repo / "blender_lib" / "lookdev_runtime.py").read_text(encoding="utf-8")
+    probe = (repo / "tools" / "blender_shot_probe.py").read_text(encoding="utf-8")
+    assert "apply_shot_sun_searched(" in runtime
+    assert "apply_shot_sun(" not in runtime
+    assert "search_shot_sun(" in probe

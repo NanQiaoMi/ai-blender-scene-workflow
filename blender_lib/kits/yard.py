@@ -284,7 +284,14 @@ def plan_yard(env: Mapping[str, Any]) -> KitPlan:
         if gap is not None and not PLANT_SPACING[0] <= float(gap) <= PLANT_SPACING[1]:
             _issue(issues, env_id, "KIT_PARAM", f"beds[{k}].plant_spacing outside {PLANT_SPACING}")
             gap = None
-        extra = {} if gap is None else {"plant_spacing": float(gap)}
+        extra: dict[str, Any] = {} if gap is None else {"plant_spacing": float(gap)}
+        bed_h = b.get("height")
+        if bed_h is not None:
+            if not 0.15 <= float(bed_h) <= 1.50:
+                _issue(issues, env_id, "KIT_PARAM", f"beds[{k}].height outside (0.15, 1.50)")
+                bed_h = None
+            else:
+                extra["height"] = round(float(bed_h), 4)
         r = _rect(float(at[0]), float(at[1]), bw, bd)
         bed_rects.append(r)
         if not (
@@ -294,16 +301,17 @@ def plan_yard(env: Mapping[str, Any]) -> KitPlan:
             and r[3] <= yard_rect[3] + EPS
         ):
             _issue(issues, env_id, "KIT_PARAM", f"beds[{k}] leaves the yard")
+        sz_h = round(float(bed_h) + 0.15, 4) if bed_h is not None else 0.40
         _add_repeat(
             beds,
-            (bw, bd, gap),
-            lambda bw=bw, bd=bd, extra=extra: KitPart(
+            (bw, bd, gap, bed_h),
+            lambda bw=bw, bd=bd, extra=extra, sz_h=sz_h: KitPart(
                 part=f"bed_{round(bw * 100)}x{round(bd * 100)}",
                 piece="flowerbed",
                 name="raised flowerbed",
                 params={"width": bw, "depth": bd, "seed": seed, **extra},
                 roles=["kerb", "soil"],
-                size=(bw, bd, 0.40),
+                size=(bw, bd, sz_h),
                 location=(0.0, 0.0, 0.0),
                 collection="03_Props",
                 tier_cap="mid",
