@@ -1569,3 +1569,67 @@ uv run python -m tools.scene_qa compare-lighting `
 R27：pytest 通过/失败；Cam_04 sun …/… lit … ；Cam_05 sun …/… lit …；
   compare-lighting Cam_01 …/Cam_04 …/Cam_05 …；撞限参数：…；目视问题：…
 ```
+
+## 32. R28（E4–E7 两大试点最终 Cycles 验收，分支 `feat/e7-pilot-eevee-replication-and-r28-handoff`）
+
+> 背景：E4–E6 已在开发机（Mac）合并进 `main`，完成了教学楼外立面/门廊/石阶/花池重建、`6864` 单片叶主角法桐重建、`hillside_approach` 参道砌石与 4 级山林重建、以及 `replicate` v4（分阶段锁、单项退步门禁与三模式停滞检测）。
+>
+> **Mac Blender 4.5.13 EEVEE（E7）实测结果**（仅作粘土形体基线，Cycles 最终成片必须在渲染机 RTX 4060 / Blender 5.1.2 出）：
+> - `vintage_old_school:Cam_04_ExteriorFacadeWide`（第 12 轮，`blockout/clay`）：`overall=0.725`（`structure=0.229`, `detail=0.949`, `elements=0.856`, `P2 ok rate=0.667`），`passed=False`。E6 单项退步门禁拦截 `regressed_metrics={'elements': -0.0914}`（vs 第 11 轮 `0.783`；注：#11 为 E2 对 R24 旧渲染图复打分，#12 为 E4/E5 资产重建后首个新渲染，当前主要阻塞项为 `framing -> camera` 与 `ext_facade_corner_pilaster` 遮挡）。
+> - `hillside_approach:Cam_01_StairsUp`（第 1 轮，`blockout/clay`）：`overall=0.481`（`structure=0.122`, `detail=0.723`, `elements=0.524`, `P2 ok rate=0.333`），`passed=False`。E5 重建的前景主石阶 `hill_stairs`（IoU `0.513`）、牌坊 `hill_paifang`（IoU `0.471`）与挡土墙 `hill_wall`（IoU `0.301`）全部为 `ok`，待补齐 `shops_left` / `shops_right` 构图入画与相机对齐、以及森林实例密度。
+>
+> 前置：1）先拉取最新分支；2）若 **R26** 队列已完成机位目标图选图（`replicate pick-ref`），建议先在对应场景用新 `reference_image` 复跑 `replicate run` 再出 Cycles。两场景共 2 张 Cycles 成片，预计 20–45 分钟。
+
+```powershell
+git switch feat/e7-pilot-eevee-replication-and-r28-handoff
+git pull --ff-only
+uv sync --extra dev
+
+# 1. 老校园 Cam_04：资产重建后 Cycles 成片 + lookdev 打分 + 光影/清晰度质检
+$m1 = "scenes/vintage_old_school/scene_manifest.json"
+New-Item -ItemType Directory -Force qa/r28 | Out-Null
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- $m1 --cams Cam_04_ExteriorFacadeWide
+uv run python -m tools.replicate score $m1 --camera Cam_04_ExteriorFacadeWide `
+  --render scenes/vintage_old_school/renders/05_final_cam04_exterior_facade.png `
+  --mode lookdev --no-record --note "R28 E4/E5 Cycles"
+uv run python -m tools.scene_qa compare-lighting `
+  scenes/vintage_old_school/refs/04_exterior_facade_wide.png `
+  scenes/vintage_old_school/renders/05_final_cam04_exterior_facade.png `
+  --json qa/r28/vintage_cam04_lighting.json
+uv run python -m tools.scene_qa check-render scenes/vintage_old_school/renders/05_final_cam04_exterior_facade.png `
+  --squint-out qa/r28/vintage_cam04_squint.png --check-sharpness `
+  --ref scenes/vintage_old_school/refs/04_exterior_facade_wide.png
+
+# 2. 山脚参道 Cam_01：E5 参道/树林 Cycles 成片 + lookdev 打分 + 光影/清晰度质检
+$m2 = "scenes/hillside_approach/scene_manifest.json"
+blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- $m2 --cams Cam_01_StairsUp
+uv run python -m tools.replicate score $m2 --camera Cam_01_StairsUp `
+  --render scenes/hillside_approach/renders/final_cam01_stairs_up.png `
+  --mode lookdev --no-record --note "R28 E5 Cycles"
+uv run python -m tools.scene_qa compare-lighting `
+  scenes/hillside_approach/refs/01_stairs_up.png `
+  scenes/hillside_approach/renders/final_cam01_stairs_up.png `
+  --json qa/r28/hillside_cam01_lighting.json
+uv run python -m tools.scene_qa check-render scenes/hillside_approach/renders/final_cam01_stairs_up.png `
+  --squint-out qa/r28/hillside_cam01_squint.png --check-sharpness `
+  --ref scenes/hillside_approach/refs/01_stairs_up.png
+```
+
+**通过标准**
+
+- 两条 `tools/lookdev.py` 均无报错且正常生成成片（RTX 4060 显存无 OOM）。
+- `Cam_04_ExteriorFacadeWide`：`detail >= 0.85`；`compare-lighting` 与 `check-render --check-sharpness` 过线；目视检查教学楼错缝砌石壁柱、多层花池、4 级 `6864` 单片叶法桐（树冠碎裂透天、无大图板穿帮）与阴影斑驳真实自然。
+- `Cam_01_StairsUp`：`compare-lighting` 与 `check-render --check-sharpness` 过线；目视检查花岗岩砌石台阶踏步块面、水平 V 槽挡土墙与山林群落，记录是否需进入次轮摆放迭代（补 `shops_left`/`shops_right` 与加密山林实例）。
+
+**收尾**
+
+- **要提交**：`qa/r28/*_lighting.json`（若需留档）与台账改动；不直接推 `main`。
+- **不提交**：成片 PNG、`asset.blend`、`lookdev_report.json`（成片本地目视验收或单独发图）。
+- 回报行：
+
+```text
+R28：Cam_04 Cycles lookdev_overall=…/detail=… compare-lighting=…/sharpness=…；
+  Cam_01 Cycles lookdev_overall=…/detail=… compare-lighting=…/sharpness=…；
+  显存与目视结论：…
+```
+
