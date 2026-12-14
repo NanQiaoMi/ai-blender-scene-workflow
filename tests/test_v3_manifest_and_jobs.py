@@ -376,13 +376,17 @@ def test_generate_image_jobs_and_coverage_gates(tmp_path: Path) -> None:
         "prop_sheet__ground_debris_02",
     ]
     assert len(plan["texture_jobs"]) == 3
-    every = (
-        plan["visual_bible_jobs"]
-        + plan["asset_pack_jobs"]
-        + plan["asset_refs_jobs"]
-        + plan["texture_jobs"]
-    )
-    assert all(j["variants"] == 4 for j in every)
+    for j in plan["visual_bible_jobs"] + plan["asset_refs_jobs"] + plan["texture_jobs"]:
+        assert j["variants"] == 2
+    for j in plan["asset_pack_jobs"]:
+        # mid_wooden_bench is promoted to derived hero tier by screen_budget
+        expected_v = (
+            2
+            if j["asset"] in {"hero_window_bay", "mid_wooden_bench"}
+            and j["kind"] in {"isolated_color", "clay_turnaround", "subpart_exploded"}
+            else 1
+        )
+        assert j["variants"] == expected_v
     n_expected = len(plan["expected_outputs"])
     assert n_expected == 1 + 2 + len(plan["pack_rows"]) + 2 + 3
 
