@@ -202,8 +202,11 @@ def solve(
     fit_lens: bool = True,
     max_iter: int = 200,
     lens_range: tuple[float, float] = (12.0, 200.0),
+    fix_height: float | None = None,
 ) -> MatchResult:
-    """Levenberg-Marquardt fit of the camera (and named unknowns) to ``points``."""
+    """Levenberg-Marquardt fit of the camera (and named unknowns) to ``points``. With
+    ``fix_height`` the camera stays at that world z (e.g. eye level) and only its x / y, aim
+    and the unknowns move: for references whose perspective is too loose to pin the height."""
     if len(points) < MIN_POINTS:
         raise ValueError(f"camera match needs >= {MIN_POINTS} points, got {len(points)}")
     known, slots = _template(points)
@@ -235,6 +238,8 @@ def solve(
         return np.where(behind, 1e4 + np.abs(r), r)
 
     v = np.concatenate([_vec(initial, fit_lens), [seed[n] for n in names]])
+    if fix_height is not None:
+        v[2] = float(fix_height)
     lam = 1e-2
     r = residual(v)
     cost = float(r @ r)
@@ -258,6 +263,8 @@ def solve(
             except np.linalg.LinAlgError:
                 lam *= 10
                 continue
+            if fix_height is not None:
+                delta[2] = 0.0
             cand = v + delta
             if fit_lens:
                 cand[5] = float(np.clip(cand[5], math.log(lens_range[0]), math.log(lens_range[1])))
@@ -306,7 +313,14 @@ def solve_camera(cam_cfg: dict[str, Any], *, fit_lens: bool | None = None) -> Ma
     res = tuple(int(v) for v in cam_cfg.get("resolution", (1920, 1080)))
     if fit_lens is None:
         fit_lens = not bool(cm.get("fix_lens", False))
-    return solve(points, (res[0], res[1]), params_from_config(cam_cfg), fit_lens=fit_lens)
+    fix_h = cm.get("fix_height_m")
+    return solve(
+        points,
+        (res[0], res[1]),
+        params_from_config(cam_cfg),
+        fit_lens=fit_lens,
+        fix_height=None if fix_h is None else float(fix_h),
+    )
 
 
 def apply_to_config(cam_cfg: dict[str, Any], result: MatchResult) -> dict[str, Any]:

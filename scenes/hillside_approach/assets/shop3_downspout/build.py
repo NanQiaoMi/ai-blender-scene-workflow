@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 701627ab094fdffb
+# kit-hash: 3c20f1d5960d7cf9
 import sys
 from pathlib import Path
 
@@ -18,7 +18,7 @@ MANIFEST = HERE.parents[1] / "scene_manifest.json"
 ASSET_ID = "shop3_downspout"
 PIECE = "downspout"
 PARAMS = {
-    "height": 7.4185,
+    "height": 9.5685,
     "offset": 0.5715,
 }
 ROLES = [

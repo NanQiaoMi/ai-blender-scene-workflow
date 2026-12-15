@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 523c77cf3930534a
+# kit-hash: 6575ca07f1cf77a1
 import sys
 from pathlib import Path
 
@@ -19,7 +19,7 @@ ASSET_ID = "hill_wall"
 PIECE = "retaining_wall"
 PARAMS = {
     "length": 27.48,
-    "height": 3.64,
+    "height": 5.12,
     "thickness": 0.9,
     "batter": 0.08,
     "pier_spacing": 4.0,

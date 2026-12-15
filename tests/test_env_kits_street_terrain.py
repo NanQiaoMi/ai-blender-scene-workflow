@@ -251,6 +251,23 @@ def test_dense_patch_adds_trees_inside_its_rect_and_keeps_the_sparse_forest() ->
     assert len(dense) <= 120
 
 
+def test_hill_peak_raises_a_knoll_and_keeps_the_pad_flat() -> None:
+    env = copy.deepcopy(_env(_manifest(), "land"))
+    tp = plan_terrain(env).parts[0].params
+    pad = tp["pad"]
+    cx, cy = (pad[0] + pad[2]) / 2, pad[3] + 30.0
+    base = terrain_height(cx, cy, tp)
+    env["params"].setdefault("hills", {})["peaks"] = [
+        {"at": [cx, cy], "height": 20.0, "radius": 15.0},
+        {"at": [cx, cy], "height": 5.0, "radius": 0.0},  # ignored
+    ]
+    tp2 = plan_terrain(env).parts[0].params
+    assert terrain_height(cx, cy, tp2) == pytest.approx(base + 20.0, abs=1e-6)
+    assert terrain_height(cx, cy + 16.0, tp2) == pytest.approx(terrain_height(cx, cy + 16.0, tp))
+    mid = ((pad[0] + pad[2]) / 2, (pad[1] + pad[3]) / 2)
+    assert terrain_height(*mid, tp2) == pytest.approx(terrain_height(*mid, tp))
+
+
 def test_dense_patch_is_trimmed_to_the_cap_and_validated() -> None:
     env = copy.deepcopy(_env(_manifest(), "land"))
     env["params"]["scatter"] = {

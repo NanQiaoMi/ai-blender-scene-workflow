@@ -109,6 +109,30 @@ def test_fixed_lens_and_too_few_points() -> None:
         solve(_points(truth)[:3], RES, truth)
 
 
+def test_fixed_height_holds_the_camera_z_and_fits_the_rest() -> None:
+    truth = CameraParams(np.array([2.4, -4.1, 1.15]), math.radians(102), math.radians(-4), 28.0)
+    start = CameraParams(np.array([2.05, -3.45, 1.9]), math.radians(110), 0.0, 28.0)
+    # the true height: everything else is recovered
+    res = solve(_points(truth), RES, start, fit_lens=False, fix_height=1.15)
+    assert res.params.location[2] == 1.15
+    assert res.rms_px < 0.05
+    assert res.params.location == pytest.approx(truth.location, abs=1e-3)
+    # a wrong height stays put and shows up as reprojection error instead
+    off = solve(_points(truth), RES, start, fit_lens=False, fix_height=1.9)
+    assert off.params.location[2] == 1.9
+    assert off.rms_px > 1.0
+    cfg = {
+        "location_m": [2.05, -3.45, 1.9],
+        "target_m": [-0.5, 4.0, 1.4],
+        "lens_mm": 28.0,
+        "resolution": list(RES),
+        "shot_spec": {
+            "camera_match": {"fix_lens": True, "fix_height_m": 1.15, "points": _points(truth)}
+        },
+    }
+    assert solve_camera(cfg).params.location[2] == 1.15
+
+
 def test_apply_to_config_keeps_aim_distance() -> None:
     cfg = {"location_m": [0, -3, 1], "target_m": [0, 3, 1], "lens_mm": 35.0}
     truth = CameraParams(np.array([1.0, -4.0, 1.5]), math.radians(90), 0.0, 30.0)
