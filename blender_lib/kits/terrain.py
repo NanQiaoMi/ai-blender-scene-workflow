@@ -106,6 +106,36 @@ def _pick(mix: Mapping[str, float], u: float) -> str:
     return next(iter(mix))
 
 
+DENSE_MAX_SLOPE = 48.0  # dense patches climb steeper slopes than the sparse forest
+
+
+def _dense_zones(sc: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    """``scatter.dense``: extra, denser forest patches (e.g. the slope a camera looks at)."""
+    zones = sc.get("dense") or []
+    return [z for z in zones if isinstance(z, Mapping)]
+
+
+def _dense_count(zone: Mapping[str, Any]) -> int:
+    try:
+        return max(0, int(zone.get("count", 0)))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _dense_rect(
+    zone: Mapping[str, Any], n: int, env_id: str, issues: list[KitIssue]
+) -> Rect | None:
+    try:
+        x0, y0, x1, y1 = (float(v) for v in zone.get("rect") or ())
+    except (TypeError, ValueError):
+        _issue(issues, env_id, "KIT_PARAM", f"scatter.dense[{n}].rect must be [x0, y0, x1, y1]")
+        return None
+    if x1 <= x0 or y1 <= y0:
+        _issue(issues, env_id, "KIT_PARAM", f"scatter.dense[{n}].rect needs x0 < x1 and y0 < y1")
+        return None
+    return (x0, y0, x1, y1)
+
+
 def plan_terrain(
     env: Mapping[str, Any],
     covers: Sequence[Rect] = (),
@@ -172,8 +202,17 @@ def plan_terrain(
                 f"up to {HARD_MAX_INSTANCES} if the shots really need more)",
             )
             count = cap
+        dense_total = sum(_dense_count(z) for z in _dense_zones(sc))
+        if count + dense_total > cap and dense_total:
+            _issue(
+                issues,
+                env_id,
+                "KIT_SCATTER_LIMIT",
+                f"scatter.count {count} + dense {dense_total} > max_instances {cap}; the dense "
+                "patches are trimmed (raise max_instances or lower scatter.count)",
+            )
         clear = [tuple(c) for r in raises for c in r.get("clear") or ()]
-        parts += _forest(env_id, tp, sc, list(covers) + clear, count, issues)
+        parts += _forest(env_id, tp, sc, list(covers) + clear, count, issues, max(0, cap - count))
 
     for part in parts:
         if len(f"{env_id}_{part.part}") > ASSET_ID_MAX:
@@ -193,6 +232,7 @@ def _forest(
     covers: Sequence[Rect],
     count: int,
     issues: list[KitIssue],
+    dense_budget: int = 0,
 ) -> list[KitPart]:
     W, D, seed = tp["width"], tp["depth"], int(tp["seed"])
     edge = 2.0
@@ -207,12 +247,13 @@ def _forest(
             _issue(issues, env_id, "KIT_PARAM", f"scatter.exclude[{n}] needs x0 < x1 and y0 < y1")
             continue
         exclude.append((x0, y0, x1, y1))
+    spacing = float(sc.get("min_spacing", 3.5))
     pts = generate_biome_scatter_points(
         (-W / 2 + edge, W / 2 - edge, -D / 2 + edge, D / 2 - edge),
         height_fn=lambda x, y: terrain_height(x, y, tp),
         exclude_rects=[(r[0], r[2], r[1], r[3]) for r in exclude],
         count=count,
-        min_spacing_m=float(sc.get("min_spacing", 3.5)),
+        min_spacing_m=spacing,
         min_altitude_m=float(sc.get("min_altitude", 0.3)),
         max_slope_deg=float(sc.get("max_slope", 34.0)),
         seed=int(sc.get("seed", seed + 7)),
@@ -221,13 +262,46 @@ def _forest(
     if not mix:
         _issue(issues, env_id, "KIT_PARAM", f"scatter.mix needs one of {sorted(SPECIES)}")
         return []
+    # (point, mix, steep-slope limit above which a point becomes a boulder)
+    tagged: list[tuple[Mapping[str, Any], Mapping[str, float], float]] = [
+        (pt, mix, STEEP_DEG) for pt in pts
+    ]
+    for n, zone in enumerate(_dense_zones(sc)):
+        if dense_budget <= 0:
+            break
+        rect = _dense_rect(zone, n, env_id, issues)
+        if rect is None:
+            continue
+        zmix = {k: float(v) for k, v in (zone.get("mix") or mix).items() if k in SPECIES} or mix
+        want = min(_dense_count(zone), dense_budget)
+        zs = float(zone.get("min_spacing", spacing))
+        got = generate_biome_scatter_points(
+            (rect[0], rect[2], rect[1], rect[3]),
+            height_fn=lambda x, y: terrain_height(x, y, tp),
+            exclude_rects=[(r[0], r[2], r[1], r[3]) for r in exclude],
+            count=want,
+            min_spacing_m=zs,
+            min_altitude_m=float(zone.get("min_altitude", sc.get("min_altitude", 0.3))),
+            max_slope_deg=float(zone.get("max_slope", DENSE_MAX_SLOPE)),
+            seed=int(zone.get("seed", seed + 101 + 13 * n)),
+        )
+        near = min(zs, spacing) ** 2
+        steep = float(zone.get("boulder_slope", DENSE_MAX_SLOPE))
+        for pt in got:  # earlier points (the sparse forest, earlier patches) keep their places
+            if dense_budget <= 0:
+                break
+            x, y = pt["x"], pt["y"]
+            if any((x - q["x"]) ** 2 + (y - q["y"]) ** 2 < near for q, _m, _s in tagged):
+                continue
+            tagged.append((pt, zmix, steep))
+            dense_budget -= 1
     groups: dict[tuple[str, int], list[tuple[Any, float, float]]] = {}
     broadleaf_levels = sc.get("broadleaf_levels")
     strata = bool(sc.get("strata", False))
-    for i, pt in enumerate(pts):
-        kind = "boulder" if pt["slope_deg"] > STEEP_DEG else _pick(mix, _hash(i, seed, 21))
-        if kind not in mix:
-            kind = _pick(mix, _hash(i, seed, 21))
+    for i, (pt, pmix, steep) in enumerate(tagged):
+        kind = "boulder" if pt["slope_deg"] > steep else _pick(pmix, _hash(i, seed, 21))
+        if kind not in pmix:
+            kind = _pick(pmix, _hash(i, seed, 21))
         var = 0 if _hash(i, seed, 22) < 0.5 else 1
         piece, _roles, _coll, key, values, sink = SPECIES[kind]
         prm: dict[str, Any] = {key: values[var], "seed": seed + 31 * var + len(kind)}

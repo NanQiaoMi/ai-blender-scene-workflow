@@ -218,6 +218,55 @@ def test_scatter_limit_codes_and_cap() -> None:
     assert [p.piece for p in plan.parts] == ["terrain"]
 
 
+def _forest_points(plan) -> list[tuple[float, float, str]]:
+    return [
+        (loc[0], loc[1], part.piece) for part in plan.parts[1:] for loc, _d, _s in _placements(part)
+    ]
+
+
+def test_dense_patch_adds_trees_inside_its_rect_and_keeps_the_sparse_forest() -> None:
+    env = copy.deepcopy(_env(_manifest(), "land"))
+    env["params"]["scatter"] = {"count": 30, "max_instances": 120}
+    sparse = _forest_points(plan_terrain(env))
+    tp = plan_terrain(env).parts[0].params
+    hill = [(x, y) for x in range(-60, 61, 4) for y in range(-60, 61, 4)]
+    hill = [(x, y) for x, y in hill if terrain_height(x, y, tp) > 2.0]
+    assert hill, "the demo terrain needs a hill to put the patch on"
+    xs, ys = [x for x, _ in hill], [y for _, y in hill]
+    rect = [min(xs), min(ys), max(xs), max(ys)]
+    env["params"]["scatter"]["dense"] = [
+        {"rect": rect, "count": 60, "min_spacing": 2.5, "mix": {"conifer": 1.0}}
+    ]
+    plan = plan_terrain(env)
+    dense = _forest_points(plan)
+    assert "KIT_SCATTER_LIMIT" not in _codes(plan)
+    # the sparse forest keeps every tree where it was; the patch only adds trees
+    for x, y, _piece in sparse:
+        assert any(abs(x - a) < 1e-6 and abs(y - b) < 1e-6 for a, b, _p in dense)
+    added = [pt for pt in dense if not any(pt[:2] == q[:2] for q in sparse)]
+    assert 20 <= len(added) <= 60
+    for x, y, piece in added:
+        assert rect[0] <= x <= rect[2] and rect[1] <= y <= rect[3]
+        assert piece in ("tree_conifer", "boulder")
+    assert len(dense) <= 120
+
+
+def test_dense_patch_is_trimmed_to_the_cap_and_validated() -> None:
+    env = copy.deepcopy(_env(_manifest(), "land"))
+    env["params"]["scatter"] = {
+        "count": 30,
+        "max_instances": 40,
+        "dense": [{"rect": [-60, -60, 60, 60], "count": 80, "min_spacing": 2.0}],
+    }
+    plan = plan_terrain(env)
+    assert "KIT_SCATTER_LIMIT" in _codes(plan)
+    assert len(_forest_points(plan)) <= 40
+    env["params"]["scatter"]["dense"] = [{"rect": [5, 5, 1, 1], "count": 10}]
+    assert "KIT_PARAM" in _codes(plan_terrain(env))
+    env["params"]["scatter"]["dense"] = [{"rect": "nope", "count": 10}]
+    assert "KIT_PARAM" in _codes(plan_terrain(env))
+
+
 def test_cover_off_the_pad_is_reported() -> None:
     manifest = _manifest()
     _env(manifest, "land")["params"]["pad"] = [-20.0, -10.0, 20.0, 10.0]

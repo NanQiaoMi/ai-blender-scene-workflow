@@ -42,14 +42,14 @@
       ],
       "lens_mm": 28.0,
       "location_m": [
-        -0.073,
-        -2.893,
-        2.787
+        -0.219,
+        -9.621,
+        6.469
       ],
       "target_m": [
-        -0.06,
-        24.191,
-        -0.011
+        -0.037,
+        21.486,
+        0.284
       ],
       "dof_fstop": 8.0,
       "is_active": true,
@@ -60,13 +60,13 @@
         "environment": "street",
         "summary": "参道尽头仰望：两侧町屋夹出一条参道，正中花岗岩石阶升上挡土墙平台，平台上一对石灯笼与三间石牌坊，背后是满山针叶林。",
         "design_notes": [
-          "两侧町屋紧贴画框左右边，压住画面约 1/4 宽；当前机位（y=-9）两侧町屋都在画外，粘土图里只剩空地与远山",
-          "石阶在参考图里约 25 级、挡土墙高约等于一层半町屋；清单 18 级、墙高 2.88m，比例偏矮",
-          "牌坊顶到画面约 1/10 高，屋脊在林线以下；背景山坡被针叶林满铺，不露土",
+          "两侧町屋紧贴画框左右边，压住画面约 1/4 宽（2026-12-15 起町屋整排北移 14.5m、左排外移 1.95m、右排外移 3.25m，前柱对上反求位置）",
+          "石阶在参考图里约 28 级、一跑到顶无平台；2026-12-15 起清单为 28 级 × 0.13m（平台高 3.64m）、踏面 0.28m、内宽 5.5m、厚颊墙 0.95m（含颊墙约 7.5m 宽）",
+          "牌坊顶到画面约 1/10 高，屋脊在林线以下；背景山坡被针叶林满铺，不露土（2026-12-15 起 terrain scatter.dense 在牌坊后山坡加密 170 棵，山坡过渡放缓到 26m）",
           "町屋前有低矮花岗岩花池与灌木，清单里还没有这类资产",
           "路灯是深绿铸铁单臂鹅颈灯，左右各一根立在人行道外沿",
-          "相机反求（2026-12-12，RMS 4.1px，28mm 固定）：参考图石阶更陡——顶沿约在 y≈11.5、平台高约 2.3m（清单 y=14.5、2.88m）；牌坊约在 y≈21.3（清单 19.6）",
-          "反求出的两侧町屋门廊前柱在 x≈-4.3 / +5.1、y≈6.1~6.3，即紧挨石阶脚；清单町屋止于 y=-3，整排要北移约 9m 才能在这个机位里夹住画面"
+          "相机反求（2026-12-15，RMS 5.4px，28mm 固定）：参考图的透视与按路灯/门估的尺度对不上，取石阶宽 7.5m + 平台高 3.64m 固定后解出相机高约 6.5m（能看到每级踏面与平台地面，与参考一致）",
+          "反求出的两侧町屋门廊前柱在 x≈-7.7 / +9.0、y≈5.9~6.2，即紧挨石阶脚；清单町屋已按此北移，参道车行道 7m、人行道左 3.1m / 右 4.4m（不压町屋踏步）"
         ],
         "elements": [
           {
@@ -351,8 +351,8 @@
             {
               "label": "stair foot, left cheek outer corner",
               "world": [
-                -2.09,
-                6.57,
+                -3.74,
+                6.575,
                 0.0
               ],
               "image": [
@@ -363,8 +363,8 @@
             {
               "label": "stair foot, right cheek outer corner",
               "world": [
-                2.09,
-                6.57,
+                3.74,
+                6.575,
                 0.0
               ],
               "image": [
@@ -375,8 +375,8 @@
             {
               "label": "bottom step, left inner end",
               "world": [
-                -1.6,
-                6.57,
+                -2.75,
+                6.575,
                 0.0
               ],
               "image": [
@@ -387,8 +387,8 @@
             {
               "label": "bottom step, right inner end",
               "world": [
-                1.6,
-                6.57,
+                2.75,
+                6.575,
                 0.0
               ],
               "image": [
@@ -399,9 +399,9 @@
             {
               "label": "top tread nosing, left end",
               "world": [
-                -1.6,
+                -2.75,
                 "y_stair_top",
-                "z_terrace"
+                3.64
               ],
               "image": [
                 0.417,
@@ -411,9 +411,9 @@
             {
               "label": "top tread nosing, right end",
               "world": [
-                1.6,
+                2.75,
                 "y_stair_top",
-                "z_terrace"
+                3.64
               ],
               "image": [
                 0.59,
@@ -425,7 +425,7 @@
               "world": [
                 -1.8,
                 "y_paifang",
-                "z_terrace"
+                3.64
               ],
               "image": [
                 0.441,
@@ -437,7 +437,7 @@
               "world": [
                 1.8,
                 "y_paifang",
-                "z_terrace"
+                3.64
               ],
               "image": [
                 0.564,
@@ -449,7 +449,7 @@
               "world": [
                 -4.3,
                 "y_paifang",
-                "z_terrace"
+                3.64
               ],
               "image": [
                 0.365,
@@ -461,7 +461,7 @@
               "world": [
                 4.3,
                 "y_paifang",
-                "z_terrace"
+                3.64
               ],
               "image": [
                 0.64,
@@ -948,14 +948,14 @@
       ],
       "lens_mm": 28.0,
       "location_m": [
-        4.04,
-        -21.622,
-        14.038
+        4.466,
+        -27.451,
+        13.973
       ],
       "target_m": [
-        -7.641,
-        28.149,
-        -11.796
+        -7.081,
+        24.094,
+        -8.178
       ],
       "dof_fstop": 8.0,
       "is_active": false,
@@ -1287,8 +1287,8 @@
             {
               "label": "bottom step, left inner end",
               "world": [
-                -1.6,
-                6.57,
+                -2.75,
+                6.575,
                 0.0
               ],
               "image": [
@@ -1299,8 +1299,8 @@
             {
               "label": "bottom step, right inner end",
               "world": [
-                1.6,
-                6.57,
+                2.75,
+                6.575,
                 0.0
               ],
               "image": [
@@ -1311,7 +1311,7 @@
             {
               "label": "top tread nosing, left end",
               "world": [
-                -1.6,
+                -2.75,
                 "y_stair_top",
                 "z_terrace"
               ],
@@ -1323,7 +1323,7 @@
             {
               "label": "top tread nosing, right end",
               "world": [
-                1.6,
+                2.75,
                 "y_stair_top",
                 "z_terrace"
               ],
@@ -1590,10 +1590,10 @@
       "tier": "auto",
       "params": {
         "length": 36.0,
-        "carriageway": 5.0,
+        "carriageway": 7.0,
         "sidewalks": {
-          "north": 2.0,
-          "south": 2.0
+          "north": 3.1,
+          "south": 4.4
         },
         "markings": {
           "centre_line": false
@@ -1616,8 +1616,8 @@
       "name": "参道町屋 1",
       "zone": "zone_shops",
       "origin_m": [
-        -11.85,
-        -21.0,
+        -13.8,
+        -6.5,
         0.0
       ],
       "rotation_deg_z": 90.0,
@@ -1654,8 +1654,8 @@
       "name": "参道町屋 2",
       "zone": "zone_shops",
       "origin_m": [
-        -11.85,
-        -8.5,
+        -13.8,
+        6.0,
         0.0
       ],
       "rotation_deg_z": 90.0,
@@ -1692,8 +1692,8 @@
       "name": "参道町屋 3",
       "zone": "zone_shops",
       "origin_m": [
-        11.85,
-        -21.0,
+        15.1,
+        -6.5,
         0.0
       ],
       "rotation_deg_z": -90.0,
@@ -1730,8 +1730,8 @@
       "name": "参道町屋 4",
       "zone": "zone_shops",
       "origin_m": [
-        11.85,
-        -8.5,
+        15.1,
+        6.0,
         0.0
       ],
       "rotation_deg_z": -90.0,
@@ -1776,22 +1776,26 @@
       "tier": "auto",
       "params": {
         "stairs": {
-          "width": 4.6,
-          "steps": 27
+          "width": 5.5,
+          "cheek": 0.95,
+          "steps": 28,
+          "rise": 0.13,
+          "run": 0.28,
+          "landing_every": 0
         },
         "walls": {
           "left": 10.0,
           "right": 10.0
         },
         "paifang": {
-          "at": 4.5,
-          "height": 6.2
+          "at": 2.2,
+          "height": 5.9
         },
         "lanterns": {
           "at": [
-            2.0,
-            9.0
-          ]
+            0.9
+          ],
+          "offset": 3.0
         },
         "seed": 5,
         "masonry_v2": true
@@ -1821,7 +1825,7 @@
         ],
         "hills": {
           "amplitude": 16.0,
-          "transition": 16.0,
+          "transition": 26.0,
           "rise": [
             "north",
             "east",
@@ -1829,7 +1833,7 @@
           ]
         },
         "scatter": {
-          "max_instances": 160,
+          "max_instances": 300,
           "min_spacing": 2.8,
           "mix": {
             "broadleaf": 0.3,
@@ -1837,7 +1841,26 @@
             "shrub": 0.17,
             "boulder": 0.08
           },
-          "strata": true
+          "strata": true,
+          "count": 110,
+          "dense": [
+            {
+              "rect": [
+                -46.0,
+                26.0,
+                46.0,
+                64.0
+              ],
+              "count": 170,
+              "min_spacing": 3.0,
+              "mix": {
+                "conifer": 0.62,
+                "broadleaf": 0.3,
+                "shrub": 0.08
+              },
+              "boulder_slope": 44.0
+            }
+          ]
         },
         "seed": 21
       }
@@ -1852,12 +1875,12 @@
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 12.0,
-        "depth_y": 9.294,
+        "depth_y": 14.794,
         "height_z": 0.35
       },
       "transform": {
         "location_m": [
-          0.0,
+          0.65,
           -24.0,
           -0.35
         ],
@@ -1920,7 +1943,7 @@
       },
       "transform": {
         "location_m": [
-          -3.1,
+          -4.1,
           -24.0,
           0.0
         ],
@@ -1981,7 +2004,7 @@
       },
       "transform": {
         "location_m": [
-          -2.27,
+          -3.27,
           -24.0,
           -0.2
         ],
@@ -2036,8 +2059,8 @@
       },
       "transform": {
         "location_m": [
-          -15.65,
-          -21.0,
+          -17.6,
+          -6.5,
           0.0
         ],
         "rotation_deg": [
@@ -2098,8 +2121,8 @@
       },
       "transform": {
         "location_m": [
-          -8.05,
-          -21.0,
+          -10.0,
+          -6.5,
           0.0
         ],
         "rotation_deg": [
@@ -2165,8 +2188,8 @@
       },
       "transform": {
         "location_m": [
-          -11.85,
-          -15.7,
+          -13.8,
+          -1.2,
           0.0
         ],
         "rotation_deg": [
@@ -2232,8 +2255,8 @@
       },
       "transform": {
         "location_m": [
-          -11.85,
-          -26.3,
+          -13.8,
+          -11.8,
           0.0
         ],
         "rotation_deg": [
@@ -2299,8 +2322,8 @@
       },
       "transform": {
         "location_m": [
-          -7.895,
-          -17.6267,
+          -9.845,
+          -3.1267,
           1.38
         ],
         "rotation_deg": [
@@ -2361,8 +2384,8 @@
       },
       "transform": {
         "location_m": [
-          -8.05,
-          -20.566,
+          -10.0,
+          -6.066,
           0.454
         ],
         "rotation_deg": [
@@ -2423,8 +2446,8 @@
       },
       "transform": {
         "location_m": [
-          -8.05,
-          -21.434,
+          -10.0,
+          -6.934,
           0.454
         ],
         "rotation_deg": [
@@ -2485,8 +2508,8 @@
       },
       "transform": {
         "location_m": [
-          -7.81,
-          -19.3133,
+          -9.76,
+          -4.8133,
           0.0
         ],
         "rotation_deg": [
@@ -2540,8 +2563,8 @@
       },
       "transform": {
         "location_m": [
-          -15.66,
-          -15.69,
+          -17.61,
+          -1.19,
           0.0
         ],
         "rotation_deg": [
@@ -2595,8 +2618,8 @@
       },
       "transform": {
         "location_m": [
-          -11.85,
-          -21.0,
+          -13.8,
+          -6.5,
           7.35
         ],
         "rotation_deg": [
@@ -2657,8 +2680,8 @@
       },
       "transform": {
         "location_m": [
-          -16.5315,
-          -21.0,
+          -18.4815,
+          -6.5,
           7.3885
         ],
         "rotation_deg": [
@@ -2717,8 +2740,8 @@
       },
       "transform": {
         "location_m": [
-          -11.85,
-          -14.8185,
+          -13.8,
+          -0.3185,
           7.4685
         ],
         "rotation_deg": [
@@ -2777,8 +2800,8 @@
       },
       "transform": {
         "location_m": [
-          -16.2458,
-          -16.06,
+          -18.1958,
+          -1.56,
           0.0
         ],
         "rotation_deg": [
@@ -2833,8 +2856,8 @@
       },
       "transform": {
         "location_m": [
-          -6.325,
-          -21.0,
+          -8.275,
+          -6.5,
           0.0
         ],
         "rotation_deg": [
@@ -2888,8 +2911,8 @@
       },
       "transform": {
         "location_m": [
-          -6.75,
-          -21.0,
+          -8.7,
+          -6.5,
           0.45
         ],
         "rotation_deg": [
@@ -2949,8 +2972,8 @@
       },
       "transform": {
         "location_m": [
-          -15.65,
-          -8.5,
+          -17.6,
+          6.0,
           0.0
         ],
         "rotation_deg": [
@@ -3011,8 +3034,8 @@
       },
       "transform": {
         "location_m": [
-          -8.05,
-          -8.5,
+          -10.0,
+          6.0,
           0.0
         ],
         "rotation_deg": [
@@ -3078,8 +3101,8 @@
       },
       "transform": {
         "location_m": [
-          -11.85,
-          -3.2,
+          -13.8,
+          11.3,
           0.0
         ],
         "rotation_deg": [
@@ -3145,8 +3168,8 @@
       },
       "transform": {
         "location_m": [
-          -11.85,
           -13.8,
+          0.7,
           0.0
         ],
         "rotation_deg": [
@@ -3212,8 +3235,8 @@
       },
       "transform": {
         "location_m": [
-          -7.895,
-          -5.1267,
+          -9.845,
+          9.3733,
           1.38
         ],
         "rotation_deg": [
@@ -3274,8 +3297,8 @@
       },
       "transform": {
         "location_m": [
-          -8.05,
-          -8.066,
+          -10.0,
+          6.434,
           0.454
         ],
         "rotation_deg": [
@@ -3336,8 +3359,8 @@
       },
       "transform": {
         "location_m": [
-          -8.05,
-          -8.934,
+          -10.0,
+          5.566,
           0.454
         ],
         "rotation_deg": [
@@ -3398,8 +3421,8 @@
       },
       "transform": {
         "location_m": [
-          -7.81,
-          -6.8133,
+          -9.76,
+          7.6867,
           0.0
         ],
         "rotation_deg": [
@@ -3453,8 +3476,8 @@
       },
       "transform": {
         "location_m": [
-          -15.66,
-          -3.19,
+          -17.61,
+          11.31,
           0.0
         ],
         "rotation_deg": [
@@ -3508,8 +3531,8 @@
       },
       "transform": {
         "location_m": [
-          -11.85,
-          -8.5,
+          -13.8,
+          6.0,
           7.35
         ],
         "rotation_deg": [
@@ -3570,8 +3593,8 @@
       },
       "transform": {
         "location_m": [
-          -16.5315,
-          -8.5,
+          -18.4815,
+          6.0,
           7.3885
         ],
         "rotation_deg": [
@@ -3630,8 +3653,8 @@
       },
       "transform": {
         "location_m": [
-          -16.2458,
-          -3.56,
+          -18.1958,
+          10.94,
           0.0
         ],
         "rotation_deg": [
@@ -3686,8 +3709,8 @@
       },
       "transform": {
         "location_m": [
-          -6.325,
-          -8.5,
+          -8.275,
+          6.0,
           0.0
         ],
         "rotation_deg": [
@@ -3741,8 +3764,8 @@
       },
       "transform": {
         "location_m": [
-          -6.75,
-          -8.5,
+          -8.7,
+          6.0,
           0.45
         ],
         "rotation_deg": [
@@ -3802,8 +3825,8 @@
       },
       "transform": {
         "location_m": [
-          15.65,
-          -21.0,
+          18.9,
+          -6.5,
           0.0
         ],
         "rotation_deg": [
@@ -3864,8 +3887,8 @@
       },
       "transform": {
         "location_m": [
-          8.05,
-          -21.0,
+          11.3,
+          -6.5,
           0.0
         ],
         "rotation_deg": [
@@ -3931,8 +3954,8 @@
       },
       "transform": {
         "location_m": [
-          11.85,
-          -26.3,
+          15.1,
+          -11.8,
           0.0
         ],
         "rotation_deg": [
@@ -3998,8 +4021,8 @@
       },
       "transform": {
         "location_m": [
-          11.85,
-          -15.7,
+          15.1,
+          -1.2,
           0.0
         ],
         "rotation_deg": [
@@ -4065,8 +4088,8 @@
       },
       "transform": {
         "location_m": [
-          7.895,
-          -24.3733,
+          11.145,
+          -9.8733,
           1.38
         ],
         "rotation_deg": [
@@ -4127,8 +4150,8 @@
       },
       "transform": {
         "location_m": [
-          8.05,
-          -21.434,
+          11.3,
+          -6.934,
           0.454
         ],
         "rotation_deg": [
@@ -4189,8 +4212,8 @@
       },
       "transform": {
         "location_m": [
-          8.05,
-          -20.566,
+          11.3,
+          -6.066,
           0.454
         ],
         "rotation_deg": [
@@ -4251,8 +4274,8 @@
       },
       "transform": {
         "location_m": [
-          7.81,
-          -22.6867,
+          11.06,
+          -8.1867,
           0.0
         ],
         "rotation_deg": [
@@ -4306,8 +4329,8 @@
       },
       "transform": {
         "location_m": [
-          15.66,
-          -26.31,
+          18.91,
+          -11.81,
           0.0
         ],
         "rotation_deg": [
@@ -4361,8 +4384,8 @@
       },
       "transform": {
         "location_m": [
-          11.85,
-          -21.0,
+          15.1,
+          -6.5,
           7.35
         ],
         "rotation_deg": [
@@ -4423,8 +4446,8 @@
       },
       "transform": {
         "location_m": [
-          16.5315,
-          -21.0,
+          19.7815,
+          -6.5,
           7.3885
         ],
         "rotation_deg": [
@@ -4483,8 +4506,8 @@
       },
       "transform": {
         "location_m": [
-          16.2458,
-          -25.94,
+          19.4958,
+          -11.44,
           0.0
         ],
         "rotation_deg": [
@@ -4539,8 +4562,8 @@
       },
       "transform": {
         "location_m": [
-          6.325,
-          -21.0,
+          9.575,
+          -6.5,
           0.0
         ],
         "rotation_deg": [
@@ -4594,8 +4617,8 @@
       },
       "transform": {
         "location_m": [
-          6.75,
-          -21.0,
+          10.0,
+          -6.5,
           0.45
         ],
         "rotation_deg": [
@@ -4655,8 +4678,8 @@
       },
       "transform": {
         "location_m": [
-          15.65,
-          -8.5,
+          18.9,
+          6.0,
           0.0
         ],
         "rotation_deg": [
@@ -4717,8 +4740,8 @@
       },
       "transform": {
         "location_m": [
-          8.05,
-          -8.5,
+          11.3,
+          6.0,
           0.0
         ],
         "rotation_deg": [
@@ -4784,8 +4807,8 @@
       },
       "transform": {
         "location_m": [
-          11.85,
-          -13.8,
+          15.1,
+          0.7,
           0.0
         ],
         "rotation_deg": [
@@ -4851,8 +4874,8 @@
       },
       "transform": {
         "location_m": [
-          11.85,
-          -3.2,
+          15.1,
+          11.3,
           0.0
         ],
         "rotation_deg": [
@@ -4918,8 +4941,8 @@
       },
       "transform": {
         "location_m": [
-          7.895,
-          -11.8733,
+          11.145,
+          2.6267,
           1.38
         ],
         "rotation_deg": [
@@ -4980,8 +5003,8 @@
       },
       "transform": {
         "location_m": [
-          8.05,
-          -8.934,
+          11.3,
+          5.566,
           0.454
         ],
         "rotation_deg": [
@@ -5042,8 +5065,8 @@
       },
       "transform": {
         "location_m": [
-          8.05,
-          -8.066,
+          11.3,
+          6.434,
           0.454
         ],
         "rotation_deg": [
@@ -5104,8 +5127,8 @@
       },
       "transform": {
         "location_m": [
-          7.81,
-          -10.1867,
+          11.06,
+          4.3133,
           0.0
         ],
         "rotation_deg": [
@@ -5159,8 +5182,8 @@
       },
       "transform": {
         "location_m": [
-          15.66,
-          -13.81,
+          18.91,
+          0.69,
           0.0
         ],
         "rotation_deg": [
@@ -5214,8 +5237,8 @@
       },
       "transform": {
         "location_m": [
-          11.85,
-          -8.5,
+          15.1,
+          6.0,
           7.35
         ],
         "rotation_deg": [
@@ -5276,8 +5299,8 @@
       },
       "transform": {
         "location_m": [
-          16.5315,
-          -8.5,
+          19.7815,
+          6.0,
           7.3885
         ],
         "rotation_deg": [
@@ -5336,8 +5359,8 @@
       },
       "transform": {
         "location_m": [
-          11.85,
-          -14.6815,
+          15.1,
+          -0.1815,
           7.4685
         ],
         "rotation_deg": [
@@ -5396,8 +5419,8 @@
       },
       "transform": {
         "location_m": [
-          16.2458,
-          -13.44,
+          19.4958,
+          1.06,
           0.0
         ],
         "rotation_deg": [
@@ -5452,8 +5475,8 @@
       },
       "transform": {
         "location_m": [
-          6.325,
-          -8.5,
+          9.575,
+          6.0,
           0.0
         ],
         "rotation_deg": [
@@ -5507,8 +5530,8 @@
       },
       "transform": {
         "location_m": [
-          6.75,
-          -8.5,
+          10.0,
+          6.0,
           0.45
         ],
         "rotation_deg": [
@@ -5562,14 +5585,14 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 5.56,
-        "depth_y": 12.545,
-        "height_z": 4.97
+        "width_x": 7.46,
+        "depth_y": 7.865,
+        "height_z": 4.29
       },
       "transform": {
         "location_m": [
           0.0,
-          12.8475,
+          10.5075,
           0.0
         ],
         "rotation_deg": [
@@ -5591,11 +5614,6 @@
         {
           "name": "step_stones",
           "description": "逐级踏步石（前缘倒角、踩踏下凹）",
-          "material_slot": "SLOT_STONE_STEP"
-        },
-        {
-          "name": "landings",
-          "description": "中间平台铺石",
           "material_slot": "SLOT_STONE_STEP"
         },
         {
@@ -5647,12 +5665,12 @@
             "priority": "P1",
             "expect": {
               "x": [
-                4.5,
-                6.5
+                6.5,
+                8.0
               ]
             },
             "source_ref": "refs/01_stairs_up.png",
-            "notes": "含两侧颊墙约 5–6 m 宽（参照路灯 4.2 m 高估算）"
+            "notes": "含两侧厚颊墙约 7–7.5 m 宽（2026-12-15 按 Cam_01 相机反求的石阶/牌坊比例定；路灯估算的 5–6 m 与踏步数、平台高度对不上）"
           },
           {
             "name": "drum_stones",
@@ -5692,14 +5710,14 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 25.58,
+        "width_x": 27.48,
         "depth_y": 1.179,
-        "height_z": 4.46
+        "height_z": 3.78
       },
       "transform": {
         "location_m": [
           0.0,
-          19.0829,
+          14.4573,
           0.0
         ],
         "rotation_deg": [
@@ -5764,12 +5782,12 @@
             "priority": "P0",
             "expect": {
               "z": [
-                3.9,
-                5.5
+                3.5,
+                5.0
               ]
             },
             "source_ref": "refs/01_stairs_up.png",
-            "notes": "挡土墙顶与最上一级齐平（约 28 × 0.15 m）再加压顶"
+            "notes": "挡土墙顶与最上一级齐平（28 × 0.13 m ≈ 3.64 m）再加压顶；2026-12-15 按相机反求比例下调"
           }
         ],
         "refs": [
@@ -5791,8 +5809,8 @@
       "transform": {
         "location_m": [
           0.0,
-          26.1544,
-          4.2
+          21.5288,
+          3.52
         ],
         "rotation_deg": [
           0.0,
@@ -5842,13 +5860,13 @@
       "dimensions_m": {
         "width_x": 9.876,
         "depth_y": 2.26,
-        "height_z": 6.2
+        "height_z": 5.9
       },
       "transform": {
         "location_m": [
           0.0,
-          24.1744,
-          4.3
+          17.2488,
+          3.62
         ],
         "rotation_deg": [
           0.0,
@@ -5976,9 +5994,9 @@
       },
       "transform": {
         "location_m": [
-          -2.3,
-          21.6744,
-          4.3
+          -3.0,
+          15.9488,
+          3.62
         ],
         "rotation_deg": [
           0.0,
@@ -6119,7 +6137,7 @@
         "location_m": [
           56.776,
           -6.5246,
-          16.208
+          14.3184
         ],
         "rotation_deg": [
           0.0,
@@ -6172,14 +6190,14 @@
       },
       "transform": {
         "location_m": [
-          -33.6966,
-          -45.6972,
-          2.7734
+          -40.6505,
+          -11.7429,
+          3.366
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -28.2
+          -36.8
         ],
         "scale": [
           1.0,
@@ -6227,14 +6245,14 @@
       },
       "transform": {
         "location_m": [
-          0.7573,
-          55.9571,
-          22.0476
+          -40.7465,
+          -54.071,
+          3.0747
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -73.4
+          175.7
         ],
         "scale": [
           1.0,
@@ -6285,7 +6303,7 @@
         "location_m": [
           -52.9447,
           -46.5698,
-          10.764
+          8.2034
         ],
         "rotation_deg": [
           0.0,
@@ -6339,14 +6357,14 @@
       },
       "transform": {
         "location_m": [
-          -48.2594,
-          -42.5203,
-          9.5571
+          35.8177,
+          -36.5387,
+          0.6941
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          72.4
+          -16.1
         ],
         "scale": [
           1.0,
@@ -6397,7 +6415,7 @@
         "location_m": [
           -44.1253,
           54.6628,
-          20.9076
+          19.2626
         ],
         "rotation_deg": [
           0.0,
@@ -6451,14 +6469,14 @@
       },
       "transform": {
         "location_m": [
-          -10.8464,
-          -61.7317,
-          3.1509
+          -50.9683,
+          -55.4415,
+          6.9349
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          99.9
+          100.1
         ],
         "scale": [
           1.0,
@@ -6507,14 +6525,14 @@
       },
       "transform": {
         "location_m": [
-          -58.2947,
-          32.7236,
-          23.4429
+          37.9803,
+          -9.3813,
+          1.7494
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -40.4
+          84.7
         ],
         "scale": [
           1.0,
@@ -6558,7 +6576,7 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          0.0,
+          0.65,
           -12.0,
           -0.35
         ],
@@ -6588,7 +6606,7 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          0.0,
+          0.65,
           0.0,
           -0.35
         ],
@@ -6618,7 +6636,7 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          3.1,
+          4.1,
           -12.0,
           0.0
         ],
@@ -6648,7 +6666,7 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -3.1,
+          -4.1,
           0.0,
           0.0
         ],
@@ -6678,7 +6696,7 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          2.27,
+          3.27,
           -24.0,
           -0.2
         ],
@@ -6708,7 +6726,7 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -2.27,
+          -3.27,
           -12.0,
           -0.2
         ],
@@ -6738,7 +6756,7 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          2.27,
+          3.27,
           -12.0,
           -0.2
         ],
@@ -6768,7 +6786,7 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -2.27,
+          -3.27,
           0.0,
           -0.2
         ],
@@ -6798,7 +6816,7 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          2.27,
+          3.27,
           0.0,
           -0.2
         ],
@@ -6828,8 +6846,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.895,
-          -24.3733,
+          -9.845,
+          -9.8733,
           1.38
         ],
         "rotation_deg": [
@@ -6858,8 +6876,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.895,
-          -17.6267,
+          -9.845,
+          -3.1267,
           4.88
         ],
         "rotation_deg": [
@@ -6888,8 +6906,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.895,
-          -21.0,
+          -9.845,
+          -6.5,
           4.88
         ],
         "rotation_deg": [
@@ -6918,8 +6936,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.895,
-          -24.3733,
+          -9.845,
+          -9.8733,
           4.88
         ],
         "rotation_deg": [
@@ -6948,8 +6966,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -13.63,
-          -15.545,
+          -15.58,
+          -1.045,
           1.38
         ],
         "rotation_deg": [
@@ -6978,8 +6996,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -10.07,
-          -15.545,
+          -12.02,
+          -1.045,
           1.38
         ],
         "rotation_deg": [
@@ -7008,8 +7026,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -13.63,
-          -15.545,
+          -15.58,
+          -1.045,
           4.88
         ],
         "rotation_deg": [
@@ -7038,8 +7056,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -10.07,
-          -15.545,
+          -12.02,
+          -1.045,
           4.88
         ],
         "rotation_deg": [
@@ -7068,8 +7086,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -10.07,
-          -26.455,
+          -12.02,
+          -11.955,
           1.38
         ],
         "rotation_deg": [
@@ -7098,8 +7116,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -13.63,
-          -26.455,
+          -15.58,
+          -11.955,
           1.38
         ],
         "rotation_deg": [
@@ -7128,8 +7146,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -10.07,
-          -26.455,
+          -12.02,
+          -11.955,
           4.88
         ],
         "rotation_deg": [
@@ -7158,8 +7176,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -13.63,
-          -26.455,
+          -15.58,
+          -11.955,
           4.88
         ],
         "rotation_deg": [
@@ -7188,8 +7206,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.81,
-          -22.6867,
+          -9.76,
+          -8.1867,
           0.0
         ],
         "rotation_deg": [
@@ -7218,8 +7236,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -11.85,
-          -15.46,
+          -13.8,
+          -0.96,
           0.0
         ],
         "rotation_deg": [
@@ -7248,8 +7266,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -11.85,
-          -26.54,
+          -13.8,
+          -12.04,
           0.0
         ],
         "rotation_deg": [
@@ -7278,8 +7296,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -15.66,
-          -26.31,
+          -17.61,
+          -11.81,
           0.0
         ],
         "rotation_deg": [
@@ -7308,8 +7326,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -8.04,
-          -26.31,
+          -9.99,
+          -11.81,
           0.0
         ],
         "rotation_deg": [
@@ -7338,8 +7356,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -8.04,
-          -15.69,
+          -9.99,
+          -1.19,
           0.0
         ],
         "rotation_deg": [
@@ -7368,8 +7386,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.1685,
-          -21.0,
+          -9.1185,
+          -6.5,
           7.3885
         ],
         "rotation_deg": [
@@ -7398,8 +7416,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -11.85,
-          -27.1815,
+          -13.8,
+          -12.6815,
           7.4685
         ],
         "rotation_deg": [
@@ -7428,8 +7446,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -16.2458,
-          -25.94,
+          -18.1958,
+          -11.44,
           0.0
         ],
         "rotation_deg": [
@@ -7458,8 +7476,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.4542,
-          -16.06,
+          -9.4042,
+          -1.56,
           0.0
         ],
         "rotation_deg": [
@@ -7488,8 +7506,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.4542,
-          -25.94,
+          -9.4042,
+          -11.44,
           0.0
         ],
         "rotation_deg": [
@@ -7518,8 +7536,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.895,
-          -11.8733,
+          -9.845,
+          2.6267,
           1.38
         ],
         "rotation_deg": [
@@ -7548,8 +7566,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.895,
-          -5.1267,
+          -9.845,
+          9.3733,
           4.88
         ],
         "rotation_deg": [
@@ -7578,8 +7596,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.895,
-          -8.5,
+          -9.845,
+          6.0,
           4.88
         ],
         "rotation_deg": [
@@ -7608,8 +7626,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.895,
-          -11.8733,
+          -9.845,
+          2.6267,
           4.88
         ],
         "rotation_deg": [
@@ -7638,8 +7656,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -13.63,
-          -3.045,
+          -15.58,
+          11.455,
           1.38
         ],
         "rotation_deg": [
@@ -7668,8 +7686,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -10.07,
-          -3.045,
+          -12.02,
+          11.455,
           1.38
         ],
         "rotation_deg": [
@@ -7698,8 +7716,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -13.63,
-          -3.045,
+          -15.58,
+          11.455,
           4.88
         ],
         "rotation_deg": [
@@ -7728,8 +7746,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -10.07,
-          -3.045,
+          -12.02,
+          11.455,
           4.88
         ],
         "rotation_deg": [
@@ -7758,8 +7776,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -10.07,
-          -13.955,
+          -12.02,
+          0.545,
           1.38
         ],
         "rotation_deg": [
@@ -7788,8 +7806,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -13.63,
-          -13.955,
+          -15.58,
+          0.545,
           1.38
         ],
         "rotation_deg": [
@@ -7818,8 +7836,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -10.07,
-          -13.955,
+          -12.02,
+          0.545,
           4.88
         ],
         "rotation_deg": [
@@ -7848,8 +7866,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -13.63,
-          -13.955,
+          -15.58,
+          0.545,
           4.88
         ],
         "rotation_deg": [
@@ -7878,8 +7896,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.81,
-          -10.1867,
+          -9.76,
+          4.3133,
           0.0
         ],
         "rotation_deg": [
@@ -7908,8 +7926,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -11.85,
-          -2.96,
+          -13.8,
+          11.54,
           0.0
         ],
         "rotation_deg": [
@@ -7938,8 +7956,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -11.85,
-          -14.04,
+          -13.8,
+          0.46,
           0.0
         ],
         "rotation_deg": [
@@ -7968,8 +7986,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -15.66,
-          -13.81,
+          -17.61,
+          0.69,
           0.0
         ],
         "rotation_deg": [
@@ -7998,8 +8016,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -8.04,
-          -13.81,
+          -9.99,
+          0.69,
           0.0
         ],
         "rotation_deg": [
@@ -8028,8 +8046,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -8.04,
-          -3.19,
+          -9.99,
+          11.31,
           0.0
         ],
         "rotation_deg": [
@@ -8058,8 +8076,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.1685,
-          -8.5,
+          -9.1185,
+          6.0,
           7.3885
         ],
         "rotation_deg": [
@@ -8088,8 +8106,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -16.2458,
-          -13.44,
+          -18.1958,
+          1.06,
           0.0
         ],
         "rotation_deg": [
@@ -8118,8 +8136,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.4542,
-          -3.56,
+          -9.4042,
+          10.94,
           0.0
         ],
         "rotation_deg": [
@@ -8148,8 +8166,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -7.4542,
-          -13.44,
+          -9.4042,
+          1.06,
           0.0
         ],
         "rotation_deg": [
@@ -8178,8 +8196,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.895,
-          -17.6267,
+          11.145,
+          -3.1267,
           1.38
         ],
         "rotation_deg": [
@@ -8208,8 +8226,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.895,
-          -24.3733,
+          11.145,
+          -9.8733,
           4.88
         ],
         "rotation_deg": [
@@ -8238,8 +8256,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.895,
-          -21.0,
+          11.145,
+          -6.5,
           4.88
         ],
         "rotation_deg": [
@@ -8268,8 +8286,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.895,
-          -17.6267,
+          11.145,
+          -3.1267,
           4.88
         ],
         "rotation_deg": [
@@ -8298,8 +8316,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          13.63,
-          -26.455,
+          16.88,
+          -11.955,
           1.38
         ],
         "rotation_deg": [
@@ -8328,8 +8346,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          10.07,
-          -26.455,
+          13.32,
+          -11.955,
           1.38
         ],
         "rotation_deg": [
@@ -8358,8 +8376,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          13.63,
-          -26.455,
+          16.88,
+          -11.955,
           4.88
         ],
         "rotation_deg": [
@@ -8388,8 +8406,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          10.07,
-          -26.455,
+          13.32,
+          -11.955,
           4.88
         ],
         "rotation_deg": [
@@ -8418,8 +8436,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          10.07,
-          -15.545,
+          13.32,
+          -1.045,
           1.38
         ],
         "rotation_deg": [
@@ -8448,8 +8466,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          13.63,
-          -15.545,
+          16.88,
+          -1.045,
           1.38
         ],
         "rotation_deg": [
@@ -8478,8 +8496,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          10.07,
-          -15.545,
+          13.32,
+          -1.045,
           4.88
         ],
         "rotation_deg": [
@@ -8508,8 +8526,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          13.63,
-          -15.545,
+          16.88,
+          -1.045,
           4.88
         ],
         "rotation_deg": [
@@ -8538,8 +8556,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.81,
-          -19.3133,
+          11.06,
+          -4.8133,
           0.0
         ],
         "rotation_deg": [
@@ -8568,8 +8586,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          11.85,
-          -26.54,
+          15.1,
+          -12.04,
           0.0
         ],
         "rotation_deg": [
@@ -8598,8 +8616,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          11.85,
-          -15.46,
+          15.1,
+          -0.96,
           0.0
         ],
         "rotation_deg": [
@@ -8628,8 +8646,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          15.66,
-          -15.69,
+          18.91,
+          -1.19,
           0.0
         ],
         "rotation_deg": [
@@ -8658,8 +8676,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          8.04,
-          -15.69,
+          11.29,
+          -1.19,
           0.0
         ],
         "rotation_deg": [
@@ -8688,8 +8706,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          8.04,
-          -26.31,
+          11.29,
+          -11.81,
           0.0
         ],
         "rotation_deg": [
@@ -8718,8 +8736,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.1685,
-          -21.0,
+          10.4185,
+          -6.5,
           7.3885
         ],
         "rotation_deg": [
@@ -8748,8 +8766,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          16.2458,
-          -16.06,
+          19.4958,
+          -1.56,
           0.0
         ],
         "rotation_deg": [
@@ -8778,8 +8796,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.4542,
-          -25.94,
+          10.7042,
+          -11.44,
           0.0
         ],
         "rotation_deg": [
@@ -8808,8 +8826,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.4542,
-          -16.06,
+          10.7042,
+          -1.56,
           0.0
         ],
         "rotation_deg": [
@@ -8838,8 +8856,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.895,
-          -5.1267,
+          11.145,
+          9.3733,
           1.38
         ],
         "rotation_deg": [
@@ -8868,8 +8886,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.895,
-          -11.8733,
+          11.145,
+          2.6267,
           4.88
         ],
         "rotation_deg": [
@@ -8898,8 +8916,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.895,
-          -8.5,
+          11.145,
+          6.0,
           4.88
         ],
         "rotation_deg": [
@@ -8928,8 +8946,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.895,
-          -5.1267,
+          11.145,
+          9.3733,
           4.88
         ],
         "rotation_deg": [
@@ -8958,8 +8976,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          13.63,
-          -13.955,
+          16.88,
+          0.545,
           1.38
         ],
         "rotation_deg": [
@@ -8988,8 +9006,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          10.07,
-          -13.955,
+          13.32,
+          0.545,
           1.38
         ],
         "rotation_deg": [
@@ -9018,8 +9036,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          13.63,
-          -13.955,
+          16.88,
+          0.545,
           4.88
         ],
         "rotation_deg": [
@@ -9048,8 +9066,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          10.07,
-          -13.955,
+          13.32,
+          0.545,
           4.88
         ],
         "rotation_deg": [
@@ -9078,8 +9096,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          10.07,
-          -3.045,
+          13.32,
+          11.455,
           1.38
         ],
         "rotation_deg": [
@@ -9108,8 +9126,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          13.63,
-          -3.045,
+          16.88,
+          11.455,
           1.38
         ],
         "rotation_deg": [
@@ -9138,8 +9156,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          10.07,
-          -3.045,
+          13.32,
+          11.455,
           4.88
         ],
         "rotation_deg": [
@@ -9168,8 +9186,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          13.63,
-          -3.045,
+          16.88,
+          11.455,
           4.88
         ],
         "rotation_deg": [
@@ -9198,8 +9216,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.81,
-          -6.8133,
+          11.06,
+          7.6867,
           0.0
         ],
         "rotation_deg": [
@@ -9228,8 +9246,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          11.85,
-          -14.04,
+          15.1,
+          0.46,
           0.0
         ],
         "rotation_deg": [
@@ -9258,8 +9276,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          11.85,
-          -2.96,
+          15.1,
+          11.54,
           0.0
         ],
         "rotation_deg": [
@@ -9288,8 +9306,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          15.66,
-          -3.19,
+          18.91,
+          11.31,
           0.0
         ],
         "rotation_deg": [
@@ -9318,8 +9336,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          8.04,
-          -3.19,
+          11.29,
+          11.31,
           0.0
         ],
         "rotation_deg": [
@@ -9348,8 +9366,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          8.04,
-          -13.81,
+          11.29,
+          0.69,
           0.0
         ],
         "rotation_deg": [
@@ -9378,8 +9396,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.1685,
-          -8.5,
+          10.4185,
+          6.0,
           7.3885
         ],
         "rotation_deg": [
@@ -9408,8 +9426,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          11.85,
-          -2.3185,
+          15.1,
+          12.1815,
           7.4685
         ],
         "rotation_deg": [
@@ -9438,8 +9456,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          16.2458,
-          -3.56,
+          19.4958,
+          10.94,
           0.0
         ],
         "rotation_deg": [
@@ -9468,8 +9486,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.4542,
-          -13.44,
+          10.7042,
+          1.06,
           0.0
         ],
         "rotation_deg": [
@@ -9498,8 +9516,8 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          7.4542,
-          -3.56,
+          10.7042,
+          10.94,
           0.0
         ],
         "rotation_deg": [
@@ -9528,9 +9546,9 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          2.3,
-          21.6744,
-          4.3
+          3.0,
+          15.9488,
+          3.62
         ],
         "rotation_deg": [
           0.0,
@@ -9553,84 +9571,24 @@
       "zone": "zone_hillside"
     },
     {
-      "id": "hill_lantern_3",
-      "asset_id": "hill_lantern",
-      "collection": "03_Props",
-      "transform": {
-        "location_m": [
-          -2.3,
-          28.6744,
-          4.3
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      "generated_by": {
-        "environment": "hill",
-        "kit": "hillside",
-        "part": "lantern",
-        "piece": "stone_lantern",
-        "repeat": 3
-      },
-      "zone": "zone_hillside"
-    },
-    {
-      "id": "hill_lantern_4",
-      "asset_id": "hill_lantern",
-      "collection": "03_Props",
-      "transform": {
-        "location_m": [
-          2.3,
-          28.6744,
-          4.3
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      "generated_by": {
-        "environment": "hill",
-        "kit": "hillside",
-        "part": "lantern",
-        "piece": "stone_lantern",
-        "repeat": 4
-      },
-      "zone": "zone_hillside"
-    },
-    {
       "id": "land_boulder_1_2",
       "asset_id": "land_boulder_1",
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -40.4319,
-          -54.3137,
-          7.3648
+          37.8062,
+          -40.3342,
+          1.6475
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          175.7
+          -177.4
         ],
         "scale": [
-          0.95,
-          0.95,
-          0.95
+          1.0,
+          1.0,
+          1.0
         ]
       },
       "generated_by": {
@@ -9648,19 +9606,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          21.6436,
-          42.4509,
-          20.6502
+          -33.6258,
+          49.7044,
+          15.2015
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          42.3
+          -123.1
         ],
         "scale": [
-          1.048,
-          1.048,
-          1.048
+          0.886,
+          0.886,
+          0.886
         ]
       },
       "generated_by": {
@@ -9678,19 +9636,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -43.4432,
-          -30.0187,
-          11.2343
+          61.6028,
+          11.4712,
+          21.0204
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          152.6
+          -26.7
         ],
         "scale": [
-          1.0,
-          1.0,
-          1.0
+          0.884,
+          0.884,
+          0.884
         ]
       },
       "generated_by": {
@@ -9708,14 +9666,14 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -51.2594,
-          34.326,
-          20.9075
+          -29.4014,
+          -49.4496,
+          0.7234
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          179.1
+          -171.5
         ],
         "scale": [
           1.199,
@@ -9738,19 +9696,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          57.3016,
-          -36.9173,
-          9.8625
+          39.0994,
+          10.7595,
+          2.8584
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          144.7
+          -148.8
         ],
         "scale": [
-          0.995,
-          0.995,
-          0.995
+          1.01,
+          1.01,
+          1.01
         ]
       },
       "generated_by": {
@@ -9768,19 +9726,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -26.6631,
-          41.253,
-          17.4787
+          -34.8745,
+          46.0208,
+          13.19
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -90.0
+          -13.1
         ],
         "scale": [
-          1.122,
-          1.122,
-          1.122
+          1.081,
+          1.081,
+          1.081
         ]
       },
       "generated_by": {
@@ -9798,19 +9756,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          63.3453,
-          37.281,
-          22.5245
+          -8.7925,
+          23.6011,
+          2.8915
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          38.1
+          -53.9
         ],
         "scale": [
-          1.198,
-          1.198,
-          1.198
+          0.851,
+          0.851,
+          0.851
         ]
       },
       "generated_by": {
@@ -9828,19 +9786,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          31.7572,
-          7.9682,
-          1.1841
+          39.3459,
+          -19.8728,
+          2.8488
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -76.0
+          -170.9
         ],
         "scale": [
-          1.187,
-          1.187,
-          1.187
+          1.077,
+          1.077,
+          1.077
         ]
       },
       "generated_by": {
@@ -9858,19 +9816,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          62.3888,
-          -16.2177,
-          15.1756
+          53.1146,
+          35.4082,
+          16.4718
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          23.4
+          141.1
         ],
         "scale": [
-          1.15,
-          1.15,
-          1.15
+          1.122,
+          1.122,
+          1.122
         ]
       },
       "generated_by": {
@@ -9888,19 +9846,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          59.6882,
-          5.8727,
-          17.8689
+          45.3379,
+          56.0867,
+          21.4745
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          110.5
+          -64.8
         ],
         "scale": [
-          0.929,
-          0.929,
-          0.929
+          1.11,
+          1.11,
+          1.11
         ]
       },
       "generated_by": {
@@ -9918,19 +9876,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          55.2419,
-          -33.0481,
-          10.821
+          -62.7856,
+          41.6881,
+          23.5743
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -57.0
+          -127.2
         ],
         "scale": [
-          1.162,
-          1.162,
-          1.162
+          0.912,
+          0.912,
+          0.912
         ]
       },
       "generated_by": {
@@ -9948,19 +9906,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          40.6299,
-          -21.9305,
-          10.8911
+          66.9838,
+          58.6595,
+          20.0003
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -8.3
+          78.0
         ],
         "scale": [
-          1.175,
-          1.175,
-          1.175
+          1.198,
+          1.198,
+          1.198
         ]
       },
       "generated_by": {
@@ -9978,19 +9936,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -57.1308,
-          18.3949,
-          21.4785
+          -50.6565,
+          -36.6226,
+          7.5098
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -39.9
+          36.7
         ],
         "scale": [
-          1.051,
-          1.051,
-          1.051
+          1.031,
+          1.031,
+          1.031
         ]
       },
       "generated_by": {
@@ -10008,19 +9966,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          53.0095,
-          35.7207,
-          20.8458
+          23.4321,
+          -52.2783,
+          0.9699
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          141.1
+          -137.2
         ],
         "scale": [
-          1.119,
-          1.119,
-          1.119
+          0.851,
+          0.851,
+          0.851
         ]
       },
       "generated_by": {
@@ -10038,19 +9996,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          50.4452,
-          5.3845,
-          15.1268
+          52.8536,
+          -6.503,
+          12.7387
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          109.3
+          -36.0
         ],
         "scale": [
-          0.952,
-          0.952,
-          0.952
+          1.119,
+          1.119,
+          1.119
         ]
       },
       "generated_by": {
@@ -10068,19 +10026,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          54.4358,
-          39.5914,
-          20.4266
+          -67.8748,
+          -14.6836,
+          14.0717
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          22.4
+          -169.2
         ],
         "scale": [
-          0.925,
-          0.925,
-          0.925
+          1.048,
+          1.048,
+          1.048
         ]
       },
       "generated_by": {
@@ -10098,19 +10056,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -53.6447,
-          -51.8255,
-          9.7553
+          65.2885,
+          27.9564,
+          22.6955
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -121.3
+          115.2
         ],
         "scale": [
-          1.013,
-          1.013,
-          1.013
+          0.952,
+          0.952,
+          0.952
         ]
       },
       "generated_by": {
@@ -10128,19 +10086,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          11.2258,
-          -46.3605,
-          0.6529
+          -11.5937,
+          57.0643,
+          18.1828
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          2.0
+          -168.1
         ],
         "scale": [
-          0.992,
-          0.992,
-          0.992
+          0.925,
+          0.925,
+          0.925
         ]
       },
       "generated_by": {
@@ -10158,19 +10116,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -47.1266,
-          32.4126,
-          19.7053
+          -44.961,
+          61.2843,
+          20.9633
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          148.5
+          -119.1
         ],
         "scale": [
-          1.128,
-          1.128,
-          1.128
+          1.013,
+          1.013,
+          1.013
         ]
       },
       "generated_by": {
@@ -10188,9 +10146,9 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          61.8194,
-          50.2599,
-          22.1845
+          61.8191,
+          50.2571,
+          21.6656
         ],
         "rotation_deg": [
           0.0,
@@ -10198,9 +10156,9 @@
           -58.4
         ],
         "scale": [
-          0.983,
-          0.983,
-          0.983
+          0.992,
+          0.992,
+          0.992
         ]
       },
       "generated_by": {
@@ -10218,9 +10176,9 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          44.3206,
-          61.4409,
-          23.5853
+          44.2586,
+          61.4529,
+          23.5216
         ],
         "rotation_deg": [
           0.0,
@@ -10228,9 +10186,9 @@
           -153.8
         ],
         "scale": [
-          0.926,
-          0.926,
-          0.926
+          1.128,
+          1.128,
+          1.128
         ]
       },
       "generated_by": {
@@ -10248,19 +10206,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          14.1038,
-          56.4574,
-          21.3545
+          -58.9827,
+          -17.6229,
+          13.6494
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          159.4
+          -41.0
         ],
         "scale": [
-          1.079,
-          1.079,
-          1.079
+          0.983,
+          0.983,
+          0.983
         ]
       },
       "generated_by": {
@@ -10278,19 +10236,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -8.8575,
-          45.8741,
-          19.6308
+          -19.1674,
+          -62.3734,
+          2.5948
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          17.7
+          106.8
         ],
         "scale": [
-          1.056,
-          1.056,
-          1.056
+          0.926,
+          0.926,
+          0.926
         ]
       },
       "generated_by": {
@@ -10308,19 +10266,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -50.7145,
-          60.0436,
-          22.9279
+          -16.5553,
+          50.6358,
+          16.4917
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -35.3
+          26.5
         ],
         "scale": [
-          1.128,
-          1.128,
-          1.128
+          1.079,
+          1.079,
+          1.079
         ]
       },
       "generated_by": {
@@ -10338,19 +10296,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -35.6397,
-          -50.8002,
-          3.9396
+          54.0942,
+          -49.7695,
+          8.2206
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -4.0
+          179.5
         ],
         "scale": [
-          1.128,
-          1.128,
-          1.128
+          0.852,
+          0.852,
+          0.852
         ]
       },
       "generated_by": {
@@ -10368,19 +10326,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -53.7562,
-          39.5321,
-          21.0014
+          37.5604,
+          59.1175,
+          22.2561
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          74.2
+          -111.7
         ],
         "scale": [
-          0.852,
-          0.852,
-          0.852
+          1.046,
+          1.046,
+          1.046
         ]
       },
       "generated_by": {
@@ -10398,19 +10356,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -64.9907,
-          62.8983,
-          23.478
+          49.3091,
+          -41.8366,
+          7.8658
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          22.6
+          -43.2
         ],
         "scale": [
-          1.046,
-          1.046,
-          1.046
+          0.941,
+          0.941,
+          0.941
         ]
       },
       "generated_by": {
@@ -10428,19 +10386,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -67.3181,
-          -14.9595,
-          14.1076
+          -33.105,
+          -11.6076,
+          0.334
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -169.2
+          58.3
         ],
         "scale": [
-          0.941,
-          0.941,
-          0.941
+          1.048,
+          1.048,
+          1.048
         ]
       },
       "generated_by": {
@@ -10458,19 +10416,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -3.1625,
-          54.7873,
-          21.0328
+          5.9528,
+          -48.689,
+          0.5448
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          119.2
+          -109.7
         ],
         "scale": [
-          1.048,
-          1.048,
-          1.048
+          1.063,
+          1.063,
+          1.063
         ]
       },
       "generated_by": {
@@ -10488,19 +10446,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -48.731,
-          54.3449,
-          22.8593
+          -24.2651,
+          -61.5635,
+          2.1084
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          91.2
+          -0.7
         ],
         "scale": [
-          1.031,
-          1.031,
-          1.031
+          1.13,
+          1.13,
+          1.13
         ]
       },
       "generated_by": {
@@ -10518,19 +10476,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -21.3924,
-          -60.2104,
-          2.6031
+          52.9187,
+          59.9163,
+          23.3463
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -87.1
+          63.0
         ],
         "scale": [
-          0.868,
-          0.868,
-          0.868
+          1.162,
+          1.162,
+          1.162
         ]
       },
       "generated_by": {
@@ -10548,19 +10506,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -13.4875,
-          23.1375,
-          0.0413
+          35.8362,
+          -19.8273,
+          0.9467
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          93.4
+          161.6
         ],
         "scale": [
-          1.063,
-          1.063,
-          1.063
+          1.023,
+          1.023,
+          1.023
         ]
       },
       "generated_by": {
@@ -10578,19 +10536,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          61.1216,
-          -37.6376,
-          8.7685
+          -39.8063,
+          -37.4109,
+          2.1669
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          21.0
+          165.1
         ],
         "scale": [
-          1.13,
-          1.13,
-          1.13
+          1.194,
+          1.194,
+          1.194
         ]
       },
       "generated_by": {
@@ -10608,19 +10566,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -50.0352,
-          -54.0834,
-          10.0187
+          -38.0408,
+          54.9899,
+          18.3974
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          126.7
+          116.9
         ],
         "scale": [
-          1.162,
-          1.162,
-          1.162
+          0.929,
+          0.929,
+          0.929
         ]
       },
       "generated_by": {
@@ -10638,19 +10596,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          26.792,
-          49.416,
-          23.0627
+          63.1143,
+          -39.3835,
+          8.2509
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -110.6
+          8.6
         ],
         "scale": [
-          1.023,
-          1.023,
-          1.023
+          1.175,
+          1.175,
+          1.175
         ]
       },
       "generated_by": {
@@ -10668,19 +10626,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -45.7099,
-          47.3226,
-          22.2563
+          -7.6336,
+          59.6896,
+          20.1243
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          103.3
+          -88.8
         ],
         "scale": [
-          1.194,
-          1.194,
-          1.194
+          1.033,
+          1.033,
+          1.033
         ]
       },
       "generated_by": {
@@ -10698,19 +10656,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          2.8805,
-          60.3984,
-          21.4673
+          -54.397,
+          -19.0803,
+          12.4696
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -104.1
+          -105.8
         ],
         "scale": [
-          1.033,
-          1.033,
-          1.033
+          0.851,
+          0.851,
+          0.851
         ]
       },
       "generated_by": {
@@ -10728,9 +10686,9 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          41.5995,
-          -59.177,
-          8.4505
+          41.5984,
+          -59.1692,
+          4.0949
         ],
         "rotation_deg": [
           0.0,
@@ -10738,9 +10696,9 @@
           -45.1
         ],
         "scale": [
-          0.851,
-          0.851,
-          0.851
+          0.876,
+          0.876,
+          0.876
         ]
       },
       "generated_by": {
@@ -10758,14 +10716,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -43.3135,
-          61.067,
-          20.7611
+          -37.3119,
+          -56.4192,
+          2.1716
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -147.7
+          -115.7
         ],
         "scale": [
           1.16,
@@ -10790,7 +10748,7 @@
         "location_m": [
           -57.3534,
           4.349,
-          15.0814
+          13.4678
         ],
         "rotation_deg": [
           0.0,
@@ -10820,7 +10778,7 @@
         "location_m": [
           61.829,
           47.5347,
-          22.3382
+          21.7819
         ],
         "rotation_deg": [
           0.0,
@@ -10848,14 +10806,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          66.2942,
-          -4.6495,
-          15.9648
+          62.2606,
+          -45.8985,
+          7.9872
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -3.1
+          -34.7
         ],
         "scale": [
           0.858,
@@ -10878,14 +10836,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -60.0852,
-          39.5142,
-          22.8788
+          17.2377,
+          -60.1349,
+          2.1019
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          141.5
+          171.4
         ],
         "scale": [
           0.859,
@@ -10908,14 +10866,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          37.1687,
-          59.0003,
-          22.3625
+          -51.1778,
+          61.9145,
+          22.7086
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -111.7
+          96.3
         ],
         "scale": [
           1.018,
@@ -10938,14 +10896,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          45.2667,
-          56.0603,
-          22.2516
+          -64.638,
+          62.713,
+          23.3714
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -64.8
+          22.6
         ],
         "scale": [
           0.903,
@@ -10968,14 +10926,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          59.8708,
-          -1.9684,
-          15.3911
+          63.5404,
+          18.9783,
+          23.019
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -39.1
+          84.6
         ],
         "scale": [
           0.903,
@@ -10998,14 +10956,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -59.7347,
-          -32.8885,
-          13.2336
+          31.2276,
+          -24.6538,
+          -0.0274
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          17.6
+          89.4
         ],
         "scale": [
           1.079,
@@ -11028,14 +10986,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          46.4311,
-          -39.221,
-          12.2688
+          57.9305,
+          -34.7316,
+          8.7393
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          121.2
+          -56.4
         ],
         "scale": [
           1.041,
@@ -11060,7 +11018,7 @@
         "location_m": [
           42.8394,
           -55.6294,
-          8.0199
+          3.8631
         ],
         "rotation_deg": [
           0.0,
@@ -11088,14 +11046,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          4.4991,
-          45.2924,
-          21.8999
+          8.4081,
+          -59.7811,
+          2.3961
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -161.7
+          -0.8
         ],
         "scale": [
           0.893,
@@ -11118,19 +11076,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -16.5047,
-          -49.3549,
-          1.2485
+          -66.8018,
+          48.3285,
+          23.9353
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          135.1
+          -151.0
         ],
         "scale": [
-          0.884,
-          0.884,
-          0.884
+          1.043,
+          1.043,
+          1.043
         ]
       },
       "generated_by": {
@@ -11148,19 +11106,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -66.614,
-          2.8611,
-          15.698
+          -27.7436,
+          -54.0582,
+          0.8459
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          147.7
+          127.7
         ],
         "scale": [
-          0.989,
-          0.989,
-          0.989
+          1.18,
+          1.18,
+          1.18
         ]
       },
       "generated_by": {
@@ -11178,19 +11136,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          66.3701,
-          7.9465,
-          20.2731
+          62.4242,
+          -16.3197,
+          14.4809
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          44.5
+          23.4
         ],
         "scale": [
-          1.043,
-          1.043,
-          1.043
+          1.178,
+          1.178,
+          1.178
         ]
       },
       "generated_by": {
@@ -11208,19 +11166,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          55.77,
-          53.7333,
-          22.7364
+          -60.1724,
+          8.3582,
+          15.3484
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          109.6
+          -5.1
         ],
         "scale": [
-          1.18,
-          1.18,
-          1.18
+          0.981,
+          0.981,
+          0.981
         ]
       },
       "generated_by": {
@@ -11238,19 +11196,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -19.1294,
-          -62.6105,
-          2.4653
+          -59.9929,
+          22.0068,
+          20.985
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          106.8
+          135.2
         ],
         "scale": [
-          1.178,
-          1.178,
-          1.178
+          1.05,
+          1.05,
+          1.05
         ]
       },
       "generated_by": {
@@ -11268,19 +11226,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          51.842,
-          56.978,
-          23.275
+          -41.3127,
+          -39.8701,
+          2.2854
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -149.1
+          -21.2
         ],
         "scale": [
-          0.981,
-          0.981,
-          0.981
+          1.148,
+          1.148,
+          1.148
         ]
       },
       "generated_by": {
@@ -11298,14 +11256,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          60.5976,
-          -35.0731,
-          9.3818
+          33.8241,
+          4.3486,
+          0.207
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          129.2
+          22.1
         ],
         "scale": [
           0.862,
@@ -11328,19 +11286,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -62.7285,
-          41.8533,
-          23.3894
+          57.8669,
+          60.4194,
+          21.7453
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -127.2
+          -108.4
         ],
         "scale": [
-          1.11,
-          1.11,
-          1.11
+          0.865,
+          0.865,
+          0.865
         ]
       },
       "generated_by": {
@@ -11358,19 +11316,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          57.8658,
-          60.4272,
-          21.7862
+          -12.5706,
+          31.4427,
+          1.1435
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -108.4
+          60.1
         ],
         "scale": [
-          0.912,
-          0.912,
-          0.912
+          0.954,
+          0.954,
+          0.954
         ]
       },
       "generated_by": {
@@ -11388,19 +11346,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          49.2203,
-          -42.0845,
-          11.8787
+          24.7932,
+          25.5376,
+          -0.2573
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -43.2
+          -131.1
         ],
         "scale": [
-          0.865,
-          0.865,
-          0.865
+          1.191,
+          1.191,
+          1.191
         ]
       },
       "generated_by": {
@@ -11418,19 +11376,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          66.1208,
-          -41.8324,
-          7.8117
+          -17.0002,
+          59.632,
+          18.3245
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -94.9
+          -102.9
         ],
         "scale": [
-          0.954,
-          0.954,
-          0.954
+          1.008,
+          1.008,
+          1.008
         ]
       },
       "generated_by": {
@@ -11448,19 +11406,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          65.3823,
-          27.5421,
-          22.349
+          51.9763,
+          56.995,
+          22.4128
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          115.2
+          -149.1
         ],
         "scale": [
-          1.191,
-          1.191,
-          1.191
+          0.872,
+          0.872,
+          0.872
         ]
       },
       "generated_by": {
@@ -11478,19 +11436,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          67.7374,
-          -12.2233,
-          13.7172
+          -50.2485,
+          0.4989,
+          9.8197
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          79.3
+          123.2
         ],
         "scale": [
-          1.008,
-          1.008,
-          1.008
+          1.119,
+          1.119,
+          1.119
         ]
       },
       "generated_by": {
@@ -11508,19 +11466,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -59.1863,
-          -17.2855,
-          14.4773
+          -4.5266,
+          60.0305,
+          20.9588
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -41.0
+          131.9
         ],
         "scale": [
-          0.872,
-          0.872,
-          0.872
+          1.051,
+          1.051,
+          1.051
         ]
       },
       "generated_by": {
@@ -11538,19 +11496,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          34.1121,
-          58.7106,
-          22.8438
+          26.8547,
+          60.2507,
+          24.1727
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          73.2
+          -127.4
         ],
         "scale": [
-          1.119,
-          1.119,
-          1.119
+          0.874,
+          0.874,
+          0.874
         ]
       },
       "generated_by": {
@@ -11568,19 +11526,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -4.1692,
-          -53.0388,
-          2.3017
+          46.4831,
+          59.303,
+          22.8002
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -173.4
+          -139.7
         ],
         "scale": [
-          0.874,
-          0.874,
-          0.874
+          1.113,
+          1.113,
+          1.113
         ]
       },
       "generated_by": {
@@ -11598,19 +11556,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          61.4385,
-          26.227,
-          22.633
+          -47.021,
+          -50.2674,
+          5.9157
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          54.6
+          60.1
         ],
         "scale": [
-          1.01,
-          1.01,
-          1.01
+          1.062,
+          1.062,
+          1.062
         ]
       },
       "generated_by": {
@@ -11628,19 +11586,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -55.6685,
-          44.9648,
-          21.7995
+          18.9718,
+          27.3853,
+          0.5515
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          138.3
+          -149.9
         ],
         "scale": [
-          1.182,
-          1.182,
-          1.182
+          1.105,
+          1.105,
+          1.105
         ]
       },
       "generated_by": {
@@ -11658,19 +11616,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -60.2126,
-          8.4521,
-          16.4642
+          29.9362,
+          32.0244,
+          2.0007
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -5.1
+          94.0
         ],
         "scale": [
-          1.062,
-          1.062,
-          1.062
+          0.95,
+          0.95,
+          0.95
         ]
       },
       "generated_by": {
@@ -11688,19 +11646,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          62.2202,
-          -45.8679,
-          8.4181
+          5.4056,
+          53.5916,
+          20.461
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -34.7
+          30.8
         ],
         "scale": [
-          1.077,
-          1.077,
-          1.077
+          0.923,
+          0.923,
+          0.923
         ]
       },
       "generated_by": {
@@ -11718,19 +11676,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -29.762,
-          -18.1663,
-          0.5059
+          -60.5772,
+          -23.7178,
+          13.3205
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          45.4
+          144.2
         ],
         "scale": [
-          1.165,
-          1.165,
-          1.165
+          0.954,
+          0.954,
+          0.954
         ]
       },
       "generated_by": {
@@ -11748,19 +11706,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -34.964,
-          59.0185,
-          20.9899
+          1.9985,
+          62.2161,
+          21.3348
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          40.9
+          -45.2
         ],
         "scale": [
-          1.058,
-          1.058,
-          1.058
+          0.903,
+          0.903,
+          0.903
         ]
       },
       "generated_by": {
@@ -11778,19 +11736,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          46.3941,
-          1.9903,
-          14.8316
+          36.378,
+          32.5871,
+          3.2011
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -123.5
+          -26.6
         ],
         "scale": [
-          0.947,
-          0.947,
-          0.947
+          0.989,
+          0.989,
+          0.989
         ]
       },
       "generated_by": {
@@ -11808,19 +11766,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -32.5464,
-          40.6354,
-          17.8149
+          22.7759,
+          33.4935,
+          2.6632
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          93.1
+          -126.3
         ],
         "scale": [
-          1.148,
-          1.148,
-          1.148
+          1.056,
+          1.056,
+          1.056
         ]
       },
       "generated_by": {
@@ -11838,19 +11796,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -52.9902,
-          8.2881,
-          16.6427
+          -40.5003,
+          -48.0642,
+          2.4331
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          178.3
+          -5.2
         ],
         "scale": [
-          0.975,
-          0.975,
-          0.975
+          0.995,
+          0.995,
+          0.995
         ]
       },
       "generated_by": {
@@ -11868,19 +11826,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -51.2477,
-          -30.3861,
-          11.9208
+          36.8821,
+          -59.3582,
+          2.718
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -154.4
+          91.8
         ],
         "scale": [
-          0.95,
-          0.95,
-          0.95
+          0.947,
+          0.947,
+          0.947
         ]
       },
       "generated_by": {
@@ -11898,19 +11856,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          31.054,
-          15.4926,
-          1.2205
+          -27.6796,
+          33.8969,
+          2.9362
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          74.0
+          -1.3
         ],
         "scale": [
-          1.02,
-          1.02,
-          1.02
+          0.901,
+          0.901,
+          0.901
         ]
       },
       "generated_by": {
@@ -11928,19 +11886,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          64.1448,
-          -20.2033,
-          14.3819
+          -57.1704,
+          -30.1312,
+          11.4214
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          178.7
+          -125.6
         ],
         "scale": [
-          1.075,
-          1.075,
-          1.075
+          1.165,
+          1.165,
+          1.165
         ]
       },
       "generated_by": {
@@ -11958,19 +11916,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -32.1107,
-          -34.0941,
-          1.3412
+          50.3786,
+          5.1105,
+          10.6241
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -134.0
+          109.3
         ],
         "scale": [
-          0.876,
-          0.876,
-          0.876
+          0.868,
+          0.868,
+          0.868
         ]
       },
       "generated_by": {
@@ -11988,19 +11946,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -60.187,
-          -3.0561,
-          16.7661
+          61.966,
+          38.4094,
+          21.6947
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          166.6
+          87.4
         ],
         "scale": [
-          0.969,
-          0.969,
-          0.969
+          1.15,
+          1.15,
+          1.15
         ]
       },
       "generated_by": {
@@ -12018,19 +11976,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          52.3989,
-          -48.3404,
-          10.6525
+          60.6308,
+          15.5742,
+          22.116
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -177.6
+          176.9
         ],
         "scale": [
-          0.944,
-          0.944,
-          0.944
+          1.058,
+          1.058,
+          1.058
         ]
       },
       "generated_by": {
@@ -12048,19 +12006,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          58.9254,
-          14.8225,
-          22.483
+          -63.0212,
+          11.5959,
+          17.5699
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -36.2
+          47.5
         ],
         "scale": [
-          1.139,
-          1.139,
-          1.139
+          1.162,
+          1.162,
+          1.162
         ]
       },
       "generated_by": {
@@ -12078,19 +12036,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -30.0666,
-          -11.8483,
-          0.6782
+          -32.1927,
+          6.7947,
+          0.5151
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -166.3
+          28.2
         ],
         "scale": [
-          0.946,
-          0.946,
-          0.946
+          1.075,
+          1.075,
+          1.075
         ]
       },
       "generated_by": {
@@ -12108,19 +12066,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -49.196,
-          11.1466,
-          19.2978
+          -30.8556,
+          31.7878,
+          2.1819
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -134.4
+          87.9
         ],
         "scale": [
-          0.852,
-          0.852,
-          0.852
+          0.901,
+          0.901,
+          0.901
         ]
       },
       "generated_by": {
@@ -12138,19 +12096,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          42.8351,
-          -44.7967,
-          9.3628
+          -53.0653,
+          46.3326,
+          17.343
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          111.4
+          -165.1
         ],
         "scale": [
-          0.861,
-          0.861,
-          0.861
+          1.186,
+          1.186,
+          1.186
         ]
       },
       "generated_by": {
@@ -12168,19 +12126,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          42.6239,
-          -32.0056,
-          12.3823
+          34.6405,
+          10.1334,
+          0.8778
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          163.3
+          -147.7
         ],
         "scale": [
-          1.001,
-          1.001,
-          1.001
+          0.969,
+          0.969,
+          0.969
         ]
       },
       "generated_by": {
@@ -12198,19 +12156,19 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -47.0066,
-          58.6159,
-          21.9878
+          -8.6038,
+          45.7547,
+          13.3375
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -158.6
+          -117.9
         ],
         "scale": [
-          1.142,
-          1.142,
-          1.142
+          0.944,
+          0.944,
+          0.944
         ]
       },
       "generated_by": {
@@ -12228,19 +12186,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -48.1851,
-          14.8141,
-          20.9976
+          62.2871,
+          -5.127,
+          15.109
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -53.2
+          -73.6
         ],
         "scale": [
-          1.189,
-          1.189,
-          1.189
+          1.128,
+          1.128,
+          1.128
         ]
       },
       "generated_by": {
@@ -12258,19 +12216,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          50.6268,
-          49.9471,
-          21.6496
+          33.019,
+          -27.4814,
+          0.3401
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -135.0
+          -5.2
         ],
         "scale": [
-          0.93,
-          0.93,
-          0.93
+          1.189,
+          1.189,
+          1.189
         ]
       },
       "generated_by": {
@@ -12288,19 +12246,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -16.9647,
-          59.154,
-          18.7567
+          25.1254,
+          -56.7861,
+          1.4611
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -25.7
+          -15.8
         ],
         "scale": [
-          0.884,
-          0.884,
-          0.884
+          0.93,
+          0.93,
+          0.93
         ]
       },
       "generated_by": {
@@ -12318,19 +12276,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -51.1259,
-          -40.9942,
-          10.3897
+          -35.6537,
+          -43.8777,
+          0.7375
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -146.4
+          31.8
         ],
         "scale": [
-          1.079,
-          1.079,
-          1.079
+          0.884,
+          0.884,
+          0.884
         ]
       },
       "generated_by": {
@@ -12348,19 +12306,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          43.9283,
-          50.7634,
-          21.5453
+          3.3991,
+          58.5936,
+          21.3726
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          76.1
+          -113.0
         ],
         "scale": [
-          1.095,
-          1.095,
-          1.095
+          0.914,
+          0.914,
+          0.914
         ]
       },
       "generated_by": {
@@ -12378,19 +12336,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -51.5857,
-          5.717,
-          15.6734
+          -9.2185,
+          63.5192,
+          20.9205
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -135.2
+          -44.6
         ],
         "scale": [
-          0.886,
-          0.886,
-          0.886
+          0.878,
+          0.878,
+          0.878
         ]
       },
       "generated_by": {
@@ -12408,14 +12366,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          55.4985,
-          -47.0138,
-          10.4459
+          -37.2452,
+          -30.0759,
+          1.2524
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          172.3
+          -28.9
         ],
         "scale": [
           0.912,
@@ -12438,14 +12396,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -50.5679,
-          -8.5474,
-          16.0094
+          50.5755,
+          -48.7682,
+          7.1819
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          84.9
+          -2.9
         ],
         "scale": [
           0.895,
@@ -12468,14 +12426,14 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          52.0105,
-          -11.7536,
-          16.565
+          -59.9909,
+          -3.3311,
+          15.7755
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -52.7
+          166.6
         ],
         "scale": [
           1.021,
@@ -12498,19 +12456,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -19.7579,
-          -47.7447,
-          0.9848
+          -20.5573,
+          56.5819,
+          18.853
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -9.7
+          43.0
         ],
         "scale": [
-          0.91,
-          0.91,
-          0.91
+          1.116,
+          1.116,
+          1.116
         ]
       },
       "generated_by": {
@@ -12528,19 +12486,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -57.6406,
-          -38.7689,
-          12.308
+          12.5061,
+          32.2512,
+          1.8463
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -22.2
+          148.4
         ],
         "scale": [
-          1.144,
-          1.144,
-          1.144
+          0.852,
+          0.852,
+          0.852
         ]
       },
       "generated_by": {
@@ -12558,19 +12516,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          61.1208,
-          11.7371,
-          21.5771
+          30.8822,
+          62.6015,
+          23.1799
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          100.3
+          -171.3
         ],
         "scale": [
-          0.866,
-          0.866,
-          0.866
+          1.172,
+          1.172,
+          1.172
         ]
       },
       "generated_by": {
@@ -12588,19 +12546,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -52.4801,
-          48.5704,
-          22.6433
+          12.068,
+          52.7539,
+          19.2454
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          9.9
+          -148.0
         ],
         "scale": [
-          1.072,
-          1.072,
-          1.072
+          1.027,
+          1.027,
+          1.027
         ]
       },
       "generated_by": {
@@ -12618,19 +12576,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          54.3914,
-          -43.4244,
-          10.8478
+          24.2166,
+          40.3765,
+          8.7267
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -167.2
+          29.1
         ],
         "scale": [
-          1.012,
-          1.012,
-          1.012
+          0.853,
+          0.853,
+          0.853
         ]
       },
       "generated_by": {
@@ -12648,19 +12606,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -63.0455,
-          -7.4382,
-          15.6931
+          -2.2982,
+          30.9935,
+          2.8521
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          19.0
+          -45.7
         ],
         "scale": [
-          1.065,
-          1.065,
-          1.065
+          0.861,
+          0.861,
+          0.861
         ]
       },
       "generated_by": {
@@ -12678,19 +12636,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          65.2139,
-          33.1277,
-          22.7064
+          9.9454,
+          34.9799,
+          3.7181
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -61.5
+          76.0
         ],
         "scale": [
-          0.93,
-          0.93,
-          0.93
+          0.891,
+          0.891,
+          0.891
         ]
       },
       "generated_by": {
@@ -12708,19 +12666,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -55.9509,
-          -1.3099,
-          15.8044
+          -29.7628,
+          48.0359,
+          14.0743
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          8.1
+          -137.4
         ],
         "scale": [
-          0.95,
-          0.95,
-          0.95
+          0.883,
+          0.883,
+          0.883
         ]
       },
       "generated_by": {
@@ -12738,19 +12696,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -30.8452,
-          -31.0242,
-          0.4283
+          -35.7298,
+          34.0133,
+          4.4453
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          91.7
+          -173.3
         ],
         "scale": [
-          1.017,
-          1.017,
-          1.017
+          0.92,
+          0.92,
+          0.92
         ]
       },
       "generated_by": {
@@ -12768,19 +12726,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          30.3634,
-          -59.2987,
-          2.0808
+          7.578,
+          59.2926,
+          20.7667
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -6.7
+          59.6
         ],
         "scale": [
-          0.866,
-          0.866,
-          0.866
+          1.089,
+          1.089,
+          1.089
         ]
       },
       "generated_by": {
@@ -12798,19 +12756,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -58.7298,
-          51.8837,
-          22.826
+          34.5169,
+          37.6714,
+          6.6175
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          53.8
+          -64.5
         ],
         "scale": [
-          1.07,
-          1.07,
-          1.07
+          1.167,
+          1.167,
+          1.167
         ]
       },
       "generated_by": {
@@ -12828,19 +12786,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          56.2706,
-          -24.5112,
-          13.3931
+          -41.1844,
+          37.9222,
+          8.5708
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          65.6
+          152.4
         ],
         "scale": [
-          0.898,
-          0.898,
-          0.898
+          1.172,
+          1.172,
+          1.172
         ]
       },
       "generated_by": {
@@ -12858,19 +12816,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -54.7296,
-          -19.1993,
-          14.8951
+          67.5851,
+          -17.0134,
+          13.0937
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -105.8
+          79.5
         ],
         "scale": [
-          1.05,
-          1.05,
-          1.05
+          0.874,
+          0.874,
+          0.874
         ]
       },
       "generated_by": {
@@ -12888,19 +12846,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          46.5849,
-          -19.2757,
-          13.1908
+          0.8034,
+          48.7072,
+          16.2743
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -13.7
+          -97.3
         ],
         "scale": [
-          0.901,
-          0.901,
-          0.901
+          0.994,
+          0.994,
+          0.994
         ]
       },
       "generated_by": {
@@ -12918,19 +12876,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -24.3338,
-          60.8794,
-          20.2844
+          11.0519,
+          45.9626,
+          15.4166
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          117.6
+          133.0
         ],
         "scale": [
-          0.874,
-          0.874,
-          0.874
+          0.916,
+          0.916,
+          0.916
         ]
       },
       "generated_by": {
@@ -12948,19 +12906,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          46.0182,
-          5.5601,
-          14.2981
+          -39.264,
+          29.0983,
+          4.5755
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -60.6
+          70.5
         ],
         "scale": [
-          0.994,
-          0.994,
-          0.994
+          1.079,
+          1.079,
+          1.079
         ]
       },
       "generated_by": {
@@ -12978,19 +12936,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          65.8292,
-          -57.616,
-          9.7306
+          -4.5882,
+          36.8455,
+          5.0323
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -175.7
+          6.2
         ],
         "scale": [
-          0.916,
-          0.916,
-          0.916
+          1.095,
+          1.095,
+          1.095
         ]
       },
       "generated_by": {
@@ -13008,19 +12966,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -58.1235,
-          -62.9932,
-          7.4306
+          12.6242,
+          27.6823,
+          0.1709
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          8.8
+          -25.4
         ],
         "scale": [
-          0.914,
-          0.914,
-          0.914
+          1.13,
+          1.13,
+          1.13
         ]
       },
       "generated_by": {
@@ -13038,19 +12996,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -29.1435,
-          3.5731,
-          0.0405
+          -23.7346,
+          41.3052,
+          8.9419
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          38.8
+          2.5
         ],
         "scale": [
-          1.13,
-          1.13,
-          1.13
+          0.864,
+          0.864,
+          0.864
         ]
       },
       "generated_by": {
@@ -13068,19 +13026,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -6.5389,
-          62.461,
-          21.1325
+          -16.0536,
+          42.2292,
+          10.6508
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          46.3
+          -120.6
         ],
         "scale": [
-          0.864,
-          0.864,
-          0.864
+          0.886,
+          0.886,
+          0.886
         ]
       },
       "generated_by": {
@@ -13098,19 +13056,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -61.9517,
-          30.4982,
-          23.71
+          -40.8244,
+          41.419,
+          10.9923
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -11.8
+          35.6
         ],
         "scale": [
-          0.97,
-          0.97,
-          0.97
+          1.167,
+          1.167,
+          1.167
         ]
       },
       "generated_by": {
@@ -13128,19 +13086,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          28.6122,
-          0.2891,
-          -0.2324
+          -7.0148,
+          32.897,
+          1.9998
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -57.1
+          71.5
         ],
         "scale": [
-          1.151,
-          1.151,
-          1.151
+          1.02,
+          1.02,
+          1.02
         ]
       },
       "generated_by": {
@@ -13158,19 +13116,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -66.9021,
-          52.1381,
-          23.1443
+          8.4286,
+          28.5269,
+          2.7355
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -76.6
+          -163.4
         ],
         "scale": [
-          1.167,
-          1.167,
-          1.167
+          0.916,
+          0.916,
+          0.916
         ]
       },
       "generated_by": {
@@ -13188,19 +13146,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -67.7793,
-          -60.9706,
-          9.2647
+          -36.6108,
+          58.3348,
+          19.6483
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          36.3
+          -162.9
         ],
         "scale": [
-          1.103,
-          1.103,
-          1.103
+          1.198,
+          1.198,
+          1.198
         ]
       },
       "generated_by": {
@@ -13213,84 +13171,24 @@
       "zone": "zone_terrain"
     },
     {
-      "id": "land_conifer_1_31",
-      "asset_id": "land_conifer_1",
-      "collection": "04_Foliage",
-      "transform": {
-        "location_m": [
-          61.1054,
-          41.1122,
-          21.9111
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          131.7
-        ],
-        "scale": [
-          0.936,
-          0.936,
-          0.936
-        ]
-      },
-      "generated_by": {
-        "environment": "land",
-        "kit": "terrain",
-        "part": "conifer_1",
-        "piece": "tree_conifer",
-        "repeat": 31
-      },
-      "zone": "zone_terrain"
-    },
-    {
-      "id": "land_conifer_1_32",
-      "asset_id": "land_conifer_1",
-      "collection": "04_Foliage",
-      "transform": {
-        "location_m": [
-          -61.1467,
-          -52.384,
-          7.7784
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          -100.7
-        ],
-        "scale": [
-          1.126,
-          1.126,
-          1.126
-        ]
-      },
-      "generated_by": {
-        "environment": "land",
-        "kit": "terrain",
-        "part": "conifer_1",
-        "piece": "tree_conifer",
-        "repeat": 32
-      },
-      "zone": "zone_terrain"
-    },
-    {
       "id": "land_conifer_2_12",
       "asset_id": "land_conifer_2",
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -63.0952,
-          -24.6931,
-          14.1133
+          -53.4045,
+          -28.9218,
+          9.2361
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          152.4
+          -113.7
         ],
         "scale": [
-          0.901,
-          0.901,
-          0.901
+          1.079,
+          1.079,
+          1.079
         ]
       },
       "generated_by": {
@@ -13308,9 +13206,9 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -63.029,
-          -44.8768,
-          10.0202
+          -62.9907,
+          -44.8579,
+          10.0268
         ],
         "rotation_deg": [
           0.0,
@@ -13318,9 +13216,9 @@
           -0.2
         ],
         "scale": [
-          1.113,
-          1.113,
-          1.113
+          0.856,
+          0.856,
+          0.856
         ]
       },
       "generated_by": {
@@ -13338,19 +13236,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -40.5842,
-          -48.168,
-          6.0698
+          -34.0484,
+          -60.1501,
+          1.4717
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -5.2
+          -53.2
         ],
         "scale": [
-          1.079,
-          1.079,
-          1.079
+          1.067,
+          1.067,
+          1.067
         ]
       },
       "generated_by": {
@@ -13368,19 +13266,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          5.325,
-          53.5713,
-          22.2576
+          -5.7182,
+          -59.4616,
+          2.0386
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          30.8
+          -124.9
         ],
         "scale": [
-          0.856,
-          0.856,
-          0.856
+          1.012,
+          1.012,
+          1.012
         ]
       },
       "generated_by": {
@@ -13398,19 +13296,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          29.4957,
-          -27.7019,
-          0.1556
+          -58.9996,
+          -48.0479,
+          8.7876
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -28.4
+          -175.8
         ],
         "scale": [
-          1.067,
-          1.067,
-          1.067
+          0.981,
+          0.981,
+          0.981
         ]
       },
       "generated_by": {
@@ -13428,19 +13326,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          67.0817,
-          44.9414,
-          21.8974
+          -55.3558,
+          60.5991,
+          23.7919
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          170.5
+          -81.4
         ],
         "scale": [
-          1.186,
-          1.186,
-          1.186
+          1.161,
+          1.161,
+          1.161
         ]
       },
       "generated_by": {
@@ -13458,19 +13356,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -8.2824,
-          -45.0003,
-          0.0964
+          19.7678,
+          35.1689,
+          3.7271
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -42.9
+          -20.4
         ],
         "scale": [
-          1.012,
-          1.012,
-          1.012
+          0.866,
+          0.866,
+          0.866
         ]
       },
       "generated_by": {
@@ -13488,19 +13386,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -47.6639,
-          39.8084,
-          20.5375
+          19.6904,
+          49.5364,
+          16.9961
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -23.4
+          -20.6
         ],
         "scale": [
-          0.981,
-          0.981,
-          0.981
+          0.983,
+          0.983,
+          0.983
         ]
       },
       "generated_by": {
@@ -13518,19 +13416,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -5.1872,
-          43.8432,
-          19.1227
+          -27.0265,
+          52.7325,
+          17.6105
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          102.7
+          170.4
         ],
         "scale": [
-          1.161,
-          1.161,
-          1.161
+          1.071,
+          1.071,
+          1.071
         ]
       },
       "generated_by": {
@@ -13548,19 +13446,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -52.7595,
-          -3.0254,
-          15.3519
+          -41.1748,
+          33.0946,
+          6.5804
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -160.4
+          -66.6
         ],
         "scale": [
-          0.983,
-          0.983,
-          0.983
+          1.124,
+          1.124,
+          1.124
         ]
       },
       "generated_by": {
@@ -13578,19 +13476,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          26.7624,
-          57.0782,
-          24.3046
+          -16.2273,
+          36.6038,
+          4.4422
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          4.6
+          -120.5
         ],
         "scale": [
-          1.071,
-          1.071,
-          1.071
+          1.072,
+          1.072,
+          1.072
         ]
       },
       "generated_by": {
@@ -13608,19 +13506,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -25.5339,
-          50.0968,
-          19.7711
+          -16.8781,
+          63.7789,
+          18.8448
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          158.8
+          169.4
         ],
         "scale": [
-          1.172,
-          1.172,
-          1.172
+          1.012,
+          1.012,
+          1.012
         ]
       },
       "generated_by": {
@@ -13638,19 +13536,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          55.0722,
-          -26.9669,
-          11.8752
+          -18.3506,
+          26.701,
+          -0.0947
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -42.3
+          -68.4
         ],
         "scale": [
-          1.124,
-          1.124,
-          1.124
+          1.178,
+          1.178,
+          1.178
         ]
       },
       "generated_by": {
@@ -13668,19 +13566,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -15.1203,
-          43.7942,
-          20.3616
+          2.6905,
+          34.0014,
+          2.3164
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          172.1
+          165.1
         ],
         "scale": [
-          1.178,
-          1.178,
-          1.178
+          1.065,
+          1.065,
+          1.065
         ]
       },
       "generated_by": {
@@ -13698,19 +13596,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -67.2539,
-          56.4586,
-          22.6945
+          4.642,
+          38.2682,
+          6.1304
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          146.7
+          174.9
         ],
         "scale": [
-          0.976,
-          0.976,
-          0.976
+          0.93,
+          0.93,
+          0.93
         ]
       },
       "generated_by": {
@@ -13728,19 +13626,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          65.8899,
-          -35.4683,
-          9.7589
+          40.6154,
+          48.9711,
+          17.2975
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -166.7
+          110.5
         ],
         "scale": [
-          0.891,
-          0.891,
-          0.891
+          0.95,
+          0.95,
+          0.95
         ]
       },
       "generated_by": {
@@ -13758,19 +13656,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          17.4966,
-          26.3492,
-          0.7112
+          30.1919,
+          51.8052,
+          20.7137
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          6.1
+          112.2
         ],
         "scale": [
-          0.937,
-          0.937,
-          0.937
+          1.017,
+          1.017,
+          1.017
         ]
       },
       "generated_by": {
@@ -13788,19 +13686,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -20.2034,
-          60.9948,
-          18.8668
+          -26.4442,
+          46.8198,
+          13.3251
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -82.6
+          -89.6
         ],
         "scale": [
-          1.106,
-          1.106,
-          1.106
+          0.976,
+          0.976,
+          0.976
         ]
       },
       "generated_by": {
@@ -13818,19 +13716,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          27.1047,
-          -54.7445,
-          1.9999
+          -37.468,
+          62.1857,
+          21.2128
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -45.8
+          97.5
         ],
         "scale": [
-          1.079,
-          1.079,
-          1.079
+          0.937,
+          0.937,
+          0.937
         ]
       },
       "generated_by": {
@@ -13843,84 +13741,24 @@
       "zone": "zone_terrain"
     },
     {
-      "id": "land_conifer_2_31",
-      "asset_id": "land_conifer_2",
-      "collection": "04_Foliage",
-      "transform": {
-        "location_m": [
-          -51.7901,
-          23.678,
-          22.9519
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          -168.1
-        ],
-        "scale": [
-          0.873,
-          0.873,
-          0.873
-        ]
-      },
-      "generated_by": {
-        "environment": "land",
-        "kit": "terrain",
-        "part": "conifer_2",
-        "piece": "tree_conifer",
-        "repeat": 31
-      },
-      "zone": "zone_terrain"
-    },
-    {
-      "id": "land_conifer_2_32",
-      "asset_id": "land_conifer_2",
-      "collection": "04_Foliage",
-      "transform": {
-        "location_m": [
-          -17.4915,
-          -60.4885,
-          2.5697
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          -7.9
-        ],
-        "scale": [
-          1.088,
-          1.088,
-          1.088
-        ]
-      },
-      "generated_by": {
-        "environment": "land",
-        "kit": "terrain",
-        "part": "conifer_2",
-        "piece": "tree_conifer",
-        "repeat": 32
-      },
-      "zone": "zone_terrain"
-    },
-    {
       "id": "land_shrub_1_5",
       "asset_id": "land_shrub_1",
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -31.7199,
-          56.7986,
-          20.7951
+          -28.0107,
+          28.0496,
+          0.9567
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          121.5
+          151.6
         ],
         "scale": [
-          1.105,
-          1.105,
-          1.105
+          1.162,
+          1.162,
+          1.162
         ]
       },
       "generated_by": {
@@ -13938,19 +13776,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -48.5517,
-          -48.1747,
-          10.3673
+          -44.4688,
+          38.3104,
+          10.4235
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -100.0
+          -101.7
         ],
         "scale": [
-          0.878,
-          0.878,
-          0.878
+          0.907,
+          0.907,
+          0.907
         ]
       },
       "generated_by": {
@@ -13968,19 +13806,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          49.5833,
-          -59.2059,
-          8.494
+          27.8145,
+          54.9371,
+          23.0193
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          136.1
+          106.7
         ],
         "scale": [
-          0.94,
-          0.94,
-          0.94
+          0.995,
+          0.995,
+          0.995
         ]
       },
       "generated_by": {
@@ -13998,19 +13836,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          19.7919,
-          61.9028,
-          23.9418
+          -7.9475,
+          37.498,
+          5.977
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          19.4
+          -120.1
         ],
         "scale": [
-          0.923,
-          0.923,
-          0.923
+          1.139,
+          1.139,
+          1.139
         ]
       },
       "generated_by": {
@@ -14028,19 +13866,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -23.7548,
-          56.0263,
-          20.7857
+          -3.6589,
+          44.2786,
+          12.2093
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -178.6
+          -59.9
         ],
         "scale": [
-          0.954,
-          0.954,
-          0.954
+          0.946,
+          0.946,
+          0.946
         ]
       },
       "generated_by": {
@@ -14058,19 +13896,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -41.3305,
-          -39.8056,
-          7.6508
+          -5.3822,
+          30.2026,
+          3.2527
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -21.2
+          -68.1
         ],
         "scale": [
-          0.903,
-          0.903,
-          0.903
+          1.142,
+          1.142,
+          1.142
         ]
       },
       "generated_by": {
@@ -14088,19 +13926,19 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -50.3505,
-          -62.9572,
-          8.718
+          -19.9307,
+          62.1886,
+          19.2782
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -30.7
+          -1.1
         ],
         "scale": [
-          1.116,
-          1.116,
-          1.116
+          0.871,
+          0.871,
+          0.871
         ]
       },
       "generated_by": {
@@ -14113,62 +13951,2912 @@
       "zone": "zone_terrain"
     },
     {
-      "id": "land_shrub_2_9",
-      "asset_id": "land_shrub_2",
+      "id": "land_broadleaf_1_19",
+      "asset_id": "land_broadleaf_1",
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          52.5688,
-          29.8301,
-          22.432
+          42.7342,
+          55.0902,
+          20.4204
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          -73.3
+          78.4
         ],
         "scale": [
-          1.027,
-          1.027,
-          1.027
+          0.975,
+          0.975,
+          0.975
         ]
       },
       "generated_by": {
         "environment": "land",
         "kit": "terrain",
-        "part": "shrub_2",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 19
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_20",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -22.9276,
+          47.9898,
+          14.9199
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          102.5
+        ],
+        "scale": [
+          0.97,
+          0.97,
+          0.97
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 20
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_32",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -35.2974,
+          53.7665,
+          17.4339
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -128.9
+        ],
+        "scale": [
+          1.102,
+          1.102,
+          1.102
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 32
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_33",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -10.2188,
+          26.4259,
+          1.6911
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          109.3
+        ],
+        "scale": [
+          1.082,
+          1.082,
+          1.082
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 33
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_20",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          56.0209,
+          22.2859,
+          20.5992
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -103.9
+        ],
+        "scale": [
+          0.91,
+          0.91,
+          0.91
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 20
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_boulder_2_21",
+      "asset_id": "land_boulder_2",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          52.7666,
+          -13.1122,
+          12.8871
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -83.1
+        ],
+        "scale": [
+          1.144,
+          1.144,
+          1.144
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "boulder_2",
+        "piece": "boulder",
+        "repeat": 21
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_21",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -11.0644,
+          51.0806,
+          15.8036
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -133.7
+        ],
+        "scale": [
+          1.151,
+          1.151,
+          1.151
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 21
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_22",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          45.6654,
+          44.8837,
+          13.4743
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          77.1
+        ],
+        "scale": [
+          1.103,
+          1.103,
+          1.103
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 22
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_23",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          0.0246,
+          44.9061,
+          13.31
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -85.4
+        ],
+        "scale": [
+          0.936,
+          0.936,
+          0.936
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 23
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_24",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -23.6514,
+          28.7449,
+          0.7299
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -71.8
+        ],
+        "scale": [
+          0.94,
+          0.94,
+          0.94
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 24
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_25",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -44.2722,
+          33.4396,
+          9.6786
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          98.3
+        ],
+        "scale": [
+          1.126,
+          1.126,
+          1.126
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 25
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_26",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -30.8785,
+          59.3309,
+          21.08
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          89.4
+        ],
+        "scale": [
+          0.901,
+          0.901,
+          0.901
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 26
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_27",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -31.5312,
+          52.1379,
+          16.7556
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -171.3
+        ],
+        "scale": [
+          0.953,
+          0.953,
+          0.953
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 27
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_28",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -44.6034,
+          49.2328,
+          17.427
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          3.0
+        ],
+        "scale": [
+          0.964,
+          0.964,
+          0.964
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 28
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_29",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -22.621,
+          32.1378,
+          1.6551
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -26.1
+        ],
+        "scale": [
+          1.05,
+          1.05,
+          1.05
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 29
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_30",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -5.4389,
+          52.0815,
+          16.9987
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -177.3
+        ],
+        "scale": [
+          1.015,
+          1.015,
+          1.015
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 30
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_31",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -13.0073,
+          35.0758,
+          3.9043
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -92.6
+        ],
+        "scale": [
+          0.982,
+          0.982,
+          0.982
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 31
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_32",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          21.9499,
+          43.1808,
+          11.6014
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          112.1
+        ],
+        "scale": [
+          1.022,
+          1.022,
+          1.022
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 32
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_33",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -28.2057,
+          41.329,
+          8.8973
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          28.2
+        ],
+        "scale": [
+          1.03,
+          1.03,
+          1.03
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 33
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_34",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -16.6727,
+          46.9838,
+          14.686
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          43.0
+        ],
+        "scale": [
+          0.994,
+          0.994,
+          0.994
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 34
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_35",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          14.7073,
+          54.0727,
+          19.4232
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          126.2
+        ],
+        "scale": [
+          1.054,
+          1.054,
+          1.054
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 35
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_36",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -19.997,
+          44.8942,
+          12.9094
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          63.5
+        ],
+        "scale": [
+          1.074,
+          1.074,
+          1.074
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 36
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_37",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -8.2136,
+          42.2511,
+          10.7245
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -22.3
+        ],
+        "scale": [
+          1.002,
+          1.002,
+          1.002
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 37
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_38",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -39.9958,
+          59.451,
+          20.1142
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          83.1
+        ],
+        "scale": [
+          1.045,
+          1.045,
+          1.045
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 38
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_39",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -27.3687,
+          36.4536,
+          4.7718
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -43.7
+        ],
+        "scale": [
+          1.028,
+          1.028,
+          1.028
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 39
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_40",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          39.2566,
+          29.4566,
+          4.307
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -1.3
+        ],
+        "scale": [
+          0.892,
+          0.892,
+          0.892
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 40
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_41",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          41.3316,
+          34.5111,
+          7.9106
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -143.3
+        ],
+        "scale": [
+          0.922,
+          0.922,
+          0.922
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 41
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_1_42",
+      "asset_id": "land_broadleaf_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -29.6773,
+          55.2469,
+          18.989
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          126.3
+        ],
+        "scale": [
+          1.042,
+          1.042,
+          1.042
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_1",
+        "piece": "tree_broadleaf",
+        "repeat": 42
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_34",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -9.6078,
+          34.7024,
+          3.6727
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          152.6
+        ],
+        "scale": [
+          1.138,
+          1.138,
+          1.138
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 34
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_35",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -36.0907,
+          30.0385,
+          2.7577
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          146.2
+        ],
+        "scale": [
+          0.968,
+          0.968,
+          0.968
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 35
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_36",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          41.4965,
+          25.9271,
+          5.7542
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          138.4
+        ],
+        "scale": [
+          1.098,
+          1.098,
+          1.098
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 36
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_37",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -1.3953,
+          52.4589,
+          18.4593
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -27.1
+        ],
+        "scale": [
+          0.882,
+          0.882,
+          0.882
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 37
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_38",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -18.591,
+          41.2757,
+          9.1326
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -80.9
+        ],
+        "scale": [
+          1.184,
+          1.184,
+          1.184
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 38
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_broadleaf_2_39",
+      "asset_id": "land_broadleaf_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -33.3289,
+          37.0087,
+          6.3956
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          132.5
+        ],
+        "scale": [
+          0.909,
+          0.909,
+          0.909
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "broadleaf_2",
+        "piece": "tree_broadleaf",
+        "repeat": 39
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_31",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          39.2697,
+          53.5807,
+          20.0761
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          117.6
+        ],
+        "scale": [
+          0.978,
+          0.978,
+          0.978
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 31
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_32",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          33.1033,
+          29.9473,
+          1.413
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          39.8
+        ],
+        "scale": [
+          0.895,
+          0.895,
+          0.895
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 32
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_33",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -0.4124,
+          38.2637,
+          5.8633
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          152.1
+        ],
+        "scale": [
+          1.187,
+          1.187,
+          1.187
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 33
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_34",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -22.3777,
+          51.2067,
+          17.1786
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -51.7
+        ],
+        "scale": [
+          0.999,
+          0.999,
+          0.999
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 34
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_35",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          6.9258,
+          49.1677,
+          17.7362
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -119.8
+        ],
+        "scale": [
+          0.883,
+          0.883,
+          0.883
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 35
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_36",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          16.0429,
+          43.0941,
+          12.338
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -87.7
+        ],
+        "scale": [
+          1.007,
+          1.007,
+          1.007
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 36
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_37",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          30.9476,
+          44.9095,
+          14.4619
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          82.1
+        ],
+        "scale": [
+          0.996,
+          0.996,
+          0.996
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 37
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_38",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -15.3609,
+          53.6083,
+          16.9676
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          89.7
+        ],
+        "scale": [
+          1.157,
+          1.157,
+          1.157
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 38
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_39",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          37.0232,
+          46.521,
+          16.1934
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -145.8
+        ],
+        "scale": [
+          0.869,
+          0.869,
+          0.869
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 39
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_40",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -33.5812,
+          56.0397,
+          18.9333
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -31.4
+        ],
+        "scale": [
+          1.19,
+          1.19,
+          1.19
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 40
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_41",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          30.6551,
+          57.5453,
+          23.3888
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          28.9
+        ],
+        "scale": [
+          1.053,
+          1.053,
+          1.053
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 41
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_42",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -25.8595,
+          57.852,
+          20.2174
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -6.5
+        ],
+        "scale": [
+          1.095,
+          1.095,
+          1.095
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 42
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_43",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          44.4604,
+          49.1707,
+          16.5466
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          123.5
+        ],
+        "scale": [
+          1.03,
+          1.03,
+          1.03
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 43
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_44",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -15.8871,
+          29.9154,
+          0.667
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -13.5
+        ],
+        "scale": [
+          1.088,
+          1.088,
+          1.088
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 44
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_45",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -34.7964,
+          26.1245,
+          1.3887
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          71.5
+        ],
+        "scale": [
+          1.032,
+          1.032,
+          1.032
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 45
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_46",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          0.1764,
+          56.9958,
+          21.0648
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -146.7
+        ],
+        "scale": [
+          0.888,
+          0.888,
+          0.888
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 46
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_47",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -44.3756,
+          46.0794,
+          14.8469
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -132.1
+        ],
+        "scale": [
+          0.939,
+          0.939,
+          0.939
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 47
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_48",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -14.5109,
+          44.9079,
+          13.1018
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          91.8
+        ],
+        "scale": [
+          0.966,
+          0.966,
+          0.966
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 48
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_49",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -31.7652,
+          62.5343,
+          21.7571
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -134.3
+        ],
+        "scale": [
+          0.96,
+          0.96,
+          0.96
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 49
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_50",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -43.3546,
+          26.0487,
+          7.6428
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -58.5
+        ],
+        "scale": [
+          1.002,
+          1.002,
+          1.002
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 50
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_51",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          34.4656,
+          55.7504,
+          22.0979
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          75.5
+        ],
+        "scale": [
+          1.042,
+          1.042,
+          1.042
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 51
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_52",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          32.2426,
+          26.4455,
+          0.7937
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          99.4
+        ],
+        "scale": [
+          0.902,
+          0.902,
+          0.902
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 52
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_1_53",
+      "asset_id": "land_conifer_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -45.2101,
+          42.0781,
+          11.7652
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -22.1
+        ],
+        "scale": [
+          0.863,
+          0.863,
+          0.863
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_1",
+        "piece": "tree_conifer",
+        "repeat": 53
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_31",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          5.8903,
+          45.7997,
+          14.6708
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -133.6
+        ],
+        "scale": [
+          1.106,
+          1.106,
+          1.106
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 31
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_32",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          16.5168,
+          63.5936,
+          22.6939
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          20.2
+        ],
+        "scale": [
+          1.079,
+          1.079,
+          1.079
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 32
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_33",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -41.3875,
+          55.8297,
+          18.8773
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -81.3
+        ],
+        "scale": [
+          0.873,
+          0.873,
+          0.873
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 33
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_34",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          26.9418,
+          52.0504,
+          20.3831
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          165.5
+        ],
+        "scale": [
+          1.001,
+          1.001,
+          1.001
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 34
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_35",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -12.6061,
+          38.7215,
+          6.8956
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -135.0
+        ],
+        "scale": [
+          0.866,
+          0.866,
+          0.866
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 35
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_36",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          34.1846,
+          44.5338,
+          14.5121
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          68.6
+        ],
+        "scale": [
+          1.07,
+          1.07,
+          1.07
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 36
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_37",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          28.7771,
+          47.7039,
+          16.8455
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          122.6
+        ],
+        "scale": [
+          1.088,
+          1.088,
+          1.088
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 37
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_38",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          18.3081,
+          57.5959,
+          21.8198
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.7
+        ],
+        "scale": [
+          0.898,
+          0.898,
+          0.898
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 38
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_39",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -40.6125,
+          49.9662,
+          16.1286
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -167.2
+        ],
+        "scale": [
+          1.153,
+          1.153,
+          1.153
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 39
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_40",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          23.0249,
+          54.5525,
+          21.4798
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          10.3
+        ],
+        "scale": [
+          1.051,
+          1.051,
+          1.051
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 40
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_41",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          15.9588,
+          48.8741,
+          16.6651
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -150.7
+        ],
+        "scale": [
+          0.852,
+          0.852,
+          0.852
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 41
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_42",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          27.3726,
+          35.1153,
+          3.2256
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -50.3
+        ],
+        "scale": [
+          1.193,
+          1.193,
+          1.193
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 42
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_43",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          5.4539,
+          63.352,
+          20.1225
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          64.7
+        ],
+        "scale": [
+          1.179,
+          1.179,
+          1.179
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 43
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_44",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -13.5621,
+          48.093,
+          14.5741
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -5.9
+        ],
+        "scale": [
+          1.15,
+          1.15,
+          1.15
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 44
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_45",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          27.2149,
+          27.6183,
+          0.3922
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          89.8
+        ],
+        "scale": [
+          0.91,
+          0.91,
+          0.91
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 45
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_46",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          19.2741,
+          53.6391,
+          19.5732
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -80.2
+        ],
+        "scale": [
+          1.149,
+          1.149,
+          1.149
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 46
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_47",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          35.1749,
+          50.4626,
+          19.4059
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          151.6
+        ],
+        "scale": [
+          0.938,
+          0.938,
+          0.938
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 47
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_48",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -22.9169,
+          62.5003,
+          19.6532
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          127.5
+        ],
+        "scale": [
+          0.858,
+          0.858,
+          0.858
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 48
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_49",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          40.3265,
+          62.8961,
+          22.7714
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -169.5
+        ],
+        "scale": [
+          0.982,
+          0.982,
+          0.982
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 49
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_50",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          34.4983,
+          63.6445,
+          22.3635
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -159.3
+        ],
+        "scale": [
+          0.94,
+          0.94,
+          0.94
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 50
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_51",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          11.8988,
+          58.8998,
+          20.5537
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          17.9
+        ],
+        "scale": [
+          1.086,
+          1.086,
+          1.086
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 51
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_52",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          14.8341,
+          57.3193,
+          20.5269
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          172.3
+        ],
+        "scale": [
+          1.074,
+          1.074,
+          1.074
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 52
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_53",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          32.0348,
+          48.8794,
+          18.3593
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -38.3
+        ],
+        "scale": [
+          0.917,
+          0.917,
+          0.917
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 53
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_54",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -20.9833,
+          37.3611,
+          4.8817
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          158.9
+        ],
+        "scale": [
+          1.17,
+          1.17,
+          1.17
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 54
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_55",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          30.5008,
+          38.6079,
+          6.9837
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -12.6
+        ],
+        "scale": [
+          1.11,
+          1.11,
+          1.11
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 55
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_56",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -0.7835,
+          61.8111,
+          21.3835
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          115.8
+        ],
+        "scale": [
+          0.902,
+          0.902,
+          0.902
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 56
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_57",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          45.4421,
+          38.2801,
+          11.2511
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -63.7
+        ],
+        "scale": [
+          0.944,
+          0.944,
+          0.944
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 57
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_58",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          41.1316,
+          38.5552,
+          8.7729
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -137.2
+        ],
+        "scale": [
+          1.095,
+          1.095,
+          1.095
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 58
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_59",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -45.8141,
+          29.7255,
+          10.3226
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          42.0
+        ],
+        "scale": [
+          0.967,
+          0.967,
+          0.967
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 59
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_60",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          12.4807,
+          63.4334,
+          21.1464
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -76.1
+        ],
+        "scale": [
+          1.155,
+          1.155,
+          1.155
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 60
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_61",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          22.7583,
+          62.1915,
+          24.1039
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -162.2
+        ],
+        "scale": [
+          0.892,
+          0.892,
+          0.892
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 61
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_62",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          39.6229,
+          41.0331,
+          11.2823
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          110.9
+        ],
+        "scale": [
+          1.046,
+          1.046,
+          1.046
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 62
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_63",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          19.375,
+          40.4261,
+          8.8275
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -119.2
+        ],
+        "scale": [
+          0.994,
+          0.994,
+          0.994
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 63
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_64",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          27.4544,
+          63.5817,
+          23.3993
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          41.0
+        ],
+        "scale": [
+          1.044,
+          1.044,
+          1.044
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 64
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_65",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          19.9518,
+          45.8358,
+          14.3039
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -19.0
+        ],
+        "scale": [
+          0.941,
+          0.941,
+          0.941
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 65
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_conifer_2_66",
+      "asset_id": "land_conifer_2",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -4.0657,
+          47.345,
+          14.03
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          145.7
+        ],
+        "scale": [
+          0.876,
+          0.876,
+          0.876
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "conifer_2",
+        "piece": "tree_conifer",
+        "repeat": 66
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_1_8",
+      "asset_id": "land_shrub_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          2.5121,
+          53.6259,
+          20.3018
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          168.7
+        ],
+        "scale": [
+          1.012,
+          1.012,
+          1.012
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_1",
+        "piece": "shrub",
+        "repeat": 8
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_1_9",
+      "asset_id": "land_shrub_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -27.9749,
+          60.1289,
+          21.4032
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          64.4
+        ],
+        "scale": [
+          0.867,
+          0.867,
+          0.867
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_1",
         "piece": "shrub",
         "repeat": 9
       },
       "zone": "zone_terrain"
     },
     {
-      "id": "land_shrub_2_10",
-      "asset_id": "land_shrub_2",
+      "id": "land_shrub_1_10",
+      "asset_id": "land_shrub_1",
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -57.9673,
-          -53.2496,
-          8.4008
+          23.728,
+          48.2808,
+          16.8977
         ],
         "rotation_deg": [
           0.0,
           0.0,
-          1.3
+          69.0
         ],
         "scale": [
-          0.853,
-          0.853,
-          0.853
+          0.995,
+          0.995,
+          0.995
         ]
       },
       "generated_by": {
         "environment": "land",
         "kit": "terrain",
-        "part": "shrub_2",
+        "part": "shrub_1",
         "piece": "shrub",
         "repeat": 10
+      },
+      "zone": "zone_terrain"
+    },
+    {
+      "id": "land_shrub_1_11",
+      "asset_id": "land_shrub_1",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          44.1401,
+          32.7814,
+          10.3263
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          31.1
+        ],
+        "scale": [
+          0.938,
+          0.938,
+          0.938
+        ]
+      },
+      "generated_by": {
+        "environment": "land",
+        "kit": "terrain",
+        "part": "shrub_1",
+        "piece": "shrub",
+        "repeat": 11
       },
       "zone": "zone_terrain"
     }

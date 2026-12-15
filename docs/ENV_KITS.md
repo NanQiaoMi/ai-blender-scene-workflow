@@ -123,6 +123,7 @@
 | `pad` | `[x0, y0, x1, y1]`（地形坐标）平台范围；缺省 = 其他户外环境的外包框向外扩 3 m |
 | `hills` | `{amplitude, transition, rise: [north, east, …], ridge_freq}`：山高、平台到山坡的过渡距离、哪几面起山（缺省四面）、山脊频率 |
 | `scatter` | `{max_instances, count, min_spacing, min_altitude, max_slope, mix: {broadleaf, conifer, shrub, boulder}, broadleaf_levels, strata, exclude, seed}`，或 `false`（只要地形）；E5 可选 `broadleaf_levels: 4` 与 `strata: true`（层理岩石） |
+| `scatter.dense` | `[{rect: [x0, y0, x1, y1], count, min_spacing, mix, max_slope, boulder_slope, min_altitude, seed}, …]`（地形坐标）在镜头看得到的山坡上额外加密的林块：原有稀疏林一棵不动，林块只往里加树；默认可种到 48° 坡（稀疏林 34°），超过 `boulder_slope` 的点才换成岩石。`count` 与 `scatter.count` 合计不超过 `max_instances`，超了按 `KIT_SCATTER_LIMIT` 截掉林块；`rect` 不合法报 `KIT_PARAM` |
 | `scatter.exclude` | `[[x0, y0, x1, y1], …]`（地形坐标）额外的禁种矩形，比如手工搭的街区、钩子里建的院墙所在的地方；格式不对报 `KIT_PARAM` |
 | `seed` | 随机种子 |
 

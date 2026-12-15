@@ -501,10 +501,15 @@ def _build_stair_flight_v2(
         xc = sx * (half + ct / 2)
         b0, b1 = xc - ct / 2, xc + ct / 2
         bm_mid = xc
-        for face_b0, face_b1, fseed in (
-            (b0, bm_mid - 0.04, seed + 3 * sx),
-            (bm_mid + 0.04, b1, seed + 19 * sx),
-        ):
+        halves = ((b0, bm_mid - 0.04, seed + 3 * sx), (bm_mid + 0.04, b1, seed + 19 * sx))
+        slices = []  # thick cheeks: split each half across its depth (stones <= ~0.24 m deep)
+        for h0, h1, hseed in halves:
+            ns = max(1, math.ceil((h1 - h0) / 0.24 - 1e-6))
+            for q in range(ns):
+                lo = h0 + (h1 - h0) * q / ns + (0.004 if q else 0.0)
+                hi = h0 + (h1 - h0) * (q + 1) / ns - (0.004 if q + 1 < ns else 0.0)
+                slices.append((lo, hi, hseed + 7 * q))
+        for face_b0, face_b1, fseed in slices:
             top_line = [(a + oy, z) for a, z in top]
             zmax = max(z for _, z in top_line)
             z_cur, row = 0.0, 0
