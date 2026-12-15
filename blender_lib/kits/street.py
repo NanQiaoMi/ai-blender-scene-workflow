@@ -214,7 +214,8 @@ def plan_street(env: Mapping[str, Any]) -> KitPlan:
         elif side in SIDE_SIGN and not sw[side]:
             _issue(issues, env_id, "KIT_PARAM", f"lamps on the {side} side need a sidewalk")
         else:
-            for i, x in enumerate(_row(L, spacing, spacing / 2)):
+            phase = float(lamps_spec.get("phase", spacing / 2))
+            for i, x in enumerate(_row(L, spacing, phase)):
                 if not _free(x, blocked, CLEAR_PAD):
                     continue
                 if side == "stagger":

@@ -74,6 +74,7 @@
 | `bay_piers` | （E4 可选）`{width, depth, project}`：开间通高石壁柱（如 `{width: 0.50, depth: 0.34, project: 0.22}`），直接嵌于外墙并满足 E1/E3 进深 |
 | `masonry_relief` | （E4 可选）`true` 时采用水平沟槽背衬 + 逐块倒角错缝砌块面板，消除 Hero 平板墙与 `DETAIL_MONOLITHIC_MASONRY` |
 | `entrance` | `{side, at, width, head, risers, landing, portico: {width, depth, ceiling, pier_style, pier_width, slab_h} \| false}`；`ceiling: "stone"` 让门廊顶棚用石材槽；`pier_style: "square"` 生成方形砌块石墩与厚檐板雨棚（否则为 Tuscan 圆柱）；写明 `risers` 时允许 ≥ 0.07 m 小步高（启用雕刻防方块踏面）。`at` 是**从楼外面向这面墙看**的左 → 右 |
+| `entrance.planters` | `true` 或 `{length 0.6–6, depth 0.6–2, height 0.15–1.5, gap, shrub 0.4–2.5 \| 0}`（默认 2.2 × 1.0 × 0.75 m，离台阶 0.3 m，灌木 1.1 m）：入口台阶两侧各一个贴墙的花岗岩花池（复用 yard 的 `flowerbed` 构件）并各种一丛灌木；花池算进 KIT_ENV_OVERLAP 的实体占地；参数越界报 `KIT_PARAM` |
 | `roof` | `{kind: hip\|gable, pitch_deg: 15..50, overhang}` |
 | `gutters` / `downspouts` | 檐沟和落水管（默认都开，落水管靠近楼角） |
 
@@ -105,7 +106,7 @@
 | `sidewalks` | `{north, south}`：每侧人行道宽 1.2–6 m，或 `false`（不建） |
 | `markings` | `{centre_line, crossings: [{at, width}]}`：中心虚线和斑马线（`at` 是沿 X 的中心位置，宽 2.4–8 m） |
 | `clear` | `[{at, width}]`：路灯 / 行道树 / 护柱都要让开的区段（如院门正对的那段） |
-| `lamps` | `{spacing ≥ 3, side: north\|south\|both\|stagger, height}`：鹅颈路灯，立在人行道外缘内 0.45 m |
+| `lamps` | `{spacing ≥ 3, side: north\|south\|both\|stagger, height, phase}`：鹅颈路灯，立在人行道外缘内 0.45 m；`phase` 是第一根灯离街道起点（本地 −X 端）的距离，默认 `spacing / 2`，用来把一对灯对准镜头要的位置 |
 | `trees` | `{spacing ≥ 3, side, height}`：行道树 + 树池篦子，需要 ≥ 2 m 宽的人行道 |
 | `bollards` / `drains` | 斑马线两头的护柱（每侧有人行道就放一对）/ 路边雨水篦子 `{spacing}` |
 | `seed` | 随机种子（树的朝向、大小） |

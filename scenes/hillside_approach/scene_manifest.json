@@ -307,14 +307,20 @@
             "label": "町屋前花岗岩花池与灌木",
             "priority": "P2",
             "kind": "object",
-            "assets": [],
+            "assets": [
+              "shop2_planter_220x100",
+              "shop4_planter_220x100",
+              "shop2_planter_shrub",
+              "shop4_planter_shrub"
+            ],
             "region": [
               0.0,
               0.58,
               0.31,
               0.84
             ],
-            "material": "granite"
+            "material": "granite",
+            "min_count": 2
           },
           {
             "id": "land_ground",
@@ -754,7 +760,12 @@
             "label": "町屋前花池与灌木",
             "priority": "P2",
             "kind": "object",
-            "assets": [],
+            "assets": [
+              "shop2_planter_220x100",
+              "shop4_planter_220x100",
+              "shop2_planter_shrub",
+              "shop4_planter_shrub"
+            ],
             "region": [
               0.0,
               0.29,
@@ -1600,8 +1611,9 @@
         },
         "lamps": {
           "spacing": 12.0,
-          "side": "stagger",
-          "height": 4.2
+          "side": "both",
+          "height": 4.2,
+          "phase": 8.5
         },
         "bollards": false,
         "drains": {
@@ -1640,7 +1652,8 @@
         },
         "entrance": {
           "side": "south",
-          "at": 0.0
+          "at": 0.0,
+          "planters": true
         },
         "roof": {
           "kind": "hip",
@@ -1678,7 +1691,8 @@
         },
         "entrance": {
           "side": "south",
-          "at": 0.0
+          "at": 0.0,
+          "planters": true
         },
         "roof": {
           "kind": "gable",
@@ -1716,7 +1730,8 @@
         },
         "entrance": {
           "side": "south",
-          "at": 0.0
+          "at": 0.0,
+          "planters": true
         },
         "roof": {
           "kind": "gable",
@@ -1754,7 +1769,8 @@
         },
         "entrance": {
           "side": "south",
-          "at": 0.0
+          "at": 0.0,
+          "planters": true
         },
         "roof": {
           "kind": "hip",
@@ -1944,7 +1960,7 @@
       "transform": {
         "location_m": [
           -4.1,
-          -24.0,
+          -21.5,
           0.0
         ],
         "rotation_deg": [
@@ -6567,6 +6583,474 @@
         "piece": "shrub"
       },
       "zone": "zone_terrain"
+    },
+    {
+      "id": "shop1_planter_220x100",
+      "name": "granite shop-front planter",
+      "tier": "auto",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 2.256,
+        "depth_y": 1.056,
+        "height_z": 0.897
+      },
+      "transform": {
+        "location_m": [
+          -9.15,
+          -3.06,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_STONE_KERB",
+        "SLOT_SOIL_BED"
+      ],
+      "subparts": [
+        {
+          "name": "kerb_ring",
+          "description": "花坛石沿与角石",
+          "material_slot": "SLOT_STONE_KERB"
+        },
+        {
+          "name": "soil_mound",
+          "description": "隆起土面",
+          "material_slot": "SLOT_SOIL_BED"
+        },
+        {
+          "name": "plant_clumps",
+          "description": "花丛团块",
+          "material_slot": "SLOT_SOIL_BED"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "shop1",
+        "kit": "facade",
+        "part": "planter_220x100",
+        "piece": "flowerbed"
+      },
+      "zone": "zone_shops"
+    },
+    {
+      "id": "shop1_planter_shrub",
+      "name": "planter shrub",
+      "tier": "auto",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.094,
+        "depth_y": 1.141,
+        "height_z": 0.889
+      },
+      "transform": {
+        "location_m": [
+          -9.0923,
+          -3.1586,
+          0.4856
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_TREE_LEAF",
+        "SLOT_TREE_BARK"
+      ],
+      "subparts": [
+        {
+          "name": "leaf_clumps",
+          "description": "灌木叶团",
+          "material_slot": "SLOT_TREE_LEAF"
+        },
+        {
+          "name": "stems",
+          "description": "枝干",
+          "material_slot": "SLOT_TREE_BARK"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "shop1",
+        "kit": "facade",
+        "part": "planter_shrub",
+        "piece": "shrub"
+      },
+      "zone": "zone_shops"
+    },
+    {
+      "id": "shop2_planter_220x100",
+      "name": "granite shop-front planter",
+      "tier": "auto",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 2.256,
+        "depth_y": 1.056,
+        "height_z": 0.893
+      },
+      "transform": {
+        "location_m": [
+          -9.15,
+          9.44,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_STONE_KERB",
+        "SLOT_SOIL_BED"
+      ],
+      "subparts": [
+        {
+          "name": "kerb_ring",
+          "description": "花坛石沿与角石",
+          "material_slot": "SLOT_STONE_KERB"
+        },
+        {
+          "name": "soil_mound",
+          "description": "隆起土面",
+          "material_slot": "SLOT_SOIL_BED"
+        },
+        {
+          "name": "plant_clumps",
+          "description": "花丛团块",
+          "material_slot": "SLOT_SOIL_BED"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "shop2",
+        "kit": "facade",
+        "part": "planter_220x100",
+        "piece": "flowerbed"
+      },
+      "zone": "zone_shops"
+    },
+    {
+      "id": "shop2_planter_shrub",
+      "name": "planter shrub",
+      "tier": "auto",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.203,
+        "depth_y": 1.128,
+        "height_z": 0.92
+      },
+      "transform": {
+        "location_m": [
+          -9.088,
+          9.3694,
+          0.4871
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_TREE_LEAF",
+        "SLOT_TREE_BARK"
+      ],
+      "subparts": [
+        {
+          "name": "leaf_clumps",
+          "description": "灌木叶团",
+          "material_slot": "SLOT_TREE_LEAF"
+        },
+        {
+          "name": "stems",
+          "description": "枝干",
+          "material_slot": "SLOT_TREE_BARK"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "shop2",
+        "kit": "facade",
+        "part": "planter_shrub",
+        "piece": "shrub"
+      },
+      "zone": "zone_shops"
+    },
+    {
+      "id": "shop3_planter_220x100",
+      "name": "granite shop-front planter",
+      "tier": "auto",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 2.256,
+        "depth_y": 1.056,
+        "height_z": 0.895
+      },
+      "transform": {
+        "location_m": [
+          10.45,
+          -9.94,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_STONE_KERB",
+        "SLOT_SOIL_BED"
+      ],
+      "subparts": [
+        {
+          "name": "kerb_ring",
+          "description": "花坛石沿与角石",
+          "material_slot": "SLOT_STONE_KERB"
+        },
+        {
+          "name": "soil_mound",
+          "description": "隆起土面",
+          "material_slot": "SLOT_SOIL_BED"
+        },
+        {
+          "name": "plant_clumps",
+          "description": "花丛团块",
+          "material_slot": "SLOT_SOIL_BED"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "shop3",
+        "kit": "facade",
+        "part": "planter_220x100",
+        "piece": "flowerbed"
+      },
+      "zone": "zone_shops"
+    },
+    {
+      "id": "shop3_planter_shrub",
+      "name": "planter shrub",
+      "tier": "auto",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.081,
+        "depth_y": 1.064,
+        "height_z": 0.876
+      },
+      "transform": {
+        "location_m": [
+          10.449,
+          -9.9284,
+          0.4903
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_TREE_LEAF",
+        "SLOT_TREE_BARK"
+      ],
+      "subparts": [
+        {
+          "name": "leaf_clumps",
+          "description": "灌木叶团",
+          "material_slot": "SLOT_TREE_LEAF"
+        },
+        {
+          "name": "stems",
+          "description": "枝干",
+          "material_slot": "SLOT_TREE_BARK"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "shop3",
+        "kit": "facade",
+        "part": "planter_shrub",
+        "piece": "shrub"
+      },
+      "zone": "zone_shops"
+    },
+    {
+      "id": "shop4_planter_220x100",
+      "name": "granite shop-front planter",
+      "tier": "auto",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 2.256,
+        "depth_y": 1.056,
+        "height_z": 0.887
+      },
+      "transform": {
+        "location_m": [
+          10.45,
+          2.56,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_STONE_KERB",
+        "SLOT_SOIL_BED"
+      ],
+      "subparts": [
+        {
+          "name": "kerb_ring",
+          "description": "花坛石沿与角石",
+          "material_slot": "SLOT_STONE_KERB"
+        },
+        {
+          "name": "soil_mound",
+          "description": "隆起土面",
+          "material_slot": "SLOT_SOIL_BED"
+        },
+        {
+          "name": "plant_clumps",
+          "description": "花丛团块",
+          "material_slot": "SLOT_SOIL_BED"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "shop4",
+        "kit": "facade",
+        "part": "planter_220x100",
+        "piece": "flowerbed"
+      },
+      "zone": "zone_shops"
+    },
+    {
+      "id": "shop4_planter_shrub",
+      "name": "planter shrub",
+      "tier": "auto",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.254,
+        "depth_y": 1.21,
+        "height_z": 0.847
+      },
+      "transform": {
+        "location_m": [
+          10.5285,
+          2.627,
+          0.4874
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_TREE_LEAF",
+        "SLOT_TREE_BARK"
+      ],
+      "subparts": [
+        {
+          "name": "leaf_clumps",
+          "description": "灌木叶团",
+          "material_slot": "SLOT_TREE_LEAF"
+        },
+        {
+          "name": "stems",
+          "description": "枝干",
+          "material_slot": "SLOT_TREE_BARK"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "shop4",
+        "kit": "facade",
+        "part": "planter_shrub",
+        "piece": "shrub"
+      },
+      "zone": "zone_shops"
     }
   ],
   "instances": [
@@ -6637,7 +7121,7 @@
       "transform": {
         "location_m": [
           4.1,
-          -12.0,
+          -21.5,
           0.0
         ],
         "rotation_deg": [
@@ -6667,7 +7151,7 @@
       "transform": {
         "location_m": [
           -4.1,
-          0.0,
+          -9.5,
           0.0
         ],
         "rotation_deg": [
@@ -16859,6 +17343,336 @@
         "repeat": 11
       },
       "zone": "zone_terrain"
+    },
+    {
+      "id": "sando_lamp_4",
+      "asset_id": "sando_lamp",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          4.1,
+          -9.5,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "sando",
+        "kit": "street",
+        "part": "lamp",
+        "piece": "street_lamp",
+        "repeat": 4
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "sando_lamp_5",
+      "asset_id": "sando_lamp",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -4.1,
+          2.5,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "sando",
+        "kit": "street",
+        "part": "lamp",
+        "piece": "street_lamp",
+        "repeat": 5
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "sando_lamp_6",
+      "asset_id": "sando_lamp",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          4.1,
+          2.5,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "sando",
+        "kit": "street",
+        "part": "lamp",
+        "piece": "street_lamp",
+        "repeat": 6
+      },
+      "zone": "zone_street"
+    },
+    {
+      "id": "shop1_planter_220x100_2",
+      "asset_id": "shop1_planter_220x100",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -9.15,
+          -9.94,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "shop1",
+        "kit": "facade",
+        "part": "planter_220x100",
+        "piece": "flowerbed",
+        "repeat": 2
+      },
+      "zone": "zone_shops"
+    },
+    {
+      "id": "shop1_planter_shrub_2",
+      "asset_id": "shop1_planter_shrub",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -9.0446,
+          -9.984,
+          0.4856
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -53.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "shop1",
+        "kit": "facade",
+        "part": "planter_shrub",
+        "piece": "shrub",
+        "repeat": 2
+      },
+      "zone": "zone_shops"
+    },
+    {
+      "id": "shop2_planter_220x100_2",
+      "asset_id": "shop2_planter_220x100",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -9.15,
+          2.56,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "shop2",
+        "kit": "facade",
+        "part": "planter_220x100",
+        "piece": "flowerbed",
+        "repeat": 2
+      },
+      "zone": "zone_shops"
+    },
+    {
+      "id": "shop2_planter_shrub_2",
+      "asset_id": "shop2_planter_shrub",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -9.058,
+          2.5409,
+          0.4871
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -53.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "shop2",
+        "kit": "facade",
+        "part": "planter_shrub",
+        "piece": "shrub",
+        "repeat": 2
+      },
+      "zone": "zone_shops"
+    },
+    {
+      "id": "shop3_planter_220x100_2",
+      "asset_id": "shop3_planter_220x100",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          10.45,
+          -3.06,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "shop3",
+        "kit": "facade",
+        "part": "planter_220x100",
+        "piece": "flowerbed",
+        "repeat": 2
+      },
+      "zone": "zone_shops"
+    },
+    {
+      "id": "shop3_planter_shrub_2",
+      "asset_id": "shop3_planter_shrub",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          10.4422,
+          -3.0513,
+          0.4903
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          127.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "shop3",
+        "kit": "facade",
+        "part": "planter_shrub",
+        "piece": "shrub",
+        "repeat": 2
+      },
+      "zone": "zone_shops"
+    },
+    {
+      "id": "shop4_planter_220x100_2",
+      "asset_id": "shop4_planter_220x100",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          10.45,
+          9.44,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          90.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "shop4",
+        "kit": "facade",
+        "part": "planter_220x100",
+        "piece": "flowerbed",
+        "repeat": 2
+      },
+      "zone": "zone_shops"
+    },
+    {
+      "id": "shop4_planter_shrub_2",
+      "asset_id": "shop4_planter_shrub",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          10.4724,
+          9.5408,
+          0.4874
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          127.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "shop4",
+        "kit": "facade",
+        "part": "planter_shrub",
+        "piece": "shrub",
+        "repeat": 2
+      },
+      "zone": "zone_shops"
     }
   ]
 }

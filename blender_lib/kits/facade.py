@@ -40,7 +40,9 @@ from blender_lib.kits.exterior import (
     STRAP_OUT,
     gutter_rim,
 )
+from blender_lib.kits.grounds import BED_SINK
 from blender_lib.kits.model import ASSET_ID_MAX, KitIssue, KitPart, KitPlan, fmt_mm, num, rot_z
+from blender_lib.kits.nature import grown_placement, grown_size
 from blender_lib.kits.pieces import ARCH_W
 
 DEFAULT_WINDOW = {"width": 1.50, "sill": 0.90, "head": 2.70}  # relative to each floor level
@@ -499,6 +501,11 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
                 tier_cap="mid",
             )
         )
+        planters = ent.get("planters")
+        if planters:
+            _entrance_planters(
+                parts, issues, env_id, planters, cen, rot, at, face, sw, seed=hash_seed(env_id)
+            )
         if por:
             pw, pd = float(por["width"]), float(por["depth"])
             pier_style = por.get("pier_style")
@@ -554,6 +561,89 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
     return KitPlan(environment=env_id, kit="facade", parts=parts, issues=issues)
 
 
+PLANTER_DEFAULT = {"length": 2.2, "depth": 1.0, "height": 0.75, "gap": 0.3, "shrub": 1.1}
+
+
+def hash_seed(text: str) -> int:
+    """Small stable seed from an id (no Python hash randomisation)."""
+    return sum((i + 1) * ord(c) for i, c in enumerate(text)) % 997
+
+
+def _entrance_planters(
+    parts: list[KitPart],
+    issues: list[KitIssue],
+    env_id: str,
+    spec: Any,
+    cen: tuple[float, float],
+    rot: float,
+    at: float,
+    face: float,
+    steps_w: float,
+    *,
+    seed: int,
+) -> None:
+    """``entrance.planters``: a raised granite planter against the wall on each side of the
+    entrance steps (町屋前花池), each with a shrub, so the shop front is not a bare pavement."""
+    pl = {**PLANTER_DEFAULT, **(spec if isinstance(spec, Mapping) else {})}
+    try:
+        plen, pdep, ph = float(pl["length"]), float(pl["depth"]), float(pl["height"])
+        gap, shrub = float(pl["gap"]), float(pl.get("shrub") or 0.0)
+    except (TypeError, ValueError):
+        _issue(issues, env_id, "KIT_PARAM", "entrance.planters values must be numbers")
+        return
+    if not (0.6 <= plen <= 6.0 and 0.6 <= pdep <= 2.0 and 0.15 <= ph <= 1.5 and gap >= 0.0):
+        _issue(
+            issues,
+            env_id,
+            "KIT_PARAM",
+            "entrance.planters: length 0.6..6, depth 0.6..2, height 0.15..1.5 m, gap >= 0",
+        )
+        return
+    off = max(PIER_PROUD, PILASTER_PROUD) + 0.05  # clear of the piers / pilasters
+    y = face + off + pdep / 2
+    bed = KitPart(
+        part=f"planter_{round(plen * 100)}x{round(pdep * 100)}",
+        piece="flowerbed",
+        name="granite shop-front planter",
+        params={"width": plen, "depth": pdep, "height": round(ph, 4), "seed": seed},
+        roles=["kerb", "soil"],
+        size=(plen, pdep, round(ph + 0.15, 4)),
+        location=(0.0, 0.0, 0.0),
+        rot_z=rot,
+        collection="03_Props",
+        tier_cap="mid",
+    )
+    xs = [at - (steps_w / 2 + 0.24 + gap + plen / 2), at + (steps_w / 2 + 0.24 + gap + plen / 2)]
+    places = [_place(cen, rot, (x, y, -BED_SINK)) for x in xs]
+    bed.location = places[0]
+    bed.extra = [(places[1], rot)]
+    parts.append(bed)
+    if shrub > 0.0:
+        if not 0.4 <= shrub <= 2.5:
+            _issue(issues, env_id, "KIT_PARAM", "entrance.planters.shrub outside 0.4..2.5 m")
+            return
+        prm = {"size": round(shrub, 4), "seed": seed + 5}
+        top = ph - BED_SINK - 0.06
+        spots = [
+            grown_placement("shrub", prm, loc[0], loc[1], top, rot + 37.0 * k, 1.0, 0.04)
+            for k, loc in enumerate(places)
+        ]
+        sh = KitPart(
+            part="planter_shrub",
+            piece="shrub",
+            name="planter shrub",
+            params=prm,
+            roles=["leaf", "bark"],
+            size=grown_size("shrub", prm),
+            location=spots[0],
+            rot_z=rot,
+            collection="04_Foliage",
+            tier_cap="mid",
+        )
+        sh.extra = [(spots[1], rot + 37.0)]
+        parts.append(sh)
+
+
 def facade_footprints(env: Mapping[str, Any]) -> list[list[tuple[float, float]]]:
     """Environment-frame ground rectangles (corner lists): the building incl. its piers, and the
     entrance steps. Used by KIT_ENV_OVERLAP."""
@@ -569,15 +659,13 @@ def facade_footprints(env: Mapping[str, Any]) -> list[list[tuple[float, float]]]
         ]
     ]
     for part in plan_facade(env).parts:
-        if part.piece == "steps":
+        if part.piece in ("steps", "flowerbed"):
             w, d = part.size[0] / 2, part.size[1] / 2
             corners = [(-w, -d, 0.0), (w, -d, 0.0), (w, d, 0.0), (-w, d, 0.0)]
-            rects.append(
-                [
-                    (part.location[0] + c[0], part.location[1] + c[1])
-                    for c in (rot_z(q, part.rot_z) for q in corners)
-                ]
-            )
+            for loc, deg in [(part.location, part.rot_z), *part.extra]:
+                rects.append(
+                    [(loc[0] + c[0], loc[1] + c[1]) for c in (rot_z(q, deg) for q in corners)]
+                )
     return rects
 
 
