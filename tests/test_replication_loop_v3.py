@@ -364,3 +364,27 @@ def test_structure_above_the_line_adds_neither_fix() -> None:
     card = score_shot(ref, ref, SPEC, mode="clay", probe=PROBE, stage="blockout")
     assert card["framing"]["search"]["gain"] < 0.01
     assert not {"framing", "structure_mismatch"} & set(_kinds(card))
+
+
+def test_structure_mismatch_names_the_smallest_element_in_each_bad_cell() -> None:
+    ref = _synthetic_scene()
+    h, w = ref.shape[:2]
+    rebuilt = ref.copy()
+    rebuilt[: h // 3] = (0.70, 0.80, 0.92)
+    rebuilt[h // 3 : 2 * h // 3] = (0.78, 0.66, 0.52)
+    for c in range(10, w, 26):
+        rebuilt[h // 3 : 2 * h // 3, c : c + 5] = 0.2
+    ground = {"id": "ground", "priority": "P2", "assets": ["land"], "region": [0, 0, 1, 1]}
+    spec = {"elements": [FACADE, ground]}
+    probe = {
+        "assets": {
+            **PROBE["assets"],
+            "land": {"visible_fraction": 0.9, "bbox": [0, 0, 1, 1], "in_frustum": True},
+        }
+    }
+    kw = dict(mode="clay", probe=probe, stage="blockout", camera_check={"current_rms_px": 2.0})
+    card = score_shot(ref, rebuilt, spec, **kw)
+    mismatch = next(f for f in card["fixes"] if f["kind"] == "structure_mismatch")
+    # the frame-filling ground covers every cell but only owns the ones nothing else covers
+    assert mismatch["elements"][0] == "facade" and mismatch["target"][0] == "facade_a"
+    assert len(mismatch["elements"]) <= 3

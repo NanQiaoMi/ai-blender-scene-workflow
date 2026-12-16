@@ -371,6 +371,7 @@ CAMERA_OFF_RMS_PX = 12.0
 # structure_mismatch evidence: grid cells under this correlation, worst first, at most this many.
 STRUCTURE_CELL_POOR = 0.25
 STRUCTURE_WORST_CELLS = 6
+STRUCTURE_MAX_ELEMENTS = 3  # elements named by one structure_mismatch fix
 
 
 def framing_search(ref: np.ndarray, render: np.ndarray) -> dict[str, float]:
@@ -661,6 +662,18 @@ _STATUS_ORDER = {
 }
 
 
+def _box_area(b: list[float]) -> float:
+    return max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+
+
+def _cell_owner(cell: list[float], boxes: dict[str, list[float]]) -> str | None:
+    """The smallest element box holding the cell centre (else the smallest overlapping it)."""
+    cx, cy = (cell[0] + cell[2]) / 2, (cell[1] + cell[3]) / 2
+    inside = [k for k, b in boxes.items() if b[0] <= cx <= b[2] and b[1] <= cy <= b[3]]
+    pool = inside or [k for k, b in boxes.items() if _box_iou(cell, b) > 0]
+    return min(pool, key=lambda k: (_box_area(boxes[k]), k)) if pool else None
+
+
 def _element_by_id(shot_spec: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {e["id"]: e for e in shot_spec.get("elements", [])}
 
@@ -769,11 +782,15 @@ def build_fix_list(
                 if v < STRUCTURE_CELL_POOR
             ),
         )[:STRUCTURE_WORST_CELLS]
+        # Blame each bad cell on the smallest element covering it: frame-filling elements
+        # (ground, forest backdrop) overlap every cell and would otherwise name everything.
         hit: dict[str, int] = {}
         for _v, r, c in worst:
-            for el_id in cell_elements([c / cols, r / rows, (c + 1) / cols, (r + 1) / rows]):
-                hit[el_id] = hit.get(el_id, 0) + 1
-        ranked = sorted(hit, key=lambda k: -hit[k])
+            owner = _cell_owner([c / cols, r / rows, (c + 1) / cols, (r + 1) / rows], probe_boxes)
+            if owner:
+                hit[owner] = hit.get(owner, 0) + 1
+        ranked = sorted(hit, key=lambda k: (-hit[k], _box_area(probe_boxes[k])))
+        ranked = ranked[:STRUCTURE_MAX_ELEMENTS]
         targets = [a for k in ranked for a in (spec_els.get(k, {}).get("assets") or [k])]
         fixes.append(
             {
