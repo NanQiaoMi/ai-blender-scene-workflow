@@ -334,3 +334,35 @@ def apply_to_config(cam_cfg: dict[str, Any], result: MatchResult) -> dict[str, A
         "target_m": [round(float(c), 3) for c in p.target(dist)],
         "lens_mm": round(float(p.lens_mm), 2),
     }
+
+
+def camera_check(cam_cfg: dict[str, Any]) -> dict[str, Any] | None:
+    """How far the *configured* camera is from the annotations: ``{current_rms_px, fit_rms_px,
+    points}``, or ``None`` without enough ``camera_match`` points.
+
+    Named unknowns come from a fresh solve (the annotations pin them, not the camera); points
+    with an unnamed unknown are skipped. ``fit_rms_px`` is the best any camera can do, so a
+    large ``current_rms_px`` with a small ``fit_rms_px`` means re-solving the camera will help.
+    """
+    cm = (cam_cfg.get("shot_spec") or {}).get("camera_match") or {}
+    points = cm.get("points") or []
+    if len(points) < MIN_POINTS:
+        return None
+    try:
+        result = solve_camera(cam_cfg)
+    except ValueError:
+        return None
+    res = tuple(int(v) for v in cam_cfg.get("resolution", (1920, 1080)))
+    world = solved_world(points, result)
+    keep = ~np.isnan(world).any(axis=1)
+    if keep.sum() < MIN_POINTS:
+        return None
+    image = np.asarray([p["image"] for p in points], dtype=float)[keep] * np.array(res, float)
+    px, z = project(world[keep], params_from_config(cam_cfg), (res[0], res[1]))
+    err = np.linalg.norm(px - image, axis=1)
+    err = np.where(z > 0.05, err, max(res))  # a point behind the camera is as wrong as it gets
+    return {
+        "current_rms_px": round(float(np.sqrt(np.mean(err**2))), 2),
+        "fit_rms_px": round(result.rms_px, 2),
+        "points": int(keep.sum()),
+    }

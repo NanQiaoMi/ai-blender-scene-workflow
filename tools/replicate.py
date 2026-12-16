@@ -67,6 +67,7 @@ from blender_lib.camera_match import MIN_POINTS as MIN_MATCH_POINTS
 from blender_lib.camera_match import (
     MatchResult,
     apply_to_config,
+    camera_check,
     params_from_config,
     project,
     solve_camera,
@@ -823,6 +824,7 @@ def score_and_record(
         probe=probe,
         manifest_asset_ids=asset_ids,
         stage=stage,
+        camera_check=camera_check(cam),
     )
     locks_active = locked_stages(history, stage)
     lock_violations = check_stage_locks(manifest, cam_id, history, card, stage, unlock=unlock)

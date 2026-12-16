@@ -11,6 +11,7 @@ from blender_lib._compat import compute_look_at_rotation_euler
 from blender_lib.camera_match import (
     CameraParams,
     apply_to_config,
+    camera_check,
     params_from_config,
     project,
     solve,
@@ -205,3 +206,24 @@ def test_backproject_to_plane_inverts_projection() -> None:
     hit = backproject_to_plane(cam, RES, px[0] / np.array(RES), axis=1, value=4.55)
     assert hit == pytest.approx(pt, abs=1e-6)
     assert backproject_to_plane(cam, RES, (0.5, 0.5), axis=1, value=-10.0) is None
+
+
+def test_camera_check_measures_the_configured_camera_against_the_points() -> None:
+    truth = CameraParams(np.array([2.4, -4.1, 1.15]), math.radians(102), math.radians(-4), 28.0)
+    pts = _points(truth)
+    pts[0]["world"] = [pts[0]["world"][0], pts[0]["world"][1], "z_floor"]  # a named unknown
+    tgt = truth.target(5.0)
+    cfg = {
+        "location_m": truth.location.tolist(),
+        "target_m": tgt.tolist(),
+        "lens_mm": 28.0,
+        "resolution": list(RES),
+        "shot_spec": {"camera_match": {"fix_lens": True, "points": pts}},
+    }
+    good = camera_check(cfg)
+    assert good is not None and good["points"] == len(pts)
+    assert good["current_rms_px"] < 1.0 and good["fit_rms_px"] < 0.05
+    moved = dict(cfg, location_m=[2.0, -3.4, 1.9])
+    off = camera_check(moved)
+    assert off["current_rms_px"] > 12.0 and off["fit_rms_px"] < 0.05
+    assert camera_check(dict(cfg, shot_spec={})) is None

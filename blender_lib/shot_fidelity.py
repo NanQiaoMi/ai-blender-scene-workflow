@@ -24,7 +24,10 @@ In ``lookdev`` mode two more apply: ``tone`` (``tone_stats.compare_lighting_stat
 
 ``score_shot`` also returns a ranked, deduplicated fix list. The order is the order in which
 fixes pay off: missing assets / elements first (nothing else matters if the porch is absent),
-then framing, then detail deficits, then light, then colour.
+then framing, then detail deficits, then light, then colour. A low structure score is blamed on
+the camera (``framing``) only when the camera is measurably off (``camera_check`` from the
+``camera_match`` points, or a shift/zoom search that clearly helps); otherwise it becomes a
+``structure_mismatch`` fix naming the worst grid cells and the assets that cover them.
 """
 
 from __future__ import annotations
@@ -321,6 +324,19 @@ def _orientation_channels(lum: np.ndarray, bins: int = 4, radius: int = 4) -> np
     return np.stack(chans, axis=0)
 
 
+def _structure_channels(rgb: np.ndarray) -> np.ndarray:
+    """Direction-split edge maps, each normalised by its own mean (see structure_similarity)."""
+    radius = max(2, rgb.shape[1] // 64)
+    ch = _orientation_channels(_gauss_like(np.log2(_luma(rgb) + 0.01), 1), radius=radius)
+    return ch / np.maximum(ch.mean(axis=(1, 2), keepdims=True), _EPS)
+
+
+def _corr(a: np.ndarray, b: np.ndarray) -> float:
+    a, b = a.ravel() - a.mean(), b.ravel() - b.mean()
+    den = float(np.sqrt((a * a).sum() * (b * b).sum()))
+    return 0.0 if den < _EPS else float((a * b).sum() / den)
+
+
 def structure_similarity(ref: np.ndarray, render: np.ndarray, cols: int = GRID_COLS) -> dict:
     """Do lines of each direction sit in the same places? (perspective, framing, silhouettes)
 
@@ -330,22 +346,128 @@ def structure_similarity(ref: np.ndarray, render: np.ndarray, cols: int = GRID_C
     """
     h, w = ref.shape[:2]
     rows, cols = grid_shape(w / h, cols)
-    radius = max(2, w // 64)
-    ca = _orientation_channels(_gauss_like(np.log2(_luma(ref) + 0.01), 1), radius=radius)
-    cb = _orientation_channels(_gauss_like(np.log2(_luma(render) + 0.01), 1), radius=radius)
-    ca = ca / np.maximum(ca.mean(axis=(1, 2), keepdims=True), _EPS)
-    cb = cb / np.maximum(cb.mean(axis=(1, 2), keepdims=True), _EPS)
-
-    def _corr(a: np.ndarray, b: np.ndarray) -> float:
-        a, b = a.ravel() - a.mean(), b.ravel() - b.mean()
-        den = float(np.sqrt((a * a).sum() * (b * b).sum()))
-        return 0.0 if den < _EPS else float((a * b).sum() / den)
-
+    ca, cb = _structure_channels(ref), _structure_channels(render)
     cells = np.zeros((rows, cols), dtype=np.float32)
     for r, c, ys, xs in _cell_slices(h, w, rows, cols):
         cells[r, c] = max(0.0, _corr(ca[:, ys, xs], cb[:, ys, xs]))
     score = max(0.0, _corr(ca, cb))
     return {"score": round(score, 4), "cells": cells.round(3).tolist()}
+
+
+# Framing search: shift / zoom the render's structure maps over this grid and see how much
+# the structure score can gain. A wrong camera (aim, lens, height) moves whole groups of lines
+# together, so re-framing the render recovers most of the gap; wrong geometry does not.
+# Calibration (2026-12): the synthetic scene tilted by 6% gains 0.86 (0.11 -> 0.97);
+# hillside Cam_01 iter 7 (camera_match rms 4.7 px, geometry still off) gains 0.081 at best.
+FRAMING_SHIFTS = tuple(round(0.02 * k, 2) for k in range(-4, 5))  # share of width / height
+FRAMING_ZOOMS = (0.86, 0.93, 1.0, 1.08, 1.17)
+FRAMING_MIN_GAIN = 0.10  # absolute structure gain that counts as "the camera is off"
+FRAMING_MIN_RATIO = 1.3  # ... and the re-framed score must also be this much higher
+FRAMING_MIN_OVERLAP = 0.6  # ignore framings that leave less of the frame than this
+# Reprojection error (px, at the camera's own resolution) of shot_spec.camera_match points
+# through the configured camera above which the camera counts as off (tools/replicate.py
+# refuses to write solves above the same line).
+CAMERA_OFF_RMS_PX = 12.0
+# structure_mismatch evidence: grid cells under this correlation, worst first, at most this many.
+STRUCTURE_CELL_POOR = 0.25
+STRUCTURE_WORST_CELLS = 6
+
+
+def framing_search(ref: np.ndarray, render: np.ndarray) -> dict[str, float]:
+    """Best structure score over small shifts / zooms of ``render`` (analysis-size arrays).
+
+    Returns ``{identity, best, gain, dx, dy, zoom}``: ``dx`` / ``dy`` are how far the render's
+    content must move (share of frame width / height, + = right / down) and ``zoom`` how much
+    it must grow to line up best. Only the overlap of the two frames is compared; the search
+    runs coarse-to-fine (every other grid step, then the full grid around the best hit).
+    """
+    # The maps are blurred by ~w/64 px, so half resolution loses nothing the search needs.
+    ca = _structure_channels(ref)[:, ::2, ::2]
+    cb = _structure_channels(render)[:, ::2, ::2]
+    _, h, w = ca.shape
+    cy, cx = (h - 1) / 2.0, (w - 1) / 2.0
+    zoomed: dict[float, tuple[np.ndarray, tuple[int, int, int, int]]] = {}
+    seen: dict[tuple[float, float, float], float] = {}
+
+    def at(zoom: float, dx: float, dy: float) -> float:
+        key = (zoom, dx, dy)
+        if key in seen:
+            return seen[key]
+        if zoom not in zoomed:
+            # Zoom once (nearest sample about the centre); shifts are then plain slices.
+            ys = np.rint(cy + (np.arange(h) - cy) / zoom).astype(np.int64)
+            xs = np.rint(cx + (np.arange(w) - cx) / zoom).astype(np.int64)
+            vy, vx = np.nonzero((ys >= 0) & (ys < h))[0], np.nonzero((xs >= 0) & (xs < w))[0]
+            zb = cb[:, np.clip(ys, 0, h - 1)][:, :, np.clip(xs, 0, w - 1)]
+            zoomed[zoom] = (zb, (int(vy[0]), int(vy[-1]) + 1, int(vx[0]), int(vx[-1]) + 1))
+        zb, (zy0, zy1, zx0, zx1) = zoomed[zoom]
+        sy, sx = int(round(dy * h)), int(round(dx * w))
+        y0, y1 = max(0, zy0 + sy), min(h, zy1 + sy)
+        x0, x1 = max(0, zx0 + sx), min(w, zx1 + sx)
+        if (y1 - y0) * (x1 - x0) < FRAMING_MIN_OVERLAP * h * w:
+            score = -1.0
+        else:
+            a = ca[:, y0:y1, x0:x1]
+            b = zb[:, y0 - sy : y1 - sy, x0 - sx : x1 - sx]
+            score = max(0.0, _corr(a, b))
+        seen[key] = score
+        return score
+
+    # Coarse pass on every other grid step, then the full grid around the best coarse hit.
+    coarse = [
+        (z, dx, dy)
+        for z in FRAMING_ZOOMS[::2]
+        for dy in FRAMING_SHIFTS[::2]
+        for dx in FRAMING_SHIFTS[::2]
+    ]
+    bz, bx, by = max(coarse, key=lambda k: at(*k))
+    zi, xi, yi = FRAMING_ZOOMS.index(bz), FRAMING_SHIFTS.index(bx), FRAMING_SHIFTS.index(by)
+    near = [
+        (FRAMING_ZOOMS[i], FRAMING_SHIFTS[j], FRAMING_SHIFTS[k])
+        for i in range(max(0, zi - 1), min(len(FRAMING_ZOOMS), zi + 2))
+        for j in range(max(0, xi - 1), min(len(FRAMING_SHIFTS), xi + 2))
+        for k in range(max(0, yi - 1), min(len(FRAMING_SHIFTS), yi + 2))
+    ]
+    best = max(near + [(bz, bx, by)], key=lambda k: at(*k))
+    out = {
+        "identity": at(1.0, 0.0, 0.0),
+        "best": at(*best),
+        "gain": 0.0,
+        "dx": best[1],
+        "dy": best[2],
+        "zoom": best[0],
+    }
+    out["gain"] = out["best"] - out["identity"]
+    return {k: round(float(v), 4) for k, v in out.items()}
+
+
+def framing_verdict(
+    search: dict[str, float] | None, camera_check: dict[str, Any] | None
+) -> dict[str, Any]:
+    """Is a low structure score the camera's fault? ``{off, reason}``.
+
+    ``camera_check`` (``{"current_rms_px", "fit_rms_px"}`` from ``tools/replicate.py``) wins
+    when present: the annotated points are a direct measurement of the camera. Otherwise the
+    framing search decides: the camera is off only if re-framing the render clearly helps.
+    """
+    if camera_check and camera_check.get("current_rms_px") is not None:
+        cur = float(camera_check["current_rms_px"])
+        return {
+            "off": cur > CAMERA_OFF_RMS_PX,
+            "reason": f"camera_match rms {cur:.1f}px (line {CAMERA_OFF_RMS_PX:.0f}px)",
+        }
+    if search:
+        off = search["gain"] >= FRAMING_MIN_GAIN and search["best"] >= FRAMING_MIN_RATIO * max(
+            search["identity"], _EPS
+        )
+        return {
+            "off": bool(off),
+            "reason": (
+                f"re-framing {search['identity']:.3f}->{search['best']:.3f} "
+                f"(dx={search['dx']:+.2f} dy={search['dy']:+.2f} zoom={search['zoom']:.2f})"
+            ),
+        }
+    return {"off": True, "reason": "no camera check"}
 
 
 def _edge_energy(rgb: np.ndarray) -> np.ndarray:
@@ -552,10 +674,29 @@ def build_fix_list(
     fixes: list[dict[str, Any]] = []
     spec_els = _element_by_id(shot_spec)
     lay, stru = sub.get("layout"), sub.get("structure")
-    framing_bad = (lay is not None and lay < acceptance.get("layout", 0)) or (
+    structure_low = (lay is not None and lay < acceptance.get("layout", 0)) or (
         stru is not None and stru < acceptance.get("structure", 0)
     )
+    # A low structure score blames the camera only when the camera is measurably off
+    # (camera_match reprojection, or re-framing the render clearly helps); otherwise the lines
+    # differ because the geometry does, and the fix names the cells and assets instead.
+    verdict = sub.get("framing_verdict") or {"off": True, "reason": ""}
+    gated = f"structure={stru}" + (f" layout={lay}" if "layout" in acceptance else "")
+    framing_bad = structure_low and bool(verdict["off"])
     el_res = (sub.get("elements_detail") or {}).get("elements", [])
+    probe_boxes = {
+        r["id"]: r.get("bbox")
+        for r in el_res
+        if r.get("bbox") and r["status"] in ("ok", "misplaced")
+    }
+
+    def cell_elements(box: list[float]) -> list[str]:
+        cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        return [
+            el_id
+            for el_id, eb in probe_boxes.items()
+            if _box_iou(box, eb) > 0 or (eb[0] <= cx <= eb[2] and eb[1] <= cy <= eb[3])
+        ]
 
     for rec in sorted(
         el_res,
@@ -608,11 +749,48 @@ def build_fix_list(
                 "kind": "framing",
                 "priority": "P0",
                 "target": ["camera"],
-                "evidence": f"layout={lay} structure={stru}",
+                "evidence": f"{gated}; {verdict['reason']}".rstrip("; "),
                 "action": (
                     "构图/主线方向与参考不一致：先用 compare_sheet overlay 叠图核对机位、焦距、"
                     "目标点和地平线高度，再改模型。机位不对时其他分数都不可信"
                 ),
+                "metrics": sub.get("framing_search"),
+            }
+        )
+    elif structure_low:
+        cells = sub.get("structure_cells") or []
+        rows = len(cells)
+        cols = len(cells[0]) if rows else 0
+        worst = sorted(
+            (
+                (float(v), r, c)
+                for r, row in enumerate(cells)
+                for c, v in enumerate(row)
+                if v < STRUCTURE_CELL_POOR
+            ),
+        )[:STRUCTURE_WORST_CELLS]
+        hit: dict[str, int] = {}
+        for _v, r, c in worst:
+            for el_id in cell_elements([c / cols, r / rows, (c + 1) / cols, (r + 1) / rows]):
+                hit[el_id] = hit.get(el_id, 0) + 1
+        ranked = sorted(hit, key=lambda k: -hit[k])
+        targets = [a for k in ranked for a in (spec_els.get(k, {}).get("assets") or [k])]
+        fixes.append(
+            {
+                "kind": "structure_mismatch",
+                "priority": "P0",
+                "target": targets or ["shot_spec"],
+                "elements": ranked,
+                "evidence": (
+                    f"{gated}; 机位没问题（{verdict['reason']}）；"
+                    f"最差 {len(worst)} 格（行,列）："
+                    + ", ".join(f"({r},{c})={v:.2f}" for v, r, c in worst)
+                ),
+                "action": (
+                    "机位已对上，主线仍不一致：对照 overlay 与结构热力图看这些格子里的外形、"
+                    "高度、进深与轮廓（台阶/墙/屋檐/树冠线），改模型或摆放，不要再动机位"
+                ),
+                "cells": [{"row": r, "col": c, "score": round(v, 3)} for v, r, c in worst],
             }
         )
 
@@ -652,11 +830,6 @@ def build_fix_list(
         )
 
     det = sub.get("detail_detail") or {}
-    probe_boxes = {
-        r["id"]: r.get("bbox")
-        for r in el_res
-        if r.get("bbox") and r["status"] in ("ok", "misplaced")
-    }
     flagged: dict[str, list[float]] = {}
     unassigned = 0
     for cell in det.get("deficit_cells", []):
@@ -727,6 +900,7 @@ def build_fix_list(
         "element_blockout_proxy": 1,
         "element_missing": 1,
         "framing": 2,
+        "structure_mismatch": 2,
         "element_occluded": 3,
         "element_misplaced": 4,
         "element_too_few": 4,
@@ -836,6 +1010,14 @@ def structured_fix(
             else "annotate shot_spec.camera_match points, then re-solve",
             auto="camera" if has_match else None,
         )
+    elif kind == "structure_mismatch":
+        out.update(
+            fix_target={"type": "asset", "ids": ids},
+            param="build.py geometry / instances[].location",
+            direction="match outlines, heights and depth in the worst structure cells",
+            amount={"cells": fix.get("cells", [])},
+            handoff=asset_handoff(),
+        )
     elif kind in ("element_shape", "element_detail", "detail_deficit"):
         m = fix.get("metrics") or {}
         out.update(
@@ -882,8 +1064,12 @@ def score_shot(
     probe: dict[str, Any] | None = None,
     manifest_asset_ids: set[str] | None = None,
     stage: str | None = None,
+    camera_check: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Score ``render`` against ``ref`` and return sub-scores, verdict and a ranked fix list.
+
+    ``camera_check`` (``{"current_rms_px", "fit_rms_px"}``, see ``tools/replicate.py``) tells
+    the fix list whether the camera itself is off; without it a shift/zoom search decides.
 
     With ``stage`` (one of :data:`STAGES`) the pass line, the blocking elements and the fix
     list follow that stage, and ``mode`` must match :data:`STAGE_MODE`. Without it the
@@ -911,6 +1097,9 @@ def score_shot(
     sub["layout"] = round(layout_similarity(ref_s, ren_s), 4)
     st = structure_similarity(ref_s, ren_s)
     sub["structure"] = st["score"]
+    sub["structure_cells"] = st["cells"]
+    sub["framing_search"] = framing_search(ref_s, ren_s)
+    sub["framing_verdict"] = framing_verdict(sub["framing_search"], camera_check)
     det = detail_coverage(ref_s, ren_s, mode=mode)
     sub["detail"] = det["score"]
     sub["detail_detail"] = det
@@ -992,6 +1181,7 @@ def score_shot(
         "fixes": fixes,
         "detail": det,
         "structure_cells": st["cells"],
+        "framing": {"search": sub["framing_search"], **sub["framing_verdict"]},
         "elements": el["elements"],
         "element_match": sub["element_match"],
         "element_match_score": element_score(sub["element_match"]),
