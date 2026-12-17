@@ -75,10 +75,11 @@
       "DETAIL_FLAT_OUTLINE"
     ],
     "hill_wall": [
-      "DETAIL_FLAT_OUTLINE"
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_MONOLITHIC_MASONRY"
     ],
-    "sando_lamp": [
-      "DETAIL_LOW_POLY"
+    "shop1_corner_pier": [
+      "DETAIL_UNIFORM_PARTS"
     ],
     "shop1_pilaster": [
       "DETAIL_UNIFORM_PARTS"
@@ -99,6 +100,9 @@
     ],
     "shop1_wall_west": [
       "DETAIL_PLAIN_PANELS"
+    ],
+    "shop2_corner_pier": [
+      "DETAIL_UNIFORM_PARTS"
     ],
     "shop2_steps": [
       "DETAIL_CUBOID_AREA"
@@ -146,7 +150,6 @@
     ],
     "shop4_steps": [
       "DETAIL_CUBOID_AREA",
-      "DETAIL_THIN_BEVEL",
       "DETAIL_UNIFORM_PARTS"
     ],
     "shop4_wall_east": [
