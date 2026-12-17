@@ -78,6 +78,23 @@
       "DETAIL_FLAT_OUTLINE",
       "DETAIL_MONOLITHIC_MASONRY"
     ],
+    "shop10_steps": [
+      "DETAIL_CUBOID_AREA"
+    ],
+    "shop10_wall_east": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop10_wall_north": [
+      "DETAIL_CUBOID_AREA",
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop10_wall_south": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop10_wall_west": [
+      "DETAIL_PLAIN_PANELS"
+    ],
     "shop1_corner_pier": [
       "DETAIL_UNIFORM_PARTS"
     ],
@@ -164,6 +181,91 @@
       "DETAIL_PLAIN_PANELS"
     ],
     "shop4_wall_west": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop5_steps": [
+      "DETAIL_CUBOID_AREA"
+    ],
+    "shop5_wall_east": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop5_wall_north": [
+      "DETAIL_CUBOID_AREA",
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop5_wall_south": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop5_wall_west": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop6_steps": [
+      "DETAIL_CUBOID_AREA"
+    ],
+    "shop6_wall_east": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop6_wall_north": [
+      "DETAIL_CUBOID_AREA",
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop6_wall_south": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop6_wall_west": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop7_steps": [
+      "DETAIL_CUBOID_AREA"
+    ],
+    "shop7_wall_east": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop7_wall_north": [
+      "DETAIL_CUBOID_AREA",
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop7_wall_south": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop7_wall_west": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop8_steps": [
+      "DETAIL_CUBOID_AREA"
+    ],
+    "shop8_wall_east": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop8_wall_north": [
+      "DETAIL_CUBOID_AREA",
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop8_wall_south": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop8_wall_west": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop9_steps": [
+      "DETAIL_CUBOID_AREA"
+    ],
+    "shop9_wall_east": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop9_wall_north": [
+      "DETAIL_CUBOID_AREA",
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop9_wall_south": [
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop9_wall_west": [
       "DETAIL_PLAIN_PANELS"
     ]
   },

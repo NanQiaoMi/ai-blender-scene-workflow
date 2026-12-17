@@ -274,6 +274,16 @@ def plan_street(env: Mapping[str, Any]) -> KitPlan:
     if trees_spec:
         spacing = float(trees_spec.get("spacing", 9.0))
         side = _sides_for(trees_spec, sw, "both")
+        # `range`: [from, to] metres from the street's local -X end (as `lamps.phase`).
+        t_range = trees_spec.get("range") or [0.0, L]
+        if (
+            not isinstance(t_range, (list, tuple))
+            or len(t_range) != 2
+            or not 0.0 <= float(t_range[0]) < float(t_range[1])
+        ):
+            _issue(issues, env_id, "KIT_PARAM", f"trees.range must be [from, to], got {t_range}")
+            t_range = [0.0, L]
+        r0, r1 = -L / 2 + float(t_range[0]), -L / 2 + float(t_range[1])
         sides = ["north", "south"] if side in ("both", "stagger") else [side]
         if spacing < 3.0:
             _issue(issues, env_id, "KIT_PARAM", "tree spacing must be >= 3 m")
@@ -289,6 +299,8 @@ def plan_street(env: Mapping[str, Any]) -> KitPlan:
                 continue
             y = SIDE_SIGN[s] * (kerb_back + TREE_SET)
             for x in _row(L, spacing, spacing / 4):
+                if not r0 - 1e-9 <= x <= r1 + 1e-9:
+                    continue
                 if not _free(x, blocked, CLEAR_PAD + GRATE_S / 2):
                     continue
                 if any(math.hypot(x - lx, y - ly) < LAMP_TREE_GAP for lx, ly in lamp_xy):

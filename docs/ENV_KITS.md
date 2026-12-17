@@ -107,7 +107,7 @@
 | `markings` | `{centre_line, crossings: [{at, width}]}`：中心虚线和斑马线（`at` 是沿 X 的中心位置，宽 2.4–8 m） |
 | `clear` | `[{at, width}]`：路灯 / 行道树 / 护柱都要让开的区段（如院门正对的那段） |
 | `lamps` | `{spacing ≥ 3, side: north\|south\|both\|stagger, height, phase, set, arms}`：鹅颈路灯，默认立在人行道外缘内 0.45 m，`set` 改这个距离（≥ 0.45，灯杆后至少留 0.3 m 人行道）；`arms: 1` 为单臂，灯臂朝路中，默认 2（双臂）；`phase` 是第一根灯离街道起点（本地 −X 端）的距离，默认 `spacing / 2`，用来把一对灯对准镜头要的位置 |
-| `trees` | `{spacing ≥ 3, side, height}`：行道树 + 树池篦子，需要 ≥ 2 m 宽的人行道 |
+| `trees` | `{spacing ≥ 3, side, height, range}`：行道树 + 树池篦子，需要 ≥ 2 m 宽的人行道；`range: [from, to]` 只在这一段种（与 `phase` 同样从本地 −X 端量起），例如让开参考图里没有树的街头 |
 | `bollards` / `drains` | 斑马线两头的护柱（每侧有人行道就放一对）/ 路边雨水篦子 `{spacing}` |
 | `seed` | 随机种子（树的朝向、大小） |
 
@@ -133,7 +133,7 @@
 
 每个树种有两个变体（不同高度 / 大小），每个变体一个资产；其余的树是实例，带随机朝向和 0.85–1.2 的整体缩放（`transform.scale`
 三个分量相同；`screen-budget` 会按缩放后的尺寸算屏占比）。树干按缩放后的位置精确落在地面上，略微下沉。
-实例总数默认上限 80，最多可调到 300；超过会报 `KIT_SCATTER_LIMIT` 并截断。
+实例总数默认上限 80，最多可调到 450（树都是 8 个共享网格的实例，上限约束的是摆放数而不是几何量）；超过会报 `KIT_SCATTER_LIMIT` 并截断。
 
 ### 2.6.1 planting 参数（单独摆放的植物，P6a）
 
@@ -193,7 +193,7 @@
 | `KIT_STEP_RISE` | facade 入口台阶每级高度不在 0.12–0.20 m（改 `floor_z` 或 `entrance.risers`） |
 | `KIT_PATH` | yard 的路不沿坐标轴、短于 0.9 m、出了院子、压到花坛，或在门洞以外穿墙 |
 | `KIT_STREET_CLEAR` | street 的斑马线或 `clear` 区段超出了街道两端 |
-| `KIT_SCATTER_LIMIT` | terrain 的 `scatter.count` 超过 `max_instances`，或 `max_instances` 超过 300（都会截断，属警告） |
+| `KIT_SCATTER_LIMIT` | terrain 的 `scatter.count` 超过 `max_instances`，或 `max_instances` 超过 450（都会截断，属警告） |
 | `KIT_TERRAIN_PAD` | terrain 的平台超出高度场，或某个户外环境没落在平台上（加大 `params.pad`） |
 | `KIT_ENV_OVERLAP` | 两个环境的实体部分（楼身、台阶、院墙、花坛、篦子）在地面上重叠；草坪和路不算。改 `origin_m` 或缩小其中一个 |
 

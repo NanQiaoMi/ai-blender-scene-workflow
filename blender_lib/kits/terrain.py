@@ -31,7 +31,9 @@ from blender_lib.terrain_biome import generate_biome_scatter_points
 Rect = tuple[float, float, float, float]  # x0, y0, x1, y1 (terrain frame)
 
 DEFAULT_MAX_INSTANCES = 80
-HARD_MAX_INSTANCES = 300
+# Every tree is an instance of one of the species variants (8 shared meshes), so the cap
+# bounds placements, not geometry: 450 covers a wooded backdrop at both ends of a long street.
+HARD_MAX_INSTANCES = 450
 COVER_PAD = 1.0  # forest keeps this far from another environment
 PAD_MARGIN = 3.0  # default pad = covers' bounding box grown by this
 STEEP_DEG = 27.0  # steeper scatter points become boulders

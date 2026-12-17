@@ -383,3 +383,15 @@ def test_street_and_terrain_sizes_match_the_plan() -> None:
         for p in plan.parts:
             m = measure_piece(p.piece, p.params, p.roles, [f"S{i}" for i in range(len(p.roles))])
             assert m["size"] == pytest.approx(p.size, abs=0.02), p.part
+
+
+def test_street_trees_stay_inside_their_range() -> None:
+    env = copy.deepcopy(_env(_manifest(), "street"))
+    L = env["params"]["length"]
+    env["params"]["trees"] = {"spacing": 6.0, "side": "both", "range": [0.0, L / 2]}
+    plan = plan_street(env)
+    assert plan.issues == []
+    xs = [loc[0] for loc, _d, _s in _placements(next(p for p in plan.parts if p.part == "tree"))]
+    assert xs and all(x <= 0.0 + 1.0 for x in xs)  # trunk offset aside, the west half only
+    env["params"]["trees"]["range"] = [5.0, 2.0]
+    assert any(i.code == "KIT_PARAM" for i in plan_street(env).issues)
