@@ -522,16 +522,16 @@
         1536,
         1024
       ],
-      "lens_mm": 24.0,
+      "lens_mm": 18.0,
       "location_m": [
-        0.66,
-        15.657,
-        6.7
+        0.892,
+        13.2,
+        5.66
       ],
       "target_m": [
-        0.571,
-        -18.051,
-        -4.775
+        1.013,
+        -17.224,
+        -4.51
       ],
       "dof_fstop": 8.0,
       "is_active": false,
@@ -550,7 +550,8 @@
           "相机反求（2026-12-12，RMS 9.7px，24mm 固定）：参考图抱鼓石在 x≈±3.1~3.6（清单 ±1.87），石阶约 7m 宽，比清单 4.2m 宽得多",
           "反求出的近处路灯在 x≈+3.4 / -3.7、y≈1.4~1.8，近处町屋门廊前柱在 y≈0.1~1.4；与 Cam_01 一致：町屋应更靠近石阶",
           "2026-12-15：Cam_01 定 3 m 眼高后石阶改为 32 级 × 0.16 m（平台 5.12 m）；本参考图按抱鼓石反求的机位（离石阶脚约 7 m、高约 3.8 m）会落在踏步里，所以固定机位高（见下一条），反求误差偏大，属已知取舍",
-          "2026-12-17：路灯改 5 m 后把标注点的灯顶高度 4.2→5.0，机位固定 6.7 m 重解（RMS 19.4 px，--force 写入）：机位站在石阶顶平台上（y≈15.7，平台面以上 1.6 m）往下看。残差主要在灯顶点（33–38 px）：本参考图的路灯比 Cam_01 参考图矮，两张参考图互相矛盾，不再为它改灯高"
+          "2026-12-17：路灯改 5 m 后把标注点的灯顶高度 4.2→5.0，机位固定 6.7 m 重解（RMS 19.4 px，--force 写入）：机位站在石阶顶平台上（y≈15.7，平台面以上 1.6 m）往下看。残差主要在灯顶点（33–38 px）：本参考图的路灯比 Cam_01 参考图矮，两张参考图互相矛盾，不再为它改灯高",
+          "2026-12-17（街道加长后）：标注点改为街道本身——远端路中、两侧路缘各 3 点（x=±3.5）、两侧路灯脚 7 个（x=±4.8），加石阶脚两侧抱鼓石脚（y=6.6，x 放开）；去掉灯顶点（参考图灯高与 Cam_01 矛盾）。只按街道解时机位会退到平台上，32 级石阶比视线陡，整段石阶被平台边挡住；所以用 fix_y_m 13.2 + fix_height_m 5.66 把相机钉在石阶中段（踏面以上 1.6 m 站姿），18 mm，RMS 11.5 px，俯角 18.5°。解出抱鼓石 x≈+5.4/−4.1（清单约 ±3.2）：参考图的石阶比清单宽，属已知差异"
         ],
         "elements": [
           {
@@ -839,10 +840,178 @@
           "fix_lens": true,
           "points": [
             {
+              "label": "street centreline at the far end",
+              "world": [
+                0.0,
+                "y_road_far",
+                0.0
+              ],
+              "image": [
+                0.505,
+                0.308
+              ]
+            },
+            {
+              "label": "screen-left kerb, near",
+              "world": [
+                3.5,
+                "y_kl1",
+                0.0
+              ],
+              "image": [
+                0.4,
+                0.547
+              ]
+            },
+            {
+              "label": "screen-left kerb, mid",
+              "world": [
+                3.5,
+                "y_kl2",
+                0.0
+              ],
+              "image": [
+                0.43,
+                0.449
+              ]
+            },
+            {
+              "label": "screen-left kerb, far",
+              "world": [
+                3.5,
+                "y_kl3",
+                0.0
+              ],
+              "image": [
+                0.459,
+                0.381
+              ]
+            },
+            {
+              "label": "screen-right kerb, near",
+              "world": [
+                -3.5,
+                "y_kr1",
+                0.0
+              ],
+              "image": [
+                0.656,
+                0.547
+              ]
+            },
+            {
+              "label": "screen-right kerb, mid",
+              "world": [
+                -3.5,
+                "y_kr2",
+                0.0
+              ],
+              "image": [
+                0.609,
+                0.449
+              ]
+            },
+            {
+              "label": "screen-right kerb, far",
+              "world": [
+                -3.5,
+                "y_kr3",
+                0.0
+              ],
+              "image": [
+                0.576,
+                0.381
+              ]
+            },
+            {
+              "label": "screen-left near lamp foot",
+              "world": [
+                4.8,
+                "y_ll1",
+                0.0
+              ],
+              "image": [
+                0.339,
+                0.624
+              ]
+            },
+            {
+              "label": "screen-left second lamp foot",
+              "world": [
+                4.8,
+                "y_ll2",
+                0.0
+              ],
+              "image": [
+                0.391,
+                0.521
+              ]
+            },
+            {
+              "label": "screen-left third lamp foot",
+              "world": [
+                4.8,
+                "y_ll3",
+                0.0
+              ],
+              "image": [
+                0.426,
+                0.45
+              ]
+            },
+            {
+              "label": "screen-left fourth lamp foot",
+              "world": [
+                4.8,
+                "y_ll4",
+                0.0
+              ],
+              "image": [
+                0.44,
+                0.423
+              ]
+            },
+            {
+              "label": "screen-right near lamp foot",
+              "world": [
+                -4.8,
+                "y_lr1",
+                0.0
+              ],
+              "image": [
+                0.729,
+                0.615
+              ]
+            },
+            {
+              "label": "screen-right second lamp foot",
+              "world": [
+                -4.8,
+                "y_lr2",
+                0.0
+              ],
+              "image": [
+                0.62,
+                0.442
+              ]
+            },
+            {
+              "label": "screen-right third lamp foot",
+              "world": [
+                -4.8,
+                "y_lr3",
+                0.0
+              ],
+              "image": [
+                0.591,
+                0.391
+              ]
+            },
+            {
               "label": "screen-left drum stone plinth foot (east cheek)",
               "world": [
                 "x_drum_e",
-                6.4,
+                6.6,
                 0.0
               ],
               "image": [
@@ -854,148 +1023,17 @@
               "label": "screen-right drum stone plinth foot (west cheek)",
               "world": [
                 "x_drum_w",
-                6.4,
+                6.6,
                 0.0
               ],
               "image": [
                 0.81,
                 0.8
               ]
-            },
-            {
-              "label": "street centreline at the stair foot",
-              "world": [
-                0.0,
-                "y_road_near",
-                0.0
-              ],
-              "image": [
-                0.537,
-                0.78
-              ]
-            },
-            {
-              "label": "street centreline at the far end",
-              "world": [
-                0.0,
-                "y_road_far",
-                0.0
-              ],
-              "image": [
-                0.51,
-                0.33
-              ]
-            },
-            {
-              "label": "screen-left near lamp pole top",
-              "world": [
-                "x_lamp_e",
-                "y_lamp_e1",
-                5.0
-              ],
-              "image": [
-                0.338,
-                0.255
-              ]
-            },
-            {
-              "label": "screen-right near lamp pole top",
-              "world": [
-                "x_lamp_w",
-                "y_lamp_w1",
-                5.0
-              ],
-              "image": [
-                0.73,
-                0.27
-              ]
-            },
-            {
-              "label": "screen-left second lamp pole top",
-              "world": [
-                "x_lamp_e",
-                "y_lamp_e2",
-                5.0
-              ],
-              "image": [
-                0.39,
-                0.29
-              ]
-            },
-            {
-              "label": "screen-left near lamp foot (east kerb)",
-              "world": [
-                "x_lamp_e",
-                "y_lamp_e1",
-                0.0
-              ],
-              "image": [
-                0.34,
-                0.62
-              ]
-            },
-            {
-              "label": "screen-left second lamp foot",
-              "world": [
-                "x_lamp_e",
-                "y_lamp_e2",
-                0.0
-              ],
-              "image": [
-                0.39,
-                0.525
-              ]
-            },
-            {
-              "label": "screen-right near lamp foot (west kerb)",
-              "world": [
-                "x_lamp_w",
-                "y_lamp_w1",
-                0.0
-              ],
-              "image": [
-                0.73,
-                0.62
-              ]
-            },
-            {
-              "label": "screen-right second lamp foot",
-              "world": [
-                "x_lamp_w",
-                "y_lamp_w2",
-                0.0
-              ],
-              "image": [
-                0.618,
-                0.44
-              ]
-            },
-            {
-              "label": "screen-left shop porch front column foot",
-              "world": [
-                "x_porch_e",
-                "y_porch_e",
-                0.0
-              ],
-              "image": [
-                0.24,
-                0.61
-              ]
-            },
-            {
-              "label": "screen-right shop porch front column foot",
-              "world": [
-                "x_porch_w",
-                "y_porch_w",
-                0.0
-              ],
-              "image": [
-                0.825,
-                0.585
-              ]
             }
           ],
-          "fix_height_m": 6.7
+          "fix_height_m": 5.66,
+          "fix_y_m": 13.2
         }
       }
     },

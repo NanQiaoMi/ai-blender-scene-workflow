@@ -227,3 +227,29 @@ def test_camera_check_measures_the_configured_camera_against_the_points() -> Non
     off = camera_check(moved)
     assert off["current_rms_px"] > 12.0 and off["fit_rms_px"] < 0.05
     assert camera_check(dict(cfg, shot_spec={})) is None
+
+
+def test_fixed_y_with_fixed_height_pins_the_camera_to_a_spot() -> None:
+    truth = CameraParams(np.array([2.4, -4.1, 1.15]), math.radians(102), math.radians(-4), 28.0)
+    start = CameraParams(np.array([2.05, -3.45, 1.9]), math.radians(110), 0.0, 28.0)
+    res = solve(_points(truth), RES, start, fit_lens=False, fix_height=1.15, fix_y=-4.1)
+    assert res.params.location[1] == -4.1 and res.params.location[2] == 1.15
+    assert res.rms_px < 0.05
+    off = solve(_points(truth), RES, start, fit_lens=False, fix_height=1.15, fix_y=-3.0)
+    assert off.params.location[1] == -3.0 and off.rms_px > 1.0
+    cfg = {
+        "location_m": [2.05, -3.45, 1.9],
+        "target_m": [-0.5, 4.0, 1.4],
+        "lens_mm": 28.0,
+        "resolution": list(RES),
+        "shot_spec": {
+            "camera_match": {
+                "fix_lens": True,
+                "fix_height_m": 1.15,
+                "fix_y_m": -4.1,
+                "points": _points(truth),
+            }
+        },
+    }
+    loc = solve_camera(cfg).params.location
+    assert loc[1] == -4.1 and loc[2] == 1.15
