@@ -364,7 +364,11 @@ def _street_nature_subparts(part: KitPart, sp) -> list[dict[str, str]] | None:
     if piece == "street_lamp":
         return [
             sp("post", "iron", "八边灯杆、基座与箍环"),
-            sp("gooseneck_arms", "iron", "双向鹅颈灯臂"),
+            sp(
+                "gooseneck_arms",
+                "iron",
+                "单向鹅颈灯臂" if int(p.get("arms", 2)) == 1 else "双向鹅颈灯臂",
+            ),
             sp("lanterns", "glass", "灯罩与灯盖"),
         ]
     if piece == "tree_grate":

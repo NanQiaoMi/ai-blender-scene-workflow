@@ -106,7 +106,7 @@
 | `sidewalks` | `{north, south}`：每侧人行道宽 1.2–6 m，或 `false`（不建） |
 | `markings` | `{centre_line, crossings: [{at, width}]}`：中心虚线和斑马线（`at` 是沿 X 的中心位置，宽 2.4–8 m） |
 | `clear` | `[{at, width}]`：路灯 / 行道树 / 护柱都要让开的区段（如院门正对的那段） |
-| `lamps` | `{spacing ≥ 3, side: north\|south\|both\|stagger, height, phase}`：鹅颈路灯，立在人行道外缘内 0.45 m；`phase` 是第一根灯离街道起点（本地 −X 端）的距离，默认 `spacing / 2`，用来把一对灯对准镜头要的位置 |
+| `lamps` | `{spacing ≥ 3, side: north\|south\|both\|stagger, height, phase, set, arms}`：鹅颈路灯，默认立在人行道外缘内 0.45 m，`set` 改这个距离（≥ 0.45，灯杆后至少留 0.3 m 人行道）；`arms: 1` 为单臂，灯臂朝路中，默认 2（双臂）；`phase` 是第一根灯离街道起点（本地 −X 端）的距离，默认 `spacing / 2`，用来把一对灯对准镜头要的位置 |
 | `trees` | `{spacing ≥ 3, side, height}`：行道树 + 树池篦子，需要 ≥ 2 m 宽的人行道 |
 | `bollards` / `drains` | 斑马线两头的护柱（每侧有人行道就放一对）/ 路边雨水篦子 `{spacing}` |
 | `seed` | 随机种子（树的朝向、大小） |

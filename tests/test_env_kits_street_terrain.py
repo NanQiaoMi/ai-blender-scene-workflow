@@ -111,6 +111,24 @@ def test_street_furniture_keeps_clear_of_crossings_and_clear_zones() -> None:
     assert len(list(_placements(parts["bollard"]))) == 4
 
 
+def test_single_arm_lamps_face_the_road_and_stand_back_by_set() -> None:
+    env = copy.deepcopy(_env(_manifest(), "street"))
+    env["params"]["lamps"] = {"spacing": 12.0, "side": "both", "arms": 1, "set": 1.1}
+    plan = plan_street(env)
+    assert plan.issues == []
+    lamp = next(p for p in plan.parts if p.part == "lamp")
+    assert lamp.params["arms"] == 1 and lamp.size[1] < 1.5
+    kerb_back = env["params"]["carriageway"] / 2 + 0.15
+    for (_x, y, _z), deg, _s in _placements(lamp):
+        assert abs(y) == pytest.approx(kerb_back + 1.1, abs=1e-6)
+        # the arm reaches local +Y, so the lamp is turned to face the carriageway
+        assert deg == (180.0 if y > 0 else 0.0)
+    twin = plan_street(_env(_manifest(), "street"))
+    lamp2 = next(p for p in twin.parts if p.part == "lamp")
+    assert "arms" not in lamp2.params
+    assert all(deg == 0.0 for _loc, deg, _s in _placements(lamp2))
+
+
 def test_street_trees_stand_in_their_grates() -> None:
     plan = plan_street(_env(_manifest(), "street"))
     parts = {p.part: p for p in plan.parts}
@@ -132,6 +150,9 @@ def test_street_trees_stand_in_their_grates() -> None:
         ({"sidewalks": {"north": 0.8, "south": 2.4}}, "KIT_PARAM"),
         ({"sidewalks": {"north": 1.5, "south": 2.4}, "trees": {"side": "north"}}, "KIT_PARAM"),
         ({"sidewalks": {"north": False, "south": 2.4}, "lamps": {"side": "north"}}, "KIT_PARAM"),
+        ({"lamps": {"arms": 3}}, "KIT_PARAM"),
+        ({"lamps": {"set": 0.2}}, "KIT_PARAM"),
+        ({"sidewalks": {"north": 2.0, "south": 2.4}, "lamps": {"set": 1.9}}, "KIT_PARAM"),
         ({"markings": {"crossings": [{"at": 0.0, "width": 1.0}]}}, "KIT_PARAM"),
         ({"markings": {"crossings": [{"at": 29.0, "width": 4.0}]}}, "KIT_STREET_CLEAR"),
         ({"clear": [{"at": -31.0, "width": 3.0}]}, "KIT_STREET_CLEAR"),

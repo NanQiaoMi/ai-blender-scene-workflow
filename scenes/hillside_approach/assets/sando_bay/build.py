@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: e2249d88113c57f4
+# kit-hash: 2af337b18ff8dc84
 import sys
 from pathlib import Path
 
@@ -21,7 +21,7 @@ PARAMS = {
     "length": 12.0,
     "carriageway": 7.0,
     "north": 3.1,
-    "south": 4.4,
+    "south": 2.5,
     "centre_line": False,
     "seed": 11,
 }
