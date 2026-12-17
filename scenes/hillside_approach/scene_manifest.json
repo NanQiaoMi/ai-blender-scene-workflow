@@ -1047,14 +1047,14 @@
       ],
       "lens_mm": 28.0,
       "location_m": [
-        4.466,
-        -27.451,
-        13.973
+        5.328,
+        -29.97,
+        16.482
       ],
       "target_m": [
-        -7.081,
-        24.094,
-        -8.178
+        -6.929,
+        20.857,
+        -6.911
       ],
       "dof_fstop": 8.0,
       "is_active": false,
@@ -1072,7 +1072,8 @@
           "町屋周围有花岗岩矮墙院落与庭院树",
           "相机反求（2026-12-12，强制写入，RMS 17.6px，28mm 固定）：概念图本身透视不一致（石阶夸张、路灯与路面对不上），12px 以下解不出；机位已从东南角斜看改为街道上空约 14m 向北俯看",
           "参考图有远山空气透视，但粘土探针的 clay 雾（world volume）在 EEVEE 下会把整帧渲黑，暂不开 aerial_perspective，修好后再加回",
-          "2026-12-17 决定（用户）：参考图之间冲突时以 Cam_01 为准——町屋尺寸（1.3 倍，层高 4.5 m）与石阶比例（32 级 × 0.16 m、宽 5.5 m、平台 5.12 m）不为本镜头改。本镜头因此留下的差异（町屋在画面里偏高、石阶比参考图窄且陡）属已知取舍，不作为修复目标；本镜头只调机位、摆放和本镜头独有的元素"
+          "2026-12-17 决定（用户）：参考图之间冲突时以 Cam_01 为准——町屋尺寸（1.3 倍，层高 4.5 m）与石阶比例（32 级 × 0.16 m、宽 5.5 m、平台 5.12 m）不为本镜头改。本镜头因此留下的差异（町屋在画面里偏高、石阶比参考图窄且陡）属已知取舍，不作为修复目标；本镜头只调机位、摆放和本镜头独有的元素",
+          "2026-12-17（按 Cam_01 为准）：标注点里的平台高、石阶顶、牌坊位置与脊高、石阶脚路中都改成清单实值（5.12 / 14.92 / 17.01 / 11.0 / 6.6），灯顶 4.2→5.0；之前放开时解出平台只有 3.66 m。路灯横向位置放开（参考图里灯离路中约 6–7 m，清单 4.8 m）。28 mm 固定，RMS 14.7 px，--force 写入；放开焦距会退化成 16 mm 贴近或 53 mm 远拉，不采用"
         ],
         "elements": [
           {
@@ -1412,8 +1413,8 @@
               "label": "top tread nosing, left end",
               "world": [
                 -2.75,
-                "y_stair_top",
-                "z_terrace"
+                14.92,
+                5.12
               ],
               "image": [
                 0.547,
@@ -1424,8 +1425,8 @@
               "label": "top tread nosing, right end",
               "world": [
                 2.75,
-                "y_stair_top",
-                "z_terrace"
+                14.92,
+                5.12
               ],
               "image": [
                 0.635,
@@ -1436,8 +1437,8 @@
               "label": "paifang left outer post foot",
               "world": [
                 -4.3,
-                "y_paifang",
-                "z_terrace"
+                17.01,
+                5.12
               ],
               "image": [
                 0.524,
@@ -1448,8 +1449,8 @@
               "label": "paifang right outer post foot",
               "world": [
                 4.3,
-                "y_paifang",
-                "z_terrace"
+                17.01,
+                5.12
               ],
               "image": [
                 0.679,
@@ -1460,8 +1461,8 @@
               "label": "paifang main ridge top centre",
               "world": [
                 0.0,
-                "y_paifang",
-                "z_paifang_ridge"
+                17.01,
+                11.0
               ],
               "image": [
                 0.603,
@@ -1472,8 +1473,8 @@
               "label": "paifang left centre post foot",
               "world": [
                 -1.8,
-                "y_paifang",
-                "z_terrace"
+                17.01,
+                5.12
               ],
               "image": [
                 0.566,
@@ -1496,7 +1497,7 @@
               "label": "street centreline at the stair foot",
               "world": [
                 0.0,
-                "y_road_mid",
+                6.6,
                 0.0
               ],
               "image": [
@@ -1521,7 +1522,7 @@
               "world": [
                 "x_lamp_w",
                 "y_lamp_w1",
-                4.2
+                5.0
               ],
               "image": [
                 0.272,
@@ -1545,7 +1546,7 @@
               "world": [
                 "x_lamp_e",
                 "y_lamp_e1",
-                4.2
+                5.0
               ],
               "image": [
                 0.68,
@@ -1717,7 +1718,7 @@
           "height": 7.0,
           "range": [
             0.0,
-            64.0
+            56.0
           ]
         }
       }
@@ -25996,8 +25997,8 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -4.45,
-          -20.0,
+          4.45,
+          -76.0,
           0.0
         ],
         "rotation_deg": [
@@ -26027,7 +26028,7 @@
       "transform": {
         "location_m": [
           4.45,
-          -76.0,
+          -68.0,
           0.0
         ],
         "rotation_deg": [
@@ -26057,7 +26058,7 @@
       "transform": {
         "location_m": [
           4.45,
-          -68.0,
+          -60.0,
           0.0
         ],
         "rotation_deg": [
@@ -26087,7 +26088,7 @@
       "transform": {
         "location_m": [
           4.45,
-          -60.0,
+          -52.0,
           0.0
         ],
         "rotation_deg": [
@@ -26117,7 +26118,7 @@
       "transform": {
         "location_m": [
           4.45,
-          -52.0,
+          -44.0,
           0.0
         ],
         "rotation_deg": [
@@ -26147,7 +26148,7 @@
       "transform": {
         "location_m": [
           4.45,
-          -44.0,
+          -36.0,
           0.0
         ],
         "rotation_deg": [
@@ -26177,36 +26178,6 @@
       "transform": {
         "location_m": [
           4.45,
-          -36.0,
-          0.0
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          90.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      "generated_by": {
-        "environment": "sando",
-        "kit": "street",
-        "part": "tree_grate",
-        "piece": "tree_grate",
-        "repeat": 14
-      },
-      "zone": "zone_street"
-    },
-    {
-      "id": "sando_tree_grate_15",
-      "asset_id": "sando_tree_grate",
-      "collection": "03_Props",
-      "transform": {
-        "location_m": [
-          4.45,
           -28.0,
           0.0
         ],
@@ -26226,37 +26197,7 @@
         "kit": "street",
         "part": "tree_grate",
         "piece": "tree_grate",
-        "repeat": 15
-      },
-      "zone": "zone_street"
-    },
-    {
-      "id": "sando_tree_grate_16",
-      "asset_id": "sando_tree_grate",
-      "collection": "03_Props",
-      "transform": {
-        "location_m": [
-          4.45,
-          -20.0,
-          0.0
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          90.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      "generated_by": {
-        "environment": "sando",
-        "kit": "street",
-        "part": "tree_grate",
-        "piece": "tree_grate",
-        "repeat": 16
+        "repeat": 14
       },
       "zone": "zone_street"
     },
@@ -26446,8 +26387,8 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -4.7504,
-          -20.0962,
+          4.1496,
+          -76.0962,
           -0.2289
         ],
         "rotation_deg": [
@@ -26477,7 +26418,7 @@
       "transform": {
         "location_m": [
           4.0844,
-          -76.01,
+          -68.01,
           -0.2654
         ],
         "rotation_deg": [
@@ -26507,7 +26448,7 @@
       "transform": {
         "location_m": [
           4.406,
-          -68.3113,
+          -60.3113,
           -0.2281
         ],
         "rotation_deg": [
@@ -26537,7 +26478,7 @@
       "transform": {
         "location_m": [
           4.7677,
-          -59.8796,
+          -51.8796,
           -0.2465
         ],
         "rotation_deg": [
@@ -26567,7 +26508,7 @@
       "transform": {
         "location_m": [
           4.7572,
-          -51.7946,
+          -43.7946,
           -0.2682
         ],
         "rotation_deg": [
@@ -26597,7 +26538,7 @@
       "transform": {
         "location_m": [
           4.2136,
-          -44.2895,
+          -36.2895,
           -0.2712
         ],
         "rotation_deg": [
@@ -26627,7 +26568,7 @@
       "transform": {
         "location_m": [
           4.162,
-          -36.2075,
+          -28.2075,
           -0.2576
         ],
         "rotation_deg": [
@@ -26647,66 +26588,6 @@
         "part": "tree",
         "piece": "tree_broadleaf",
         "repeat": 14
-      },
-      "zone": "zone_street"
-    },
-    {
-      "id": "sando_tree_15",
-      "asset_id": "sando_tree",
-      "collection": "04_Foliage",
-      "transform": {
-        "location_m": [
-          4.1722,
-          -27.8193,
-          -0.2405
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          0.3
-        ],
-        "scale": [
-          0.955,
-          0.955,
-          0.955
-        ]
-      },
-      "generated_by": {
-        "environment": "sando",
-        "kit": "street",
-        "part": "tree",
-        "piece": "tree_broadleaf",
-        "repeat": 15
-      },
-      "zone": "zone_street"
-    },
-    {
-      "id": "sando_tree_16",
-      "asset_id": "sando_tree",
-      "collection": "04_Foliage",
-      "transform": {
-        "location_m": [
-          4.2606,
-          -20.2912,
-          -0.2521
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          90.3
-        ],
-        "scale": [
-          1.001,
-          1.001,
-          1.001
-        ]
-      },
-      "generated_by": {
-        "environment": "sando",
-        "kit": "street",
-        "part": "tree",
-        "piece": "tree_broadleaf",
-        "repeat": 16
       },
       "zone": "zone_street"
     },

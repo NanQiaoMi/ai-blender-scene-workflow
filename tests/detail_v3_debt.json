@@ -97,9 +97,6 @@
     "shop1_corner_pier": [
       "DETAIL_UNIFORM_PARTS"
     ],
-    "shop1_pilaster": [
-      "DETAIL_UNIFORM_PARTS"
-    ],
     "shop1_steps": [
       "DETAIL_CUBOID_AREA"
     ],
@@ -145,8 +142,7 @@
       "DETAIL_UNIFORM_PARTS"
     ],
     "shop3_steps": [
-      "DETAIL_CUBOID_AREA",
-      "DETAIL_UNIFORM_PARTS"
+      "DETAIL_CUBOID_AREA"
     ],
     "shop3_wall_east": [
       "DETAIL_PLAIN_PANELS"
@@ -202,6 +198,15 @@
     ],
     "shop5_wall_west": [
       "DETAIL_PLAIN_PANELS"
+    ],
+    "shop6_corner_pier": [
+      "DETAIL_UNIFORM_PARTS"
+    ],
+    "shop6_gutter_long": [
+      "DETAIL_THIN_BEVEL"
+    ],
+    "shop6_roof": [
+      "DETAIL_THIN_BEVEL"
     ],
     "shop6_steps": [
       "DETAIL_CUBOID_AREA"
