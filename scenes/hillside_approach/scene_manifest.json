@@ -67,7 +67,8 @@
           "路灯是深绿铸铁单臂鹅颈灯，左右各一根立在人行道外沿",
           "相机反求（2026-12-15，RMS 4.7px，28mm 固定，camera_match.fix_height_m = 3.0）：机位固定 3m 眼高、平台高放开时解出平台约 5.2m，于是石阶改为 32 级；先前不固定高度时解出的 6.5m 俯视机位已弃用",
           "反求出的两侧町屋门廊前柱在 x≈-7.3 / +8.7、y≈5.1~5.8，即紧挨石阶脚；町屋 2026-12-15 起整体放大 1.3 倍（层高 4.5m）并外移，参道车行道 7m、人行道左 3.1m / 右 4.4m",
-          "2026-12-17：相机反求把牌坊解在 y 13.25（石阶顶之前，不可能），说明参考图牌坊比清单大；按真实位置 y 17.01 折算约 1.16 倍 → span 4.2、side_span 2.9、脊高 6.9 m（宽 11.3 m）"
+          "2026-12-17：相机反求把牌坊解在 y 13.25（石阶顶之前，不可能），说明参考图牌坊比清单大；按真实位置 y 17.01 折算约 1.16 倍 → span 4.2、side_span 2.9、脊高 6.9 m（宽 11.3 m）",
+          "2026-12-17：参考图里石阶脚两侧各有一段约 3 m 长、齐腰高的花池矮墙（墙后灌木），从抱鼓石横向伸向町屋门廊；hillside 加 foot_planters（3.4 × 1.4 × 0.95 m，每池 2 丛灌木）。町屋入口台阶伸到 y 7.94，花池退到 y 8.05 起，避开台阶"
         ],
         "elements": [
           {
@@ -322,6 +323,28 @@
             ],
             "material": "granite",
             "min_count": 2
+          },
+          {
+            "id": "foot_planters",
+            "label": "石阶脚两侧的矮石花池墙（墙后灌木），从抱鼓石向两边町屋门廊延伸",
+            "priority": "P1",
+            "kind": "object",
+            "assets": [
+              "hill_foot_planter",
+              "hill_foot_shrub"
+            ],
+            "region": [
+              0.21,
+              0.55,
+              0.86,
+              0.75
+            ],
+            "material": "granite",
+            "min_count": 2,
+            "craft": [
+              "两层大块错缝花岗岩条石，顶上外挑压顶",
+              "墙后成排灌木高出墙顶，不露土"
+            ]
           },
           {
             "id": "land_ground",
@@ -2332,7 +2355,17 @@
           "offset": 3.0
         },
         "seed": 5,
-        "masonry_v2": true
+        "masonry_v2": true,
+        "foot_planters": {
+          "length": 3.4,
+          "depth": 1.4,
+          "height": 0.95,
+          "gap": 0.3,
+          "set": 1.45,
+          "shrub": 1.6,
+          "shrubs": 3,
+          "ashlar": true
+        }
       }
     },
     {
@@ -13751,6 +13784,123 @@
         "piece": "portico"
       },
       "zone": "zone_shops"
+    },
+    {
+      "id": "hill_foot_planter",
+      "name": "granite planter wall at the stair foot",
+      "tier": "auto",
+      "collection": "03_Props",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 3.47,
+        "depth_y": 1.47,
+        "height_z": 1.094
+      },
+      "transform": {
+        "location_m": [
+          5.74,
+          8.75,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_STONE_KERB",
+        "SLOT_SOIL_BED"
+      ],
+      "subparts": [
+        {
+          "name": "kerb_ring",
+          "description": "花坛石沿与角石",
+          "material_slot": "SLOT_STONE_KERB"
+        },
+        {
+          "name": "soil_mound",
+          "description": "隆起土面",
+          "material_slot": "SLOT_SOIL_BED"
+        },
+        {
+          "name": "plant_clumps",
+          "description": "花丛团块",
+          "material_slot": "SLOT_SOIL_BED"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "foot_planter",
+        "piece": "flowerbed"
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_foot_shrub",
+      "name": "planter shrub",
+      "tier": "auto",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.888,
+        "depth_y": 1.858,
+        "height_z": 1.245
+      },
+      "transform": {
+        "location_m": [
+          4.6142,
+          8.6993,
+          0.6863
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          37.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_TREE_LEAF",
+        "SLOT_TREE_BARK"
+      ],
+      "subparts": [
+        {
+          "name": "leaf_clumps",
+          "description": "灌木叶团",
+          "material_slot": "SLOT_TREE_LEAF"
+        },
+        {
+          "name": "stems",
+          "description": "枝干",
+          "material_slot": "SLOT_TREE_BARK"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "foot_shrub",
+        "piece": "shrub"
+      },
+      "zone": "zone_hillside"
     }
   ],
   "instances": [
@@ -35503,6 +35653,186 @@
         "repeat": 15
       },
       "zone": "zone_terrain"
+    },
+    {
+      "id": "hill_foot_planter_2",
+      "asset_id": "hill_foot_planter",
+      "collection": "03_Props",
+      "transform": {
+        "location_m": [
+          -5.74,
+          8.75,
+          -0.1
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "foot_planter",
+        "piece": "flowerbed",
+        "repeat": 2
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_foot_shrub_2",
+      "asset_id": "hill_foot_shrub",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          5.7765,
+          8.714,
+          0.6863
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          74.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "foot_shrub",
+        "piece": "shrub",
+        "repeat": 2
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_foot_shrub_3",
+      "asset_id": "hill_foot_shrub",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          6.9241,
+          8.7433,
+          0.6863
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          111.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "foot_shrub",
+        "piece": "shrub",
+        "repeat": 3
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_foot_shrub_4",
+      "asset_id": "hill_foot_shrub",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -6.8287,
+          8.7752,
+          0.6863
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          148.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "foot_shrub",
+        "piece": "shrub",
+        "repeat": 4
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_foot_shrub_5",
+      "asset_id": "hill_foot_shrub",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -5.7195,
+          8.797,
+          0.6863
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -175.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "foot_shrub",
+        "piece": "shrub",
+        "repeat": 5
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_foot_shrub_6",
+      "asset_id": "hill_foot_shrub",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -4.6186,
+          8.7998,
+          0.6863
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -138.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "foot_shrub",
+        "piece": "shrub",
+        "repeat": 6
+      },
+      "zone": "zone_hillside"
     }
   ]
 }

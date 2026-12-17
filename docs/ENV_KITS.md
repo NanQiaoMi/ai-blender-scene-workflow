@@ -160,6 +160,7 @@
 | `paifang` | 离墙顶 4.5 m、3 开间、明间 3.6 m、次间 2.5 m、高 6.2 m | 石牌坊：柱础、额枋雀替、匾额（`plaque` 角色）、每开间一个小屋顶；`false` 不做 |
 | `walk` | 宽 2.4 m | 平台上的参道石板路（`sando_walk`）：错缝花岗岩板 + 两侧路缘石 |
 | `lanterns` | 离墙顶 `at: [2.0]`、偏离中线 2.3 m、高 1.9 m | 石灯笼（成对，`stone_lantern`） |
+| `foot_planters` | 不做；给了时 3.6 × 1.6 × 0.95 m、离颊墙外皮 0.3 m、离第一级前沿 0.3 m、每池 2 丛 1.4 m 灌木、`ashlar: true` | 石阶脚两侧各一段花池矮墙（复用 `flowerbed` 构件，`ashlar` 时为大块错缝条石 + 外挑压顶），长边横跨街道方向；两池都算进 KIT_ENV_OVERLAP 的实体占地；`set + depth` 须离挡土墙 0.3 m 以上，参数越界报 `KIT_PARAM` |
 | `masonry_v2` | `false` | （E5 可选）`true` 时石阶与颊墙改用小块花岗岩错缝砌石（清偿 `DETAIL_MONOLITHIC_MASONRY`）、抱鼓石直径扩至 `0.76 m`，挡土墙背面改为水平沟槽背衬消除平板墙 |
 | `seed` | 3 | 随机种子 |
 

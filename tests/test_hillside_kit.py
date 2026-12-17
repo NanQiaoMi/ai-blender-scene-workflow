@@ -100,6 +100,9 @@ def test_wall_top_meets_the_last_tread_and_opening_fits_the_stair() -> None:
         ({"stairs": {"width": 0.5}}, "KIT_PARAM"),
         ({"walls": {"thickness": 0.3}}, "KIT_PARAM"),
         ({"walls": {"batter": 0.3}}, "KIT_PARAM"),
+        ({"foot_planters": {"height": 2.0}}, "KIT_PARAM"),
+        ({"foot_planters": {"shrubs": 9}}, "KIT_PARAM"),
+        ({"foot_planters": {"set": 7.0, "depth": 2.0}}, "KIT_PARAM"),
     ],
 )
 def test_hillside_validation_codes(params: dict, code: str) -> None:
@@ -109,6 +112,40 @@ def test_hillside_validation_codes(params: dict, code: str) -> None:
 def test_hillside_rotation_must_be_a_right_angle() -> None:
     assert "KIT_PARAM" in _codes(plan_hillside(_hill(rotation_deg_z=45.0)))
     assert not plan_hillside(_hill(rotation_deg_z=90.0)).issues
+
+
+def test_foot_planters_flank_the_stair_foot_clear_of_the_cheeks() -> None:
+    assert not any(q.part.startswith("foot_") for q in plan_hillside(_hill()).parts)
+    params = {"foot_planters": {"length": 3.0, "depth": 1.2, "gap": 0.4, "set": 0.5, "shrubs": 3}}
+    plan = plan_hillside(_hill(params))
+    assert not plan.issues
+    lay = hillside_layout(_hill(params))
+    right, left = lay["foot_planter_rects"]
+    half = lay["stair_w"] / 2
+    assert right == pytest.approx((half + 0.4, 0.5, half + 3.4, 1.7))
+    assert left == pytest.approx((-half - 3.4, 0.5, -half - 0.4, 1.7))
+    bed = next(q for q in plan.parts if q.part == "foot_planter")
+    assert bed.piece == "flowerbed" and bed.params["ashlar"] is True
+    assert [bed.location[:2], *[e[0][:2] for e in bed.extra]] == [
+        pytest.approx((half + 1.9, 1.1)),
+        pytest.approx((-half - 1.9, 1.1)),
+    ]
+    shrubs = next(q for q in plan.parts if q.part == "foot_shrub")
+    assert 1 + len(shrubs.extra) == 6
+    # both beds are solid ground for KIT_ENV_OVERLAP
+    from blender_lib.kits.hillside import hillside_footprints
+
+    assert len(hillside_footprints(_hill(params))) == len(hillside_footprints(_hill())) + 2
+
+
+def test_ashlar_planter_is_coursed_blocks_and_keeps_its_size() -> None:
+    base = {"width": 3.4, "depth": 1.4, "height": 0.95, "seed": 4}
+    roles = ["kerb", "soil"]
+    swept = measure_piece("flowerbed", base, roles, _slots(roles))
+    ashlar = measure_piece("flowerbed", {**base, "ashlar": True}, roles, _slots(roles))
+    assert ashlar["size"][2] == pytest.approx(swept["size"][2], abs=0.02)
+    assert ashlar["size"][0] == pytest.approx(3.4 + 0.07, abs=0.02)  # coping overhang both ends
+    assert ashlar["metrics"]["subparts"] > swept["metrics"]["subparts"] + 10
 
 
 # ---------------------------------------------------------------- terrain raise
