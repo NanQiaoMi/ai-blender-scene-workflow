@@ -283,7 +283,7 @@ def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
             face0 = lay["face0"]
             if not (
                 0.6 <= plen <= 12.0
-                and 0.6 <= pdep <= 4.0
+                and 0.6 <= pdep <= 12.0
                 and 0.15 <= ph <= 1.5
                 and 0.0 <= gap <= 4.0
                 and sset >= -NOSING
@@ -295,7 +295,7 @@ def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
                     issues,
                     env_id,
                     "KIT_PARAM",
-                    "foot_planters: length 0.6..12, depth 0.6..4, height 0.15..1.5, gap 0..4 m, "
+                    "foot_planters: length 0.6..12, depth 0.6..12, height 0.15..1.5, gap 0..4 m, "
                     f"set >= {-NOSING} with set + depth <= {face0 - 0.3:.2f} m (clear of the "
                     "wall), shrub 0 or 0.4..2.5 m, shrubs 0..8",
                 )
@@ -394,7 +394,8 @@ def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
 
 def _foot_planter_parts(lay: Mapping[str, Any]) -> list[KitPart]:
     """Two granite flowerbeds (the yard / shop-front ``flowerbed`` piece) either side of the stair
-    foot, long side across the street, each planted with ``shrubs`` shrubs along its length."""
+    foot (``length`` across the street, ``depth`` along it), each planted with ``shrubs`` shrubs
+    along its longer side."""
     fp = lay["foot_planters"]
     plen, pdep, ph = float(fp["length"]), float(fp["depth"]), float(fp["height"])
     seed = lay["seed"] + 21
@@ -425,9 +426,10 @@ def _foot_planter_parts(lay: Mapping[str, Any]) -> list[KitPart]:
         spots = []
         for cx, cy in centres:
             for k in range(n):
-                x = cx - plen / 2 + plen * (k + 0.5) / n
+                t = (k + 0.5) / n - 0.5
+                x, y = (cx + plen * t, cy) if plen >= pdep else (cx, cy + pdep * t)
                 yaw = 37.0 * (len(spots) + 1)
-                spots.append((grown_placement("shrub", prm, x, cy, top, yaw, 1.0, 0.04), yaw))
+                spots.append((grown_placement("shrub", prm, x, y, top, yaw, 1.0, 0.04), yaw))
         sh = KitPart(
             part="foot_shrub",
             piece="shrub",

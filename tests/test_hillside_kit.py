@@ -16,6 +16,7 @@ from blender_lib.detail_metrics import (
 )
 from blender_lib.kits import plan_environments
 from blender_lib.kits.expand import expand_manifest, kit_stale_issues
+from blender_lib.kits.facade import facade_footprints, plan_facade
 from blender_lib.kits.hillside import hillside_layout, hillside_raise, plan_hillside
 from blender_lib.kits.measure import measure_piece
 from blender_lib.kits.model import resolve_slots, rot_z
@@ -146,6 +147,74 @@ def test_ashlar_planter_is_coursed_blocks_and_keeps_its_size() -> None:
     assert ashlar["size"][2] == pytest.approx(swept["size"][2], abs=0.02)
     assert ashlar["size"][0] == pytest.approx(3.4 + 0.07, abs=0.02)  # coping overhang both ends
     assert ashlar["metrics"]["subparts"] > swept["metrics"]["subparts"] + 10
+
+
+def test_foot_shrubs_follow_the_longer_side_of_the_bed() -> None:
+    plan = plan_hillside(_hill({"foot_planters": {"length": 1.0, "depth": 5.0, "shrubs": 4}}))
+    assert not plan.issues
+    sh = next(q for q in plan.parts if q.part == "foot_shrub")
+    ys = [p[1] for p in [sh.location, *[e[0] for e in sh.extra]]][:4]
+    assert max(ys) - min(ys) == pytest.approx(3.75, abs=0.4)
+
+
+# ---------------------------------------------------------------- shop entrances
+
+
+def _shop(**entrance) -> dict:
+    return {
+        "id": "shop",
+        "kit": "facade",
+        "origin_m": [0.0, 0.0, 0.0],
+        "params": {
+            "length": 14.0,
+            "depth": 10.0,
+            "floors": 2,
+            "floor_h": 4.5,
+            "floor_z": 0.6,
+            "entrance": {
+                "side": "north",
+                "width": 2.3,
+                "head": 3.6,
+                "landing": 2.9,
+                "portico": {"width": 4.2, "depth": 2.8},
+                **entrance,
+            },
+        },
+    }
+
+
+def test_narrow_flight_keeps_the_landing_and_frees_the_paving_beside_it() -> None:
+    env = _shop(flight_width=2.8)
+    plan = plan_facade(env)
+    assert not plan.issues
+    steps = next(q for q in plan.parts if q.part == "steps")
+    assert steps.size == pytest.approx((4.6, 3.8, 0.6))
+    m = measure_piece("steps", steps.params, steps.roles, _slots(steps.roles))
+    assert m["size"] == pytest.approx(steps.size, abs=0.04)
+    _, landing, flight = facade_footprints(env)
+    assert max(x for x, _ in landing) == pytest.approx(2.3)
+    assert max(y for _, y in landing) == pytest.approx(7.9)
+    assert max(x for x, _ in flight) == pytest.approx(1.4)
+    assert (min(y for _, y in flight), max(y for _, y in flight)) == pytest.approx((7.9, 8.8))
+
+
+def test_flush_planters_line_up_with_the_landing_edge() -> None:
+    spec = {"length": 4.3, "height": 0.95, "gap": 0.02, "shrubs": 3, "flush": True, "ashlar": True}
+    plan = plan_facade(_shop(flight_width=2.8, planters=spec))
+    assert not plan.issues
+    bed = next(q for q in plan.parts if q.piece == "flowerbed")
+    assert bed.location[1] + bed.params["depth"] / 2 == pytest.approx(7.9, abs=1e-3)
+    assert abs(bed.location[0]) - bed.params["width"] / 2 == pytest.approx(2.32, abs=1e-3)
+    assert bed.params["ashlar"] is True
+    assert 1 + len(next(q for q in plan.parts if q.part == "planter_shrub").extra) == 6
+
+
+@pytest.mark.parametrize(
+    "entrance",
+    [{"flight_width": 0.5}, {"flight_width": 6.0}, {"planters": {"shrubs": 0}}],
+)
+def test_shop_entrance_validation(entrance: dict) -> None:
+    assert "KIT_PARAM" in _codes(plan_facade(_shop(**entrance)))
 
 
 # ---------------------------------------------------------------- terrain raise

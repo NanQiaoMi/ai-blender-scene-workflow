@@ -74,7 +74,8 @@
 | `bay_piers` | （E4 可选）`{width, depth, project}`：开间通高石壁柱（如 `{width: 0.50, depth: 0.34, project: 0.22}`），直接嵌于外墙并满足 E1/E3 进深 |
 | `masonry_relief` | （E4 可选）`true` 时采用水平沟槽背衬 + 逐块倒角错缝砌块面板，消除 Hero 平板墙与 `DETAIL_MONOLITHIC_MASONRY` |
 | `entrance` | `{side, at, width, head, risers, landing, portico: {width, depth, ceiling, pier_style, pier_width, slab_h} \| false}`；`ceiling: "stone"` 让门廊顶棚用石材槽；`pier_style: "square"` 生成方形砌块石墩与厚檐板雨棚（否则为 Tuscan 圆柱）；写明 `risers` 时允许 ≥ 0.07 m 小步高（启用雕刻防方块踏面）。`at` 是**从楼外面向这面墙看**的左 → 右 |
-| `entrance.planters` | `true` 或 `{length 0.6–6, depth 0.6–2, height 0.15–1.5, gap, shrub 0.4–2.5 \| 0}`（默认 2.2 × 1.0 × 0.75 m，离台阶 0.3 m，灌木 1.1 m）：入口台阶两侧各一个贴墙的花岗岩花池（复用 yard 的 `flowerbed` 构件）并各种一丛灌木；花池算进 KIT_ENV_OVERLAP 的实体占地；参数越界报 `KIT_PARAM` |
+| `entrance.flight_width` | 不写 = 踏步与平台同宽并带斜颊墙；写 1.0 m 到平台宽之间的值时，踏步收窄到该宽度、平台做实、不做颊墙，踏步两侧的铺地保留 |
+| `entrance.planters` | `true` 或 `{length 0.6–6, depth 0.6–2, height 0.15–1.5, gap, shrub 0.4–2.5 \| 0}`（默认 2.2 × 1.0 × 0.75 m，离台阶 0.3 m，灌木 1.1 m）；可选 `shrubs` 1–8（每池丛数，默认 1）、`ashlar`（错缝条石墙 + 压顶）、`flush`（从墙根一直填到门廊平台前沿，外沿与平台齐平，忽略 `depth`）：入口台阶两侧各一个贴墙的花岗岩花池（复用 yard 的 `flowerbed` 构件）并各种一丛灌木；花池算进 KIT_ENV_OVERLAP 的实体占地；参数越界报 `KIT_PARAM` |
 | `roof` | `{kind: hip\|gable, pitch_deg: 15..50, overhang}` |
 | `gutters` / `downspouts` | 檐沟和落水管（默认都开，落水管靠近楼角） |
 
@@ -160,7 +161,7 @@
 | `paifang` | 离墙顶 4.5 m、3 开间、明间 3.6 m、次间 2.5 m、高 6.2 m | 石牌坊：柱础、额枋雀替、匾额（`plaque` 角色）、每开间一个小屋顶；`false` 不做 |
 | `walk` | 宽 2.4 m | 平台上的参道石板路（`sando_walk`）：错缝花岗岩板 + 两侧路缘石 |
 | `lanterns` | 离墙顶 `at: [2.0]`、偏离中线 2.3 m、高 1.9 m | 石灯笼（成对，`stone_lantern`） |
-| `foot_planters` | 不做；给了时 3.6 × 1.6 × 0.95 m、离颊墙外皮 0.3 m、离第一级前沿 0.3 m、每池 2 丛 1.4 m 灌木、`ashlar: true` | 石阶脚两侧各一段花池矮墙（复用 `flowerbed` 构件，`ashlar` 时为大块错缝条石 + 外挑压顶），长边横跨街道方向；两池都算进 KIT_ENV_OVERLAP 的实体占地；`set + depth` 须离挡土墙 0.3 m 以上，参数越界报 `KIT_PARAM` |
+| `foot_planters` | 不做；给了时 3.6 × 1.6 × 0.95 m、离颊墙外皮 0.3 m、离第一级前沿 0.3 m、每池 2 丛 1.4 m 灌木、`ashlar: true` | 石阶脚两侧各一段花池矮墙（复用 `flowerbed` 构件，`ashlar` 时为大块错缝条石 + 外挑压顶），`length` 横跨街道方向、`depth` 沿街道方向（0.6–12 m），灌木沿较长的一边排；两池都算进 KIT_ENV_OVERLAP 的实体占地；`set + depth` 须离挡土墙 0.3 m 以上，参数越界报 `KIT_PARAM` |
 | `masonry_v2` | `false` | （E5 可选）`true` 时石阶与颊墙改用小块花岗岩错缝砌石（清偿 `DETAIL_MONOLITHIC_MASONRY`）、抱鼓石直径扩至 `0.76 m`，挡土墙背面改为水平沟槽背衬消除平板墙 |
 | `seed` | 3 | 随机种子 |
 
