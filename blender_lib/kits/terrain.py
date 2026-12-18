@@ -32,8 +32,8 @@ Rect = tuple[float, float, float, float]  # x0, y0, x1, y1 (terrain frame)
 
 DEFAULT_MAX_INSTANCES = 80
 # Every tree is an instance of one of the species variants (8 shared meshes), so the cap
-# bounds placements, not geometry: 450 covers a wooded backdrop at both ends of a long street.
-HARD_MAX_INSTANCES = 450
+# bounds placements, not geometry: 1000 closes the canopy of a hillside seen from 100 m away.
+HARD_MAX_INSTANCES = 1000
 COVER_PAD = 1.0  # forest keeps this far from another environment
 PAD_MARGIN = 3.0  # default pad = covers' bounding box grown by this
 STEEP_DEG = 27.0  # steeper scatter points become boulders
@@ -108,6 +108,8 @@ def _pick(mix: Mapping[str, float], u: float) -> str:
     return next(iter(mix))
 
 
+TREE_SCALE = (0.85, 1.2)  # uniform scale range of the instances
+SCALE_LIMITS = (0.3, 2.0)  # what scatter.dense[].scale may ask for
 DENSE_MAX_SLOPE = 48.0  # dense patches climb steeper slopes than the sparse forest
 
 
@@ -136,6 +138,28 @@ def _dense_rect(
         _issue(issues, env_id, "KIT_PARAM", f"scatter.dense[{n}].rect needs x0 < x1 and y0 < y1")
         return None
     return (x0, y0, x1, y1)
+
+
+def _dense_scale(
+    zone: Mapping[str, Any], n: int, env_id: str, issues: list[KitIssue]
+) -> tuple[float, float]:
+    """``scatter.dense[].scale``: [lo, hi] tree size of one patch (small trees on a far slope)."""
+    if zone.get("scale") is None:
+        return TREE_SCALE
+    try:
+        lo, hi = (float(v) for v in zone["scale"])
+    except (TypeError, ValueError):
+        lo, hi = 1.0, 0.0
+    if not SCALE_LIMITS[0] <= lo <= hi <= SCALE_LIMITS[1]:
+        _issue(
+            issues,
+            env_id,
+            "KIT_PARAM",
+            f"scatter.dense[{n}].scale must be [lo, hi] within "
+            f"{SCALE_LIMITS[0]:g}..{SCALE_LIMITS[1]:g}",
+        )
+        return TREE_SCALE
+    return lo, hi
 
 
 def plan_terrain(
@@ -264,9 +288,9 @@ def _forest(
     if not mix:
         _issue(issues, env_id, "KIT_PARAM", f"scatter.mix needs one of {sorted(SPECIES)}")
         return []
-    # (point, mix, steep-slope limit above which a point becomes a boulder)
-    tagged: list[tuple[Mapping[str, Any], Mapping[str, float], float]] = [
-        (pt, mix, STEEP_DEG) for pt in pts
+    # (point, mix, steep-slope limit above which a point becomes a boulder, scale range)
+    tagged: list[tuple[Mapping[str, Any], Mapping[str, float], float, tuple[float, float]]] = [
+        (pt, mix, STEEP_DEG, TREE_SCALE) for pt in pts
     ]
     for n, zone in enumerate(_dense_zones(sc)):
         if dense_budget <= 0:
@@ -277,6 +301,7 @@ def _forest(
         zmix = {k: float(v) for k, v in (zone.get("mix") or mix).items() if k in SPECIES} or mix
         want = min(_dense_count(zone), dense_budget)
         zs = float(zone.get("min_spacing", spacing))
+        zscale = _dense_scale(zone, n, env_id, issues)
         got = generate_biome_scatter_points(
             (rect[0], rect[2], rect[1], rect[3]),
             height_fn=lambda x, y: terrain_height(x, y, tp),
@@ -293,14 +318,14 @@ def _forest(
             if dense_budget <= 0:
                 break
             x, y = pt["x"], pt["y"]
-            if any((x - q["x"]) ** 2 + (y - q["y"]) ** 2 < near for q, _m, _s in tagged):
+            if any((x - q["x"]) ** 2 + (y - q["y"]) ** 2 < near for q, *_ in tagged):
                 continue
-            tagged.append((pt, zmix, steep))
+            tagged.append((pt, zmix, steep, zscale))
             dense_budget -= 1
     groups: dict[tuple[str, int], list[tuple[Any, float, float]]] = {}
     broadleaf_levels = sc.get("broadleaf_levels")
     strata = bool(sc.get("strata", False))
-    for i, (pt, pmix, steep) in enumerate(tagged):
+    for i, (pt, pmix, steep, (s_lo, s_hi)) in enumerate(tagged):
         kind = "boulder" if pt["slope_deg"] > steep else _pick(pmix, _hash(i, seed, 21))
         if kind not in pmix:
             kind = _pick(pmix, _hash(i, seed, 21))
@@ -312,7 +337,7 @@ def _forest(
         if kind == "boulder" and strata:
             prm["strata"] = True
         first = (kind, var) not in groups
-        scale = 1.0 if first else round(0.85 + 0.35 * _hash(i, seed, 23), 3)
+        scale = 1.0 if first else round(s_lo + (s_hi - s_lo) * _hash(i, seed, 23), 3)
         yaw = round(float(pt["yaw_deg"]), 1)
         x, y = float(pt["x"]), float(pt["y"])
         loc = grown_placement(piece, prm, x, y, terrain_height(x, y, tp), yaw, scale, sink * scale)

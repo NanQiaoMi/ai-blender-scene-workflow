@@ -333,6 +333,7 @@ def family_group(family: str | None) -> str | None:
     return std["group"] if std else None
 
 
+@lru_cache(maxsize=4096)
 def keyword_group(name: str) -> str | None:
     """Geometry group guessed from a slot/material name (``SLOT_BRICK_RED`` → masonry)."""
     low = name.lower()

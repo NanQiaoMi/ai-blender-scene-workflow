@@ -305,6 +305,27 @@ def test_dense_patch_is_trimmed_to_the_cap_and_validated() -> None:
     assert "KIT_PARAM" in _codes(plan_terrain(env))
 
 
+def test_dense_patch_scale_sizes_only_its_own_trees() -> None:
+    env = copy.deepcopy(_env(_manifest(), "land"))
+    zone = {"rect": [-60, -60, 60, 60], "count": 60, "min_spacing": 2.5, "boulder_slope": 60.0}
+    env["params"]["scatter"] = {"count": 10, "max_instances": 80, "dense": [zone]}
+
+    def scales() -> dict[tuple[float, float], float]:
+        return {
+            (loc[0], loc[1]): s for part in plan_terrain(env).parts[1:] for loc, _d, s in part.extra
+        }
+
+    default = scales()
+    assert all(0.85 <= s <= 1.2 for s in default.values())
+    zone["scale"] = [0.4, 0.6]
+    small = [s for s in scales().values() if s <= 0.6]
+    assert len(small) >= 20
+    assert all(0.4 <= s <= 0.6 or 0.85 <= s <= 1.2 for s in scales().values())
+    for bad in ([0.6, 0.4], [0.1, 0.5], "big", [1.0]):
+        zone["scale"] = bad
+        assert "KIT_PARAM" in _codes(plan_terrain(env))
+
+
 def test_cover_off_the_pad_is_reported() -> None:
     manifest = _manifest()
     _env(manifest, "land")["params"]["pad"] = [-20.0, -10.0, 20.0, 10.0]
