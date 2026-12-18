@@ -172,6 +172,52 @@ def _planter_wall_section(w: float, h: float) -> list[Pt2]:
     return ease_polygon_corners(pts, 0.014)
 
 
+PLANTER_ASHLAR_T = 0.32  # ashlar planter wall thickness
+PLANTER_COPING_H = 0.10  # coping slab on top of an ashlar planter wall
+PLANTER_COPING_OVER = 0.035  # coping overhang past the wall faces
+
+
+def _ashlar_planter_ring(bm, w: float, d: float, h: float, seed: float, mat: int) -> None:
+    """Planter wall of big coursed granite blocks (staggered joints, the stair cheeks' ashlar)
+    under an overhanging coping slab: front / back runs along x, the ends along y between them."""
+    from blender_lib.kits.approach import _ashlar_run, _block  # approach imports this module
+
+    t, core = PLANTER_ASHLAR_T, h - PLANTER_COPING_H
+    runs = [  # (a0, a1, b0, b1, axis, seed offset)
+        (-w / 2, w / 2, -d / 2, -d / 2 + t, "x", 0.0),
+        (-w / 2, w / 2, d / 2 - t, d / 2, "x", 3.0),
+        (-d / 2 + t, d / 2 - t, -w / 2, -w / 2 + t, "y", 5.0),
+        (-d / 2 + t, d / 2 - t, w / 2 - t, w / 2, "y", 7.0),
+    ]
+    for a0, a1, b0, b1, axis, so in runs:
+        _ashlar_run(
+            bm,
+            a0,
+            a1,
+            b0,
+            b1,
+            [(a0, core), (a1, core)],
+            seed + so,
+            mat,
+            axis=axis,
+            lo=0.55,
+            hi=1.10,
+        )
+    o = PLANTER_COPING_OVER
+    caps = [  # coping slabs, mitred by letting the long runs cover the corners
+        (-w / 2 - o, w / 2 + o, -d / 2 - o, -d / 2 + t + 0.01, "x"),
+        (-w / 2 - o, w / 2 + o, d / 2 - t - 0.01, d / 2 + o, "x"),
+        (-d / 2 + t, d / 2 - t, -w / 2 - o, -w / 2 + t + 0.01, "y"),
+        (-d / 2 + t, d / 2 - t, w / 2 - t - 0.01, w / 2 + o, "y"),
+    ]
+    for a0, a1, b0, b1, axis in caps:
+        n = max(1, round((a1 - a0) / 0.9))
+        for k in range(n):
+            u0 = a0 + (a1 - a0) * k / n + (0.004 if k else 0.0)
+            u1 = a0 + (a1 - a0) * (k + 1) / n - (0.004 if k < n - 1 else 0.0)
+            _block(bm, u0, u1, b0, b1, core, h, h, mat, axis=axis, r=0.02)
+
+
 def build_flowerbed(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     """Raised bed: stone kerb / tall masonry planter ring with corner piers, soil, plants."""
     w, d = float(p["width"]), float(p["depth"])
@@ -192,21 +238,25 @@ def build_flowerbed(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     ):
         n = max(1, round(math.hypot(x1 - x0, y1 - y0) / 0.30))
         path += [(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, 0.0) for k in range(n)]
-    sec = _planter_wall_section(wall_w, bed_h) if has_height else _kerb_section()
-    add_sweep(bm, sec, path, up=UP, closed_path=True, mat_idx=kerb)
-    pier_sz = 0.26 if has_height else 0.18
-    pier_h = bed_h + (0.06 if has_height else 0.03)
-    for sx in (-1, 1):  # corner blocks
-        for sy in (-1, 1):
-            add_rounded_box(
-                bm,
-                (sx * (w / 2 - pier_sz / 2), sy * (d / 2 - pier_sz / 2), pier_h / 2),
-                AXES_XYZ,
-                (pier_sz, pier_sz, pier_h),
-                radius=0.016,
-                segments=3,
-                mat_idx=kerb,
-            )
+    if has_height and p.get("ashlar"):
+        wall_w = PLANTER_ASHLAR_T
+        _ashlar_planter_ring(bm, w, d, bed_h, seed, kerb)
+    else:
+        sec = _planter_wall_section(wall_w, bed_h) if has_height else _kerb_section()
+        add_sweep(bm, sec, path, up=UP, closed_path=True, mat_idx=kerb)
+        pier_sz = 0.26 if has_height else 0.18
+        pier_h = bed_h + (0.06 if has_height else 0.03)
+        for sx in (-1, 1):  # corner blocks
+            for sy in (-1, 1):
+                add_rounded_box(
+                    bm,
+                    (sx * (w / 2 - pier_sz / 2), sy * (d / 2 - pier_sz / 2), pier_h / 2),
+                    AXES_XYZ,
+                    (pier_sz, pier_sz, pier_h),
+                    radius=0.016,
+                    segments=3,
+                    mat_idx=kerb,
+                )
     iw, idp = w - 2 * wall_w + 0.01, d - 2 * wall_w + 0.01
     nx, ny = max(2, round(iw / 0.08)), max(2, round(idp / 0.08))
     soil_bot = max(0.05, bed_h - 0.18) if has_height else 0.05

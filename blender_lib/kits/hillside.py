@@ -1,6 +1,7 @@
 """``hillside`` kit planner: a temple / shrine approach climbing out of a street — a granite stair
 flight with cheek walls, a battered retaining wall holding a raised terrace, a stone paifang on
-the terrace, a flagged walk and stone lanterns.
+the terrace, a flagged walk and stone lanterns; optionally low granite planter walls flanking the
+stair foot (``foot_planters``).
 
 Pure Python. The environment frame has its origin at the foot of the stair (first nosing, on the
 ground, stair centre line) and the stair climbs toward **+Y**. The retaining wall's battered face
@@ -27,8 +28,9 @@ from blender_lib.kits.approach import (
 )
 from blender_lib.kits.enclosure import _issue
 from blender_lib.kits.facade import STEP_RISE
-from blender_lib.kits.grounds import PATH_KERB_W, PATH_SINK
+from blender_lib.kits.grounds import BED_SINK, PATH_KERB_W, PATH_SINK
 from blender_lib.kits.model import ASSET_ID_MAX, KitIssue, KitPart, KitPlan, num
+from blender_lib.kits.nature import grown_placement, grown_size
 
 Rect = tuple[float, float, float, float]  # x0, y0, x1, y1 (environment frame)
 
@@ -47,6 +49,19 @@ DEFAULT_TERRACE = {"depth": 14.0, "band": 7.0}
 DEFAULT_PAIFANG = {"at": 4.5, "bays": 3, "span": 3.6, "side_span": 2.5, "height": 6.2}
 DEFAULT_WALK = {"width": 2.4}
 DEFAULT_LANTERNS = {"at": [2.0], "offset": 2.3, "height": 1.9}
+# Low planter walls either side of the stair foot (山脚花池矮墙), off unless given: ``gap`` from
+# the cheek's outer face, ``set`` back from the first nosing, ``shrubs`` per bed, ``ashlar`` =
+# big coursed blocks under a coping slab (the stair cheeks' masonry) instead of the swept wall.
+DEFAULT_FOOT_PLANTERS = {
+    "length": 3.6,
+    "depth": 1.6,
+    "height": 0.95,
+    "gap": 0.3,
+    "set": 0.3,
+    "shrub": 1.4,
+    "shrubs": 2,
+    "ashlar": True,
+}
 WALL_MIN_T = 0.25  # stone left at the wall top behind a battered face
 TERRACE_SINK = 0.02  # terrace furniture beds this far into the turf
 
@@ -155,6 +170,20 @@ def hillside_layout(env: Mapping[str, Any]) -> dict[str, Any]:
             (x - lw / 2, y - ld / 2, x + lw / 2, y + ld / 2) for x, y in lanterns
         ]
     out["lanterns_at"] = lanterns
+    fp = p.get("foot_planters")
+    if fp:
+        fp = {**DEFAULT_FOOT_PLANTERS, **(fp if isinstance(fp, Mapping) else {})}
+        out["foot_planters"] = fp
+        try:
+            plen, pdep = float(fp["length"]), float(fp["depth"])
+            x_in = sw / 2 + float(fp["gap"])
+            y0 = float(fp["set"])
+        except (TypeError, ValueError):
+            return out
+        out["foot_planter_rects"] = [
+            (x_in, y0, x_in + plen, y0 + pdep),
+            (-x_in - plen, y0, -x_in, y0 + pdep),
+        ]
     return out
 
 
@@ -171,6 +200,7 @@ def hillside_footprints(env: Mapping[str, Any]) -> list[list[tuple[float, float]
     if "paifang_post_rect" in lay:
         rects.append(lay["paifang_post_rect"])
     rects += lay.get("lantern_rects", [])
+    rects += lay.get("foot_planter_rects", [])
     return [_poly(r) for r in rects]
 
 
@@ -241,6 +271,34 @@ def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
             "hillside rotation_deg_z must be a multiple of 90 (the terrace is an axis-aligned "
             "terrain raise)",
         )
+    fp = lay.get("foot_planters")
+    if fp:
+        try:
+            plen, pdep, ph = float(fp["length"]), float(fp["depth"]), float(fp["height"])
+            gap, sset = float(fp["gap"]), float(fp["set"])
+            shrub, shrubs = float(fp.get("shrub") or 0.0), int(fp.get("shrubs", 2))
+        except (TypeError, ValueError):
+            _issue(issues, env_id, "KIT_PARAM", "foot_planters values must be numbers")
+        else:
+            face0 = lay["face0"]
+            if not (
+                0.6 <= plen <= 12.0
+                and 0.6 <= pdep <= 12.0
+                and 0.15 <= ph <= 1.5
+                and 0.0 <= gap <= 4.0
+                and sset >= -NOSING
+                and sset + pdep <= face0 - 0.3
+                and (shrub == 0.0 or 0.4 <= shrub <= 2.5)
+                and 0 <= shrubs <= 8
+            ):
+                _issue(
+                    issues,
+                    env_id,
+                    "KIT_PARAM",
+                    "foot_planters: length 0.6..12, depth 0.6..12, height 0.15..1.5, gap 0..4 m, "
+                    f"set >= {-NOSING} with set + depth <= {face0 - 0.3:.2f} m (clear of the "
+                    "wall), shrub 0 or 0.4..2.5 m, shrubs 0..8",
+                )
     if any(i.code == "KIT_PARAM" for i in issues):
         return KitPlan(env_id, "hillside", [], issues)
 
@@ -321,6 +379,8 @@ def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
         )
         part.extra = [((x, y, top), 0.0) for x, y in lay["lanterns_at"][1:]]
         parts.append(part)
+    if lay.get("foot_planter_rects"):
+        parts += _foot_planter_parts(lay)
     for part in parts:
         if len(f"{env_id}_{part.part}") > ASSET_ID_MAX:
             _issue(
@@ -330,6 +390,61 @@ def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
                 f"asset id {env_id}_{part.part} is longer than {ASSET_ID_MAX} characters",
             )
     return KitPlan(environment=env_id, kit="hillside", parts=parts, issues=issues)
+
+
+def _foot_planter_parts(lay: Mapping[str, Any]) -> list[KitPart]:
+    """Two granite flowerbeds (the yard / shop-front ``flowerbed`` piece) either side of the stair
+    foot (``length`` across the street, ``depth`` along it), each planted with ``shrubs`` shrubs
+    along its longer side."""
+    fp = lay["foot_planters"]
+    plen, pdep, ph = float(fp["length"]), float(fp["depth"]), float(fp["height"])
+    seed = lay["seed"] + 21
+    centres = [((r[0] + r[2]) / 2, (r[1] + r[3]) / 2) for r in lay["foot_planter_rects"]]
+    bed = KitPart(
+        part="foot_planter",
+        piece="flowerbed",
+        name="granite planter wall at the stair foot",
+        params={
+            "width": plen,
+            "depth": pdep,
+            "height": round(ph, 4),
+            "seed": seed,
+            **({"ashlar": True} if fp.get("ashlar", True) else {}),
+        },
+        roles=["kerb", "soil"],
+        size=(plen, pdep, round(ph + 0.15, 4)),
+        location=(round(centres[0][0], 4), round(centres[0][1], 4), -BED_SINK),
+        collection="03_Props",
+        tier_cap="mid",
+    )
+    bed.extra = [((round(x, 4), round(y, 4), -BED_SINK), 0.0) for x, y in centres[1:]]
+    out = [bed]
+    shrub, n = float(fp.get("shrub") or 0.0), int(fp.get("shrubs", 2))
+    if shrub > 0.0 and n > 0:
+        prm = {"size": round(shrub, 4), "seed": seed + 5}
+        top = ph - BED_SINK - 0.06
+        spots = []
+        for cx, cy in centres:
+            for k in range(n):
+                t = (k + 0.5) / n - 0.5
+                x, y = (cx + plen * t, cy) if plen >= pdep else (cx, cy + pdep * t)
+                yaw = 37.0 * (len(spots) + 1)
+                spots.append((grown_placement("shrub", prm, x, y, top, yaw, 1.0, 0.04), yaw))
+        sh = KitPart(
+            part="foot_shrub",
+            piece="shrub",
+            name="planter shrub",
+            params=prm,
+            roles=["leaf", "bark"],
+            size=grown_size("shrub", prm),
+            location=spots[0][0],
+            rot_z=spots[0][1],
+            collection="04_Foliage",
+            tier_cap="mid",
+        )
+        sh.extra = list(spots[1:])
+        out.append(sh)
+    return out
 
 
 __all__ = [

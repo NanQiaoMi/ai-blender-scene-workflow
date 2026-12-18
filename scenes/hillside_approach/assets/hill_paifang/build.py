@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 93821b49768ba10c
+# kit-hash: ef57e2cb01f8f6d7
 import sys
 from pathlib import Path
 
@@ -19,9 +19,9 @@ ASSET_ID = "hill_paifang"
 PIECE = "paifang"
 PARAMS = {
     "bays": 3,
-    "span": 3.6,
-    "side_span": 2.5,
-    "height": 6.2,
+    "span": 4.2,
+    "side_span": 2.9,
+    "height": 6.9,
     "seed": 14,
 }
 ROLES = [

@@ -111,6 +111,24 @@ def test_street_furniture_keeps_clear_of_crossings_and_clear_zones() -> None:
     assert len(list(_placements(parts["bollard"]))) == 4
 
 
+def test_single_arm_lamps_face_the_road_and_stand_back_by_set() -> None:
+    env = copy.deepcopy(_env(_manifest(), "street"))
+    env["params"]["lamps"] = {"spacing": 12.0, "side": "both", "arms": 1, "set": 1.1}
+    plan = plan_street(env)
+    assert plan.issues == []
+    lamp = next(p for p in plan.parts if p.part == "lamp")
+    assert lamp.params["arms"] == 1 and lamp.size[1] < 1.5
+    kerb_back = env["params"]["carriageway"] / 2 + 0.15
+    for (_x, y, _z), deg, _s in _placements(lamp):
+        assert abs(y) == pytest.approx(kerb_back + 1.1, abs=1e-6)
+        # the arm reaches local +Y, so the lamp is turned to face the carriageway
+        assert deg == (180.0 if y > 0 else 0.0)
+    twin = plan_street(_env(_manifest(), "street"))
+    lamp2 = next(p for p in twin.parts if p.part == "lamp")
+    assert "arms" not in lamp2.params
+    assert all(deg == 0.0 for _loc, deg, _s in _placements(lamp2))
+
+
 def test_street_trees_stand_in_their_grates() -> None:
     plan = plan_street(_env(_manifest(), "street"))
     parts = {p.part: p for p in plan.parts}
@@ -132,6 +150,9 @@ def test_street_trees_stand_in_their_grates() -> None:
         ({"sidewalks": {"north": 0.8, "south": 2.4}}, "KIT_PARAM"),
         ({"sidewalks": {"north": 1.5, "south": 2.4}, "trees": {"side": "north"}}, "KIT_PARAM"),
         ({"sidewalks": {"north": False, "south": 2.4}, "lamps": {"side": "north"}}, "KIT_PARAM"),
+        ({"lamps": {"arms": 3}}, "KIT_PARAM"),
+        ({"lamps": {"set": 0.2}}, "KIT_PARAM"),
+        ({"sidewalks": {"north": 2.0, "south": 2.4}, "lamps": {"set": 1.9}}, "KIT_PARAM"),
         ({"markings": {"crossings": [{"at": 0.0, "width": 1.0}]}}, "KIT_PARAM"),
         ({"markings": {"crossings": [{"at": 29.0, "width": 4.0}]}}, "KIT_STREET_CLEAR"),
         ({"clear": [{"at": -31.0, "width": 3.0}]}, "KIT_STREET_CLEAR"),
@@ -218,6 +239,93 @@ def test_scatter_limit_codes_and_cap() -> None:
     assert [p.piece for p in plan.parts] == ["terrain"]
 
 
+def _forest_points(plan) -> list[tuple[float, float, str]]:
+    return [
+        (loc[0], loc[1], part.piece) for part in plan.parts[1:] for loc, _d, _s in _placements(part)
+    ]
+
+
+def test_dense_patch_adds_trees_inside_its_rect_and_keeps_the_sparse_forest() -> None:
+    env = copy.deepcopy(_env(_manifest(), "land"))
+    env["params"]["scatter"] = {"count": 30, "max_instances": 120}
+    sparse = _forest_points(plan_terrain(env))
+    tp = plan_terrain(env).parts[0].params
+    hill = [(x, y) for x in range(-60, 61, 4) for y in range(-60, 61, 4)]
+    hill = [(x, y) for x, y in hill if terrain_height(x, y, tp) > 2.0]
+    assert hill, "the demo terrain needs a hill to put the patch on"
+    xs, ys = [x for x, _ in hill], [y for _, y in hill]
+    rect = [min(xs), min(ys), max(xs), max(ys)]
+    env["params"]["scatter"]["dense"] = [
+        {"rect": rect, "count": 60, "min_spacing": 2.5, "mix": {"conifer": 1.0}}
+    ]
+    plan = plan_terrain(env)
+    dense = _forest_points(plan)
+    assert "KIT_SCATTER_LIMIT" not in _codes(plan)
+    # the sparse forest keeps every tree where it was; the patch only adds trees
+    for x, y, _piece in sparse:
+        assert any(abs(x - a) < 1e-6 and abs(y - b) < 1e-6 for a, b, _p in dense)
+    added = [pt for pt in dense if not any(pt[:2] == q[:2] for q in sparse)]
+    assert 20 <= len(added) <= 60
+    for x, y, piece in added:
+        assert rect[0] <= x <= rect[2] and rect[1] <= y <= rect[3]
+        assert piece in ("tree_conifer", "boulder")
+    assert len(dense) <= 120
+
+
+def test_hill_peak_raises_a_knoll_and_keeps_the_pad_flat() -> None:
+    env = copy.deepcopy(_env(_manifest(), "land"))
+    tp = plan_terrain(env).parts[0].params
+    pad = tp["pad"]
+    cx, cy = (pad[0] + pad[2]) / 2, pad[3] + 30.0
+    base = terrain_height(cx, cy, tp)
+    env["params"].setdefault("hills", {})["peaks"] = [
+        {"at": [cx, cy], "height": 20.0, "radius": 15.0},
+        {"at": [cx, cy], "height": 5.0, "radius": 0.0},  # ignored
+    ]
+    tp2 = plan_terrain(env).parts[0].params
+    assert terrain_height(cx, cy, tp2) == pytest.approx(base + 20.0, abs=1e-6)
+    assert terrain_height(cx, cy + 16.0, tp2) == pytest.approx(terrain_height(cx, cy + 16.0, tp))
+    mid = ((pad[0] + pad[2]) / 2, (pad[1] + pad[3]) / 2)
+    assert terrain_height(*mid, tp2) == pytest.approx(terrain_height(*mid, tp))
+
+
+def test_dense_patch_is_trimmed_to_the_cap_and_validated() -> None:
+    env = copy.deepcopy(_env(_manifest(), "land"))
+    env["params"]["scatter"] = {
+        "count": 30,
+        "max_instances": 40,
+        "dense": [{"rect": [-60, -60, 60, 60], "count": 80, "min_spacing": 2.0}],
+    }
+    plan = plan_terrain(env)
+    assert "KIT_SCATTER_LIMIT" in _codes(plan)
+    assert len(_forest_points(plan)) <= 40
+    env["params"]["scatter"]["dense"] = [{"rect": [5, 5, 1, 1], "count": 10}]
+    assert "KIT_PARAM" in _codes(plan_terrain(env))
+    env["params"]["scatter"]["dense"] = [{"rect": "nope", "count": 10}]
+    assert "KIT_PARAM" in _codes(plan_terrain(env))
+
+
+def test_dense_patch_scale_sizes_only_its_own_trees() -> None:
+    env = copy.deepcopy(_env(_manifest(), "land"))
+    zone = {"rect": [-60, -60, 60, 60], "count": 60, "min_spacing": 2.5, "boulder_slope": 60.0}
+    env["params"]["scatter"] = {"count": 10, "max_instances": 80, "dense": [zone]}
+
+    def scales() -> dict[tuple[float, float], float]:
+        return {
+            (loc[0], loc[1]): s for part in plan_terrain(env).parts[1:] for loc, _d, s in part.extra
+        }
+
+    default = scales()
+    assert all(0.85 <= s <= 1.2 for s in default.values())
+    zone["scale"] = [0.4, 0.6]
+    small = [s for s in scales().values() if s <= 0.6]
+    assert len(small) >= 20
+    assert all(0.4 <= s <= 0.6 or 0.85 <= s <= 1.2 for s in scales().values())
+    for bad in ([0.6, 0.4], [0.1, 0.5], "big", [1.0]):
+        zone["scale"] = bad
+        assert "KIT_PARAM" in _codes(plan_terrain(env))
+
+
 def test_cover_off_the_pad_is_reported() -> None:
     manifest = _manifest()
     _env(manifest, "land")["params"]["pad"] = [-20.0, -10.0, 20.0, 10.0]
@@ -296,3 +404,15 @@ def test_street_and_terrain_sizes_match_the_plan() -> None:
         for p in plan.parts:
             m = measure_piece(p.piece, p.params, p.roles, [f"S{i}" for i in range(len(p.roles))])
             assert m["size"] == pytest.approx(p.size, abs=0.02), p.part
+
+
+def test_street_trees_stay_inside_their_range() -> None:
+    env = copy.deepcopy(_env(_manifest(), "street"))
+    L = env["params"]["length"]
+    env["params"]["trees"] = {"spacing": 6.0, "side": "both", "range": [0.0, L / 2]}
+    plan = plan_street(env)
+    assert plan.issues == []
+    xs = [loc[0] for loc, _d, _s in _placements(next(p for p in plan.parts if p.part == "tree"))]
+    assert xs and all(x <= 0.0 + 1.0 for x in xs)  # trunk offset aside, the west half only
+    env["params"]["trees"]["range"] = [5.0, 2.0]
+    assert any(i.code == "KIT_PARAM" for i in plan_street(env).issues)

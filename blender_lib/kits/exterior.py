@@ -1429,9 +1429,11 @@ def _step_block_rings(
 def build_steps(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     """Entrance steps: landing + treads, each a nosed stone slab, between sloping cheek walls.
 
-    y = -depth/2 is the wall face; risers step down toward +Y."""
+    y = -depth/2 is the wall face; risers step down toward +Y. ``flight_w`` narrows the treads to
+    a flight in the middle of a solid, full-width landing without cheek walls."""
     w, rise_total = float(p["width"]), float(p["rise"])
     n = int(p["risers"])
+    flight_w = float(p.get("flight_w") or 0.0)
     landing = float(p["landing"])
     tread = float(p.get("tread", 0.30))
     sculpted = bool(p.get("sculpted", False))
@@ -1448,10 +1450,14 @@ def build_steps(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             if sculpted
             else (top if k == n - 1 else rise + 0.004)
         )
+        kw = w
+        if flight_w:  # no cheeks to hide the underside: every slab goes down to the ground
+            kw, hb = (w if k == 0 else flight_w), top
+            yb = y0 if k == 0 else y0 + landing + (k - 1) * tread - 0.14
         seed = float(p.get("seed", 1)) * 7 + k
-        for u0, u1 in stone_joints(w, seed=seed):  # laid stones with 6 mm joints
-            xa = -w / 2 + u0 + (0.003 if u0 > 0 else 0.0)
-            xb = -w / 2 + u1 - (0.003 if u1 < w - 1e-6 else 0.0)
+        for u0, u1 in stone_joints(kw, seed=seed):  # laid stones with 6 mm joints
+            xa = -kw / 2 + u0 + (0.003 if u0 > 0 else 0.0)
+            xb = -kw / 2 + u1 - (0.003 if u1 < kw - 1e-6 else 0.0)
             if sculpted:
                 rings = _step_block_rings(
                     xa,
@@ -1475,6 +1481,8 @@ def build_steps(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                     seed=seed + u0,
                 )
             add_loft(bm, rings, mat_idx=stone)
+    if flight_w:
+        return
     cw, bev = 0.25, (0.015 if sculpted else 0.012)
     y1 = depth / 2
     prof = [

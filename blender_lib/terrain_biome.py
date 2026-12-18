@@ -135,14 +135,7 @@ def generate_biome_scatter_points(
         if _point_in_any_rect(px, py, exclude_rects):
             continue
 
-        pz = float(fn(px, py))
-        if pz < float(min_altitude_m):
-            continue
-
-        slope = sample_terrain_slope_deg(px, py, height_fn=fn)
-        if slope > float(max_slope_deg):
-            continue
-
+        # spacing first: it is far cheaper than sampling the terrain height and slope
         too_close = False
         for prev in pts:
             dx = px - prev["x"]
@@ -151,6 +144,14 @@ def generate_biome_scatter_points(
                 too_close = True
                 break
         if too_close:
+            continue
+
+        pz = float(fn(px, py))
+        if pz < float(min_altitude_m):
+            continue
+
+        slope = sample_terrain_slope_deg(px, py, height_fn=fn)
+        if slope > float(max_slope_deg):
             continue
 
         # Assign biome kind realistically by slope & altitude

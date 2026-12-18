@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from blender_lib.element_compare import compare_crops, compare_elements, element_score
-from blender_lib.shot_fidelity import score_shot, structured_fix
+from blender_lib.shot_fidelity import framing_search, score_shot, structured_fix
 from tests.test_replication_loop import _synthetic_scene
 from tools import replicate as rp
 
@@ -306,3 +306,85 @@ def test_probe_offers_a_material_preview_mode() -> None:
     src = (REPO_ROOT / "tools" / "blender_shot_probe.py").read_text(encoding="utf-8")
     assert 'choices=("clay", "preview", "asis")' in src
     assert 'if args.mode == "clay":\n            info["clay_slots"]' in src
+
+
+# ------------------------------------------------------------------ framing verdict
+
+
+def _kinds(card: dict) -> list[str]:
+    return [f["kind"] for f in card["fixes"]]
+
+
+def test_reframed_render_blames_the_camera_and_wrong_geometry_does_not() -> None:
+    ref = _synthetic_scene()
+    h = ref.shape[0]
+    panned = np.roll(ref, -int(0.06 * h), axis=0)  # same scene, camera tilted up
+    s = framing_search(ref, panned)  # the scene is already at the analysis width
+    assert s["identity"] < 0.3 and s["best"] > 0.9
+    assert s["dy"] == 0.06 and s["dx"] == 0.0 and s["zoom"] == 1.0
+    kw = dict(mode="clay", probe=PROBE, manifest_asset_ids={"facade_a"}, stage="blockout")
+    card = score_shot(ref, panned, SPEC, **kw)
+    assert card["framing"]["off"]
+    assert "framing" in _kinds(card) and "structure_mismatch" not in _kinds(card)
+    framing = next(f for f in card["fixes"] if f["kind"] == "framing")
+    assert framing["metrics"]["dy"] > 0 and "re-framing" in framing["evidence"]
+
+    # The annotated points say the camera is right: the lines differ because the scene does.
+    ok_cam = score_shot(ref, panned, SPEC, camera_check={"current_rms_px": 3.0}, **kw)
+    assert "framing" not in _kinds(ok_cam)
+    mismatch = next(f for f in ok_cam["fixes"] if f["kind"] == "structure_mismatch")
+    assert mismatch["priority"] == "P0" and mismatch["cells"]
+    # the worst cells are the sky band, which no element covers: register it, not an asset
+    assert mismatch["target"] == ["shot_spec"] and mismatch["elements"] == []
+    assert mismatch["auto"] is None and mismatch["fix_target"]["type"] == "asset"
+    # ... and when they say it is off, the camera comes first again.
+    off_cam = score_shot(ref, panned, SPEC, camera_check={"current_rms_px": 40.0}, **kw)
+    assert _kinds(off_cam)[0] == "framing"
+
+
+def test_new_geometry_in_the_frame_is_a_structure_mismatch_not_framing() -> None:
+    ref = _synthetic_scene()
+    h, w = ref.shape[:2]
+    rebuilt = ref.copy()
+    rebuilt[: h // 3] = (0.70, 0.80, 0.92)  # the roof is gone
+    rebuilt[h // 3 : 2 * h // 3] = (0.78, 0.66, 0.52)  # ... and timber posts replace windows
+    for c in range(10, w, 26):
+        rebuilt[h // 3 : 2 * h // 3, c : c + 5] = 0.2
+    card = score_shot(ref, rebuilt, SPEC, mode="clay", probe=PROBE, stage="blockout")
+    assert card["scores"]["structure"] < 0.30
+    assert not card["framing"]["off"]
+    assert "structure_mismatch" in _kinds(card) and "framing" not in _kinds(card)
+    mismatch = next(f for f in card["fixes"] if f["kind"] == "structure_mismatch")
+    assert mismatch["target"] == ["facade_a"] and mismatch["elements"] == ["facade"]
+    assert mismatch["handoff"].endswith("--asset facade_a")
+
+
+def test_structure_above_the_line_adds_neither_fix() -> None:
+    ref = _synthetic_scene()
+    card = score_shot(ref, ref, SPEC, mode="clay", probe=PROBE, stage="blockout")
+    assert card["framing"]["search"]["gain"] < 0.01
+    assert not {"framing", "structure_mismatch"} & set(_kinds(card))
+
+
+def test_structure_mismatch_names_the_smallest_element_in_each_bad_cell() -> None:
+    ref = _synthetic_scene()
+    h, w = ref.shape[:2]
+    rebuilt = ref.copy()
+    rebuilt[: h // 3] = (0.70, 0.80, 0.92)
+    rebuilt[h // 3 : 2 * h // 3] = (0.78, 0.66, 0.52)
+    for c in range(10, w, 26):
+        rebuilt[h // 3 : 2 * h // 3, c : c + 5] = 0.2
+    ground = {"id": "ground", "priority": "P2", "assets": ["land"], "region": [0, 0, 1, 1]}
+    spec = {"elements": [FACADE, ground]}
+    probe = {
+        "assets": {
+            **PROBE["assets"],
+            "land": {"visible_fraction": 0.9, "bbox": [0, 0, 1, 1], "in_frustum": True},
+        }
+    }
+    kw = dict(mode="clay", probe=probe, stage="blockout", camera_check={"current_rms_px": 2.0})
+    card = score_shot(ref, rebuilt, spec, **kw)
+    mismatch = next(f for f in card["fixes"] if f["kind"] == "structure_mismatch")
+    # the frame-filling ground covers every cell but only owns the ones nothing else covers
+    assert mismatch["elements"][0] == "facade" and mismatch["target"][0] == "facade_a"
+    assert len(mismatch["elements"]) <= 3

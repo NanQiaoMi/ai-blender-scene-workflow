@@ -352,9 +352,11 @@ def _circle(r: float, n: int = 10) -> list[Pt2]:
 
 def build_street_lamp(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     """Cast-iron lamp: moulded octagonal base, tapered octagonal post with collars and finial,
-    twin gooseneck arms with scroll brackets, octagonal lanterns (glass, ribs, hanger)."""
+    twin gooseneck arms with scroll brackets, octagonal lanterns (glass, ribs, hanger).
+    ``arms: 1`` builds a single gooseneck reaching toward local +Y."""
     H = float(p.get("height", 4.6))
     reach = float(p.get("reach", LAMP_REACH))
+    sides = (1,) if int(p.get("arms", 2)) == 1 else (1, -1)
     iron = _idx(mi, "iron", "metal")
     glass = _idx(mi, "glass", "iron")
 
@@ -408,7 +410,7 @@ def build_street_lamp(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     add_lathe_axis(bm, finial, origin=(0.0, 0.0, top), axis=UP, segments=12, mat_idx=iron)
 
     hang_z = H - 0.42
-    for s in (1, -1):
+    for s in sides:
         arm = _bezier(
             (0.0, s * 0.045, H - 0.95),
             (0.0, s * 0.06, H - 0.10),

@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 38a385879ae10b96
+# kit-hash: 2af337b18ff8dc84
 import sys
 from pathlib import Path
 
@@ -19,9 +19,9 @@ ASSET_ID = "sando_bay"
 PIECE = "street_bay"
 PARAMS = {
     "length": 12.0,
-    "carriageway": 5.0,
-    "north": 2.0,
-    "south": 2.0,
+    "carriageway": 7.0,
+    "north": 3.1,
+    "south": 2.5,
     "centre_line": False,
     "seed": 11,
 }

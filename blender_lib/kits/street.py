@@ -32,7 +32,9 @@ BAY_MAX = 12.0
 CROSS_RUN = 2.0  # crossing bay reaches this far past each crossing edge
 MIN_BAY = 2.0
 DEFAULT_SIDEWALK = 2.4
-LAMP_SET = 0.45  # lamp post axis behind the kerb back
+LAMP_SET = 0.45  # lamp post axis behind the kerb back (default; `lamps.set` moves it)
+LAMP_SET_MARGIN = 0.3  # sidewalk left behind a post moved back with `lamps.set`
+LAMP_ONE_ARM_DEPTH = 1.23  # base radius 0.19 + arm reach + lantern, one side only
 TREE_SET = 0.80  # tree grate centre behind the kerb back
 BOLLARD_SET = 0.35
 BOLLARD_GAP = 0.40  # bollard beyond the crossing edge
@@ -214,7 +216,19 @@ def plan_street(env: Mapping[str, Any]) -> KitPlan:
         elif side in SIDE_SIGN and not sw[side]:
             _issue(issues, env_id, "KIT_PARAM", f"lamps on the {side} side need a sidewalk")
         else:
-            for i, x in enumerate(_row(L, spacing, spacing / 2)):
+            phase = float(lamps_spec.get("phase", spacing / 2))
+            lamp_set = float(lamps_spec.get("set", LAMP_SET))
+            narrow = [s for s, w in sw.items() if w and lamp_set > w - LAMP_SET_MARGIN]
+            if lamp_set < LAMP_SET or narrow:
+                _issue(
+                    issues,
+                    env_id,
+                    "KIT_PARAM",
+                    f"lamps.set {lamp_set} m must be >= {LAMP_SET} and leave "
+                    f"{LAMP_SET_MARGIN} m of sidewalk behind the post",
+                )
+                lamp_set = LAMP_SET
+            for i, x in enumerate(_row(L, spacing, phase)):
                 if not _free(x, blocked, CLEAR_PAD):
                     continue
                 if side == "stagger":
@@ -224,21 +238,34 @@ def plan_street(env: Mapping[str, Any]) -> KitPlan:
                 else:
                     sides = [side]
                 for s in sides:
-                    lamp_xy.append((x, SIDE_SIGN[s] * (kerb_back + LAMP_SET)))
+                    lamp_xy.append((x, SIDE_SIGN[s] * (kerb_back + lamp_set)))
     if lamp_xy:
         height = float((lamps_spec or {}).get("height", 4.6))
+        arms = int((lamps_spec or {}).get("arms", 2))
+        if arms not in (1, 2):
+            _issue(issues, env_id, "KIT_PARAM", f"lamps.arms must be 1 or 2, got {arms}")
+            arms = 2
+        lprm: dict[str, Any] = {"height": height}
+        if arms == 1:
+            lprm["arms"] = 1
+
+        def lamp_yaw(y: float) -> float:
+            # A single arm reaches toward local +Y: turn the north-side lamps to face the road.
+            return 180.0 if arms == 1 and y > 0 else 0.0
+
         lamp = KitPart(
             part="lamp",
             piece="street_lamp",
-            name="twin gooseneck street lamp",
-            params={"height": height},
+            name="gooseneck street lamp" if arms == 1 else "twin gooseneck street lamp",
+            params=lprm,
             roles=["iron", "glass"],
-            size=(0.379, 2.079, height),
+            size=(0.379, 2.079, height) if arms == 2 else (0.379, LAMP_ONE_ARM_DEPTH, height),
             location=(lamp_xy[0][0], lamp_xy[0][1], 0.0),
+            rot_z=lamp_yaw(lamp_xy[0][1]),
             collection="03_Props",
             tier_cap="mid",
         )
-        lamp.extra = [((x, y, 0.0), 0.0) for x, y in lamp_xy[1:]]
+        lamp.extra = [((x, y, 0.0), lamp_yaw(y)) for x, y in lamp_xy[1:]]
         parts.append(lamp)
 
     # Street trees in grates, phase-shifted against the lamps.
@@ -247,6 +274,16 @@ def plan_street(env: Mapping[str, Any]) -> KitPlan:
     if trees_spec:
         spacing = float(trees_spec.get("spacing", 9.0))
         side = _sides_for(trees_spec, sw, "both")
+        # `range`: [from, to] metres from the street's local -X end (as `lamps.phase`).
+        t_range = trees_spec.get("range") or [0.0, L]
+        if (
+            not isinstance(t_range, (list, tuple))
+            or len(t_range) != 2
+            or not 0.0 <= float(t_range[0]) < float(t_range[1])
+        ):
+            _issue(issues, env_id, "KIT_PARAM", f"trees.range must be [from, to], got {t_range}")
+            t_range = [0.0, L]
+        r0, r1 = -L / 2 + float(t_range[0]), -L / 2 + float(t_range[1])
         sides = ["north", "south"] if side in ("both", "stagger") else [side]
         if spacing < 3.0:
             _issue(issues, env_id, "KIT_PARAM", "tree spacing must be >= 3 m")
@@ -262,6 +299,8 @@ def plan_street(env: Mapping[str, Any]) -> KitPlan:
                 continue
             y = SIDE_SIGN[s] * (kerb_back + TREE_SET)
             for x in _row(L, spacing, spacing / 4):
+                if not r0 - 1e-9 <= x <= r1 + 1e-9:
+                    continue
                 if not _free(x, blocked, CLEAR_PAD + GRATE_S / 2):
                     continue
                 if any(math.hypot(x - lx, y - ly) < LAMP_TREE_GAP for lx, ly in lamp_xy):
