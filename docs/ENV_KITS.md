@@ -162,6 +162,9 @@
 | `walk` | 宽 2.4 m | 平台上的参道石板路（`sando_walk`）：错缝花岗岩板 + 两侧路缘石 |
 | `lanterns` | 离墙顶 `at: [2.0]`、偏离中线 2.3 m、高 1.9 m | 石灯笼（成对，`stone_lantern`） |
 | `foot_planters` | 不做；给了时 3.6 × 1.6 × 0.95 m、离颊墙外皮 0.3 m、离第一级前沿 0.3 m、每池 2 丛 1.4 m 灌木、`ashlar: true` | 石阶脚两侧各一段花池矮墙（复用 `flowerbed` 构件，`ashlar` 时为大块错缝条石 + 外挑压顶），`length` 横跨街道方向、`depth` 沿街道方向（0.6–12 m），灌木沿较长的一边排；两池都算进 KIT_ENV_OVERLAP 的实体占地；`set + depth` 须离挡土墙 0.3 m 以上，参数越界报 `KIT_PARAM` |
+| `stairs.drum` | 不做；给 `true` 时半径 0.47、座台宽 0.98 × 高 0.6 m | 石阶脚换成圆面朝街的大抱鼓石（凸边、内环、鼓心、花瓣浮雕），侧墙从座台后面起；需 `masonry_v2` |
+| `stairs.cheek_posts` | 0 | 每侧侧墙中间插入 1–4 个带帽石的方墩；需 `masonry_v2` |
+| `walls.buttress` | 不做；给 `true` 时离侧墙 `inset` 1.8、顶宽 `width` 1.3、墙脚外放 `flare` 0.5、墙脚前伸 `proud` 1.1 m | 石阶两侧各一座宽斜扶壁：内侧边垂直、外侧边向下放宽、正面后倾；代替该处的普通扶壁柱，花池须避开它的前伸 |
 | `masonry_v2` | `false` | （E5 可选）`true` 时石阶与颊墙改用小块花岗岩错缝砌石（清偿 `DETAIL_MONOLITHIC_MASONRY`）、抱鼓石直径扩至 `0.76 m`，挡土墙背面改为水平沟槽背衬消除平板墙 |
 | `seed` | 3 | 随机种子 |
 

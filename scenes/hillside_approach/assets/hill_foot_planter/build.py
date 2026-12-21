@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: aa3ff1aa6f4c3f5d
+# kit-hash: 72dff0e176a8bade
 import sys
 from pathlib import Path
 
@@ -19,7 +19,7 @@ ASSET_ID = "hill_foot_planter"
 PIECE = "flowerbed"
 PARAMS = {
     "width": 0.95,
-    "depth": 6.1,
+    "depth": 5.35,
     "height": 0.95,
     "seed": 26,
     "ashlar": True,

@@ -42,6 +42,8 @@ NOSING = 0.025  # step stones overhang the riser below
 STEP_SINK = 0.03  # each step stone beds this far into the one below
 COURSE_H = 0.32  # ashlar course height of cheek / retaining walls
 CHEEK_COPING_H = 0.10
+CHEEK_POST_D = 0.50  # square posts interrupting a cheek (``cheek_posts``), length along the stair
+DRUM_PLINTH_D = 0.60  # front-facing drum: plinth depth, the cheek starts behind it
 DRUM_R = 0.30  # bottom-end drum stone radius
 # retaining_wall
 WALL_COPING_H = 0.14
@@ -263,12 +265,75 @@ def _cheek_top(lay: Mapping[str, Any], cheek_h: float) -> list[Pt2]:
     return out
 
 
+def stair_body_width(p: Mapping[str, Any]) -> float:
+    """Width over the cheek walls (the foot drums may stand wider, see :func:`stair_size`)."""
+    return round(float(p.get("width", 3.2)) + 2 * float(p.get("cheek", 0.45)) + 0.08, 4)
+
+
 def stair_size(p: Mapping[str, Any]) -> tuple[float, float, float]:
     lay = stair_layout(p)
-    w, ct = float(p.get("width", 3.2)), float(p.get("cheek", 0.45))
     ch = float(p.get("cheek_h", 0.55))
     top = max(z for _, z in _cheek_top(lay, ch)) + CHEEK_COPING_H - 0.02
-    return (round(w + 2 * ct + 0.08, 4), round(lay["length"] + NOSING, 4), round(top, 4))
+    w = stair_body_width(p)
+    drum = p.get("drum")
+    if drum:
+        w = max(w, float(p.get("width", 3.2)) + 2 * float(drum["plinth_w"]) + 0.02)
+        top = max(top, float(drum["plinth_h"]) + 2 * float(drum["radius"]))
+    return (round(w, 4), round(lay["length"] + NOSING, 4), round(top, 4))
+
+
+def _line_at(line: Sequence[Pt2], a: float) -> float:
+    if a <= line[0][0]:
+        return line[0][1]
+    for (p0, z0), (p1, z1) in zip(line, line[1:], strict=False):
+        if a <= p1:
+            return z0 + (z1 - z0) * (a - p0) / max(1e-9, p1 - p0)
+    return line[-1][1]
+
+
+def _front_drum(bm, xc: float, y0: float, drum: Mapping[str, Any], seed: float, mat: int) -> None:
+    """Big drum stone on a two-course ashlar plinth, its carved face turned to whoever climbs the
+    stair (-Y): raised rim, inner ring, boss and a ring of petals. ``y0`` = plinth front."""
+    rad, ph, pw = float(drum["radius"]), float(drum["plinth_h"]), float(drum["plinth_w"])
+    dep = DRUM_PLINTH_D
+    zm = ph * 0.52
+    for row, (z0, z1, g) in enumerate(((0.0, zm, 0.0), (zm, ph, 0.04))):
+        cut = xc + pw * (0.12 if row else -0.10) * (1 if _ri(seed, row) > 0.5 else -1)
+        for a, b in ((xc - pw / 2 + g, cut), (cut, xc + pw / 2 - g)):
+            z = z0 + (0.004 if row else 0.0)
+            _block(bm, a + 0.003, b - 0.003, y0 + g, y0 + dep, z, z1, z1, mat, r=0.022)
+    ht = 0.13  # half thickness
+    yc = y0 + 0.05 + ht
+    prof = [
+        (0.0, -ht),
+        (rad - 0.05, -ht),
+        (rad, -ht + 0.05),
+        (rad, ht - 0.03),
+        (rad - 0.03, ht),
+        (0.0, ht),
+    ]
+    zc = ph + rad - 0.015  # seated a little into the plinth
+    front = (0.0, -1.0, 0.0)
+    add_lathe_axis(bm, prof, origin=(xc, yc, zc), axis=Y_AXIS, segments=36, mat_idx=mat)
+    rim = rad - 0.07
+    for r0, r1, h in ((rim - 0.055, rim, 0.022), (rad * 0.36, rad * 0.44, 0.018)):
+        ring = [(r0, -0.01), (r0, h * 0.7), (r0 + 0.01, h), (r1 - 0.01, h), (r1, h * 0.7)]
+        ring += [(r1, -0.01)]
+        add_lathe_axis(bm, ring, origin=(xc, yc - ht, zc), axis=front, segments=36, mat_idx=mat)
+    boss = rad * 0.2
+    prof_b = [(0.0, -0.01), (boss, -0.01), (boss * 0.85, 0.022), (0.0, 0.035)]
+    add_lathe_axis(bm, prof_b, origin=(xc, yc - ht, zc), axis=front, segments=16, mat_idx=mat)
+    rp, petal = rad * 0.6, rad * 0.12
+    for k in range(8):
+        a = 2 * math.pi * (k + 0.5) / 8
+        add_lathe_axis(
+            bm,
+            [(0.0, -0.01), (petal, -0.01), (petal * 0.8, 0.016), (0.0, 0.026)],
+            origin=(xc + rp * math.cos(a), yc - ht, zc + rp * math.sin(a)),
+            axis=front,
+            segments=10,
+            mat_idx=mat,
+        )
 
 
 def build_stair_flight(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
@@ -287,7 +352,10 @@ def build_stair_flight(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     oy = (NOSING - L) / 2  # centre the bbox: first nosing at -(L + NOSING) / 2
     half = w / 2
     if v2:
-        _build_stair_flight_v2(bm, lay, w, ct, ch, seed, rise, run, oy, L, step, stone)
+        posts, drum = int(p.get("cheek_posts", 0) or 0), p.get("drum")
+        _build_stair_flight_v2(
+            bm, lay, w, ct, ch, seed, rise, run, oy, L, step, stone, posts=posts, drum=drum
+        )
         return
     for i, (y0, y1, zt) in enumerate(lay["treads"]):
         landing = y1 - y0 > run + 1e-6
@@ -421,8 +489,13 @@ def _build_stair_flight_v2(
     L: float,
     step: int,
     stone: int,
+    *,
+    posts: int = 0,
+    drum: Mapping[str, Any] | None = None,
 ) -> None:
-    """Coursed small-unit granite treads, separate risers, ashlar cheek blocks, and E1 drums."""
+    """Coursed small-unit granite treads, separate risers, ashlar cheek blocks, and E1 drums.
+    ``posts`` square posts break each cheek; ``drum`` {radius, plinth_w, plinth_h} swaps the
+    side-on drum for a large front-facing one ahead of the cheek."""
     half = w / 2
     tread_t = min(0.065, rise * 0.45)
     for i, (y0, y1, zt) in enumerate(lay["treads"]):
@@ -495,6 +568,10 @@ def _build_stair_flight_v2(
 
     # Cheek walls built of small facing ashlar stones (<= 0.20 m^2 each -> >= 5 parts/m^2)
     top = _cheek_top(lay, ch)
+    c0 = 0.0  # the cheek's front end
+    if drum:
+        c0 = DRUM_PLINTH_D - NOSING - 0.01
+        top = [(c0, _line_at(top, c0)), *[q for q in top if q[0] > c0 + 0.02]]
     drum_r = 0.38
     drum_half_t = 0.11
     for sx in (-1, 1):
@@ -518,7 +595,7 @@ def _build_stair_flight_v2(
                 if zmax - (z_cur + rh) < 0.10:
                     rh = zmax - z_cur
                 z_next = z_cur + rh
-                ys = _joints(oy, L + oy, fseed, row, 0.24, 0.36)
+                ys = _joints(oy + c0, L + oy, fseed, row, 0.24, 0.36)
                 for k, (u0, u1) in enumerate(zip(ys, ys[1:], strict=False)):
                     proud = 0.004 * (_ri(fseed, row, k, 1.7) - 0.5)
                     pts = _min_line(top_line, u0 + 0.004, u1 - 0.004, z_next - 0.004)
@@ -566,6 +643,20 @@ def _build_stair_flight_v2(
                     r=0.016,
                     seg=1,
                 )
+        for k in range(posts):  # square posts: a dressed shaft and a capstone above the coping
+            ym = c0 + (L - c0) * (k + 1) / (posts + 1)
+            ya, yb = ym - CHEEK_POST_D / 2, ym + CHEEK_POST_D / 2
+            zt = _line_at(top, yb) + CHEEK_COPING_H + 0.10
+            za = _line_at(top, ya) - 0.25
+            g = 0.05
+            _block(bm, ya + oy, yb + oy, b0 - g, b1 + g, za, zt, zt, stone, axis="y", r=0.02)
+            ya, yb, g = ya - 0.04, yb + 0.04, g + 0.04
+            zc = zt + 0.12
+            _block(bm, ya + oy, yb + oy, b0 - g, b1 + g, zt, zc, zc, stone, axis="y", r=0.025)
+        if drum:
+            xd = sx * (half + float(drum["plinth_w"]) / 2)
+            _front_drum(bm, xd, oy - NOSING, drum, seed + 41 * sx, stone)
+            continue
         # Bottom-end drum stone on a plinth (抱鼓石) matching E1 drum_stones
         pz = top[0][1] - 0.02
         add_rounded_box(
@@ -631,6 +722,8 @@ def retaining_extent(p: Mapping[str, Any]) -> dict[str, float]:
     t = float(p.get("thickness", 0.6))
     piers = bool(p.get("pier_spacing", 4.0))
     front = -max(FOOTING_PROUD + 0.003, PIER_PROUD + 0.003 if piers else 0.0, WALL_COPING_OVER)
+    if p.get("buttress"):
+        front = min(front, -float(p["buttress"]["proud"]) - 0.01)
     back = t
     return {"front": front, "back": back, "shift": -(front + back) / 2}
 
@@ -643,6 +736,64 @@ def retaining_size(p: Mapping[str, Any]) -> tuple[float, float, float]:
         round(ext["back"] - ext["front"], 4),
         round(h + WALL_COPING_H, 4),
     )
+
+
+def buttress_spans(p: Mapping[str, Any]) -> list[tuple[float, float, int]]:
+    """Plan extents ``(x0, x1, outward sign)`` at the foot of the two big buttresses."""
+    b, op = p.get("buttress"), p.get("opening")
+    if not b or not op:
+        return []
+    off = float(op["width"]) / 2 + float(b["inset"])
+    wide = float(b["width"]) + float(b["flare"])
+    at = float(op["at"])
+    return [(at - off - wide, at - off, -1), (at + off, at + off + wide, 1)]
+
+
+def _buttress(
+    bm,
+    span: tuple[float, float, int],
+    b: Mapping[str, Any],
+    sy: float,
+    h: float,
+    batter: float,
+    seed: float,
+    stone: int,
+    coping: int,
+) -> None:
+    """Broad raking buttress: plumb inner edge, outer edge flaring to the foot, coursed front
+    leaning back from ``proud`` metres out at the ground to just proud of the wall top."""
+    x0, x1, sgn = span
+    flare, proud = float(b["flare"]), float(b["proud"])
+    top = h - 0.16
+    y_top = sy + batter * top - 0.22
+
+    def face(z: float) -> float:
+        return sy - proud + (y_top - (sy - proud)) * z / top
+
+    back = sy + batter * h + 0.04
+    for row, (z0, z1) in enumerate(_courses(top, seed)):
+        shrink = flare * (z0 + z1) / 2 / top
+        a, c = (x0 + shrink, x1) if sgn < 0 else (x0, x1 - shrink)
+        xs = _joints(a, c, seed, row, 0.36, 0.62)
+        for k, (u0, u1) in enumerate(zip(xs, xs[1:], strict=False)):
+            j = 0.012 * (_ri(seed, row, k, 1.7) - 0.5)
+            lean = (face(z0) - j, face(z1) - j)
+            zb = z0 + (0.004 if row else 0.0)
+            _block(
+                bm,
+                u0 + 0.004,
+                u1 - 0.004,
+                face(z0) - j,
+                back,
+                zb,
+                z1 - 0.004,
+                z1 - 0.004,
+                stone,
+                r=0.022,
+                front_b=lean,
+            )
+    a, c = (x0 + flare, x1) if sgn < 0 else (x0, x1 - flare)
+    _block(bm, a - 0.03, c + 0.03, y_top - 0.04, back, top, h, h, coping, r=0.02)
 
 
 def build_retaining_wall(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
@@ -753,10 +904,15 @@ def build_retaining_wall(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> Non
             u1 = g0 + (g1 - g0) * (k + 1) / n - 0.004
             _block(bm, u0, u1, fy - 0.03, sy + t, h - 0.14, h, h, coping, axis="x", r=0.02)
     # buttress piers
+    big = buttress_spans(p)
+    for k, span in enumerate(big):
+        _buttress(bm, span, p["buttress"], sy, h, batter, seed + 101 * (k + 1), stone, coping)
     if spacing > 0:
         nb = max(1, round(length / spacing))
         for k in range(nb + 1):
             x = x0 + length * k / nb
+            if any(a - 1.2 < x < c + 1.2 for a, c, _ in big):
+                continue  # the big buttress takes this pier's place
             x = min(max(x, x0 + PIER_W / 2 + 0.03), x1 - PIER_W / 2 - 0.03)
             if gap and gap[0] - PIER_W < x < gap[1] + PIER_W:
                 continue
@@ -803,6 +959,8 @@ def build_retaining_wall(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> Non
             for j in range(round(length / spacing) + 1)
         ):
             x += 0.6
+        if any(a - 0.1 < x < c + 0.1 for a, c, _ in big):
+            continue
         z = FOOTING_H + 0.22
         add_rod(
             bm,

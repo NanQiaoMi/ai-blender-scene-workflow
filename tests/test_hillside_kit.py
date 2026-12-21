@@ -115,6 +115,43 @@ def test_hillside_rotation_must_be_a_right_angle() -> None:
     assert not plan_hillside(_hill(rotation_deg_z=90.0)).issues
 
 
+def test_front_drums_cheek_posts_and_buttresses_are_opt_in_and_fit_their_boxes() -> None:
+    plain = {p.part: p for p in plan_hillside(_hill({"masonry_v2": True})).parts}
+    assert not {"drum", "cheek_posts"} & set(plain["stairs"].params)
+    assert "buttress" not in plain["wall"].params
+    params = {
+        "masonry_v2": True,
+        "stairs": {"cheek_posts": 1, "drum": True},
+        "walls": {"buttress": {"inset": 1.5}},
+    }
+    plan = plan_hillside(_hill(params))
+    assert not plan.issues
+    parts = {p.part: p for p in plan.parts}
+    for name in ("stairs", "wall"):
+        part = parts[name]
+        got = measure_piece(part.piece, part.params, part.roles, _slots(part.roles))
+        assert got["size"] == pytest.approx(part.size, abs=0.06)
+    lay = hillside_layout(_hill(params))
+    # the wall's coping closes up to the cheeks; only the drum plinths stand wider
+    body = lay["stair_body_rect"]
+    assert lay["wall_params"]["opening"]["width"] == pytest.approx(body[2] - body[0])
+    assert lay["stair_w"] > body[2] - body[0]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"stairs": {"drum": True}},  # needs masonry_v2
+        {"masonry_v2": True, "stairs": {"drum": {"radius": 2.0}}},
+        {"masonry_v2": True, "stairs": {"cheek_posts": 9}},
+        {"walls": {"buttress": {"proud": "far"}}},
+        {"walls": {"left": 2.0, "right": 2.0, "buttress": True}},
+    ],
+)
+def test_drum_post_and_buttress_ranges(params: dict) -> None:
+    assert "KIT_PARAM" in _codes(plan_hillside(_hill(params)))
+
+
 def test_foot_planters_flank_the_stair_foot_clear_of_the_cheeks() -> None:
     assert not any(q.part.startswith("foot_") for q in plan_hillside(_hill()).parts)
     params = {"foot_planters": {"length": 3.0, "depth": 1.2, "gap": 0.4, "set": 0.5, "shrubs": 3}}

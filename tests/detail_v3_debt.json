@@ -71,9 +71,6 @@
     ]
   },
   "test_hillside_kit": {
-    "hill_foot_planter": [
-      "DETAIL_CUBOID_PARTS"
-    ],
     "hill_stairs": [
       "DETAIL_FLAT_OUTLINE"
     ],
