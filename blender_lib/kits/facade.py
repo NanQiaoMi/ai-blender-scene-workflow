@@ -44,6 +44,7 @@ from blender_lib.kits.grounds import BED_SINK
 from blender_lib.kits.model import ASSET_ID_MAX, KitIssue, KitPart, KitPlan, fmt_mm, num, rot_z
 from blender_lib.kits.nature import grown_placement, grown_size
 from blender_lib.kits.pieces import ARCH_W
+from blender_lib.kits.porch import COLUMN_RANGE, PITCH_RANGE, porch_size
 
 DEFAULT_WINDOW = {"width": 1.50, "sill": 0.90, "head": 2.70}  # relative to each floor level
 DEFAULT_ENTRANCE = {"width": 1.80, "head": 2.80}
@@ -175,6 +176,11 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
             n = int(spec.get("bays", max(1, round(2 * half_span / 3.0))))
             bay = 2 * half_span / max(1, n)
             bay_pos = [-half_span + bay * (k + 0.5) for k in range(n)]
+            if spec.get("at") is not None:  # explicit bay positions, seen from outside
+                bay_pos = sorted(round(-float(a), 4) for a in spec["at"])
+                n = len(bay_pos)
+                gaps = [b - a for a, b in zip(bay_pos, bay_pos[1:], strict=False)]
+                bay = min([*gaps, *(2 * (half_span - abs(x)) for x in bay_pos)], default=bay)
             clear = bay / 2 - (pil_w / 2 + 0.05 if use_pilasters and n > 1 else 0.0)
             if sw["width"] / 2 + ARCH_W + 0.06 > clear + 1e-6:
                 _issue(
@@ -349,11 +355,23 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
     parts.extend(pil_store.values())
 
     # Corner piers: square, standing PIER_PROUD proud of both faces.
+    pier_params: dict[str, Any] = {
+        "width": PIER_W,
+        "depth": PIER_W,
+        "height": round(H - 0.10, 4),
+        "corner": True,
+    }
+    if p.get("pier_course_h") is not None:  # tall courses read as plain dressed corners
+        ph = num(p, "pier_course_h", 0.45)
+        if 0.25 <= ph <= 3.0:
+            pier_params["course_h"] = round(ph, 4)
+        else:
+            _issue(issues, env_id, "KIT_PARAM", f"pier_course_h {ph} outside 0.25..3.0")
     pier = KitPart(
         part="corner_pier",
         piece="pilaster",
         name="rusticated corner pier",
-        params={"width": PIER_W, "depth": PIER_W, "height": round(H - 0.10, 4), "corner": True},
+        params=pier_params,
         roles=["stone"],
         size=(PIER_W, PIER_W, round(H - 0.10, 4)),
         location=(round(L / 2 - PIER_IN, 4), round(D / 2 - PIER_IN, 4), 0.0),
@@ -375,6 +393,12 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
     pitch = num(roof, "pitch_deg", 28.0)
     if not 15.0 <= pitch <= 50.0:
         _issue(issues, env_id, "KIT_PARAM", f"roof.pitch_deg {pitch} outside 15..50")
+    roof_style: dict[str, str] = {}
+    for key, value in (("eaves", "rafters"), ("tiles", "barrel")):
+        if roof.get(key) == value:
+            roof_style[key] = value
+        elif roof.get(key) is not None:
+            _issue(issues, env_id, "KIT_PARAM", f"roof.{key} must be {value!r} or left out")
     ex, ey = round(L + 2 * o, 4), round(D + 2 * o, 4)
     roof_z = round(H - EAVES_DROP, 4)
     parts.append(
@@ -389,8 +413,10 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
                 "wall_y": D,
                 "kind": kind,
                 "pitch_deg": pitch,
+                **roof_style,
             },
-            roles=["roof_tile", "trim", "render"],
+            # open eaves have no soffit and a boarded gable, so no render
+            roles=["roof_tile", "trim", *([] if "eaves" in roof_style else ["render"])],
             size=(ex, ey, round(math.tan(math.radians(pitch)) * ey / 2, 4)),
             location=(0.0, 0.0, roof_z),
         )
@@ -498,6 +524,11 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
                 _issue(
                     issues, env_id, "KIT_PARAM", f"entrance.flight_width outside 1.0..{sw:.2f} m"
                 )
+        foot = (
+            BED_SINK if ent.get("footing") and "flight_w" in steps_params else 0.0
+        )  # founded below the paving, no gap
+        if foot:
+            steps_params["footing"] = foot
         parts.append(
             KitPart(
                 part="steps",
@@ -505,8 +536,8 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
                 name="stone entrance steps",
                 params=steps_params,
                 roles=["stone"],
-                size=(round(sw + cheeks, 4), sdepth, floor_z),
-                location=_place(cen, rot, (at, face + sdepth / 2, 0.0)),
+                size=(round(sw + cheeks, 4), sdepth, round(floor_z + foot, 4)),
+                location=_place(cen, rot, (at, face + sdepth / 2, -foot)),
                 rot_z=rot,
                 tier_cap="mid",
             )
@@ -554,18 +585,39 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
                 pparams["pier_width"] = round(float(pier_width), 4)
             if slab_h is not None:
                 pparams["slab_h"] = round(float(slab_h), 4)
+            tiled = por.get("roof") == "tile"
+            if por.get("roof") not in (None, "flat", "tile"):
+                _issue(issues, env_id, "KIT_PARAM", "portico.roof must be flat or tile")
+            if tiled and is_square:
+                _issue(issues, env_id, "KIT_PARAM", "portico.roof tile needs the round columns")
+                tiled = False
+            if tiled:
+                pparams["roof"] = "tile"
+                for key, (lo, hi) in (
+                    ("column_d", COLUMN_RANGE),
+                    ("overhang", (0.2, 1.0)),
+                    ("pitch_deg", PITCH_RANGE),
+                ):
+                    if por.get(key) is None:
+                        continue
+                    if not lo <= float(por[key]) <= hi:
+                        _issue(issues, env_id, "KIT_PARAM", f"portico.{key} outside {lo}..{hi}")
+                    else:
+                        pparams[key] = round(float(por[key]), 4)
             top_extra = float(slab_h) if slab_h is not None else (0.52 if is_square else 0.64)
             if ch + floor_z > floor_z + floor_h - 0.2:
                 _issue(issues, env_id, "KIT_PARAM", "portico taller than the ground floor")
+            psize = porch_size(pparams) if tiled else (pw, pd, round(ch + top_extra, 4))
+            pname = "square-pier entrance portico" if is_square else "Tuscan entrance portico"
             parts.append(
                 KitPart(
                     part="portico",
                     piece="portico",
-                    name="square-pier entrance portico" if is_square else "Tuscan entrance portico",
+                    name="tiled entrance porch" if tiled else pname,
                     params=pparams,
-                    roles=["stone", "render"],
-                    size=(pw, pd, round(ch + top_extra, 4)),
-                    location=_place(cen, rot, (at, face + pd / 2, floor_z)),
+                    roles=["stone", "roof_tile", "trim"] if tiled else ["stone", "render"],
+                    size=psize,
+                    location=_place(cen, rot, (at, face + psize[1] / 2, floor_z)),
                     rot_z=rot,
                 )
             )
@@ -606,7 +658,8 @@ def _entrance_planters(
     """``entrance.planters``: a raised granite planter against the wall on each side of the
     entrance steps (町屋前花池), each with ``shrubs`` shrubs, so the shop front is not a bare
     pavement. ``flush`` fills the bed from the wall out to the landing edge, so its street face
-    lines up with the porch front; ``ashlar`` builds it from coursed blocks."""
+    lines up with the porch front; ``ashlar`` builds it from coursed blocks; ``project``
+    ``{"left" | "right": m}`` (seen from outside) pushes that bed further into the street."""
     pl = {**PLANTER_DEFAULT, **(spec if isinstance(spec, Mapping) else {})}
     try:
         plen, pdep, ph = float(pl["length"]), float(pl["depth"]), float(pl["height"])
@@ -627,30 +680,41 @@ def _entrance_planters(
             "entrance.planters: length 0.6..6, depth 0.6..2, height 0.15..1.5 m, gap >= 0",
         )
         return
-    y = face + off + pdep / 2
-    bed = KitPart(
-        part=f"planter_{round(plen * 100)}x{round(pdep * 100)}",
-        piece="flowerbed",
-        name="granite shop-front planter",
-        params={
-            "width": plen,
-            "depth": pdep,
-            "height": round(ph, 4),
-            "seed": seed,
-            **({"ashlar": True} if pl.get("ashlar") else {}),
-        },
-        roles=["kerb", "soil"],
-        size=(plen, pdep, round(ph + 0.15, 4)),
-        location=(0.0, 0.0, 0.0),
-        rot_z=rot,
-        collection="03_Props",
-        tier_cap="mid",
-    )
+    project = pl.get("project") or {}
+    if not isinstance(project, Mapping) or not set(project) <= {"left", "right"}:
+        _issue(issues, env_id, "KIT_PARAM", "entrance.planters.project takes left / right")
+        return
+    extra = [float(project.get(k, 0.0)) for k in ("right", "left")]  # local -X is seen right
+    if not all(0.0 <= e <= 1.5 for e in extra):
+        _issue(issues, env_id, "KIT_PARAM", "entrance.planters.project outside 0..1.5 m")
+        return
     xs = [at - (steps_w / 2 + gap + plen / 2), at + (steps_w / 2 + gap + plen / 2)]
-    places = [_place(cen, rot, (x, y, -BED_SINK)) for x in xs]
-    bed.location = places[0]
-    bed.extra = [(places[1], rot)]
-    parts.append(bed)
+    deps = [round(pdep + e, 4) for e in extra]
+    beds: dict[float, KitPart] = {}
+    for x, dep in zip(xs, deps, strict=True):
+        place = _place(cen, rot, (x, face + off + dep / 2, -BED_SINK))
+        if dep in beds:
+            beds[dep].extra.append((place, rot))
+            continue
+        beds[dep] = KitPart(
+            part=f"planter_{round(plen * 100)}x{round(dep * 100)}",
+            piece="flowerbed",
+            name="granite shop-front planter",
+            params={
+                "width": plen,
+                "depth": dep,
+                "height": round(ph, 4),
+                "seed": seed,
+                **({"ashlar": True} if pl.get("ashlar") else {}),
+            },
+            roles=["kerb", "soil"],
+            size=(plen, dep, round(ph + 0.15, 4)),
+            location=place,
+            rot_z=rot,
+            collection="03_Props",
+            tier_cap="mid",
+        )
+    parts.extend(beds.values())
     if shrub > 0.0:
         if not 0.4 <= shrub <= 2.5:
             _issue(issues, env_id, "KIT_PARAM", "entrance.planters.shrub outside 0.4..2.5 m")
@@ -661,10 +725,10 @@ def _entrance_planters(
         prm = {"size": round(shrub, 4), "seed": seed + 5}
         top = ph - BED_SINK - 0.06
         # a deep bed keeps its hedge along the street face
-        ys = y if pdep <= 2.0 else face + off + pdep - 0.5 - 0.4 * shrub
+        ys = [face + off + (dep / 2 if dep <= 2.0 else dep - 0.5 - 0.4 * shrub) for dep in deps]
         roots = [
-            _place(cen, rot, (x + plen * ((k + 0.5) / shrubs - 0.5), ys, 0.0))
-            for x in xs
+            _place(cen, rot, (x + plen * ((k + 0.5) / shrubs - 0.5), y, 0.0))
+            for x, y in zip(xs, ys, strict=True)
             for k in range(shrubs)
         ]
         spots = [

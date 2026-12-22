@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 083a2965cf2d3d7b
+# kit-hash: f0c267bc1dec6f06
 import sys
 from pathlib import Path
 
@@ -25,14 +25,21 @@ PARAMS = {
     "openings": [
         {
             "kind": "window",
-            "at": -4.3733,
-            "width": 1.9,
-            "sill": 1.75,
-            "head": 4.1,
+            "at": -5.4,
+            "width": 1.5,
+            "sill": 2.05,
+            "head": 4.0,
+        },
+        {
+            "kind": "window",
+            "at": -2.7,
+            "width": 1.5,
+            "sill": 2.05,
+            "head": 4.0,
         },
         {
             "kind": "door",
-            "at": 0.0,
+            "at": 1.9,
             "width": 2.3,
             "sill": 0.6,
             "head": 4.2,
@@ -40,31 +47,38 @@ PARAMS = {
         },
         {
             "kind": "window",
-            "at": 4.3733,
-            "width": 1.9,
-            "sill": 1.75,
-            "head": 4.1,
+            "at": 5.0,
+            "width": 1.5,
+            "sill": 2.05,
+            "head": 4.0,
         },
         {
             "kind": "window",
-            "at": -4.3733,
-            "width": 1.9,
-            "sill": 6.25,
-            "head": 8.6,
+            "at": -5.4,
+            "width": 1.5,
+            "sill": 6.55,
+            "head": 8.5,
         },
         {
             "kind": "window",
-            "at": 0.0,
-            "width": 1.9,
-            "sill": 6.25,
-            "head": 8.6,
+            "at": -2.7,
+            "width": 1.5,
+            "sill": 6.55,
+            "head": 8.5,
         },
         {
             "kind": "window",
-            "at": 4.3733,
-            "width": 1.9,
-            "sill": 6.25,
-            "head": 8.6,
+            "at": 1.4,
+            "width": 1.5,
+            "sill": 6.55,
+            "head": 8.5,
+        },
+        {
+            "kind": "window",
+            "at": 5.0,
+            "width": 1.5,
+            "sill": 6.55,
+            "head": 8.5,
         },
     ],
     "string_courses": [

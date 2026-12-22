@@ -125,10 +125,23 @@
     "shop2_wall_west": [
       "DETAIL_PLAIN_PANELS"
     ],
-    "shop3_corner_pier": [
-      "DETAIL_UNIFORM_PARTS"
+    "shop2b_wall_east": [
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
     ],
-    "shop3_pilaster": [
+    "shop2b_wall_north": [
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop2b_wall_south": [
+      "DETAIL_LOW_POLY",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop2b_wall_west": [
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_PLAIN_PANELS"
+    ],
+    "shop3_corner_pier": [
       "DETAIL_UNIFORM_PARTS"
     ],
     "shop3_wall_east": [
@@ -148,12 +161,6 @@
     "shop4_corner_pier": [
       "DETAIL_UNIFORM_PARTS"
     ],
-    "shop4_pilaster": [
-      "DETAIL_UNIFORM_PARTS"
-    ],
-    "shop4_steps": [
-      "DETAIL_LOW_POLY"
-    ],
     "shop4_wall_east": [
       "DETAIL_PLAIN_PANELS"
     ],
@@ -167,6 +174,9 @@
     ],
     "shop4_wall_west": [
       "DETAIL_PLAIN_PANELS"
+    ],
+    "shop5_corner_pier": [
+      "DETAIL_UNIFORM_PARTS"
     ],
     "shop5_wall_east": [
       "DETAIL_PLAIN_PANELS"
@@ -189,7 +199,7 @@
       "DETAIL_THIN_BEVEL"
     ],
     "shop6_roof": [
-      "DETAIL_THIN_BEVEL"
+      "DETAIL_MONOLITHIC_ROOF"
     ],
     "shop6_wall_east": [
       "DETAIL_PLAIN_PANELS"
@@ -200,7 +210,8 @@
       "DETAIL_PLAIN_PANELS"
     ],
     "shop6_wall_south": [
-      "DETAIL_PLAIN_PANELS"
+      "DETAIL_PLAIN_PANELS",
+      "DETAIL_THIN_BEVEL"
     ],
     "shop6_wall_west": [
       "DETAIL_PLAIN_PANELS"

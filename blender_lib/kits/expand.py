@@ -302,6 +302,13 @@ def _outdoor_subparts(part: KitPart, sp) -> list[dict[str, str]] | None:
             sp("pipe", "metal", "落水管、弯头与承插节"),
             sp("brackets_shoe", "metal", "管卡与出水靴"),
         ]
+    if piece == "portico" and p.get("roof") == "tile":
+        return [
+            sp("columns", "stone", "门廊石柱（方墩柱础 / 收分柱身 / 叠涩柱头）"),
+            sp("lintels", "stone", "石梁与叠涩挑头"),
+            sp("porch_roof", "roof_tile", "三坡筒瓦披檐（瓦当、戗脊）"),
+            sp("rafters_boarding", "trim", "檐椽与望板"),
+        ]
     if piece == "portico":
         return [
             sp("columns", "stone", "门廊圆柱（柱础 / 柱身 / 柱头）"),

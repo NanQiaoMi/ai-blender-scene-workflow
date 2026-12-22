@@ -139,6 +139,7 @@
     "SLOT_WOOD_DOOR": {
       "family": "bare_wood",
       "base_color": "#5F4130",
+      "tint": "#B3F3FF",
       "roughness": 0.68,
       "metallic": 0.0,
       "grunge": 0.12,
@@ -156,6 +157,7 @@
     "SLOT_WOOD_TRIM": {
       "family": "bare_wood",
       "base_color": "#6E4C33",
+      "tint": "#B3F3FF",
       "roughness": 0.7,
       "metallic": 0.0,
       "grunge": 0.12,
@@ -315,6 +317,61 @@
     },
     {
       "match": "shop10_roof",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop2b_roof",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop1_portico",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop2_portico",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop3_portico",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop4_portico",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop5_portico",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop6_portico",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop7_portico",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop8_portico",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop9_portico",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop10_portico",
       "slot": "SLOT_WOOD_TRIM",
       "material": "Wood_Eaves"
     }
