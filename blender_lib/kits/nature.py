@@ -128,7 +128,26 @@ def _base_height(x: float, y: float, p: Mapping[str, Any]) -> float:
         ridge_freq=float(hills.get("ridge_freq", 0.045)),
         seed=int(p.get("seed", 42)),
     )
-    return PAD_Z + max(0.0, raw) * w * _smooth(d / trans)
+    return PAD_Z + max(0.0, raw) * w * _smooth(d / trans) + _peaks(x, y, hills) * _smooth(d / 4.0)
+
+
+def _peaks(x: float, y: float, hills: Mapping[str, Any]) -> float:
+    """``hills.peaks``: [{at: [x, y], height, radius}] — round wooded knolls added on top of the
+    ridged hills (a cosine bell, flat-topped enough to keep trees on it), e.g. the steep hill a
+    shot frames behind a gate."""
+    total = 0.0
+    for pk in hills.get("peaks") or []:
+        try:
+            px, py = (float(v) for v in pk["at"])
+            hgt, rad = float(pk["height"]), float(pk["radius"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if rad <= 0.0:
+            continue
+        r = math.hypot(x - px, y - py) / rad
+        if r < 1.0:
+            total += hgt * 0.5 * (1.0 + math.cos(math.pi * r))
+    return total
 
 
 def terrain_grid(p: Mapping[str, Any]) -> tuple[list[float], list[float]]:

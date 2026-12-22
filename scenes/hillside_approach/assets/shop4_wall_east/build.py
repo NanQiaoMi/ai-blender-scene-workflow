@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 8209973eef7bbc4a
+# kit-hash: 2d5e9d1184e603e9
 import sys
 from pathlib import Path
 
@@ -18,44 +18,44 @@ MANIFEST = HERE.parents[1] / "scene_manifest.json"
 ASSET_ID = "shop4_wall_east"
 PIECE = "facade_wall"
 PARAMS = {
-    "length": 7.2,
-    "height": 7.45,
+    "length": 9.2,
+    "height": 9.6,
     "thickness": 0.4,
-    "floor_z": 0.45,
+    "floor_z": 0.6,
     "openings": [
         {
             "kind": "window",
-            "at": -1.78,
-            "width": 1.5,
-            "sill": 1.35,
-            "head": 3.15,
+            "at": -2.28,
+            "width": 1.9,
+            "sill": 1.75,
+            "head": 4.1,
         },
         {
             "kind": "window",
-            "at": 1.78,
-            "width": 1.5,
-            "sill": 1.35,
-            "head": 3.15,
+            "at": 2.28,
+            "width": 1.9,
+            "sill": 1.75,
+            "head": 4.1,
         },
         {
             "kind": "window",
-            "at": -1.78,
-            "width": 1.5,
-            "sill": 4.85,
-            "head": 6.65,
+            "at": -2.28,
+            "width": 1.9,
+            "sill": 6.25,
+            "head": 8.6,
         },
         {
             "kind": "window",
-            "at": 1.78,
-            "width": 1.5,
-            "sill": 4.85,
-            "head": 6.65,
+            "at": 2.28,
+            "width": 1.9,
+            "sill": 6.25,
+            "head": 8.6,
         },
     ],
     "string_courses": [
-        3.95,
+        5.1,
     ],
-    "frieze_z": 7.15,
+    "frieze_z": 9.3,
     "seed": 13,
     "relief_step": 0.18,
 }

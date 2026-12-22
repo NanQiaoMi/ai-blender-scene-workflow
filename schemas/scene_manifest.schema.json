@@ -2742,6 +2742,14 @@
               "type": "boolean",
               "description": "Fit pose only, keep lens_mm."
             },
+            "fix_height_m": {
+              "type": "number",
+              "description": "Keep the camera at this world z (e.g. eye level) and fit only x / y, aim and the unknowns; for references whose perspective cannot pin the height."
+            },
+            "fix_y_m": {
+              "type": "number",
+              "description": "Keep the camera at this world y (e.g. a standing spot on a stair) and fit the rest; combine with fix_height_m to pin the camera to a spot."
+            },
             "points": {
               "type": "array",
               "items": {

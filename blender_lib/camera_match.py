@@ -202,8 +202,14 @@ def solve(
     fit_lens: bool = True,
     max_iter: int = 200,
     lens_range: tuple[float, float] = (12.0, 200.0),
+    fix_height: float | None = None,
+    fix_y: float | None = None,
 ) -> MatchResult:
-    """Levenberg-Marquardt fit of the camera (and named unknowns) to ``points``."""
+    """Levenberg-Marquardt fit of the camera (and named unknowns) to ``points``. With
+    ``fix_height`` the camera stays at that world z (e.g. eye level) and only its x / y, aim
+    and the unknowns move: for references whose perspective is too loose to pin the height.
+    ``fix_y`` likewise holds the world y (e.g. a standing spot on a stair the reference's
+    proportions would otherwise push the camera off)."""
     if len(points) < MIN_POINTS:
         raise ValueError(f"camera match needs >= {MIN_POINTS} points, got {len(points)}")
     known, slots = _template(points)
@@ -235,6 +241,10 @@ def solve(
         return np.where(behind, 1e4 + np.abs(r), r)
 
     v = np.concatenate([_vec(initial, fit_lens), [seed[n] for n in names]])
+    if fix_height is not None:
+        v[2] = float(fix_height)
+    if fix_y is not None:
+        v[1] = float(fix_y)
     lam = 1e-2
     r = residual(v)
     cost = float(r @ r)
@@ -258,6 +268,10 @@ def solve(
             except np.linalg.LinAlgError:
                 lam *= 10
                 continue
+            if fix_height is not None:
+                delta[2] = 0.0
+            if fix_y is not None:
+                delta[1] = 0.0
             cand = v + delta
             if fit_lens:
                 cand[5] = float(np.clip(cand[5], math.log(lens_range[0]), math.log(lens_range[1])))
@@ -306,7 +320,16 @@ def solve_camera(cam_cfg: dict[str, Any], *, fit_lens: bool | None = None) -> Ma
     res = tuple(int(v) for v in cam_cfg.get("resolution", (1920, 1080)))
     if fit_lens is None:
         fit_lens = not bool(cm.get("fix_lens", False))
-    return solve(points, (res[0], res[1]), params_from_config(cam_cfg), fit_lens=fit_lens)
+    fix_h = cm.get("fix_height_m")
+    fix_y = cm.get("fix_y_m")
+    return solve(
+        points,
+        (res[0], res[1]),
+        params_from_config(cam_cfg),
+        fit_lens=fit_lens,
+        fix_height=None if fix_h is None else float(fix_h),
+        fix_y=None if fix_y is None else float(fix_y),
+    )
 
 
 def apply_to_config(cam_cfg: dict[str, Any], result: MatchResult) -> dict[str, Any]:
@@ -319,4 +342,36 @@ def apply_to_config(cam_cfg: dict[str, Any], result: MatchResult) -> dict[str, A
         "location_m": [round(float(c), 3) for c in p.location],
         "target_m": [round(float(c), 3) for c in p.target(dist)],
         "lens_mm": round(float(p.lens_mm), 2),
+    }
+
+
+def camera_check(cam_cfg: dict[str, Any]) -> dict[str, Any] | None:
+    """How far the *configured* camera is from the annotations: ``{current_rms_px, fit_rms_px,
+    points}``, or ``None`` without enough ``camera_match`` points.
+
+    Named unknowns come from a fresh solve (the annotations pin them, not the camera); points
+    with an unnamed unknown are skipped. ``fit_rms_px`` is the best any camera can do, so a
+    large ``current_rms_px`` with a small ``fit_rms_px`` means re-solving the camera will help.
+    """
+    cm = (cam_cfg.get("shot_spec") or {}).get("camera_match") or {}
+    points = cm.get("points") or []
+    if len(points) < MIN_POINTS:
+        return None
+    try:
+        result = solve_camera(cam_cfg)
+    except ValueError:
+        return None
+    res = tuple(int(v) for v in cam_cfg.get("resolution", (1920, 1080)))
+    world = solved_world(points, result)
+    keep = ~np.isnan(world).any(axis=1)
+    if keep.sum() < MIN_POINTS:
+        return None
+    image = np.asarray([p["image"] for p in points], dtype=float)[keep] * np.array(res, float)
+    px, z = project(world[keep], params_from_config(cam_cfg), (res[0], res[1]))
+    err = np.linalg.norm(px - image, axis=1)
+    err = np.where(z > 0.05, err, max(res))  # a point behind the camera is as wrong as it gets
+    return {
+        "current_rms_px": round(float(np.sqrt(np.mean(err**2))), 2),
+        "fit_rms_px": round(result.rms_px, 2),
+        "points": int(keep.sum()),
     }

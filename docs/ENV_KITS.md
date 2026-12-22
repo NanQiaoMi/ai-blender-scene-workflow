@@ -74,6 +74,8 @@
 | `bay_piers` | （E4 可选）`{width, depth, project}`：开间通高石壁柱（如 `{width: 0.50, depth: 0.34, project: 0.22}`），直接嵌于外墙并满足 E1/E3 进深 |
 | `masonry_relief` | （E4 可选）`true` 时采用水平沟槽背衬 + 逐块倒角错缝砌块面板，消除 Hero 平板墙与 `DETAIL_MONOLITHIC_MASONRY` |
 | `entrance` | `{side, at, width, head, risers, landing, portico: {width, depth, ceiling, pier_style, pier_width, slab_h} \| false}`；`ceiling: "stone"` 让门廊顶棚用石材槽；`pier_style: "square"` 生成方形砌块石墩与厚檐板雨棚（否则为 Tuscan 圆柱）；写明 `risers` 时允许 ≥ 0.07 m 小步高（启用雕刻防方块踏面）。`at` 是**从楼外面向这面墙看**的左 → 右 |
+| `entrance.flight_width` | 不写 = 踏步与平台同宽并带斜颊墙；写 1.0 m 到平台宽之间的值时，踏步收窄到该宽度、平台做实、不做颊墙，踏步两侧的铺地保留 |
+| `entrance.planters` | `true` 或 `{length 0.6–6, depth 0.6–2, height 0.15–1.5, gap, shrub 0.4–2.5 \| 0}`（默认 2.2 × 1.0 × 0.75 m，离台阶 0.3 m，灌木 1.1 m）；可选 `shrubs` 1–8（每池丛数，默认 1）、`ashlar`（错缝条石墙 + 压顶）、`flush`（从墙根一直填到门廊平台前沿，外沿与平台齐平，忽略 `depth`）：入口台阶两侧各一个贴墙的花岗岩花池（复用 yard 的 `flowerbed` 构件）并各种一丛灌木；花池算进 KIT_ENV_OVERLAP 的实体占地；参数越界报 `KIT_PARAM` |
 | `roof` | `{kind: hip\|gable, pitch_deg: 15..50, overhang}` |
 | `gutters` / `downspouts` | 檐沟和落水管（默认都开，落水管靠近楼角） |
 
@@ -105,8 +107,8 @@
 | `sidewalks` | `{north, south}`：每侧人行道宽 1.2–6 m，或 `false`（不建） |
 | `markings` | `{centre_line, crossings: [{at, width}]}`：中心虚线和斑马线（`at` 是沿 X 的中心位置，宽 2.4–8 m） |
 | `clear` | `[{at, width}]`：路灯 / 行道树 / 护柱都要让开的区段（如院门正对的那段） |
-| `lamps` | `{spacing ≥ 3, side: north\|south\|both\|stagger, height}`：鹅颈路灯，立在人行道外缘内 0.45 m |
-| `trees` | `{spacing ≥ 3, side, height}`：行道树 + 树池篦子，需要 ≥ 2 m 宽的人行道 |
+| `lamps` | `{spacing ≥ 3, side: north\|south\|both\|stagger, height, phase, set, arms}`：鹅颈路灯，默认立在人行道外缘内 0.45 m，`set` 改这个距离（≥ 0.45，灯杆后至少留 0.3 m 人行道）；`arms: 1` 为单臂，灯臂朝路中，默认 2（双臂）；`phase` 是第一根灯离街道起点（本地 −X 端）的距离，默认 `spacing / 2`，用来把一对灯对准镜头要的位置 |
+| `trees` | `{spacing ≥ 3, side, height, range}`：行道树 + 树池篦子，需要 ≥ 2 m 宽的人行道；`range: [from, to]` 只在这一段种（与 `phase` 同样从本地 −X 端量起），例如让开参考图里没有树的街头 |
 | `bollards` / `drains` | 斑马线两头的护柱（每侧有人行道就放一对）/ 路边雨水篦子 `{spacing}` |
 | `seed` | 随机种子（树的朝向、大小） |
 
@@ -121,8 +123,9 @@
 | --- | --- |
 | `width` / `depth` / `step` | 高度场 X / Y 尺寸 20–400 m、网格步长 0.5–4 m |
 | `pad` | `[x0, y0, x1, y1]`（地形坐标）平台范围；缺省 = 其他户外环境的外包框向外扩 3 m |
-| `hills` | `{amplitude, transition, rise: [north, east, …], ridge_freq}`：山高、平台到山坡的过渡距离、哪几面起山（缺省四面）、山脊频率 |
+| `hills` | `{amplitude, transition, rise: [north, east, …], ridge_freq, peaks}`：山高、平台到山坡的过渡距离、哪几面起山（缺省四面）、山脊频率；`peaks: [{at: [x, y], height, radius}]` 在山上再叠一座圆丘（余弦钟形，平台内不受影响），用来做镜头里牌坊/山门背后那座陡峭的林山 |
 | `scatter` | `{max_instances, count, min_spacing, min_altitude, max_slope, mix: {broadleaf, conifer, shrub, boulder}, broadleaf_levels, strata, exclude, seed}`，或 `false`（只要地形）；E5 可选 `broadleaf_levels: 4` 与 `strata: true`（层理岩石） |
+| `scatter.dense` | `[{rect: [x0, y0, x1, y1], count, min_spacing, mix, max_slope, boulder_slope, min_altitude, scale, seed}, …]`（地形坐标）在镜头看得到的山坡上额外加密的林块：原有稀疏林一棵不动，林块只往里加树；默认可种到 48° 坡（稀疏林 34°），超过 `boulder_slope` 的点才换成岩石；`scale: [lo, hi]`（0.3–2.0，缺省 0.85–1.2）定这一块树的大小，远坡用小树才能长得又密又细。`count` 与 `scatter.count` 合计不超过 `max_instances`，超了按 `KIT_SCATTER_LIMIT` 截掉林块；`rect` 不合法报 `KIT_PARAM` |
 | `scatter.exclude` | `[[x0, y0, x1, y1], …]`（地形坐标）额外的禁种矩形，比如手工搭的街区、钩子里建的院墙所在的地方；格式不对报 `KIT_PARAM` |
 | `seed` | 随机种子 |
 
@@ -131,7 +134,7 @@
 
 每个树种有两个变体（不同高度 / 大小），每个变体一个资产；其余的树是实例，带随机朝向和 0.85–1.2 的整体缩放（`transform.scale`
 三个分量相同；`screen-budget` 会按缩放后的尺寸算屏占比）。树干按缩放后的位置精确落在地面上，略微下沉。
-实例总数默认上限 80，最多可调到 300；超过会报 `KIT_SCATTER_LIMIT` 并截断。
+实例总数默认上限 80，最多可调到 1000（树都是 8 个共享网格的实例，上限约束的是摆放数而不是几何量）；超过会报 `KIT_SCATTER_LIMIT` 并截断。
 
 ### 2.6.1 planting 参数（单独摆放的植物，P6a）
 
@@ -158,6 +161,10 @@
 | `paifang` | 离墙顶 4.5 m、3 开间、明间 3.6 m、次间 2.5 m、高 6.2 m | 石牌坊：柱础、额枋雀替、匾额（`plaque` 角色）、每开间一个小屋顶；`false` 不做 |
 | `walk` | 宽 2.4 m | 平台上的参道石板路（`sando_walk`）：错缝花岗岩板 + 两侧路缘石 |
 | `lanterns` | 离墙顶 `at: [2.0]`、偏离中线 2.3 m、高 1.9 m | 石灯笼（成对，`stone_lantern`） |
+| `foot_planters` | 不做；给了时 3.6 × 1.6 × 0.95 m、离颊墙外皮 0.3 m、离第一级前沿 0.3 m、每池 2 丛 1.4 m 灌木、`ashlar: true` | 石阶脚两侧各一段花池矮墙（复用 `flowerbed` 构件，`ashlar` 时为大块错缝条石 + 外挑压顶），`length` 横跨街道方向、`depth` 沿街道方向（0.6–12 m），灌木沿较长的一边排；两池都算进 KIT_ENV_OVERLAP 的实体占地；`set + depth` 须离挡土墙 0.3 m 以上，参数越界报 `KIT_PARAM` |
+| `stairs.drum` | 不做；给 `true` 时半径 0.47、座台宽 0.98 × 高 0.6 m | 石阶脚换成圆面朝街的大抱鼓石（凸边、内环、鼓心、花瓣浮雕），侧墙从座台后面起；需 `masonry_v2` |
+| `stairs.cheek_posts` | 0 | 每侧侧墙中间插入 1–4 个带帽石的方墩；需 `masonry_v2` |
+| `walls.buttress` | 不做；给 `true` 时离侧墙 `inset` 1.8、顶宽 `width` 1.3、墙脚外放 `flare` 0.5、墙脚前伸 `proud` 1.1 m | 石阶两侧各一座宽斜扶壁：内侧边垂直、外侧边向下放宽、正面后倾；代替该处的普通扶壁柱，花池须避开它的前伸 |
 | `masonry_v2` | `false` | （E5 可选）`true` 时石阶与颊墙改用小块花岗岩错缝砌石（清偿 `DETAIL_MONOLITHIC_MASONRY`）、抱鼓石直径扩至 `0.76 m`，挡土墙背面改为水平沟槽背衬消除平板墙 |
 | `seed` | 3 | 随机种子 |
 
@@ -191,7 +198,7 @@
 | `KIT_STEP_RISE` | facade 入口台阶每级高度不在 0.12–0.20 m（改 `floor_z` 或 `entrance.risers`） |
 | `KIT_PATH` | yard 的路不沿坐标轴、短于 0.9 m、出了院子、压到花坛，或在门洞以外穿墙 |
 | `KIT_STREET_CLEAR` | street 的斑马线或 `clear` 区段超出了街道两端 |
-| `KIT_SCATTER_LIMIT` | terrain 的 `scatter.count` 超过 `max_instances`，或 `max_instances` 超过 300（都会截断，属警告） |
+| `KIT_SCATTER_LIMIT` | terrain 的 `scatter.count` 超过 `max_instances`，或 `max_instances` 超过 1000（都会截断，属警告） |
 | `KIT_TERRAIN_PAD` | terrain 的平台超出高度场，或某个户外环境没落在平台上（加大 `params.pad`） |
 | `KIT_ENV_OVERLAP` | 两个环境的实体部分（楼身、台阶、院墙、花坛、篦子）在地面上重叠；草坪和路不算。改 `origin_m` 或缩小其中一个 |
 

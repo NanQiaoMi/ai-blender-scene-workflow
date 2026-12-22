@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 00ebcc1b6fcdd359
+# kit-hash: d82e1deb1e92bf95
 import sys
 from pathlib import Path
 
@@ -18,61 +18,60 @@ MANIFEST = HERE.parents[1] / "scene_manifest.json"
 ASSET_ID = "shop4_wall_south"
 PIECE = "facade_wall"
 PARAMS = {
-    "length": 11.0,
-    "height": 7.45,
+    "length": 14.0,
+    "height": 9.6,
     "thickness": 0.4,
-    "floor_z": 0.45,
+    "floor_z": 0.6,
     "openings": [
         {
             "kind": "window",
-            "at": -3.3733,
-            "width": 1.5,
-            "sill": 1.35,
-            "head": 3.15,
+            "at": -4.3733,
+            "width": 1.9,
+            "sill": 1.75,
+            "head": 4.1,
         },
         {
             "kind": "door",
             "at": 0.0,
-            "width": 1.8,
-            "sill": 0.45,
-            "head": 3.25,
+            "width": 2.3,
+            "sill": 0.6,
+            "head": 4.2,
             "portico": True,
         },
         {
             "kind": "window",
-            "at": 3.3733,
-            "width": 1.5,
-            "sill": 1.35,
-            "head": 3.15,
+            "at": 4.3733,
+            "width": 1.9,
+            "sill": 1.75,
+            "head": 4.1,
         },
         {
             "kind": "window",
-            "at": -3.3733,
-            "width": 1.5,
-            "sill": 4.85,
-            "head": 6.65,
+            "at": -4.3733,
+            "width": 1.9,
+            "sill": 6.25,
+            "head": 8.6,
         },
         {
             "kind": "window",
             "at": 0.0,
-            "width": 1.5,
-            "sill": 4.85,
-            "head": 6.65,
+            "width": 1.9,
+            "sill": 6.25,
+            "head": 8.6,
         },
         {
             "kind": "window",
-            "at": 3.3733,
-            "width": 1.5,
-            "sill": 4.85,
-            "head": 6.65,
+            "at": 4.3733,
+            "width": 1.9,
+            "sill": 6.25,
+            "head": 8.6,
         },
     ],
     "string_courses": [
-        3.95,
+        5.1,
     ],
-    "frieze_z": 7.15,
+    "frieze_z": 9.3,
     "seed": 12,
-    "relief_step": 0.18,
 }
 ROLES = [
     "render",

@@ -11,6 +11,7 @@ from blender_lib._compat import compute_look_at_rotation_euler
 from blender_lib.camera_match import (
     CameraParams,
     apply_to_config,
+    camera_check,
     params_from_config,
     project,
     solve,
@@ -109,6 +110,30 @@ def test_fixed_lens_and_too_few_points() -> None:
         solve(_points(truth)[:3], RES, truth)
 
 
+def test_fixed_height_holds_the_camera_z_and_fits_the_rest() -> None:
+    truth = CameraParams(np.array([2.4, -4.1, 1.15]), math.radians(102), math.radians(-4), 28.0)
+    start = CameraParams(np.array([2.05, -3.45, 1.9]), math.radians(110), 0.0, 28.0)
+    # the true height: everything else is recovered
+    res = solve(_points(truth), RES, start, fit_lens=False, fix_height=1.15)
+    assert res.params.location[2] == 1.15
+    assert res.rms_px < 0.05
+    assert res.params.location == pytest.approx(truth.location, abs=1e-3)
+    # a wrong height stays put and shows up as reprojection error instead
+    off = solve(_points(truth), RES, start, fit_lens=False, fix_height=1.9)
+    assert off.params.location[2] == 1.9
+    assert off.rms_px > 1.0
+    cfg = {
+        "location_m": [2.05, -3.45, 1.9],
+        "target_m": [-0.5, 4.0, 1.4],
+        "lens_mm": 28.0,
+        "resolution": list(RES),
+        "shot_spec": {
+            "camera_match": {"fix_lens": True, "fix_height_m": 1.15, "points": _points(truth)}
+        },
+    }
+    assert solve_camera(cfg).params.location[2] == 1.15
+
+
 def test_apply_to_config_keeps_aim_distance() -> None:
     cfg = {"location_m": [0, -3, 1], "target_m": [0, 3, 1], "lens_mm": 35.0}
     truth = CameraParams(np.array([1.0, -4.0, 1.5]), math.radians(90), 0.0, 30.0)
@@ -181,3 +206,50 @@ def test_backproject_to_plane_inverts_projection() -> None:
     hit = backproject_to_plane(cam, RES, px[0] / np.array(RES), axis=1, value=4.55)
     assert hit == pytest.approx(pt, abs=1e-6)
     assert backproject_to_plane(cam, RES, (0.5, 0.5), axis=1, value=-10.0) is None
+
+
+def test_camera_check_measures_the_configured_camera_against_the_points() -> None:
+    truth = CameraParams(np.array([2.4, -4.1, 1.15]), math.radians(102), math.radians(-4), 28.0)
+    pts = _points(truth)
+    pts[0]["world"] = [pts[0]["world"][0], pts[0]["world"][1], "z_floor"]  # a named unknown
+    tgt = truth.target(5.0)
+    cfg = {
+        "location_m": truth.location.tolist(),
+        "target_m": tgt.tolist(),
+        "lens_mm": 28.0,
+        "resolution": list(RES),
+        "shot_spec": {"camera_match": {"fix_lens": True, "points": pts}},
+    }
+    good = camera_check(cfg)
+    assert good is not None and good["points"] == len(pts)
+    assert good["current_rms_px"] < 1.0 and good["fit_rms_px"] < 0.05
+    moved = dict(cfg, location_m=[2.0, -3.4, 1.9])
+    off = camera_check(moved)
+    assert off["current_rms_px"] > 12.0 and off["fit_rms_px"] < 0.05
+    assert camera_check(dict(cfg, shot_spec={})) is None
+
+
+def test_fixed_y_with_fixed_height_pins_the_camera_to_a_spot() -> None:
+    truth = CameraParams(np.array([2.4, -4.1, 1.15]), math.radians(102), math.radians(-4), 28.0)
+    start = CameraParams(np.array([2.05, -3.45, 1.9]), math.radians(110), 0.0, 28.0)
+    res = solve(_points(truth), RES, start, fit_lens=False, fix_height=1.15, fix_y=-4.1)
+    assert res.params.location[1] == -4.1 and res.params.location[2] == 1.15
+    assert res.rms_px < 0.05
+    off = solve(_points(truth), RES, start, fit_lens=False, fix_height=1.15, fix_y=-3.0)
+    assert off.params.location[1] == -3.0 and off.rms_px > 1.0
+    cfg = {
+        "location_m": [2.05, -3.45, 1.9],
+        "target_m": [-0.5, 4.0, 1.4],
+        "lens_mm": 28.0,
+        "resolution": list(RES),
+        "shot_spec": {
+            "camera_match": {
+                "fix_lens": True,
+                "fix_height_m": 1.15,
+                "fix_y_m": -4.1,
+                "points": _points(truth),
+            }
+        },
+    }
+    loc = solve_camera(cfg).params.location
+    assert loc[1] == -4.1 and loc[2] == 1.15

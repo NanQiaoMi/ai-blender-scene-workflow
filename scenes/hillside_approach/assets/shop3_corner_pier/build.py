@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 42910d512c188f13
+# kit-hash: c11dd2632a27c287
 import sys
 from pathlib import Path
 
@@ -20,7 +20,7 @@ PIECE = "pilaster"
 PARAMS = {
     "width": 0.5,
     "depth": 0.5,
-    "height": 7.35,
+    "height": 9.5,
     "corner": True,
 }
 ROLES = [
