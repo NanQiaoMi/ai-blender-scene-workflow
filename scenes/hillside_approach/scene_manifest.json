@@ -88,10 +88,10 @@
             "material": "granite",
             "distance": "mid",
             "craft": [
-              "18 级以上花岗岩踏步，每级踏面有磨圆倒角、踢面高 ≤ 0.17m",
+              "18 级以上花岗岩踏步，每级踏面有磨圆倒角、踢面高 ≤ 0.20m",
               "两侧斜向挡墙（cheek wall）随坡度下行，顶面压顶石",
               "阶梯脚两侧各一块圆形雕花抱鼓石，鼓面有浮雕",
-              "踏步石块拼缝错缝，非整条长板"
+              "每级由 0.75–1.4 m 长条石拼成，上下级错缝"
             ]
           },
           {
@@ -1148,10 +1148,10 @@
             "material": "granite",
             "distance": "mid",
             "craft": [
-              "18 级以上花岗岩踏步，每级踏面有磨圆倒角、踢面高 ≤ 0.17m",
+              "18 级以上花岗岩踏步，每级踏面有磨圆倒角、踢面高 ≤ 0.20m",
               "两侧斜向挡墙（cheek wall）随坡度下行，顶面压顶石",
               "阶梯脚两侧各一块圆形雕花抱鼓石，鼓面有浮雕",
-              "踏步石块拼缝错缝，非整条长板"
+              "每级由 0.75–1.4 m 长条石拼成，上下级错缝"
             ]
           },
           {
@@ -2636,16 +2636,17 @@
         "stairs": {
           "width": 5.5,
           "cheek": 0.55,
-          "steps": 32,
-          "rise": 0.16,
-          "run": 0.26,
+          "steps": 26,
+          "rise": 0.197,
+          "run": 0.32,
           "landing_every": 0,
           "cheek_posts": 1,
           "drum": {
             "radius": 0.47,
             "plinth_w": 0.98,
             "plinth_h": 0.6
-          }
+          },
+          "cheek_h": 0.45
         },
         "walls": {
           "left": 10.0,
@@ -2655,19 +2656,26 @@
             "width": 1.3,
             "flare": 0.5,
             "proud": 1.1
+          },
+          "greenery": {
+            "size": 0.8,
+            "spacing": 0.65,
+            "face": 9
           }
         },
         "paifang": {
           "at": 1.6,
-          "height": 6.9,
+          "height": 7.15,
           "span": 4.2,
-          "side_span": 2.9
+          "side_span": 2.78,
+          "style": "carved"
         },
         "lanterns": {
           "at": [
             0.5
           ],
-          "offset": 3.0
+          "offset": 3.3,
+          "height": 2.3
         },
         "seed": 5,
         "masonry_v2": true,
@@ -2675,12 +2683,13 @@
           "length": 0.95,
           "depth": 5.35,
           "height": 0.95,
-          "gap": 2.47,
+          "gap": 2.25,
           "set": 1.15,
-          "shrub": 1.4,
-          "shrubs": 5,
+          "shrub": 2.0,
+          "shrubs": 4,
           "ashlar": true
-        }
+        },
+        "stonework": "rustic"
       }
     },
     {
@@ -5667,9 +5676,9 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 7.454,
-        "depth_y": 8.345,
-        "height_z": 5.77
+        "width_x": 7.452,
+        "depth_y": 8.343,
+        "height_z": 5.792
       },
       "transform": {
         "location_m": [
@@ -5739,7 +5748,7 @@
               "max": 32
             },
             "source_ref": "refs/01_stairs_up.png",
-            "notes": "一跑到顶约 28–32 级，中途没有平台（2026-12-15 定为 32 级）"
+            "notes": "一跑到顶 26–32 级，中途没有平台（2026-12-22 F3b 改为 26 级 × 0.197 m：参考图里能数到约 23 级，总高不变）"
           },
           {
             "name": "flight_width",
@@ -5792,14 +5801,14 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 27.48,
-        "depth_y": 1.999,
-        "height_z": 5.26
+        "width_x": 27.464,
+        "depth_y": 1.981,
+        "height_z": 5.262
       },
       "transform": {
         "location_m": [
           0.0,
-          14.4054,
+          14.4052,
           0.0
         ],
         "rotation_deg": [
@@ -5869,7 +5878,7 @@
               ]
             },
             "source_ref": "refs/01_stairs_up.png",
-            "notes": "挡土墙顶与最上一级齐平（32 × 0.16 m ≈ 5.12 m，约一层半町屋）再加压顶；2026-12-15 相机定在 3 m 眼高后按反求比例定"
+            "notes": "挡土墙顶与最上一级齐平（26 × 0.197 m ≈ 5.12 m，约一层半町屋）再加压顶；2026-12-15 相机定在 3 m 眼高后按反求比例定"
           }
         ],
         "refs": [
@@ -5891,8 +5900,8 @@
       "transform": {
         "location_m": [
           0.0,
-          21.8904,
-          5.0
+          21.8902,
+          5.002
         ],
         "rotation_deg": [
           0.0,
@@ -5940,15 +5949,15 @@
       "collection": "01_Architecture",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 11.276,
-        "depth_y": 2.261,
-        "height_z": 6.9
+        "width_x": 11.207,
+        "depth_y": 2.368,
+        "height_z": 7.228
       },
       "transform": {
         "location_m": [
           0.0,
-          17.0104,
-          5.1
+          17.0102,
+          5.102
         ],
         "rotation_deg": [
           0.0,
@@ -6070,15 +6079,15 @@
       "collection": "03_Props",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 0.96,
-        "depth_y": 0.86,
-        "height_z": 1.91
+        "width_x": 1.162,
+        "depth_y": 1.041,
+        "height_z": 2.312
       },
       "transform": {
         "location_m": [
-          -3.0,
-          15.9104,
-          5.1
+          -3.3,
+          15.9102,
+          5.102
         ],
         "rotation_deg": [
           0.0,
@@ -12455,13 +12464,13 @@
       "collection": "03_Props",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 1.02,
-        "depth_y": 5.42,
+        "width_x": 0.954,
+        "depth_y": 5.346,
         "height_z": 1.097
       },
       "transform": {
         "location_m": [
-          6.685,
+          6.465,
           10.425,
           -0.1
         ],
@@ -12516,15 +12525,15 @@
       "collection": "04_Foliage",
       "source": "bpy_script",
       "dimensions_m": {
-        "width_x": 1.667,
-        "depth_y": 1.655,
-        "height_z": 1.096
+        "width_x": 2.304,
+        "depth_y": 2.44,
+        "height_z": 1.572
       },
       "transform": {
         "location_m": [
-          6.7077,
-          8.2579,
-          0.6865
+          6.4395,
+          8.3539,
+          0.686
         ],
         "rotation_deg": [
           0.0,
@@ -15027,6 +15036,62 @@
         "piece": "sash"
       },
       "zone": "zone_shops"
+    },
+    {
+      "id": "hill_wall_tuft",
+      "name": "grass and shrub tufts on the retaining wall",
+      "tier": "auto",
+      "collection": "04_Foliage",
+      "source": "bpy_script",
+      "dimensions_m": {
+        "width_x": 1.036,
+        "depth_y": 0.923,
+        "height_z": 0.624
+      },
+      "transform": {
+        "location_m": [
+          -13.2931,
+          15.0634,
+          5.1498
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "material_slots": [
+        "SLOT_TREE_LEAF",
+        "SLOT_TREE_BARK"
+      ],
+      "subparts": [
+        {
+          "name": "leaf_clumps",
+          "description": "灌木叶团",
+          "material_slot": "SLOT_TREE_LEAF"
+        },
+        {
+          "name": "stems",
+          "description": "枝干",
+          "material_slot": "SLOT_TREE_BARK"
+        }
+      ],
+      "views_required": [
+        "none"
+      ],
+      "status": "planned",
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub"
+      },
+      "zone": "zone_hillside"
     }
   ],
   "instances": [
@@ -16206,9 +16271,9 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          3.0,
-          15.9104,
-          5.1
+          3.3,
+          15.9102,
+          5.102
         ],
         "rotation_deg": [
           0.0,
@@ -30428,7 +30493,7 @@
         "location_m": [
           10.3025,
           20.6979,
-          1.984
+          1.985
         ],
         "rotation_deg": [
           0.0,
@@ -31986,7 +32051,7 @@
       "collection": "03_Props",
       "transform": {
         "location_m": [
-          -6.685,
+          -6.465,
           10.425,
           -0.1
         ],
@@ -32016,9 +32081,9 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          6.7194,
-          9.347,
-          0.6865
+          6.4836,
+          9.6891,
+          0.686
         ],
         "rotation_deg": [
           0.0,
@@ -32046,9 +32111,9 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          6.7173,
-          10.4393,
-          0.6865
+          6.5203,
+          11.0513,
+          0.686
         ],
         "rotation_deg": [
           0.0,
@@ -32076,9 +32141,9 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          6.7022,
-          11.5259,
-          0.6865
+          6.5347,
+          12.4306,
+          0.686
         ],
         "rotation_deg": [
           0.0,
@@ -32106,9 +32171,9 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          6.6801,
-          12.6,
-          0.6865
+          -6.409,
+          8.4602,
+          0.686
         ],
         "rotation_deg": [
           0.0,
@@ -32136,9 +32201,9 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -6.71,
-          8.31,
-          0.6865
+          -6.4452,
+          9.823,
+          0.686
         ],
         "rotation_deg": [
           0.0,
@@ -33366,9 +33431,9 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -6.72,
-          9.36,
-          0.6865
+          -6.4894,
+          11.159,
+          0.686
         ],
         "rotation_deg": [
           0.0,
@@ -33396,9 +33461,9 @@
       "collection": "04_Foliage",
       "transform": {
         "location_m": [
-          -6.7159,
-          10.4079,
-          0.6865
+          -6.5238,
+          12.4687,
+          0.686
         ],
         "rotation_deg": [
           0.0,
@@ -33417,66 +33482,6 @@
         "part": "foot_shrub",
         "piece": "shrub",
         "repeat": 8
-      },
-      "zone": "zone_hillside"
-    },
-    {
-      "id": "hill_foot_shrub_9",
-      "asset_id": "hill_foot_shrub",
-      "collection": "04_Foliage",
-      "transform": {
-        "location_m": [
-          -6.6994,
-          11.4627,
-          0.6865
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          -27.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      "generated_by": {
-        "environment": "hill",
-        "kit": "hillside",
-        "part": "foot_shrub",
-        "piece": "shrub",
-        "repeat": 9
-      },
-      "zone": "zone_hillside"
-    },
-    {
-      "id": "hill_foot_shrub_10",
-      "asset_id": "hill_foot_shrub",
-      "collection": "04_Foliage",
-      "transform": {
-        "location_m": [
-          -6.6771,
-          12.5305,
-          0.6865
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          10.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      "generated_by": {
-        "environment": "hill",
-        "kit": "hillside",
-        "part": "foot_shrub",
-        "piece": "shrub",
-        "repeat": 10
       },
       "zone": "zone_hillside"
     },
@@ -34148,7 +34153,7 @@
         "location_m": [
           -10.074,
           20.1239,
-          2.5415
+          2.5426
         ],
         "rotation_deg": [
           0.0,
@@ -34178,7 +34183,7 @@
         "location_m": [
           -12.1929,
           18.3734,
-          0.0295
+          0.0297
         ],
         "rotation_deg": [
           0.0,
@@ -35468,7 +35473,7 @@
         "location_m": [
           -2.2905,
           30.8483,
-          4.2359
+          4.2374
         ],
         "rotation_deg": [
           0.0,
@@ -35888,7 +35893,7 @@
         "location_m": [
           -2.1803,
           32.7629,
-          2.4942
+          2.495
         ],
         "rotation_deg": [
           0.0,
@@ -37058,7 +37063,7 @@
         "location_m": [
           6.2893,
           33.0641,
-          1.9675
+          1.9681
         ],
         "rotation_deg": [
           0.0,
@@ -37238,7 +37243,7 @@
         "location_m": [
           8.3785,
           30.2994,
-          4.0539
+          4.0555
         ],
         "rotation_deg": [
           0.0,
@@ -37358,7 +37363,7 @@
         "location_m": [
           -3.9521,
           31.6654,
-          3.4479
+          3.4491
         ],
         "rotation_deg": [
           0.0,
@@ -37478,7 +37483,7 @@
         "location_m": [
           8.8896,
           32.0762,
-          2.3506
+          2.3515
         ],
         "rotation_deg": [
           0.0,
@@ -40688,7 +40693,7 @@
         "location_m": [
           -5.3908,
           30.6939,
-          4.6072
+          4.6089
         ],
         "rotation_deg": [
           0.0,
@@ -40868,7 +40873,7 @@
         "location_m": [
           -4.9788,
           33.4514,
-          1.8704
+          1.871
         ],
         "rotation_deg": [
           0.0,
@@ -40898,7 +40903,7 @@
         "location_m": [
           3.2028,
           31.8053,
-          3.6784
+          3.6797
         ],
         "rotation_deg": [
           0.0,
@@ -40928,7 +40933,7 @@
         "location_m": [
           -7.2118,
           30.8202,
-          4.4935
+          4.4951
         ],
         "rotation_deg": [
           0.0,
@@ -41168,7 +41173,7 @@
         "location_m": [
           -7.4479,
           33.5821,
-          1.7897
+          1.7902
         ],
         "rotation_deg": [
           0.0,
@@ -41318,7 +41323,7 @@
         "location_m": [
           -8.9955,
           32.0777,
-          2.4865
+          2.4873
         ],
         "rotation_deg": [
           0.0,
@@ -41378,7 +41383,7 @@
         "location_m": [
           0.9405,
           31.44,
-          4.053
+          4.0544
         ],
         "rotation_deg": [
           0.0,
@@ -41438,7 +41443,7 @@
         "location_m": [
           4.6502,
           30.4142,
-          4.7422
+          4.744
         ],
         "rotation_deg": [
           0.0,
@@ -41618,7 +41623,7 @@
         "location_m": [
           -11.2894,
           30.9853,
-          1.2698
+          1.2702
         ],
         "rotation_deg": [
           0.0,
@@ -41648,7 +41653,7 @@
         "location_m": [
           10.2536,
           30.3351,
-          2.5483
+          2.5493
         ],
         "rotation_deg": [
           0.0,
@@ -46319,6 +46324,1146 @@
         "repeat": 8
       },
       "zone": "zone_shops"
+    },
+    {
+      "id": "hill_wall_tuft_2",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -12.8502,
+          15.0728,
+          5.1563
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          73.0
+        ],
+        "scale": [
+          0.895,
+          0.895,
+          0.895
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 2
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_3",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -11.9298,
+          15.1108,
+          5.1403
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          146.0
+        ],
+        "scale": [
+          1.152,
+          1.152,
+          1.152
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 3
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_4",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -11.5554,
+          15.0844,
+          5.152
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -141.0
+        ],
+        "scale": [
+          0.965,
+          0.965,
+          0.965
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 4
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_5",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -10.6801,
+          15.059,
+          5.1746
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -68.0
+        ],
+        "scale": [
+          0.601,
+          0.601,
+          0.601
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 5
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_6",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -10.0711,
+          15.1018,
+          5.1467
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          5.0
+        ],
+        "scale": [
+          1.05,
+          1.05,
+          1.05
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 6
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_7",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -9.3922,
+          15.1244,
+          5.1511
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          78.0
+        ],
+        "scale": [
+          0.979,
+          0.979,
+          0.979
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 7
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_8",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -9.0292,
+          15.1255,
+          5.1528
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          151.0
+        ],
+        "scale": [
+          0.951,
+          0.951,
+          0.951
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 8
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_9",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -8.171,
+          15.0018,
+          5.1399
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -136.0
+        ],
+        "scale": [
+          1.159,
+          1.159,
+          1.159
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 9
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_10",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -7.5286,
+          15.066,
+          5.1667
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -63.0
+        ],
+        "scale": [
+          0.729,
+          0.729,
+          0.729
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 10
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_11",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -6.9844,
+          15.1105,
+          5.1524
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          10.0
+        ],
+        "scale": [
+          0.959,
+          0.959,
+          0.959
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 11
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_12",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -6.2983,
+          15.0618,
+          5.1441
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          83.0
+        ],
+        "scale": [
+          1.092,
+          1.092,
+          1.092
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 12
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_13",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -5.5373,
+          15.0483,
+          5.1688
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          156.0
+        ],
+        "scale": [
+          0.694,
+          0.694,
+          0.694
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 13
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_14",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -4.8044,
+          15.0067,
+          5.1532
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -131.0
+        ],
+        "scale": [
+          0.946,
+          0.946,
+          0.946
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 14
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_15",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -4.185,
+          15.0795,
+          5.1644
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -58.0
+        ],
+        "scale": [
+          0.765,
+          0.765,
+          0.765
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 15
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_16",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          4.2267,
+          15.1256,
+          5.1395
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          15.0
+        ],
+        "scale": [
+          1.165,
+          1.165,
+          1.165
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 16
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_17",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          4.8559,
+          15.0804,
+          5.1454
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          88.0
+        ],
+        "scale": [
+          1.07,
+          1.07,
+          1.07
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 17
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_18",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          5.3499,
+          15.0537,
+          5.1472
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          161.0
+        ],
+        "scale": [
+          1.042,
+          1.042,
+          1.042
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 18
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_19",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          6.0663,
+          15.0246,
+          5.1594
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -126.0
+        ],
+        "scale": [
+          0.846,
+          0.846,
+          0.846
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 19
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_20",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          6.7542,
+          15.0745,
+          5.1457
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -53.0
+        ],
+        "scale": [
+          1.066,
+          1.066,
+          1.066
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 20
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_21",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          7.3656,
+          15.1521,
+          5.1592
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          20.0
+        ],
+        "scale": [
+          0.849,
+          0.849,
+          0.849
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 21
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_22",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          8.1012,
+          15.1132,
+          5.1417
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          93.0
+        ],
+        "scale": [
+          1.131,
+          1.131,
+          1.131
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 22
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_23",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          8.9149,
+          15.0611,
+          5.1437
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          166.0
+        ],
+        "scale": [
+          1.098,
+          1.098,
+          1.098
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 23
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_24",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          9.5835,
+          15.0631,
+          5.1708
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -121.0
+        ],
+        "scale": [
+          0.663,
+          0.663,
+          0.663
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 24
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_25",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          10.2322,
+          15.055,
+          5.1544
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -48.0
+        ],
+        "scale": [
+          0.926,
+          0.926,
+          0.926
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 25
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_26",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          10.8081,
+          15.0691,
+          5.1496
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          25.0
+        ],
+        "scale": [
+          1.004,
+          1.004,
+          1.004
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 26
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_27",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          11.2522,
+          15.052,
+          5.155
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          98.0
+        ],
+        "scale": [
+          0.916,
+          0.916,
+          0.916
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 27
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_28",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          11.9444,
+          15.0749,
+          5.1588
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          171.0
+        ],
+        "scale": [
+          0.856,
+          0.856,
+          0.856
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 28
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_29",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          12.5953,
+          15.0924,
+          5.151
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -116.0
+        ],
+        "scale": [
+          0.981,
+          0.981,
+          0.981
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 29
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_30",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          13.3484,
+          15.0562,
+          5.1589
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -43.0
+        ],
+        "scale": [
+          0.853,
+          0.853,
+          0.853
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 30
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_31",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -13.0987,
+          14.8458,
+          3.9489
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          30.0
+        ],
+        "scale": [
+          0.737,
+          0.737,
+          0.737
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 31
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_32",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          5.3096,
+          14.6761,
+          1.8545
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          103.0
+        ],
+        "scale": [
+          0.975,
+          0.975,
+          0.975
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 32
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_33",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -7.6756,
+          14.7788,
+          3.3722
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          176.0
+        ],
+        "scale": [
+          0.834,
+          0.834,
+          0.834
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 33
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_34",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          6.4444,
+          14.7004,
+          2.4458
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -111.0
+        ],
+        "scale": [
+          0.903,
+          0.903,
+          0.903
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 34
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_35",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -5.6654,
+          14.67,
+          1.8896
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -38.0
+        ],
+        "scale": [
+          0.657,
+          0.657,
+          0.657
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 35
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_36",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          9.9219,
+          14.7772,
+          3.0444
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          35.0
+        ],
+        "scale": [
+          0.9,
+          0.9,
+          0.9
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 36
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_37",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -7.702,
+          14.7005,
+          2.2076
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          108.0
+        ],
+        "scale": [
+          0.771,
+          0.771,
+          0.771
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 37
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_38",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          4.5529,
+          14.682,
+          2.1881
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -179.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 38
+      },
+      "zone": "zone_hillside"
+    },
+    {
+      "id": "hill_wall_tuft_39",
+      "asset_id": "hill_wall_tuft",
+      "collection": "04_Foliage",
+      "transform": {
+        "location_m": [
+          -11.1311,
+          14.8126,
+          3.8081
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          -106.0
+        ],
+        "scale": [
+          0.641,
+          0.641,
+          0.641
+        ]
+      },
+      "generated_by": {
+        "environment": "hill",
+        "kit": "hillside",
+        "part": "wall_tuft",
+        "piece": "shrub",
+        "repeat": 39
+      },
+      "zone": "zone_hillside"
     }
   ],
   "textures": [

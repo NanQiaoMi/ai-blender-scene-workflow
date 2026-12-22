@@ -240,7 +240,12 @@ def build_flowerbed(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         path += [(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, 0.0) for k in range(n)]
     if has_height and p.get("ashlar"):
         wall_w = PLANTER_ASHLAR_T
-        _ashlar_planter_ring(bm, w, d, bed_h, seed, kerb)
+        if p.get("stonework") == "rustic":
+            from blender_lib.kits.stonework import rubble_planter_ring
+
+            rubble_planter_ring(bm, w, d, bed_h, seed, kerb)
+        else:
+            _ashlar_planter_ring(bm, w, d, bed_h, seed, kerb)
     else:
         sec = _planter_wall_section(wall_w, bed_h) if has_height else _kerb_section()
         add_sweep(bm, sec, path, up=UP, closed_path=True, mat_idx=kerb)
