@@ -26,6 +26,7 @@ from blender_lib.kits.nature import (
     terrain_height,
     terrain_range,
 )
+from blender_lib.kits.tree_forms import TREE_FORMS
 from blender_lib.terrain_biome import generate_biome_scatter_points
 
 Rect = tuple[float, float, float, float]  # x0, y0, x1, y1 (terrain frame)
@@ -325,6 +326,10 @@ def _forest(
     groups: dict[tuple[str, int], list[tuple[Any, float, float]]] = {}
     broadleaf_levels = sc.get("broadleaf_levels")
     strata = bool(sc.get("strata", False))
+    tree_form = sc.get("tree_form", "plain")
+    if tree_form not in TREE_FORMS:
+        _issue(issues, env_id, "KIT_PARAM", f"scatter.tree_form must be one of {list(TREE_FORMS)}")
+    natural = tree_form == "natural"
     for i, (pt, pmix, steep, (s_lo, s_hi)) in enumerate(tagged):
         kind = "boulder" if pt["slope_deg"] > steep else _pick(pmix, _hash(i, seed, 21))
         if kind not in pmix:
@@ -336,6 +341,8 @@ def _forest(
             prm["levels"] = int(broadleaf_levels)
         if kind == "boulder" and strata:
             prm["strata"] = True
+        if natural and kind in ("broadleaf", "conifer"):
+            prm["form"] = "natural"
         first = (kind, var) not in groups
         scale = 1.0 if first else round(s_lo + (s_hi - s_lo) * _hash(i, seed, 23), 3)
         yaw = round(float(pt["yaw_deg"]), 1)
@@ -350,6 +357,8 @@ def _forest(
             prm["levels"] = int(broadleaf_levels)
         if kind == "boulder" and strata:
             prm["strata"] = True
+        if natural and kind in ("broadleaf", "conifer"):
+            prm["form"] = "natural"
         part = KitPart(
             part=f"{kind}_{var + 1}",
             piece=piece,

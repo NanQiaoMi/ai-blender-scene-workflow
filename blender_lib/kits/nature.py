@@ -25,6 +25,7 @@ from blender_lib.env_details import generate_tree_skeleton
 from blender_lib.kits.grounds import _hash
 from blender_lib.kits.measure import RecordingBMesh
 from blender_lib.kits.pieces import _idx
+from blender_lib.kits.tree_forms import grow_broadleaf, grow_conifer, is_natural
 from blender_lib.terrain_biome import sample_terrain_height
 
 Pt3 = tuple[float, float, float]
@@ -369,6 +370,9 @@ def _leaf_clump(bm, c: Pt3, s: float, seed: float, *, leaf: float, mat: int, fla
 
 
 def _grow_broadleaf(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    if is_natural(p):
+        grow_broadleaf(bm, p, mi, _tube)
+        return
     H = float(p.get("height", 7.0))
     seed = int(p.get("seed", 1))
     levels = int(p.get("levels", 3))
@@ -525,6 +529,9 @@ def build_tree_broadleaf(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> Non
 
 
 def _grow_conifer(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    if is_natural(p):
+        grow_conifer(bm, p, mi, _tube)
+        return
     H = float(p.get("height", 9.0))
     seed = int(p.get("seed", 1))
     bark = _idx(mi, "bark")
