@@ -221,6 +221,20 @@
       "texture": "stone_step_worn",
       "projection": "box",
       "variation": 0.6
+    },
+    "SLOT_TREE_LEAF": {
+      "family": "foliage",
+      "base_color": "#56683A",
+      "roughness": 0.62,
+      "translucency": 0.3,
+      "translucency_tint": "#8C9648"
+    },
+    "SLOT_CONIFER_FOLIAGE": {
+      "family": "foliage",
+      "base_color": "#3C4C32",
+      "roughness": 0.66,
+      "translucency": 0.15,
+      "translucency_tint": "#6A7842"
     }
   },
   "assign": [
