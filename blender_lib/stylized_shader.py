@@ -1224,7 +1224,12 @@ def add_directional_weathering_stack(
         nt.links.new(nrm_eps.outputs["Vector"], r_orig.inputs[1])
         ray_origin_out = r_orig.outputs["Vector"]
 
-    if use_raycast_occlusion:
+    # The Raycast node is 5.1+. On older Blender (the Mac previews) rain streaks lose the eave
+    # shelter and contact moss is left out; everything else in the stack is the same.
+    import bpy
+
+    has_raycast = hasattr(bpy.types, "ShaderNodeRaycast")
+    if use_raycast_occlusion and has_raycast:
         sky_rc = nt.nodes.new("ShaderNodeRaycast")
         sky_rc.only_local = False
         nt.links.new(ray_origin_out, sky_rc.inputs["Position"])
@@ -1364,7 +1369,7 @@ def add_directional_weathering_stack(
 
     # 5b. Proximity contact moss via downward world-space Raycast against neighboring surfaces
     contact_fac_out: Any | None = None
-    if contact_moss_strength > 0.0 and ray_origin_out is not None:
+    if contact_moss_strength > 0.0 and ray_origin_out is not None and has_raycast:
         c_rc = nt.nodes.new("ShaderNodeRaycast")
         c_rc.only_local = False
         nt.links.new(ray_origin_out, c_rc.inputs["Position"])

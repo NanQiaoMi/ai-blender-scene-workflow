@@ -54,7 +54,8 @@ SUBSCORE_WEIGHTS = {
     "layout": 0.18,
     "structure": 0.17,
     "detail": 0.20,
-    "elements": 0.30,
+    "elements": 0.15,
+    "match": 0.25,
     "tone": 0.10,
     "color": 0.05,
 }
@@ -64,9 +65,18 @@ SUBSCORE_WEIGHTS = {
 # the shipped v10 finals score layout 0.11-0.43, structure 0.08-0.11; unrelated refs score
 # structure <= 0.07. v2 (2026-12) raises every line so "roughly the same blocks in roughly the
 # right place" no longer passes; the same-image ceiling (0.94-0.96 overall) still leaves room.
+# ``element_match`` is the weighted share of elements whose crop matches the reference's (see
+# element_compare). ``elements`` only says "the right thing is in the right place": without this
+# line hillside Cam_01 passed ``primary`` at overall 0.818 with 1 of 11 elements matching.
 # ``p2_ok_rate`` is the share of P2 elements whose status is ``ok`` (P0/P1 must all be ok).
 DEFAULT_ACCEPTANCE: dict[str, dict[str, float]] = {
-    "clay": {"structure": 0.50, "detail": 0.70, "overall": 0.75, "p2_ok_rate": 0.80},
+    "clay": {
+        "structure": 0.50,
+        "detail": 0.70,
+        "overall": 0.75,
+        "p2_ok_rate": 0.80,
+        "element_match": 0.75,
+    },
     "lookdev": {
         "layout": 0.80,
         "structure": 0.60,
@@ -74,13 +84,14 @@ DEFAULT_ACCEPTANCE: dict[str, dict[str, float]] = {
         "color": 0.70,
         "overall": 0.82,
         "p2_ok_rate": 0.80,
+        "element_match": 0.80,
     },
 }
 
 # Sub-scores that count towards ``overall`` / acceptance in each mode (see module docstring).
 MODE_SUBSCORES = {
-    "clay": ("structure", "detail", "elements"),
-    "lookdev": ("layout", "structure", "detail", "elements", "tone", "color"),
+    "clay": ("structure", "detail", "elements", "match"),
+    "lookdev": ("layout", "structure", "detail", "elements", "match", "tone", "color"),
 }
 
 # --------------------------------------------------------------------------- stages (P5)
@@ -100,12 +111,15 @@ STAGE_MODE = {
 }
 STAGE_ACCEPTANCE: dict[str, dict[str, float]] = {
     "blockout": {"structure": 0.30},
-    "primary": {"structure": 0.40},
-    "secondary": {"structure": 0.45, "detail": 0.55},
+    "primary": {"structure": 0.40, "element_match": 0.40},
+    "secondary": {"structure": 0.45, "detail": 0.55, "element_match": 0.55},
     "tertiary": dict(DEFAULT_ACCEPTANCE["clay"]),
-    "material": {"color": 0.70, "detail": 0.80},
+    "material": {"color": 0.70, "detail": 0.80, "element_match": 0.75},
     "light": dict(DEFAULT_ACCEPTANCE["lookdev"]),
 }
+# Stages where every P0 element must match its reference crop: the main things in the picture
+# cannot be outvoted by props that happen to match.
+P0_MATCH_STAGES = ("tertiary", "material", "light")
 # Stages whose defaults are the full mode lines: ``shot_spec.acceptance[<mode>]`` applies too.
 _STAGE_INHERITS_MODE = {"tertiary": "clay", "light": "lookdev"}
 _LATE_FIXES = (
@@ -126,7 +140,8 @@ STAGE_RULES: dict[str, dict[str, Any]] = {
     "primary": {
         "blocking_priorities": ("P0", "P1"),
         "ok_statuses": ("ok",),
-        "drop_fixes": _LATE_FIXES,
+        # Elements must match from here on, so an element too plain to match stays on the list.
+        "drop_fixes": tuple(k for k in _LATE_FIXES if k != "element_detail"),
         "tone_gate": False,
     },
     "secondary": {
@@ -1130,10 +1145,15 @@ def score_shot(
         ]
     sub["elements"] = el["score"]
     sub["elements_detail"] = el
-    from blender_lib.element_compare import compare_elements, element_score
+    from blender_lib.element_compare import compare_elements, element_score, match_score
 
     ref_e, ren_e, _ = prepare_pair(ref, render, width=ELEMENT_ANALYSIS_WIDTH)
     sub["element_match"] = compare_elements(ref_e, ren_e, spec, el["elements"], mode=mode)
+    # Elements without a region have nothing in the reference to be compared with.
+    regioned = {e["id"] for e in spec.get("elements", []) if e.get("region")}
+    expected = [r for r in el["elements"] if r["id"] in regioned]
+    sub["match"] = match_score(sub["element_match"], expected)
+    matched = element_score(sub["element_match"], expected)
 
     if mode == "lookdev":
         cmp = compare_lighting_stats(
@@ -1166,6 +1186,16 @@ def score_shot(
         failures.append(
             f"P2 elements ok {p2_rate:.0%} < {p2_min:.0%}: {', '.join(el['p2_not_ok'])}"
         )
+    match_min = acceptance.get("element_match", 0)
+    if matched is not None and matched < match_min:
+        bad = [r["id"] for r in sub["element_match"] if r["failing"]]
+        failures.append(
+            f"elements matching the reference {matched:.0%} < {match_min:.0%}: {', '.join(bad)}"
+        )
+    if stage is None or stage in P0_MATCH_STAGES:
+        bad_p0 = [r["id"] for r in sub["element_match"] if r["failing"] and r["priority"] == "P0"]
+        if bad_p0:
+            failures.append(f"P0 elements do not match the reference: {', '.join(bad_p0)}")
     if probe is None and spec.get("elements"):
         failures.append("no probe: element checks unverified")
     tone_gate = rules["tone_gate"] if rules else mode == "lookdev"
@@ -1201,7 +1231,7 @@ def score_shot(
         "framing": {"search": sub["framing_search"], **sub["framing_verdict"]},
         "elements": el["elements"],
         "element_match": sub["element_match"],
-        "element_match_score": element_score(sub["element_match"]),
+        "element_match_score": matched,
         "tone": {k: sub[k] for k in ("tone_issues", "tone_deltas") if k in sub},
         "image_info": info,
     }

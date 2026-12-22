@@ -20,6 +20,7 @@ from blender_lib.shot_fidelity import (
 )
 from tools.manifest_tool import validate_manifest
 from tools.replicate import (
+    GATE_VERSION,
     current_stage,
     judge_iteration,
     main,
@@ -40,14 +41,18 @@ def test_stage_order_and_modes() -> None:
 
 def test_stage_acceptance_defaults_and_overrides() -> None:
     assert stage_acceptance("blockout") == {"structure": 0.30}
-    assert stage_acceptance("secondary") == {"structure": 0.45, "detail": 0.55}
+    assert stage_acceptance("secondary") == {
+        "structure": 0.45,
+        "detail": 0.55,
+        "element_match": 0.55,
+    }
     assert stage_acceptance("tertiary") == DEFAULT_ACCEPTANCE["clay"]
     assert stage_acceptance("light") == DEFAULT_ACCEPTANCE["lookdev"]
     spec = {"acceptance": {"clay": {"detail": 0.6}, "primary": {"structure": 0.35}}}
     # Whole-mode overrides feed the full-line stages only; stage overrides win.
     assert stage_acceptance("tertiary", spec)["detail"] == 0.6
     assert stage_acceptance("secondary", spec)["detail"] == 0.55
-    assert stage_acceptance("primary", spec) == {"structure": 0.35}
+    assert stage_acceptance("primary", spec) == {"structure": 0.35, "element_match": 0.40}
     spec2 = {"acceptance": {"clay": {"detail": 0.6}, "tertiary": {"detail": 0.65}}}
     assert stage_acceptance("tertiary", spec2)["detail"] == 0.65
     with pytest.raises(ValueError):
@@ -149,7 +154,14 @@ def test_without_stage_behaviour_is_unchanged() -> None:
 
 def _h(i: int, stage: str | None, passed: bool, overall: float = 0.5) -> dict:
     mode = STAGE_MODE.get(stage or "", "clay")
-    return {"iter": i, "stage": stage, "mode": mode, "passed": passed, "overall": overall}
+    return {
+        "iter": i,
+        "stage": stage,
+        "mode": mode,
+        "passed": passed,
+        "overall": overall,
+        "gate_version": GATE_VERSION,
+    }
 
 
 def test_current_stage_advances_only_on_pass() -> None:

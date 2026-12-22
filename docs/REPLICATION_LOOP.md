@@ -66,7 +66,7 @@ Blender 查找顺序：`--blender` → 环境变量 `BLENDER_BIN` → macOS `/Ap
 
 每轮产物在 `scenes/<scene>/qa/replication/<cam>/iter_NNN/`（不进 git）：`render.png`、`probe.json`、`scorecard.json`、`report.md`、`diagnostic.png`（参考图 | 渲染图+元素框 | 细节热力图）、`element_crops.png`（逐元素：参考裁切 | 渲染裁切 + 四项指标）、`fixes.json`（结构化修复单）、`blender.log`。
 
-材质、光影两个阶段不必再先手工做一个 lookdev `.blend`：不传 `--blend` 时，探针用 `--mode preview` 渲染——总装后保留真实材质，灯光与粘土图相同（天光 + 太阳灯 + 自动曝光），用 EEVEE 出图。传了 `--blend` 时，照旧按原样渲染该文件。台账 `scenes/<scene>/replication/<cam>.ledger.jsonl` **要提交**，它记录每轮的分数、改了哪些文件、git 版本和判定。
+材质、光影两个阶段不必再先手工做一个 lookdev `.blend`：不传 `--blend` 时，探针用 `--mode preview` 渲染——总装后按 `lookdev.json` 套上材质、贴图、指派规则、倒角和场景钩子（与成片共用 `lookdev_runtime.dress_scene`；雾体积和 `before_mood` 钩子除外），灯光与粘土图相同（天光 + 太阳灯 + 自动曝光），用 EEVEE 出图。没有套上材质的预览不能过线，`lookdev.json` 有错误时探针直接失败。传了 `--blend` 时，照旧按原样渲染该文件。台账 `scenes/<scene>/replication/<cam>.ledger.jsonl` **要提交**，它记录每轮的分数、改了哪些文件、git 版本和判定。
 
 ## 3. 分项指标（`blender_lib/shot_fidelity.py`，纯 numpy）
 
@@ -75,24 +75,26 @@ Blender 查找顺序：`--blender` → 环境变量 `BLENDER_BIN` → macOS `/Ap
 | `layout` | 眯眼图（模糊对数亮度）的相关系数（**仅 lookdev**） | 机位错、大体块缺失、明暗分布不同 | 0.18 |
 | `structure` | 按 4 个方向拆开的模糊边缘图的相关系数 | 透视/构图漂移、屋顶形态不对（坡顶 vs 四坡顶） | 0.17 |
 | `detail` | 参考图「忙」的格子里，渲染图的边缘能量够不够 | **方块世界**：平板墙、无线脚、无杂物；不足的格子映射回覆盖它的元素 | 0.20 |
-| `elements` | 探针：每个 P0/P1/P2 元素是否可见、在不在指定区域、实例数够不够、是不是白模代理 | 缺门廊、缺课桌、`_MISSING_PROXY` 占位 | 0.30 |
+| `elements` | 探针：每个 P0/P1/P2 元素是否可见、在不在指定区域、实例数够不够、是不是白模代理 | 缺门廊、缺课桌、`_MISSING_PROXY` 占位 | 0.15 |
+| `match` | 每个元素的裁切图和参考有多像（见下文元素级裁切比对），按离达标线多近给部分分 | 东西在对的位置，但不是那个东西 | 0.25 |
 | `tone` | `tone_stats.compare_lighting_stats` 的问题数（仅 lookdev） | 灰平光、暗部不够深、色温错 | 0.10 |
 | `color` | 去掉整体亮度偏移后的格子 CIELAB ΔE 中位数（仅 lookdev） | 墙色、屋顶色不对 | 0.05 |
 
-`clay` 模式没有固有色，所以不算 `layout` / `tone` / `color`，只算 `structure` / `detail` / `elements`，总分按在场指标的权重重新归一；`layout` 只作为 `info.layout` 参考。原因：粘土会把深色木课桌、地板变成浅灰，明暗关系反过来——同一台相机，Cam_01 粘土图与参考图的眯眼相关系数是 −0.41，成片是 +0.40。
+`clay` 模式没有固有色，所以不算 `layout` / `tone` / `color`，只算 `structure` / `detail` / `elements` / `match`，总分按在场指标的权重重新归一；`layout` 只作为 `info.layout` 参考。原因：粘土会把深色木课桌、地板变成浅灰，明暗关系反过来——同一台相机，Cam_01 粘土图与参考图的眯眼相关系数是 −0.41，成片是 +0.40。
 
 元素状态：`ok` / `misplaced`（在画面里但不在指定区域）/ `too_few`（实例数不够 `min_count`）/ `occluded`（在视锥内但被挡）/ `missing` / `blockout_proxy`（只有白模占位）/ `asset_missing`（清单里没有这个资产 = 设计缺口）/ `unverified`（没有探针）。
 
 ### 达标线（v2，2026-12 提高）
 
-| 模式 | layout | structure | detail | color | overall |
-| --- | --- | --- | --- | --- | --- |
-| clay | – | 0.50 | 0.70 | – | 0.75 |
-| lookdev | 0.80 | 0.60 | 0.80 | 0.70 | 0.82 |
+| 模式 | layout | structure | detail | color | element_match | overall |
+| --- | --- | --- | --- | --- | --- | --- |
+| clay | – | 0.50 | 0.70 | – | 0.75 | 0.75 |
+| lookdev | 0.80 | 0.60 | 0.80 | 0.70 | 0.80 | 0.82 |
 
 另外要求：
 
 - 所有 P0/P1 元素状态为 `ok`；
+- `element_match`（和参考相像的元素占比，按 P0/P1/P2 = 3/2/1 加权）达标，且没有不像参考的 P0 元素；
 - P2 元素中 `ok` 的比例 ≥ 80%（`p2_ok_rate`，报告里单列一行；没有 P2 元素或没有探针时不判）。
 
 v1 线（clay 0.40 / 0.60 / 0.65，lookdev 0.70 / 0.50 / 0.70 / 0.60 / 0.72）只能把"大块体位置差不多"的镜头放过去，细节被省略也能过，所以整体上调。同图上限仍是 0.94–0.96，留有余量。单个镜头可以在 `shot_spec.acceptance.<mode>` 覆盖阈值（含 `p2_ok_rate`），必须写明原因。
@@ -115,14 +117,14 @@ v1 线（clay 0.40 / 0.60 / 0.65，lookdev 0.70 / 0.50 / 0.70 / 0.60 / 0.72）�
 
 做法：每个在画面里且位置正确（`ok` / `too_few`）、写了 `region` 的元素，按两个框各裁一块：
 - 从参考图按 `region` 裁，也就是它**应在**的位置；
-- 从渲染图按探针 bbox 裁，也就是它**实际**的位置。
+- 从渲染图按探针 bbox 裁，也就是它**实际**的位置；再按同一个 `region` 裁一次，两者取更像的那次（`align` 记录用了哪一种）。只用 bbox 会冤枉被遮挡、被画框切掉一半的元素。
 
 两块缩放到同一尺寸后比较以下几项：
 
 | 指标 | 看什么 | 线 |
 | --- | --- | --- |
 | `edges` | 4 方向模糊边缘图的相关系数，按整体均值归一（粘土对纹理也成立） | 0.40 |
-| `orient` | 8 档边缘方向直方图的重合度（坡顶 vs 平顶、竖条 vs 面板） | 0.85 |
+| `orient` | 8 档边缘方向直方图的重合度（坡顶 vs 平顶、竖条 vs 面板） | 粘土 0.80 / lookdev 0.85 |
 | `detail` | 裁切内 渲染/参考 的边缘能量比 ÷ 整帧的同一比值（这个元素是否和画面其他部分一样"忙"；原始比值记为 `detail_abs`） | 粘土 0.45 / lookdev 0.60 |
 | `color` | 去掉亮度偏移后的 CIELAB ΔE 中位数（仅 lookdev） | 0.60 |
 
@@ -133,13 +135,14 @@ v1 线（clay 0.40 / 0.60 / 0.65，lookdev 0.70 / 0.50 / 0.70 / 0.60 / 0.72）�
 不在画面里、被挡、错位、白模占位的元素不做比对，因为它们已有更靠前的修复：先把元素放到位，再评它的外形。
 
 元素比对的结果用法：
-- 写进 scorecard 的 `element_match` 和 `element_match_score`，**只作参考，不计入 overall，也不卡线**。要等它在真实渲染上多标定几轮，再决定是否作为门禁。
+- 写进 scorecard 的 `element_match`（逐元素）和 `element_match_score`（达标占比）。**从 `primary` 起卡线，并以 `match` 计入 overall**（2026-12-21 起，ADR-028）。写了 `region` 却缺失、被挡、错位或只有白模的元素按"不像"计。
+- 森林、灌木、地形等有机元素（`shape: "organic"`，资产全属 `04_Foliage` / `07_Horizon` 时自动判定）不卡 `edges`：两棵树的枝叶轮廓本来就不会重合。
 - 不达标的指标会变成修复：
   - `detail` 不达标 → `element_detail`。这一条优先：没有边缘的裁切无法比外形，`edges` 必然接近 0。
   - 否则 `edges` / `orient` 不达标 → `element_shape`；`color` 不达标 → `element_color`。
   - 出了 `framing` 修复（相机确实偏了，见下节）时，不出 `element_shape`：相机不对，裁切对不上，外形无从判断。结构分低但相机没偏时照常出。
 - `detail` 用相对值的原因：Cam_01 首轮实跑（2026-12，EEVEE 粘土，iter 7）时，粘土图整体发灰（D5 处理这个问题），所有元素的原始比值都在 0.04–0.35。改成相对整帧后，只剩黑板和墙上地图被标出。这两样在粘土图里确实是平板，参考图里却有画框、粉笔字和印刷内容。
-- 白模阶段不出外形、细节修复；中形之前不出细节修复。
+- 白模阶段不出外形、细节修复；中形之前不出整帧细节修复（元素自己的 `element_detail` 从大形起就出，因为它会卡线）。
 
 ### 结构分低：怪相机还是怪模型
 
@@ -289,15 +292,16 @@ v1 线（clay 0.40 / 0.60 / 0.65，lookdev 0.70 / 0.50 / 0.70 / 0.60 / 0.72）�
 | 阶段 | 渲染模式 | 默认过线 | 卡住过线的元素 | 修复清单里不出现 |
 |---|---|---|---|---|
 | `blockout` 白模 | 粘土 | structure ≥ 0.30 | P0 全部 ok（白模代理也算 ok） | 白模代理、细节、光影、颜色 |
-| `primary` 大形 | 粘土 | structure ≥ 0.40 | P0 / P1 全部 ok | 细节、光影、颜色 |
-| `secondary` 中形 | 粘土 | structure ≥ 0.45、detail ≥ 0.55 | P0 / P1 全部 ok | 光影、颜色 |
-| `tertiary` 小形 | 粘土 | 粘土 v2 达标线（structure 0.50 / detail 0.70 / overall 0.75） | P0 / P1 全部 ok | 光影、颜色 |
-| `material` 材质 | 成片 | color ≥ 0.70、detail ≥ 0.80 | P0 / P1 全部 ok | 光影 |
+| `primary` 大形 | 粘土 | structure ≥ 0.40、element_match ≥ 0.40 | P0 / P1 全部 ok | 整帧细节、光影、颜色（元素细节照常出） |
+| `secondary` 中形 | 粘土 | structure ≥ 0.45、detail ≥ 0.55、element_match ≥ 0.55 | P0 / P1 全部 ok | 光影、颜色 |
+| `tertiary` 小形 | 粘土 | 粘土 v2 达标线（structure 0.50 / detail 0.70 / overall 0.75 / element_match 0.75），P0 元素全部像参考 | P0 / P1 全部 ok | 光影、颜色 |
+| `material` 材质 | 成片 | color ≥ 0.70、detail ≥ 0.80、element_match ≥ 0.75，P0 元素全部像参考 | P0 / P1 全部 ok | 光影 |
 | `light` 光影 | 成片 | 成片 v2 达标线（含影调门禁） | P0 / P1 全部 ok | — |
 
 - **白模阶段不看 layout（布局）分**：粘土模式本来就不算布局分（粘土图和彩色参考图的亮度分布没法直接比），所以白模用「structure ≥ 0.30 + P0 元素全部到位（白模代理算到位）」代替最初设想的「layout ≥ 0.60」。机位对不对由相机反求（`match-camera`）和 P0 元素框负责。
 - **单镜头改线**：在 `shot_spec.acceptance` 里按阶段名写，例如 `"acceptance": {"secondary": {"detail": 0.5}}`。`tertiary` 先继承 `acceptance.clay`，`light` 先继承 `acceptance.lookdev`，再叠加同名阶段的覆盖。
 - **自动升级**：某阶段过线后，台账这一轮记 `advance_to: <下一阶段>`，下一次 `run` / `score` 不带 `--stage` 就从下一阶段开始。只有 `light` 过线才会进入 `ready_for_human_review`。
+- **旧的过线不再算数**：台账里 `gate_version` < 2 的 `primary` 及之后阶段的过线，是在不看"像不像"时给的，镜头会自动退回最早一个需要重过的阶段；白模过线和相机锁不受影响。
 - **手动切换**：`--stage <阶段>` 可以随时退回之前的阶段（例如材质阶段发现形体问题，退回 `secondary`）；跳到还没到的阶段必须加 `--force`，台账会记 `stage_forced: true`。
 - **台账只和同阶段比**：baseline / improved / regressed / stalled 只在同一阶段、同一量具的轮次之间判定。老台账里没有 `stage` 的轮次不参与阶段判定，这些镜头从 `blockout` 开始。
 - **一次性对比打分**：`score --mode <模式> --no-record` 的模式和当前阶段不一致时（例如镜头还在白模阶段，却要给两张成片对比打分），按该模式的最终达标线打分，不分阶段、不写台账、不升级；要记台账就必须和阶段一致。

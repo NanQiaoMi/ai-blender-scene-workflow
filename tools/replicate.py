@@ -105,7 +105,17 @@ STAGE_LOCKS: dict[str, dict[str, Any]] = {
 # Files whose content defines "the measuring instrument". Scores are only comparable between
 # iterations measured with the same instrument: fixing the probe's clay pass or a metric changes
 # every score, and must not be judged as a model regression or improvement.
-INSTRUMENT_FILES = ("blender_lib/shot_fidelity.py", "tools/blender_shot_probe.py")
+INSTRUMENT_FILES = (
+    "blender_lib/shot_fidelity.py",
+    "blender_lib/element_compare.py",
+    "tools/blender_shot_probe.py",
+)
+# Bumped when a stage pass starts to mean more. 2 = elements must match their reference crops
+# and lookdev previews carry the scene's real materials; earlier passes of the stages those
+# rules cover are re-checked instead of trusted.
+GATE_VERSION = 2
+GATED_STAGES = ("primary", "secondary", "tertiary", "material", "light")
+ORGANIC_COLLECTIONS = {"04_Foliage", "07_Horizon"}
 DEFAULT_BLENDER_CANDIDATES = (
     "/Applications/Blender.app/Contents/MacOS/Blender",
     r"D:\Blender 5.1\blender.exe",
@@ -418,15 +428,20 @@ def _snapshot_drifted(prev: dict[str, Any], cur: dict[str, Any], tol: float = 1e
     return drifted
 
 
+def stage_passed(entry: dict[str, Any], stage: str) -> bool:
+    """``entry`` passed ``stage`` under today's gate (see ``GATE_VERSION``)."""
+    if entry.get("stage") != stage or not entry.get("passed"):
+        return False
+    return stage not in GATED_STAGES or int(entry.get("gate_version") or 1) >= GATE_VERSION
+
+
 def locked_stages(history: list[dict[str, Any]], stage: str | None) -> list[str]:
     """Passed lock-owning stages strictly preceding ``stage`` in the progression."""
     if stage is None or stage not in STAGES:
         return []
     idx = STAGES.index(stage)
     return [
-        s
-        for s in STAGES[:idx]
-        if s in STAGE_LOCKS and any(h.get("stage") == s and h.get("passed") for h in history)
+        s for s in STAGES[:idx] if s in STAGE_LOCKS and any(stage_passed(h, s) for h in history)
     ]
 
 
@@ -495,8 +510,7 @@ def check_stage_locks(
         t_passed = [
             h
             for h in history
-            if h.get("stage") == "tertiary"
-            and h.get("passed")
+            if stage_passed(h, "tertiary")
             and isinstance((h.get("scores") or {}).get("structure"), (int, float))
         ]
         if t_passed:
@@ -528,14 +542,46 @@ def current_stage(history: list[dict[str, Any]]) -> str:
 
     Entries without ``stage`` (ledgers from before staging) are ignored, so such cameras
     start at ``blockout``. A passed ``light`` stays at ``light`` (ready for human review).
+    A stage whose only passes predate the current gate is run again before anything after it.
     """
     staged = [h for h in history if h.get("stage") in STAGES]
     if not staged:
         return STAGES[0]
     last = staged[-1]
+    for s in STAGES[: STAGES.index(last["stage"]) + 1]:
+        runs = [h for h in staged if h["stage"] == s]
+        if any(h.get("passed") for h in runs) and not any(stage_passed(h, s) for h in runs):
+            return s
     if last.get("passed"):
         return next_stage(last["stage"]) or last["stage"]
     return last["stage"]
+
+
+def spec_with_shapes(spec: dict[str, Any], manifest: dict[str, Any]) -> dict[str, Any]:
+    """``spec`` with ``shape: "organic"`` on elements made only of foliage / terrain assets
+    (an explicit ``shape`` in the shot_spec wins)."""
+    col = {a["id"]: a.get("collection") for a in manifest.get("assets", [])}
+    elements = []
+    for el in spec.get("elements", []):
+        cols = {col.get(a) for a in el.get("assets", [])}
+        if "shape" not in el and cols and cols <= ORGANIC_COLLECTIONS:
+            el = {**el, "shape": "organic"}
+        elements.append(el)
+    return {**spec, "elements": elements} if "elements" in spec else spec
+
+
+def preview_problem(probe: dict[str, Any] | None, mode: str | None) -> str | None:
+    """Why a lookdev score of this render would be meaningless (``None`` = fine).
+
+    A preview that never got lookdev.json shows the assets' placeholder greys; scoring it as
+    ``material`` / ``light`` sends the loop after colours and lights that are not in the picture.
+    """
+    if mode != "lookdev" or (probe or {}).get("render", {}).get("mode") != "preview":
+        return None
+    look = (probe or {}).get("assembly", {}).get("lookdev")
+    if not look or not look.get("slots_bound"):
+        return "preview was rendered without the scene's lookdev.json materials: re-run the probe"
+    return None
 
 
 def resolve_stage(
@@ -819,13 +865,17 @@ def score_and_record(
     card = score_shot(
         _load_rgb(ref_path),
         _load_rgb(render),
-        spec,
+        spec_with_shapes(spec, manifest),
         mode=mode,
         probe=probe,
         manifest_asset_ids=asset_ids,
         stage=stage,
         camera_check=camera_check(cam),
     )
+    undressed = preview_problem(probe, mode)
+    if undressed:
+        card["failures"].append(undressed)
+        card["passed"] = False
     locks_active = locked_stages(history, stage)
     lock_violations = check_stage_locks(manifest, cam_id, history, card, stage, unlock=unlock)
     if lock_violations:
@@ -852,6 +902,7 @@ def score_and_record(
         "mode": mode,
         "stage": stage,
         "instrument": instrument_version(),
+        "gate_version": GATE_VERSION,
         "overall": card["overall"],
         "scores": card["scores"],
         "passed": card["passed"],

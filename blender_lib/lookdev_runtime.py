@@ -513,7 +513,11 @@ def _bind_slots(ctx: LookdevContext) -> dict[str, int]:
     slot_mats = {n: m for n, m in ctx.materials.items() if n.startswith("SLOT_")}
     counts = bind_material_library(slot_mats)
     # Imported placeholders are now orphans: drop them and give library materials the clean name.
+    # A library material no object uses yet has no users either; hooks may bind a second time.
+    library = {mat.as_pointer() for mat in slot_mats.values()}
     for mat in list(bpy.data.materials):
+        if mat.as_pointer() in library:
+            continue
         if mat.users == 0 and normalize_slot(mat.name) in slot_mats:
             bpy.data.materials.remove(mat)
     for name, mat in slot_mats.items():
@@ -586,10 +590,11 @@ def _box_mesh(name: str, lo: list[float], hi: list[float]) -> Any:
     return mesh
 
 
-def _add_atmosphere(ctx: LookdevContext) -> dict[str, int]:
+def _add_atmosphere(ctx: LookdevContext, *, volumes: bool = True) -> dict[str, int]:
     atmo = ctx.plan["atmosphere"]
     col = ensure_collection(ATMOSPHERE_COLLECTION)
-    for vol in atmo["volumes"]:
+    vols = atmo["volumes"] if volumes else []
+    for vol in vols:
         obj = bpy.data.objects.new(
             vol["name"], _box_mesh(f"{vol['name']}_Mesh", vol["min_m"], vol["max_m"])
         )
@@ -643,7 +648,7 @@ def _add_atmosphere(ctx: LookdevContext) -> dict[str, int]:
         obj.rotation_euler = [math.radians(a) for a in spec.get("rotation_deg", (0.0, 0.0, 0.0))]
         light_col.objects.link(obj)
         _tag_moods(obj, spec.get("moods"))
-    return {k: len(atmo[k]) for k in ("volumes", "motes", "lights")}
+    return {"volumes": len(vols), "motes": len(atmo["motes"]), "lights": len(atmo["lights"])}
 
 
 def _set_mood_visibility(mood: str) -> None:
@@ -671,6 +676,80 @@ def _rel(path: Path, base: Path) -> str:
         return path.name
 
 
+def dress_scene(ctx: LookdevContext, hooks: Any, *, volumes: bool = True) -> None:
+    """Turn an assembled scene (placeholder ``SLOT_*`` materials) into the lookdev'd one.
+
+    Scatter, materials, slot binding, assign rules, bevel, atmosphere and the scene hooks: all
+    of ``lookdev.json`` except lights per mood and rendering. Shared by the final render and
+    the replication loop's preview, so both show the same surfaces. ``volumes=False`` leaves
+    out the haze boxes (the probe's camera rays would hit them instead of the assets).
+    """
+    from blender_lib.scene_assembler import find_unbound_material_slots
+
+    plan, report = ctx.plan, ctx.report
+    if plan["atmosphere"].get("instance_scatter_systems", True):
+        report["scatter_instances"] = _instance_scatter(ctx)
+    _call_hook(hooks, "after_assembly", ctx)
+
+    # Materials, SLOT binding, assign rules, bevel.
+    original = {o.name: _slot_names(o) for o in _mesh_objects()}
+    for name, rec in plan["materials"].items():
+        ctx.materials[name] = build_material(name, rec, ctx, hooks)
+    report["slots_bound"] = _bind_slots(ctx)
+    report["assign"] = _apply_assign(ctx, original)
+    report["bevel_objects"] = _apply_bevel(ctx)
+
+    # Atmosphere, hook, empty slots.
+    report["atmosphere"] = _add_atmosphere(ctx, volumes=volumes)
+    _call_hook(hooks, "after_lookdev", ctx)
+    report["none_slots"] = none_slots = find_unbound_material_slots()
+    if none_slots:
+        report["warnings"].append(f"{len(none_slots)} material slots are empty")
+    print(f"[lookdev] NONE_SLOTS: {none_slots}")
+
+
+def dress_for_preview(
+    manifest_path: Path, info: dict[str, Any], camera: str, *, mood: str = "day"
+) -> dict[str, Any]:
+    """Apply ``lookdev.json`` to the scene ``assemble_scene`` just built (replication preview).
+
+    Lights stay with the caller (the probe's rig), so the ``before_mood`` hook is not run.
+    Raises on a broken lookdev plan: a preview without its materials must never be scored.
+    """
+    manifest_path = Path(manifest_path).resolve()
+    scene_dir = manifest_path.parent
+    plan = plan_from_manifest_path(manifest_path, validate=True)
+    errors = [f"{i['code']}: {i['message']}" for i in plan["issues"] if i["level"] == "error"]
+    if errors:
+        raise RuntimeError("lookdev plan has errors: " + "; ".join(errors))
+    report: dict[str, Any] = {"errors": [], "warnings": []}
+    ctx = LookdevContext(
+        manifest_path=manifest_path,
+        manifest=json.loads(manifest_path.read_text(encoding="utf-8")),
+        plan=plan,
+        scene_dir=scene_dir,
+        texture_dir=scene_dir / plan["texture_dir"],
+        scene=bpy.context.scene,
+        report=report,
+        cams={camera},
+        moods={mood},
+        render=False,
+    )
+    ctx.cameras = _camera_objects(info)
+    dress_scene(ctx, _load_hooks(plan, scene_dir), volumes=False)
+    _set_mood_visibility(mood)
+    slots = [r for r in plan["materials"].values() if r["is_slot"]]
+    return {
+        "materials": len(ctx.materials),
+        "slots_bound": sum(report["slots_bound"].values()),
+        "textured": sum(1 for r in slots if r["files"].get("albedo")),
+        "slots": len(slots),
+        "bevel_objects": report["bevel_objects"],
+        "none_slots": len(report["none_slots"]),
+        "warnings": report["warnings"][:20],
+    }
+
+
 def run_lookdev(
     manifest_path: Path,
     *,
@@ -688,7 +767,6 @@ def run_lookdev(
     from blender_lib.scene_assembler import (
         assemble_scene,
         find_stale_assets,
-        find_unbound_material_slots,
         rebuild_stale_assets,
     )
 
@@ -738,26 +816,7 @@ def run_lookdev(
     ctx.cameras = _camera_objects(info)
     report["assembled"] = len(info["assembled_assets"])
     report["missing_assets"] = info["missing_assets"]
-    if plan["atmosphere"].get("instance_scatter_systems", True):
-        report["scatter_instances"] = _instance_scatter(ctx)
-    _call_hook(hooks, "after_assembly", ctx)
-
-    # 3-4. Materials, SLOT binding, assign rules, bevel.
-    original = {o.name: _slot_names(o) for o in _mesh_objects()}
-    for name, rec in plan["materials"].items():
-        ctx.materials[name] = build_material(name, rec, ctx, hooks)
-    report["slots_bound"] = _bind_slots(ctx)
-    report["assign"] = _apply_assign(ctx, original)
-    report["bevel_objects"] = _apply_bevel(ctx)
-
-    # 5. Atmosphere, hook, empty slots.
-    report["atmosphere"] = _add_atmosphere(ctx)
-    _call_hook(hooks, "after_lookdev", ctx)
-    none_slots = find_unbound_material_slots()
-    report["none_slots"] = none_slots
-    if none_slots:
-        report["warnings"].append(f"{len(none_slots)} material slots are empty")
-    print(f"[lookdev] NONE_SLOTS: {none_slots}")
+    dress_scene(ctx, hooks)
 
     # 6. Moods and shots.
     shots = [

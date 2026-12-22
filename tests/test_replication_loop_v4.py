@@ -32,6 +32,7 @@ def _h(
         "passed": passed,
         "scores": scores or {"layout": overall, "structure": overall},
         "instrument": instrument,
+        "gate_version": rp.GATE_VERSION,
     }
     if top_fixes is not None:
         entry["top_fixes"] = top_fixes

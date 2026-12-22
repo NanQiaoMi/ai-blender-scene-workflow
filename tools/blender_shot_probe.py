@@ -11,7 +11,8 @@ Usage::
         --manifest scenes/<scene>/scene_manifest.json --camera Cam_01_ClassroomHero \\
         --out qa/probe.json --assemble [--render qa/clay.png --mode clay --res 768]
 
-    # Lookdev stages without a scene file: same assembly + light, real materials (EEVEE preview)
+    # Lookdev stages without a scene file: same assembly + light, dressed
+    # with lookdev.json: materials, textures, assign rules, bevel, hooks (EEVEE preview)
     #   ... --assemble --render qa/preview.png --mode preview
 
     # Or probe an already lookdev'd scene file as-is:
@@ -345,8 +346,10 @@ def render_frame(
             scene.eevee.taa_render_samples = args.samples
         if args.mode == "clay":
             info["clay_slots"] = _apply_clay(_clay_material())
+        # An assembled scene is always lit by the shot rig: lamps that lookdev.json or a hook
+        # added are extras, not the key light. Only an opened .blend may bring its own.
         has_light = any(o.type == "LIGHT" for o in scene.objects)
-        if not has_light:
+        if args.assemble or not has_light:
             info.update(_light_and_expose(scene, manifest, args, cam_cfg))
     scene.render.image_settings.file_format = "PNG"
     args.render.parent.mkdir(parents=True, exist_ok=True)
@@ -443,6 +446,11 @@ def main() -> int:
             "assembled": len(res.get("assembled_assets", [])),
             "missing_proxies": [n[: -len(PROXY_SUFFIX)] for n in res.get("missing_assets", [])],
         }
+        if args.mode == "preview" and args.render is not None:
+            from blender_lib.lookdev_runtime import dress_for_preview
+
+            assembly["lookdev"] = dress_for_preview(manifest_path, res, args.camera)
+            print(f"[probe] lookdev applied: {assembly['lookdev']}")
     if args.hide:
         assembly.update(_hide_instances(args.hide))
         print(f"[probe] hidden for A/B: {assembly['hidden']} missing: {assembly['hide_missing']}")
