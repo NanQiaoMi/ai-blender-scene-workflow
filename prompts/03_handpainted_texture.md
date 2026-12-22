@@ -16,7 +16,7 @@ Physical PBR & Tiling Rules (CRITICAL):
 - Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.
 - PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.
 - Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.
-- Rich micro-detail for Bump/Normal/Roughness derivation: crisp mortar/plank grooves, tactile paint flecks, wood fibers, aggregate chips, or patina grain.
+- Rich micro-detail for Bump/Normal/Roughness derivation: tactile paint flecks, wood fibers, aggregate chips, pits, or patina grain. Draw mortar joints, plank gaps or tile outlines ONLY if the material description asks for them; otherwise they are modelled in 3D and must not appear.
 - Exact real-world physical patch represented by one tile: {tile_size_m} meters x {tile_size_m} meters.
 ```
 

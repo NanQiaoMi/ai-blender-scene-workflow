@@ -282,6 +282,16 @@
         "min_refl": {"type": "number", "minimum": 0, "maximum": 1},
         "max_refl": {"type": "number", "minimum": 0, "maximum": 1},
         "waviness": {"type": "number", "minimum": 0},
+        "projection": {
+          "enum": ["uv", "box", "world"],
+          "description": "How a textured material is laid out. uv (default): the mesh UVs. box: object-space triplanar in real metres (tile size from the texture), shifted per object so repeated parts differ; independent of UV density. world: the same in world space, continuous across neighbouring instances (roads, paving, ground; objects should not be rotated)."
+        },
+        "variation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Per-object brightness / hue / roughness difference plus fine surface grain (0 = off, 0.5 = typical masonry)."
+        },
         "builder": {"type": "string", "description": "kind=hook: calls build_<builder>(ctx, spec) in the hooks module."}
       }
     }

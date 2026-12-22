@@ -1,0 +1,163 @@
+{
+  "defaults": {
+    "quality": "high"
+  },
+  "jobs": [
+    {
+      "id": "tex__stone_wall_face",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "size": "1024x1024",
+      "quality": "high",
+      "out": "textures/stone_wall_face_albedo.png",
+      "variants": 3,
+      "prompt": "Using the attached material board / concept image strictly as the color-palette, era patina, and brushwork anchor, generate a flat, top-down, SEAMLESSLY TILEABLE 2D PBR albedo texture map for: stone wall face (weathered warm grey-buff granite of an old hillside retaining wall; chisel-dressed rough face with pitting, mineral streaks, sparse dry lichen and faint moss stains; no joints, no block edges and no mortar lines: the blocks themselves are modelled in 3D, this is only the stone face).\n\nPhysical PBR & Tiling Rules (CRITICAL):\n- Strictly orthographic flat 2D surface filling 100% of the square frame edge-to-edge (zero borders, zero perspective tilt, zero vignette).\n- Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.\n- PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.\n- Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.\n- Rich micro-detail for Bump/Normal/Roughness derivation: tactile paint flecks, wood fibers, aggregate chips, pits, or patina grain. Draw mortar joints, plank gaps or tile outlines ONLY if the material description asks for them; otherwise they are modelled in 3D and must not appear.\n- Exact real-world physical patch represented by one tile: 3.0 meters x 3.0 meters."
+    },
+    {
+      "id": "tex__stone_step_worn",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "size": "1024x1024",
+      "quality": "high",
+      "out": "textures/stone_step_worn_albedo.png",
+      "variants": 3,
+      "prompt": "Using the attached material board / concept image strictly as the color-palette, era patina, and brushwork anchor, generate a flat, top-down, SEAMLESSLY TILEABLE 2D PBR albedo texture map for: stone step worn (foot-worn granite stair stone, warm grey-brown; smooth polished patches between rougher pecked areas, small chips, dirt in the pits; no joints, no block edges and no mortar lines: the blocks themselves are modelled in 3D, this is only the stone face).\n\nPhysical PBR & Tiling Rules (CRITICAL):\n- Strictly orthographic flat 2D surface filling 100% of the square frame edge-to-edge (zero borders, zero perspective tilt, zero vignette).\n- Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.\n- PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.\n- Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.\n- Rich micro-detail for Bump/Normal/Roughness derivation: tactile paint flecks, wood fibers, aggregate chips, pits, or patina grain. Draw mortar joints, plank gaps or tile outlines ONLY if the material description asks for them; otherwise they are modelled in 3D and must not appear.\n- Exact real-world physical patch represented by one tile: 1.0 meters x 1.0 meters."
+    },
+    {
+      "id": "tex__stone_paving_worn",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "size": "1024x1024",
+      "quality": "high",
+      "out": "textures/stone_paving_worn_albedo.png",
+      "variants": 3,
+      "prompt": "Using the attached material board / concept image strictly as the color-palette, era patina, and brushwork anchor, generate a flat, top-down, SEAMLESSLY TILEABLE 2D PBR albedo texture map for: stone paving worn (old street paving stone, warm grey-buff, softly worn and dusty with hairline cracks and darker damp blotches; no joints, no block edges and no mortar lines: the blocks themselves are modelled in 3D, this is only the stone face).\n\nPhysical PBR & Tiling Rules (CRITICAL):\n- Strictly orthographic flat 2D surface filling 100% of the square frame edge-to-edge (zero borders, zero perspective tilt, zero vignette).\n- Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.\n- PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.\n- Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.\n- Rich micro-detail for Bump/Normal/Roughness derivation: tactile paint flecks, wood fibers, aggregate chips, pits, or patina grain. Draw mortar joints, plank gaps or tile outlines ONLY if the material description asks for them; otherwise they are modelled in 3D and must not appear.\n- Exact real-world physical patch represented by one tile: 3.0 meters x 3.0 meters."
+    },
+    {
+      "id": "tex__road_sett_worn",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "size": "1024x1024",
+      "quality": "high",
+      "out": "textures/road_sett_worn_albedo.png",
+      "variants": 3,
+      "prompt": "Using the attached material board / concept image strictly as the color-palette, era patina, and brushwork anchor, generate a flat, top-down, SEAMLESSLY TILEABLE 2D PBR albedo texture map for: road sett worn (old street surface of small irregular dark grey-brown stone setts, about 12-20 cm each, worn almost flat, joints packed with dust and grit, fine cracks, a few dry leaf crumbs; joints ARE part of this texture).\n\nPhysical PBR & Tiling Rules (CRITICAL):\n- Strictly orthographic flat 2D surface filling 100% of the square frame edge-to-edge (zero borders, zero perspective tilt, zero vignette).\n- Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.\n- PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.\n- Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.\n- Rich micro-detail for Bump/Normal/Roughness derivation: tactile paint flecks, wood fibers, aggregate chips, pits, or patina grain. Draw mortar joints, plank gaps or tile outlines ONLY if the material description asks for them; otherwise they are modelled in 3D and must not appear.\n- Exact real-world physical patch represented by one tile: 4.0 meters x 4.0 meters."
+    },
+    {
+      "id": "tex__stone_carved_granite",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "size": "1024x1024",
+      "quality": "high",
+      "out": "textures/stone_carved_granite_albedo.png",
+      "variants": 3,
+      "prompt": "Using the attached material board / concept image strictly as the color-palette, era patina, and brushwork anchor, generate a flat, top-down, SEAMLESSLY TILEABLE 2D PBR albedo texture map for: stone carved granite (carved ceremonial granite of an old Chinese stone gateway, warm golden grey, fine bush-hammered grain, rain streaks and dark patina; no joints, no block edges and no mortar lines: the blocks themselves are modelled in 3D, this is only the stone face, no carved ornament).\n\nPhysical PBR & Tiling Rules (CRITICAL):\n- Strictly orthographic flat 2D surface filling 100% of the square frame edge-to-edge (zero borders, zero perspective tilt, zero vignette).\n- Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.\n- PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.\n- Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.\n- Rich micro-detail for Bump/Normal/Roughness derivation: tactile paint flecks, wood fibers, aggregate chips, pits, or patina grain. Draw mortar joints, plank gaps or tile outlines ONLY if the material description asks for them; otherwise they are modelled in 3D and must not appear.\n- Exact real-world physical patch represented by one tile: 2.0 meters x 2.0 meters."
+    },
+    {
+      "id": "tex__stone_trim_speckled",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "size": "1024x1024",
+      "quality": "high",
+      "out": "textures/stone_trim_speckled_albedo.png",
+      "variants": 3,
+      "prompt": "Using the attached material board / concept image strictly as the color-palette, era patina, and brushwork anchor, generate a flat, top-down, SEAMLESSLY TILEABLE 2D PBR albedo texture map for: stone trim speckled (bush-hammered speckled granite of townhouse pillars, lintels and window surrounds, buff with dark mica flecks, water stains; no joints, no block edges and no mortar lines: the blocks themselves are modelled in 3D, this is only the stone face).\n\nPhysical PBR & Tiling Rules (CRITICAL):\n- Strictly orthographic flat 2D surface filling 100% of the square frame edge-to-edge (zero borders, zero perspective tilt, zero vignette).\n- Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.\n- PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.\n- Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.\n- Rich micro-detail for Bump/Normal/Roughness derivation: tactile paint flecks, wood fibers, aggregate chips, pits, or patina grain. Draw mortar joints, plank gaps or tile outlines ONLY if the material description asks for them; otherwise they are modelled in 3D and must not appear.\n- Exact real-world physical patch represented by one tile: 2.0 meters x 2.0 meters."
+    },
+    {
+      "id": "tex__lime_plaster_flaked",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "size": "1024x1024",
+      "quality": "high",
+      "out": "textures/lime_plaster_flaked_albedo.png",
+      "variants": 3,
+      "prompt": "Using the attached material board / concept image strictly as the color-palette, era patina, and brushwork anchor, generate a flat, top-down, SEAMLESSLY TILEABLE 2D PBR albedo texture map for: lime plaster flaked (old cream lime plaster of a townhouse wall: large soft ochre and brown water stains, flaked patches showing the sandy undercoat, hairline cracks, trowel waves; no bricks, no windows).\n\nPhysical PBR & Tiling Rules (CRITICAL):\n- Strictly orthographic flat 2D surface filling 100% of the square frame edge-to-edge (zero borders, zero perspective tilt, zero vignette).\n- Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.\n- PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.\n- Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.\n- Rich micro-detail for Bump/Normal/Roughness derivation: tactile paint flecks, wood fibers, aggregate chips, pits, or patina grain. Draw mortar joints, plank gaps or tile outlines ONLY if the material description asks for them; otherwise they are modelled in 3D and must not appear.\n- Exact real-world physical patch represented by one tile: 5.0 meters x 5.0 meters."
+    },
+    {
+      "id": "tex__wood_joinery_red",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "size": "1024x1024",
+      "quality": "high",
+      "out": "textures/wood_joinery_red_albedo.png",
+      "variants": 3,
+      "prompt": "Using the attached material board / concept image strictly as the color-palette, era patina, and brushwork anchor, generate a flat, top-down, SEAMLESSLY TILEABLE 2D PBR albedo texture map for: wood joinery red (old red-brown varnished timber of doors and window frames, straight vertical grain, varnish worn thin on the edges, small scratches; no plank gaps).\n\nPhysical PBR & Tiling Rules (CRITICAL):\n- Strictly orthographic flat 2D surface filling 100% of the square frame edge-to-edge (zero borders, zero perspective tilt, zero vignette).\n- Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.\n- PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.\n- Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.\n- Rich micro-detail for Bump/Normal/Roughness derivation: tactile paint flecks, wood fibers, aggregate chips, pits, or patina grain. Draw mortar joints, plank gaps or tile outlines ONLY if the material description asks for them; otherwise they are modelled in 3D and must not appear.\n- Exact real-world physical patch represented by one tile: 1.0 meters x 1.0 meters."
+    },
+    {
+      "id": "tex__wood_eaves_grey",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "size": "1024x1024",
+      "quality": "high",
+      "out": "textures/wood_eaves_grey_albedo.png",
+      "variants": 3,
+      "prompt": "Using the attached material board / concept image strictly as the color-palette, era patina, and brushwork anchor, generate a flat, top-down, SEAMLESSLY TILEABLE 2D PBR albedo texture map for: wood eaves grey (dry grey-brown unpainted timber of rafters and eaves boards, raised straight vertical grain, checks and water marks; no plank gaps).\n\nPhysical PBR & Tiling Rules (CRITICAL):\n- Strictly orthographic flat 2D surface filling 100% of the square frame edge-to-edge (zero borders, zero perspective tilt, zero vignette).\n- Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.\n- PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.\n- Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.\n- Rich micro-detail for Bump/Normal/Roughness derivation: tactile paint flecks, wood fibers, aggregate chips, pits, or patina grain. Draw mortar joints, plank gaps or tile outlines ONLY if the material description asks for them; otherwise they are modelled in 3D and must not appear.\n- Exact real-world physical patch represented by one tile: 1.0 meters x 1.0 meters."
+    },
+    {
+      "id": "tex__roof_tile_grey_clay",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "size": "1024x1024",
+      "quality": "high",
+      "out": "textures/roof_tile_grey_clay_albedo.png",
+      "variants": 3,
+      "prompt": "Using the attached material board / concept image strictly as the color-palette, era patina, and brushwork anchor, generate a flat, top-down, SEAMLESSLY TILEABLE 2D PBR albedo texture map for: roof tile grey clay (surface of old grey fired clay roof tile: matte charcoal-grey body with paler weathered bloom, lichen dots and soot; no tile outlines, the tiles are modelled in 3D).\n\nPhysical PBR & Tiling Rules (CRITICAL):\n- Strictly orthographic flat 2D surface filling 100% of the square frame edge-to-edge (zero borders, zero perspective tilt, zero vignette).\n- Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.\n- PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.\n- Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.\n- Rich micro-detail for Bump/Normal/Roughness derivation: tactile paint flecks, wood fibers, aggregate chips, pits, or patina grain. Draw mortar joints, plank gaps or tile outlines ONLY if the material description asks for them; otherwise they are modelled in 3D and must not appear.\n- Exact real-world physical patch represented by one tile: 1.0 meters x 1.0 meters."
+    },
+    {
+      "id": "tex__bark_street_tree",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "size": "1024x1024",
+      "quality": "high",
+      "out": "textures/bark_street_tree_albedo.png",
+      "variants": 3,
+      "prompt": "Using the attached material board / concept image strictly as the color-palette, era patina, and brushwork anchor, generate a flat, top-down, SEAMLESSLY TILEABLE 2D PBR albedo texture map for: bark street tree (bark of an old broadleaf street tree, grey-brown, shallow vertical fissures and flaking plates with a little green algae).\n\nPhysical PBR & Tiling Rules (CRITICAL):\n- Strictly orthographic flat 2D surface filling 100% of the square frame edge-to-edge (zero borders, zero perspective tilt, zero vignette).\n- Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.\n- PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.\n- Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.\n- Rich micro-detail for Bump/Normal/Roughness derivation: tactile paint flecks, wood fibers, aggregate chips, pits, or patina grain. Draw mortar joints, plank gaps or tile outlines ONLY if the material description asks for them; otherwise they are modelled in 3D and must not appear.\n- Exact real-world physical patch represented by one tile: 1.0 meters x 1.0 meters."
+    },
+    {
+      "id": "tex__ground_forest_grass",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "size": "1024x1024",
+      "quality": "high",
+      "out": "textures/ground_forest_grass_albedo.png",
+      "variants": 3,
+      "prompt": "Using the attached material board / concept image strictly as the color-palette, era patina, and brushwork anchor, generate a flat, top-down, SEAMLESSLY TILEABLE 2D PBR albedo texture map for: ground forest grass (hillside ground cover from directly above: short dry-green grass and moss, bare soil patches, pine needles and small dead leaves).\n\nPhysical PBR & Tiling Rules (CRITICAL):\n- Strictly orthographic flat 2D surface filling 100% of the square frame edge-to-edge (zero borders, zero perspective tilt, zero vignette).\n- Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.\n- PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.\n- Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.\n- Rich micro-detail for Bump/Normal/Roughness derivation: tactile paint flecks, wood fibers, aggregate chips, pits, or patina grain. Draw mortar joints, plank gaps or tile outlines ONLY if the material description asks for them; otherwise they are modelled in 3D and must not appear.\n- Exact real-world physical patch represented by one tile: 4.0 meters x 4.0 meters."
+    },
+    {
+      "id": "tex__rock_outcrop",
+      "mode": "edit",
+      "refs": [
+        "01_stairs_up.png"
+      ],
+      "size": "1024x1024",
+      "quality": "high",
+      "out": "textures/rock_outcrop_albedo.png",
+      "variants": 3,
+      "prompt": "Using the attached material board / concept image strictly as the color-palette, era patina, and brushwork anchor, generate a flat, top-down, SEAMLESSLY TILEABLE 2D PBR albedo texture map for: rock outcrop (natural weathered hillside rock face, warm grey, layered fractures, lichen patches and soil in the cracks).\n\nPhysical PBR & Tiling Rules (CRITICAL):\n- Strictly orthographic flat 2D surface filling 100% of the square frame edge-to-edge (zero borders, zero perspective tilt, zero vignette).\n- Seamlessly tileable on all 4 edges (left-to-right and top-to-bottom) with balanced organic frequency and zero obvious repeating hotspots.\n- PURE DIFFUSE ALBEDO ONLY: flat, even, shadowless 360-degree studio diffuse illumination — NO directional cast shadows, NO ambient occlusion black blobs, NO glossy specular highlights baked into the image.\n- Calibrated real-world PBR luminance bounds (equivalent to sRGB 30..240): avoid crushed 0 pure black crevices and avoid blown 255 pure white highlights so Cycles path tracing preserves energy conservation.\n- Rich micro-detail for Bump/Normal/Roughness derivation: tactile paint flecks, wood fibers, aggregate chips, pits, or patina grain. Draw mortar joints, plank gaps or tile outlines ONLY if the material description asks for them; otherwise they are modelled in 3D and must not appear.\n- Exact real-world physical patch represented by one tile: 4.0 meters x 4.0 meters."
+    }
+  ]
+}

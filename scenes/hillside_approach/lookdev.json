@@ -4,12 +4,14 @@
   "materials": {
     "SLOT_EXT_RENDER": {
       "family": "aged_plaster",
-      "kind": "solid",
       "base_color": "#D6CDBB",
       "roughness": 0.82,
       "metallic": 0.0,
       "grunge": 0.2,
-      "grunge_scale": 0.55
+      "grunge_scale": 0.55,
+      "texture": "lime_plaster_flaked",
+      "projection": "box",
+      "variation": 0.5
     },
     "SLOT_GLASS_CLEAR": {
       "family": "glass",
@@ -31,12 +33,14 @@
       "metallic": 0.0
     },
     "SLOT_ROAD_ASPHALT": {
-      "family": "wet_asphalt",
-      "kind": "solid",
+      "family": "concrete_aged",
       "base_color": "#4A4844",
       "roughness": 0.78,
       "metallic": 0.0,
-      "grunge": 0.2
+      "grunge": 0.2,
+      "texture": "road_sett_worn",
+      "projection": "world",
+      "variation": 0.0
     },
     "SLOT_ROAD_PAINT": {
       "family": "aged_plaster",
@@ -47,82 +51,100 @@
     },
     "SLOT_ROOF_TILE": {
       "family": "clay_tile",
-      "kind": "solid",
       "base_color": "#5E5A55",
       "roughness": 0.74,
       "metallic": 0.0,
-      "grunge": 0.14
+      "grunge": 0.14,
+      "texture": "roof_tile_grey_clay",
+      "projection": "box",
+      "variation": 0.5
     },
     "SLOT_STONE_COPING": {
       "family": "concrete_aged",
-      "kind": "solid",
       "base_color": "#8F8A80",
       "roughness": 0.86,
       "metallic": 0.0,
       "grunge": 0.24,
       "grunge_scale": 0.6,
-      "bevel_m": 0.012
+      "bevel_m": 0.012,
+      "texture": "stone_wall_face",
+      "projection": "box",
+      "variation": 0.5
     },
     "SLOT_STONE_DRESSED": {
       "family": "concrete_aged",
-      "kind": "solid",
       "base_color": "#A8A296",
       "roughness": 0.84,
       "metallic": 0.0,
       "grunge": 0.18,
       "grunge_scale": 0.6,
-      "bevel_m": 0.012
+      "bevel_m": 0.012,
+      "texture": "stone_trim_speckled",
+      "projection": "box",
+      "variation": 0.5
     },
     "SLOT_STONE_KERB": {
       "family": "concrete_aged",
-      "kind": "solid",
       "base_color": "#958F84",
       "roughness": 0.86,
       "metallic": 0.0,
-      "grunge": 0.2
+      "grunge": 0.2,
+      "texture": "stone_paving_worn",
+      "projection": "box",
+      "variation": 0.5
     },
     "SLOT_STONE_OUTCROP": {
       "family": "concrete_aged",
-      "kind": "solid",
       "base_color": "#86806F",
       "roughness": 0.9,
       "metallic": 0.0,
-      "grunge": 0.26
+      "grunge": 0.26,
+      "texture": "rock_outcrop",
+      "projection": "box",
+      "variation": 0.5
     },
     "SLOT_STONE_PAVING": {
       "family": "concrete_aged",
-      "kind": "solid",
       "base_color": "#A39D92",
       "roughness": 0.82,
       "metallic": 0.0,
       "grunge": 0.2,
-      "grunge_scale": 0.5
+      "grunge_scale": 0.5,
+      "texture": "stone_paving_worn",
+      "projection": "world",
+      "variation": 0.5
     },
     "SLOT_STONE_RUBBLE": {
       "family": "concrete_aged",
-      "kind": "solid",
       "base_color": "#7C766C",
       "roughness": 0.92,
       "metallic": 0.0,
-      "grunge": 0.28
+      "grunge": 0.28,
+      "texture": "stone_wall_face",
+      "projection": "box",
+      "variation": 0.5
     },
     "SLOT_STONE_STEP": {
       "family": "concrete_aged",
-      "kind": "solid",
       "base_color": "#9C978C",
       "roughness": 0.86,
       "metallic": 0.0,
       "grunge": 0.22,
       "grunge_scale": 0.6,
-      "bevel_m": 0.012
+      "bevel_m": 0.012,
+      "texture": "stone_step_worn",
+      "projection": "box",
+      "variation": 0.6
     },
     "SLOT_WOOD_DOOR": {
       "family": "bare_wood",
-      "kind": "solid",
       "base_color": "#5F4130",
       "roughness": 0.68,
       "metallic": 0.0,
-      "grunge": 0.12
+      "grunge": 0.12,
+      "texture": "wood_joinery_red",
+      "projection": "box",
+      "variation": 0.3
     },
     "SLOT_WOOD_PLAQUE": {
       "family": "painted_wood",
@@ -133,13 +155,170 @@
     },
     "SLOT_WOOD_TRIM": {
       "family": "bare_wood",
-      "kind": "solid",
       "base_color": "#6E4C33",
       "roughness": 0.7,
       "metallic": 0.0,
-      "grunge": 0.12
+      "grunge": 0.12,
+      "texture": "wood_joinery_red",
+      "projection": "box",
+      "variation": 0.3
+    },
+    "SLOT_TREE_BARK": {
+      "family": "bark",
+      "texture": "bark_street_tree",
+      "projection": "box",
+      "variation": 0.5
+    },
+    "SLOT_GRASS_MEADOW": {
+      "family": "custom",
+      "texture": "ground_forest_grass",
+      "projection": "world",
+      "variation": 0.0,
+      "base_color": "#5A6238",
+      "roughness": 0.92
+    },
+    "Stone_Wall": {
+      "base_color": "#9A9080",
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "grunge": 0.22,
+      "grunge_scale": 0.6,
+      "bevel_m": 0.012,
+      "family": "concrete_aged",
+      "texture": "stone_wall_face",
+      "projection": "box",
+      "variation": 0.6
+    },
+    "Stone_Carved": {
+      "base_color": "#A79A82",
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "grunge": 0.22,
+      "grunge_scale": 0.6,
+      "bevel_m": 0.012,
+      "family": "concrete_aged",
+      "texture": "stone_carved_granite",
+      "projection": "box",
+      "variation": 0.5
+    },
+    "Wood_Eaves": {
+      "base_color": "#5B4A3A",
+      "roughness": 0.8,
+      "metallic": 0.0,
+      "family": "bare_wood",
+      "texture": "wood_eaves_grey",
+      "projection": "box",
+      "variation": 0.4
+    },
+    "Stone_Cheek": {
+      "base_color": "#9A9080",
+      "roughness": 0.86,
+      "metallic": 0.0,
+      "grunge": 0.22,
+      "grunge_scale": 0.6,
+      "bevel_m": 0.012,
+      "family": "concrete_aged",
+      "texture": "stone_step_worn",
+      "projection": "box",
+      "variation": 0.6
+    },
+    "SLOT_TREE_LEAF": {
+      "family": "foliage",
+      "base_color": "#56683A",
+      "roughness": 0.62,
+      "translucency": 0.3,
+      "translucency_tint": "#8C9648"
+    },
+    "SLOT_CONIFER_FOLIAGE": {
+      "family": "foliage",
+      "base_color": "#3C4C32",
+      "roughness": 0.66,
+      "translucency": 0.15,
+      "translucency_tint": "#6A7842"
     }
   },
+  "assign": [
+    {
+      "match": "hill_wall",
+      "slot": "SLOT_STONE_DRESSED",
+      "material": "Stone_Wall"
+    },
+    {
+      "match": "hill_stairs",
+      "slot": "SLOT_STONE_DRESSED",
+      "material": "Stone_Cheek"
+    },
+    {
+      "match": "hill_foot_planter",
+      "slot": "SLOT_STONE_KERB",
+      "material": "Stone_Wall"
+    },
+    {
+      "match": "hill_paifang",
+      "slot": "SLOT_STONE_DRESSED",
+      "material": "Stone_Carved"
+    },
+    {
+      "match": "hill_paifang",
+      "slot": "SLOT_WOOD_PLAQUE",
+      "material": "Stone_Carved"
+    },
+    {
+      "match": "hill_lantern",
+      "slot": "SLOT_STONE_DRESSED",
+      "material": "Stone_Carved"
+    },
+    {
+      "match": "shop1_roof",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop2_roof",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop3_roof",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop4_roof",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop5_roof",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop6_roof",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop7_roof",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop8_roof",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop9_roof",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    },
+    {
+      "match": "shop10_roof",
+      "slot": "SLOT_WOOD_TRIM",
+      "material": "Wood_Eaves"
+    }
+  ],
   "bevel": {
     "enabled": true,
     "include_prefixes": [

@@ -45,6 +45,7 @@ scenes/**/refs/assets/**/view_top_lid.png
 # the review sheets and picks.json are committed (docs/RENDER_MACHINE_TESTING.md R23).
 scenes/**/refs/assets/**/*__t*__v*.png
 scenes/**/refs/zones/**/*__t*__v*.png
+scenes/**/refs/textures/*__v*.png
 **/clay_renders/
 *.meta.json
 .image_gen_log.jsonl

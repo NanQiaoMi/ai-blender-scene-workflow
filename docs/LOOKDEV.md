@@ -133,3 +133,18 @@ blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- \
 - [tests/test_lookdev.py](../tests/test_lookdev.py)：计划、规则、命令行退出码。
 - 渲染机验证：[RENDER_MACHINE_TESTING.md](RENDER_MACHINE_TESTING.md) 第 9 节（R5 冒烟）、第 10 节（R6 老校园等效验收）。
 - 老校园从手写脚本迁移的逐段对照与已知差异：[LOOKDEV_VINTAGE_MIGRATION.md](LOOKDEV_VINTAGE_MIGRATION.md)。
+
+## 贴图投影与远近精度（F2）
+
+套件构件的 UV 密度不一致（墙、台阶、门廊约 0.6，窗、路灯约 1.0），同一张石材贴上去会忽大忽小。带贴图的材质可以用 `projection` 绕开 UV：
+
+| `projection` | 用在哪 | 行为 |
+| --- | --- | --- |
+| `uv`（默认） | 贴图按 UV 画好的资产 | 和以前一样 |
+| `box` | 石、木、灰泥、瓦、树皮 | 按贴图的 `real_world_tile_m` 用真实米制铺贴；每个物体错开一段，重复构件的污渍不会一样 |
+| `world` | 道路、铺地、草地 | 同上，但用世界坐标，相邻路段拼接处连续；物体不要带旋转 |
+
+- `variation`（0–1）：每个物体的明暗、色相、粗糙度微差，再加一层细颗粒。石材常用 0.5。
+- **远近精度检查**：计划阶段会算出每种材质离镜头最近处需要多少 px/m，低于一像素一纹素就报 `texture_soft`，并给出建议的平铺尺寸。近处用小平铺保清晰，远处用大平铺减少重复。贴图还没生成时按 1024 px 估算。
+- 同一个槽位要用不同材质时，用 `assign` 按资产分开，例如 `hill_paifang` 的 `SLOT_STONE_DRESSED` 用雕刻花岗岩，`hill_wall` 的用挡土墙石。
+- 清单 `textures[]` 新增 `variants`（候选张数）和 `style_ref`（颜色与做旧程度参考哪张图），`gen-jobs` 会写进任务单。石缝、板缝已经建模的材质，要在 `description` 里写明"不画缝"。

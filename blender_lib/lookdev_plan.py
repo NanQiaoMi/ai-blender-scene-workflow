@@ -58,7 +58,11 @@ _MATERIAL_PASSTHROUGH = (
     "max_refl",
     "waviness",
     "builder",
+    "projection",
+    "variation",
 )
+#: Edge of a generated texture: what a planned map will have once its image exists.
+GENERATED_TEXTURE_PX = 1024
 
 
 def _issue(level: str, code: str, message: str, **extra: Any) -> dict[str, Any]:
@@ -292,6 +296,84 @@ def resolve_material(
     return record, issues
 
 
+def _png_edge_px(path: Path) -> int | None:
+    """Shorter edge of a PNG from its header (Blender's Python has no Pillow)."""
+    with path.open("rb") as fh:
+        head = fh.read(24)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    return min(int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big"))
+
+
+def material_assets(
+    name: str, manifest: Mapping[str, Any], assign: Sequence[Mapping[str, Any]]
+) -> list[str]:
+    """Assets that end up wearing material ``name`` once the assign rules have run."""
+    out = []
+    for asset in manifest.get("assets") or []:
+        aid = str(asset["id"])
+        for slot in asset.get("material_slots") or []:
+            worn = str(slot)
+            for rule in assign:
+                if aid.startswith(rule["match"]) and rule.get("slot", slot) == slot:
+                    if "index" in rule or any(tok in aid for tok in rule.get("exclude") or []):
+                        continue
+                    worn = str(rule["material"])
+            if worn == name:
+                out.append(aid)
+                break
+    return out
+
+
+def check_texture_density(
+    materials: Mapping[str, dict[str, Any]],
+    manifest: Mapping[str, Any],
+    assign: Sequence[Mapping[str, Any]],
+    scene_dir: Path,
+) -> list[dict[str, Any]]:
+    """Is each metric-tiled texture sharp enough for the closest camera that sees it?
+
+    Writes ``density`` (``px_per_m`` / ``need_px_per_m`` / ``nearest_asset``) on every material
+    that picks a ``projection``; a texture softer than one texel per screen pixel is a warning.
+    Materials on plain UVs are left to Gate 3 (``tools/detail_budget.py``).
+    """
+    from blender_lib.screen_budget import asset_screen_budget
+
+    issues: list[dict[str, Any]] = []
+    assets = {str(a["id"]): a for a in manifest.get("assets") or []}
+    cache: dict[str, float] = {}
+    for name, rec in materials.items():
+        if not rec.get("projection") or not rec.get("texture"):
+            continue
+        for aid in material_assets(name, manifest, assign):
+            if aid not in cache:
+                budget = asset_screen_budget(assets[aid], manifest)
+                cache[aid] = float(budget.get("texel_px_per_m") or 0.0)
+        users = [a for a in material_assets(name, manifest, assign) if cache[a] > 0.0]
+        if not users:
+            continue
+        nearest = max(users, key=lambda a: cache[a])
+        px = GENERATED_TEXTURE_PX
+        if rec["files"].get("albedo"):
+            px = _png_edge_px(scene_dir / rec["files"]["albedo"]) or px
+        have = px * float(rec["uv_scale"])
+        rec["density"] = {
+            "px_per_m": round(have, 1),
+            "need_px_per_m": round(cache[nearest], 1),
+            "nearest_asset": nearest,
+        }
+        if have < cache[nearest]:
+            issues.append(
+                _issue(
+                    "warning",
+                    "texture_soft",
+                    f"{name}: {have:.0f} px/m but {nearest} needs {cache[nearest]:.0f} px/m at its "
+                    f"closest camera; use a tile of {px / cache[nearest]:.2f} m or less",
+                )
+            )
+    return issues
+
+
 def _assign_hits_assets(match: str, asset_ids: list[str]) -> bool:
     return any(aid.startswith(match) or match.startswith(aid) for aid in asset_ids)
 
@@ -497,6 +579,7 @@ def resolve_lookdev_plan(
         if rec["kind"] == "hook" and not hooks:
             issues.append(_issue("error", "hooks_missing", f"{name}: kind=hook needs `hooks`"))
 
+    issues.extend(check_texture_density(materials, manifest, assign, scene_dir))
     std_issues, standards = check_materials(materials, scene_dir, config.get("standards"))
     issues.extend(std_issues)
 

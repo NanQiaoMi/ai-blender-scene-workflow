@@ -931,6 +931,12 @@ def generate_image_jobs(
             "quality": default_quality,
             "out": _rel_pos_path(alb_abs, jobs_dir),
         }
+        if tex.get("style_ref"):
+            job["refs"] = [
+                _rel_pos_path(_resolve_scene_path(scene_dir, tex["style_ref"]), jobs_dir)
+            ]
+        if tex.get("variants"):
+            job["variants"] = int(tex["variants"])
         if mapping == "alpha_foliage":
             job.pop("refs")
             job["mode"] = "generate"

@@ -1298,6 +1298,16 @@
           "description": {
             "type": "string"
           },
+          "variants": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "description": "Candidates gen-jobs asks for (one is picked by the user)."
+          },
+          "style_ref": {
+            "type": "string",
+            "description": "Scene-relative image the albedo takes its colours and wear from (default: material board, else master concept)."
+          },
           "albedo_path": {
             "type": "string"
           },

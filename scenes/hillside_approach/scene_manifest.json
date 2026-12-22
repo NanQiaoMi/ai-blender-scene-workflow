@@ -45959,5 +45959,124 @@
       },
       "zone": "zone_terrain"
     }
+  ],
+  "textures": [
+    {
+      "id": "stone_wall_face",
+      "mapping": "box_seamless",
+      "material_preset": "concrete_aged",
+      "real_world_tile_m": 3.0,
+      "variants": 3,
+      "style_ref": "refs/01_stairs_up.png",
+      "description": "weathered warm grey-buff granite of an old hillside retaining wall; chisel-dressed rough face with pitting, mineral streaks, sparse dry lichen and faint moss stains; no joints, no block edges and no mortar lines: the blocks themselves are modelled in 3D, this is only the stone face"
+    },
+    {
+      "id": "stone_step_worn",
+      "mapping": "box_seamless",
+      "material_preset": "concrete_aged",
+      "real_world_tile_m": 1.0,
+      "variants": 3,
+      "style_ref": "refs/01_stairs_up.png",
+      "description": "foot-worn granite stair stone, warm grey-brown; smooth polished patches between rougher pecked areas, small chips, dirt in the pits; no joints, no block edges and no mortar lines: the blocks themselves are modelled in 3D, this is only the stone face"
+    },
+    {
+      "id": "stone_paving_worn",
+      "mapping": "box_seamless",
+      "material_preset": "concrete_aged",
+      "real_world_tile_m": 3.0,
+      "variants": 3,
+      "style_ref": "refs/01_stairs_up.png",
+      "description": "old street paving stone, warm grey-buff, softly worn and dusty with hairline cracks and darker damp blotches; no joints, no block edges and no mortar lines: the blocks themselves are modelled in 3D, this is only the stone face"
+    },
+    {
+      "id": "road_sett_worn",
+      "mapping": "box_seamless",
+      "material_preset": "concrete_aged",
+      "real_world_tile_m": 4.0,
+      "variants": 3,
+      "style_ref": "refs/01_stairs_up.png",
+      "description": "old street surface of small irregular dark grey-brown stone setts, about 12-20 cm each, worn almost flat, joints packed with dust and grit, fine cracks, a few dry leaf crumbs; joints ARE part of this texture"
+    },
+    {
+      "id": "stone_carved_granite",
+      "mapping": "box_seamless",
+      "material_preset": "concrete_aged",
+      "real_world_tile_m": 2.0,
+      "variants": 3,
+      "style_ref": "refs/01_stairs_up.png",
+      "description": "carved ceremonial granite of an old Chinese stone gateway, warm golden grey, fine bush-hammered grain, rain streaks and dark patina; no joints, no block edges and no mortar lines: the blocks themselves are modelled in 3D, this is only the stone face, no carved ornament"
+    },
+    {
+      "id": "stone_trim_speckled",
+      "mapping": "box_seamless",
+      "material_preset": "concrete_aged",
+      "real_world_tile_m": 2.0,
+      "variants": 3,
+      "style_ref": "refs/01_stairs_up.png",
+      "description": "bush-hammered speckled granite of townhouse pillars, lintels and window surrounds, buff with dark mica flecks, water stains; no joints, no block edges and no mortar lines: the blocks themselves are modelled in 3D, this is only the stone face"
+    },
+    {
+      "id": "lime_plaster_flaked",
+      "mapping": "box_seamless",
+      "material_preset": "aged_plaster",
+      "real_world_tile_m": 5.0,
+      "variants": 3,
+      "style_ref": "refs/01_stairs_up.png",
+      "description": "old cream lime plaster of a townhouse wall: large soft ochre and brown water stains, flaked patches showing the sandy undercoat, hairline cracks, trowel waves; no bricks, no windows"
+    },
+    {
+      "id": "wood_joinery_red",
+      "mapping": "box_seamless",
+      "material_preset": "bare_wood",
+      "real_world_tile_m": 1.0,
+      "variants": 3,
+      "style_ref": "refs/01_stairs_up.png",
+      "description": "old red-brown varnished timber of doors and window frames, straight vertical grain, varnish worn thin on the edges, small scratches; no plank gaps"
+    },
+    {
+      "id": "wood_eaves_grey",
+      "mapping": "box_seamless",
+      "material_preset": "bare_wood",
+      "real_world_tile_m": 1.0,
+      "variants": 3,
+      "style_ref": "refs/01_stairs_up.png",
+      "description": "dry grey-brown unpainted timber of rafters and eaves boards, raised straight vertical grain, checks and water marks; no plank gaps"
+    },
+    {
+      "id": "roof_tile_grey_clay",
+      "mapping": "box_seamless",
+      "material_preset": "custom",
+      "real_world_tile_m": 1.0,
+      "variants": 3,
+      "style_ref": "refs/01_stairs_up.png",
+      "description": "surface of old grey fired clay roof tile: matte charcoal-grey body with paler weathered bloom, lichen dots and soot; no tile outlines, the tiles are modelled in 3D"
+    },
+    {
+      "id": "bark_street_tree",
+      "mapping": "box_seamless",
+      "material_preset": "custom",
+      "real_world_tile_m": 1.0,
+      "variants": 3,
+      "style_ref": "refs/01_stairs_up.png",
+      "description": "bark of an old broadleaf street tree, grey-brown, shallow vertical fissures and flaking plates with a little green algae"
+    },
+    {
+      "id": "ground_forest_grass",
+      "mapping": "box_seamless",
+      "material_preset": "custom",
+      "real_world_tile_m": 4.0,
+      "variants": 3,
+      "style_ref": "refs/01_stairs_up.png",
+      "description": "hillside ground cover from directly above: short dry-green grass and moss, bare soil patches, pine needles and small dead leaves"
+    },
+    {
+      "id": "rock_outcrop",
+      "mapping": "box_seamless",
+      "material_preset": "concrete_aged",
+      "real_world_tile_m": 4.0,
+      "variants": 3,
+      "style_ref": "refs/01_stairs_up.png",
+      "description": "natural weathered hillside rock face, warm grey, layered fractures, lichen patches and soil in the cracks"
+    }
   ]
 }
