@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 8c243a3d630ff0bd
+# kit-hash: d54edb202af97713
 import sys
 from pathlib import Path
 
@@ -20,6 +20,7 @@ PIECE = "tree_broadleaf"
 PARAMS = {
     "height": 9.0,
     "seed": 61,
+    "form": "natural",
 }
 ROLES = [
     "bark",

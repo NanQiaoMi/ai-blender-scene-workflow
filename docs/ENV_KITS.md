@@ -113,7 +113,7 @@
 | `markings` | `{centre_line, crossings: [{at, width}]}`：中心虚线和斑马线（`at` 是沿 X 的中心位置，宽 2.4–8 m） |
 | `clear` | `[{at, width}]`：路灯 / 行道树 / 护柱都要让开的区段（如院门正对的那段） |
 | `lamps` | `{spacing ≥ 3, side: north\|south\|both\|stagger, height, phase, set, arms}`：鹅颈路灯，默认立在人行道外缘内 0.45 m，`set` 改这个距离（≥ 0.45，灯杆后至少留 0.3 m 人行道）；`arms: 1` 为单臂，灯臂朝路中，默认 2（双臂）；`phase` 是第一根灯离街道起点（本地 −X 端）的距离，默认 `spacing / 2`，用来把一对灯对准镜头要的位置 |
-| `trees` | `{spacing ≥ 3, side, height, range}`：行道树 + 树池篦子，需要 ≥ 2 m 宽的人行道；`range: [from, to]` 只在这一段种（与 `phase` 同样从本地 −X 端量起），例如让开参考图里没有树的街头 |
+| `trees` | `{spacing ≥ 3, side, height, range, form}`（`form: "natural"` 换自然树形，默认 `"plain"`）：行道树 + 树池篦子，需要 ≥ 2 m 宽的人行道；`range: [from, to]` 只在这一段种（与 `phase` 同样从本地 −X 端量起），例如让开参考图里没有树的街头 |
 | `bollards` / `drains` | 斑马线两头的护柱（每侧有人行道就放一对）/ 路边雨水篦子 `{spacing}` |
 | `seed` | 随机种子（树的朝向、大小） |
 
@@ -130,6 +130,7 @@
 | `pad` | `[x0, y0, x1, y1]`（地形坐标）平台范围；缺省 = 其他户外环境的外包框向外扩 3 m |
 | `hills` | `{amplitude, transition, rise: [north, east, …], ridge_freq, peaks}`：山高、平台到山坡的过渡距离、哪几面起山（缺省四面）、山脊频率；`peaks: [{at: [x, y], height, radius}]` 在山上再叠一座圆丘（余弦钟形，平台内不受影响），用来做镜头里牌坊/山门背后那座陡峭的林山 |
 | `scatter` | `{max_instances, count, min_spacing, min_altitude, max_slope, mix: {broadleaf, conifer, shrub, boulder}, broadleaf_levels, strata, exclude, seed}`，或 `false`（只要地形）；E5 可选 `broadleaf_levels: 4` 与 `strata: true`（层理岩石） |
+| `scatter.tree_form` | 默认 `"plain"`；`"natural"` 时针叶树改为螺旋错落的浓密塔形、阔叶树改为分团叶簇填满的树冠（`tree_forms.py`），其他值报 `KIT_PARAM` |
 | `scatter.dense` | `[{rect: [x0, y0, x1, y1], count, min_spacing, mix, max_slope, boulder_slope, min_altitude, scale, seed}, …]`（地形坐标）在镜头看得到的山坡上额外加密的林块：原有稀疏林一棵不动，林块只往里加树；默认可种到 48° 坡（稀疏林 34°），超过 `boulder_slope` 的点才换成岩石；`scale: [lo, hi]`（0.3–2.0，缺省 0.85–1.2）定这一块树的大小，远坡用小树才能长得又密又细。`count` 与 `scatter.count` 合计不超过 `max_instances`，超了按 `KIT_SCATTER_LIMIT` 截掉林块；`rect` 不合法报 `KIT_PARAM` |
 | `scatter.exclude` | `[[x0, y0, x1, y1], …]`（地形坐标）额外的禁种矩形，比如手工搭的街区、钩子里建的院墙所在的地方；格式不对报 `KIT_PARAM` |
 | `seed` | 随机种子 |

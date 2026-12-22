@@ -27,6 +27,7 @@ from blender_lib.kits.streetscape import (
     KERB_W,
     bay_offset,
 )
+from blender_lib.kits.tree_forms import TREE_FORMS
 
 BAY_MAX = 12.0
 CROSS_RUN = 2.0  # crossing bay reaches this far past each crossing edge
@@ -321,6 +322,11 @@ def plan_street(env: Mapping[str, Any]) -> KitPlan:
         grate.extra = [((x, y, 0.0), 0.0) for x, y in tree_xy[1:]]
         parts.append(grate)
         tprm = {"height": float(trees_spec.get("height", 7.0)), "seed": seed}
+        form = trees_spec.get("form", "plain")
+        if form not in TREE_FORMS:
+            _issue(issues, env_id, "KIT_PARAM", f"trees.form must be one of {list(TREE_FORMS)}")
+        elif form == "natural":
+            tprm["form"] = form
         placements = []
         for i, (x, y) in enumerate(tree_xy):
             yaw = round(360.0 * _hash(i, seed, 11), 1)
