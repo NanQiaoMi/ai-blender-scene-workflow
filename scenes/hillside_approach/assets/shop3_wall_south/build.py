@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 082c8f81a763a2fc
+# kit-hash: b5fa43ecb587a064
 import sys
 from pathlib import Path
 
@@ -26,9 +26,9 @@ PARAMS = {
         {
             "kind": "window",
             "at": -4.3733,
-            "width": 1.9,
-            "sill": 1.75,
-            "head": 4.1,
+            "width": 1.5,
+            "sill": 2.05,
+            "head": 4.0,
         },
         {
             "kind": "door",
@@ -41,30 +41,30 @@ PARAMS = {
         {
             "kind": "window",
             "at": 4.3733,
-            "width": 1.9,
-            "sill": 1.75,
-            "head": 4.1,
+            "width": 1.5,
+            "sill": 2.05,
+            "head": 4.0,
         },
         {
             "kind": "window",
             "at": -4.3733,
-            "width": 1.9,
-            "sill": 6.25,
-            "head": 8.6,
+            "width": 1.5,
+            "sill": 6.55,
+            "head": 8.5,
         },
         {
             "kind": "window",
             "at": 0.0,
-            "width": 1.9,
-            "sill": 6.25,
-            "head": 8.6,
+            "width": 1.5,
+            "sill": 6.55,
+            "head": 8.5,
         },
         {
             "kind": "window",
             "at": 4.3733,
-            "width": 1.9,
-            "sill": 6.25,
-            "head": 8.6,
+            "width": 1.5,
+            "sill": 6.55,
+            "head": 8.5,
         },
     ],
     "string_courses": [

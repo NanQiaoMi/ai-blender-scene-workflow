@@ -74,9 +74,14 @@
 | `bay_piers` | （E4 可选）`{width, depth, project}`：开间通高石壁柱（如 `{width: 0.50, depth: 0.34, project: 0.22}`），直接嵌于外墙并满足 E1/E3 进深 |
 | `masonry_relief` | （E4 可选）`true` 时采用水平沟槽背衬 + 逐块倒角错缝砌块面板，消除 Hero 平板墙与 `DETAIL_MONOLITHIC_MASONRY` |
 | `entrance` | `{side, at, width, head, risers, landing, portico: {width, depth, ceiling, pier_style, pier_width, slab_h} \| false}`；`ceiling: "stone"` 让门廊顶棚用石材槽；`pier_style: "square"` 生成方形砌块石墩与厚檐板雨棚（否则为 Tuscan 圆柱）；写明 `risers` 时允许 ≥ 0.07 m 小步高（启用雕刻防方块踏面）。`at` 是**从楼外面向这面墙看**的左 → 右 |
+| `entrance.portico.roof` | `"tile"` = 瓦面门廊：方墩柱础 + 收分石柱 + 叠涩柱头、石梁挑头、三坡筒瓦披檐（瓦当、戗脊、檐椽望板）；可配 `column_d` 0.24–0.80（默认 0.46）、`overhang` 0.2–1.0（默认 0.45）、`pitch_deg` 12–40（默认 24）。不写 = 原来的平顶石檐 |
+| `entrance.footing` | `true` 时台阶（需有 `flight_width`）向地面以下多做 0.10 m，避免与铺地之间露缝 |
 | `entrance.flight_width` | 不写 = 踏步与平台同宽并带斜颊墙；写 1.0 m 到平台宽之间的值时，踏步收窄到该宽度、平台做实、不做颊墙，踏步两侧的铺地保留 |
 | `entrance.planters` | `true` 或 `{length 0.6–6, depth 0.6–2, height 0.15–1.5, gap, shrub 0.4–2.5 \| 0}`（默认 2.2 × 1.0 × 0.75 m，离台阶 0.3 m，灌木 1.1 m）；可选 `shrubs` 1–8（每池丛数，默认 1）、`ashlar`（错缝条石墙 + 压顶）、`flush`（从墙根一直填到门廊平台前沿，外沿与平台齐平，忽略 `depth`）：入口台阶两侧各一个贴墙的花岗岩花池（复用 yard 的 `flowerbed` 构件）并各种一丛灌木；花池算进 KIT_ENV_OVERLAP 的实体占地；参数越界报 `KIT_PARAM` |
-| `roof` | `{kind: hip\|gable, pitch_deg: 15..50, overhang}` |
+| `entrance.planters.project` | `{left \| right: 0–1.5}`：从楼外看左 / 右侧花池再向街面外凸多少米 |
+| `sides.<side>.at` | 显式窗位列表（从楼外看，左 → 右），代替按 `bays` 均分 |
+| `pier_course_h` | 楼角石柱每皮高度 0.25–3.0（默认约 0.45 的错缝隅石；写 2.4 左右即光面大块石） |
+| `roof` | `{kind: hip\|gable, pitch_deg: 15..50, overhang}`；可选 `eaves: "rafters"`（露明圆椽 + 望板，代替封檐板底）、`tiles: "barrel"`（深瓦垄 + 檐口瓦当，面数约为默认的 2 倍，只给近景楼用） |
 | `gutters` / `downspouts` | 檐沟和落水管（默认都开，落水管靠近楼角） |
 
 外墙勒脚、腰线、檐口线脚、窗套是墙构件自带的；同尺寸的窗扇、壁柱、落水管只生成一个资产，其余位置写成实例。

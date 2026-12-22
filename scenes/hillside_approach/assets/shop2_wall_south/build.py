@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 0c6a126c40237296
+# kit-hash: c65d54f3bb72b0a2
 import sys
 from pathlib import Path
 
@@ -18,21 +18,14 @@ MANIFEST = HERE.parents[1] / "scene_manifest.json"
 ASSET_ID = "shop2_wall_south"
 PIECE = "facade_wall"
 PARAMS = {
-    "length": 14.0,
-    "height": 9.6,
+    "length": 8.5,
+    "height": 9.2,
     "thickness": 0.4,
     "floor_z": 0.6,
     "openings": [
         {
-            "kind": "window",
-            "at": -4.3733,
-            "width": 1.9,
-            "sill": 1.75,
-            "head": 4.1,
-        },
-        {
             "kind": "door",
-            "at": 0.0,
+            "at": -1.1,
             "width": 2.3,
             "sill": 0.6,
             "head": 4.2,
@@ -40,38 +33,32 @@ PARAMS = {
         },
         {
             "kind": "window",
-            "at": 4.3733,
-            "width": 1.9,
-            "sill": 1.75,
-            "head": 4.1,
+            "at": 2.4,
+            "width": 1.4,
+            "sill": 2.4,
+            "head": 4.25,
         },
         {
             "kind": "window",
-            "at": -4.3733,
-            "width": 1.9,
-            "sill": 6.25,
-            "head": 8.6,
+            "at": -1.35,
+            "width": 1.4,
+            "sill": 6.7,
+            "head": 8.55,
         },
         {
             "kind": "window",
-            "at": 0.0,
-            "width": 1.9,
-            "sill": 6.25,
-            "head": 8.6,
-        },
-        {
-            "kind": "window",
-            "at": 4.3733,
-            "width": 1.9,
-            "sill": 6.25,
-            "head": 8.6,
+            "at": 2.4,
+            "width": 1.4,
+            "sill": 6.7,
+            "head": 8.55,
         },
     ],
     "string_courses": [
-        5.1,
+        4.9,
     ],
-    "frieze_z": 9.3,
+    "frieze_z": 8.9,
     "seed": 12,
+    "relief_step": 0.18,
 }
 ROLES = [
     "render",

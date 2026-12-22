@@ -49,6 +49,7 @@ from blender_lib.kits.pieces import (
     lining_section,
 )
 from blender_lib.kits.plaster import add_trim, add_wall_body
+from blender_lib.kits.porch import add_barrel_courses, add_eaves_caps, build_tiled_porch
 
 Pt2 = tuple[float, float]
 OUT = +1  # facade walls build with the exterior toward +Y (plaster `room` argument)
@@ -688,36 +689,12 @@ def _tile_wave(x: float, pitch: float, a: float) -> float:
     return a * abs(math.sin(math.pi * x / pitch))
 
 
-def build_roof(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
-    """Hip / gable roof: barrel-tile courses lofted row by row, ridge + hip caps, fascia,
-    soffit and modillions. z = 0 is the eaves underside; the planner places it at the wall top
-    minus EAVES_DROP."""
+def _boxed_eaves(bm, p: Mapping[str, Any], wood: int, render: int) -> None:
+    """Level soffit with modillions (the default eaves)."""
     ex, ey = float(p["eaves_x"]), float(p["eaves_y"])
     wx, wy = float(p["wall_x"]), float(p["wall_y"])
-    kind = str(p.get("kind", "hip"))
-    theta = math.radians(float(p.get("pitch_deg", 28.0)))
-    tile = _idx(mi, "roof_tile", "stone")
-    wood = _idx(mi, "trim", "render")
-    render = _idx(mi, "render", "trim")
-    pitch, amp, thick = 0.33, 0.032, 0.022
-    expose, course_len = 0.30, 0.36
     xh, yh = ex / 2, ey / 2
-    cos_t, sin_t, tan_t = math.cos(theta), math.sin(theta), math.tan(theta)
-    z0 = FASCIA_H - 0.02  # tile bed starts on top of the fascia
-    run_max = yh
-    hip = kind == "hip"
-    verge = 0.08
-
-    # --- fascia, soffit, modillions ------------------------------------------------------
-    fsec = fascia_section()
-    add_sweep(
-        bm,
-        fsec,
-        rect_path((-xh, -yh, -min(t for _, t in fsec)), X_AXIS, (0.0, 1.0, 0.0), ex, ey),
-        up=UP,
-        closed_path=True,
-        mat_idx=wood,
-    )
+    hip = str(p.get("kind", "hip")) == "hip"
     sof_in = 0.032
     sof_w = (ex - wx) / 2 - sof_in + 0.02
     add_sweep(
@@ -767,6 +744,135 @@ def build_roof(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                     mat_idx=wood,
                 )
 
+
+def _gable_boards(bm, xw: float, sx: int, half: float, z_lo: float, z_hi: float, mat: int) -> None:
+    """Gable infill of the open eaves: vertical weatherboards with cover battens."""
+    slope = (z_hi - z_lo) / half
+    n = max(4, round(2 * half / 0.24))
+    bw = 2 * half / n
+    for i in range(n):
+        y0, y1 = -half + bw * i, -half + bw * (i + 1)
+        ya, yb = y0 + 0.003, y1 - 0.003
+        ta, tb = (z_hi - slope * abs(y) for y in (ya, yb))
+        xo = xw + sx * (0.004 * math.sin(i * 2.7))
+        rings = []
+        for x, inset in ((xw - sx * 0.05, 0.0), (xo - sx * 0.006, 0.0), (xo, 0.006)):
+            tops = (max(z_lo + 0.02, ta - inset), max(z_lo + 0.02, tb - inset))
+            rings.append(
+                [(x, ya + inset, z_lo), (x, yb - inset, z_lo), (x, yb - inset, tops[1])]
+                + [(x, ya + inset, tops[0])]
+            )
+        add_loft(bm, rings, mat_idx=mat)
+        h = z_hi - slope * abs(y1) - z_lo - 0.04
+        if i < n - 1 and h > 0.12:  # cover batten over the joint
+            add_rounded_box(
+                bm,
+                (xw + sx * 0.010, y1, z_lo + h / 2),
+                AXES_XYZ,
+                (0.022, 0.045, h),
+                radius=0.006,
+                segments=2,
+                mat_idx=mat,
+            )
+
+
+def _open_eaves(bm, p: Mapping[str, Any], wood: int) -> None:
+    """``eaves: "rafters"``: round rafters and boarding follow the roof slope out to the eaves, and
+    a deep wall plate closes the gap above the wall top."""
+    xh, yh = float(p["eaves_x"]) / 2, float(p["eaves_y"]) / 2
+    wxh, wyh = float(p["wall_x"]) / 2, float(p["wall_y"]) / 2
+    hip = str(p.get("kind", "hip")) == "hip"
+    tan_t = math.tan(math.radians(float(p.get("pitch_deg", 28.0))))
+    zb = FASCIA_H - 0.035  # boarding underside at the eaves line
+    r = 0.055
+    sec = [(r * math.cos(math.pi * k / 5), r * math.sin(math.pi * k / 5) - r) for k in range(10)]
+    sides = [("n", xh, yh, wxh, wyh), ("s", xh, yh, wxh, wyh)]
+    if hip:
+        sides += [("e", yh, xh, wyh, wxh), ("w", yh, xh, wyh, wxh)]
+    for face, half_l, out, wall_l, wall in sides:
+        o = out - wall
+
+        def at(u: float, lat: float, dz: float = 0.0, face: str = face, out: float = out):
+            z = zb + u * tan_t + dz
+            return {
+                "n": (lat, out - u, z),
+                "s": (-lat, -(out - u), z),
+                "e": (out - u, -lat, z),
+                "w": (-(out - u), lat, z),
+            }[face]
+
+        inner = o + 0.30
+        cut = inner if hip else 0.0
+        add_loft(  # boarding
+            bm,
+            [
+                [
+                    at(0.02, -half_l, dz),
+                    at(0.02, half_l, dz),
+                    at(inner, half_l - cut, dz),
+                    at(inner, -half_l + cut, dz),
+                ]
+                for dz in (0.0, 0.022)
+            ],
+            mat_idx=wood,
+        )
+        n = max(2, round(2 * wall_l / 0.42))
+        for k in range(n + 1):
+            lat = -wall_l + 2 * wall_l * k / n
+            add_sweep(
+                bm, sec, [at(0.05, lat), at(o + 0.05, lat)], up=UP, end_ease=0.006, mat_idx=wood
+            )
+        z_lo, z_hi = 0.0, zb + o * tan_t - 0.02  # wall plate
+        plate = at(o + 0.06, 0.0)
+        along_x = face in ("n", "s")
+        add_rounded_box(
+            bm,
+            (plate[0], plate[1], (z_lo + z_hi) / 2),
+            AXES_XYZ,
+            (2 * wall_l, 0.16, z_hi - z_lo) if along_x else (0.16, 2 * wall_l, z_hi - z_lo),
+            radius=0.012,
+            segments=2,
+            mat_idx=wood,
+        )
+
+
+def build_roof(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """Hip / gable roof: barrel-tile courses lofted row by row, ridge + hip caps, fascia,
+    soffit and modillions. z = 0 is the eaves underside; the planner places it at the wall top
+    minus EAVES_DROP."""
+    ex, ey = float(p["eaves_x"]), float(p["eaves_y"])
+    wx = float(p["wall_x"])
+    kind = str(p.get("kind", "hip"))
+    theta = math.radians(float(p.get("pitch_deg", 28.0)))
+    tile = _idx(mi, "roof_tile", "stone")
+    wood = _idx(mi, "trim", "render")
+    render = _idx(mi, "render", "trim")
+    pitch, amp, thick = 0.33, 0.032, 0.022
+    expose, course_len = 0.30, 0.36
+    xh, yh = ex / 2, ey / 2
+    cos_t, sin_t, tan_t = math.cos(theta), math.sin(theta), math.tan(theta)
+    z0 = FASCIA_H - 0.02  # tile bed starts on top of the fascia
+    run_max = yh
+    hip = kind == "hip"
+    verge = 0.08
+    open_eaves = p.get("eaves") == "rafters"
+
+    # --- fascia, soffit, modillions ------------------------------------------------------
+    fsec = fascia_section(0.12) if open_eaves else fascia_section()
+    fascia_z = FASCIA_H - 0.12 if open_eaves else 0.0
+    add_sweep(
+        bm,
+        fsec,
+        rect_path((-xh, -yh, fascia_z - min(t for _, t in fsec)), X_AXIS, (0.0, 1.0, 0.0), ex, ey),
+        up=UP,
+        closed_path=True,
+        mat_idx=wood,
+    )
+    if open_eaves:
+        _open_eaves(bm, p, wood)
+    else:
+        _boxed_eaves(bm, p, wood, render)
+
     # --- tile courses ------------------------------------------------------------------
     sec = rounded_rect_profile(
         course_len, thick, thick * 0.45, segments=1, center=(course_len / 2, thick / 2)
@@ -790,6 +896,22 @@ def build_roof(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
 
     faces = ("n", "s", "e", "w") if hip else ("n", "s")
     slope_len = run_max / cos_t
+    if p.get("tiles") == "barrel":  # deep round covers with end tiles along the eaves
+        for face in faces:
+            add_barrel_courses(
+                bm,
+                face,
+                plane,
+                lambda f, u: (-half_extent(f, u), half_extent(f, u)),
+                run_max,
+                cos_t,
+                tile,
+                start=-0.06 / cos_t,
+                fine=False,
+            )
+            half = xh if face in ("n", "s") else yh
+            add_eaves_caps(bm, face, plane, lambda f, u, h=half: (-h, h), tile, u=-0.03)
+        faces = ()
     for face in faces:
         v = -0.06 / cos_t
         while v < slope_len - 0.02:
@@ -863,11 +985,14 @@ def build_roof(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             xw = sx * (wx / 2)
             zt = z0 + run_max * tan_t
             tri = [(-yh + 0.02, z0 - 0.02), (yh - 0.02, z0 - 0.02), (0.0, zt - 0.02)]
-            add_loft(
-                bm,
-                [[(xw - sx * 0.30 * k, y, z) for y, z in tri] for k in (0, 1)],
-                mat_idx=render,
-            )
+            if open_eaves:
+                _gable_boards(bm, xw, sx, yh - 0.02, z0 - 0.02, zt - 0.02, wood)
+            else:
+                add_loft(
+                    bm,
+                    [[(xw - sx * 0.30 * k, y, z) for y, z in tri] for k in (0, 1)],
+                    mat_idx=render,
+                )
             for sy in (-1, 1):
                 add_sweep(
                     bm,
@@ -1246,7 +1371,10 @@ def _build_square_pier_portico(bm, p: Mapping[str, Any], mi: Mapping[str, int]) 
 
 def build_portico(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     """Entrance porch: two Tuscan columns or square piers (`pier_style="square"`). z = 0 is the
-    landing top; the wall face is at y = -depth/2."""
+    landing top; the wall face is at y = -depth/2 (``roof: "tile"`` → :mod:`.porch`)."""
+    if p.get("roof") == "tile":
+        build_tiled_porch(bm, p, mi)
+        return
     if p.get("pier_style") == "square":
         _build_square_pier_portico(bm, p, mi)
         return
@@ -1356,6 +1484,7 @@ def _step_block_rings(
     *,
     wear: float,
     seed: float,
+    pitch: float = 0.12,
 ) -> list[list[tuple[float, float, float]]]:
     """Sculpted bullnose tread block with deep riser undercut & haunched underside recess.
 
@@ -1368,7 +1497,7 @@ def _step_block_rings(
     ease = 0.014
     width = x1 - x0
     depth = y_front - y_back
-    nx = max(4, round(width / 0.12))
+    nx = max(4, round(width / pitch))
     h = z_top - z_bottom
     undercut_z = max(z_bottom + 0.012, z_top - min(0.055, 0.55 * h))
     haunch = min(0.05, 0.40 * h) if depth > 0.8 else min(0.028, 0.32 * h)
@@ -1430,8 +1559,10 @@ def build_steps(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     """Entrance steps: landing + treads, each a nosed stone slab, between sloping cheek walls.
 
     y = -depth/2 is the wall face; risers step down toward +Y. ``flight_w`` narrows the treads to
-    a flight in the middle of a solid, full-width landing without cheek walls."""
+    a flight in the middle of a solid, full-width landing without cheek walls; ``footing`` founds
+    that solid flight below the paving (z = 0 is then the underside of the footing)."""
     w, rise_total = float(p["width"]), float(p["rise"])
+    footing = float(p.get("footing", 0.0))
     n = int(p["risers"])
     flight_w = float(p.get("flight_w") or 0.0)
     landing = float(p["landing"])
@@ -1442,7 +1573,7 @@ def build_steps(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     depth = landing + (n - 1) * tread
     y0 = -depth / 2
     for k in range(n):  # k = 0: landing, top at rise_total
-        top = rise_total - k * rise
+        top = footing + rise_total - k * rise
         front = y0 + landing + k * tread
         yb = (y0 if k == 0 else max(y0, y0 + landing + (k - 1) * tread - 0.14)) if sculpted else y0
         hb = (
@@ -1468,6 +1599,7 @@ def build_steps(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                     top,
                     wear=0.004 if k == 0 else 0.006,
                     seed=seed + u0,
+                    pitch=0.045 if footing else 0.12,  # founded shop steps are seen close
                 )
             else:
                 rings = worn_tread_rings(

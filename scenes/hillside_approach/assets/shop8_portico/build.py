@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 6f7ec5f45b455997
+# kit-hash: fce1ca96087fe2a2
 import sys
 from pathlib import Path
 
@@ -18,17 +18,21 @@ MANIFEST = HERE.parents[1] / "scene_manifest.json"
 ASSET_ID = "shop8_portico"
 PIECE = "portico"
 PARAMS = {
-    "width": 4.2,
-    "depth": 2.8,
+    "width": 4.1,
+    "depth": 1.7,
     "height": 4.0,
+    "roof": "tile",
+    "column_d": 0.46,
 }
 ROLES = [
     "stone",
-    "render",
+    "roof_tile",
+    "trim",
 ]
 SLOTS = [
     "SLOT_STONE_DRESSED",
-    "SLOT_EXT_RENDER",
+    "SLOT_ROOF_TILE",
+    "SLOT_WOOD_TRIM",
 ]
 
 
