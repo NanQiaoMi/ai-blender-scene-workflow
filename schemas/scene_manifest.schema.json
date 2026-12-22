@@ -2426,6 +2426,13 @@
               "region": {
                 "$ref": "#/$defs/norm_box"
               },
+              "shape": {
+                "enum": [
+                  "rigid",
+                  "organic"
+                ],
+                "description": "How the element's crop is judged. organic (forest, shrubs, terrain) skips the outline check; default: organic when every asset is foliage / horizon, else rigid."
+              },
               "region_tolerance": {
                 "type": "number",
                 "minimum": 0,

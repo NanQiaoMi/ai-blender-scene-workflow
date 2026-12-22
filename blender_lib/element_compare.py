@@ -17,8 +17,14 @@ the probe bbox), resamples both crops to the same box and compares four things:
                ratio for the report.
 * ``color``  - (lookdev only) median CIELAB delta-E inside the crop, mapped to 0..1.
 
-Comparing the reference *region* with the render *bbox* separates "it looks wrong" from "it
-is in the wrong place" - placement is already scored by ``evaluate_elements``.
+The reference *region* is compared with the render's *bbox* ("it looks wrong", whatever its
+exact place) and with the same region of the render; the better match counts. The bbox alone
+is unfair to an element that is partly hidden or cut by the frame: its box then covers another
+part of it, and a wall whose courses line up scores ~0. Placement itself is already scored by
+``evaluate_elements``.
+
+Organic elements (``shape: "organic"``: forest, shrubs, terrain) are not judged on ``edges``:
+two different trees never share outlines, so no amount of modelling would pass that line.
 
 The failing metrics pick the fix: ``detail`` -> add structure parts (first: a crop without
 edges cannot be judged for shape), else ``edges``/``orient`` -> rework the element's shape in
@@ -56,6 +62,10 @@ ORIENT_BINS = 8
 # follows the frame scorer: clay has no texture edges, so its line is lower.
 ELEMENT_LINES: dict[str, float] = {"edges": 0.40, "orient": 0.85, "detail": 0.6, "color": 0.6}
 DETAIL_LINE = {"clay": 0.45, "lookdev": 0.6}
+# Clay has none of the reference's texture edges, which spreads its orientation histogram:
+# hillside Cam_01 iter 20's best-matching elements (stairs, paifang) score 0.83-0.86, its wrong
+# ones (shops, road) 0.71-0.76.
+ORIENT_LINE = {"clay": 0.80, "lookdev": 0.85}
 DETAIL_CAP = 1.5
 COLOR_DE_SCALE = 30.0
 
@@ -170,7 +180,12 @@ def compare_elements(
     the spec are compared; the rest already have a stronger fix that comes first (missing,
     proxy, occluded, misplaced: move it into place, then judge its shape).
     """
-    lines = {**ELEMENT_LINES, "detail": DETAIL_LINE.get(mode, 0.6), **(lines or {})}
+    lines = {
+        **ELEMENT_LINES,
+        "detail": DETAIL_LINE.get(mode, 0.6),
+        "orient": ORIENT_LINE.get(mode, 0.85),
+        **(lines or {}),
+    }
     ea, eb = float(_edge_energy(ref).mean()), float(_edge_energy(render).mean())
     frame_ratio = eb / ea if ea > _EPS else 1.0
     spec_els = {e["id"]: e for e in shot_spec.get("elements", [])}
@@ -185,17 +200,28 @@ def compare_elements(
         a, b = _crop(ref, region), _crop(render, box)
         if a is None or b is None:
             continue
-        m = compare_crops(a, b, mode=mode, frame_ratio=frame_ratio)
+        m, align = compare_crops(a, b, mode=mode, frame_ratio=frame_ratio), "bbox"
+        same = _crop(render, region)
+        if same is not None:
+            m_same = compare_crops(a, same, mode=mode, frame_ratio=frame_ratio)
+            if m_same["edges"] > m["edges"]:
+                m, align = m_same, "region"
+        organic = spec.get("shape") == "organic"
+        judged = {k: v for k, v in lines.items() if k in m and not (organic and k == "edges")}
         failing = sorted(
-            (k for k in lines if k in m and m[k] < lines[k]),
-            key=lambda k: m[k] / max(lines[k], _EPS),
+            (k for k in judged if m[k] < judged[k]),
+            key=lambda k: m[k] / max(judged[k], _EPS),
         )
+        # How close the weakest judged metric is to its line: 1.0 = nothing fails.
+        match = min((min(1.0, m[k] / max(v, _EPS)) for k, v in judged.items()), default=1.0)
         rows.append(
             {
                 "id": rec["id"],
                 "priority": rec.get("priority", "P1"),
                 "assets": list(rec.get("assets", [])),
                 "metrics": m,
+                "match": round(max(0.0, match), 4),
+                "align": align,
                 "failing": failing,
                 "fix_kind": _fix_kind(failing),
                 "ref_box": [round(v, 4) for v in region],
@@ -205,11 +231,37 @@ def compare_elements(
     return rows
 
 
-def element_score(rows: list[dict[str, Any]]) -> float | None:
-    """Priority-weighted share of compared elements with no failing metric."""
-    if not rows:
+# Statuses that mean "not there to compare": they count as unmatched, so an element cannot
+# leave the score by being hidden or in the wrong place.
+UNMATCHED_STATUSES = ("asset_missing", "blockout_proxy", "missing", "occluded", "misplaced")
+_WEIGHTS = {"P0": 3.0, "P1": 2.0, "P2": 1.0}
+
+
+def _weighted(
+    rows: list[dict[str, Any]], element_results: list[dict[str, Any]] | None, value: Any
+) -> float | None:
+    seen = {r["id"] for r in rows}
+    absent = [
+        r
+        for r in element_results or []
+        if r.get("status") in UNMATCHED_STATUSES and r["id"] not in seen
+    ]
+    den = sum(_WEIGHTS.get(r.get("priority", "P1"), 1.0) for r in [*rows, *absent])
+    if not den:
         return None
-    weights = {"P0": 3.0, "P1": 2.0, "P2": 1.0}
-    den = sum(weights.get(r["priority"], 1.0) for r in rows)
-    num = sum(weights.get(r["priority"], 1.0) for r in rows if not r["failing"])
-    return round(num / den, 4)
+    return round(sum(_WEIGHTS.get(r["priority"], 1.0) * value(r) for r in rows) / den, 4)
+
+
+def element_score(
+    rows: list[dict[str, Any]], element_results: list[dict[str, Any]] | None = None
+) -> float | None:
+    """Priority-weighted share of elements that match the reference (no failing metric)."""
+    return _weighted(rows, element_results, lambda r: 0.0 if r["failing"] else 1.0)
+
+
+def match_score(
+    rows: list[dict[str, Any]], element_results: list[dict[str, Any]] | None = None
+) -> float | None:
+    """Same, with partial credit for how close each element is to its lines (moves every round,
+    so the loop sees progress before an element crosses its line)."""
+    return _weighted(rows, element_results, lambda r: r["match"])

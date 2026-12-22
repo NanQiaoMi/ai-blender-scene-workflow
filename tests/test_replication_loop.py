@@ -162,6 +162,7 @@ def test_raised_pass_lines() -> None:
         "detail": 0.70,
         "overall": 0.75,
         "p2_ok_rate": 0.80,
+        "element_match": 0.75,
     }
     lk = DEFAULT_ACCEPTANCE["lookdev"]
     assert (lk["layout"], lk["structure"], lk["detail"], lk["color"], lk["overall"]) == (
@@ -171,6 +172,7 @@ def test_raised_pass_lines() -> None:
         0.70,
         0.82,
     )
+    assert lk["element_match"] == 0.80
 
 
 def test_fix_list_orders_by_priority_then_severity() -> None:
