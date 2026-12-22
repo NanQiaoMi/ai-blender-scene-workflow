@@ -170,6 +170,9 @@
 | `stairs.drum` | 不做；给 `true` 时半径 0.47、座台宽 0.98 × 高 0.6 m | 石阶脚换成圆面朝街的大抱鼓石（凸边、内环、鼓心、花瓣浮雕），侧墙从座台后面起；需 `masonry_v2` |
 | `stairs.cheek_posts` | 0 | 每侧侧墙中间插入 1–4 个带帽石的方墩；需 `masonry_v2` |
 | `walls.buttress` | 不做；给 `true` 时离侧墙 `inset` 1.8、顶宽 `width` 1.3、墙脚外放 `flare` 0.5、墙脚前伸 `proud` 1.1 m | 石阶两侧各一座宽斜扶壁：内侧边垂直、外侧边向下放宽、正面后倾；代替该处的普通扶壁柱，花池须避开它的前伸 |
+| `stonework` | `"ashlar"` | `"rustic"` 时石阶、挡土墙、扶壁和石阶脚花池换成粗面毛石（`stonework.py`）：小块错缝、石面鼓起、深缝；踏步改为 0.75–1.4 m 长条石，侧墙有分块压顶、成对错落的方墩和顶端墩柱。未设时几何不变 |
+| `paifang.style` | `"plain"` | `"carved"` 时牌坊换成粗方柱、夹柱石、浮雕额枋、三层出挑斗栱和翘角坡顶；柱宽固定 0.56 m |
+| `walls.greenery` | 不做；给 `true` 时丛高 `size` 0.5 m、墙顶间距 `spacing` 0.6 m、墙面 `face` 8 丛 | 墙顶一排草丛（避开石阶口）和墙缝里的小灌木（复用 `shrub`）；越界报 `KIT_PARAM` |
 | `masonry_v2` | `false` | （E5 可选）`true` 时石阶与颊墙改用小块花岗岩错缝砌石（清偿 `DETAIL_MONOLITHIC_MASONRY`）、抱鼓石直径扩至 `0.76 m`，挡土墙背面改为水平沟槽背衬消除平板墙 |
 | `seed` | 3 | 随机种子 |
 
@@ -307,7 +310,7 @@ uv run python -m tools.manifest_tool new-scene <scene_id> --title "<标题>" --p
 | `blender_lib/kits/street.py` / `streetscape.py` | street 规划器 / 街道构件（路段、鹅颈路灯、树池篦子、护柱） |
 | `blender_lib/kits/terrain.py` / `nature.py` | terrain 规划器 / 自然构件（高度场、阔叶树、针叶树、灌木、石头）和落地换算 |
 | `blender_lib/kits/planting.py` | planting 规划器（单独摆放的树、灌木、石头） |
-| `blender_lib/kits/hillside.py` / `approach.py` | hillside 规划器和地形 `raise` / 参道构件（石阶、挡土墙、牌坊、石灯笼、参道石板路） |
+| `blender_lib/kits/hillside.py` / `approach.py` / `stonework.py` | hillside 规划器和地形 `raise` / 参道构件（石阶、挡土墙、牌坊、石灯笼、参道石板路） |
 | `blender_lib/kits/pieces.py` | 构件几何（墙、地面、顶棚、窗扇、门扇），只用 `craft_kit` 的放样 / 扫掠 |
 | `blender_lib/kits/plaster.py` | 抹灰墙语法（从老校园提炼） |
 | `blender_lib/kits/measure.py` | 离线记录式 bmesh、`measure_piece` |

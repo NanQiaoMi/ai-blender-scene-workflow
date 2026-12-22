@@ -19,6 +19,7 @@ from typing import Any
 
 from blender_lib.kits.approach import (
     NOSING,
+    WALL_COPING_H,
     buttress_spans,
     lantern_size,
     paifang_size,
@@ -30,7 +31,7 @@ from blender_lib.kits.approach import (
 )
 from blender_lib.kits.enclosure import _issue
 from blender_lib.kits.facade import STEP_RISE
-from blender_lib.kits.grounds import BED_SINK, PATH_KERB_W, PATH_SINK
+from blender_lib.kits.grounds import BED_SINK, PATH_KERB_W, PATH_SINK, _hash
 from blender_lib.kits.model import ASSET_ID_MAX, KitIssue, KitPart, KitPlan, num
 from blender_lib.kits.nature import grown_placement, grown_size
 
@@ -68,6 +69,10 @@ DEFAULT_FOOT_PLANTERS = {
     "shrubs": 2,
     "ashlar": True,
 }
+# Opt-in ``walls.greenery``: low tufts along the wall top (every ``spacing`` m) and ``face``
+# clumps rooted in the joints of the wall face.
+DEFAULT_GREENERY = {"size": 0.5, "spacing": 0.6, "face": 8}
+GREENERY_RANGE = {"size": (0.4, 1.2), "spacing": (0.3, 5.0), "face": (0, 40)}
 WALL_MIN_T = 0.25  # stone left at the wall top behind a battered face
 TERRACE_SINK = 0.02  # terrace furniture beds this far into the turf
 
@@ -162,7 +167,7 @@ def hillside_layout(env: Mapping[str, Any]) -> dict[str, Any]:
         out["walk_center"] = (0.0, round(y0 + wl / 2, 4))
         out["walk_rect"] = (-ww / 2 - PATH_KERB_W, y0, ww / 2 + PATH_KERB_W, y0 + wl)
     if pf:
-        pp = {k: pf[k] for k in ("bays", "span", "side_span", "height") if k in pf}
+        pp = {k: pf[k] for k in ("bays", "span", "side_span", "height", "style") if k in pf}
         pp["seed"] = out["seed"] + 9
         pw, pd, _ = paifang_size(pp)
         y = back + num(pf, "at", 4.5)
@@ -270,6 +275,13 @@ def _stair_wall_problems(env: Mapping[str, Any]) -> list[str]:
             check("stairs.drum", st["drum"], DEFAULT_DRUM, lim)
         if st.get("cheek_posts"):
             check("stairs", st, {}, {"cheek_posts": (1, 4)})
+    if p.get("stonework") not in (None, "ashlar", "rustic"):
+        out.append("stonework must be ashlar or rustic")
+    pf = p.get("paifang")
+    if isinstance(pf, Mapping) and pf.get("style") not in (None, "plain", "carved"):
+        out.append("paifang.style must be plain or carved")
+    if isinstance(walls, Mapping) and walls.get("greenery"):
+        check("walls.greenery", walls["greenery"], DEFAULT_GREENERY, GREENERY_RANGE)
     if isinstance(walls, Mapping) and walls.get("buttress"):
         lim = {"inset": (0.0, 6.0), "width": (0.6, 3.0), "flare": (0.0, 1.5), "proud": (0.4, 2.5)}
         check("walls.buttress", walls["buttress"], DEFAULT_BUTTRESS, lim)
@@ -363,6 +375,8 @@ def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
     stair_params["seed"] = lay["seed"]
     if masonry_v2:
         stair_params["masonry_v2"] = True
+    style = {"stonework": "rustic"} if lay["p"].get("stonework") == "rustic" else {}
+    stair_params |= style
     stair_params |= {k: st[k] for k in ("cheek_posts", "drum") if st.get(k)}
     parts = [
         KitPart(
@@ -380,6 +394,7 @@ def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
         wp = dict(lay["wall_params"])
         if masonry_v2:
             wp["masonry_v2"] = True
+        wp |= style
         parts.append(
             KitPart(
                 part="wall",
@@ -392,6 +407,8 @@ def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
                 collection="01_Architecture",
             )
         )
+        if walls.get("greenery"):
+            parts.append(_wall_greenery(lay))
     top = round(H - TERRACE_SINK, 4)
     if "walk_params" in lay:
         wp = lay["walk_params"]
@@ -449,6 +466,49 @@ def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
     return KitPlan(environment=env_id, kit="hillside", parts=parts, issues=issues)
 
 
+def _wall_greenery(lay: Mapping[str, Any]) -> KitPart:
+    """Tufts along the wall top, clear of the stair, and a few clumps growing from its face."""
+    raw = lay["walls"]["greenery"]
+    g = {**DEFAULT_GREENERY, **(raw if isinstance(raw, Mapping) else {})}
+    wp, H, seed = lay["wall_params"], lay["H"], lay["seed"]
+    x0, x1 = lay["x_range"]
+    clear = lay["stair_w"] / 2 + 0.15
+    prm = {"size": round(float(g["size"]), 4), "seed": seed + 31}
+    spots = []
+    n = max(1, round((x1 - x0) / float(g["spacing"])))
+    y_top = lay["Ls"] + 0.10
+    for k in range(n):
+        x = x0 + (x1 - x0) * (k + 0.2 + 0.6 * _hash(seed, k, 2.0)) / n
+        if abs(x) > clear and min(x - x0, x1 - x) > 0.4:
+            scale = round(0.6 + 0.6 * _hash(seed, k, 5.0), 3)
+            spots.append((x, y_top + 0.12 * _hash(seed, k, 9.0), H + WALL_COPING_H, scale))
+    for k in range(int(g["face"])):
+        side = 1 if k % 2 else -1
+        x = side * (clear + (x1 - clear - 0.6) * _hash(seed, k, 11.0))
+        z = H * (0.35 + 0.55 * _hash(seed, k, 13.0))
+        scale = round(0.5 + 0.5 * _hash(seed, k, 17.0), 3)
+        spots.append((x, lay["face0"] + wp["batter"] * z, z, scale))
+    placed = []
+    for k, (x, y, z, scale) in enumerate(spots):
+        scale = scale if k else 1.0  # the asset's own placement carries no scale
+        yaw = round(73.0 * k % 360, 1)
+        placed.append((grown_placement("shrub", prm, x, y, z, yaw, scale, 0.05), yaw, scale))
+    part = KitPart(
+        part="wall_tuft",
+        piece="shrub",
+        name="grass and shrub tufts on the retaining wall",
+        params=prm,
+        roles=["leaf", "bark"],
+        size=grown_size("shrub", prm),
+        location=placed[0][0],
+        rot_z=placed[0][1],
+        collection="04_Foliage",
+        tier_cap="small",
+    )
+    part.extra = placed[1:]
+    return part
+
+
 def _foot_planter_parts(lay: Mapping[str, Any]) -> list[KitPart]:
     """Two granite flowerbeds (the yard / shop-front ``flowerbed`` piece) either side of the stair
     foot (``length`` across the street, ``depth`` along it), each planted with ``shrubs`` shrubs
@@ -467,6 +527,7 @@ def _foot_planter_parts(lay: Mapping[str, Any]) -> list[KitPart]:
             "height": round(ph, 4),
             "seed": seed,
             **({"ashlar": True} if fp.get("ashlar", True) else {}),
+            **({"stonework": "rustic"} if lay["p"].get("stonework") == "rustic" else {}),
         },
         roles=["kerb", "soil"],
         size=(plen, pdep, round(ph + 0.15, 4)),

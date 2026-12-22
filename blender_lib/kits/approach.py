@@ -43,6 +43,7 @@ STEP_SINK = 0.03  # each step stone beds this far into the one below
 COURSE_H = 0.32  # ashlar course height of cheek / retaining walls
 CHEEK_COPING_H = 0.10
 CHEEK_POST_D = 0.50  # square posts interrupting a cheek (``cheek_posts``), length along the stair
+RUSTIC_NEWEL_UP = 0.12  # rustic cheeks: end posts rise this far above the coping
 DRUM_PLINTH_D = 0.60  # front-facing drum: plinth depth, the cheek starts behind it
 DRUM_R = 0.30  # bottom-end drum stone radius
 # retaining_wall
@@ -55,6 +56,11 @@ FACE_DEPTH = 0.24  # ashlar blocks reach this far back from the face
 PLINTH_H = 0.32
 ROOF_REACH = 1.05  # eaves reach in front of / behind the post axis
 TILE_PITCH = 0.21  # barrel-tile row spacing
+
+
+def rustic(p: Mapping[str, Any]) -> bool:
+    """Opt-in rock-faced masonry (:mod:`blender_lib.kits.stonework`)."""
+    return p.get("stonework") == "rustic"
 
 
 def _ri(seed: float, *k: float) -> float:
@@ -275,6 +281,9 @@ def stair_size(p: Mapping[str, Any]) -> tuple[float, float, float]:
     ch = float(p.get("cheek_h", 0.55))
     top = max(z for _, z in _cheek_top(lay, ch)) + CHEEK_COPING_H - 0.02
     w = stair_body_width(p)
+    if rustic(p):
+        top = max(z for _, z in _cheek_top(lay, ch)) + CHEEK_COPING_H + RUSTIC_NEWEL_UP
+        w = round(w + 0.03, 4)  # end posts and coping stand a little prouder
     drum = p.get("drum")
     if drum:
         w = max(w, float(p.get("width", 3.2)) + 2 * float(drum["plinth_w"]) + 0.02)
@@ -340,6 +349,11 @@ def build_stair_flight(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     """Granite stair: one long step stone (split in 1..3 lengths) per riser, bedded into the step
     below with a nosing; flag-paved landings; ashlar cheek walls whose top follows the pitch,
     saddleback coping, drum stones on plinths at the bottom ends; a rubble core under it all."""
+    if rustic(p):
+        from blender_lib.kits.stonework import build_rustic_stair
+
+        build_rustic_stair(bm, p, mi)
+        return
     lay = stair_layout(p)
     w, ct = float(p.get("width", 3.2)), float(p.get("cheek", 0.45))
     ch = float(p.get("cheek_h", 0.55))
@@ -801,6 +815,11 @@ def build_retaining_wall(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> Non
     with the batter), rubble core to the vertical back, coping with a front drip, buttress piers
     with weathered caps, clay weep pipes; an ``opening`` {at, width} keeps the body to full
     height but swaps the coping for flush threshold slabs (a stair arrives there)."""
+    if rustic(p):
+        from blender_lib.kits.stonework import build_rustic_wall
+
+        build_rustic_wall(bm, p, mi)
+        return
     length, h = float(p["length"]), float(p["height"])
     t, batter = float(p.get("thickness", 0.6)), float(p.get("batter", 0.08))
     spacing = float(p.get("pier_spacing", 4.0) or 0.0)
@@ -1007,6 +1026,10 @@ def paifang_layout(p: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def paifang_size(p: Mapping[str, Any]) -> tuple[float, float, float]:
+    if p.get("style") == "carved":
+        from blender_lib.kits.stonework import carved_paifang_size
+
+        return carved_paifang_size(p)
     lay = paifang_layout(p)
     return (
         round(2 * lay["half_w"], 3),
@@ -1159,6 +1182,11 @@ def build_paifang(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     """Three-bay (or one-bay) granite paifang: plinths, chamfered posts clasped by drum stones,
     two-tier architraves with carved frieze panels, a framed plaque in the centre bay, corner
     brackets (雀替), dougong rows, and a tiled double-pitched roof per bay with lifted eaves."""
+    if p.get("style") == "carved":
+        from blender_lib.kits.stonework import build_carved_paifang
+
+        build_carved_paifang(bm, p, mi)
+        return
     lay = paifang_layout(p)
     seed = float(p.get("seed", 9))
     stone = _idx(mi, "stone")

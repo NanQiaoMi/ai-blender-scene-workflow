@@ -72,7 +72,8 @@
   },
   "test_hillside_kit": {
     "hill_stairs": [
-      "DETAIL_FLAT_OUTLINE"
+      "DETAIL_FLAT_OUTLINE",
+      "DETAIL_MONOLITHIC_MASONRY"
     ],
     "hill_wall": [
       "DETAIL_FLAT_OUTLINE"
