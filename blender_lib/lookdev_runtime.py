@@ -242,9 +242,48 @@ def _build_solid(name: str, rec: dict[str, Any]) -> Any:
     return mat
 
 
+def _build_metric(name: str, rec: dict[str, Any], ctx: LookdevContext) -> Any:
+    """Triplanar texture laid out in real metres, whatever the mesh UVs are (``projection``)."""
+    from blender_lib.stylized_shader import build_box_projected_handpainted_material
+
+    files = rec["files"]
+    mat = build_box_projected_handpainted_material(
+        name,
+        ctx.texture(files["albedo"]),
+        bump_path=ctx.texture(files["bump"]),
+        roughness_path=ctx.texture(files["roughness"]),
+        normal_path=ctx.texture(files["normal"]) if rec["projection"] == "box" else None,
+        normal_strength=float(rec["normal"]),
+        tile_size_m=1.0 / float(rec["uv_scale"]),
+        ao_strength=float(rec["ao"]),
+        bump_strength=float(rec["bump"]),
+        roughness_default=float(rec["roughness"]),
+    )
+    bsdf = _bsdf(mat)
+    _set(bsdf, "Metallic", float(rec["metallic"]))
+    if float(rec["coat"]) > 0.0:
+        _set(bsdf, "Coat Weight", float(rec["coat"]), "Clearcoat")
+    nt = ensure_node_tree(mat)
+    mapping = find_node_by_type(nt, "MAPPING")
+    if rec["projection"] == "world":
+        geom = nt.nodes.new("ShaderNodeNewGeometry")
+        nt.links.new(geom.outputs["Position"], mapping.inputs["Vector"])
+    else:
+        # Shift the pattern per object, so ten copies of a pier do not share one stain.
+        info = nt.nodes.new("ShaderNodeObjectInfo")
+        shift = nt.nodes.new("ShaderNodeVectorMath")
+        shift.operation = "SCALE"
+        shift.inputs[0].default_value = (7.13, 3.71, 5.39)
+        nt.links.new(info.outputs["Random"], shift.inputs["Scale"])
+        nt.links.new(shift.outputs["Vector"], mapping.inputs["Location"])
+    return mat
+
+
 def _build_textured(name: str, rec: dict[str, Any], ctx: LookdevContext) -> Any:
     from blender_lib.stylized_shader import build_uv_handpainted_material
 
+    if rec.get("projection") in ("box", "world"):
+        return _build_metric(name, rec, ctx)
     files = rec["files"]
     s = float(rec["uv_scale"])
     mat = build_uv_handpainted_material(
@@ -419,6 +458,18 @@ def build_material(name: str, rec: dict[str, Any], ctx: LookdevContext, hooks: A
             grunge=float(rec["grunge"]),
             scale=float(rec["grunge_scale"]),
         )
+        vary = float(rec.get("variation") or 0.0)
+        if vary > 0.0:
+            from blender_lib.stylized_shader import add_detail_normal_and_object_variation
+
+            add_detail_normal_and_object_variation(
+                mat,
+                detail_scale=30.0,
+                detail_bump_strength=0.2 * vary,
+                hue_jitter=0.02 * vary,
+                value_jitter=0.2 * vary,
+                roughness_jitter=0.12 * vary,
+            )
     emission = rec.get("emission")
     _add_emission(
         mat,
