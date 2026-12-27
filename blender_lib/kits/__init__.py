@@ -195,6 +195,10 @@ def plan_environments(manifest: Mapping[str, Any]) -> list[KitPlan]:
             plans.append(plan_terrain(env, _covers_in(env, all_envs), _raises_in(env, all_envs)))
             continue
         plans.append(plan_environment(env))
+    from blender_lib.kits.profile_resolution import refine_profiles
+
+    for plan, env in zip(plans, manifest.get("environments") or [], strict=True):
+        refine_profiles(plan, env, manifest)
     by_id = {p.environment: p for p in plans}
     envs, ids = [], set()
     for e in manifest.get("environments") or []:

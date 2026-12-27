@@ -247,23 +247,26 @@ def asset_screen_budget(
     aid = asset["id"]
     local = box_surface_samples(_dims(asset))
     per_cam: dict[str, dict[str, Any]] = {}
+    finest = {}
     for cam in cameras:
-        best: dict[str, Any] | None = None
+        views = []
         for pl in placements.get(aid, []):
             pts = to_world(local, pl["location_m"], pl["rotation_deg"], pl["scale"])
             m = measure_points(pts, cam)
-            if m and (best is None or m["share"] > best["share"]):
-                best = {**m, "placement": pl["source"]}
+            if m:
+                views.append({**m, "placement": pl["source"]})
         for sysm in manifest.get("scatter_systems") or []:
             if aid not in (sysm.get("asset_ids") or []):
                 continue
             s = float(max(sysm.get("scale_range") or [1.0]))
             for loc in _scatter_candidates(sysm, cam):
                 m = measure_points(to_world(local, loc, scale=(s, s, s)), cam)
-                if m and (best is None or m["share"] > best["share"]):
-                    best = {**m, "placement": f"{sysm['id']} (scatter)"}
-        if best is not None:
-            per_cam[cam["id"]] = best
+                if m:
+                    views.append({**m, "placement": f"{sysm['id']} (scatter)"})
+        if views:
+            # A sliver at the frame edge may need finer detail than a whole copy far away.
+            per_cam[cam["id"]] = max(views, key=lambda v: v["share"])
+            finest[cam["id"]] = min(views, key=lambda v: v["m_per_px"])
     declared = str(asset.get("tier", "mid"))
     rec: dict[str, Any] = {
         "id": aid,
@@ -279,7 +282,7 @@ def asset_screen_budget(
     top_cam = max(per_cam, key=lambda c: per_cam[c]["share"])
     top = per_cam[top_cam]
     # Requirements follow the closest view (finest pixel footprint), not the biggest one.
-    fine_cam = min(per_cam, key=lambda c: per_cam[c]["m_per_px"])
+    fine_cam = min(finest, key=lambda c: finest[c]["m_per_px"])
     rec.update(
         derived_tier=derive_tier(top["share"]),
         max_share=top["share"],
@@ -287,9 +290,10 @@ def asset_screen_budget(
         max_share_camera=top_cam,
         placement=top["placement"],
         nearest_camera=fine_cam,
-        near_m=per_cam[fine_cam]["near_m"],
-        mm_per_px=round(per_cam[fine_cam]["m_per_px"] * 1000.0, 3),
-        **_requirements(per_cam[fine_cam]["m_per_px"]),
+        nearest_placement=finest[fine_cam]["placement"],
+        near_m=finest[fine_cam]["near_m"],
+        mm_per_px=round(finest[fine_cam]["m_per_px"] * 1000.0, 3),
+        **_requirements(finest[fine_cam]["m_per_px"]),
         shares={c: v["share"] for c, v in sorted(per_cam.items())},
     )
     return rec

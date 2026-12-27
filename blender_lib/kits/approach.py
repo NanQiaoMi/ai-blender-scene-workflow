@@ -738,7 +738,7 @@ def retaining_extent(p: Mapping[str, Any]) -> dict[str, float]:
     front = -max(FOOTING_PROUD + 0.003, PIER_PROUD + 0.003 if piers else 0.0, WALL_COPING_OVER)
     if p.get("buttress"):
         front = min(front, -float(p["buttress"]["proud"]) - 0.01)
-    back = t
+    back = t + (3.25 if p.get("parapet_m") else 0)
     return {"front": front, "back": back, "shift": -(front + back) / 2}
 
 
@@ -748,7 +748,7 @@ def retaining_size(p: Mapping[str, Any]) -> tuple[float, float, float]:
     return (
         round(float(p["length"]), 4),
         round(ext["back"] - ext["front"], 4),
-        round(h + WALL_COPING_H, 4),
+        round(h + float(p.get("parapet_m", WALL_COPING_H)), 4),
     )
 
 

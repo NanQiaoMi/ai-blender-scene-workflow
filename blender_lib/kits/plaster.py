@@ -74,6 +74,7 @@ def add_wall_body(
     z_bottom: float = 0.0,
     step: float = 0.30,
     dz: float = 0.10,
+    course_m: float | None = None,
 ) -> None:
     """Painted dado below, lime plaster above (joint hidden behind the dado rail).
 
@@ -90,7 +91,23 @@ def add_wall_body(
         )
     if z_top > dado_h:
         z0 = max(z_bottom, dado_h - 0.004)
-        add_sweep(bm, wall_band_section(half_t, z0, z_top, dz=dz), path, up=UP, mat_idx=plaster_idx)
+        profile = wall_band_section(half_t, z0, z_top, dz=dz)
+        if course_m:
+            # Scored lime render: align the joints across piers and above openings.
+            # Cut both skins in the same closed section, leaving a solid wall core.
+            face, back = [(half_t, z0)], [(-half_t, z0)]
+            for i in range(math.ceil(z0 / course_m), math.ceil(z_top / course_m)):
+                z = i * course_m
+                if z0 + 0.025 < z < z_top - 0.025:
+                    for sign, side in ((1, face), (-1, back)):
+                        side.extend(
+                            (sign * (half_t - d), z + h)
+                            for h, d in ((-0.009, 0), (-0.002, 0.006), (0.002, 0.006), (0.009, 0))
+                        )
+            face.append((half_t, z_top))
+            back.append((-half_t, z_top))
+            profile = ease_polygon_corners(face + back[::-1], 0.001)
+        add_sweep(bm, profile, path, up=UP, mat_idx=plaster_idx)
 
 
 def skirting_section(h: float = 0.11, t: float = 0.018) -> list[tuple[float, float]]:

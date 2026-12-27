@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: d6e6ecf478037132
+# kit-hash: ace6be1b8f7980a8
 import sys
 from pathlib import Path
 
@@ -24,6 +24,7 @@ PARAMS = {
     "south": 3.24,
     "centre_line": False,
     "seed": 11,
+    "worn_flags": True,
 }
 ROLES = [
     "asphalt",

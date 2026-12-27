@@ -109,12 +109,19 @@ INSTRUMENT_FILES = (
     "blender_lib/shot_fidelity.py",
     "blender_lib/element_compare.py",
     "tools/blender_shot_probe.py",
+    "blender_lib/lighting_rig.py",
+    "blender_lib/detail_metrics.py",
+    "blender_lib/material_standards.py",
+    "blender_lib/screen_budget.py",
+    "tools/replicate_stages.py",
+    "tools/replicate.py",
 )
 # Bumped when a stage pass starts to mean more. 2 = elements must match their reference crops
 # and lookdev previews carry the scene's real materials; earlier passes of the stages those
 # rules cover are re-checked instead of trusted.
-GATE_VERSION = 2
-GATED_STAGES = ("primary", "secondary", "tertiary", "material", "light")
+# 3 = measured kit detail, critical texture channels and direct light by region.
+GATE_VERSION = 3
+MIN_GATE_VERSION = {"primary": 2, "secondary": 2, "tertiary": 3, "material": 3, "light": 3}
 ORGANIC_COLLECTIONS = {"04_Foliage", "07_Horizon"}
 DEFAULT_BLENDER_CANDIDATES = (
     "/Applications/Blender.app/Contents/MacOS/Blender",
@@ -317,7 +324,11 @@ def judge_iteration(history: list[dict[str, Any]], entry: dict[str, Any]) -> dic
     """
 
     def comparable(h: dict[str, Any]) -> bool:
-        return h.get("mode") == entry["mode"] and h.get("stage") == entry.get("stage")
+        return (
+            h.get("mode") == entry["mode"]
+            and h.get("stage") == entry.get("stage")
+            and bool(h.get("stage_forced")) == bool(entry.get("stage_forced"))
+        )
 
     same = [h for h in history if comparable(h) and h.get("instrument") == entry.get("instrument")]
     if not same:
@@ -430,9 +441,9 @@ def _snapshot_drifted(prev: dict[str, Any], cur: dict[str, Any], tol: float = 1e
 
 def stage_passed(entry: dict[str, Any], stage: str) -> bool:
     """``entry`` passed ``stage`` under today's gate (see ``GATE_VERSION``)."""
-    if entry.get("stage") != stage or not entry.get("passed"):
+    if entry.get("stage") != stage or not entry.get("passed") or entry.get("stage_forced"):
         return False
-    return stage not in GATED_STAGES or int(entry.get("gate_version") or 1) >= GATE_VERSION
+    return int(entry.get("gate_version") or 1) >= MIN_GATE_VERSION.get(stage, 1)
 
 
 def locked_stages(history: list[dict[str, Any]], stage: str | None) -> list[str]:
@@ -544,7 +555,7 @@ def current_stage(history: list[dict[str, Any]]) -> str:
     start at ``blockout``. A passed ``light`` stays at ``light`` (ready for human review).
     A stage whose only passes predate the current gate is run again before anything after it.
     """
-    staged = [h for h in history if h.get("stage") in STAGES]
+    staged = [h for h in history if h.get("stage") in STAGES and not h.get("stage_forced")]
     if not staged:
         return STAGES[0]
     last = staged[-1]
@@ -798,6 +809,28 @@ def report_markdown(
             lines.append(_fix_struct_line(f))
         for item in f.get("craft", []):
             lines.append(f"   - [ ] {item}")
+    if card.get("craft_targets"):
+        lines += [
+            "",
+            "## Geometry and material checks",
+            "",
+            "For generated parts edit the environment, then run `kit-expand --write`.",
+        ]
+        for aid, target in card["craft_targets"].items():
+            screen = target["screen"]
+            lines.append(f"- `{aid}` → `{target['owner']}`")
+            if screen.get("nearest_camera"):
+                lines.append(
+                    f"  - {screen['nearest_camera']} / {screen['nearest_placement']} · "
+                    f"{screen['texel_px_per_m']} px/m · model relief from "
+                    f"{1000 * screen['relief_geometry_min_m']:.1f} mm"
+                )
+            for slot, rec in target["materials"].items():
+                if rec["requirement"]:
+                    method = {True: "geometry", False: "normal map sufficient", None: "check"}[
+                        rec["model_relief"]
+                    ]
+                    lines.append(f"  - {slot} ({method}) — {rec['requirement']}")
     lines += ["", "## Elements", "| id | prio | status | visible | iou |", "|---|---|---|---|---|"]
     for e in card["elements"]:
         lines.append(
@@ -821,6 +854,152 @@ def report_markdown(
 
 
 # --------------------------------------------------------------------------- commands
+
+
+def check_kit_geometry(card, manifest, scene_dir, spec, probe, stage):
+    """A matching RGB crop cannot substitute for actual construction at Gate 3."""
+    if stage not in ("tertiary", "material", "light") or not manifest.get("environments"):
+        return
+    from tools.replicate_stages import kit_detail_findings
+
+    visible = (probe or {}).get("assets")
+    priorities = {}
+    for element in spec.get("elements", []):
+        priority = element.get("priority", "P1")
+        if priority == "P2":
+            continue
+        for aid in element.get("assets", []):
+            if visible and not visible.get(aid, {}).get("visible_fraction"):
+                continue
+            priorities[aid] = min(priority, priorities.get(aid, "P1"))
+    findings = kit_detail_findings(manifest, scene_dir, priorities)
+    if not findings:
+        return
+    card["passed"] = False
+    fixes = []
+    for aid in sorted(findings, key=lambda a: priorities[a]):
+        issues = findings[aid]
+        card["failures"].extend(issues)
+        fixes.append(
+            {
+                "priority": priorities[aid],
+                "kind": "kit_detail",
+                "target": [aid],
+                "fix_target": {"type": "asset", "ids": [aid]},
+                "param": "environments[].params",
+                "direction": issues[0],
+                "evidence": " / ".join(issues),
+                "action": "Revise the kit part and re-expand the environment",
+                "handoff": f"uv run python -m tools.asset_loop run <manifest> --asset {aid}",
+            }
+        )
+    card["fixes"][:0] = fixes
+    for rank, fix in enumerate(card["fixes"], 1):
+        fix["rank"] = rank
+
+
+def check_sun_regions(card, spec, probe, stage, camera=None):
+    """The selected sunlight pattern must be measured before a light-stage pass."""
+    if stage != "light":
+        return
+    render = (probe or {}).get("render") or {}
+    chosen = (render.get("sun_reach") or {}).get("chosen") or {}
+    targets = spec.get("lighting_targets") or {}
+    failures = []
+    if render.get("lighting") == "fallback_sun":
+        failures.append("lighting rig failed; inspect the probe error before adjusting exposure")
+    regions = targets.get("sun_regions") or {}
+    if regions and camera and "rotation_deg" in chosen and "elevation_deg" in chosen:
+        from blender_lib.lighting_plan import evaluate_shot
+
+        if "location_m" in camera and "target_m" in camera:
+            checked = evaluate_shot(
+                {**camera, "sun_rotation_override_deg": chosen["rotation_deg"]},
+                rotation_deg=chosen["rotation_deg"],
+                elevation_deg=chosen["elevation_deg"],
+            )
+            failures.extend(checked["issues"])
+    if regions and (chosen.get("lit_share") or 0) < targets.get("min_sun_lit_share", 0):
+        failures.append("direct sunlight below the shot minimum")
+    for name, target in regions.items():
+        measured = (chosen.get("regions") or {}).get(name) or {}
+        lo, hi = target["lit_range"]
+        share = measured.get("lit_share")
+        if measured.get("region") != target["region"]:
+            failures.append(f"{name}: sunlight probe missing or stale for this region")
+        elif share is None or measured.get("samples", 0) < 4:
+            failures.append(f"{name}: insufficient sunlight samples; check the frame region")
+        elif not lo <= share <= hi:
+            failures.append(f"{name}: direct light {share:.1%} outside {lo:.1%}..{hi:.1%}")
+    if failures:
+        card["passed"] = False
+        card["failures"].extend(failures)
+        card["fixes"].insert(
+            0,
+            {
+                "priority": "P0",
+                "kind": "sun_regions",
+                "target": ["lighting"],
+                "evidence": ", ".join(failures),
+                "action": "Inspect sun direction and occluders",
+                "direction": "Check the blockers and signed sun direction in the named regions",
+                "param": "lighting_targets",
+                "fix_target": {"type": "light", "ids": ["lighting"]},
+            },
+        )
+        for rank, fix in enumerate(card["fixes"], 1):
+            fix["rank"] = rank
+
+
+def craft_targets(manifest, scene_dir, card):
+    """Route geometry fixes to the owning kit and quantify the finest required detail."""
+    from blender_lib.detail_metrics import resolve_detail_budget
+    from blender_lib.lookdev_plan import slot_families
+    from blender_lib.material_standards import geometry_group
+    from blender_lib.screen_budget import asset_placements, asset_screen_budget
+
+    ids = {
+        aid
+        for f in card["fixes"]
+        if f.get("fix_target", {}).get("type") == "asset"
+        for aid in f["target"]
+    }
+    if not ids:
+        return {}
+    families = slot_families(manifest, scene_dir)
+    placements = asset_placements(manifest)
+    rows = {}
+    for asset in manifest.get("assets", []):
+        aid = asset["id"]
+        if aid not in ids:
+            continue
+        generated = asset.get("generated_by") or {}
+        screen = asset_screen_budget(asset, manifest, placements=placements)
+        budget = resolve_detail_budget(asset, manifest, family_map=families)
+        rules = budget["material_rules"]
+        materials = {}
+        for slot in asset.get("material_slots", []):
+            group = geometry_group(slot, families)
+            rule = rules.get(group, {})
+            relief = rule.get("relief_m")
+            threshold = budget.get("relief_geometry_min_m")
+            materials[slot] = {
+                "group": group,
+                "requirement": rule.get("requirement"),
+                "relief_m": relief,
+                "model_relief": relief >= threshold if relief and threshold is not None else None,
+            }
+        rows[aid] = {
+            "tier": budget["tier"],
+            "owner": (
+                f"environments[{generated['environment']}].params ({generated['piece']})"
+                if generated
+                else f"assets/{aid}/build.py"
+            ),
+            "screen": screen,
+            "materials": materials,
+        }
+    return rows
 
 
 def score_and_record(
@@ -872,6 +1051,24 @@ def score_and_record(
         stage=stage,
         camera_check=camera_check(cam),
     )
+    check_kit_geometry(card, manifest, scene_dir, spec, probe, stage)
+    check_sun_regions(card, spec, probe, stage, cam)
+    card["craft_targets"] = craft_targets(manifest, scene_dir, card)
+    for fix in card["fixes"]:
+        if (fix.get("fix_target") or {}).get("type") != "asset":
+            continue
+        owners = list(
+            dict.fromkeys(
+                card["craft_targets"][aid]["owner"]
+                for aid in fix["target"]
+                if aid in card["craft_targets"]
+            )
+        )
+        if any(owner.startswith("environments[") for owner in owners):
+            fix["param"] = ", ".join(owners)
+            fix["direction"] = (
+                fix.get("direction", "") + " · edit kit parameters and run kit-expand --write"
+            )
     undressed = preview_problem(probe, mode)
     if undressed:
         card["failures"].append(undressed)
@@ -922,7 +1119,7 @@ def score_and_record(
         "note": note,
         "git_head": _git("rev-parse", "HEAD"),
         "changed_files": _changed_files(),
-        "render": portable_path(render),
+        "render": portable_path(iter_dir / "render.png"),
         "artifacts": iter_dir.relative_to(scene_dir).as_posix()
         if iter_dir.is_relative_to(scene_dir)
         else portable_path(iter_dir),
@@ -934,7 +1131,7 @@ def score_and_record(
     if forced:
         entry["stage_forced"] = True
     entry["judgement"] = judge_iteration(history, entry)
-    if card["passed"] and stage is not None:
+    if card["passed"] and stage is not None and not forced:
         nxt = next_stage(stage)
         if nxt is None:
             entry["status"] = "ready_for_human_review"
@@ -1246,6 +1443,7 @@ def run_iteration(
     note: str = "",
     rebuild: bool = True,
     unlock: bool = False,
+    reuse: Path | None = None,
 ) -> dict[str, Any] | None:
     """One loop round: preflight -> Blender probe + render -> score -> ledger. ``None`` when
     preflight fails. Clay stages render clay; lookdev stages render ``blend`` as-is, or an
@@ -1263,6 +1461,19 @@ def run_iteration(
         if not pf["passed"]:
             print("  preflight failed: fix the errors above (or --skip-preflight) before Blender")
             return None
+    if reuse is not None:
+        # Same camera and render mode, consecutive gates of one uninterrupted auto call.
+        # Each stage still has its own preflight, score, locks, artifacts and ledger entry.
+        return score_and_record(
+            manifest_path,
+            cam_id,
+            reuse / "render.png",
+            mode=mode,
+            stage=stage,
+            probe_path=reuse / "probe.json",
+            note=f"{note} (reused {reuse.name})",
+            unlock=unlock,
+        )
     exe = find_blender(blender)
     _, iter_dir = reserve_iteration(scene_dir, cam_id)
     render_mode = "asis" if blend else ("clay" if mode == "clay" else "preview")
@@ -1361,7 +1572,7 @@ def edit_sheet(card: dict[str, Any], unsolved: frozenset[str] = frozenset()) -> 
     those fixes are listed too, since nobody else will make them."""
     groups: dict[str, list[dict[str, Any]]] = {}
     for f in card["fixes"]:
-        if f.get("auto") and f["auto"] not in unsolved:
+        if f.get("auto") == "camera" and "camera" not in unsolved:
             continue
         tgt = f.get("fix_target") or {}
         key = f"{tgt.get('type', '?')}:{','.join(tgt.get('ids', [])) or '-'}"
@@ -1426,6 +1637,7 @@ def cmd_auto(args: argparse.Namespace) -> int:
     scene_dir = manifest_path.parent
     unlock = bool(getattr(args, "unlock", False))
     solved_camera = False
+    reuse = None
     for i in range(1, args.max_iter + 1):
         note = f"auto {i}/{args.max_iter}" + (f": {args.note}" if args.note and i == 1 else "")
         res = run_iteration(
@@ -1439,11 +1651,16 @@ def cmd_auto(args: argparse.Namespace) -> int:
             timeout=args.timeout,
             note=note,
             unlock=unlock,
+            reuse=reuse,
         )
+        reuse = None
         if res is None:
             return AUTO_EXIT["preflight"]
         _print_result(args.camera, res)
         entry, card = res["entry"], res["card"]
+        if entry.get("stage_forced"):
+            print("[auto] diagnostic only; resume at the last unforced gate")
+            return AUTO_EXIT["needs_edits"]
         if entry.get("status") == "ready_for_human_review":
             print("[auto] every stage passed: hand the shot to the user for final review")
             return AUTO_EXIT["ready"]
@@ -1452,6 +1669,8 @@ def cmd_auto(args: argparse.Namespace) -> int:
             if nxt and STAGE_MODE[nxt] == "lookdev" and args.stop_before_lookdev:
                 print(f"[auto] clay stages done; next stage {nxt!r} needs materials/lighting")
                 return AUTO_EXIT["ready"]
+            if nxt and STAGE_MODE[nxt] == entry.get("mode"):
+                reuse = res["iter_dir"]
             print(f"[auto] stage passed -> {nxt}")
             continue
         verdict = entry["judgement"]
@@ -1500,7 +1719,7 @@ def cmd_auto(args: argparse.Namespace) -> int:
                 print("[auto] camera is locked after blockout (pass --unlock to allow re-solving)")
             else:
                 change = None
-                if not solved_camera:
+                if not solved_camera and i < args.max_iter:
                     solved_camera = True
                     change = solve_camera_fix(manifest_path, args.camera)
                 if change:
@@ -1513,7 +1732,7 @@ def cmd_auto(args: argparse.Namespace) -> int:
         print("[auto] needs edits a solver cannot make. Do these, then rerun `replicate auto`:")
         if "camera" in unsolved:
             print(
-                "  camera: the solve did not apply (no points / rms too high / already tried):"
+                "  camera: check points, prior attempts and iteration budget."
                 " check shot_spec.camera_match annotations (`replicate match-camera --overlay`)"
             )
         for line in edit_sheet(card, frozenset(unsolved)):
@@ -1743,7 +1962,7 @@ def camera_board(manifest_path: Path) -> list[dict[str, Any]]:
         ref = cam.get("reference_image")
         ref_ok = bool(ref) and (scene_dir / ref).is_file()
         hist = read_ledger(ledger_path(scene_dir, cid))
-        staged = [h for h in hist if h.get("stage") in STAGES]
+        staged = [h for h in hist if h.get("stage") in STAGES and not h.get("stage_forced")]
         stage = current_stage(hist) if staged else None
         last = staged[-1] if staged else {}
         same = [h for h in staged if h.get("stage") == stage]

@@ -42,8 +42,38 @@ def resolve_asset_blend_path(scene_dir: Path, asset_id: str) -> Path:
     return scene_dir / "assets" / asset_id / "asset.blend"
 
 
+def _kit_source_time(piece: str) -> float:
+    """Latest geometry source for a generated piece, including its shared profile builders."""
+    from blender_lib.kits import pieces
+
+    pieces._register_outdoor()
+    builder = pieces.PIECES.get(piece)
+    if builder is None:
+        return 0.0
+    folder = Path(pieces.__file__).parent
+    sources = [
+        folder / "pieces.py",
+        folder / "harness.py",
+        folder.parent / "craft_kit.py",
+        folder.parent / "geo_primitives.py",
+        Path(builder.__code__.co_filename),
+    ]
+    helpers = {
+        "wall": ["plaster"],
+        "facade_wall": ["plaster"],
+        "roof": ["porch", "profile_resolution"],
+        "portico": ["porch", "profile_resolution"],
+        "street_lamp": ["profile_resolution"],
+        "tree_broadleaf": ["tree_forms", "profile_resolution"],
+        "tree_conifer": ["tree_forms", "profile_resolution"],
+    }
+    sources.extend(folder / f"{name}.py" for name in helpers.get(piece, ()))
+    return max(path.stat().st_mtime for path in sources if path.is_file())
+
+
 def find_stale_assets(manifest_path: Path) -> list[dict[str, Any]]:
-    """Return `bpy_script` assets whose `asset.blend` is missing or older than `build.py`."""
+    """Find missing assets and builds older than their script or kit geometry sources."""
+    kit_times = {}
     manifest = _load_manifest_safe(manifest_path, validate=False)
     scene_dir = manifest_path.parent
     stale: list[dict[str, Any]] = []
@@ -58,6 +88,11 @@ def find_stale_assets(manifest_path: Path) -> list[dict[str, Any]]:
             reason = "missing_blend"
         elif build_py.is_file() and build_py.stat().st_mtime > blend_path.stat().st_mtime:
             reason = "build_py_newer"
+        elif build_py.is_file() and (piece := (asset.get("generated_by") or {}).get("piece")):
+            if piece not in kit_times:
+                kit_times[piece] = _kit_source_time(piece)
+            if kit_times[piece] > blend_path.stat().st_mtime:
+                reason = "kit_source_newer"
         if reason is not None:
             stale.append(
                 {

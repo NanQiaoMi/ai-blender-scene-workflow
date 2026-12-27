@@ -162,6 +162,53 @@ def _stone_courses(bm, x0, x1, z0, z1, courses, y_back, depth, mat, seed, *, len
             )
 
 
+def _deep_sill(bm, x0, x1, sill, half_t, recess, stone):
+    """Sloped stone stool with projecting horns and a drip groove under the nose."""
+    # Exterior is +Y. The seat runs back under the frame, shedding water away from it.
+    profile = ease_polygon_corners(
+        [
+            (-recess - 0.035, -0.085),
+            (0.062, -0.085),
+            (0.067, -0.074),
+            (0.076, -0.074),
+            (0.081, -0.085),
+            (0.105, -0.085),
+            (0.115, -0.074),
+            (0.115, -0.018),
+            (0.103, -0.010),
+            (0.0, -0.002),
+            (-recess - 0.035, -0.002),
+        ],
+        0.002,
+    )
+    add_sweep(
+        bm,
+        profile,
+        [(x1 + 0.09, half_t, sill), (x0 - 0.09, half_t, sill)],
+        up=UP,
+        end_ease=0.006,
+        mat_idx=stone,
+    )
+    # Corbels taper into the masonry below the jambs.
+    for x in (x0, x1):
+        rings = []
+        for dz, width, d in [
+            (-0.25, 0.09, 0.03),
+            (-0.235, 0.11, 0.04),
+            (-0.16, 0.11, 0.045),
+            (-0.12, 0.14, 0.078),
+            (-0.11, 0.15, 0.082),
+            (-0.085, 0.15, 0.082),
+        ]:
+            rings.append(
+                [
+                    (x + u, half_t + d / 2 - 0.005 + v, sill + dz)
+                    for u, v in rounded_rect_profile(width, d, 0.006, segments=2)
+                ]
+            )
+        add_loft(bm, rings, mat_idx=stone)
+
+
 def _ext_window(
     bm,
     op,
@@ -172,27 +219,35 @@ def _ext_window(
     hood: bool,
     *,
     masonry_relief: bool = False,
+    recess: float = 0.02,
 ) -> None:
     w, x = float(op["width"]), float(op["at"])
     x0, x1 = x - w / 2, x + w / 2
     sill, head = float(op["sill"]), float(op["head"])
+    # The stop follows the back of the sash. Keep the lining's inner end fixed.
+    lining = lining_section(half_t)
+    if recess > 0.02:
+        stop = recess - 0.02 + 0.05
+        lining = ease_polygon_corners(
+            [
+                (0, 0),
+                (LINING_T, 0),
+                (LINING_T, stop),
+                (0.055, stop + 0.002),
+                (0.056, stop + 0.020),
+                (LINING_T, stop + 0.022),
+                (LINING_T - 0.002, 2 * half_t - 0.04),
+                (0, 2 * half_t - 0.04),
+            ],
+            0.0018,
+        )
     add_profiled_frame(
-        bm,
-        (x0, half_t - 0.02, sill),
-        X_AXIS,
-        UP,
-        w,
-        head - sill,
-        lining_section(half_t),
-        mat_idx=trim,
+        bm, (x0, half_t - 0.02, sill), X_AXIS, UP, w, head - sill, lining, mat_idx=trim
     )
-    yf = half_t - 0.001
-    if masonry_relief:
-        # Chamfered stone surround + sill (>= 15 mm bevels to match masonry relief budget)
-        _architrave(bm, x0, x1, sill, head, yf, +1, stone)
-        _drip_sill(bm, x0, x1, sill, half_t, stone)
+    _architrave(bm, x0, x1, sill, head, half_t - 0.001, +1, stone)
+    if recess > 0.02:
+        _deep_sill(bm, x0, x1, sill, half_t, recess, stone)
     else:
-        _architrave(bm, x0, x1, sill, head, yf, +1, stone)
         _drip_sill(bm, x0, x1, sill, half_t, stone)
     if hood:
         hw = w / 2 + ARCH_W + 0.05
@@ -505,10 +560,21 @@ def build_facade_wall(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                 z_bottom=max(0.0, z0 - 0.004) if z0 > 0 else 0.0,
                 step=float(p.get("relief_step", 0.25)),
                 dz=0.15,
+                course_m=p.get("render_course_m"),
             )
     for op in ops:
         if op["kind"] == "window":
-            _ext_window(bm, op, half_t, stone, trim, render, hood, masonry_relief=masonry_relief)
+            _ext_window(
+                bm,
+                op,
+                half_t,
+                stone,
+                trim,
+                render,
+                hood,
+                masonry_relief=masonry_relief,
+                recess=float(p.get("window_recess_m", 0.02)),
+            )
         else:
             _ext_door(bm, op, half_t, stone, trim, hood and not op.get("portico"))
 
@@ -908,6 +974,7 @@ def build_roof(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                 tile,
                 start=-0.06 / cos_t,
                 fine=False,
+                error_m=p.get("curve_error_m"),
             )
             half = xh if face in ("n", "s") else yh
             add_eaves_caps(bm, face, plane, lambda f, u, h=half: (-h, h), tile, u=-0.03)
