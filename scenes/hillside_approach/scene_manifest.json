@@ -376,8 +376,91 @@
             "牌坊与林线之间有明暗分离",
             "天空淡蓝无大块云"
           ],
-          "sun_search_deg": 90.0,
-          "min_sun_lit_share": 0.12
+          "sun_search_deg": 0.0,
+          "min_sun_lit_share": 0.12,
+          "sun_cues": [
+            {
+              "kind": "dapple",
+              "label": "road",
+              "box": [
+                0.3,
+                0.78,
+                0.7,
+                0.97
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "left shop",
+              "box": [
+                0.185,
+                0.24,
+                0.2,
+                0.33
+              ],
+              "group": "plaster",
+              "normal": [
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "right shop",
+              "box": [
+                0.875,
+                0.2,
+                0.9,
+                0.3
+              ],
+              "group": "plaster",
+              "normal": [
+                -1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "wall L",
+              "box": [
+                0.29,
+                0.5,
+                0.33,
+                0.6
+              ],
+              "group": "stone",
+              "normal": [
+                0,
+                -1,
+                0
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "wall R",
+              "box": [
+                0.63,
+                0.47,
+                0.67,
+                0.6
+              ],
+              "group": "stone",
+              "normal": [
+                0,
+                -1,
+                0
+              ]
+            }
+          ],
+          "sun_elevation_deg": 18.7,
+          "sun_from_ref": {
+            "rotation_deg": 85.6,
+            "elevation_deg": 18.7,
+            "spread_deg": 10.8,
+            "source": "dapple"
+          }
         },
         "camera_match": {
           "fix_lens": true,
@@ -541,7 +624,13 @@
           ],
           "fix_height_m": 3.0
         }
-      }
+      },
+      "sun_rotation_override_deg": 85.6,
+      "shadow_cheat_no_cast": [
+        "shop3",
+        "shop4",
+        "shop6"
+      ]
     },
     {
       "id": "Cam_02_LandingDown",
@@ -866,8 +955,75 @@
             "长廊下有深阴影",
             "远山比近景偏冷偏淡"
           ],
-          "sun_search_deg": 90.0,
-          "min_sun_lit_share": 0.12
+          "sun_search_deg": 42.0,
+          "min_sun_lit_share": 0.12,
+          "sun_cues": [
+            {
+              "kind": "dapple",
+              "label": "road",
+              "box": [
+                0.38,
+                0.5,
+                0.62,
+                0.72
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "east shops",
+              "box": [
+                0.155,
+                0.27,
+                0.17,
+                0.29
+              ],
+              "group": "plaster",
+              "normal": [
+                -1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "west shops",
+              "box": [
+                0.77,
+                0.2,
+                0.8,
+                0.25
+              ],
+              "group": "plaster",
+              "normal": [
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "west end wall",
+              "box": [
+                0.92,
+                0.25,
+                0.97,
+                0.45
+              ],
+              "group": "stone",
+              "normal": [
+                0,
+                1,
+                0
+              ]
+            }
+          ],
+          "sun_elevation_deg": 32.7,
+          "sun_from_ref": {
+            "rotation_deg": 291.0,
+            "elevation_deg": 32.7,
+            "spread_deg": 20.8,
+            "source": "dapple"
+          }
         },
         "camera_match": {
           "fix_lens": true,
@@ -1068,7 +1224,8 @@
           "fix_height_m": 5.66,
           "fix_y_m": 13.2
         }
-      }
+      },
+      "sun_rotation_override_deg": 291.0
     },
     {
       "id": "Cam_03_Overview",
@@ -1414,8 +1571,75 @@
             "参道路面有树影斑驳",
             "左侧远山逐层变淡变蓝"
           ],
-          "sun_search_deg": 90.0,
-          "min_sun_lit_share": 0.12
+          "sun_search_deg": 0.0,
+          "min_sun_lit_share": 0.12,
+          "sun_cues": [
+            {
+              "kind": "dapple",
+              "label": "road",
+              "box": [
+                0.42,
+                0.7,
+                0.6,
+                0.95
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "west shops",
+              "box": [
+                0.19,
+                0.57,
+                0.2,
+                0.6
+              ],
+              "group": "plaster",
+              "normal": [
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "west shop end",
+              "box": [
+                0.06,
+                0.56,
+                0.08,
+                0.6
+              ],
+              "group": "plaster",
+              "normal": [
+                0,
+                -1,
+                0
+              ]
+            },
+            {
+              "kind": "shading",
+              "label": "east shop end",
+              "box": [
+                0.9,
+                0.72,
+                0.92,
+                0.78
+              ],
+              "group": "plaster",
+              "normal": [
+                0,
+                -1,
+                0
+              ]
+            }
+          ],
+          "sun_elevation_deg": 33.7,
+          "sun_from_ref": {
+            "rotation_deg": 79.9,
+            "elevation_deg": 33.7,
+            "spread_deg": 11.1,
+            "source": "dapple"
+          }
         },
         "camera_match": {
           "fix_lens": true,
@@ -1590,7 +1814,14 @@
             }
           ]
         }
-      }
+      },
+      "sun_rotation_override_deg": 79.9,
+      "shadow_cheat_no_cast": [
+        "shop3",
+        "shop4",
+        "shop6",
+        "shop8"
+      ]
     }
   ],
   "lighting": {
@@ -1638,7 +1869,152 @@
       "look": "AgX - Base Contrast",
       "foliage_shadows": "geometry",
       "bounce_cards": [],
-      "gobos": [],
+      "gobos": [
+        {
+          "name": "Gobo_Road_Dapple_A",
+          "target_m": [
+            0.0,
+            -8.0,
+            0.0
+          ],
+          "distance_m": 14.0,
+          "seed": 11,
+          "tree_asset": "sando_tree",
+          "scale": 0.8
+        },
+        {
+          "name": "Gobo_Road_Dapple_B",
+          "target_m": [
+            0.0,
+            -3.5,
+            0.0
+          ],
+          "distance_m": 14.0,
+          "seed": 23,
+          "tree_asset": "sando_tree",
+          "scale": 0.8
+        },
+        {
+          "name": "Gobo_Road_Dapple_C",
+          "target_m": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "distance_m": 14.0,
+          "seed": 37,
+          "tree_asset": "sando_tree",
+          "scale": 0.8
+        },
+        {
+          "name": "Gobo_Road_Dapple_D",
+          "target_m": [
+            0.0,
+            5.5,
+            0.0
+          ],
+          "distance_m": 14.0,
+          "seed": 41,
+          "tree_asset": "sando_tree",
+          "scale": 0.8
+        },
+        {
+          "name": "Gobo_Road_Dapple_E",
+          "target_m": [
+            0.0,
+            -12.5,
+            0.0
+          ],
+          "distance_m": 14.0,
+          "seed": 53,
+          "tree_asset": "sando_tree",
+          "scale": 1.2
+        },
+        {
+          "name": "Gobo_Road_Dapple_F",
+          "target_m": [
+            0.0,
+            -17.0,
+            0.0
+          ],
+          "distance_m": 14.0,
+          "seed": 61,
+          "tree_asset": "sando_tree",
+          "scale": 1.2
+        },
+        {
+          "name": "Gobo_Road_Dapple_G",
+          "target_m": [
+            0.0,
+            -21.5,
+            0.0
+          ],
+          "distance_m": 14.0,
+          "seed": 71,
+          "tree_asset": "sando_tree",
+          "scale": 1.2
+        },
+        {
+          "name": "Gobo_Road_Dapple_H",
+          "target_m": [
+            0.0,
+            -26.0,
+            0.0
+          ],
+          "distance_m": 14.0,
+          "seed": 83,
+          "tree_asset": "sando_tree",
+          "scale": 1.2
+        },
+        {
+          "name": "Gobo_Road_Dapple_I",
+          "target_m": [
+            0.0,
+            -30.5,
+            0.0
+          ],
+          "distance_m": 14.0,
+          "seed": 97,
+          "tree_asset": "sando_tree",
+          "scale": 1.2
+        },
+        {
+          "name": "Gobo_Road_Dapple_J",
+          "target_m": [
+            0.0,
+            -35.0,
+            0.0
+          ],
+          "distance_m": 14.0,
+          "seed": 101,
+          "tree_asset": "sando_tree",
+          "scale": 1.2
+        },
+        {
+          "name": "Gobo_Road_Dapple_K",
+          "target_m": [
+            0.0,
+            -39.5,
+            0.0
+          ],
+          "distance_m": 14.0,
+          "seed": 113,
+          "tree_asset": "sando_tree",
+          "scale": 1.2
+        },
+        {
+          "name": "Gobo_Road_Dapple_L",
+          "target_m": [
+            0.0,
+            -44.0,
+            0.0
+          ],
+          "distance_m": 14.0,
+          "seed": 127,
+          "tree_asset": "sando_tree",
+          "scale": 1.2
+        }
+      ],
       "exposure": {
         "mode": "solve_tone",
         "fallback_ev": -1.0,
