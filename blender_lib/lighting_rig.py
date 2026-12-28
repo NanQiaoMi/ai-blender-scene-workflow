@@ -559,31 +559,37 @@ def build_lighting_rig(
 
 
 def _tree_template(asset_id: str) -> Any:
-    """Collection holding a tree asset's meshes (instancing source for shadow trees)."""
-    import bpy
+    """Shadow-only copies of a tree asset's meshes (instancing source for shadow trees).
 
-    lib = bpy.data.collections.get(f"_InstLib_{asset_id}")
-    if lib is not None:
-        return lib
+    Camera visibility must sit on the meshes: an instancing empty does not pass its own on, and
+    the street trees share the asset's library collection, so that one has to stay visible.
+    """
+    import bpy
+    from mathutils import Matrix
+
     name = f"_RigShadowTree_{asset_id}"
     tmpl = bpy.data.collections.get(name)
     if tmpl is not None:
         return tmpl
-    root = bpy.data.objects.get(f"{asset_id}_root") or bpy.data.objects.get(asset_id)
-    if root is None:
-        return None
+    lib = bpy.data.collections.get(f"_InstLib_{asset_id}")
+    if lib is not None:
+        sources, inv = list(lib.all_objects), Matrix.Identity(4)
+    else:
+        root = bpy.data.objects.get(f"{asset_id}_root") or bpy.data.objects.get(asset_id)
+        if root is None:
+            return None
+        sources, inv = [root, *root.children_recursive], root.matrix_world.inverted()
     tmpl = bpy.data.collections.new(name)
-    inv = root.matrix_world.inverted()
-    copies: dict[str, Any] = {}
-    for src in [root, *root.children_recursive]:
+    for src in sources:
+        if src.type != "MESH":
+            continue
         dup = src.copy()  # linked duplicate: shares mesh data, no memory cost
-        copies[src.name] = dup
         tmpl.objects.link(dup)
-    for src_name, dup in copies.items():
-        src = bpy.data.objects[src_name]
-        dup.parent = copies.get(src.parent.name) if src.parent is not None else None
-        if dup.parent is None:
-            dup.matrix_world = inv @ src.matrix_world
+        dup.parent = None
+        dup.matrix_world = inv @ src.matrix_world
+        for attr in ("visible_camera", "visible_glossy", "visible_transmission"):
+            if hasattr(dup, attr):
+                setattr(dup, attr, False)
     return tmpl
 
 
@@ -648,10 +654,6 @@ def _build_foliage_shadows(
             obj.rotation_euler = (0.0, 0.0, float(rng.uniform(0.0, 2.0 * math.pi)))
             obj["rig_role"] = "shadow_tree"
             obj["canopy_center_m"] = canopy * scale
-            # Shadow-only stand-in: invisible to camera and reflections, still blocks the sun.
-            for attr in ("visible_camera", "visible_glossy", "visible_transmission"):
-                if hasattr(obj, attr):
-                    setattr(obj, attr, False)
         else:
             png = out_dir / f"{g['name']}.png"
             alpha = dapple_gobo_alpha(
@@ -1058,14 +1060,15 @@ def _placement_key(obj: Any, matrix: Any) -> tuple[Any, ...]:
     return (obj.name, *(round(matrix[i][j], 3) for i in range(3) for j in range(4)))
 
 
-def _no_shadow_placements(dg: Any) -> set[tuple[Any, ...]]:
-    """Every placed copy the renderer casts no shadow for (``shadow_cheat_no_cast``)."""
+def _placements_without(dg: Any, attr: str) -> set[tuple[Any, ...]]:
+    """Every placed copy with ray visibility ``attr`` off, which ``ray_cast`` still hits:
+    ``visible_shadow`` (``shadow_cheat_no_cast``) or ``visible_camera`` (shadow trees)."""
     keys = set()
     for inst in dg.object_instances:
         owners = [inst.object.original]
         if inst.is_instance and inst.parent is not None:
             owners.append(inst.parent.original)
-        if not all(getattr(o, "visible_shadow", True) for o in owners):
+        if not all(getattr(o, attr, True) for o in owners):
             keys.add(_placement_key(inst.object.original, inst.matrix_world))
     return keys
 
@@ -1078,16 +1081,22 @@ def _sun_receivers(scene: Any, camera_obj: Any, grid: int):
     frame = camera_obj.data.view_frame(scene=scene)
     mw = camera_obj.matrix_world
     origin = mw.translation
+    unseen = _placements_without(dg, "visible_camera")
     points = []
     for i in range(grid):
         for j in range(grid):
             u, v = (i + 0.5) / grid, (j + 0.5) / grid
             p = frame[2] + (frame[1] - frame[2]) * u + (frame[3] - frame[2]) * v
             d = (mw @ p - origin).normalized()
-            hit, loc, nrm, _, _, _ = scene.ray_cast(dg, origin, d)
+            start = origin
+            for _ in range(200):
+                hit, loc, nrm, _, obj, matrix = scene.ray_cast(dg, start, d)
+                if not (hit and unseen and _placement_key(obj.original, matrix) in unseen):
+                    break
+                start = loc + d * 0.01
             if hit:
                 points.append((u, 1 - v, loc + nrm * 0.01, nrm))
-    return dg, points, _no_shadow_placements(dg)
+    return dg, points, _placements_without(dg, "visible_shadow")
 
 
 def _sun_visible(scene, dg, start, nrm, sv, no_shadow=frozenset()) -> bool:

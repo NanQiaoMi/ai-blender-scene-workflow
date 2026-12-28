@@ -95,8 +95,9 @@ def test_sun_rays_pass_only_the_copies_that_cast_no_shadow(monkeypatch) -> None:
             SimpleNamespace(object=wall, is_instance=True, parent=other, matrix_world=_at(9.0)),
         ]
     )
-    no_shadow = rig._no_shadow_placements(dg)
+    no_shadow = rig._placements_without(dg, "visible_shadow")
     assert len(no_shadow) == 1
+    assert not rig._placements_without(dg, "visible_camera")  # unset means visible
     # Many faces of the same shadowless building, more than the glass limit.
     faces = [(5.0 + i * 0.1, wall, _at(5.0)) for i in range(20)]
     assert _visible(monkeypatch, faces, no_shadow)
