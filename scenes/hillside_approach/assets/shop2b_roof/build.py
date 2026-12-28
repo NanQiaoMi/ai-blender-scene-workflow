@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: 900d1798b0d2c6cf
+# kit-hash: 2393aa6a7963eda3
 import sys
 from pathlib import Path
 
@@ -26,6 +26,7 @@ PARAMS = {
     "pitch_deg": 30.0,
     "eaves": "rafters",
     "tiles": "barrel",
+    "curve_error_m": 0.003533,
 }
 ROLES = [
     "roof_tile",

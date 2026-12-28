@@ -301,8 +301,9 @@ v1 线（clay 0.40 / 0.60 / 0.65，lookdev 0.70 / 0.50 / 0.70 / 0.60 / 0.72）�
 - **白模阶段不看 layout（布局）分**：粘土模式本来就不算布局分（粘土图和彩色参考图的亮度分布没法直接比），所以白模用「structure ≥ 0.30 + P0 元素全部到位（白模代理算到位）」代替最初设想的「layout ≥ 0.60」。机位对不对由相机反求（`match-camera`）和 P0 元素框负责。
 - **单镜头改线**：在 `shot_spec.acceptance` 里按阶段名写，例如 `"acceptance": {"secondary": {"detail": 0.5}}`。`tertiary` 先继承 `acceptance.clay`，`light` 先继承 `acceptance.lookdev`，再叠加同名阶段的覆盖。
 - **自动升级**：某阶段过线后，台账这一轮记 `advance_to: <下一阶段>`，下一次 `run` / `score` 不带 `--stage` 就从下一阶段开始。只有 `light` 过线才会进入 `ready_for_human_review`。
-- **旧的过线不再算数**：台账里 `gate_version` < 2 的 `primary` 及之后阶段的过线，是在不看"像不像"时给的，镜头会自动退回最早一个需要重过的阶段；白模过线和相机锁不受影响。
-- **手动切换**：`--stage <阶段>` 可以随时退回之前的阶段（例如材质阶段发现形体问题，退回 `secondary`）；跳到还没到的阶段必须加 `--force`，台账会记 `stage_forced: true`。
+- **门禁升级**。白模和相机锁保留。主形和次形要求 `gate_version >= 2`，细节、材质和光影要求版本 3。旧记录保留，自动回到最早需要复核的阶段。
+- **跳阶段诊断**。可以主动退回之前的阶段。用 `--force` 跳到后面的阶段时，台账记 `stage_forced: true`，只供诊断，不推进阶段、不加锁、不参与正式轮次的退步比较。
+- **复用同次渲染**。一次 `auto` 中，过线后连续同模式的阶段可以复用刚生成的图和探针。每个阶段仍分别做预检、评分、锁检查并保留台账。换模式、重解机位或另一次启动会重新渲染。最后一轮没有复测机会时不写入新的相机解。
 - **台账只和同阶段比**：baseline / improved / regressed / stalled 只在同一阶段、同一量具的轮次之间判定。老台账里没有 `stage` 的轮次不参与阶段判定，这些镜头从 `blockout` 开始。
 - **一次性对比打分**：`score --mode <模式> --no-record` 的模式和当前阶段不一致时（例如镜头还在白模阶段，却要给两张成片对比打分），按该模式的最终达标线打分，不分阶段、不写台账、不升级；要记台账就必须和阶段一致。
 - 本次改了 `shot_fidelity.py`，量具哈希变化，下一轮会自动成为新基线。
@@ -367,3 +368,32 @@ uv run python -m tools.replicate preflight scenes/<scene>/scene_manifest.json --
 - Gate 3 细节预算（[DETAIL_BUDGET.md](DETAIL_BUDGET.md)）管**单个资产**够不够精细；复刻闭环管**这一镜**像不像参考图。两者都要过。
 - 在渲染机上首次验证探针与建立基线的步骤见 [RENDER_MACHINE_TESTING.md](RENDER_MACHINE_TESTING.md) 的 R3（镜头复刻迭代）。
 - 粘土模式（低清 EEVEE）可以在本机跑，用于形体与构图迭代；lookdev 成片（Cycles）仍在渲染机上出，再用 `score --mode lookdev` 打分。
+
+## 细节、材质与分区受光验收
+
+1. 从 `tertiary` 起，对镜头中可见的 P0/P1 套件部件重新计算几何指标。脚本与生成结果一致时按实际材质族和相机预算判定。过期或缺失的生成脚本需重新展开，手改脚本须走独立 Blender 审计。报告里的 `craft_targets` 给出所属环境、最近实例、所需 px/m、浮雕建模阈值和材质要求。测试中留存的旧缺陷不豁免生产验收。
+2. 到 `material` 时，投影材质逐通道读 PNG 短边，用实际平铺尺度计算 px/m。`world` 投影跳过着色器未使用的法线图。若关键资产使用的贴图不够清晰，或因缺失贴图回退到纯色，预检会阻断。先查 `limiting_channel`，保留真实砖、瓦、木纹尺度，优先补齐该通道。
+3. 在相机 `shot_spec.lighting_targets` 内填写 `sun_regions`。下例要求台阶受光、右侧店面留在阴影内。区域按画面左上角为原点归一化。区间是直射光命中比例，不等于图像亮度。需要按镜头重新圈选和判断。
+
+```json
+{
+  "sun_search_deg": 45,
+  "min_sun_lit_share": 0.12,
+  "sun_regions": {
+    "stairs": {"region": [0.40, 0.46, 0.60, 0.71], "lit_range": [0.42, 0.90]},
+    "right_shop": {"region": [0.88, 0.12, 0.99, 0.64], "lit_range": [0.0, 0.18]}
+  }
+}
+```
+
+探针复用同一组可见表面采样，先检查全画面受光下限，再比较各区域超出区间的均方误差，误差相同时优先接近原计划的太阳方向。局部搜索受镜头声明的光向约束。调色时锁定已测太阳高度。
+`probe.json` 中的 `render.sun_reach.planned` 和 `chosen` 分别记录初始和选定灯位。
+到 `light` 时，缺少测量、区域已改、命中不足 4 个、比例越界或灯光装置失败都会阻断。须结合树影、色差、2× 局部对比和 Cycles 成片复核。
+
+```sh
+M=scenes/hillside_approach/scene_manifest.json
+uv run python -m tools.replicate preflight "$M" --camera Cam_01_StairsUp --stage material
+uv run python -m tools.replicate auto "$M" --camera Cam_01_StairsUp --max-iter 6
+```
+
+自动步骤包括相机反求、灯位搜索、曝光求解和逐阶段复核。遇到缺少参考、需要重建几何或无法解出的遮挡时，查看该轮的 `report.md`、`element_crops.png` 和 `fixes.json`，先改首要问题。套件部件应改环境参数或生成器，重新展开再跑。同一机位达到光影阶段门槛后仍须人工终审。

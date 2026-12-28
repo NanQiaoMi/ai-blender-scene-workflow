@@ -350,6 +350,10 @@ def geometry_group(name: str, family_map: Mapping[str, str] | None = None) -> st
     name implies, e.g. ``SLOT_MOSSY_COBBLE`` with an asphalt shader is still judged as masonry.
     """
     if family_map and name in family_map:
+        # Weathered stone shares concrete's shader in the hillside scene. Its physical
+        # joints and individual units still need the masonry construction checks.
+        if family_map[name] == "concrete_aged" and name.upper().startswith("SLOT_STONE_"):
+            return "masonry"
         group = family_group(family_map[name])
         if group:
             return group

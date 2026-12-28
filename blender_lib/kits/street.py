@@ -134,6 +134,8 @@ def plan_street(env: Mapping[str, Any]) -> KitPlan:
     lay = _street_layout(env)
     p, L, cw, sw = lay["p"], lay["L"], lay["cw"], lay["sw"]
     seed = int(p.get("seed", 3))
+    if not isinstance(p.get("worn_flags", False), bool):
+        _issue(issues, env_id, "KIT_PARAM", "worn_flags must be a boolean")
     if not 6.0 <= L <= 200.0:
         _issue(issues, env_id, "KIT_PARAM", f"street length {L} m outside 6..200")
     if not 3.0 <= cw <= 14.0:
@@ -190,6 +192,8 @@ def plan_street(env: Mapping[str, Any]) -> KitPlan:
             "centre_line": lay["centre_line"],
             "seed": seed + k,
         }
+        if p.get("worn_flags"):
+            prm["worn_flags"] = True
         if local:
             prm["crossings"] = [list(c) for c in local]
         y_n, y_s = cw / 2 + KERB_W + north, cw / 2 + KERB_W + south

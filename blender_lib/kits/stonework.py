@@ -262,6 +262,32 @@ def build_rustic_wall(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             u0 = g0 + (g1 - g0) * k / n + 0.005
             u1 = g0 + (g1 - g0) * (k + 1) / n - 0.005
             ap._block(bm, u0, u1, fy - 0.03, sy + t, h - 0.14, h, h, coping, r=0.02)
+    if p.get("parapet_m") and gap:
+        # A second line of coursed masonry on the terrace behind the planted coping.
+        # Leave the two lantern plinths and the gate approach completely clear.
+        rise = float(p["parapet_m"])
+        rear = sy + t + 3.25
+        for side, (lo, hi) in enumerate(((x0 + 2.0, gap[0] - 1.25), (gap[1] + 1.25, x1 - 2.0))):
+            courses = max(2, round((rise - 0.13) / 0.27))
+            for j in range(courses + 1):
+                cap = j == courses
+                z = h + (rise - 0.13) * j / courses
+                top = h + rise if cap else z + (rise - 0.13) / courses - 0.009
+                joints = ap._joints(lo, hi, seed + side * 97, j, 0.44, 0.78)
+                for a, b in zip(joints, joints[1:], strict=False):
+                    front = rear - (0.53 if cap else 0.46 + 0.018 * _hash(a, j, seed))
+                    ap._block(
+                        bm,
+                        a + 0.006,
+                        b - 0.006,
+                        front,
+                        rear - (0 if cap else 0.035),
+                        z if j else h - 0.065,
+                        top,
+                        top,
+                        coping if cap else stone,
+                        r=0.018,
+                    )
     for k, span in enumerate(big):
         _rustic_buttress(bm, span, p["buttress"], sy, h, batter, seed + 101 * (k + 1), stone)
 
@@ -337,6 +363,56 @@ def rustic_stair_top(p: Mapping[str, Any], line_top: float) -> float:
     return line_top + CHEEK_COPING_H + RUSTIC_NEWEL_UP
 
 
+def _drained_cheek(bm, xc, ct, start, end, line, drains, seed, mat):
+    """Through-openings in both leaves, lined returns and full-width bearing stones."""
+    from blender_lib.kits import approach as ap
+
+    joints = [start, *[v for a, b, _ in drains for v in (a, b)], end]
+    for i, (a, b) in enumerate(zip(joints, joints[1:], strict=False)):
+        base = next((z for u, v, z in drains if u <= (a + b) / 2 < v), 0.0)
+        if base:
+            ap._block(
+                bm,
+                a - 0.13,
+                b + 0.13,
+                xc - ct / 2,
+                xc + ct / 2,
+                base,
+                base + 0.19,
+                base + 0.19,
+                mat,
+                axis="y",
+            )
+            base += 0.19
+        # Hold the sloped coping on a continuous core. Cut each return at the drain.
+        points = [
+            (a, ap._line_at(line, a)),
+            *[(y, z) for y, z in line if a < y < b],
+            (b, ap._line_at(line, b)),
+        ]
+        hw = ct / 2 - 0.082
+        profile = [(a, base), (b, base)] + [(y, z - 0.012) for y, z in reversed(points)]
+        rings = [[(xc + dx, y, z) for y, z in profile] for dx in (-hw, hw)]
+        add_loft(bm, _outward(rings), mat_idx=mat)
+        for side in (-1, 1):
+            xf = xc + side * (ct / 2 - 0.019)
+            rubble_face(
+                bm,
+                lambda u, z, n, xf=xf, side=side: (xf + side * n, u, z),
+                lambda _z, _t, a=a, b=b: [(a, b)],
+                base,
+                max(z for y, z in points),
+                seed + i * 97 + side,
+                mat,
+                lo=0.12,
+                hi=0.205,
+                row=(0.085, 0.12),
+                depth=0.075,
+                bulge=0.014,
+                top=points,
+            )
+
+
 def build_rustic_stair(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     """One flight of long dressed step stones; block cheeks with separate coping stones, a pair
     of stepped posts mid-way, end posts at the terrace, and carved drum stones at the foot."""
@@ -350,9 +426,28 @@ def build_rustic_stair(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     oy = (ap.NOSING - L) / 2
     tread = min(0.085, 0.45 * rise)
     n_steps = len(lay["treads"])
+    drains = []
+    if p.get("cross_drains"):
+        # Two transverse culverts. Locate each lintel below the lowest step it carries.
+        for pos in (0.45, 0.73):
+            a, b = (pos - 0.072) * L, (pos + 0.072) * L
+            clear = a * lay["height"] / L - 0.58
+            drains.append((a + oy, b + oy, clear))
+        # The continuous stair bed spans the tunnels. End caps stop at their jambs.
+        boundaries = [oy + lay["treads"][1][0], *[y for a, b, _ in drains for y in (a, b)], oy + L]
+        for a, b in zip(boundaries, boundaries[1:], strict=False):
+            base = next((z for u, v, z in drains if u <= (a + b) / 2 < v), 0)
+            profile = [(a, base), (b, base)]
+            for y0, y1, zt in reversed(lay["treads"]):
+                u, v = max(y0 + oy, a), min(y1 + oy, b)
+                if v - u > 1e-5:
+                    profile.extend(((v, zt - rise), (u, zt - rise)))
+            rings = [[(x, y, z) for y, z in profile] for x in (-half, half)]
+            add_loft(bm, _outward(rings), mat_idx=stone)
     for i, (y0, y1, zt) in enumerate(lay["treads"]):
         back = y1 + (0.0 if i == n_steps - 1 else 0.05)
-        cuts = ap._joints(-half, half, seed + 2.2 * i, i, 0.75, 1.40)
+        lo, hi = (1.55, 2.20) if drains else (0.75, 1.40)
+        cuts = ap._joints(-half, half, seed + 2.2 * i, i, lo, hi)
         for k, (a, b) in enumerate(zip(cuts, cuts[1:], strict=False)):
             sink = 0.006 * _hash(seed, i, k)
             slip = 0.008 * _hash(seed, k, i, 3.0)  # stones have moved a little
@@ -394,31 +489,34 @@ def build_rustic_stair(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     posts = int(p.get("cheek_posts", 0) or 0)
     for sx in (-1, 1):
         xc = sx * (half + ct / 2)
-        for side in (-1, 1):  # both faces of the cheek
-            xf = xc + side * (ct / 2 - 0.03)
-            rubble_face(
-                bm,
-                lambda a, z, n, xf=xf, side=side: (xf + side * n, a, z),
-                lambda _a, _b: [(c0 + oy, L + oy)],
-                0.0,
-                max(z for _, z in line),
-                seed + 11 * sx + side,
-                stone,
-                lo=0.34,
-                hi=0.66,
-                row=(0.22, 0.32),
-                depth=0.12,
-                bulge=0.022,
-                top=line,
-            )
-        # heart of the cheek
-        hw = ct / 2 - 0.09
-        prof = [(line[0][0] + 0.02, 0.0), (L + oy - 0.02, 0.0)]
-        prof += [(a, z - 0.02) for a, z in reversed(line)]
-        prof[2] = (L + oy - 0.02, prof[2][1])
-        prof[-1] = (line[0][0] + 0.02, prof[-1][1])
-        rings = [[(xc + o, a, z) for a, z in prof] for o in (-hw, hw)]
-        add_loft(bm, _outward(rings), mat_idx=stone)
+        if drains:
+            _drained_cheek(bm, xc, ct, c0 + oy, L + oy, line, drains, seed + sx * 11, stone)
+        else:
+            for side in (-1, 1):  # both faces of the cheek
+                xf = xc + side * (ct / 2 - 0.03)
+                rubble_face(
+                    bm,
+                    lambda a, z, n, xf=xf, side=side: (xf + side * n, a, z),
+                    lambda _a, _b: [(c0 + oy, L + oy)],
+                    0.0,
+                    max(z for _, z in line),
+                    seed + 11 * sx + side,
+                    stone,
+                    lo=0.34,
+                    hi=0.66,
+                    row=(0.22, 0.32),
+                    depth=0.12,
+                    bulge=0.022,
+                    top=line,
+                )
+            # heart of the cheek
+            hw = ct / 2 - 0.09
+            prof = [(line[0][0] + 0.02, 0.0), (L + oy - 0.02, 0.0)]
+            prof += [(a, z - 0.02) for a, z in reversed(line)]
+            prof[2] = (L + oy - 0.02, prof[2][1])
+            prof[-1] = (line[0][0] + 0.02, prof[-1][1])
+            rings = [[(xc + o, a, z) for a, z in prof] for o in (-hw, hw)]
+            add_loft(bm, _outward(rings), mat_idx=stone)
         for (a0, z0), (a1, z1) in zip(top, top[1:], strict=False):
             a1c = min(a1, c1)
             if a1c - a0 < 0.05:

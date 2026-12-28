@@ -27,6 +27,8 @@
 │   ├── LOOKDEV.md                    # [P3] 通用 lookdev：lookdev.json 各段、默认行为与执行顺序
 │   ├── ENV_KITS.md                   # [P4] 环境套件：environments[] 参数、kit-expand 展开与字段归属规则
 │   ├── RENDER_MACHINE_TESTING.md     # 渲染机测试清单：本轮（R0–R9）测什么、怎么跑、通过标准与回传模板
+│   ├── WINDOWS_MIGRATION.md          # Mac → Windows 迁移步骤与验收
+│   ├── HANDOFF_WINDOWS.md            # 当前开发状态、未收尾事项与下一步（接手先看）
 │   └── WORKFLOW_SOP.md               # 端到端实操手册（v10）与 5 阶段 / 9 重硬门禁检查表
 ├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板 + 00c 复刻盘点读图模板
 ├── schemas/                          # JSON Schema 契约（兼容 v1.0 / v2.0 / v3.0）

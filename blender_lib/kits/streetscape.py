@@ -34,6 +34,7 @@ from blender_lib.craft_kit import (
 )
 from blender_lib.kits.grounds import _hash
 from blender_lib.kits.pieces import AXES_XYZ, UP, X_AXIS, _idx
+from blender_lib.kits.profile_resolution import round_segments
 
 Pt2 = tuple[float, float]
 
@@ -213,7 +214,7 @@ def build_street_bay(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                 return _kerb_section(_kerb_top(x, drops), sg, sg * cw / 2)
 
             _x_loft(bm, xs, kerb_sec, kerb)
-        _footway(bm, sides[name], sg, cw, L, drops, seed, paving)
+        _footway(bm, sides[name], sg, cw, L, drops, seed, paving, worn=p.get("worn_flags", False))
 
     # Centre dashes (3 m on / 3 m off), interrupted at crossings.
     if p.get("centre_line", True):
@@ -252,7 +253,32 @@ def build_street_bay(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             _x_loft(bm, _steps(xa, xb, 0.25), stripe, paint)
 
 
-def _footway(bm, width: float, sg: int, cw: float, L: float, drops, seed: float, paving: int):
+def _worn_flag(bm, xa, xb, yc, depth, seed, mat):
+    """Individually pitched corners, settled edges and a worn top, all below grade."""
+    w, d = (xb - xa) / 2, depth / 2
+    cx = (xa + xb) / 2
+    contour = []
+    for i, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        cut = min(w, d) * (0.06 + 0.24 * _hash(seed, i, 3) ** 3)
+        a, b = (sx * w, sy * (d - cut)), (sx * (w - cut), sy * d)
+        contour.extend((a, b) if sx * sy > 0 else (b, a))
+    # Even the deepest chip stays well above the bedding face.
+    settlement = 0.005 * _hash(seed, 8)
+    tilt = 0.004 * (_hash(seed, 9) - 0.5)
+    rings = []
+    for inset, drop in ((0.011, 0.065), (0.0, 0.053), (0.0, 0.019), (0.009, 0.006), (0.022, 0.003)):
+        ring = []
+        for i, (x, y) in enumerate(contour):
+            wear = 0.006 * _hash(seed, i, 2) ** 2
+            dz = drop + settlement + tilt * x / w + (wear if inset < 0.02 else 0.0)
+            ring.append((cx + x * (1 - inset / w), yc + y * (1 - inset / d), FOOTWAY_Z - dz))
+        rings.append(ring)
+    add_loft(bm, rings, mat_idx=mat)
+
+
+def _footway(
+    bm, width: float, sg: int, cw: float, L: float, drops, seed: float, paving: int, *, worn=False
+):
     """Running-bond flags behind a kerb; behind a drop, a tactile ramp replaces two rows."""
     if width <= 0:
         return
@@ -269,6 +295,12 @@ def _footway(bm, width: float, sg: int, cw: float, L: float, drops, seed: float,
         cuts = {x0, x1} | {
             x for k in range(-1, int(L / flag) + 2) if x0 < (x := x0 + k * flag + off) < x1
         }
+        if worn:
+            # Jitter shared joints, never the bay edges or crossing limits.
+            cuts = {
+                x + 0.15 * (_hash(x, r, sg, seed) - 0.5) if x0 + 0.17 < x < x1 - 0.17 else x
+                for x in cuts
+            }
         if r < RAMP_ROWS:
             cuts |= {c for d in drops for c in d if x0 < c < x1}
         xs = sorted(cuts)
@@ -278,6 +310,9 @@ def _footway(bm, width: float, sg: int, cw: float, L: float, drops, seed: float,
             if r < RAMP_ROWS and _inside((xa + xb) / 2, drops):
                 continue
             j = _hash(r, xa, seed)
+            if worn:
+                _worn_flag(bm, xa + 0.005, xb - 0.005, yc, rd - 0.01, j + sg, paving)
+                continue
             add_rounded_box(
                 bm,
                 ((xa + xb) / 2, yc, FOOTWAY_Z - ft / 2 - 0.002 * j),
@@ -355,6 +390,7 @@ def build_street_lamp(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     twin gooseneck arms with scroll brackets, octagonal lanterns (glass, ribs, hanger).
     ``arms: 1`` builds a single gooseneck reaching toward local +Y."""
     H = float(p.get("height", 4.6))
+    error = p.get("curve_error_m")
     reach = float(p.get("reach", LAMP_REACH))
     sides = (1,) if int(p.get("arms", 2)) == 1 else (1, -1)
     iron = _idx(mi, "iron", "metal")
@@ -392,7 +428,7 @@ def build_street_lamp(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             ),
             origin=(0.0, 0.0, zc),
             axis=UP,
-            segments=16,
+            segments=round_segments(r + 0.022, error, 16),
             mat_idx=iron,
         )
     finial = [
@@ -407,7 +443,14 @@ def build_street_lamp(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         (0.008, 0.28),
         (0.0, 0.30),
     ]
-    add_lathe_axis(bm, finial, origin=(0.0, 0.0, top), axis=UP, segments=12, mat_idx=iron)
+    add_lathe_axis(
+        bm,
+        finial,
+        origin=(0.0, 0.0, top),
+        axis=UP,
+        segments=round_segments(0.075, error, 12),
+        mat_idx=iron,
+    )
 
     hang_z = H - 0.42
     for s in sides:
@@ -418,21 +461,35 @@ def build_street_lamp(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             (0.0, s * reach, hang_z + 0.02),
             28,
         )
-        add_sweep(bm, _circle(0.024, 10), arm, up=X_AXIS, end_ease=0.006, mat_idx=iron)
+        add_sweep(
+            bm,
+            _circle(0.024, round_segments(0.024, error, 10)),
+            arm,
+            up=X_AXIS,
+            end_ease=0.006,
+            mat_idx=iron,
+        )
         spiral = []
         for k in range(33):
             t = k / 32
             ang = 2.4 * math.pi * t
             rr = 0.17 * (1 - 0.75 * t)
             spiral.append((0.0, s * (0.24 + rr * math.cos(ang)), H - 0.80 + rr * math.sin(ang)))
-        add_sweep(bm, _circle(0.010, 8), spiral, up=X_AXIS, end_ease=0.003, mat_idx=iron)
+        add_sweep(
+            bm,
+            _circle(0.010, round_segments(0.010, error, 8)),
+            spiral,
+            up=X_AXIS,
+            end_ease=0.003,
+            mat_idx=iron,
+        )
         cx, cy = 0.0, s * reach
         add_lathe_axis(
             bm,
             [(0.0, 0.0), (0.03, 0.0), (0.03, 0.03), (0.018, 0.05), (0.0, 0.05)],
             origin=(cx, cy, hang_z - 0.03),
             axis=UP,
-            segments=12,
+            segments=round_segments(0.03, error, 12),
             mat_idx=iron,
         )
         z0 = hang_z - 0.58
@@ -483,7 +540,7 @@ def build_street_lamp(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                 (cx + 0.152 * ca, cy + 0.152 * sa, z0 + 0.15),
                 (cx + 0.178 * ca, cy + 0.178 * sa, z0 + 0.40),
                 0.007,
-                segments=6,
+                segments=round_segments(0.007, error, 6),
                 end_ease=0.001,
                 mat_idx=iron,
             )

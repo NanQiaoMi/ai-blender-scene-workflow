@@ -161,6 +161,15 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
 
     for side in SIDES:
         spec = _side_spec(p, side)
+        recess = num(spec or {}, "window_recess_m", 0.02)
+        if recess != 0.02 and not 0.08 <= recess <= t - SASH_DEPTH - 0.05:
+            _issue(
+                issues,
+                env_id,
+                "KIT_PARAM",
+                f"{side}: window_recess_m must leave space for sash, stop and interior lining",
+            )
+            recess = 0.02
         rot = SIDE_ROT[side]
         ns = side in ("north", "south")
         ext = L if ns else D  # exterior length of this side
@@ -254,6 +263,19 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
             # a blank wall carries its detail in a finer render relief
             **({} if ops_all and wall_len * H > 100.0 else {"relief_step": 0.18}),
         }
+        if spec and "render_course_m" in spec:
+            course = num(spec, "render_course_m", 0)
+            if masonry_relief or not 0.25 <= course <= 0.55:
+                _issue(
+                    issues,
+                    env_id,
+                    "KIT_PARAM",
+                    f"{side}: render_course_m needs plaster and 0.25..0.55 m spacing",
+                )
+            else:
+                wall_params["render_course_m"] = course
+        if recess != 0.02:
+            wall_params["window_recess_m"] = recess
         if plinth_h is not None:
             wall_params["plinth_h"] = round(plinth_h, 4)
         if masonry_relief:
@@ -286,7 +308,7 @@ def plan_facade(env: Mapping[str, Any]) -> KitPlan:
                 continue  # the interior kit wall behind this opening carries the sash
             if o["kind"] == "window":
                 cw, ch = o["width"] - 2 * LINING, o["head"] - o["sill"] - 2 * LINING
-                local = (o["at"], t / 2 - 0.02 - SASH_DEPTH / 2, o["sill"] + LINING)
+                local = (o["at"], t / 2 - recess - SASH_DEPTH / 2, o["sill"] + LINING)
                 _add_repeat(
                     sashes,
                     (round(cw, 3), round(ch, 3)),

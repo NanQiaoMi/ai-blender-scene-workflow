@@ -132,6 +132,26 @@ _SAMPLES = (0.0, 0.12, 0.19, 0.26, 0.34, 0.42, 0.5, 0.58, 0.66, 0.74, 0.81, 0.88
 _COARSE = (0.0, 0.14, 0.24, 0.37, 0.5, 0.63, 0.76, 0.86)  # large roofs seen from further off
 
 
+def tile_samples(fine: bool, error_m: float | None) -> Sequence[float]:
+    """Split a cover where its actual curve departs from the straight mesh chord."""
+    samples = _SAMPLES if fine else _COARSE
+    if not error_m:
+        return samples
+    values = [*samples, 1.0]
+    for _ in range(3):
+        result = []
+        for a, b in zip(values, values[1:], strict=False):
+            result.append(a)
+            mid = (a + b) / 2
+            chord = (_barrel(a * TILE_PITCH) + _barrel(b * TILE_PITCH)) / 2
+            if abs(_barrel(mid * TILE_PITCH) - chord) > error_m and (b - a) * TILE_PITCH >= 0.008:
+                result.append(mid)
+        if len(result) == len(values) - 1:
+            break
+        values = [*result, 1.0]
+    return tuple(values[:-1])
+
+
 def _laterals(lo: float, hi: float, samples: Sequence[float] = _SAMPLES) -> list[float]:
     out = [lo]
     k0, k1 = math.floor(lo / TILE_PITCH), math.ceil(hi / TILE_PITCH)
@@ -221,7 +241,9 @@ def build_tiled_porch(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             if reach < 0.25:
                 continue
             _rafter(bm, plane(face, 0.05, lat, -TILE_BED), plane(face, reach, lat, -TILE_BED), wood)
-        add_barrel_courses(bm, face, plane, extent, run, cos_t, tile)
+        add_barrel_courses(
+            bm, face, plane, extent, run, cos_t, tile, error_m=p.get("curve_error_m")
+        )
         add_eaves_caps(bm, face, plane, extent, tile)
 
     lift = CAP_LIFT + TILE_R
@@ -254,10 +276,12 @@ def add_barrel_courses(
     *,
     start: float = 0.0,
     fine: bool = True,
+    error_m: float | None = None,
 ) -> None:
     """Rows of round cover tiles over flat pans on one roof plane. ``plane(face, u, lat, n)`` maps
     plan run, eaves position and height above the bed to a point; ``extent(face, u)`` bounds lat."""
     expose, course, thick = 0.26, 0.31, 0.020
+    samples = tile_samples(fine, error_m)
     slope = run / cos_t
     v = start
     while v < slope - 0.10:
@@ -267,7 +291,7 @@ def add_barrel_courses(
         if hi - lo < 0.25:
             break
         rings = []
-        for lat in _laterals(lo, hi, _SAMPLES if fine else _COARSE):
+        for lat in _laterals(lo, hi, samples):
             x0, x1 = lat, min(max(lat, lo1), max(hi1, lo1))
             if hi1 - lo1 < 0.02:
                 x1 = (lo1 + hi1) / 2 if face == "n" else lo1

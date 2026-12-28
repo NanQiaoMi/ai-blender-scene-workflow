@@ -139,6 +139,8 @@ def hillside_layout(env: Mapping[str, Any]) -> dict[str, Any]:
         if walls.get("buttress"):
             b = walls["buttress"]
             wp["buttress"] = {**DEFAULT_BUTTRESS, **(b if isinstance(b, Mapping) else {})}
+        if walls.get("parapet_m"):
+            wp["parapet_m"] = float(walls["parapet_m"])
         ext = retaining_extent(wp)
         out["wall_params"] = wp
         out["wall_center"] = (round((x_lo + x_hi) / 2, 4), round(face0 - ext["shift"], 4))
@@ -275,6 +277,23 @@ def _stair_wall_problems(env: Mapping[str, Any]) -> list[str]:
             check("stairs.drum", st["drum"], DEFAULT_DRUM, lim)
         if st.get("cheek_posts"):
             check("stairs", st, {}, {"cheek_posts": (1, 4)})
+    if st.get("cross_drains") and (
+        st["cross_drains"] is not True
+        or p.get("stonework") != "rustic"
+        or num(st, "cheek", 0.45) < 0.38
+        or int(st.get("steps", 18)) < 20
+        or int(st.get("landing_every", 9)) != 0
+    ):
+        out.append(
+            "stairs.cross_drains needs a single rustic flight of 20+ steps and cheeks >= 0.38 m"
+        )
+    if "parapet_m" in walls:
+        check("walls", walls, {}, {"parapet_m": (0.6, 1.6)})
+        if (
+            p.get("stonework") != "rustic"
+            or min(num(walls, "left", 10), num(walls, "right", 10)) < 3
+        ):
+            out.append("walls.parapet_m needs rustic walls extending >= 3 m each side")
     if p.get("stonework") not in (None, "ashlar", "rustic"):
         out.append("stonework must be ashlar or rustic")
     pf = p.get("paifang")
@@ -377,7 +396,7 @@ def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
         stair_params["masonry_v2"] = True
     style = {"stonework": "rustic"} if lay["p"].get("stonework") == "rustic" else {}
     stair_params |= style
-    stair_params |= {k: st[k] for k in ("cheek_posts", "drum") if st.get(k)}
+    stair_params |= {k: st[k] for k in ("cheek_posts", "drum", "cross_drains") if st.get(k)}
     parts = [
         KitPart(
             part="stairs",

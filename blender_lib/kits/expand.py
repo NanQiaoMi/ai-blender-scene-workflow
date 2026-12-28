@@ -502,7 +502,11 @@ def plan_entries(
             slots = resolve_slots(env, part.roles)
             key = (part.piece, json.dumps(part.params, sort_keys=True), tuple(part.roles))
             if key not in cache:
-                cache[key] = measure_piece(part.piece, part.params, list(part.roles), slots)
+                # Expansion needs true dimensions only. Do the expensive topology analysis
+                # on the actual target parts at the detail gate, with their material families.
+                cache[key] = measure_piece(
+                    part.piece, part.params, list(part.roles), slots, include_metrics=False
+                )
             size = cache[key]["size"]
             loc, deg = to_world(env, part.location, part.rot_z)
             gen = {

@@ -705,25 +705,22 @@ _GROWERS: dict[str, Callable[..., None]] = {
 
 
 @lru_cache(maxsize=256)
-def _offset_cached(piece: str, key: str) -> tuple[float, float, float]:
+def _grown_bounds(piece: str, key: str) -> tuple[Pt3, Pt3]:
     rec = RecordingBMesh()
     _GROWERS[piece](rec, json.loads(key), {})
-    lo, hi = rec.bounds()
-    return (round((lo[0] + hi[0]) / 2, 4), round((lo[1] + hi[1]) / 2, 4), round(lo[2], 4))
+    return rec.bounds()
 
 
 def trunk_offset(piece: str, params: Mapping[str, Any]) -> tuple[float, float, float]:
     """Where the trunk base (grown origin) sits in the recentred asset frame: ``-(bbox centre)``
     in X / Y and ``-zmin`` in Z (roots and loose stones reach below the ground line). The planner
     subtracts the rotated, scaled offset so the trunk lands on the ground point."""
-    cx, cy, lz = _offset_cached(piece, json.dumps(dict(params), sort_keys=True))
-    return (-cx, -cy, -lz)
+    lo, hi = _grown_bounds(piece, json.dumps(dict(params), sort_keys=True))
+    return (-round((lo[0] + hi[0]) / 2, 4), -round((lo[1] + hi[1]) / 2, 4), -round(lo[2], 4))
 
 
 def grown_size(piece: str, params: Mapping[str, Any]) -> tuple[float, float, float]:
-    rec = RecordingBMesh()
-    _GROWERS[piece](rec, dict(params), {})
-    lo, hi = rec.bounds()
+    lo, hi = _grown_bounds(piece, json.dumps(dict(params), sort_keys=True))
     return tuple(round(hi[i] - lo[i], 3) for i in range(3))  # type: ignore[return-value]
 
 
