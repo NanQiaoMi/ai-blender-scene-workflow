@@ -314,9 +314,9 @@ def add_pivot_empty(
 
 def save_asset_blend(out_path: Path) -> Path:
     """Save the current standalone asset `.blend` file."""
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=str(out_path), copy=True)
-    return out_path
+    from blender_lib.geo_primitives import save_asset_blend as save
+
+    return save(out_path)
 
 
 def run_build_and_save(

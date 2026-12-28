@@ -775,8 +775,9 @@ def mote_points(entry: Mapping[str, Any]) -> list[tuple[float, float, float, flo
 def resolve_rebuild_ids(rebuild: Any, stale_ids: Sequence[str]) -> list[str] | None:
     """Return asset ids to rebuild for ``lookdev.json``'s ``rebuild_assets`` setting.
 
-    When ``rebuild`` is an explicit id list, merge any missing/stale assets whose ``build.py`` is
-    newer than ``asset.blend`` so stale assemblies from earlier branches cannot silently leak in.
+    When ``rebuild`` is an explicit id list, merge any missing/stale assets (``build_stamp``:
+    the model no longer matches its sources) so stale assemblies from earlier branches cannot
+    silently leak in.
     """
     if isinstance(rebuild, list):
         return list(dict.fromkeys([*rebuild, *stale_ids]))

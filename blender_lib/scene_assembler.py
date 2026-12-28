@@ -18,6 +18,7 @@ from blender_lib._compat import (
     get_socket,
     set_render_engine,
 )
+from blender_lib.build_stamp import source_fingerprint, stale_reason, write_stamp
 
 STANDARD_COLLECTIONS = (
     "01_Architecture",
@@ -42,38 +43,8 @@ def resolve_asset_blend_path(scene_dir: Path, asset_id: str) -> Path:
     return scene_dir / "assets" / asset_id / "asset.blend"
 
 
-def _kit_source_time(piece: str) -> float:
-    """Latest geometry source for a generated piece, including its shared profile builders."""
-    from blender_lib.kits import pieces
-
-    pieces._register_outdoor()
-    builder = pieces.PIECES.get(piece)
-    if builder is None:
-        return 0.0
-    folder = Path(pieces.__file__).parent
-    sources = [
-        folder / "pieces.py",
-        folder / "harness.py",
-        folder.parent / "craft_kit.py",
-        folder.parent / "geo_primitives.py",
-        Path(builder.__code__.co_filename),
-    ]
-    helpers = {
-        "wall": ["plaster"],
-        "facade_wall": ["plaster"],
-        "roof": ["porch", "profile_resolution"],
-        "portico": ["porch", "profile_resolution"],
-        "street_lamp": ["profile_resolution"],
-        "tree_broadleaf": ["tree_forms", "profile_resolution"],
-        "tree_conifer": ["tree_forms", "profile_resolution"],
-    }
-    sources.extend(folder / f"{name}.py" for name in helpers.get(piece, ()))
-    return max(path.stat().st_mtime for path in sources if path.is_file())
-
-
 def find_stale_assets(manifest_path: Path) -> list[dict[str, Any]]:
-    """Find missing assets and builds older than their script or kit geometry sources."""
-    kit_times = {}
+    """Find missing assets and models that do not match their sources (see ``build_stamp``)."""
     manifest = _load_manifest_safe(manifest_path, validate=False)
     scene_dir = manifest_path.parent
     stale: list[dict[str, Any]] = []
@@ -83,16 +54,7 @@ def find_stale_assets(manifest_path: Path) -> list[dict[str, Any]]:
         aid = asset["id"]
         build_py = scene_dir / "assets" / aid / "build.py"
         blend_path = resolve_asset_blend_path(scene_dir, aid)
-        reason: str | None = None
-        if not blend_path.is_file():
-            reason = "missing_blend"
-        elif build_py.is_file() and build_py.stat().st_mtime > blend_path.stat().st_mtime:
-            reason = "build_py_newer"
-        elif build_py.is_file() and (piece := (asset.get("generated_by") or {}).get("piece")):
-            if piece not in kit_times:
-                kit_times[piece] = _kit_source_time(piece)
-            if kit_times[piece] > blend_path.stat().st_mtime:
-                reason = "kit_source_newer"
+        reason = stale_reason(build_py, blend_path)
         if reason is not None:
             stale.append(
                 {
@@ -139,6 +101,7 @@ def rebuild_stale_assets(
         blend_path: Path = item["blend_path"]
         if not build_py.is_file():
             continue
+        sources = source_fingerprint(build_py)  # before the build: a later edit stays stale
         spec = importlib.util.spec_from_file_location(f"_rebuild_{item['id']}", build_py)
         if spec is None or spec.loader is None:
             continue
@@ -154,7 +117,14 @@ def rebuild_stale_assets(
             continue
 
         blend_path.parent.mkdir(parents=True, exist_ok=True)
+        if item.get("reason") == "blend_changed":
+            # Not our output (edited by hand or copied in): keep it as a Blender backup file.
+            blend_path.replace(blend_path.with_name("asset.blend1"))
+            print(
+                f"[rebuild] {item['id']}: asset.blend was changed outside its script, kept .blend1"
+            )
         bpy.ops.wm.save_as_mainfile(filepath=str(blend_path), copy=True)
+        write_stamp(blend_path, sources)
         rebuilt.append(item["id"])
     return rebuilt
 
@@ -581,6 +551,10 @@ def assemble_scene(
     rebuilt_assets: list[str] = []
     if auto_rebuild_stale:
         rebuilt_assets = rebuild_stale_assets(manifest_path)
+    outdated = [s["id"] for s in find_stale_assets(manifest_path) if s["reason"] != "missing_blend"]
+    if outdated:
+        shown = ", ".join(outdated[:5]) + (" …" if len(outdated) > 5 else "")
+        print(f"[assemble] WARNING {len(outdated)} models do not match their scripts: {shown}")
 
     items = plan_assembly(manifest_path)
     inst_plan = plan_instances(manifest_path)

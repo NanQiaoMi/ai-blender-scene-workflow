@@ -353,4 +353,4 @@ uv run python -m tools.manifest_tool screen-budget "$M"
 uv run python -m tools.lookdev plan "$M" --strict
 ```
 
-展开阶段只量取几何包围盒。运行 `--rebuild-stale` 时还会比较生成器与常用共用几何模块的修改时间，处理仅更新库代码、资产脚本未变化的情况。单件验收仍需 Blender 实测、正交剪影、参考构件和材质检查。
+展开阶段只量取几何包围盒。运行 `--rebuild-stale` 时按源码内容判断模型是否过期，库代码改了、资产脚本没变也会重建（见 [LOOKDEV.md](LOOKDEV.md) 的「模型过期怎么判断」）。单件验收仍需 Blender 实测、正交剪影、参考构件和材质检查。

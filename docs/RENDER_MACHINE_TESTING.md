@@ -40,7 +40,7 @@ uv sync --extra dev
 
 - 参考图（`scenes/*/refs/`）已经在仓库里，**不要重新生图**。
 - 本轮用 Blender 5.1.2（与上一轮相同）。让工具找到 Blender：命令行加 `--blender "D:\Blender 5.1\blender.exe"`，或设置环境变量 `BLENDER_BIN`。下文的 `blender` 指你机器上的 Blender 完整路径。
-- **过期的 `asset.blend` 会自动重建**：`replicate run` 会先重建 `build.py` 比 `asset.blend` 新的资产；R2 的 `build_zone23.py` 会把 Zone 2/3 全部重建一遍。
+- **过期的 `asset.blend` 会自动重建**：`replicate run` 会先重建与源码对不上的资产（判断方法见 [LOOKDEV.md](LOOKDEV.md)）；R2 的 `build_zone23.py` 会把 Zone 2/3 全部重建一遍。
 - 旧资产 `ext_window_concrete_sill` 已从清单删除；本地若还留着它的目录（只剩 `asset.blend`），可以直接删掉。
 - 本轮的检查报告统一写到 `scenes/vintage_old_school/qa/replication/r2_checks/`（已被 `.gitignore` 忽略），先建好目录：
 
