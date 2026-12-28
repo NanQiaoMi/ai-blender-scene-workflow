@@ -98,7 +98,9 @@ def rock_block(
     b = bulge * (0.55 + 0.9 * _hash(seed, 7.7))
     tilt_a, tilt_z = 0.35 * (_hash(seed, 1.3) - 0.5), 0.35 * (_hash(seed, 2.9) - 0.5)
     rings = []
-    for shrink, out in ((0.0, -depth), (0.0, -0.012), (0.10, 0.45 * b), (0.30, 0.9 * b), (0.66, b)):
+    back = ((0.12, -depth), (0.0, 0.015 - depth))  # the bed arris is knocked off too
+    front = ((0.0, -0.012), (0.10, 0.45 * b), (0.30, 0.9 * b), (0.66, b))
+    for shrink, out in (*back, *front):
         ring = []
         for k, (a, z) in enumerate(base):
             pa, pz = a + (ca - a) * shrink, z + (cz - z) * shrink
@@ -206,6 +208,12 @@ def rubble_planter_ring(bm, w: float, d: float, h: float, seed: float, mat: int)
 # ---------------------------------------------------------------------------
 
 
+# Stones of the retaining wall and its buttresses: long, flat-faced blocks in even courses.
+WALL_STONE: dict[str, Any] = {"lo": 0.34, "hi": 0.68, "row": (0.25, 0.34), "bulge": 0.024}
+
+WALL_INSET = 0.04  # bedding plane behind the face line: about the proudest bulge
+
+
 def build_rustic_wall(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     """Battered retaining wall of small rock-faced stones, the raking buttresses in the same
     masonry, a thin rough coping broken at the stair, and threshold slabs."""
@@ -224,7 +232,7 @@ def build_rustic_wall(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
         half = float(op["width"]) / 2
         gap = (float(op["at"]) - half, float(op["at"]) + half)
     big = ap.buttress_spans(p)
-    inset = 0.065  # the pillowed faces stand out to the old face line
+    inset = WALL_INSET  # the pillowed faces stand out to the old face line
 
     def face(a: float, z: float, n: float) -> Pt3:
         return (a, sy + inset + batter * z - n, z)
@@ -233,7 +241,7 @@ def build_rustic_wall(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
     if gap:
         hidden.append((gap[0] + 0.12, gap[1] - 0.12))  # the stair stands in front
     runs = ap.cut_interval(x0, x1, sorted(hidden))
-    rubble_face(bm, face, lambda _a, _b: runs, 0.0, h - 0.01, seed, stone)
+    rubble_face(bm, face, lambda _a, _b: runs, 0.0, h - 0.01, seed, stone, **WALL_STONE)
     # solid core with a grooved back (no big flat back panels)
     yb, front = sy + t, sy + 0.10
     sec: list[Pt2] = [(front, 0.0), (yb, 0.0)]
@@ -299,7 +307,7 @@ def _rustic_buttress(bm, span, b, sy: float, h: float, batter: float, seed: floa
     y_top = sy + batter * h - 0.16
 
     def fy(z: float) -> float:
-        return sy - proud + 0.065 + (y_top - (sy - proud)) * z / h
+        return sy - proud + WALL_INSET + (y_top - (sy - proud)) * z / h
 
     def run(za: float, zb: float) -> list[Pt2]:
         cut = flare * (za + zb) / 2 / h
@@ -313,9 +321,7 @@ def _rustic_buttress(bm, span, b, sy: float, h: float, batter: float, seed: floa
         h,
         seed,
         mat,
-        lo=0.24,
-        hi=0.46,
-        row=(0.19, 0.29),
+        **WALL_STONE,
     )
     for side in (-1, 1):  # flanks, from the front stones back into the wall
         for r, (za, zb) in enumerate(_rows(0.0, h, seed + 5 * side, 0.22, 0.32)):
@@ -446,38 +452,38 @@ def build_rustic_stair(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             add_loft(bm, _outward(rings), mat_idx=stone)
     for i, (y0, y1, zt) in enumerate(lay["treads"]):
         back = y1 + (0.0 if i == n_steps - 1 else 0.05)
-        lo, hi = (1.55, 2.20) if drains else (0.75, 1.40)
+        lo, hi = (1.55, 2.20) if drains else (1.05, 1.85)
         cuts = ap._joints(-half, half, seed + 2.2 * i, i, lo, hi)
         for k, (a, b) in enumerate(zip(cuts, cuts[1:], strict=False)):
             sink = 0.006 * _hash(seed, i, k)
-            slip = 0.008 * _hash(seed, k, i, 3.0)  # stones have moved a little
+            slip = 0.005 * _hash(seed, k, i, 3.0)  # stones have moved a little
             wear = 0.006 + 0.010 * _hash(seed, i, k, 4.4)
             top = zt - sink
             ap._block(
                 bm,
-                a + 0.005,
-                b - 0.005,
+                a + 0.003,
+                b - 0.003,
                 y0 - ap.NOSING + slip + oy,
                 back + oy,
                 zt - tread,
                 top,
                 top,
                 step,
-                r=0.022,
+                r=0.014,
                 sag=wear,
             )
             z_lo = max(0.0, zt - rise - 0.02)
             ap._block(  # riser stone, set back under the nosing
                 bm,
-                a + 0.007,
-                b - 0.007,
-                y0 + 0.022 + oy,
+                a + 0.004,
+                b - 0.004,
+                y0 + 0.055 + oy,
                 y0 + 0.20 + oy,
                 z_lo,
                 zt - tread + 0.004,
                 zt - tread + 0.004,
                 stone,
-                r=0.012,
+                r=0.006,
                 seg=1,
             )
     drum = p.get("drum")
@@ -524,16 +530,16 @@ def build_rustic_stair(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             slope = (z1 - z0) / (a1 - a0)
             xs = ap._joints(a0, a1c, seed + 5 * sx, 0, 0.42, 0.66)
             for k, (u0, u1) in enumerate(zip(xs, xs[1:], strict=False)):
-                up = ap.CHEEK_COPING_H + 0.045 * (_hash(seed, sx, k) - 0.7)
+                up = ap.CHEEK_COPING_H + 0.085 * (_hash(seed, sx, k) - 0.7)
                 za = z0 + slope * (u0 - a0) + up
                 zb = z0 + slope * (u1 - a0) + up
-                g = 0.028 + 0.016 * _hash(seed, k, sx, 2.0)
+                g = 0.026 + 0.030 * _hash(seed, k, sx, 2.0)
                 _raking_stone(
-                    bm, xc, ct / 2 + g, u0 + 0.016 + oy, u1 - 0.016 + oy, za, zb, 0.17, stone
+                    bm, xc, ct / 2 + g, u0 + 0.026 + oy, u1 - 0.026 + oy, za, zb, 0.17, stone
                 )
         for k in range(posts):
             ym = c0 + (L - c0) * (k + 1) / (posts + 1)
-            for q, (d, up, g) in enumerate(((-0.30, 0.16, 0.035), (0.22, 0.24, 0.055))):
+            for q, (d, up, g) in enumerate(((-0.30, 0.34, 0.05), (0.22, 0.28, 0.075))):
                 ya, yb = ym + d - 0.02, ym + d + 0.46
                 zt = ap._line_at(top, yb) + ap.CHEEK_COPING_H + up - 0.10
                 za = ap._line_at(top, ya) - 0.35

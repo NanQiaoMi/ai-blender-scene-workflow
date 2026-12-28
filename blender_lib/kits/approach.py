@@ -17,6 +17,7 @@ Frames (asset frame):
 
 from __future__ import annotations
 
+import itertools
 import math
 from collections.abc import Mapping, Sequence
 from typing import Any
@@ -42,6 +43,7 @@ NOSING = 0.025  # step stones overhang the riser below
 STEP_SINK = 0.03  # each step stone beds this far into the one below
 COURSE_H = 0.32  # ashlar course height of cheek / retaining walls
 CHEEK_COPING_H = 0.10
+FORECOURT_T = 0.12  # flags at a stair foot (``forecourt``)
 CHEEK_POST_D = 0.50  # square posts interrupting a cheek (``cheek_posts``), length along the stair
 RUSTIC_NEWEL_UP = 0.12  # rustic cheeks: end posts rise this far above the coping
 DRUM_PLINTH_D = 0.60  # front-facing drum: plinth depth, the cheek starts behind it
@@ -1573,12 +1575,50 @@ def build_sando_walk(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
             )
 
 
+def build_forecourt(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
+    """Worn stone flags over the ``rects`` ``[x0, y0, x1, y1]`` of a stair foot (piece frame), in
+    courses of uneven depth and broken joints. All rects share one course grid."""
+    w, d = float(p["width"]), float(p["depth"])
+    seed, paving = float(p.get("seed", 4)), _idx(mi, "paving")
+    y, r = -d / 2, 0
+    while y < d / 2 - 0.02:
+        y1 = min(d / 2, y + 0.32 + 0.34 * _ri(seed, r, 1))
+        if d / 2 - y1 < 0.25:
+            y1 = d / 2
+        cuts = _joints(-w / 2, w / 2, seed, r, 0.34, 1.10)
+        for x0, ya, x1, yb in p["rects"]:
+            lo, hi = max(y, float(ya)), min(y1, float(yb))
+            if hi - lo < 0.06:
+                continue
+            x0, x1 = float(x0), float(x1)
+            # A joint too close to the edge would leave a sliver: drop it.
+            inner = [c for c in cuts if x0 + 0.12 < c < x1 - 0.12]
+            for k, (a, b) in enumerate(itertools.pairwise([x0, *inner, x1])):
+                j = _ri(seed, r, k, 3)
+                _block(
+                    bm,
+                    a + 0.006,
+                    b - 0.006,
+                    lo + 0.006,
+                    hi - 0.006,
+                    0.0,
+                    FORECOURT_T - 0.008 * j,
+                    FORECOURT_T - 0.008 * _ri(seed, r, k, 4),
+                    paving,
+                    r=0.014,
+                    seg=2,
+                    sag=0.004 + 0.004 * j,
+                )
+        y, r = y1, r + 1
+
+
 PIECES = {
     "stair_flight": build_stair_flight,
     "retaining_wall": build_retaining_wall,
     "paifang": build_paifang,
     "stone_lantern": build_stone_lantern,
     "sando_walk": build_sando_walk,
+    "forecourt": build_forecourt,
 }
 UV_SCALE = {
     "stair_flight": 0.6,
@@ -1586,6 +1626,7 @@ UV_SCALE = {
     "paifang": 0.8,
     "stone_lantern": 1.0,
     "sando_walk": 0.6,
+    "forecourt": 0.6,
 }
 
 __all__ = [
