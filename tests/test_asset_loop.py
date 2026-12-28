@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -267,3 +268,38 @@ def test_bevel_hotspots_point_at_the_crisp_part() -> None:
     rows = bevel_hotspots(verts, faces, ["SLOT_WOOD"] * len(faces), 0.008)
     assert rows[0]["center"] == [1.3, 0.0, 0.5] and rows[0]["crisp"] == 1.0
     assert rows[-1]["crisp"] < 0.2
+
+
+# ------------------------------------------------------------------ Blender lookup + output
+
+
+def _run_args(tmp_path: Path) -> list[str]:
+    manifest = tmp_path / "scene_manifest.json"
+    manifest.write_text(json.dumps({"assets": [{"id": "lamp"}]}), encoding="utf-8")
+    return ["run", str(manifest), "--asset", "lamp"]
+
+
+def test_run_finds_blender_through_blender_bin_only(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("BLENDER_BIN", sys.executable)
+    monkeypatch.setenv("BLENDER", "/old/variable/is/ignored")
+    seen = []
+
+    def fake_run(cmd, **kwargs):
+        seen.append(cmd[0])
+        return al.subprocess.CompletedProcess(cmd, 1, "", "")
+
+    monkeypatch.setattr(al.subprocess, "run", fake_run)
+    assert al.main(_run_args(tmp_path)) == 2  # no measure.json: a failed build
+    assert seen == [sys.executable]
+
+
+def test_failed_build_reports_utf8_blender_output(tmp_path: Path, monkeypatch, capsys) -> None:
+    """Real child process: UTF-8 text and a stray byte must not break the error report."""
+    code = "import sys; sys.stdout.buffer.write('\u6784\u5efa\u5931\u8d25'.encode() + b'\\xff')"
+    real_run = al.subprocess.run
+    monkeypatch.setenv("BLENDER_BIN", sys.executable)
+    monkeypatch.setattr(
+        al.subprocess, "run", lambda cmd, **kw: real_run([sys.executable, "-c", code], **kw)
+    )
+    assert al.main(_run_args(tmp_path)) == 2
+    assert "\u6784\u5efa\u5931\u8d25" in capsys.readouterr().err

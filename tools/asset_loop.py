@@ -1,6 +1,6 @@
 """D4 asset loop: iterate one asset against its own reference pack before it goes into a shot.
 
-One round (tens of seconds on the Mac, EEVEE)::
+One round (tens of seconds, EEVEE preview)::
 
     edit build.py  ->  run (Blender: build + 4 clay views + measure)  ->  score  ->  ledger
                    ->  structured fix list (part / metric / direction / amount)
@@ -36,7 +36,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import subprocess
 import sys
 from datetime import UTC, datetime
@@ -49,6 +48,7 @@ from PIL import Image
 from blender_lib.asset_parts import dims_match
 from blender_lib.feature_check import features_hash
 from tools.fidelity import extract_silhouette, silhouette_iou, silhouette_stats
+from tools.replicate import find_blender
 
 ROOT = Path(__file__).resolve().parent.parent
 VIEWS = ("front", "side", "back", "three_quarter")
@@ -56,7 +56,6 @@ ORTHO_VIEWS = ("front", "side", "back")
 IOU_PASS = 0.80
 ASPECT_TOL = 0.12
 REGRESS_DROP = 0.02
-DEFAULT_BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
 #: view -> (horizontal manifest axis, vertical manifest axis)
 VIEW_AXES = {
     "front": ("width_x", "height_z"),
@@ -665,10 +664,11 @@ def _print_report(report: dict[str, Any], entry: dict[str, Any] | None = None) -
 def cmd_run(args: argparse.Namespace) -> int:
     manifest, scene_dir = _load(args.manifest)
     asset = _asset(manifest, args.asset)
+    blender = find_blender(args.blender)
     n, iter_dir = next_iter_dir(scene_dir, args.asset)
     iter_dir.mkdir(parents=True, exist_ok=True)
     cmd = [
-        args.blender,
+        blender,
         "-b",
         "--factory-startup",
         "--python",
@@ -679,7 +679,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         str(iter_dir),
     ]
     print(f"[ASSET-LOOP] EEVEE preview: {args.asset} iter {n} -> {_rel(iter_dir)}", flush=True)
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    # Blender writes UTF-8 whatever the console code page is (cp936 on Chinese Windows).
+    proc = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace")
     if not (iter_dir / "measure.json").is_file():
         sys.stderr.write(proc.stdout[-4000:] + proc.stderr[-4000:])
         return 2
@@ -763,7 +764,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("manifest", type=Path)
     p.add_argument("--asset", required=True)
     p.add_argument("--note", default="")
-    p.add_argument("--blender", default=DEFAULT_BLENDER)
+    p.add_argument("--blender", help="Blender executable (default: BLENDER_BIN, then known paths)")
     p.set_defaults(func=cmd_run)
     p = sub.add_parser("score", help="score an existing iteration directory")
     p.add_argument("manifest", type=Path)
