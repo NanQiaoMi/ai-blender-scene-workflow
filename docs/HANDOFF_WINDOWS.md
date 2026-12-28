@@ -1,13 +1,13 @@
 # 交接文件：Mac → Windows
 
-> 写于 2026-12-27。接手前先读根目录 [AGENTS.md](../AGENTS.md)；搬文件、装环境、验收照 [WINDOWS_MIGRATION.md](WINDOWS_MIGRATION.md) 做。本文只写「做到哪、有什么没收尾、下一步」。
+> 写于 2026-12-27，2026-12-28 更新。接手前先读根目录 [AGENTS.md](../AGENTS.md)；搬文件、装环境、验收照 [WINDOWS_MIGRATION.md](WINDOWS_MIGRATION.md) 做。本文只写「做到哪、有什么没收尾、下一步」。
 
 ## 1. 分支现状
 
 | 分支 | 内容 | 状态 |
 |---|---|---|
-| `main`（`4551eb4`） | F1–F3c 已合并（PR #101–#106） | 起点 |
-| `feat/shot-craft-refinement` | 石材、店面、树形、按区域测直射光、Gate 3 实测零件细节 | 已推送，有 PR 等确认合并 |
+| `main`（`4060600`） | F1–F3c 与镜头工艺改进已合并（PR #101–#107） | 起点 |
+| `feat/shot-craft-refinement` | 石材、店面、树形、按区域测直射光、Gate 3 实测零件细节 | 已合并（PR #107） |
 | `feat/hillside-f4-light` | F4a：三个机位各用从参考图反求的太阳、路面树影、13 张校准贴图、台账 | 已推送，进行中，没有 PR |
 | `chore/image-gen-r26-run` | 参考图任务单更新（3 个提交） | 已推送；图片只在硬盘包里 |
 | `chore/promo-materials` | 宣传卡片与文案 | 已推送，只作存放，不用合并 |
@@ -25,18 +25,21 @@
 
 `feat/shot-craft-refinement` 单独复查 Cam_01 得综合 0.7608（目标 0.82，未过），主要差在挡土墙和左右店面，细节见 `qa/shot_craft/README.md`（该目录不进 git，在 1 号包里）。以上都是 Mac 上 Blender 4.5.13 的分数，不能和 Windows 的 5.1.2 直接比。
 
+**Windows 基线**（2026-12-27，Blender 5.1.2，白模，台账已入库；以后只和它比）：
+
+| 机位 | 综合 | 没过的项 |
+|---|---|---|
+| Cam_01 石阶仰拍 | 0.7349 | 轮廓 0.390（要 0.40）；元素相似占比 18%（要 40%） |
+| Cam_02 平台俯拍 | 0.5768 | 轮廓 0.153（要 0.30） |
+| Cam_03 全景 | 0.5013 | 轮廓 0.112（要 0.30）；要先重新校准相机 |
+
 **生图**：1643 个任务完成 445 个，没有在运行。12 个机位的目标图已全部生成；山道试点的参考图还差 77 个。
 
 ## 3. 下一步，按顺序
 
-1. **环境验收**：照迁移计划第 4 节，给三个山道机位各跑一轮，作为 Windows 新基线。
-2. **合并 `feat/shot-craft-refinement` 的 PR**（由用户确认）。
-3. **Windows 适配 PR**（`chore/windows-dev-baseline`，涉及 CI，走完整流程）：
-   - `tools/asset_loop.py` 改用 `replicate.find_blender`，只保留 `BLENDER_BIN` 一个变量，并用 UTF-8 解码 Blender 输出；
-   - 新增 `.gitattributes`：文本统一 LF，图片与 `.blend` 标为二进制；
-   - `.env.example` 里的 `BLENDER_EXECUTABLE` 没有代码读取，改成 `BLENDER_BIN`；
-   - CI 增加 `windows-latest`，现在只测 Linux；
-   - 更新 `AGENTS.md` 里的机器分工。
+1. ~~环境验收~~：已完成，Windows 基线见第 2 节。
+2. ~~合并 `feat/shot-craft-refinement`~~：已合并（PR #107）。
+3. **Windows 适配 PR**（`chore/windows-dev-baseline`）：统一 `BLENDER_BIN`、UTF-8 读取 Blender 输出、`.gitattributes`、Windows CI、机器分工和基线台账。等用户确认合并。
 4. **继续 F4 光影**：把 `main` 合进 `feat/hillside-f4-light`，先解决第 4 节的太阳冲突，再往下调。
 5. **生图**：先补山道试点的 77 个，再跑其余的；然后请用户看对比卡选图。
 

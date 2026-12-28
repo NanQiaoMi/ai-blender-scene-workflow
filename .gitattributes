@@ -1,0 +1,34 @@
+# Text is LF in the repo and in every checkout: Windows tools must not turn files into CRLF, and
+# the replication loop hashes scorer sources byte by byte (tools/replicate.py instrument_version).
+* text=auto eol=lf
+
+# Images, fonts, archives
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.tif binary
+*.tiff binary
+*.exr binary
+*.hdr binary
+*.pdf binary
+*.ttf binary
+*.otf binary
+*.zip binary
+
+# Blender and 3D
+*.blend binary
+*.blend1 binary
+*.glb binary
+*.fbx binary
+*.onnx binary
+*.npy binary
+*.npz binary
+
+# Video and audio
+*.mp4 binary
+*.mov binary
+*.mp3 binary
+*.wav binary

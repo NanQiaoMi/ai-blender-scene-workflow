@@ -43,11 +43,10 @@
 
    ```powershell
    [Environment]::SetEnvironmentVariable("BLENDER_BIN", "D:\Blender 5.1\blender.exe", "User")
-   [Environment]::SetEnvironmentVariable("BLENDER", "D:\Blender 5.1\blender.exe", "User")
    [Environment]::SetEnvironmentVariable("PYTHONUTF8", "1", "User")
    ```
 
-   两个 Blender 变量都要设：`tools/replicate.py` 读 `BLENDER_BIN`，`tools/asset_loop.py` 读 `BLENDER`，后者的默认值是 Mac 路径。`PYTHONUTF8` 防止中文日志在中文版 Windows 上报解码错误。
+   `tools/replicate.py` 和 `tools/asset_loop.py` 都只读 `BLENDER_BIN`；早先设过的 `BLENDER` 已不再使用，可以删掉。`PYTHONUTF8` 防止中文日志在中文版 Windows 上报解码错误。
 
 ## 3. 解压并修复
 
@@ -78,7 +77,7 @@
 
    若提示 `dubious ownership`，按提示把该目录加入 `safe.directory`。
 
-包内仓库已写好 `core.autocrlf=false`、`core.filemode=false`、`core.longpaths=true`，避免 Windows 改换行符后出现大片假改动。**以后若重新 `git clone`，这三项要重新设**，直到第 6 节的 `.gitattributes` 合入。
+包内仓库已写好 `core.filemode=false`、`core.longpaths=true`；重新 `git clone` 时这两项要重新设。换行符由仓库里的 `.gitattributes` 统一为 LF，不用再设 `core.autocrlf`。
 
 4. 登录 GitHub：`gh auth login`，再 `git config --global user.name` / `user.email`。Mac 上的 `127.0.0.1:7897` 代理没有带过来，需要代理时按 Windows 的端口另设。
 
@@ -106,7 +105,7 @@ uv run python -m tools.replicate run scenes/hillside_approach/scene_manifest.jso
 uv run python -m tools.asset_loop run scenes/hillside_approach/scene_manifest.json --asset sando_lamp --note "Windows baseline"
 ```
 
-第一轮会重建过期资产，比平时慢。最后一条同时验证 `BLENDER` 变量生效。
+第一轮会重建过期资产，比平时慢。最后一条同时验证资产闭环能找到 Blender。
 
 | 检查 | 通过标准 |
 |---|---|
@@ -146,8 +145,8 @@ uv run python -m tools.asset_loop run scenes/hillside_approach/scene_manifest.js
 
 | 风险 | 表现 | 处理 |
 |---|---|---|
-| 换行符被改成 CRLF | `git status` 冒出上千个改动 | 检查 `core.autocrlf` 是否为 `false` |
+| 换行符被改成 CRLF | `git status` 冒出上千个改动 | 确认分支里有 `.gitattributes`（旧分支先合入 `main`） |
 | Blender 4.5 → 5.1 | 分数、色调与 Mac 记录不同 | 只和 Windows 新基线比 |
 | 路径过长 | 解压或 git 报找不到文件 | 根目录用 `D:\dev` 这类短路径（项目内最长约 160 字符） |
 | 中文文件名乱码 | `promo/launch` 里的图名异常 | 用 7-Zip 解压，包内文件名是 UTF-8 |
-| 全量测试没在 Windows 跑过 | CI 只有 Linux，可能出现 Windows 独有的失败 | 逐个记录，归入适配 PR |
+| Windows 独有的失败 | Linux 通过、Windows 报错 | CI 已加 `windows-latest`（Python 3.13），PR 上就能看到 |
