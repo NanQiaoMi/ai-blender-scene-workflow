@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
-import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,6 +11,7 @@ import pytest
 from PIL import Image
 
 from blender_lib import (
+    build_stamp,
     env_details,
     geo_primitives,
     lighting_env,
@@ -231,32 +230,30 @@ def test_scene_assembler_stale_detection_and_unbound_slots(tmp_path: Path) -> No
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
-    # asset_stale_blend: build.py newer than asset.blend
+    # asset_stale_blend: build.py edited after the recorded build
     stale_dir = scene_dir / "assets" / "asset_stale_blend"
     stale_dir.mkdir(parents=True)
     stale_blend = stale_dir / "asset.blend"
     stale_py = stale_dir / "build.py"
     stale_blend.write_bytes(b"OLD")
     stale_py.write_text("def build(): pass\n", encoding="utf-8")
-    now = time.time()
-    os.utime(stale_blend, (now - 100.0, now - 100.0))
-    os.utime(stale_py, (now, now))
+    build_stamp.write_stamp(stale_blend)
+    stale_py.write_text("def build(): return 1\n", encoding="utf-8")
 
-    # asset_fresh_blend: asset.blend newer than build.py
+    # asset_fresh_blend: record matches both files
     fresh_dir = scene_dir / "assets" / "asset_fresh_blend"
     fresh_dir.mkdir(parents=True)
     fresh_blend = fresh_dir / "asset.blend"
     fresh_py = fresh_dir / "build.py"
     fresh_py.write_text("def build(): pass\n", encoding="utf-8")
     fresh_blend.write_bytes(b"NEW")
-    os.utime(fresh_py, (now - 100.0, now - 100.0))
-    os.utime(fresh_blend, (now, now))
+    build_stamp.write_stamp(fresh_blend)
 
     stale = scene_assembler.find_stale_assets(manifest_path)
     stale_reasons = {item["id"]: item["reason"] for item in stale}
     assert stale_reasons == {
         "asset_missing_blend": "missing_blend",
-        "asset_stale_blend": "build_py_newer",
+        "asset_stale_blend": "source_changed",
     }
 
     # Unbound material slots detection

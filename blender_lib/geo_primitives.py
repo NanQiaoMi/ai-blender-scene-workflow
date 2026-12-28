@@ -985,6 +985,9 @@ def save_asset_blend(out_path: Path) -> Path:
     """Save standalone `.blend` asset file cleanly using `copy=True` (MCP-safe)."""
     import bpy
 
+    from blender_lib.build_stamp import write_stamp
+
     out_path.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(out_path), copy=True)
+    write_stamp(out_path)
     return out_path

@@ -292,23 +292,6 @@ def test_tree_resolution_keeps_scaled_rotated_anchors(monkeypatch):
     assert plan.issues[0].code == "KIT_PARAM"
 
 
-def test_kit_generator_changes_invalidate_cached_blend(tmp_path, monkeypatch):
-    from blender_lib import scene_assembler as assembler
-
-    assert assembler._kit_source_time("facade_wall") > 0
-    manifest = tmp_path / "scene_manifest.json"
-    asset = {"id": "shop", "generated_by": {"piece": "facade_wall"}, "source": "bpy_script"}
-    manifest.write_text(json.dumps({"assets": [asset]}))
-    blend = assembler.resolve_asset_blend_path(tmp_path, "shop")
-    blend.parent.mkdir(parents=True)
-    (blend.parent / "build.py").touch()
-    blend.touch()
-    monkeypatch.setattr(assembler, "_kit_source_time", lambda piece: blend.stat().st_mtime + 1)
-    assert assembler.find_stale_assets(manifest)[0]["reason"] == "kit_source_newer"
-    monkeypatch.setattr(assembler, "_kit_source_time", lambda piece: 0)
-    assert not assembler.find_stale_assets(manifest)
-
-
 def test_previous_detail_gate_does_not_certify_new_detail_requirements():
     previous = {"gate_version": 2, "passed": True}
     for stage in ("primary", "secondary"):

@@ -22,7 +22,7 @@
 │   ├── MODELING_CRAFT_GUIDE.md       # [v10 工艺圣经] 物理光影、v7-v10 大环境构造与 2x 查错规范
 │   ├── ARCHITECTURE.md               # 六阶段系统架构（v10）、模块边界与数据流
 │   ├── ARCH_GRID.md                  # 建筑模数网格、PIVOT_* 枢轴、SLOT_* 材质槽与仿真契约
-│   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-028）
+│   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-029）
 │   ├── REPLICATION_LOOP.md           # 镜头复刻闭环：shot_spec、保真度评分卡、迭代台账与标定
 │   ├── LOOKDEV.md                    # [P3] 通用 lookdev：lookdev.json 各段、默认行为与执行顺序
 │   ├── ENV_KITS.md                   # [P4] 环境套件：environments[] 参数、kit-expand 展开与字段归属规则
@@ -74,6 +74,7 @@
 │   ├── tone_stats.py                 # [Q4] 纯 numpy 影调指纹（中间调/暗部深度/受光占比/色温/局部对比）与成片-参考对比
 │   ├── tone_solver.py                # [D5] 纯 Python 调色求解：影调差距 → 曝光/天光/太阳强度与高度/色温/AgX Look 的阻尼步进
 │   ├── sky_clouds.py                 # [D5] 程序云层 + 粘土探针方向性解析天光（太阳灯按天光照度标定）
+│   ├── build_stamp.py                # 纯 Python 构建记录：按源码与模型内容判断 asset.blend 是否过期（不看文件时间）
 │   ├── scene_assembler.py            # 自动重导过期资产、SLOT_* 绑定与分层总装
 │   ├── material_families.py          # [P3] 纯 Python 材质族默认值与槽位名关键字
 │   ├── lookdev_plan.py               # [P3] 纯 Python：lookdev.json × 清单 → 材质/贴花/分配/倒角/镜头计划

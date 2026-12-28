@@ -52,7 +52,7 @@ def _args() -> argparse.Namespace:
     p.add_argument(
         "--rebuild-stale",
         action="store_true",
-        help="with --assemble: first rebuild assets whose build.py is newer than asset.blend",
+        help="with --assemble: first rebuild assets whose asset.blend does not match its sources",
     )
     p.add_argument("--grid", type=int, default=192, help="rays along the long edge")
     p.add_argument("--render", type=Path, default=None, help="also render this frame to PNG")

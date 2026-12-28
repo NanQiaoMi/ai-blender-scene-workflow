@@ -26,6 +26,7 @@ htmlcov/
 
 # Reproducible Blender & image-gen build outputs
 scenes/**/assets/**/asset.blend
+scenes/**/assets/**/asset.build.json
 scenes/**/source_3d/*.glb
 scenes/**/scene_master.blend
 scenes/**/renders/*_v5.png

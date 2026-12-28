@@ -42,7 +42,7 @@ blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- \
 | 段 | 作用 |
 |---|---|
 | `texture_dir` | 贴图目录（相对场景），默认 `refs/textures` |
-| `rebuild_assets` | 总装前先重跑哪些资产的 `build.py` 并重存 `asset.blend`：`"none"`（默认）、`"stale"`（缺失或比 `build.py` 旧的）、`"all"` 或资产 id 列表（按顺序全部重建）（必须是清单里的 `bpy_script` 资产） |
+| `rebuild_assets` | 总装前先重跑哪些资产的 `build.py` 并重存 `asset.blend`：`"none"`（默认）、`"stale"`（缺失或与源码对不上的，见下）、`"all"` 或资产 id 列表（按顺序全部重建）（必须是清单里的 `bpy_script` 资产） |
 | `materials` | 名字 → 规格。`SLOT_` 开头的会替换所有资产里的该槽位；其他名字是「点缀材质」，供 `assign` 使用。可写 `family`、`kind`、`texture`、`tex_stem`、`files`（直接指定 `albedo`/`normal`/`bump`/`roughness`/`alpha` 文件名，优先于主干查找）、颜色（`base_color`、`tint`、`translucency_tint`、`transparency_tint`）与各项数值 |
 | `decals` | 贴花简写：每条展开成一个 `Decal_<match>` 材质 + 一条分配规则（默认第 0 个槽位，可加 `exclude`、`min_slots`） |
 | `assign` | 按顺序执行、后者覆盖前者：`match` 是物体名前缀（资产物体名为 `<资产id>_<部件>`），用 `slot`（推荐）或 `index` 选槽位，可加 `exclude`（物体名包含其中任一词就跳过）、`min_slots`（原有槽位少于该数就跳过）、`only_if_empty` |
@@ -51,6 +51,19 @@ blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- \
 | `render` | `cycles` 原样传给 `configure_cycles_and_compositor`；`shots` 列表（相机、输出名、分辨率、采样、起始/固定曝光、`mood`、`apply_sun`：默认套用镜头太阳偏转，`false` 时保持该氛围灯光装置的原太阳）；`save_master_blend` |
 | `standards` | 材质族标准的例外（见第 4 节）：`{"exceptions": {"SLOT_X": {"codes": [...], "reason": "..."}}}`；`"enabled": false` 整体关闭（不推荐） |
 | `hooks` | 可选的场景 Python 模块，处理配置表达不了的事（如动画关键帧）。可定义 `after_assembly(ctx)`、`after_lookdev(ctx)`、`before_mood(ctx, mood)`、`after_mood(ctx, mood)`、`build_<名字>(ctx, spec)`。`ctx.rig` 是当前氛围的灯光装置，`ctx.report["exposure"]` 是已渲镜头的曝光记录 |
+
+### 模型过期怎么判断
+
+每次构建会在 `asset.blend` 旁写一份 `asset.build.json`（不入库），记录两样东西：构建它的源码指纹（`build.py` 加上它直接或间接导入的仓库模块），以及模型文件自身的哈希。判断只看内容、不看文件时间，所以复制、解压、切分支都不会骗过它。规则在 `blender_lib/build_stamp.py`：
+
+| 原因 | 含义 |
+|---|---|
+| `missing_blend` | 模型文件不存在 |
+| `no_build_record` | 没有构建记录，无从知道它由什么代码生成，按过期处理。旧模型首次运行时会全部重建一遍 |
+| `source_changed` | 构建之后源码改过 |
+| `blend_changed` | 模型在脚本之外被改过或替换过。重建前把它留成 `asset.blend1` |
+
+搬模型时把 `asset.build.json` 一起带上，就不用重建。不重建直接总装（`--no-rebuild` 或 `"none"`）时，若有对不上的模型会打印 `[assemble] WARNING`。
 
 ### 材质 `kind`
 
