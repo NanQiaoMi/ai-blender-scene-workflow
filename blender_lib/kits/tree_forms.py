@@ -19,6 +19,7 @@ from typing import Any
 from blender_lib.craft_kit import _leaf, add_mesh, leaf_cluster_mesh
 from blender_lib.kits.grounds import _hash
 from blender_lib.kits.pieces import _idx
+from blender_lib.kits.profile_resolution import round_segments
 
 TREE_FORMS = ("plain", "natural")
 GOLDEN = 2.39996323
@@ -92,7 +93,7 @@ def grow_conifer(bm, p: Mapping[str, Any], mi: Mapping[str, int], tube) -> None:
         bm,
         [(0, 0, -0.25), (0, 0, 0), (lean * 0.4, 0, H * 0.5), (lean, 0, H * 0.985)],
         [r0 * 1.5, r0 * 1.2, r0 * 0.7, r0 * 0.1],
-        segs=10,
+        segs=round_segments(r0 * 1.5, p.get("curve_error_m"), 10),
         n=10,
         mat=bark,
         bark=0.05,
@@ -173,7 +174,7 @@ def grow_broadleaf(bm, p: Mapping[str, Any], mi: Mapping[str, int], tube) -> Non
         bm,
         [(0.0, 0.0, -0.25), *axis],
         [r0 * 1.5, r0 * 1.25, r0 * 0.9, r0 * 0.5, r0 * 0.12],
-        segs=12,
+        segs=round_segments(r0 * 1.5, p.get("curve_error_m"), 12),
         n=14,
         mat=bark,
         bark=0.06,
@@ -205,11 +206,25 @@ def grow_broadleaf(bm, p: Mapping[str, Any], mi: Mapping[str, int], tube) -> Non
         elbow = _lerp(root, fork, 0.5)
         elbow = (elbow[0], elbow[1], elbow[2] - 0.025 * H)
         rl = r0 * (0.50, 0.42, 0.30)[lvl]
-        tube(bm, [root, elbow, fork], [rl, rl * 0.75, rl * 0.5], segs=7, n=6, mat=bark)
+        tube(
+            bm,
+            [root, elbow, fork],
+            [rl, rl * 0.75, rl * 0.5],
+            segs=round_segments(rl, p.get("curve_error_m"), 7),
+            n=6,
+            mat=bark,
+        )
         for c, _r in items:
             knee = _lerp(fork, c, 0.55)
             knee = (knee[0], knee[1], knee[2] - 0.012 * H)
-            tube(bm, [fork, knee, c], [rl * 0.42, rl * 0.26, 0.008], segs=5, n=4, mat=bark)
+            tube(
+                bm,
+                [fork, knee, c],
+                [rl * 0.42, rl * 0.26, 0.008],
+                segs=round_segments(rl * 0.42, p.get("curve_error_m"), 5),
+                n=4,
+                mat=bark,
+            )
     leaf_len = float(p.get("leaf_size", 0.06 + 0.007 * H))
     for k, (c, r) in enumerate(pads):
         n = int(min(750, max(70, 1.35 * 4 * math.pi * r * r / (leaf_len * leaf_len * 0.55))))

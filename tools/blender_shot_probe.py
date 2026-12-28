@@ -351,6 +351,14 @@ def render_frame(
         has_light = any(o.type == "LIGHT" for o in scene.objects)
         if args.assemble or not has_light:
             info.update(_light_and_expose(scene, manifest, args, cam_cfg))
+    elif args.mode == "asis":
+        regions = ((cam_cfg.get("shot_spec") or {}).get("lighting_targets") or {}).get(
+            "sun_regions"
+        )
+        if regions:
+            from blender_lib.lighting_rig import measure_existing_sun
+
+            info["sun_reach"] = measure_existing_sun(scene, scene.camera, regions)
     scene.render.image_settings.file_format = "PNG"
     args.render.parent.mkdir(parents=True, exist_ok=True)
     scene.render.filepath = str(args.render.resolve())
@@ -383,7 +391,10 @@ def _light_and_expose(
         if reach is not None:
             info["sun_reach"] = reach
             chosen = reach["chosen"]
-            if chosen["lit_share"] < SUN_BLOCKED_SHARE:
+            info["sun_rotation_deg"] = chosen["rotation_deg"]
+            info["sun_elevation_deg"] = chosen["elevation_deg"]
+            rig["sun_blocked"] = chosen["lit_share"] < SUN_BLOCKED_SHARE
+            if rig["sun_blocked"]:
                 print(
                     f"[probe] WARNING SUN_BLOCKED: only {chosen['lit_share']:.1%} of visible"
                     " surfaces see the sun; set lighting_targets.sun_search_deg or fix the cheat"

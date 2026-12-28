@@ -79,6 +79,8 @@ def measure_piece(
     roles: list[str],
     slots: list[str],
     family_map: dict[str, str] | None = None,
+    *,
+    include_metrics: bool = True,
 ) -> dict[str, Any]:
     """Build one piece offline; return its bbox (asset frame), size in mm and detail metrics."""
     from blender_lib.kits.pieces import build_piece
@@ -93,5 +95,5 @@ def measure_piece(
         "hi": hi,
         "size": size,
         "bottom_center": center,
-        "metrics": measure(bm, slots, family_map),
+        "metrics": measure(bm, slots, family_map) if include_metrics else None,
     }

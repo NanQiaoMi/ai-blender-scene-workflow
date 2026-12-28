@@ -55,6 +55,7 @@
       "is_active": true,
       "is_interior": false,
       "reference_image": "refs/01_stairs_up.png",
+      "sun_rotation_override_deg": 113.0,
       "lighting_intent": "not_front",
       "shot_spec": {
         "environment": "street",
@@ -376,6 +377,68 @@
             "牌坊与林线之间有明暗分离",
             "天空淡蓝无大块云"
           ],
+          "sun_regions": {
+            "left_shop": {
+              "region": [
+                0.01,
+                0.11,
+                0.14,
+                0.64
+              ],
+              "lit_range": [
+                0.4,
+                0.85
+              ]
+            },
+            "right_shop": {
+              "region": [
+                0.88,
+                0.12,
+                0.99,
+                0.64
+              ],
+              "lit_range": [
+                0,
+                0.18
+              ]
+            },
+            "stairs": {
+              "region": [
+                0.4,
+                0.46,
+                0.6,
+                0.71
+              ],
+              "lit_range": [
+                0.42,
+                0.9
+              ]
+            },
+            "gate": {
+              "region": [
+                0.36,
+                0.18,
+                0.64,
+                0.27
+              ],
+              "lit_range": [
+                0.15,
+                0.8
+              ]
+            },
+            "road": {
+              "region": [
+                0.32,
+                0.81,
+                0.7,
+                0.99
+              ],
+              "lit_range": [
+                0.14,
+                0.58
+              ]
+            }
+          },
           "sun_search_deg": 0.0,
           "min_sun_lit_share": 0.12,
           "sun_cues": [
@@ -454,7 +517,7 @@
               ]
             }
           ],
-          "sun_elevation_deg": 18.7,
+          "sun_elevation_deg": 25.0,
           "sun_from_ref": {
             "rotation_deg": 85.6,
             "elevation_deg": 18.7,
@@ -625,7 +688,6 @@
           "fix_height_m": 3.0
         }
       },
-      "sun_rotation_override_deg": 85.6,
       "shadow_cheat_no_cast": [
         "shop3",
         "shop4",
@@ -2101,8 +2163,10 @@
       "rotation_deg_z": 90.0,
       "tier": "auto",
       "params": {
+        "curve_error_px": 0.25,
         "length": 84.0,
         "carriageway": 7.0,
+        "worn_flags": true,
         "sidewalks": {
           "north": 2.94,
           "south": 3.24
@@ -2233,11 +2297,14 @@
       "rotation_deg_z": 90.0,
       "tier": "auto",
       "params": {
+        "curve_error_px": 0.25,
         "length": 8.5,
         "depth": 10.0,
         "floors": 2,
         "sides": {
           "south": {
+            "window_recess_m": 0.16,
+            "render_course_m": 0.45,
             "at": [
               -2.4,
               1.35
@@ -2319,11 +2386,14 @@
       "rotation_deg_z": 90.0,
       "tier": "auto",
       "params": {
+        "curve_error_px": 0.25,
         "length": 5.4,
         "depth": 10.0,
         "floors": 2,
         "sides": {
           "south": {
+            "window_recess_m": 0.14,
+            "render_course_m": 0.38,
             "at": [
               -1.5,
               1.1
@@ -2445,11 +2515,14 @@
       "rotation_deg_z": -90.0,
       "tier": "auto",
       "params": {
+        "curve_error_px": 0.25,
         "length": 14.0,
         "depth": 10.0,
         "floors": 2,
         "sides": {
           "south": {
+            "window_recess_m": 0.18,
+            "render_course_m": 0.48,
             "bays": 3
           },
           "north": "blank",
@@ -3288,7 +3361,7 @@
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 12.0,
-        "depth_y": 13.474,
+        "depth_y": 13.47,
         "height_z": 0.35
       },
       "transform": {
@@ -4206,7 +4279,7 @@
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 8.501,
-        "depth_y": 0.494,
+        "depth_y": 0.544,
         "height_z": 9.2
       },
       "transform": {
@@ -5440,7 +5513,7 @@
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 14.0,
-        "depth_y": 0.494,
+        "depth_y": 0.544,
         "height_z": 9.6
       },
       "transform": {
@@ -13699,7 +13772,7 @@
       },
       "transform": {
         "location_m": [
-          9.345,
+          9.505,
           1.0267,
           2.08
         ],
@@ -14251,7 +14324,7 @@
       "source": "bpy_script",
       "dimensions_m": {
         "width_x": 5.4,
-        "depth_y": 0.466,
+        "depth_y": 0.516,
         "height_z": 7.6
       },
       "transform": {
@@ -14684,7 +14757,7 @@
       },
       "transform": {
         "location_m": [
-          -9.045,
+          -9.185,
           0.25,
           2.43
         ],
@@ -14746,7 +14819,7 @@
       },
       "transform": {
         "location_m": [
-          -9.045,
+          -9.165,
           10.82,
           1.98
         ],
@@ -43079,7 +43152,7 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          9.345,
+          9.505,
           9.7733,
           2.08
         ],
@@ -43109,7 +43182,7 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          9.345,
+          9.505,
           1.0267,
           6.58
         ],
@@ -43139,7 +43212,7 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          9.345,
+          9.505,
           5.4,
           6.58
         ],
@@ -43169,7 +43242,7 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          9.345,
+          9.505,
           9.7733,
           6.58
         ],
@@ -44309,7 +44382,7 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -9.045,
+          -9.185,
           4.0,
           6.73
         ],
@@ -44339,7 +44412,7 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -9.045,
+          -9.185,
           0.25,
           6.73
         ],
@@ -44369,7 +44442,7 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -9.045,
+          -9.165,
           8.22,
           1.98
         ],
@@ -44399,7 +44472,7 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -9.045,
+          -9.165,
           10.82,
           5.48
         ],
@@ -44429,7 +44502,7 @@
       "collection": "01_Architecture",
       "transform": {
         "location_m": [
-          -9.045,
+          -9.165,
           8.22,
           5.48
         ],

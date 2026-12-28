@@ -13,7 +13,9 @@ The stage order and pass lines live in :mod:`blender_lib.shot_fidelity` (``STAGE
 
 from __future__ import annotations
 
+import json
 import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -66,6 +68,70 @@ def _spec_assets(spec: dict[str, Any], priorities: tuple[str, ...]) -> list[str]
 
 
 # --------------------------------------------------------------------------- preflight
+
+
+@lru_cache(maxsize=256)
+def _piece_metrics(piece, params, roles, slots, families):
+    """Only cache numbers for equivalent geometry and material assignments within a run."""
+    from blender_lib.kits.measure import measure_piece
+
+    return measure_piece(piece, json.loads(params), list(roles), list(slots), dict(families))[
+        "metrics"
+    ]
+
+
+def kit_detail_findings(manifest, scene_dir, asset_ids):
+    """Measure current kit geometry for the requested assets. Never grade a hand-edit by
+    the generator it replaced. Those assets still need the standalone Blender audit."""
+    from blender_lib.detail_metrics import evaluate_detail_budget, resolve_detail_budget
+    from blender_lib.kits import plan_environments
+    from blender_lib.kits.expand import build_py_state, render_build_py
+    from blender_lib.kits.model import resolve_slots
+    from blender_lib.lookdev_plan import slot_families
+
+    assets = {
+        a["id"]: a
+        for a in manifest.get("assets", [])
+        if a["id"] in asset_ids and a.get("generated_by")
+    }
+    if not assets:
+        return {}
+    envs = {env["id"]: env for env in manifest.get("environments", [])}
+    families = slot_families(manifest, scene_dir)
+    findings = {}
+    for plan in plan_environments(manifest):
+        env = envs.get(plan.environment)
+        if not env:
+            continue
+        for part in plan.parts:
+            aid = (env.get("asset_ids") or {}).get(part.part) or f"{plan.environment}_{part.part}"
+            if aid not in assets:
+                continue
+            path = scene_dir / "assets" / aid / "build.py"
+            slots = resolve_slots(env, part.roles)
+            text = render_build_py(aid, plan.environment, plan.kit, part, slots)
+            state = (
+                build_py_state(path.read_text(encoding="utf-8"), text)
+                if path.is_file()
+                else "missing"
+            )
+            if state in ("missing", "stale"):
+                findings[aid] = [f"KIT_STALE[{aid}]: {state} build.py, run kit-expand --write"]
+                continue
+            if state != "current":
+                continue
+            metrics = _piece_metrics(
+                part.piece,
+                json.dumps(part.params, sort_keys=True),
+                tuple(part.roles),
+                tuple(slots),
+                tuple(sorted((slot, families[slot]) for slot in slots if slot in families)),
+            )
+            budget = resolve_detail_budget(assets[aid], manifest, family_map=families)
+            issues = evaluate_detail_budget(metrics, budget, label=aid)
+            if issues:
+                findings[aid] = issues
+    return findings
 
 
 def preflight(
@@ -135,6 +201,15 @@ def preflight(
         msg = f"regions must be [x0,y0,x1,y1] in 0..1: {reg_issue}"
         add("error", "BAD_REGION", msg, "blockout")
 
+    targets = (spec.get("lighting_targets") or {}).get("sun_regions") or {}
+    if targets:
+        from blender_lib.lighting_rig import sun_region_stats
+
+        try:
+            sun_region_stats([], targets)
+        except (TypeError, KeyError, ValueError) as exc:
+            add("error", "BAD_SUN_REGION", str(exc), "blockout")
+
     # -- blockout: environment kits are expanded and current (docs/ENV_KITS.md); otherwise the
     # probe would assemble walls / floors that no longer match environments[].
     if manifest.get("environments"):
@@ -195,12 +270,32 @@ def preflight(
             except Exception as exc:  # schema / file errors are preflight errors, not crashes
                 add("error", "LOOKDEV_PLAN", f"lookdev plan failed: {exc}", "material")
                 lookdev_plan = {"issues": []}
+        critical = set(_spec_assets(spec, ("P0", "P1")))
         for issue in lookdev_plan.get("issues", []):
             lvl = "error" if issue.get("level") == "error" else "warn"
+            if issue.get("code") == "texture_soft" and critical.intersection(
+                issue.get("assets", [])
+            ):
+                lvl = "error"
             msg = issue.get("message", "")
             if issue.get("excepted"):
                 msg += f" [excepted: {issue['excepted']}]"
             add(lvl, f"LOOKDEV_{issue.get('code', 'issue')}", msg, "material")
+
+        from blender_lib.lookdev_plan import material_assets
+
+        for name, mat in lookdev_plan.get("materials", {}).items():
+            if mat.get("flat_fallback") and mat.get("texture"):
+                affected = critical.intersection(
+                    material_assets(name, manifest, lookdev_plan.get("assign", []))
+                )
+                if affected:
+                    add(
+                        "error",
+                        "FLAT_FALLBACK",
+                        f"{name}: missing {mat['texture']} on {sorted(affected)}",
+                        "material",
+                    )
 
     # -- light: the sun / camera relation passes plan-lighting for this camera.
     if _stage_at_least(stage, "light"):

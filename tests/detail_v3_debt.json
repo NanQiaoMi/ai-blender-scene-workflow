@@ -120,9 +120,6 @@
       "DETAIL_FLAT_OUTLINE",
       "DETAIL_PLAIN_PANELS"
     ],
-    "shop2_wall_south": [
-      "DETAIL_PLAIN_PANELS"
-    ],
     "shop2_wall_west": [
       "DETAIL_PLAIN_PANELS"
     ],
@@ -132,10 +129,6 @@
     ],
     "shop2b_wall_north": [
       "DETAIL_FLAT_OUTLINE",
-      "DETAIL_PLAIN_PANELS"
-    ],
-    "shop2b_wall_south": [
-      "DETAIL_LOW_POLY",
       "DETAIL_PLAIN_PANELS"
     ],
     "shop2b_wall_west": [
@@ -168,9 +161,6 @@
     "shop4_wall_north": [
       "DETAIL_CUBOID_AREA",
       "DETAIL_FLAT_OUTLINE",
-      "DETAIL_PLAIN_PANELS"
-    ],
-    "shop4_wall_south": [
       "DETAIL_PLAIN_PANELS"
     ],
     "shop4_wall_west": [

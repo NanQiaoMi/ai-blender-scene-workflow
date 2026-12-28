@@ -229,6 +229,7 @@ def shot_light_plan(
         "sun_kelvin": float(sun_k),
         "key_kelvin": parse_kelvin(lt.get("key_color")),
         "sky_kelvin": float(sky.get("kelvin", 6500.0)),
+        "sun_regions": dict(lt.get("sun_regions") or {}),
         "sun_search_deg": float(lt.get("sun_search_deg", 0.0)),
         "min_sun_lit_share": float(lt.get("min_sun_lit_share", 0.0)),
     }
@@ -282,7 +283,7 @@ def pick_sun_candidate(
 
     ok = [s for s in samples if float(s["lit_share"]) >= float(min_lit_share)]
     if ok:
-        return dict(min(ok, key=dev))
+        return dict(min(ok, key=lambda s: (s.get("region_error", 0.0), dev(s))))
     return dict(max(samples, key=lambda s: (round(float(s["lit_share"]), 4), -dev(s))))
 
 
@@ -1051,79 +1052,184 @@ def _hit_is_see_through(obj: Any, poly_index: int) -> bool:
     return False
 
 
-def sun_lit_share(
-    scene: Any,
-    camera_obj: Any,
-    rotation_deg: float,
-    elevation_deg: float,
-    *,
-    grid: int = 24,
-) -> float:
-    """Ray-traced share of visible surface samples that see the sun directly.
+def _placement_key(obj: Any, matrix: Any) -> tuple[Any, ...]:
+    """One placed copy of an object. ``ray_cast`` names the object and its matrix, not the
+    collection instance it came from."""
+    return (obj.name, *(round(matrix[i][j], 3) for i in range(3) for j in range(4)))
 
-    Conservative: shadow-cheat objects still block here (``ray_cast`` ignores shadow
-    visibility). Used to catch a per-shot sun cheat that leaves the frame in total shade.
-    """
+
+def _no_shadow_placements(dg: Any) -> set[tuple[Any, ...]]:
+    """Every placed copy the renderer casts no shadow for (``shadow_cheat_no_cast``)."""
+    keys = set()
+    for inst in dg.object_instances:
+        owners = [inst.object.original]
+        if inst.is_instance and inst.parent is not None:
+            owners.append(inst.parent.original)
+        if not all(getattr(o, "visible_shadow", True) for o in owners):
+            keys.add(_placement_key(inst.object.original, inst.matrix_world))
+    return keys
+
+
+def _sun_receivers(scene: Any, camera_obj: Any, grid: int):
+    """Trace the visible surfaces once. Image coordinates use the top left as origin."""
     import bpy
-    from mathutils import Vector
 
     dg = bpy.context.evaluated_depsgraph_get()
     frame = camera_obj.data.view_frame(scene=scene)
     mw = camera_obj.matrix_world
     origin = mw.translation
-    sv = Vector(sun_vector(elevation_deg, rotation_deg))
-    lit = total = 0
+    points = []
     for i in range(grid):
         for j in range(grid):
             u, v = (i + 0.5) / grid, (j + 0.5) / grid
             p = frame[2] + (frame[1] - frame[2]) * u + (frame[3] - frame[2]) * v
             d = (mw @ p - origin).normalized()
             hit, loc, nrm, _, _, _ = scene.ray_cast(dg, origin, d)
-            if not hit:
+            if hit:
+                points.append((u, 1 - v, loc + nrm * 0.01, nrm))
+    return dg, points, _no_shadow_placements(dg)
+
+
+def _sun_visible(scene, dg, start, nrm, sv, no_shadow=frozenset()) -> bool:
+    if nrm.dot(sv) <= 0.0:
+        return False
+    panes = 0
+    for _ in range(200):  # a building that casts no shadow still has many faces to cross
+        hit, loc, _, idx, obj, matrix = scene.ray_cast(dg, start, sv)
+        if not hit:
+            return True
+        if not (no_shadow and _placement_key(obj.original, matrix) in no_shadow):
+            panes += 1
+            if panes > 4 or not _hit_is_see_through(obj, idx):
+                return False
+        start = loc + sv * 0.01
+    return False
+
+
+def sun_region_stats(hits, regions: dict[str, Any]) -> dict[str, Any]:
+    """Score binary shadow rays, never albedo. Every named region gets an equal vote."""
+    stats = {}
+    for name, target in regions.items():
+        x0, y0, x1, y1 = target["region"]
+        lo, hi = target["lit_range"]
+        if not (0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1 and 0 <= lo <= hi <= 1):
+            raise ValueError(f"invalid sun region or lit range: {name}")
+        values = [lit for x, y, lit in hits if x0 <= x < x1 and y0 <= y < y1]
+        share = sum(values) / len(values) if len(values) >= 4 else None
+        error = 1.0 if share is None else max(0.0, lo - share, share - hi)
+        stats[name] = {
+            "region": [x0, y0, x1, y1],
+            "samples": len(values),
+            "lit_share": share,
+            "error": error,
+            "lit_range": [lo, hi],
+        }
+    return stats
+
+
+def _sun_sample(scene, receivers, rot, elev, regions):
+    from mathutils import Vector
+
+    dg, points, no_shadow = receivers
+    sv = Vector(sun_vector(elev, rot))
+    hits = [(x, y, _sun_visible(scene, dg, loc, nrm, sv, no_shadow)) for x, y, loc, nrm in points]
+    share = sum(lit for _, _, lit in hits) / max(len(hits), 1)
+    sample = {"rotation_deg": rot, "elevation_deg": elev, "lit_share": share}
+    if regions:
+        stats = sun_region_stats(hits, regions)
+        sample["regions"] = stats
+        sample["region_error"] = sum(r["error"] ** 2 for r in stats.values()) / len(stats)
+    return sample
+
+
+def sun_lit_share(
+    scene: Any, camera_obj: Any, rotation_deg: float, elevation_deg: float, *, grid: int = 24
+) -> float:
+    """Ray-traced share of visible surfaces that see the sun directly."""
+    receivers = _sun_receivers(scene, camera_obj, grid)
+    return _sun_sample(scene, receivers, rotation_deg, elevation_deg, {})["lit_share"]
+
+
+def measure_existing_sun(scene, camera_obj, regions):
+    """Measure an opened scene without moving lights. Ambiguous keys cannot certify a shot."""
+    from mathutils import Vector
+
+    from blender_lib.lighting_plan import rotation_for_direction
+
+    directions = []
+    for obj in scene.objects:
+        if obj.type != "LIGHT" or obj.data.type != "SUN" or obj.hide_render or obj.data.energy <= 0:
+            continue
+        v = obj.matrix_world.to_quaternion() @ Vector((0, 0, 1))
+        directions.append(
+            (rotation_for_direction(v.x, v.y), math.degrees(math.asin(max(-1, min(1, v.z)))))
+        )
+    world = scene.world
+    if world and world.use_nodes and world.node_tree:
+        # Only follow live links upstream of the active world output.
+        stack = [
+            n for n in world.node_tree.nodes if n.type == "OUTPUT_WORLD" and n.is_active_output
+        ]
+        seen = set()
+        while stack:
+            node = stack.pop()
+            if node in seen:
                 continue
-            total += 1
-            if nrm.dot(sv) <= 0.0:
-                continue
-            start = loc + nrm * 0.01
-            blocked = False
-            for _ in range(4):
-                h2, l2, _, idx, ob2, _ = scene.ray_cast(dg, start, sv)
-                if not h2:
-                    break
-                if _hit_is_see_through(ob2, idx):
-                    start = l2 + sv * 0.01
-                    continue
-                blocked = True
-                break
-            lit += 0 if blocked else 1
-    return lit / total if total else 0.0
+            seen.add(node)
+            if node.type == "TEX_SKY" and getattr(node, "sun_disc", False) and not node.mute:
+                directions.append(
+                    (math.degrees(node.sun_rotation) % 360, math.degrees(node.sun_elevation))
+                )
+            stack.extend(link.from_node for sock in node.inputs for link in sock.links)
+    if len(directions) != 1 or directions[0][1] <= 0:
+        return None
+    receivers = _sun_receivers(scene, camera_obj, 32)
+    return {"chosen": _sun_sample(scene, receivers, *directions[0], regions)}
 
 
 def search_shot_sun(
     scene: Any, camera_obj: Any, rig_info: dict[str, Any], camera_cfg: dict[str, Any]
 ) -> dict[str, Any] | None:
-    """If the shot sets ``sun_search_deg``, move the sun to the closest angle that lights it."""
+    """Search shadow rays before rendering, retaining the planned light when it fits."""
     plan = shot_light_plan(camera_cfg, rig_info, rig_info["sun"], rig_info["mood"])
-    base_share = sun_lit_share(
-        scene, camera_obj, plan["sun_rotation_deg"], plan["sun_elevation_deg"]
-    )
-    report: dict[str, Any] = {
-        "planned": {
-            "rotation_deg": plan["sun_rotation_deg"],
-            "elevation_deg": plan["sun_elevation_deg"],
-            "lit_share": round(base_share, 4),
-        }
-    }
-    window = plan["sun_search_deg"]
-    need = plan["min_sun_lit_share"]
-    if window <= 0.0 or base_share >= need:
-        report["chosen"] = report["planned"]
+    rot, elev = plan["sun_rotation_deg"], plan["sun_elevation_deg"]
+    regions = plan["sun_regions"] if plan["daylight"] else {}
+    receivers = _sun_receivers(scene, camera_obj, 32 if regions else 24)
+    base = _sun_sample(scene, receivers, rot, elev, regions)
+    window, need = plan["sun_search_deg"], plan["min_sun_lit_share"]
+    report = {"planned": base, "chosen": base}
+    if window <= 0 or (base["lit_share"] >= need and not base.get("region_error")):
         return report
-    samples = []
-    for rot, elev in sun_search_grid(plan["sun_rotation_deg"], plan["sun_elevation_deg"], window):
-        share = sun_lit_share(scene, camera_obj, rot, elev, grid=16)
-        samples.append({"rotation_deg": rot, "elevation_deg": elev, "lit_share": share})
-    best = pick_sun_candidate(samples, plan["sun_rotation_deg"], plan["sun_elevation_deg"], need)
+    from blender_lib.lighting_plan import INTENT_ALLOWED, classify_sun_angle, shot_sun_angle
+
+    def allowed(r):
+        intent = camera_cfg.get("lighting_intent")
+        if (
+            not intent
+            or not regions
+            or "location_m" not in camera_cfg
+            or "target_m" not in camera_cfg
+        ):
+            return True
+        angle = shot_sun_angle(camera_cfg["location_m"], camera_cfg["target_m"], r)
+        return classify_sun_angle(angle) in INTENT_ALLOWED.get(intent, INTENT_ALLOWED["not_front"])
+
+    samples = [base] if allowed(rot) else []
+    for r, e in sun_search_grid(rot, elev, window)[1:]:
+        if allowed(r):
+            samples.append(_sun_sample(scene, receivers, r, e, regions))
+    if not samples:
+        return report
+    best = pick_sun_candidate(samples, rot, elev, need)
+    if regions and best["region_error"]:
+        # Refine near the best direction without leaving the shot's rotation window.
+        tested = {(s["rotation_deg"] % 360, s["elevation_deg"]) for s in samples}
+        for dr in (-5, 0, 5):
+            for de in (-3, 0, 3):
+                r, e = (best["rotation_deg"] + dr) % 360, best["elevation_deg"] + de
+                if (r, e) not in tested and _circ(r, rot) <= window and 1 <= e <= 70 and allowed(r):
+                    samples.append(_sun_sample(scene, receivers, r, e, regions))
+        best = pick_sun_candidate(samples, rot, elev, need)
     cfg = dict(camera_cfg)
     cfg["sun_rotation_override_deg"] = best["rotation_deg"]
     spec = dict(cfg.get("shot_spec") or {})
@@ -1132,7 +1238,11 @@ def search_shot_sun(
     spec["lighting_targets"] = lt
     cfg["shot_spec"] = spec
     apply_shot_lighting(scene, rig_info, cfg)
-    report["chosen"] = {k: round(float(v), 4) for k, v in best.items()}
+    if regions and rig_info.get("gobos"):
+        # Shadow casters ride the selected sun ray. Verify the final placement too.
+        receivers = _sun_receivers(scene, camera_obj, 32)
+        best = _sun_sample(scene, receivers, best["rotation_deg"], best["elevation_deg"], regions)
+    report["chosen"] = best
     report["searched"] = len(samples)
     return report
 
@@ -1379,6 +1489,9 @@ def solve_camera_tone(
         params["ev"] = float(start_ev)
     apply_tone_params(scene, rig_info, params)
     bounds = param_bounds(params, cfg)
+    if (rig_info.get("shot") or {}).get("sun_regions"):
+        # Tone adjustments must not undo the verified shadow pattern.
+        bounds["sun_elevation_deg"] = (params["sun_elevation_deg"],) * 2
     history: list[dict[str, Any]] = []
     best: tuple[float, dict[str, float]] | None = None
     with _PreviewRender(scene, camera_obj, cfg["preview_scale"], cfg["preview_samples"]) as pr:

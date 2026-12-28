@@ -13,13 +13,26 @@ concurrency:
 
 jobs:
   lint-and-test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Same setting as the development machine (docs/WINDOWS_MIGRATION.md).
+      PYTHONUTF8: "1"
     strategy:
       fail-fast: false
       matrix:
         # 3.12 = historical CI baseline; 3.13 = Blender 5.1 bundled Python.
         python-version: ["3.12", "3.13"]
-    name: lint-and-test (py${{ matrix.python-version }})
+        os: [ubuntu-latest]
+        label: [""]
+        include:
+          # Development and rendering happen on Windows + Blender 5.1.
+          - os: windows-latest
+            python-version: "3.13"
+            label: "windows, "
+    name: lint-and-test (${{ matrix.label }}py${{ matrix.python-version }})
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

@@ -17,6 +17,7 @@ Resolution order for each ``SLOT_*`` material:
 from __future__ import annotations
 
 import json
+import math
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -337,40 +338,57 @@ def check_texture_density(
     that picks a ``projection``; a texture softer than one texel per screen pixel is a warning.
     Materials on plain UVs are left to Gate 3 (``tools/detail_budget.py``).
     """
-    from blender_lib.screen_budget import asset_screen_budget
+    from blender_lib.screen_budget import asset_placements, asset_screen_budget
 
+    placements = asset_placements(manifest)
     issues: list[dict[str, Any]] = []
     assets = {str(a["id"]): a for a in manifest.get("assets") or []}
-    cache: dict[str, float] = {}
+    cache = {}
     for name, rec in materials.items():
-        if not rec.get("projection") or not rec.get("texture"):
+        if not rec.get("projection") or not (rec.get("texture") or rec["files"].get("albedo")):
             continue
-        for aid in material_assets(name, manifest, assign):
+        users = material_assets(name, manifest, assign)
+        for aid in users:
             if aid not in cache:
-                budget = asset_screen_budget(assets[aid], manifest)
-                cache[aid] = float(budget.get("texel_px_per_m") or 0.0)
-        users = [a for a in material_assets(name, manifest, assign) if cache[a] > 0.0]
-        if not users:
+                cache[aid] = asset_screen_budget(assets[aid], manifest, placements=placements)
+        visible = [cache[aid] for aid in users if cache[aid].get("texel_px_per_m")]
+        if not visible:
             continue
-        nearest = max(users, key=lambda a: cache[a])
-        px = GENERATED_TEXTURE_PX
-        if rec["files"].get("albedo"):
-            px = _png_edge_px(scene_dir / rec["files"]["albedo"]) or px
-        have = px * float(rec["uv_scale"])
+        nearest = max(visible, key=lambda row: row["texel_px_per_m"])
+        need = nearest["texel_px_per_m"]
+        # A sharp base colour does not compensate for a blurred height/roughness map.
+        edges = {}
+        for channel, path in rec["files"].items():
+            if not path or (channel == "normal" and rec["projection"] == "world"):
+                continue
+            px = _png_edge_px(scene_dir / path)
+            if px:
+                edges[channel] = px
+        if not edges:
+            edges["estimated"] = GENERATED_TEXTURE_PX
+        limiting = min(edges, key=edges.get)
+        densities = {k: v * float(rec["uv_scale"]) for k, v in edges.items()}
+        have = densities[limiting]
         rec["density"] = {
             "px_per_m": round(have, 1),
-            "need_px_per_m": round(cache[nearest], 1),
-            "nearest_asset": nearest,
+            "need_px_per_m": need,
+            "nearest_asset": nearest["id"],
+            "camera": nearest["nearest_camera"],
+            "placement": nearest["nearest_placement"],
+            "channels_px_per_m": {k: round(v, 1) for k, v in densities.items()},
+            "limiting_channel": limiting,
         }
-        if have < cache[nearest]:
-            issues.append(
-                _issue(
-                    "warning",
-                    "texture_soft",
-                    f"{name}: {have:.0f} px/m but {nearest} needs {cache[nearest]:.0f} px/m at its "
-                    f"closest camera; use a tile of {px / cache[nearest]:.2f} m or less",
-                )
+        if have < need:
+            issue = _issue(
+                "warning",
+                "texture_soft",
+                f"{name}.{limiting}: {have:.0f} px/m but {nearest['id']} needs {need} px/m "
+                f"at {nearest['nearest_camera']} ({nearest['nearest_placement']}); "
+                f"preserve scale with >= {math.ceil(need / float(rec['uv_scale']))} px "
+                f"or use a tile of {edges[limiting] / need:.2f} m or less",
             )
+            issue["assets"] = [v["id"] for v in visible if v["texel_px_per_m"] > have]
+            issues.append(issue)
     return issues
 
 
@@ -715,7 +733,6 @@ def bevel_width_for(obj_name: str, root_ids: list[str], bevel: Mapping[str, Any]
 
 def scatter_points(system: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Deterministic placements of a manifest ``scatter_systems`` entry (seeded uniform box)."""
-    import math
     import random
 
     rng = random.Random(int(system["seed"]))

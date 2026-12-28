@@ -327,3 +327,30 @@ uv run python -m tools.manifest_tool new-scene <scene_id> --title "<标题>" --p
 - 街道只做直线段（没有路口、弯道）。hillside 只做一段直上的石阶（不拐弯）。facade 只做矩形平面的独栋楼（没有 L 形、没有女儿墙平屋顶）。
 - 老校园场景还没有切到套件（P6）。
 - 小气窗（1140 × 540）面数达不到 hero 预算，设计上就是 mid 级：在清单里把它的 `tier` 设为 `mid`。
+
+## 按环境和镜头分配细节
+
+先确定每个环境的入口、开间、层高、路缘和植被遮挡，再调材质与圆角。以下参数只影响写入它们的环境。山道场景的 `shop2`、`shop2b`、`shop4` 分别用了 16、14、18 cm 的临街窗深，其他立面保持原设计。
+
+| 位置 | 作用 | 约束 |
+| --- | --- | --- |
+| `facade.params.sides.south.window_recess_m` | 窗扇和止口一起内退，深窗加斜窗台、滴水槽和两侧托石。可换为其他朝向 | 旧设计默认 0.02 m，深窗从 0.08 m 起，墙内须留出窗扇厚度和 0.05 m 内衬 |
+| `facade.params.sides.south.render_course_m` | 灰泥面按统一标高刻缝，窗间墙和窗上部接缝对齐 | 0.25 到 0.55 m，不能叠加在 `masonry_relief` 砖面上 |
+| `street.params.worn_flags` | 以种子控制铺石错缝、缺角、边缘磨损和轻微沉降 | 布尔值，默认关闭，保留过街坡道和路缘 |
+| `params.curve_error_px` | 根据可见实例中最精细的局部米每像素，计算圆截面和筒瓦曲线的弦高容差 | 0.05 到 1.0 px，试点采用 0.25 px。未填写或无可见机位时沿用原分段 |
+
+曲面细分用于筒瓦屋面和门廊、路灯圆杆与自然树形枝干。保留设计中的八边灯笼、瓦距和枝杈拓扑。
+圆截面最多 64 段，瓦面最多细分三轮，相邻采样间隔下限为 4 mm。极近镜头受这些上限约束，仍须检查轮廓。
+共享树网格改变外包尺寸时按每个实例的旋转和缩放补偿树根位置。
+
+调整相机、分辨率或环境后，先看展开差异，再写入并复核最靠近镜头的实例。
+
+```sh
+M=scenes/hillside_approach/scene_manifest.json
+uv run python -m tools.manifest_tool kit-expand "$M"
+uv run python -m tools.manifest_tool kit-expand "$M" --write
+uv run python -m tools.manifest_tool screen-budget "$M"
+uv run python -m tools.lookdev plan "$M" --strict
+```
+
+展开阶段只量取几何包围盒。运行 `--rebuild-stale` 时还会比较生成器与常用共用几何模块的修改时间，处理仅更新库代码、资产脚本未变化的情况。单件验收仍需 Blender 实测、正交剪影、参考构件和材质检查。

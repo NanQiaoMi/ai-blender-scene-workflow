@@ -1,6 +1,6 @@
 # 资产级闭环（D4）：每个资产先对自己的参考包过线，再进镜头
 
-镜头闭环一轮要总装、探针、渲染整个机位，几分钟才出一个分数，而且分数低时很难看出是哪个资产拖了后腿。资产级闭环把单位缩小到**一个资产**：在 Mac 上用 Blender 4.5 跑 EEVEE 预览，一轮约 10 秒。每个资产先对着自己的 D3 参考包 `refs/assets/<id>/` 过线，再进总装，从而减少无效试错。
+镜头闭环一轮要总装、探针、渲染整个机位，几分钟才出一个分数，而且分数低时很难看出是哪个资产拖了后腿。资产级闭环把单位缩小到**一个资产**：用 Blender 跑 EEVEE 预览，一轮约 10 秒。每个资产先对着自己的 D3 参考包 `refs/assets/<id>/` 过线，再进总装，从而减少无效试错。
 
 ```bash
 # 一轮：构建 → 4 个粘土视图 + 量测（Blender，EEVEE 预览）→ 打分 → 台账 → 结构化修复单
@@ -16,7 +16,7 @@ uv run python -m tools.asset_loop score scenes/<scene>/scene_manifest.json --ass
 uv run python -m tools.asset_loop targets scenes/<scene>/scene_manifest.json [--camera <Cam_ID>] [--strict]
 ```
 
-Blender 路径默认是 `/Applications/Blender.app/Contents/MacOS/Blender`，可以用环境变量 `BLENDER` 或 `--blender` 改。
+Blender 查找顺序和镜头闭环相同：`--blender` → 环境变量 `BLENDER_BIN` → 默认安装位置 → `PATH`（见 [REPLICATION_LOOP.md](REPLICATION_LOOP.md)）。旧变量 `BLENDER` 不再读取。
 
 ## 一轮做什么
 

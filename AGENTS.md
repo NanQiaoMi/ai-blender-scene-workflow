@@ -27,6 +27,8 @@
 │   ├── LOOKDEV.md                    # [P3] 通用 lookdev：lookdev.json 各段、默认行为与执行顺序
 │   ├── ENV_KITS.md                   # [P4] 环境套件：environments[] 参数、kit-expand 展开与字段归属规则
 │   ├── RENDER_MACHINE_TESTING.md     # 渲染机测试清单：本轮（R0–R9）测什么、怎么跑、通过标准与回传模板
+│   ├── WINDOWS_MIGRATION.md          # Windows 环境搭建、验收与已知风险（Mac 迁移记录）
+│   ├── HANDOFF_WINDOWS.md            # 当前开发状态、未收尾事项与下一步（接手先看）
 │   └── WORKFLOW_SOP.md               # 端到端实操手册（v10）与 5 阶段 / 9 重硬门禁检查表
 ├── prompts/                          # 7 套标准化 v3 gpt-image 拆解提示词模板 + 00c 复刻盘点读图模板
 ├── schemas/                          # JSON Schema 契约（兼容 v1.0 / v2.0 / v3.0）
@@ -88,6 +90,10 @@
 ```
 
 ## 3. 常用开发与验证命令
+
+**机器分工**（2026-12-27 起）：写代码、测试、EEVEE 预览、Cycles 成片和生图都在同一台 Windows 机器（Blender 5.1.2）上做。文档里的「渲染机」和「开发机」现在都指它；带日期的旧报告保留当时的说法。Mac（Blender 4.5）上的历史分数不能和 Windows 的直接比。
+
+**环境变量**：`BLENDER_BIN` 指向 `blender.exe`（唯一读取的 Blender 变量，写在 `.env` 里不生效），`PYTHONUTF8=1`。两者都设成系统环境变量，见 [docs/WINDOWS_MIGRATION.md](docs/WINDOWS_MIGRATION.md) 第 2 节。
 
 本项目推荐使用 `uv` 管理 Python 依赖与虚拟环境（亦兼容标准 `.venv`）：
 
@@ -152,7 +158,7 @@ uv run python -m tools.replicate status scenes/<scene>/scene_manifest.json
 uv run python -m tools.replicate board scenes/vintage_old_school/scene_manifest.json scenes/demo_cozy_corner_v4/scene_manifest.json scenes/hillside_approach/scene_manifest.json
 uv run python -m tools.replicate auto-all scenes/<scene>/scene_manifest.json --max-iter 6 --stop-before-lookdev
 
-# D4 资产级闭环（见 docs/ASSET_LOOP.md）：一个资产对自己的参考包迭代，Mac EEVEE 一轮约 10 秒
+# D4 资产级闭环（见 docs/ASSET_LOOP.md）：一个资产对自己的参考包迭代，EEVEE 预览一轮约 10 秒
 uv run python -m tools.asset_loop run scenes/<scene>/scene_manifest.json --asset <id> --note "<本轮改了什么>"
 uv run python -m tools.asset_loop status scenes/<scene>/scene_manifest.json
 uv run python -m tools.asset_loop targets scenes/<scene>/scene_manifest.json --camera <Cam_ID>   # E1：哪些镜头元素资产还没有靶子（参考包 / 构件清单）
@@ -163,14 +169,14 @@ uv run python -m tools.batch_image_gen run scenes/<scene>/refs/target_jobs.json 
 uv run python -m tools.replicate candidates scenes/<scene>/scene_manifest.json --camera <Cam_ID>
 uv run python -m tools.replicate pick-ref scenes/<scene>/scene_manifest.json --camera <Cam_ID> --variant <N>
 
-# D3 参考图包（R23）：方块楼拆部件、起草分区风格图 + 资产参考图包、渲染机生图后初筛自动选图、换图
+# D3 参考图包（R23）：方块楼拆部件、起草分区风格图 + 资产参考图包、生图后初筛自动选图、换图
 uv run python -m tools.manifest_tool split-assets scenes/<scene>/scene_manifest.json [--write]
 uv run python -m tools.ref_packs jobs scenes/<scene>/scene_manifest.json [--list] [--new-version] --write
 uv run python -m tools.batch_image_gen run scenes/<scene>/refs/asset_pack_jobs.json --dry-run --max-calls <N>
 uv run python -m tools.ref_packs prescreen scenes/<scene>/scene_manifest.json
 uv run python -m tools.ref_packs pick scenes/<scene>/scene_manifest.json --job <id> --variant <N>
 
-# 通用 lookdev（见 docs/LOOKDEV.md）：先在任意电脑查计划，再在渲染机出成片
+# 通用 lookdev（见 docs/LOOKDEV.md）：先查计划（不需要 Blender），再出成片
 uv run python -m tools.lookdev plan scenes/<scene>/scene_manifest.json --strict
 blender -b --factory-startup --python-exit-code 1 --python tools/lookdev.py -- scenes/<scene>/scene_manifest.json [--cams Cam_01] [--no-render]
 
@@ -194,6 +200,6 @@ uv run python -m tools.fidelity silhouette view_front.png clay_front.png --view 
    - 资产闭环：有参考包的资产先经 `tools.asset_loop run` 过线（正交视图剪影 IoU ≥ 0.80、`breakdown` 构件齐全、细节矩阵全过），再进总装（见 [docs/ASSET_LOOP.md](docs/ASSET_LOOP.md)）
    - 复刻闭环：写了 `shot_spec` 的镜头须经 `tools.replicate run` 迭代到分数过线且 P0/P1 元素全 ok，再交用户终审（见 [docs/REPLICATION_LOOP.md](docs/REPLICATION_LOOP.md)）
    - Gate 4：`asset_qa.audit_assembled_scene()` + `asset_qa.audit_large_scene_fidelity()`（大场景反火柴盒/反光板/防悬空/显存） + `asset_qa.audit_v8_urban_integrity()`（路网无阻断/树屋零穿模/建筑材质多样性） + `asset_qa.audit_v9_arch_detail_fidelity()`（LOD0 精雕面数与窗口/灯箱 `[0, 1]` 图集 UV） + `asset_qa.audit_v10_environment_craft()`（镇边/陡坡植被覆盖、家具与围墙防穿模、片场黑旗/辅助光去穿帮、双面招牌防镜像） + `scene_qa check-render --squint-out --ref` + Cycles 成片终审
-5. **生图质量优先与缓存纪律**（2026-12 起不限生图数量，一切以最终质量为准）：同一目标可出多张候选（`variants`），经自动初筛后由用户从对比卡里选定；`tools/image_gen.py` 的提示词+参考图哈希缓存始终开启，**已选定的图永不覆盖**（要换就出新版本 `t<v+1>`，旧版保留）；生图只在渲染机上跑；严禁硬编码或提交任何 API Key。
+5. **生图质量优先与缓存纪律**（2026-12 起不限生图数量，一切以最终质量为准）：同一目标可出多张候选（`variants`），经自动初筛后由用户从对比卡里选定；`tools/image_gen.py` 的提示词+参考图哈希缓存始终开启，**已选定的图永不覆盖**（要换就出新版本 `t<v+1>`，旧版保留）；严禁硬编码或提交任何 API Key。
 6. **Git 交付铁律**：禁止直推 `main` 分支，所有改动走标准命名分支 + 本地门禁全绿 + PR + 远端 CI 全绿，等待人工确认后合并。
 7. **防退化与跨版本铁律**：禁止把 `scenes/demo_cozy_corner/renders/*.png` 等本地临时渲染纳入提交；Blender 脚本必须兼容 Blender 4.x 与 5.1（如 `MULTIPLE_SCATTERING`、`aerosol_density`/`dust_density`、`compositing_node_group`、`copy=True` 存盘）。

@@ -292,6 +292,9 @@ def resolve_detail_budget(
         # a building: the outline floor is for building masses.
         budget["min_silhouette_complexity"] = None
         budget["silhouette_source"] = "props"
+    piece = (asset.get("generated_by") or {}).get("piece")
+    if piece:
+        budget["piece"] = piece
     budget["material_rules"] = rules
     budget["family_map"] = dict(family_map or {})
     return budget
@@ -916,10 +919,14 @@ def evaluate_detail_budget(
         sil_w is None or float(metrics.get("width_m", 0.0)) >= float(sil_w)
     )
     if sil_lim is not None and sil and tall_enough and max(sil.values()) < float(sil_lim):
+        remedy = {
+            "stair_flight": "compare stepped cheeks, tread noses, landings and end posts",
+            "retaining_wall": "compare wall batter, buttress spacing, coping and wing returns",
+            "facade_wall": "compare the roof junction, end piers and facade setbacks",
+        }.get(budget.get("piece"), "compare eaves, gables, parapets, awnings and setbacks")
         issues.append(
             f"DETAIL_FLAT_OUTLINE[{label}]: outline complexity {max(sil.values()):.2f} < "
-            f"{float(sil_lim):.2f} (1.0 = a plain rectangle); break the silhouette with eaves, "
-            "gables, chimneys, parapets, awnings, balconies or setbacks"
+            f"{float(sil_lim):.2f} (1.0 = a plain rectangle); {remedy} with the reference"
         )
     spread_lim = limit("min_part_size_spread")
     if (
