@@ -294,6 +294,9 @@ def resolve_detail_budget(
         budget["min_silhouette_complexity"] = None
         budget["silhouette_source"] = "props"
     piece = (asset.get("generated_by") or {}).get("piece")
+    if "min_silhouette_complexity" not in override and piece in SOLID_MASS_PIECES:
+        budget["min_silhouette_complexity"] = None
+        budget["silhouette_source"] = "solid_mass"
     if piece:
         budget["piece"] = piece
     budget["material_rules"] = rules
@@ -637,6 +640,10 @@ def _silhouette_complexity(v: np.ndarray, table: _FaceTable, res: int = 96) -> d
     return out
 
 
+#: Kit pieces that are solid earthworks, not building masses. The outline score cannot tell good
+#: ones from bare ones (an undetailed stepped block scores 1.46, the modelled stair 1.44), so the
+#: building outline floor is not applied to them (ADR-031).
+SOLID_MASS_PIECES = ("stair_flight", "retaining_wall")
 #: Geometry groups whose ``min_parts_per_m2`` is judged on exposed surface (blender_lib/exposure).
 UNIT_DENSITY_FAMILIES = ("masonry", "roof")
 #: Below this much material the unit-density rule does not apply.

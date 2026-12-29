@@ -313,3 +313,18 @@ def test_strict_is_the_default(monkeypatch, value, strict) -> None:
     else:
         monkeypatch.setenv("DETAIL_AUDIT_STRICT", value)
     assert detail_audit_strict() is strict
+
+
+def test_outline_floor_skips_solid_stairs_and_retaining_walls_only() -> None:
+    def floor(piece: str | None, **extra):
+        asset = {"id": "a", "tier": "hero", "collection": "01_Architecture", **extra}
+        if piece:
+            asset["generated_by"] = {"kit": "hillside", "piece": piece}
+        return resolve_detail_budget(asset)["min_silhouette_complexity"]
+
+    assert floor("stair_flight") is None
+    assert floor("retaining_wall") is None
+    # Buildings keep the floor, and a manifest may still ask for one on a stair.
+    assert floor(None) == floor("facade_wall") == pytest.approx(1.8)
+    asked = floor("stair_flight", detail_budget={"min_silhouette_complexity": 1.4})
+    assert asked == pytest.approx(1.4)
