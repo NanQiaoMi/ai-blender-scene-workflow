@@ -71,9 +71,6 @@
     ]
   },
   "test_hillside_kit": {
-    "hill_stairs": [
-      "DETAIL_MONOLITHIC_MASONRY"
-    ],
     "shop10_wall_east": [
       "DETAIL_PLAIN_PANELS"
     ],

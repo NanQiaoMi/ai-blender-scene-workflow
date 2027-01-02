@@ -211,6 +211,9 @@ def rubble_planter_ring(bm, w: float, d: float, h: float, seed: float, mat: int)
 # Stones of the retaining wall and its buttresses: long, flat-faced blocks in even courses.
 WALL_STONE: dict[str, Any] = {"lo": 0.34, "hi": 0.68, "row": (0.25, 0.34), "bulge": 0.024}
 
+# Facing stones of a stair cheek: a little smaller than the wall's, as the cheek is lower.
+CHEEK_STONE: dict[str, Any] = {"lo": 0.31, "hi": 0.60, "row": (0.21, 0.30), "bulge": 0.022}
+
 WALL_INSET = 0.04  # bedding plane behind the face line: about the proudest bulge
 
 
@@ -508,12 +511,9 @@ def build_rustic_stair(bm, p: Mapping[str, Any], mi: Mapping[str, int]) -> None:
                     max(z for _, z in line),
                     seed + 11 * sx + side,
                     stone,
-                    lo=0.34,
-                    hi=0.66,
-                    row=(0.22, 0.32),
                     depth=0.12,
-                    bulge=0.022,
                     top=line,
+                    **CHEEK_STONE,
                 )
             # heart of the cheek
             hw = ct / 2 - 0.09
