@@ -38,6 +38,7 @@ from typing import Any
 
 import numpy as np
 
+from blender_lib.exposure import exposed_face_fraction
 from blender_lib.material_standards import (
     GEOMETRY_GROUP_KEYWORDS,
     GEOMETRY_RULES,
@@ -293,6 +294,9 @@ def resolve_detail_budget(
         budget["min_silhouette_complexity"] = None
         budget["silhouette_source"] = "props"
     piece = (asset.get("generated_by") or {}).get("piece")
+    if "min_silhouette_complexity" not in override and piece in SOLID_MASS_PIECES:
+        budget["min_silhouette_complexity"] = None
+        budget["silhouette_source"] = "solid_mass"
     if piece:
         budget["piece"] = piece
     budget["material_rules"] = rules
@@ -636,6 +640,18 @@ def _silhouette_complexity(v: np.ndarray, table: _FaceTable, res: int = 96) -> d
     return out
 
 
+#: Kit pieces that are solid earthworks, not building masses. The outline score cannot tell good
+#: ones from bare ones (an undetailed stepped block scores 1.46, the modelled stair 1.44), so the
+#: building outline floor is not applied to them (ADR-031).
+SOLID_MASS_PIECES = ("stair_flight", "retaining_wall")
+#: Geometry groups whose ``min_parts_per_m2`` is judged on exposed surface (blender_lib/exposure).
+UNIT_DENSITY_FAMILIES = ("masonry", "roof")
+#: Below this much material the unit-density rule does not apply.
+UNIT_DENSITY_MIN_AREA_M2 = 0.5
+#: A unit counts once at least this share of its own surface can be seen.
+UNIT_MIN_EXPOSED_SHARE = 0.05
+
+
 def compute_mesh_detail_metrics(
     verts: Sequence[Sequence[float]],
     faces: Sequence[Sequence[int]],
@@ -775,6 +791,13 @@ def compute_mesh_detail_metrics(
             face_part, weights=np.abs(table.normals[:, 2]) * areas, minlength=n_parts
         ) / np.where(part_area > 0, part_area, 1.0)
         massed = real & (part_up <= 0.85)
+        # Unit density is judged on what can be seen: buried backs, joint sides and cores are
+        # not area, and units nobody can see are not units.
+        exposed_area = exposed_part_area = None
+        dense = [f for f in UNIT_DENSITY_FAMILIES if f in fam_index]
+        if any(float(areas[fam_names == f].sum()) >= UNIT_DENSITY_MIN_AREA_M2 for f in dense):
+            exposed_area = areas * exposed_face_fraction(v, faces, face_part)
+            exposed_part_area = np.bincount(face_part, weights=exposed_area, minlength=n_parts)
         for fam in fam_list:
             in_fam = fam_names == fam
             fam_area = float(areas[in_fam].sum())
@@ -802,6 +825,17 @@ def compute_mesh_detail_metrics(
                     else 0.0
                 ),
             }
+            if exposed_area is not None and fam in UNIT_DENSITY_FAMILIES:
+                seen_area = float(exposed_area[in_fam].sum())
+                shown = own & (
+                    exposed_part_area
+                    >= np.maximum(min_part_area_m2, UNIT_MIN_EXPOSED_SHARE * part_area)
+                )
+                families[fam]["exposed_area_m2"] = round(seen_area, 4)
+                families[fam]["exposed_parts"] = int(shown.sum())
+                families[fam]["exposed_parts_per_m2"] = (
+                    round(int(shown.sum()) / seen_area, 3) if seen_area > 0 else 0.0
+                )
 
     return {
         "polys": len(faces),
@@ -962,16 +996,18 @@ def evaluate_detail_budget(
         if relief_px is not None and relief_m is not None and float(relief_m) < float(relief_px):
             relief_ok = True
         min_parts = rule.get("min_parts_per_m2")
+        units = fm.get("exposed_parts_per_m2", fm.get("parts_per_m2"))
         if (
             min_parts is not None
-            and "parts_per_m2" in fm
-            and fm["area_m2"] >= 0.5
-            and fm["parts_per_m2"] < float(min_parts)
+            and units is not None
+            and fm["area_m2"] >= UNIT_DENSITY_MIN_AREA_M2
+            and units < float(min_parts)
             and not relief_ok
         ):
+            on = "exposed m^2" if "exposed_parts_per_m2" in fm else "m^2"
             issues.append(
-                f"DETAIL_MONOLITHIC_{fam.upper()}[{label}]: {fm['parts_per_m2']:.1f} {fam} "
-                f"parts/m^2 < {float(min_parts):.1f}; build it from individual units{hint_s}"
+                f"DETAIL_MONOLITHIC_{fam.upper()}[{label}]: {units:.1f} {fam} "
+                f"parts/{on} < {float(min_parts):.1f}; build it from individual units{hint_s}"
             )
         max_plain = rule.get("max_plain_area_ratio")
         if (

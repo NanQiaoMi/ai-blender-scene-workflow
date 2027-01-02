@@ -437,6 +437,11 @@ def _hillside_subparts(part: KitPart, sp) -> list[dict[str, str]] | None:
             sp("slabs", "paving", "参道花岗岩大石板（中长板与双半板交替、踩踏微凹）"),
             sp("kerbs", "kerb", "两侧路缘石"),
         ]
+    if piece == "forecourt":
+        return [
+            sp("front_flags", "paving", "石阶前的错缝旧石板"),
+            sp("side_flags", "paving", "侧墙两旁通到挡土墙脚的石板"),
+        ]
     if piece == "stone_lantern":
         return [
             sp("base_shaft", "stone", "莲瓣座与灯柱"),

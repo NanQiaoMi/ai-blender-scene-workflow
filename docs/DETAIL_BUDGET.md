@@ -44,9 +44,21 @@ uv run python -m tools.manifest_tool detail-budget scenes/<scene>/scene_manifest
 | `part_size_spread`（v3） | 构件面积 log10 的标准差。全是同尺寸的块说明缺少大小搭配（大板 + 细线脚 + 五金） | `DETAIL_UNIFORM_PARTS` |
 | `non_orthogonal_ratio`（v3） | 法线不沿坐标轴（偏 > 10°）的面积占比：坡面、倾斜、下垂、车削件。默认不设门槛，可在覆盖里启用 | `DETAIL_ALL_RIGHT_ANGLES` |
 | 材质族 `parts_per_m2` / `plain_area_ratio` / `max_part_area_m2` / `open_area_ratio`（v3） | 每个材质族各自的单元密度、平板占比、最大单块面积、单面薄片占比 | `DETAIL_MONOLITHIC_*` / `DETAIL_PLAIN_*` / `DETAIL_BLOB_*` / `DETAIL_PAPER_*` |
+| 材质族 `exposed_parts_per_m2` / `exposed_area_m2` / `exposed_parts`（masonry、roof） | **单元密度门禁读这一项**：看得见的单元数 ÷ 看得见的面积，见下节 | `DETAIL_MONOLITHIC_*` |
 | 贴图 `px_per_m` | 贴图短边像素数 ÷ `real_world_tile_m`（或 `tile_size_m`），按使用该贴图的最严格资产档位判定 | `TEXEL_DENSITY_LOW` |
 
 材质族（几何组）优先按场景 lookdev 计划里该槽位的材质族判定（`lookdev.json` 的 `family`、清单贴图的 `material_preset`，或槽位名关键字，见 [LOOKDEV.md](LOOKDEV.md) 第 4 节），例如声明为 `painted_wood` 的 `SLOT_DADO_GREEN` 按木作规则判；没有几何组的材质族（slate、沥青、陶瓷）和不在计划里的材质名，才退回材质名关键字（`brick`、`stone`、`tile`、`roof` → masonry，`wood` → wood，`fabric` / `cloth` → fabric，详见 `material_standards.GEOMETRY_GROUP_KEYWORDS`）。`blender_detail_audit.py` 和老校园的构建后检查会自动带上这张对照表；自己调用时给 `resolve_detail_budget(..., scene_dir=...)` 或 `family_map=...`。只要材质节点的 Displacement 输入已连接，或者物体带有 Displace / GN / Multires 修改器，就认为已有浮雕，满足砖石规则。metal / glass / plaster 三组目前没有几何规则，等渲染机上标定后再补（P6）。
+
+### 单元密度只算露出面（ADR-030）
+
+石阶、挡土墙是实心建的，石块的背面、藏在缝里的侧面和里面的墙芯都看不见，以前却都算进面积。现在 `min_parts_per_m2` 只看露在外面的部分（[`blender_lib/exposure.py`](../blender_lib/exposure.py)，纯 numpy）：
+
+- 从 25 个方向（8 个方位 × 3 个仰角，加正上方）看这个资产，至少有一个方向看得到的面才算露出；落地的底面不算。
+- **分子也只算看得见的单元**：自身表面露出不到 5% 的石块不计数，往墙里塞石头刷不了分。
+- 只考虑资产自己的遮挡。挡土墙背后的土属于另一个资产，所以墙背仍算露出，偏严格。
+- 门槛没有变（hero 4.0、mid 2.0），其他指标（面密度、平板占比等）也仍按全部面积算。`parts_per_m2` 保留在报告里，**新旧两个数不能互相比**。
+- 准确度：和 Blender 射线在同样方向下比，石阶 312 对 310.5 m²，挡土墙 430 对 423 m²。加密到 289 个方向、连几乎贴着面看的角度也算时，两者是 349 和 506 m²，多出来的主要是石缝里的窄条。
+- 影响（2026-12-29，329 个套件资产）：没有一个资产因此改变过或不过的结论。
 
 ## 默认预算
 
@@ -75,6 +87,7 @@ v3 新增键（`—` 表示不检查）：
   - `min_silhouette_complexity` 1.8：只对高 ≥ 5 m 且宽 ≥ 3 m 的资产生效（`silhouette_min_height_m` / `silhouette_min_width_m`），即整栋建筑；壁柱、落水管、墙角柱不受影响。
   - 已拆分并重做的建筑（`breakdown.sub_assets` 里有状态不是 `planned` 的子资产）：母资产只剩墙壳，它的轮廓由「墙壳 + 屋顶、雨篷、阳台等子资产」组装后的整栋楼决定，所以逐资产审计跳过母资产的轮廓检查（预算里标 `silhouette_source: assembly`），改由 `tests/test_town_buildings.py` 离线组装整栋楼，要求正面或侧面轮廓 ≥ 1.4。组装后洞口被窗门填满，轮廓比带洞的墙壳更紧凑，所以不沿用单资产的 1.8：方盒子 = 1.0，素坡顶房约 1.2（测试里有一栋同尺寸素坡顶房作校准，必须低于 1.4），重做后的 5 栋楼靠出檐、烟囱、雨篷、阳台、山花达到 1.45–1.65。
   - 从建筑拆出的杂物组（`split_kind: props`，如门前桌凳、晾晒、花盆）横跨整个立面但不是建筑体量，同样跳过轮廓检查（`silhouette_source: props`）。
+  - 石阶（`stair_flight`）和挡土墙（`retaining_wall`）是实心体，不是楼，跳过轮廓检查（`silhouette_source: solid_mass`，ADR-031）：毫无细节的实心台阶块得 1.46，做好的石阶只有 1.44，这个指标分不出好坏。清单里单独写了 `min_silhouette_complexity` 的仍然照查。
 - `04_Foliage`：不论 tier，`min_polys` 都取 300，并取消子部件数、长方体占比、硬边、倒角宽度、平板与构件尺寸检查，`max_box_area_ratio` 取 0.2。树冠由材质族规则 `DETAIL_BLOB_FOLIAGE`（单块叶团 ≤ 1.5 m²）把关。
 - `07_Horizon`：从几十米外观看，只看剪影和贴图，因此取消子部件、方块、长方体占比（含面积）、硬边、倒角宽度、平板、构件尺寸检查和全部材质族规则。
 

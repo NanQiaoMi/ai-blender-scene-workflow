@@ -5,7 +5,7 @@ scene_manifest.json and re-run kit-expand. Editing this file by hand detaches it
 kit (kit-expand will then leave it alone and warn).
 """
 
-# kit-hash: cf995bcf2155afcb
+# kit-hash: fbd4ba0bbba8c268
 import sys
 from pathlib import Path
 
@@ -18,51 +18,58 @@ MANIFEST = HERE.parents[1] / "scene_manifest.json"
 ASSET_ID = "shop4_wall_south"
 PIECE = "facade_wall"
 PARAMS = {
-    "length": 14.0,
+    "length": 13.0,
     "height": 9.6,
     "thickness": 0.4,
     "floor_z": 0.6,
     "openings": [
         {
             "kind": "window",
-            "at": -4.3733,
-            "width": 1.5,
+            "at": -3.5,
+            "width": 1.3,
+            "sill": 2.05,
+            "head": 4.0,
+        },
+        {
+            "kind": "window",
+            "at": 0.2,
+            "width": 1.3,
             "sill": 2.05,
             "head": 4.0,
         },
         {
             "kind": "door",
-            "at": 0.0,
-            "width": 2.3,
+            "at": 2.25,
+            "width": 1.8,
             "sill": 0.6,
             "head": 4.2,
             "portico": True,
         },
         {
             "kind": "window",
-            "at": 4.3733,
-            "width": 1.5,
+            "at": 4.1,
+            "width": 1.3,
             "sill": 2.05,
             "head": 4.0,
         },
         {
             "kind": "window",
-            "at": -4.3733,
-            "width": 1.5,
+            "at": -3.5,
+            "width": 1.3,
             "sill": 6.55,
             "head": 8.5,
         },
         {
             "kind": "window",
-            "at": 0.0,
-            "width": 1.5,
+            "at": 0.2,
+            "width": 1.3,
             "sill": 6.55,
             "head": 8.5,
         },
         {
             "kind": "window",
-            "at": 4.3733,
-            "width": 1.5,
+            "at": 4.1,
+            "width": 1.3,
             "sill": 6.55,
             "head": 8.5,
         },

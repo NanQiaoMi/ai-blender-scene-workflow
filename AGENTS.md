@@ -22,7 +22,7 @@
 │   ├── MODELING_CRAFT_GUIDE.md       # [v10 工艺圣经] 物理光影、v7-v10 大环境构造与 2x 查错规范
 │   ├── ARCHITECTURE.md               # 六阶段系统架构（v10）、模块边界与数据流
 │   ├── ARCH_GRID.md                  # 建筑模数网格、PIVOT_* 枢轴、SLOT_* 材质槽与仿真契约
-│   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-029）
+│   ├── DECISIONS.md                  # 架构决策记录（ADR-001 ~ ADR-031）
 │   ├── REPLICATION_LOOP.md           # 镜头复刻闭环：shot_spec、保真度评分卡、迭代台账与标定
 │   ├── LOOKDEV.md                    # [P3] 通用 lookdev：lookdev.json 各段、默认行为与执行顺序
 │   ├── ENV_KITS.md                   # [P4] 环境套件：environments[] 参数、kit-expand 展开与字段归属规则
@@ -82,6 +82,7 @@
 │   ├── shot_fidelity.py              # 纯 numpy 镜头保真度评分卡（layout/structure/detail/elements/tone/color）+ 修复清单排序
 │   ├── camera_match.py               # 纯 numpy 相机反求：标注点（含命名未知量）→ 位置/朝向/焦距，回投到平面
 │   ├── detail_metrics.py             # 纯 numpy 细节度量：子部件、裸方块面积比、硬边比、材质族浮雕密度 + 分级预算
+│   ├── exposure.py                   # 纯 numpy：资产哪些面从外面看得见（砌石/瓦单元密度只算露出面）
 │   ├── feature_check.py              # [E1] 纯 numpy：breakdown.features 构件清单实测（数量/踏步级数/四坡/立面进深/外包/方墩圆柱/叶片尺寸）
 │   ├── screen_budget.py              # [P1] 纯 numpy 相机驱动档位：屏幕占比 → hero/mid/small、最小倒角、浮雕建模阈值、贴图 px/m 与平铺上限、tier "auto"
 │   └── asset_qa.py                   # 3D/材质/视锥对焦/米制UV/贴地BVH/360°围合/v7反方块/v8路网/v9精雕/v10环境 8 重硬门禁

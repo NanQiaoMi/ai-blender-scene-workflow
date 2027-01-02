@@ -57,6 +57,13 @@ def _sidewalks(p: Mapping[str, Any]) -> dict[str, float]:
     return out
 
 
+def _verges(p: Mapping[str, Any], sw: Mapping[str, float]) -> dict[str, float]:
+    """Paving carried past each footway to the building line (0 where there is no footway)."""
+    v = p.get("verges")
+    v = v if isinstance(v, Mapping) else {}
+    return {side: float(v.get(side) or 0.0) if sw[side] else 0.0 for side in SIDE_SIGN}
+
+
 def _zones(p: Mapping[str, Any], key: str, default_w: float) -> list[tuple[float, float]]:
     """``[{at, width}]`` → ``(x0, x1)`` intervals."""
     out = []
@@ -74,6 +81,7 @@ def _street_layout(env: Mapping[str, Any]) -> dict[str, Any]:
         "L": num(p, "length", 40.0),
         "cw": num(p, "carriageway", 6.0),
         "sw": _sidewalks(p),
+        "verges": _verges(p, _sidewalks(p)),
         "crossings": _zones(markings, "crossings", 3.0),
         "centre_line": bool(markings.get("centre_line", True)),
         "clear": _zones(p, "clear", 4.0),
@@ -143,6 +151,9 @@ def plan_street(env: Mapping[str, Any]) -> KitPlan:
     for side, w in sw.items():
         if w and not 1.2 <= w <= 6.0:
             _issue(issues, env_id, "KIT_PARAM", f"{side} sidewalk {w} m outside 1.2..6")
+    for side, w in lay["verges"].items():
+        if not 0.0 <= w <= 1.5:
+            _issue(issues, env_id, "KIT_PARAM", f"{side} verge {w} m outside 0..1.5")
     for x0, x1 in lay["crossings"]:
         if not 2.4 - 1e-9 <= x1 - x0 <= 8.0 + 1e-9:
             _issue(issues, env_id, "KIT_PARAM", f"crossing width {x1 - x0:g} m outside 2.4..8")
@@ -160,7 +171,7 @@ def plan_street(env: Mapping[str, Any]) -> KitPlan:
         return KitPlan(env_id, "street", [], issues)
 
     parts: list[KitPart] = []
-    north, south = sw["north"], sw["south"]
+    north, south = (round(sw[s] + lay["verges"][s], 4) for s in ("north", "south"))
     dy = bay_offset(cw, north, south)
     crossings = lay["crossings"]
     blocked = crossings + lay["clear"]
@@ -422,7 +433,8 @@ def street_rect(env: Mapping[str, Any]) -> tuple[float, float, float, float]:
 
 def street_footprints(env: Mapping[str, Any]) -> list[list[tuple[float, float]]]:
     """The full street rectangle for KIT_ENV_OVERLAP: kerbs, lamps and grates stand all over it,
-    so nothing else may share its ground."""
+    so nothing else may share its ground. ``verges`` are bare paving that runs under the shop
+    steps and planters, so they stay out of it."""
     x0, y0, x1, y1 = street_rect(env)
     return [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]]
 

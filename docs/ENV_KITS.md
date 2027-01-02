@@ -110,6 +110,7 @@
 | --- | --- |
 | `length` / `carriageway` | 街道长 6–200 m、车行道宽 3–14 m |
 | `sidewalks` | `{north, south}`：每侧人行道宽 1.2–6 m，或 `false`（不建） |
+| `verges` | `{north, south}`：人行道外侧到店面墙脚再铺 0–1.5 m 同样的石板，盖住露出的草地。只是铺面，不算街道占地，可以伸到店铺台阶和花池下面；默认 0 |
 | `markings` | `{centre_line, crossings: [{at, width}]}`：中心虚线和斑马线（`at` 是沿 X 的中心位置，宽 2.4–8 m） |
 | `clear` | `[{at, width}]`：路灯 / 行道树 / 护柱都要让开的区段（如院门正对的那段） |
 | `lamps` | `{spacing ≥ 3, side: north\|south\|both\|stagger, height, phase, set, arms}`：鹅颈路灯，默认立在人行道外缘内 0.45 m，`set` 改这个距离（≥ 0.45，灯杆后至少留 0.3 m 人行道）；`arms: 1` 为单臂，灯臂朝路中，默认 2（双臂）；`phase` 是第一根灯离街道起点（本地 −X 端）的距离，默认 `spacing / 2`，用来把一对灯对准镜头要的位置 |
@@ -171,7 +172,8 @@
 | `stairs.drum` | 不做；给 `true` 时半径 0.47、座台宽 0.98 × 高 0.6 m | 石阶脚换成圆面朝街的大抱鼓石（凸边、内环、鼓心、花瓣浮雕），侧墙从座台后面起；需 `masonry_v2` |
 | `stairs.cheek_posts` | 0 | 每侧侧墙中间插入 1–4 个带帽石的方墩；需 `masonry_v2` |
 | `walls.buttress` | 不做；给 `true` 时离侧墙 `inset` 1.8、顶宽 `width` 1.3、墙脚外放 `flare` 0.5、墙脚前伸 `proud` 1.1 m | 石阶两侧各一座宽斜扶壁：内侧边垂直、外侧边向下放宽、正面后倾；代替该处的普通扶壁柱，花池须避开它的前伸 |
-| `stonework` | `"ashlar"` | `"rustic"` 时石阶、挡土墙、扶壁和石阶脚花池换成粗面毛石（`stonework.py`）：小块错缝、石面鼓起、深缝；踏步改为 0.75–1.4 m 长条石，侧墙有分块压顶、成对错落的方墩和顶端墩柱。未设时几何不变 |
+| `stonework` | `"ashlar"` | `"rustic"` 时石阶、挡土墙、扶壁和石阶脚花池换成粗面毛石（`stonework.py`）：小块错缝、石面鼓起、深缝；踏步改为 1.05–1.85 m 长条石，侧墙有分块压顶、成对错落的方墩和顶端墩柱。未设时几何不变 |
+| `forecourt` | 不做；给 `true` 时第一级前沿往外 `front` 0.6 m、中线两侧各 `side` 6.0 m：石阶脚的错缝旧石板，代替草地；含石阶正前一条和侧墙两旁通到挡土墙的两块，自动避开石阶 |
 | `paifang.style` | `"plain"` | `"carved"` 时牌坊换成粗方柱、夹柱石、浮雕额枋、三层出挑斗栱和翘角坡顶；柱宽固定 0.56 m |
 | `walls.greenery` | 不做；给 `true` 时丛高 `size` 0.5 m、墙顶间距 `spacing` 0.6 m、墙面 `face` 8 丛 | 墙顶一排草丛（避开石阶口）和墙缝里的小灌木（复用 `shrub`）；越界报 `KIT_PARAM` |
 | `masonry_v2` | `false` | （E5 可选）`true` 时石阶与颊墙改用小块花岗岩错缝砌石（清偿 `DETAIL_MONOLITHIC_MASONRY`）、抱鼓石直径扩至 `0.76 m`，挡土墙背面改为水平沟槽背衬消除平板墙 |

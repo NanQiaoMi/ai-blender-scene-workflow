@@ -129,6 +129,18 @@ def test_single_arm_lamps_face_the_road_and_stand_back_by_set() -> None:
     assert all(deg == 0.0 for _loc, deg, _s in _placements(lamp2))
 
 
+def test_verges_widen_the_paving_but_not_the_street() -> None:
+    env = {"id": "st", "kit": "street", "params": {"sidewalks": {"north": 2.0, "south": 2.4}}}
+    wide = copy.deepcopy(env)
+    wide["params"]["verges"] = {"north": 0.5}
+    plain, paved = (next(p for p in plan_street(e).parts if p.part == "bay") for e in (env, wide))
+    assert paved.size[1] == pytest.approx(plain.size[1] + 0.5)
+    assert paved.params["south"] == plain.params["south"]
+    # The kerbs stay put, and other kits may still stand on the verge.
+    assert paved.location[1] == pytest.approx(plain.location[1] + 0.25)
+    assert street_rect(wide) == street_rect(env)
+
+
 def test_street_trees_stand_in_their_grates() -> None:
     plan = plan_street(_env(_manifest(), "street"))
     parts = {p.part: p for p in plan.parts}
@@ -148,6 +160,7 @@ def test_street_trees_stand_in_their_grates() -> None:
         ({"length": 4.0}, "KIT_PARAM"),
         ({"carriageway": 20.0}, "KIT_PARAM"),
         ({"sidewalks": {"north": 0.8, "south": 2.4}}, "KIT_PARAM"),
+        ({"verges": {"north": 2.0}}, "KIT_PARAM"),
         ({"sidewalks": {"north": 1.5, "south": 2.4}, "trees": {"side": "north"}}, "KIT_PARAM"),
         ({"sidewalks": {"north": False, "south": 2.4}, "lamps": {"side": "north"}}, "KIT_PARAM"),
         ({"lamps": {"arms": 3}}, "KIT_PARAM"),

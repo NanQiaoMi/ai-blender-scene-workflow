@@ -18,6 +18,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from blender_lib.kits.approach import (
+    FORECOURT_T,
     NOSING,
     WALL_COPING_H,
     buttress_spans,
@@ -69,6 +70,10 @@ DEFAULT_FOOT_PLANTERS = {
     "shrubs": 2,
     "ashlar": True,
 }
+# Opt-in ``forecourt``: stone flags instead of turf round the stair foot, ``front`` m out from the
+# first nosing, ``side`` m either side of the centre line and back to the wall.
+DEFAULT_FORECOURT = {"front": 0.6, "side": 6.0}
+FORECOURT_UP = 0.02  # flags stand this far above the ground
 # Opt-in ``walls.greenery``: low tufts along the wall top (every ``spacing`` m) and ``face``
 # clumps rooted in the joints of the wall face.
 DEFAULT_GREENERY = {"size": 0.5, "spacing": 0.6, "face": 8}
@@ -208,6 +213,31 @@ def hillside_layout(env: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _forecourt_part(lay: Mapping[str, Any]) -> KitPart:
+    """Flags before the first step and in the two bays between the cheeks and the planters."""
+    fc = {**DEFAULT_FORECOURT, **(c if isinstance(c := lay["p"]["forecourt"], Mapping) else {})}
+    front, side = -float(fc["front"]), float(fc["side"])
+    back = lay["face0"] - 0.05 if lay["walls"] else lay["Ls"]
+    if lay["walls"] and lay["walls"].get("buttress"):
+        back -= lay["wall_params"]["buttress"]["proud"]
+    cheek = lay["stair_body_rect"][2]
+    rects = [(-side, front, side, -NOSING)]
+    rects += [(-side, -NOSING, -cheek, back), (cheek, -NOSING, side, back)]
+    yc = (front + back) / 2
+    local = [[round(v, 4) for v in (a, b - yc, c, d - yc)] for a, b, c, d in rects]
+    size = (round(2 * side, 4), round(back - front, 4))
+    return KitPart(
+        part="forecourt",
+        piece="forecourt",
+        name="stone flags at the stair foot",
+        params={"width": size[0], "depth": size[1], "rects": local, "seed": lay["seed"] + 3},
+        roles=["paving"],
+        size=(*size, FORECOURT_T),
+        location=(0.0, round(yc, 4), round(FORECOURT_UP - FORECOURT_T, 4)),
+        collection="03_Props",
+    )
+
+
 def _poly(r: Rect) -> list[tuple[float, float]]:
     return [(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])]
 
@@ -294,6 +324,12 @@ def _stair_wall_problems(env: Mapping[str, Any]) -> list[str]:
             or min(num(walls, "left", 10), num(walls, "right", 10)) < 3
         ):
             out.append("walls.parapet_m needs rustic walls extending >= 3 m each side")
+    if p.get("forecourt"):
+        lim = {
+            "front": (0.2, 6.0),
+            "side": (stair_body_width({**DEFAULT_STAIRS, **st}) / 2 + 0.3, 20),
+        }
+        check("forecourt", p["forecourt"], DEFAULT_FORECOURT, lim)
     if p.get("stonework") not in (None, "ashlar", "rustic"):
         out.append("stonework must be ashlar or rustic")
     pf = p.get("paifang")
@@ -474,6 +510,8 @@ def plan_hillside(env: Mapping[str, Any]) -> KitPlan:
         parts.append(part)
     if lay.get("foot_planter_rects"):
         parts += _foot_planter_parts(lay)
+    if lay["p"].get("forecourt"):
+        parts.append(_forecourt_part(lay))
     for part in parts:
         if len(f"{env_id}_{part.part}") > ASSET_ID_MAX:
             _issue(
